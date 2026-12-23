@@ -24,7 +24,7 @@ A path that starts with `$` starts at the root of the object the die is part of,
 
 ## Task 4: Unions match several fields
 
-Writing through matches needs a mutable die, the `m` of `d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { … })`, and `jsonpath.FindValuesMut`, whose error, of the expression, the stamp's function returns. A union, `['a','b']`, matches each field it names.
+Writing through matches needs a mutable die, the `m` of `die.StampE(d, func(m *dieappsv1.DeploymentDieMut) error { … })`, and `jsonpath.FindValuesMut`, whose error, of the expression, the stamp's function returns. A union, `['a','b']`, matches each field it names. Import `reconciler.io/dies/v2/die`.
 
 ## Task 4: Find mutably, set each
 
@@ -36,4 +36,4 @@ Writing through matches needs a mutable die, the `m` of `d.DieStampE(func(m *die
 
 ## Task 5: A union and a filter
 
-In a `DieStampE` of `d`, combine the union of task 4 with the filter of task 3: `jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][?(@.name!='app')].image")`, then `v.Set(mirror + "/" + v.Get())` each.
+In a `die.StampE` of `d`, combine the union of task 4 with the filter of task 3: `jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][?(@.name!='app')].image")`, then `v.Set(mirror + "/" + v.Get())` each.

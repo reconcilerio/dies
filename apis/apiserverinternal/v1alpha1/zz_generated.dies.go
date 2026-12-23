@@ -21,9 +21,11 @@ limitations under the License.
 package v1alpha1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -42,7 +44,7 @@ import (
 // ServerStorageVersionDie is immutable: it reads.
 // [ServerStorageVersionDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServerStorageVersionDie struct {
-	diebase.DieBase[*ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]
+	diebase.DieBase[*ServerStorageVersion, *ServerStorageVersionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,85 +52,132 @@ type ServerStorageVersionDie struct {
 
 // ServerStorageVersionDieMut is the mutable die of [ServerStorageVersion]: see [ServerStorageVersionDie].
 type ServerStorageVersionDieMut struct {
-	diebase.DieMutBase[*ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]
+	diebase.DieMutBase[*ServerStorageVersion, *ServerStorageVersionDie]
 }
 
-func (*ServerStorageVersionDie) DieFrom(b diebase.DieBase[*ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]) *ServerStorageVersionDie {
-	return &ServerStorageVersionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ServerStorageVersionDie) DieStamp(fn func(m *ServerStorageVersionDieMut)) *ServerStorageVersionDie {
+	m, out := new(ServerStorageVersionDieMut), new(ServerStorageVersionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ServerStorageVersionDieMut) DieFrom(b diebase.DieMutBase[*ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]) *ServerStorageVersionDieMut {
-	return &ServerStorageVersionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ServerStorageVersionDie) DieMutable() *ServerStorageVersionDieMut {
+	m := new(ServerStorageVersionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ServerStorageVersionBlank = diebase.Blank[ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ServerStorageVersionDie) Equal(o *ServerStorageVersionDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServerStorageVersionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type serverStorageVersionFieldsTable struct {
-	APIServerID       diefields.Field[*ServerStorageVersion, string]
-	EncodingVersion   diefields.Field[*ServerStorageVersion, string]
-	DecodableVersions diefields.ListField[*ServerStorageVersion, string, diefields.Value[string], diefields.ValueMut[string]]
-	ServedVersions    diefields.ListField[*ServerStorageVersion, string, diefields.Value[string], diefields.ValueMut[string]]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ServerStorageVersionDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServerStorageVersionDie) DieValue(*ServerStorageVersion) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ServerStorageVersionDieMut) DieStamp(fn func(m *ServerStorageVersionDieMut)) *ServerStorageVersionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var serverStorageVersionFields = &diefields.Table[*serverStorageVersionFieldsTable]{Build: func() (f *serverStorageVersionFieldsTable) {
-	f = new(serverStorageVersionFieldsTable)
-	_ = annotated
-	f.APIServerID = diefields.NewField[*ServerStorageVersion, string]("apiServerID")
-	f.EncodingVersion = diefields.NewField[*ServerStorageVersion, string]("encodingVersion")
-	f.DecodableVersions = diefields.NewValueList[*ServerStorageVersion, string]("decodableVersions")
-	f.ServedVersions = diefields.NewValueList[*ServerStorageVersion, string]("servedVersions")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ServerStorageVersionDieMut) DieReadOnly() *ServerStorageVersionDie {
+	out := new(ServerStorageVersionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ServerStorageVersionDieMut) Equal(o *ServerStorageVersionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServerStorageVersionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ServerStorageVersionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServerStorageVersionDieMut) DieValue(*ServerStorageVersion) {}
+
+var ServerStorageVersionBlank = diebase.BlankOf(new(ServerStorageVersionDie), nil)
+
+var serverStorageVersionFields = diefields.Table{Of: (*ServerStorageVersion)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiServerID", Type: (*string)(nil)},
+	{Wire: "encodingVersion", Type: (*string)(nil)},
+	{Wire: "decodableVersions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "servedVersions", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // apiServerID is the ID of the reporting API server.
-func (d *ServerStorageVersionDie) APIServerID() diefields.Value[string] {
-	return diefields.ValueOf(d, serverStorageVersionFields.Get().APIServerID)
+func (d *ServerStorageVersionDie) APIServerID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serverStorageVersionFields, 0)
+	return v
 }
 
 // encodingVersion the API server encodes the object to when persisting it in
 // the backend (e.g., etcd).
-func (d *ServerStorageVersionDie) EncodingVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, serverStorageVersionFields.Get().EncodingVersion)
+func (d *ServerStorageVersionDie) EncodingVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serverStorageVersionFields, 1)
+	return v
 }
 
 // decodableVersions are the encoding versions the API server can handle to decode.
 // The API server can decode objects encoded in these versions.
 // The encodingVersion must be included in the decodableVersions.
-func (d *ServerStorageVersionDie) DecodableVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, serverStorageVersionFields.Get().DecodableVersions)
+func (d *ServerStorageVersionDie) DecodableVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &serverStorageVersionFields, 2)}
 }
 
 // servedVersions lists all versions the API server can serve.
 // DecodableVersions must include all ServedVersions.
-func (d *ServerStorageVersionDie) ServedVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, serverStorageVersionFields.Get().ServedVersions)
+func (d *ServerStorageVersionDie) ServedVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &serverStorageVersionFields, 3)}
 }
 
 // apiServerID is the ID of the reporting API server.
-func (d *ServerStorageVersionDieMut) APIServerID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serverStorageVersionFields.Get().APIServerID)
+func (d *ServerStorageVersionDieMut) APIServerID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serverStorageVersionFields, 0)
+	return v
 }
 
 // encodingVersion the API server encodes the object to when persisting it in
 // the backend (e.g., etcd).
-func (d *ServerStorageVersionDieMut) EncodingVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serverStorageVersionFields.Get().EncodingVersion)
+func (d *ServerStorageVersionDieMut) EncodingVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serverStorageVersionFields, 1)
+	return v
 }
 
 // decodableVersions are the encoding versions the API server can handle to decode.
 // The API server can decode objects encoded in these versions.
 // The encodingVersion must be included in the decodableVersions.
-func (d *ServerStorageVersionDieMut) DecodableVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, serverStorageVersionFields.Get().DecodableVersions)
+func (d *ServerStorageVersionDieMut) DecodableVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &serverStorageVersionFields, 2)}
 }
 
 // servedVersions lists all versions the API server can serve.
 // DecodableVersions must include all ServedVersions.
-func (d *ServerStorageVersionDieMut) ServedVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, serverStorageVersionFields.Get().ServedVersions)
+func (d *ServerStorageVersionDieMut) ServedVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &serverStorageVersionFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -139,7 +188,7 @@ func (d *ServerStorageVersionDieMut) ServedVersions() *diefields.ListMut[string,
 // StorageVersionDie is immutable: it reads.
 // [StorageVersionDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionDie struct {
-	diebase.DieObjectBase[*StorageVersion, *StorageVersionDie, *StorageVersionDieMut]
+	diebase.DieBase[*StorageVersion, *StorageVersionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -147,39 +196,211 @@ type StorageVersionDie struct {
 
 // StorageVersionDieMut is the mutable die of [StorageVersion]: see [StorageVersionDie].
 type StorageVersionDieMut struct {
-	diebase.DieObjectMutBase[*StorageVersion, *StorageVersionDie, *StorageVersionDieMut]
+	diebase.DieMutBase[*StorageVersion, *StorageVersionDie]
 }
 
-func (*StorageVersionDie) DieFrom(b diebase.DieBase[*StorageVersion, *StorageVersionDie, *StorageVersionDieMut]) *StorageVersionDie {
-	return &StorageVersionDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *StorageVersionDie) DieStamp(fn func(m *StorageVersionDieMut)) *StorageVersionDie {
+	m, out := new(StorageVersionDieMut), new(StorageVersionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*StorageVersionDieMut) DieFrom(b diebase.DieMutBase[*StorageVersion, *StorageVersionDie, *StorageVersionDieMut]) *StorageVersionDieMut {
-	return &StorageVersionDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *StorageVersionDie) DieMutable() *StorageVersionDieMut {
+	m := new(StorageVersionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var StorageVersionBlank = diebase.BlankOf[StorageVersion, *StorageVersionDie, *StorageVersionDieMut](StorageVersion{TypeMeta: metav1.TypeMeta{APIVersion: "internal.apiserver.k8s.io/v1alpha1", Kind: "StorageVersion"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionDie) Equal(o *StorageVersionDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type storageVersionFieldsTable struct {
-	Kind       diefields.Field[*StorageVersion, string]
-	APIVersion diefields.Field[*StorageVersion, string]
-	Metadata   diefields.Struct[*StorageVersion, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*StorageVersion, *StorageVersionSpecDie, *StorageVersionSpecDieMut]
-	Status     diefields.Struct[*StorageVersion, *StorageVersionStatusDie, *StorageVersionStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *StorageVersionDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *StorageVersionDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *StorageVersionDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *StorageVersionDie) GetObjectMeta() metav1.Object { return d }
+func (d *StorageVersionDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *StorageVersionDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *StorageVersionDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *StorageVersionDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *StorageVersionDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *StorageVersionDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *StorageVersionDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *StorageVersionDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *StorageVersionDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *StorageVersionDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *StorageVersionDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *StorageVersionDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *StorageVersionDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *StorageVersionDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *StorageVersionDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *StorageVersionDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *StorageVersionDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *StorageVersionDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *StorageVersionDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *StorageVersionDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *StorageVersionDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *StorageVersionDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *StorageVersionDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *StorageVersionDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *StorageVersionDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *StorageVersionDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *StorageVersionDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *StorageVersionDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *StorageVersionDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *StorageVersionDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var storageVersionFields = &diefields.Table[*storageVersionFieldsTable]{Build: func() (f *storageVersionFieldsTable) {
-	f = new(storageVersionFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*StorageVersion, string]("kind")
-	f.APIVersion = diefields.NewField[*StorageVersion, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*StorageVersion, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*StorageVersion, *StorageVersionSpecDie, *StorageVersionSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*StorageVersion, *StorageVersionStatusDie, *StorageVersionStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionDie) DieValue(*StorageVersion) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *StorageVersionDieMut) DieStamp(fn func(m *StorageVersionDieMut)) *StorageVersionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *StorageVersionDieMut) DieReadOnly() *StorageVersionDie {
+	out := new(StorageVersionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionDieMut) Equal(o *StorageVersionDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *StorageVersionDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *StorageVersionDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *StorageVersionDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *StorageVersionDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *StorageVersionDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *StorageVersionDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *StorageVersionDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *StorageVersionDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *StorageVersionDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *StorageVersionDieMut) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *StorageVersionDieMut) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *StorageVersionDieMut) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *StorageVersionDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *StorageVersionDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *StorageVersionDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *StorageVersionDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *StorageVersionDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *StorageVersionDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *StorageVersionDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *StorageVersionDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *StorageVersionDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *StorageVersionDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *StorageVersionDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *StorageVersionDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *StorageVersionDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *StorageVersionDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *StorageVersionDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *StorageVersionDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *StorageVersionDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *StorageVersionDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *StorageVersionDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *StorageVersionDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *StorageVersionDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *StorageVersionDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionDieMut) DieValue(*StorageVersion) {}
+
+var StorageVersionBlank = diebase.BlankOf(new(StorageVersionDie), StorageVersion{TypeMeta: metav1.TypeMeta{APIVersion: "internal.apiserver.k8s.io/v1alpha1", Kind: "StorageVersion"}})
+
+var storageVersionFields = diefields.Table{Of: (*StorageVersion)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*StorageVersionSpecDie)(nil), DieMut: (*StorageVersionSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*StorageVersionStatusDie)(nil), DieMut: (*StorageVersionStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -187,33 +408,37 @@ var storageVersionFields = &diefields.Table[*storageVersionFieldsTable]{Build: f
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageVersionDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionFields.Get().Kind)
+func (d *StorageVersionDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageVersionDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionFields.Get().APIVersion)
+func (d *StorageVersionDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // The name is <group>.<resource>.
 func (d *StorageVersionDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, storageVersionFields.Get().Metadata)
+	return diefields.Child(d, &storageVersionFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is an empty spec. It is here to comply with Kubernetes API style.
 func (d *StorageVersionDie) Spec() *StorageVersionSpecDie {
-	return diefields.Child(d, storageVersionFields.Get().Spec)
+	return diefields.Child(d, &storageVersionFields, 3).(*StorageVersionSpecDie)
 }
 
 // status on the version the API server instance can decode from and
 // encode objects to when persisting objects in the backend.
 func (d *StorageVersionDie) Status() *StorageVersionStatusDie {
-	return diefields.Child(d, storageVersionFields.Get().Status)
+	return diefields.Child(d, &storageVersionFields, 4).(*StorageVersionStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -221,33 +446,37 @@ func (d *StorageVersionDie) Status() *StorageVersionStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageVersionDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionFields.Get().Kind)
+func (d *StorageVersionDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageVersionDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionFields.Get().APIVersion)
+func (d *StorageVersionDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // The name is <group>.<resource>.
 func (d *StorageVersionDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, storageVersionFields.Get().Metadata)
+	return diefields.ChildMut(d, &storageVersionFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is an empty spec. It is here to comply with Kubernetes API style.
 func (d *StorageVersionDieMut) Spec() *StorageVersionSpecDieMut {
-	return diefields.ChildMut(d, storageVersionFields.Get().Spec)
+	return diefields.ChildMut(d, &storageVersionFields, 3).(*StorageVersionSpecDieMut)
 }
 
 // status on the version the API server instance can decode from and
 // encode objects to when persisting objects in the backend.
 func (d *StorageVersionDieMut) Status() *StorageVersionStatusDieMut {
-	return diefields.ChildMut(d, storageVersionFields.Get().Status)
+	return diefields.ChildMut(d, &storageVersionFields, 4).(*StorageVersionStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -258,7 +487,7 @@ func (d *StorageVersionDieMut) Status() *StorageVersionStatusDieMut {
 // StorageVersionConditionDie is immutable: it reads.
 // [StorageVersionConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionConditionDie struct {
-	diebase.DieBase[*StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]
+	diebase.DieBase[*StorageVersionCondition, *StorageVersionConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -266,101 +495,166 @@ type StorageVersionConditionDie struct {
 
 // StorageVersionConditionDieMut is the mutable die of [StorageVersionCondition]: see [StorageVersionConditionDie].
 type StorageVersionConditionDieMut struct {
-	diebase.DieMutBase[*StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]
+	diebase.DieMutBase[*StorageVersionCondition, *StorageVersionConditionDie]
 }
 
-func (*StorageVersionConditionDie) DieFrom(b diebase.DieBase[*StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]) *StorageVersionConditionDie {
-	return &StorageVersionConditionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *StorageVersionConditionDie) DieStamp(fn func(m *StorageVersionConditionDieMut)) *StorageVersionConditionDie {
+	m, out := new(StorageVersionConditionDieMut), new(StorageVersionConditionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*StorageVersionConditionDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]) *StorageVersionConditionDieMut {
-	return &StorageVersionConditionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *StorageVersionConditionDie) DieMutable() *StorageVersionConditionDieMut {
+	m := new(StorageVersionConditionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var StorageVersionConditionBlank = diebase.Blank[StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type storageVersionConditionFieldsTable struct {
-	Type               diefields.Field[*StorageVersionCondition, StorageVersionConditionType]
-	Status             diefields.Field[*StorageVersionCondition, ConditionStatus]
-	ObservedGeneration diefields.Field[*StorageVersionCondition, int64]
-	LastTransitionTime diefields.Field[*StorageVersionCondition, diemetav1.Time]
-	Reason             diefields.Field[*StorageVersionCondition, string]
-	Message            diefields.Field[*StorageVersionCondition, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionConditionDie) Equal(o *StorageVersionConditionDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var storageVersionConditionFields = &diefields.Table[*storageVersionConditionFieldsTable]{Build: func() (f *storageVersionConditionFieldsTable) {
-	f = new(storageVersionConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*StorageVersionCondition, StorageVersionConditionType]("type")
-	f.Status = diefields.NewField[*StorageVersionCondition, ConditionStatus]("status")
-	f.ObservedGeneration = diefields.NewField[*StorageVersionCondition, int64]("observedGeneration")
-	f.LastTransitionTime = diefields.NewField[*StorageVersionCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*StorageVersionCondition, string]("reason")
-	f.Message = diefields.NewField[*StorageVersionCondition, string]("message")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionConditionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *StorageVersionConditionDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionConditionDie) DieValue(*StorageVersionCondition) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *StorageVersionConditionDieMut) DieStamp(fn func(m *StorageVersionConditionDieMut)) *StorageVersionConditionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *StorageVersionConditionDieMut) DieReadOnly() *StorageVersionConditionDie {
+	out := new(StorageVersionConditionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionConditionDieMut) Equal(o *StorageVersionConditionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionConditionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *StorageVersionConditionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionConditionDieMut) DieValue(*StorageVersionCondition) {}
+
+var StorageVersionConditionBlank = diebase.BlankOf(new(StorageVersionConditionDie), nil)
+
+var storageVersionConditionFields = diefields.Table{Of: (*StorageVersionCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*StorageVersionConditionType)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // type of the condition.
-func (d *StorageVersionConditionDie) Type() diefields.Value[StorageVersionConditionType] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().Type)
+func (d *StorageVersionConditionDie) Type() *StorageVersionConditionTypeValue {
+	v := new(StorageVersionConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
-func (d *StorageVersionConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().Status)
+func (d *StorageVersionConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 1)
+	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon, if field is set.
-func (d *StorageVersionConditionDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().ObservedGeneration)
+func (d *StorageVersionConditionDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *StorageVersionConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().LastTransitionTime)
+func (d *StorageVersionConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 3)
+	return v
 }
 
 // reason for the condition's last transition.
-func (d *StorageVersionConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().Reason)
+func (d *StorageVersionConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 4)
+	return v
 }
 
 // message is a human readable string indicating details about the transition.
-func (d *StorageVersionConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().Message)
+func (d *StorageVersionConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 5)
+	return v
 }
 
 // type of the condition.
-func (d *StorageVersionConditionDieMut) Type() diefields.ValueMut[StorageVersionConditionType] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().Type)
+func (d *StorageVersionConditionDieMut) Type() *StorageVersionConditionTypeValueMut {
+	v := new(StorageVersionConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
-func (d *StorageVersionConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().Status)
+func (d *StorageVersionConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 1)
+	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon, if field is set.
-func (d *StorageVersionConditionDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().ObservedGeneration)
+func (d *StorageVersionConditionDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *StorageVersionConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().LastTransitionTime)
+func (d *StorageVersionConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 3)
+	return v
 }
 
 // reason for the condition's last transition.
-func (d *StorageVersionConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().Reason)
+func (d *StorageVersionConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 4)
+	return v
 }
 
 // message is a human readable string indicating details about the transition.
-func (d *StorageVersionConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().Message)
+func (d *StorageVersionConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 5)
+	return v
 }
 
 // A list of StorageVersions.
@@ -393,7 +687,7 @@ func NewStorageVersionListMut(items ...*StorageVersionDieMut) *StorageVersionLis
 // StorageVersionSpecDie is immutable: it reads.
 // [StorageVersionSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionSpecDie struct {
-	diebase.DieBase[*StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]
+	diebase.DieBase[*StorageVersionSpec, *StorageVersionSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -401,30 +695,72 @@ type StorageVersionSpecDie struct {
 
 // StorageVersionSpecDieMut is the mutable die of [StorageVersionSpec]: see [StorageVersionSpecDie].
 type StorageVersionSpecDieMut struct {
-	diebase.DieMutBase[*StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]
+	diebase.DieMutBase[*StorageVersionSpec, *StorageVersionSpecDie]
 }
 
-func (*StorageVersionSpecDie) DieFrom(b diebase.DieBase[*StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]) *StorageVersionSpecDie {
-	return &StorageVersionSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *StorageVersionSpecDie) DieStamp(fn func(m *StorageVersionSpecDieMut)) *StorageVersionSpecDie {
+	m, out := new(StorageVersionSpecDieMut), new(StorageVersionSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*StorageVersionSpecDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]) *StorageVersionSpecDieMut {
-	return &StorageVersionSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *StorageVersionSpecDie) DieMutable() *StorageVersionSpecDieMut {
+	m := new(StorageVersionSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var StorageVersionSpecBlank = diebase.Blank[StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionSpecDie) Equal(o *StorageVersionSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type storageVersionSpecFieldsTable struct {
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *StorageVersionSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionSpecDie) DieValue(*StorageVersionSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *StorageVersionSpecDieMut) DieStamp(fn func(m *StorageVersionSpecDieMut)) *StorageVersionSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var storageVersionSpecFields = &diefields.Table[*storageVersionSpecFieldsTable]{Build: func() (f *storageVersionSpecFieldsTable) {
-	f = new(storageVersionSpecFieldsTable)
-	_ = annotated
-	return
-}}
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *StorageVersionSpecDieMut) DieReadOnly() *StorageVersionSpecDie {
+	out := new(StorageVersionSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionSpecDieMut) Equal(o *StorageVersionSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *StorageVersionSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionSpecDieMut) DieValue(*StorageVersionSpec) {}
+
+var StorageVersionSpecBlank = diebase.BlankOf(new(StorageVersionSpecDie), nil)
+
+var storageVersionSpecFields = diefields.Table{Of: (*StorageVersionSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -435,7 +771,7 @@ var storageVersionSpecFields = &diefields.Table[*storageVersionSpecFieldsTable]{
 // StorageVersionStatusDie is immutable: it reads.
 // [StorageVersionStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionStatusDie struct {
-	diebase.DieBase[*StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]
+	diebase.DieBase[*StorageVersionStatus, *StorageVersionStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -443,40 +779,80 @@ type StorageVersionStatusDie struct {
 
 // StorageVersionStatusDieMut is the mutable die of [StorageVersionStatus]: see [StorageVersionStatusDie].
 type StorageVersionStatusDieMut struct {
-	diebase.DieMutBase[*StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]
+	diebase.DieMutBase[*StorageVersionStatus, *StorageVersionStatusDie]
 }
 
-func (*StorageVersionStatusDie) DieFrom(b diebase.DieBase[*StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]) *StorageVersionStatusDie {
-	return &StorageVersionStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *StorageVersionStatusDie) DieStamp(fn func(m *StorageVersionStatusDieMut)) *StorageVersionStatusDie {
+	m, out := new(StorageVersionStatusDieMut), new(StorageVersionStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*StorageVersionStatusDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]) *StorageVersionStatusDieMut {
-	return &StorageVersionStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *StorageVersionStatusDie) DieMutable() *StorageVersionStatusDieMut {
+	m := new(StorageVersionStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var StorageVersionStatusBlank = diebase.Blank[StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionStatusDie) Equal(o *StorageVersionStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type storageVersionStatusFieldsTable struct {
-	StorageVersions       diefields.ListMapField[*StorageVersionStatus, ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut, string]
-	CommonEncodingVersion diefields.Field[*StorageVersionStatus, *string]
-	Conditions            diefields.ListMapField[*StorageVersionStatus, StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut, StorageVersionConditionType]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *StorageVersionStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionStatusDie) DieValue(*StorageVersionStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *StorageVersionStatusDieMut) DieStamp(fn func(m *StorageVersionStatusDieMut)) *StorageVersionStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var storageVersionStatusFields = &diefields.Table[*storageVersionStatusFieldsTable]{Build: func() (f *storageVersionStatusFieldsTable) {
-	f = new(storageVersionStatusFieldsTable)
-	_ = annotated
-	f.StorageVersions = diefields.NewListMap[*StorageVersionStatus, ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]("storageVersions", func(k string) []any { return []any{k} }, func(e ServerStorageVersion) string { return e.APIServerID })
-	f.CommonEncodingVersion = diefields.NewField[*StorageVersionStatus, *string]("commonEncodingVersion")
-	f.Conditions = diefields.NewListMap[*StorageVersionStatus, StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]("conditions", func(k StorageVersionConditionType) []any { return []any{k} }, func(e StorageVersionCondition) StorageVersionConditionType { return e.Type })
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *StorageVersionStatusDieMut) DieReadOnly() *StorageVersionStatusDie {
+	out := new(StorageVersionStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionStatusDieMut) Equal(o *StorageVersionStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *StorageVersionStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionStatusDieMut) DieValue(*StorageVersionStatus) {}
+
+var StorageVersionStatusBlank = diebase.BlankOf(new(StorageVersionStatusDie), nil)
+
+var storageVersionStatusFields = diefields.Table{Of: (*StorageVersionStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "storageVersions", Kind: diefields.KeyedBy, Type: (*ServerStorageVersion)(nil), Die: (*ServerStorageVersionDie)(nil), DieMut: (*ServerStorageVersionDieMut)(nil)},
+	{Wire: "commonEncodingVersion", Type: (**string)(nil)},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*StorageVersionCondition)(nil), Die: (*StorageVersionConditionDie)(nil), DieMut: (*StorageVersionConditionDieMut)(nil)},
 }}
 
 // storageVersions lists the reported versions per API server instance.
 func (d *StorageVersionStatusDie) StorageVersions() *ServerStorageVersionListMap {
-	return diefields.ListMapOf(d, storageVersionStatusFields.Get().StorageVersions)
+	return &ServerStorageVersionListMap{ListMapBase: diefields.ListMapOf(d, &storageVersionStatusFields, 0)}
 }
 
 // commonEncodingVersion is set to an encoding storage version if all API server
@@ -484,18 +860,20 @@ func (d *StorageVersionStatusDie) StorageVersions() *ServerStorageVersionListMap
 // field is left empty.
 // API servers should finish updating its storageVersionStatus entry before
 // serving write operations, so that this field will be in sync with the reality.
-func (d *StorageVersionStatusDie) CommonEncodingVersion() diefields.Optional[string] {
-	return diefields.OptionalOf(d, storageVersionStatusFields.Get().CommonEncodingVersion)
+func (d *StorageVersionStatusDie) CommonEncodingVersion() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionStatusFields, 1)
+	return v
 }
 
 // conditions lists the latest available observations of the storageVersion's state.
 func (d *StorageVersionStatusDie) Conditions() *StorageVersionConditionListMap {
-	return diefields.ListMapOf(d, storageVersionStatusFields.Get().Conditions)
+	return &StorageVersionConditionListMap{ListMapBase: diefields.ListMapOf(d, &storageVersionStatusFields, 2)}
 }
 
 // storageVersions lists the reported versions per API server instance.
 func (d *StorageVersionStatusDieMut) StorageVersions() *ServerStorageVersionListMapMut {
-	return diefields.ListMapMutOf(d, storageVersionStatusFields.Get().StorageVersions)
+	return &ServerStorageVersionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &storageVersionStatusFields, 0)}
 }
 
 // commonEncodingVersion is set to an encoding storage version if all API server
@@ -503,13 +881,15 @@ func (d *StorageVersionStatusDieMut) StorageVersions() *ServerStorageVersionList
 // field is left empty.
 // API servers should finish updating its storageVersionStatus entry before
 // serving write operations, so that this field will be in sync with the reality.
-func (d *StorageVersionStatusDieMut) CommonEncodingVersion() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, storageVersionStatusFields.Get().CommonEncodingVersion)
+func (d *StorageVersionStatusDieMut) CommonEncodingVersion() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionStatusFields, 1)
+	return v
 }
 
 // conditions lists the latest available observations of the storageVersion's state.
 func (d *StorageVersionStatusDieMut) Conditions() *StorageVersionConditionListMapMut {
-	return diefields.ListMapMutOf(d, storageVersionStatusFields.Get().Conditions)
+	return &StorageVersionConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &storageVersionStatusFields, 2)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -555,17 +935,379 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"StorageVersion": {Plural: "storageversions", Singular: "storageversion", Subresources: []string{"status"}},
 })
 
-// ServerStorageVersionListMap is the list map of an immutable die's ServerStorageVersion elements, keyed by apiServerID.
-type ServerStorageVersionListMap = diefields.ListMap[ServerStorageVersion, *ServerStorageVersionDie, string]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// ServerStorageVersionListMapMut is the list map of a mutable die's ServerStorageVersion elements, keyed by apiServerID.
-type ServerStorageVersionListMapMut = diefields.ListMapMut[ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut, string]
+// ServerStorageVersionListMap is the list map of an immutable die's ServerStorageVersion elements, keyed
+// by apiServerID: see [diefields.ListMap].
+type ServerStorageVersionListMap struct{ diefields.ListMapBase }
 
-// StorageVersionConditionListMap is the list map of an immutable die's StorageVersionCondition elements, keyed by type.
-type StorageVersionConditionListMap = diefields.ListMap[StorageVersionCondition, *StorageVersionConditionDie, StorageVersionConditionType]
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ServerStorageVersionListMap) DieValue(*[]ServerStorageVersion) {}
 
-// StorageVersionConditionListMapMut is the list map of a mutable die's StorageVersionCondition elements, keyed by type.
-type StorageVersionConditionListMapMut = diefields.ListMapMut[StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut, StorageVersionConditionType]
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ServerStorageVersionListMap) Get() []ServerStorageVersion {
+	return diefields.ListMapValue(&l.ListMapBase).([]ServerStorageVersion)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ServerStorageVersionListMap) At(k string) *ServerStorageVersionDie {
+	d := new(ServerStorageVersionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ServerStorageVersionListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ServerStorageVersionListMap) Lookup(k string) (*ServerStorageVersionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ServerStorageVersionListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ServerStorageVersion)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].APIServerID
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ServerStorageVersionListMap) All() iter.Seq2[string, *ServerStorageVersionDie] {
+	return func(yield func(string, *ServerStorageVersionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ServerStorageVersionListMapMut is the list map of a mutable die's ServerStorageVersion elements, keyed
+// by apiServerID: see [diefields.ListMapMut].
+type ServerStorageVersionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ServerStorageVersionListMapMut) DieValue(*[]ServerStorageVersion) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ServerStorageVersionListMapMut) Get() []ServerStorageVersion {
+	return diefields.ListMapValue(&l.ListMapBase).([]ServerStorageVersion)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ServerStorageVersionListMapMut) At(k string) *ServerStorageVersionDieMut {
+	d := new(ServerStorageVersionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ServerStorageVersionListMapMut) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ServerStorageVersionListMapMut) Lookup(k string) (*ServerStorageVersionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ServerStorageVersionListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ServerStorageVersion)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].APIServerID
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ServerStorageVersionListMapMut) All() iter.Seq2[string, *ServerStorageVersionDieMut] {
+	return func(yield func(string, *ServerStorageVersionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *ServerStorageVersionListMapMut) DieReadOnly() *ServerStorageVersionListMap {
+	return &ServerStorageVersionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *ServerStorageVersionListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *ServerStorageVersionListMapMut) Set(c ServerStorageVersion) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ServerStorageVersionListMapMut) Replace(src diebase.LocatedAs[[]ServerStorageVersion]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *ServerStorageVersionListMapMut) DieObserveEach(fn func(e *ServerStorageVersionDieMut, c diebase.Change[*ServerStorageVersionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(ServerStorageVersionDieMut), new(ServerStorageVersionDie), new(ServerStorageVersionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*ServerStorageVersionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageVersionConditionListMap is the list map of an immutable die's StorageVersionCondition elements, keyed
+// by type: see [diefields.ListMap].
+type StorageVersionConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*StorageVersionConditionListMap) DieValue(*[]StorageVersionCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *StorageVersionConditionListMap) Get() []StorageVersionCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]StorageVersionCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *StorageVersionConditionListMap) At(k StorageVersionConditionType) *StorageVersionConditionDie {
+	d := new(StorageVersionConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *StorageVersionConditionListMap) Has(k StorageVersionConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *StorageVersionConditionListMap) Lookup(k StorageVersionConditionType) (*StorageVersionConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *StorageVersionConditionListMap) Keys() []StorageVersionConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]StorageVersionCondition)
+	keys := make([]StorageVersionConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *StorageVersionConditionListMap) All() iter.Seq2[StorageVersionConditionType, *StorageVersionConditionDie] {
+	return func(yield func(StorageVersionConditionType, *StorageVersionConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageVersionConditionListMapMut is the list map of a mutable die's StorageVersionCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type StorageVersionConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*StorageVersionConditionListMapMut) DieValue(*[]StorageVersionCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *StorageVersionConditionListMapMut) Get() []StorageVersionCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]StorageVersionCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *StorageVersionConditionListMapMut) At(k StorageVersionConditionType) *StorageVersionConditionDieMut {
+	d := new(StorageVersionConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *StorageVersionConditionListMapMut) Has(k StorageVersionConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *StorageVersionConditionListMapMut) Lookup(k StorageVersionConditionType) (*StorageVersionConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *StorageVersionConditionListMapMut) Keys() []StorageVersionConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]StorageVersionCondition)
+	keys := make([]StorageVersionConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *StorageVersionConditionListMapMut) All() iter.Seq2[StorageVersionConditionType, *StorageVersionConditionDieMut] {
+	return func(yield func(StorageVersionConditionType, *StorageVersionConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *StorageVersionConditionListMapMut) DieReadOnly() *StorageVersionConditionListMap {
+	return &StorageVersionConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *StorageVersionConditionListMapMut) Remove(k StorageVersionConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *StorageVersionConditionListMapMut) Set(c StorageVersionCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *StorageVersionConditionListMapMut) Replace(src diebase.LocatedAs[[]StorageVersionCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *StorageVersionConditionListMapMut) DieObserveEach(fn func(e *StorageVersionConditionDieMut, c diebase.Change[*StorageVersionConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(StorageVersionConditionDieMut), new(StorageVersionConditionDie), new(StorageVersionConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*StorageVersionConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValue is the handle of a leaf of type ConditionStatus of an immutable die: see
+// [diefields.Value].
+type ConditionStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValue) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValue) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValue) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValueMut is the handle of a leaf of type ConditionStatus of a mutable die: see
+// [diefields.ValueMut].
+type ConditionStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValueMut) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValueMut) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
+	return &ConditionStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionStatusValueMut) Set(x ConditionStatus) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionStatusValueMut) Replace(src diebase.LocatedAs[ConditionStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageVersionConditionTypeValue is the handle of a leaf of type StorageVersionConditionType of an immutable die: see
+// [diefields.Value].
+type StorageVersionConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StorageVersionConditionTypeValue) DieValue(*StorageVersionConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *StorageVersionConditionTypeValue) Get() StorageVersionConditionType {
+	return diefields.ReadValue(&v.ValueBase).(StorageVersionConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StorageVersionConditionTypeValue) Lookup() (StorageVersionConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageVersionConditionTypeValueMut is the handle of a leaf of type StorageVersionConditionType of a mutable die: see
+// [diefields.ValueMut].
+type StorageVersionConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StorageVersionConditionTypeValueMut) DieValue(*StorageVersionConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *StorageVersionConditionTypeValueMut) Get() StorageVersionConditionType {
+	return diefields.ReadValue(&v.ValueBase).(StorageVersionConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StorageVersionConditionTypeValueMut) Lookup() (StorageVersionConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *StorageVersionConditionTypeValueMut) DieReadOnly() *StorageVersionConditionTypeValue {
+	return &StorageVersionConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *StorageVersionConditionTypeValueMut) Set(x StorageVersionConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *StorageVersionConditionTypeValueMut) Replace(src diebase.LocatedAs[StorageVersionConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -602,10 +1344,10 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/apiserverinternal/v1alpha1",
 	},
 	Tables: func() {
-		serverStorageVersionFields.Get()
-		storageVersionFields.Get()
-		storageVersionConditionFields.Get()
-		storageVersionSpecFields.Get()
-		storageVersionStatusFields.Get()
+		serverStorageVersionFields.Build()
+		storageVersionFields.Build()
+		storageVersionConditionFields.Build()
+		storageVersionSpecFields.Build()
+		storageVersionStatusFields.Build()
 	},
 })

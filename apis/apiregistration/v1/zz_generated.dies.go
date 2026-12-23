@@ -21,9 +21,11 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -42,7 +44,7 @@ import (
 // APIServiceDie is immutable: it reads.
 // [APIServiceDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceDie struct {
-	diebase.DieObjectBase[*APIService, *APIServiceDie, *APIServiceDieMut]
+	diebase.DieBase[*APIService, *APIServiceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,39 +52,203 @@ type APIServiceDie struct {
 
 // APIServiceDieMut is the mutable die of [APIService]: see [APIServiceDie].
 type APIServiceDieMut struct {
-	diebase.DieObjectMutBase[*APIService, *APIServiceDie, *APIServiceDieMut]
+	diebase.DieMutBase[*APIService, *APIServiceDie]
 }
 
-func (*APIServiceDie) DieFrom(b diebase.DieBase[*APIService, *APIServiceDie, *APIServiceDieMut]) *APIServiceDie {
-	return &APIServiceDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *APIServiceDie) DieStamp(fn func(m *APIServiceDieMut)) *APIServiceDie {
+	m, out := new(APIServiceDieMut), new(APIServiceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*APIServiceDieMut) DieFrom(b diebase.DieMutBase[*APIService, *APIServiceDie, *APIServiceDieMut]) *APIServiceDieMut {
-	return &APIServiceDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *APIServiceDie) DieMutable() *APIServiceDieMut {
+	m := new(APIServiceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var APIServiceBlank = diebase.BlankOf[APIService, *APIServiceDie, *APIServiceDieMut](APIService{TypeMeta: metav1.TypeMeta{APIVersion: "apiregistration.k8s.io/v1", Kind: "APIService"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *APIServiceDie) Equal(o *APIServiceDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIServiceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type aPIServiceFieldsTable struct {
-	Kind       diefields.Field[*APIService, string]
-	APIVersion diefields.Field[*APIService, string]
-	Metadata   diefields.Struct[*APIService, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*APIService, *APIServiceSpecDie, *APIServiceSpecDieMut]
-	Status     diefields.Struct[*APIService, *APIServiceStatusDie, *APIServiceStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *APIServiceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *APIServiceDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *APIServiceDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *APIServiceDie) GetObjectMeta() metav1.Object { return d }
+func (d *APIServiceDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *APIServiceDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *APIServiceDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *APIServiceDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *APIServiceDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *APIServiceDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *APIServiceDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *APIServiceDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *APIServiceDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *APIServiceDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *APIServiceDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *APIServiceDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *APIServiceDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *APIServiceDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *APIServiceDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *APIServiceDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *APIServiceDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *APIServiceDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *APIServiceDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *APIServiceDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *APIServiceDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *APIServiceDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *APIServiceDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *APIServiceDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *APIServiceDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *APIServiceDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *APIServiceDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *APIServiceDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *APIServiceDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *APIServiceDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var aPIServiceFields = &diefields.Table[*aPIServiceFieldsTable]{Build: func() (f *aPIServiceFieldsTable) {
-	f = new(aPIServiceFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*APIService, string]("kind")
-	f.APIVersion = diefields.NewField[*APIService, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*APIService, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*APIService, *APIServiceSpecDie, *APIServiceSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*APIService, *APIServiceStatusDie, *APIServiceStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIServiceDie) DieValue(*APIService) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *APIServiceDieMut) DieStamp(fn func(m *APIServiceDieMut)) *APIServiceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *APIServiceDieMut) DieReadOnly() *APIServiceDie {
+	out := new(APIServiceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *APIServiceDieMut) Equal(o *APIServiceDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIServiceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *APIServiceDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *APIServiceDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *APIServiceDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *APIServiceDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *APIServiceDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *APIServiceDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *APIServiceDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *APIServiceDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *APIServiceDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *APIServiceDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *APIServiceDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *APIServiceDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *APIServiceDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *APIServiceDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *APIServiceDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *APIServiceDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *APIServiceDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *APIServiceDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *APIServiceDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *APIServiceDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *APIServiceDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *APIServiceDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *APIServiceDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *APIServiceDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *APIServiceDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *APIServiceDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *APIServiceDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *APIServiceDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *APIServiceDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *APIServiceDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *APIServiceDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *APIServiceDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *APIServiceDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *APIServiceDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIServiceDieMut) DieValue(*APIService) {}
+
+var APIServiceBlank = diebase.BlankOf(new(APIServiceDie), APIService{TypeMeta: metav1.TypeMeta{APIVersion: "apiregistration.k8s.io/v1", Kind: "APIService"}})
+
+var aPIServiceFields = diefields.Table{Of: (*APIService)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*APIServiceSpecDie)(nil), DieMut: (*APIServiceSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*APIServiceStatusDie)(nil), DieMut: (*APIServiceStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -90,32 +256,36 @@ var aPIServiceFields = &diefields.Table[*aPIServiceFieldsTable]{Build: func() (f
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *APIServiceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceFields.Get().Kind)
+func (d *APIServiceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *APIServiceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceFields.Get().APIVersion)
+func (d *APIServiceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceFields, 1)
+	return v
 }
 
 // Standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *APIServiceDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, aPIServiceFields.Get().Metadata)
+	return diefields.Child(d, &aPIServiceFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // Spec contains information for locating and communicating with a server
 func (d *APIServiceDie) Spec() *APIServiceSpecDie {
-	return diefields.Child(d, aPIServiceFields.Get().Spec)
+	return diefields.Child(d, &aPIServiceFields, 3).(*APIServiceSpecDie)
 }
 
 // Status contains derived information about an API server
 func (d *APIServiceDie) Status() *APIServiceStatusDie {
-	return diefields.Child(d, aPIServiceFields.Get().Status)
+	return diefields.Child(d, &aPIServiceFields, 4).(*APIServiceStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -123,32 +293,36 @@ func (d *APIServiceDie) Status() *APIServiceStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *APIServiceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceFields.Get().Kind)
+func (d *APIServiceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *APIServiceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceFields.Get().APIVersion)
+func (d *APIServiceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceFields, 1)
+	return v
 }
 
 // Standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *APIServiceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, aPIServiceFields.Get().Metadata)
+	return diefields.ChildMut(d, &aPIServiceFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // Spec contains information for locating and communicating with a server
 func (d *APIServiceDieMut) Spec() *APIServiceSpecDieMut {
-	return diefields.ChildMut(d, aPIServiceFields.Get().Spec)
+	return diefields.ChildMut(d, &aPIServiceFields, 3).(*APIServiceSpecDieMut)
 }
 
 // Status contains derived information about an API server
 func (d *APIServiceDieMut) Status() *APIServiceStatusDieMut {
-	return diefields.ChildMut(d, aPIServiceFields.Get().Status)
+	return diefields.ChildMut(d, &aPIServiceFields, 4).(*APIServiceStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -159,7 +333,7 @@ func (d *APIServiceDieMut) Status() *APIServiceStatusDieMut {
 // APIServiceConditionDie is immutable: it reads.
 // [APIServiceConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceConditionDie struct {
-	diebase.DieBase[*APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]
+	diebase.DieBase[*APIServiceCondition, *APIServiceConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -167,91 +341,149 @@ type APIServiceConditionDie struct {
 
 // APIServiceConditionDieMut is the mutable die of [APIServiceCondition]: see [APIServiceConditionDie].
 type APIServiceConditionDieMut struct {
-	diebase.DieMutBase[*APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]
+	diebase.DieMutBase[*APIServiceCondition, *APIServiceConditionDie]
 }
 
-func (*APIServiceConditionDie) DieFrom(b diebase.DieBase[*APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]) *APIServiceConditionDie {
-	return &APIServiceConditionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *APIServiceConditionDie) DieStamp(fn func(m *APIServiceConditionDieMut)) *APIServiceConditionDie {
+	m, out := new(APIServiceConditionDieMut), new(APIServiceConditionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*APIServiceConditionDieMut) DieFrom(b diebase.DieMutBase[*APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]) *APIServiceConditionDieMut {
-	return &APIServiceConditionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *APIServiceConditionDie) DieMutable() *APIServiceConditionDieMut {
+	m := new(APIServiceConditionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var APIServiceConditionBlank = diebase.Blank[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *APIServiceConditionDie) Equal(o *APIServiceConditionDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIServiceConditionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type aPIServiceConditionFieldsTable struct {
-	Type               diefields.Field[*APIServiceCondition, APIServiceConditionType]
-	Status             diefields.Field[*APIServiceCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[*APIServiceCondition, diemetav1.Time]
-	Reason             diefields.Field[*APIServiceCondition, string]
-	Message            diefields.Field[*APIServiceCondition, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *APIServiceConditionDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIServiceConditionDie) DieValue(*APIServiceCondition) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *APIServiceConditionDieMut) DieStamp(fn func(m *APIServiceConditionDieMut)) *APIServiceConditionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var aPIServiceConditionFields = &diefields.Table[*aPIServiceConditionFieldsTable]{Build: func() (f *aPIServiceConditionFieldsTable) {
-	f = new(aPIServiceConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*APIServiceCondition, APIServiceConditionType]("type")
-	f.Status = diefields.NewField[*APIServiceCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[*APIServiceCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*APIServiceCondition, string]("reason")
-	f.Message = diefields.NewField[*APIServiceCondition, string]("message")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *APIServiceConditionDieMut) DieReadOnly() *APIServiceConditionDie {
+	out := new(APIServiceConditionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *APIServiceConditionDieMut) Equal(o *APIServiceConditionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIServiceConditionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *APIServiceConditionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIServiceConditionDieMut) DieValue(*APIServiceCondition) {}
+
+var APIServiceConditionBlank = diebase.BlankOf(new(APIServiceConditionDie), nil)
+
+var aPIServiceConditionFields = diefields.Table{Of: (*APIServiceCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*APIServiceConditionType)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // Type is the type of the condition.
-func (d *APIServiceConditionDie) Type() diefields.Value[APIServiceConditionType] {
-	return diefields.ValueOf(d, aPIServiceConditionFields.Get().Type)
+func (d *APIServiceConditionDie) Type() *APIServiceConditionTypeValue {
+	v := new(APIServiceConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 0)
+	return v
 }
 
 // Status is the status of the condition.
 // Can be True, False, Unknown.
-func (d *APIServiceConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, aPIServiceConditionFields.Get().Status)
+func (d *APIServiceConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 1)
+	return v
 }
 
 // Last time the condition transitioned from one status to another.
-func (d *APIServiceConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, aPIServiceConditionFields.Get().LastTransitionTime)
+func (d *APIServiceConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 2)
+	return v
 }
 
 // Unique, one-word, CamelCase reason for the condition's last transition.
-func (d *APIServiceConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceConditionFields.Get().Reason)
+func (d *APIServiceConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 3)
+	return v
 }
 
 // Human-readable message indicating details about last transition.
-func (d *APIServiceConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceConditionFields.Get().Message)
+func (d *APIServiceConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 4)
+	return v
 }
 
 // Type is the type of the condition.
-func (d *APIServiceConditionDieMut) Type() diefields.ValueMut[APIServiceConditionType] {
-	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().Type)
+func (d *APIServiceConditionDieMut) Type() *APIServiceConditionTypeValueMut {
+	v := new(APIServiceConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 0)
+	return v
 }
 
 // Status is the status of the condition.
 // Can be True, False, Unknown.
-func (d *APIServiceConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().Status)
+func (d *APIServiceConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 1)
+	return v
 }
 
 // Last time the condition transitioned from one status to another.
-func (d *APIServiceConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().LastTransitionTime)
+func (d *APIServiceConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 2)
+	return v
 }
 
 // Unique, one-word, CamelCase reason for the condition's last transition.
-func (d *APIServiceConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().Reason)
+func (d *APIServiceConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 3)
+	return v
 }
 
 // Human-readable message indicating details about last transition.
-func (d *APIServiceConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().Message)
+func (d *APIServiceConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 4)
+	return v
 }
 
 // APIServiceList is a list of APIService objects.
@@ -285,7 +517,7 @@ func NewAPIServiceListMut(items ...*APIServiceDieMut) *APIServiceListDieMut {
 // APIServiceSpecDie is immutable: it reads.
 // [APIServiceSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceSpecDie struct {
-	diebase.DieBase[*APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]
+	diebase.DieBase[*APIServiceSpec, *APIServiceSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -293,43 +525,75 @@ type APIServiceSpecDie struct {
 
 // APIServiceSpecDieMut is the mutable die of [APIServiceSpec]: see [APIServiceSpecDie].
 type APIServiceSpecDieMut struct {
-	diebase.DieMutBase[*APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]
+	diebase.DieMutBase[*APIServiceSpec, *APIServiceSpecDie]
 }
 
-func (*APIServiceSpecDie) DieFrom(b diebase.DieBase[*APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]) *APIServiceSpecDie {
-	return &APIServiceSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *APIServiceSpecDie) DieStamp(fn func(m *APIServiceSpecDieMut)) *APIServiceSpecDie {
+	m, out := new(APIServiceSpecDieMut), new(APIServiceSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*APIServiceSpecDieMut) DieFrom(b diebase.DieMutBase[*APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]) *APIServiceSpecDieMut {
-	return &APIServiceSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *APIServiceSpecDie) DieMutable() *APIServiceSpecDieMut {
+	m := new(APIServiceSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var APIServiceSpecBlank = diebase.Blank[APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *APIServiceSpecDie) Equal(o *APIServiceSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIServiceSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type aPIServiceSpecFieldsTable struct {
-	Service               diefields.Struct[*APIServiceSpec, *ServiceReferenceDie, *ServiceReferenceDieMut]
-	Group                 diefields.Field[*APIServiceSpec, string]
-	Version               diefields.Field[*APIServiceSpec, string]
-	InsecureSkipTLSVerify diefields.Field[*APIServiceSpec, bool]
-	CABundle              diefields.Field[*APIServiceSpec, []byte]
-	GroupPriorityMinimum  diefields.Field[*APIServiceSpec, int32]
-	VersionPriority       diefields.Field[*APIServiceSpec, int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *APIServiceSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIServiceSpecDie) DieValue(*APIServiceSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *APIServiceSpecDieMut) DieStamp(fn func(m *APIServiceSpecDieMut)) *APIServiceSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var aPIServiceSpecFields = &diefields.Table[*aPIServiceSpecFieldsTable]{Build: func() (f *aPIServiceSpecFieldsTable) {
-	f = new(aPIServiceSpecFieldsTable)
-	_ = annotated
-	f.Service = diefields.NewStruct[*APIServiceSpec, *ServiceReferenceDie, *ServiceReferenceDieMut]("service")
-	f.Group = diefields.NewField[*APIServiceSpec, string]("group")
-	f.Version = diefields.NewField[*APIServiceSpec, string]("version")
-	f.InsecureSkipTLSVerify = diefields.NewField[*APIServiceSpec, bool]("insecureSkipTLSVerify")
-	f.CABundle = diefields.NewField[*APIServiceSpec, []byte]("caBundle")
-	f.GroupPriorityMinimum = diefields.NewField[*APIServiceSpec, int32]("groupPriorityMinimum")
-	f.VersionPriority = diefields.NewField[*APIServiceSpec, int32]("versionPriority")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *APIServiceSpecDieMut) DieReadOnly() *APIServiceSpecDie {
+	out := new(APIServiceSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *APIServiceSpecDieMut) Equal(o *APIServiceSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIServiceSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *APIServiceSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIServiceSpecDieMut) DieValue(*APIServiceSpec) {}
+
+var APIServiceSpecBlank = diebase.BlankOf(new(APIServiceSpecDie), nil)
+
+var aPIServiceSpecFields = diefields.Table{Of: (*APIServiceSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "service", Kind: diefields.Struct, Die: (*ServiceReferenceDie)(nil), DieMut: (*ServiceReferenceDieMut)(nil)},
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "version", Type: (*string)(nil)},
+	{Wire: "insecureSkipTLSVerify", Type: (*bool)(nil)},
+	{Wire: "caBundle", Type: (*[]byte)(nil)},
+	{Wire: "groupPriorityMinimum", Type: (*int32)(nil)},
+	{Wire: "versionPriority", Type: (*int32)(nil)},
 }}
 
 // Service is a reference to the service for this API server.  It must communicate
@@ -337,29 +601,37 @@ var aPIServiceSpecFields = &diefields.Table[*aPIServiceSpecFieldsTable]{Build: f
 // If the Service is nil, that means the handling for the API groupversion is handled locally on this server.
 // The call will simply delegate to the normal handler chain to be fulfilled.
 func (d *APIServiceSpecDie) Service() *ServiceReferenceDie {
-	return diefields.Child(d, aPIServiceSpecFields.Get().Service)
+	return diefields.Child(d, &aPIServiceSpecFields, 0).(*ServiceReferenceDie)
 }
 
 // Group is the API group name this server hosts
-func (d *APIServiceSpecDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().Group)
+func (d *APIServiceSpecDie) Group() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 1)
+	return v
 }
 
 // Version is the API version this server hosts.  For example, "v1"
-func (d *APIServiceSpecDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().Version)
+func (d *APIServiceSpecDie) Version() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 2)
+	return v
 }
 
 // InsecureSkipTLSVerify disables TLS certificate verification when communicating with this server.
 // This is strongly discouraged.  You should use the CABundle instead.
-func (d *APIServiceSpecDie) InsecureSkipTLSVerify() diefields.Value[bool] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().InsecureSkipTLSVerify)
+func (d *APIServiceSpecDie) InsecureSkipTLSVerify() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 3)
+	return v
 }
 
 // CABundle is a PEM encoded CA bundle which will be used to validate an API server's serving certificate.
 // If unspecified, system trust roots on the apiserver are used.
-func (d *APIServiceSpecDie) CABundle() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().CABundle)
+func (d *APIServiceSpecDie) CABundle() *diefields.ByteSliceValue {
+	v := new(diefields.ByteSliceValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 4)
+	return v
 }
 
 // GroupPriorityMinimum is the priority this group should have at least. Higher priority means that the group is preferred by clients over lower priority ones.
@@ -368,8 +640,10 @@ func (d *APIServiceSpecDie) CABundle() diefields.Value[[]byte] {
 // The secondary sort is based on the alphabetical comparison of the name of the object.  (v1.bar before v1.foo)
 // We'd recommend something like: *.k8s.io (except extensions) at 18000 and
 // PaaSes (OpenShift, Deis) are recommended to be in the 2000s
-func (d *APIServiceSpecDie) GroupPriorityMinimum() diefields.Value[int32] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().GroupPriorityMinimum)
+func (d *APIServiceSpecDie) GroupPriorityMinimum() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 5)
+	return v
 }
 
 // VersionPriority controls the ordering of this API version inside of its group.  Must be greater than zero.
@@ -382,8 +656,10 @@ func (d *APIServiceSpecDie) GroupPriorityMinimum() diefields.Value[int32] {
 // by GA > beta > alpha (where GA is a version with no suffix such as beta or alpha), and then by comparing major
 // version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
-func (d *APIServiceSpecDie) VersionPriority() diefields.Value[int32] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().VersionPriority)
+func (d *APIServiceSpecDie) VersionPriority() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 6)
+	return v
 }
 
 // Service is a reference to the service for this API server.  It must communicate
@@ -391,29 +667,37 @@ func (d *APIServiceSpecDie) VersionPriority() diefields.Value[int32] {
 // If the Service is nil, that means the handling for the API groupversion is handled locally on this server.
 // The call will simply delegate to the normal handler chain to be fulfilled.
 func (d *APIServiceSpecDieMut) Service() *ServiceReferenceDieMut {
-	return diefields.ChildMut(d, aPIServiceSpecFields.Get().Service)
+	return diefields.ChildMut(d, &aPIServiceSpecFields, 0).(*ServiceReferenceDieMut)
 }
 
 // Group is the API group name this server hosts
-func (d *APIServiceSpecDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().Group)
+func (d *APIServiceSpecDieMut) Group() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 1)
+	return v
 }
 
 // Version is the API version this server hosts.  For example, "v1"
-func (d *APIServiceSpecDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().Version)
+func (d *APIServiceSpecDieMut) Version() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 2)
+	return v
 }
 
 // InsecureSkipTLSVerify disables TLS certificate verification when communicating with this server.
 // This is strongly discouraged.  You should use the CABundle instead.
-func (d *APIServiceSpecDieMut) InsecureSkipTLSVerify() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().InsecureSkipTLSVerify)
+func (d *APIServiceSpecDieMut) InsecureSkipTLSVerify() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 3)
+	return v
 }
 
 // CABundle is a PEM encoded CA bundle which will be used to validate an API server's serving certificate.
 // If unspecified, system trust roots on the apiserver are used.
-func (d *APIServiceSpecDieMut) CABundle() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().CABundle)
+func (d *APIServiceSpecDieMut) CABundle() *diefields.ByteSliceValueMut {
+	v := new(diefields.ByteSliceValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 4)
+	return v
 }
 
 // GroupPriorityMinimum is the priority this group should have at least. Higher priority means that the group is preferred by clients over lower priority ones.
@@ -422,8 +706,10 @@ func (d *APIServiceSpecDieMut) CABundle() diefields.ValueMut[[]byte] {
 // The secondary sort is based on the alphabetical comparison of the name of the object.  (v1.bar before v1.foo)
 // We'd recommend something like: *.k8s.io (except extensions) at 18000 and
 // PaaSes (OpenShift, Deis) are recommended to be in the 2000s
-func (d *APIServiceSpecDieMut) GroupPriorityMinimum() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().GroupPriorityMinimum)
+func (d *APIServiceSpecDieMut) GroupPriorityMinimum() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 5)
+	return v
 }
 
 // VersionPriority controls the ordering of this API version inside of its group.  Must be greater than zero.
@@ -436,8 +722,10 @@ func (d *APIServiceSpecDieMut) GroupPriorityMinimum() diefields.ValueMut[int32] 
 // by GA > beta > alpha (where GA is a version with no suffix such as beta or alpha), and then by comparing major
 // version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
-func (d *APIServiceSpecDieMut) VersionPriority() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().VersionPriority)
+func (d *APIServiceSpecDieMut) VersionPriority() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 6)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -448,7 +736,7 @@ func (d *APIServiceSpecDieMut) VersionPriority() diefields.ValueMut[int32] {
 // APIServiceStatusDie is immutable: it reads.
 // [APIServiceStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceStatusDie struct {
-	diebase.DieBase[*APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]
+	diebase.DieBase[*APIServiceStatus, *APIServiceStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -456,41 +744,79 @@ type APIServiceStatusDie struct {
 
 // APIServiceStatusDieMut is the mutable die of [APIServiceStatus]: see [APIServiceStatusDie].
 type APIServiceStatusDieMut struct {
-	diebase.DieMutBase[*APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]
+	diebase.DieMutBase[*APIServiceStatus, *APIServiceStatusDie]
 }
 
-func (*APIServiceStatusDie) DieFrom(b diebase.DieBase[*APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]) *APIServiceStatusDie {
-	return &APIServiceStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *APIServiceStatusDie) DieStamp(fn func(m *APIServiceStatusDieMut)) *APIServiceStatusDie {
+	m, out := new(APIServiceStatusDieMut), new(APIServiceStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*APIServiceStatusDieMut) DieFrom(b diebase.DieMutBase[*APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]) *APIServiceStatusDieMut {
-	return &APIServiceStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *APIServiceStatusDie) DieMutable() *APIServiceStatusDieMut {
+	m := new(APIServiceStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var APIServiceStatusBlank = diebase.Blank[APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *APIServiceStatusDie) Equal(o *APIServiceStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIServiceStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type aPIServiceStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*APIServiceStatus, APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut, APIServiceConditionType]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *APIServiceStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIServiceStatusDie) DieValue(*APIServiceStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *APIServiceStatusDieMut) DieStamp(fn func(m *APIServiceStatusDieMut)) *APIServiceStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var aPIServiceStatusFields = &diefields.Table[*aPIServiceStatusFieldsTable]{Build: func() (f *aPIServiceStatusFieldsTable) {
-	f = new(aPIServiceStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*APIServiceStatus, APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]("conditions", func(k APIServiceConditionType) []any { return []any{k} }, func(e APIServiceCondition) APIServiceConditionType { return e.Type })
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *APIServiceStatusDieMut) DieReadOnly() *APIServiceStatusDie {
+	out := new(APIServiceStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *APIServiceStatusDieMut) Equal(o *APIServiceStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIServiceStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *APIServiceStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIServiceStatusDieMut) DieValue(*APIServiceStatus) {}
+
+var APIServiceStatusBlank = diebase.BlankOf(new(APIServiceStatusDie), nil)
+
+var aPIServiceStatusFields = diefields.Table{Of: (*APIServiceStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*APIServiceCondition)(nil), Die: (*APIServiceConditionDie)(nil), DieMut: (*APIServiceConditionDieMut)(nil)},
 }}
 
 // Current service state of apiService.
 func (d *APIServiceStatusDie) Conditions() *APIServiceConditionListMap {
-	return diefields.ListMapOf(d, aPIServiceStatusFields.Get().Conditions)
+	return &APIServiceConditionListMap{ListMapBase: diefields.ListMapOf(d, &aPIServiceStatusFields, 0)}
 }
 
 // Current service state of apiService.
 func (d *APIServiceStatusDieMut) Conditions() *APIServiceConditionListMapMut {
-	return diefields.ListMapMutOf(d, aPIServiceStatusFields.Get().Conditions)
+	return &APIServiceConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &aPIServiceStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -501,7 +827,7 @@ func (d *APIServiceStatusDieMut) Conditions() *APIServiceConditionListMapMut {
 // ServiceReferenceDie is immutable: it reads.
 // [ServiceReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceReferenceDie struct {
-	diebase.DieBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	diebase.DieBase[*ServiceReference, *ServiceReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -509,69 +835,117 @@ type ServiceReferenceDie struct {
 
 // ServiceReferenceDieMut is the mutable die of [ServiceReference]: see [ServiceReferenceDie].
 type ServiceReferenceDieMut struct {
-	diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie]
 }
 
-func (*ServiceReferenceDie) DieFrom(b diebase.DieBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDie {
-	return &ServiceReferenceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ServiceReferenceDie) DieStamp(fn func(m *ServiceReferenceDieMut)) *ServiceReferenceDie {
+	m, out := new(ServiceReferenceDieMut), new(ServiceReferenceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDieMut {
-	return &ServiceReferenceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ServiceReferenceDie) DieMutable() *ServiceReferenceDieMut {
+	m := new(ServiceReferenceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ServiceReferenceBlank = diebase.Blank[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ServiceReferenceDie) Equal(o *ServiceReferenceDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServiceReferenceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type serviceReferenceFieldsTable struct {
-	Namespace diefields.Field[*ServiceReference, string]
-	Name      diefields.Field[*ServiceReference, string]
-	Port      diefields.Field[*ServiceReference, *int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ServiceReferenceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServiceReferenceDie) DieValue(*ServiceReference) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ServiceReferenceDieMut) DieStamp(fn func(m *ServiceReferenceDieMut)) *ServiceReferenceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var serviceReferenceFields = &diefields.Table[*serviceReferenceFieldsTable]{Build: func() (f *serviceReferenceFieldsTable) {
-	f = new(serviceReferenceFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*ServiceReference, string]("namespace")
-	f.Name = diefields.NewField[*ServiceReference, string]("name")
-	f.Port = diefields.NewField[*ServiceReference, *int32]("port")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ServiceReferenceDieMut) DieReadOnly() *ServiceReferenceDie {
+	out := new(ServiceReferenceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ServiceReferenceDieMut) Equal(o *ServiceReferenceDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServiceReferenceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ServiceReferenceDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServiceReferenceDieMut) DieValue(*ServiceReference) {}
+
+var ServiceReferenceBlank = diebase.BlankOf(new(ServiceReferenceDie), nil)
+
+var serviceReferenceFields = diefields.Table{Of: (*ServiceReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "port", Type: (**int32)(nil)},
 }}
 
 // Namespace is the namespace of the service
-func (d *ServiceReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceReferenceFields.Get().Namespace)
+func (d *ServiceReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 0)
+	return v
 }
 
 // Name is the name of the service
-func (d *ServiceReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceReferenceFields.Get().Name)
+func (d *ServiceReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 1)
+	return v
 }
 
 // If specified, the port on the service that hosting webhook.
 // Default to 443 for backward compatibility.
 // `port` should be a valid port number (1-65535, inclusive).
-func (d *ServiceReferenceDie) Port() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, serviceReferenceFields.Get().Port)
+func (d *ServiceReferenceDie) Port() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 2)
+	return v
 }
 
 // Namespace is the namespace of the service
-func (d *ServiceReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceReferenceFields.Get().Namespace)
+func (d *ServiceReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 0)
+	return v
 }
 
 // Name is the name of the service
-func (d *ServiceReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceReferenceFields.Get().Name)
+func (d *ServiceReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 1)
+	return v
 }
 
 // If specified, the port on the service that hosting webhook.
 // Default to 443 for backward compatibility.
 // `port` should be a valid port number (1-65535, inclusive).
-func (d *ServiceReferenceDieMut) Port() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, serviceReferenceFields.Get().Port)
+func (d *ServiceReferenceDieMut) Port() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 2)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -617,11 +991,246 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"APIService": {Plural: "apiservices", Singular: "apiservice", Subresources: []string{"status"}},
 })
 
-// APIServiceConditionListMap is the list map of an immutable die's APIServiceCondition elements, keyed by type.
-type APIServiceConditionListMap = diefields.ListMap[APIServiceCondition, *APIServiceConditionDie, APIServiceConditionType]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// APIServiceConditionListMapMut is the list map of a mutable die's APIServiceCondition elements, keyed by type.
-type APIServiceConditionListMapMut = diefields.ListMapMut[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut, APIServiceConditionType]
+// APIServiceConditionListMap is the list map of an immutable die's APIServiceCondition elements, keyed
+// by type: see [diefields.ListMap].
+type APIServiceConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*APIServiceConditionListMap) DieValue(*[]APIServiceCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *APIServiceConditionListMap) Get() []APIServiceCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]APIServiceCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *APIServiceConditionListMap) At(k APIServiceConditionType) *APIServiceConditionDie {
+	d := new(APIServiceConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *APIServiceConditionListMap) Has(k APIServiceConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *APIServiceConditionListMap) Lookup(k APIServiceConditionType) (*APIServiceConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *APIServiceConditionListMap) Keys() []APIServiceConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]APIServiceCondition)
+	keys := make([]APIServiceConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *APIServiceConditionListMap) All() iter.Seq2[APIServiceConditionType, *APIServiceConditionDie] {
+	return func(yield func(APIServiceConditionType, *APIServiceConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// APIServiceConditionListMapMut is the list map of a mutable die's APIServiceCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type APIServiceConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*APIServiceConditionListMapMut) DieValue(*[]APIServiceCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *APIServiceConditionListMapMut) Get() []APIServiceCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]APIServiceCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *APIServiceConditionListMapMut) At(k APIServiceConditionType) *APIServiceConditionDieMut {
+	d := new(APIServiceConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *APIServiceConditionListMapMut) Has(k APIServiceConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *APIServiceConditionListMapMut) Lookup(k APIServiceConditionType) (*APIServiceConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *APIServiceConditionListMapMut) Keys() []APIServiceConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]APIServiceCondition)
+	keys := make([]APIServiceConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *APIServiceConditionListMapMut) All() iter.Seq2[APIServiceConditionType, *APIServiceConditionDieMut] {
+	return func(yield func(APIServiceConditionType, *APIServiceConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *APIServiceConditionListMapMut) DieReadOnly() *APIServiceConditionListMap {
+	return &APIServiceConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *APIServiceConditionListMapMut) Remove(k APIServiceConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *APIServiceConditionListMapMut) Set(c APIServiceCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *APIServiceConditionListMapMut) Replace(src diebase.LocatedAs[[]APIServiceCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *APIServiceConditionListMapMut) DieObserveEach(fn func(e *APIServiceConditionDieMut, c diebase.Change[*APIServiceConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(APIServiceConditionDieMut), new(APIServiceConditionDie), new(APIServiceConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*APIServiceConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// APIServiceConditionTypeValue is the handle of a leaf of type APIServiceConditionType of an immutable die: see
+// [diefields.Value].
+type APIServiceConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*APIServiceConditionTypeValue) DieValue(*APIServiceConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *APIServiceConditionTypeValue) Get() APIServiceConditionType {
+	return diefields.ReadValue(&v.ValueBase).(APIServiceConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *APIServiceConditionTypeValue) Lookup() (APIServiceConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// APIServiceConditionTypeValueMut is the handle of a leaf of type APIServiceConditionType of a mutable die: see
+// [diefields.ValueMut].
+type APIServiceConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*APIServiceConditionTypeValueMut) DieValue(*APIServiceConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *APIServiceConditionTypeValueMut) Get() APIServiceConditionType {
+	return diefields.ReadValue(&v.ValueBase).(APIServiceConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *APIServiceConditionTypeValueMut) Lookup() (APIServiceConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *APIServiceConditionTypeValueMut) DieReadOnly() *APIServiceConditionTypeValue {
+	return &APIServiceConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *APIServiceConditionTypeValueMut) Set(x APIServiceConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *APIServiceConditionTypeValueMut) Replace(src diebase.LocatedAs[APIServiceConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValue is the handle of a leaf of type ConditionStatus of an immutable die: see
+// [diefields.Value].
+type ConditionStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValue) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValue) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValue) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValueMut is the handle of a leaf of type ConditionStatus of a mutable die: see
+// [diefields.ValueMut].
+type ConditionStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValueMut) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValueMut) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
+	return &ConditionStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionStatusValueMut) Set(x ConditionStatus) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionStatusValueMut) Replace(src diebase.LocatedAs[ConditionStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -647,10 +1256,10 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/kube-aggregator/pkg/apis/apiregistration/v1",
 	},
 	Tables: func() {
-		aPIServiceFields.Get()
-		aPIServiceConditionFields.Get()
-		aPIServiceSpecFields.Get()
-		aPIServiceStatusFields.Get()
-		serviceReferenceFields.Get()
+		aPIServiceFields.Build()
+		aPIServiceConditionFields.Build()
+		aPIServiceSpecFields.Build()
+		aPIServiceStatusFields.Build()
+		serviceReferenceFields.Build()
 	},
 })

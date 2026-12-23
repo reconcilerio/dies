@@ -88,8 +88,8 @@ properties:
 	version.Served().Set(true)
 	version.Storage().Set(true)
 	if err := errors.Join(
-		version.Schema().OpenAPIV3Schema().DieFeed(schema.DieRelease()),
-		version.Subresources().Status().DieFeed(&apiextensionsv1.CustomResourceSubresourceStatus{}),
+		die.Feed(version.Schema().OpenAPIV3Schema(), die.Release(schema)),
+		die.Feed(version.Subresources().Status(), &apiextensionsv1.CustomResourceSubresourceStatus{}),
 	); err != nil {
 		return nil, err
 	}
@@ -104,7 +104,7 @@ properties:
 		names.Singular().Set("widget")
 		d.Spec().Versions().Set(version)
 	})
-	return crd.DieRelease(), nil
+	return die.Release(crd), nil
 }
 
 // SprocketCRD is the CRD for examples/sprocket, with v1 and v2, the storage
@@ -133,12 +133,12 @@ properties:
 		d.Served().Set(true)
 		d.Storage().Set(storage)
 		if err := errors.Join(
-			d.Schema().OpenAPIV3Schema().DieFeed(schema.DieRelease()),
-			d.Subresources().Status().DieFeed(&apiextensionsv1.CustomResourceSubresourceStatus{}),
+			die.Feed(d.Schema().OpenAPIV3Schema(), die.Release(schema)),
+			die.Feed(d.Subresources().Status(), &apiextensionsv1.CustomResourceSubresourceStatus{}),
 		); err != nil {
 			return nil, err
 		}
-		return d.DieImmutable(), nil
+		return die.Immutable(d), nil
 	}
 	v1, err := version("v1", false, `
       size: {type: integer, format: int32}
@@ -174,5 +174,5 @@ properties:
 		webhook.ClientConfig().CABundle().Set(caBundle)
 		webhook.ConversionReviewVersions().SetValue("v1")
 	})
-	return crd.DieRelease(), nil
+	return die.Release(crd), nil
 }

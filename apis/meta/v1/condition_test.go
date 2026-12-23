@@ -21,6 +21,7 @@ import (
 
 	dieadmissionregistrationv1 "reconciler.io/dies/apis/v2/admissionregistration/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	"reconciler.io/dies/v2/die"
 	diefields "reconciler.io/dies/v2/die/fields"
 )
 
@@ -150,7 +151,7 @@ func TestConditionHelpersOfAMutableDieReadItsWrites(t *testing.T) {
 	c.Status().Set(diemetav1.ConditionFalse)
 	c.ObservedGeneration().Set(1)
 	if !c.IsFalse() || c.IsTrue() || c.IsUnknown() || c.IsStale() {
-		t.Errorf("condition %+v", *c.DieRelease())
+		t.Errorf("condition %+v", *die.Release(c))
 	}
 
 	c.Status().Set(diemetav1.ConditionTrue)
@@ -167,9 +168,9 @@ func TestConditionHelpersOfAMutableDieReadItsWrites(t *testing.T) {
 // mutable die marks it.
 func TestConditionMarkOfAnImmutableDieMarksACopy(t *testing.T) {
 	type marked interface {
-		Status() diefields.Value[diemetav1.ConditionStatus]
-		Reason() diefields.Value[string]
-		Message() diefields.Value[string]
+		Status() *diemetav1.ConditionStatusValue
+		Reason() *diefields.StringValue
+		Message() *diefields.StringValue
 	}
 	tests := []struct {
 		name   string
@@ -219,12 +220,12 @@ func TestConditionMarkOfAnImmutableDieMarksACopy(t *testing.T) {
 			out := tt.mark(c)
 			check(t, out, tt.status)
 			if c.Status().Get() != "" || c.Reason().Get() != "" || c.Message().Get() != "" {
-				t.Errorf("the immutable die was marked: %v", c.DieRelease())
+				t.Errorf("the immutable die was marked: %v", die.Release(c))
 			}
 			m := c.DieMutable()
 			mout := tt.markM(m)
-			check(t, m.DieImmutable(), tt.status)
-			check(t, mout.DieImmutable(), tt.status)
+			check(t, die.Immutable(m), tt.status)
+			check(t, die.Immutable(mout), tt.status)
 		})
 	}
 }

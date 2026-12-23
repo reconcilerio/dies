@@ -428,7 +428,7 @@ func TestApplyStatus(t *testing.T) {
 	})
 	for name, cfg := range map[string]runtime.ApplyConfiguration{
 		"client-go's":                die.MustReleaseApplyConfigurationAs[corev1ac.PodApplyConfiguration](running, die.Subresource("status")),
-		"a die.ApplyConfigurationOf": running.DieMustReleaseApplyConfiguration(die.Subresource("status")),
+		"a die.ApplyConfigurationOf": die.MustReleaseApplyConfiguration(running, die.Subresource("status")),
 	} {
 		got, err := pods.SubResource("status").Apply(ctx, cfg, client.FieldOwner("kubelet"))
 		dietesting.NoError(t, err)
@@ -495,9 +495,9 @@ func TestStatusSubresource(t *testing.T) {
 	}
 	// the status updates above, of no field owner, own the phase, so the
 	// kubelet forces it, as on an API server
-	applied, err := status.Apply(ctx, pod(t, "web", func(m *diecorev1.PodDieMut) {
+	applied, err := status.Apply(ctx, die.MustReleaseApplyConfiguration(pod(t, "web", func(m *diecorev1.PodDieMut) {
 		m.Status().Phase().Set(corev1.PodSucceeded)
-	}).DieMustReleaseApplyConfiguration(die.Subresource("status")), client.FieldOwner("kubelet"), client.ForceOwnership)
+	}), die.Subresource("status")), client.FieldOwner("kubelet"), client.ForceOwnership)
 	dietesting.NoError(t, err)
 	if applied.Status().Phase().Get() != corev1.PodSucceeded || applied.Spec().NodeName().Get() != "node-3" {
 		t.Errorf("status apply: phase %q, nodeName %q", applied.Status().Phase().Get(), applied.Spec().NodeName().Get())

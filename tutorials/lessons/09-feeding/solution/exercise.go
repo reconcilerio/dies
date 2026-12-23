@@ -25,11 +25,11 @@ import (
 // FromYAML returns a die of a Deployment's YAML.
 func FromYAML(data []byte) (*dieappsv1.DeploymentDie, error) {
 	/*mentor:stub
-	// TODO(1): feed the YAML to the blank in a DieStampE, and return its
+	// TODO(1): feed the YAML to the blank in a die.StampE, and return its
 	// error.
 	return nil, nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
 		return die.FeedYAML(m, data)
 	})
 	/*mentor:end*/
@@ -51,7 +51,7 @@ func Value(d *dieappsv1.DeploymentDie) *appsv1.Deployment {
 	// TODO(3): release the die's value.
 	return nil
 	*/
-	return d.DieRelease()
+	return die.Release(d)
 	/*mentor:end*/
 }
 
@@ -70,11 +70,11 @@ func ToJSON(d *dieappsv1.DeploymentDie) ([]byte, error) {
 // know.
 func Rescale(data []byte, replicas int32) ([]byte, error) {
 	/*mentor:stub
-	// TODO(5): feed the JSON to the blank in a DieStampE, and set the
+	// TODO(5): feed the JSON to the blank in a die.StampE, and set the
 	// replicas, then release its JSON with your function above.
 	return nil, nil
 	*/
-	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
 		if err := die.FeedJSON(m, data); err != nil {
 			return err
 		}

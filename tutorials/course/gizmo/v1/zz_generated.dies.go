@@ -24,6 +24,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -40,7 +41,7 @@ import (
 // GizmoDie is immutable: it reads.
 // [GizmoDieMut], its mutable die, also writes, as DieStamp passes it.
 type GizmoDie struct {
-	diebase.DieObjectBase[*Gizmo, *GizmoDie, *GizmoDieMut]
+	diebase.DieBase[*Gizmo, *GizmoDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,39 +49,193 @@ type GizmoDie struct {
 
 // GizmoDieMut is the mutable die of [Gizmo]: see [GizmoDie].
 type GizmoDieMut struct {
-	diebase.DieObjectMutBase[*Gizmo, *GizmoDie, *GizmoDieMut]
+	diebase.DieMutBase[*Gizmo, *GizmoDie]
 }
 
-func (*GizmoDie) DieFrom(b diebase.DieBase[*Gizmo, *GizmoDie, *GizmoDieMut]) *GizmoDie {
-	return &GizmoDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *GizmoDie) DieStamp(fn func(m *GizmoDieMut)) *GizmoDie {
+	m, out := new(GizmoDieMut), new(GizmoDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*GizmoDieMut) DieFrom(b diebase.DieMutBase[*Gizmo, *GizmoDie, *GizmoDieMut]) *GizmoDieMut {
-	return &GizmoDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *GizmoDie) DieMutable() *GizmoDieMut {
+	m := new(GizmoDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var GizmoBlank = diebase.BlankOf[Gizmo, *GizmoDie, *GizmoDieMut](Gizmo{TypeMeta: metav1.TypeMeta{APIVersion: "course.dies.reconciler.io/v1", Kind: "Gizmo"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoDie) Equal(o *GizmoDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type gizmoFieldsTable struct {
-	Kind       diefields.Field[*Gizmo, string]
-	APIVersion diefields.Field[*Gizmo, string]
-	Metadata   diefields.Struct[*Gizmo, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Gizmo, *GizmoSpecDie, *GizmoSpecDieMut]
-	Status     diefields.Struct[*Gizmo, *GizmoStatusDie, *GizmoStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *GizmoDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *GizmoDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *GizmoDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *GizmoDie) GetObjectMeta() metav1.Object { return d }
+func (d *GizmoDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *GizmoDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *GizmoDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *GizmoDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *GizmoDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *GizmoDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *GizmoDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *GizmoDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *GizmoDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *GizmoDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *GizmoDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *GizmoDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *GizmoDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *GizmoDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *GizmoDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *GizmoDie) SetCreationTimestamp(v metav1.Time) { diebase.MetadataOf(d).SetCreationTimestamp(v) }
+func (d *GizmoDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *GizmoDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *GizmoDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *GizmoDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *GizmoDie) GetLabels() map[string]string       { return diebase.MetadataOf(d).GetLabels() }
+func (d *GizmoDie) SetLabels(v map[string]string)      { diebase.MetadataOf(d).SetLabels(v) }
+func (d *GizmoDie) GetAnnotations() map[string]string  { return diebase.MetadataOf(d).GetAnnotations() }
+func (d *GizmoDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *GizmoDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *GizmoDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *GizmoDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *GizmoDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *GizmoDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *GizmoDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var gizmoFields = &diefields.Table[*gizmoFieldsTable]{Build: func() (f *gizmoFieldsTable) {
-	f = new(gizmoFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Gizmo, string]("kind")
-	f.APIVersion = diefields.NewField[*Gizmo, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Gizmo, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Gizmo, *GizmoSpecDie, *GizmoSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Gizmo, *GizmoStatusDie, *GizmoStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoDie) DieValue(*Gizmo) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *GizmoDieMut) DieStamp(fn func(m *GizmoDieMut)) *GizmoDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *GizmoDieMut) DieReadOnly() *GizmoDie {
+	out := new(GizmoDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoDieMut) Equal(o *GizmoDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *GizmoDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *GizmoDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *GizmoDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *GizmoDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *GizmoDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *GizmoDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *GizmoDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *GizmoDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *GizmoDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *GizmoDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *GizmoDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *GizmoDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *GizmoDieMut) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *GizmoDieMut) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *GizmoDieMut) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *GizmoDieMut) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *GizmoDieMut) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *GizmoDieMut) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *GizmoDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *GizmoDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *GizmoDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *GizmoDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *GizmoDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *GizmoDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *GizmoDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *GizmoDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *GizmoDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *GizmoDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *GizmoDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *GizmoDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *GizmoDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *GizmoDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *GizmoDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *GizmoDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoDieMut) DieValue(*Gizmo) {}
+
+var GizmoBlank = diebase.BlankOf(new(GizmoDie), Gizmo{TypeMeta: metav1.TypeMeta{APIVersion: "course.dies.reconciler.io/v1", Kind: "Gizmo"}})
+
+var gizmoFields = diefields.Table{Of: (*Gizmo)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*GizmoSpecDie)(nil), DieMut: (*GizmoSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*GizmoStatusDie)(nil), DieMut: (*GizmoStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -88,51 +243,63 @@ var gizmoFields = &diefields.Table[*gizmoFieldsTable]{Build: func() (f *gizmoFie
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *GizmoDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, gizmoFields.Get().Kind)
+func (d *GizmoDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *GizmoDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, gizmoFields.Get().APIVersion)
+func (d *GizmoDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 1)
+	return v
 }
 
 func (d *GizmoDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, gizmoFields.Get().Metadata)
+	return diefields.Child(d, &gizmoFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *GizmoDie) Spec() *GizmoSpecDie { return diefields.Child(d, gizmoFields.Get().Spec) }
+func (d *GizmoDie) Spec() *GizmoSpecDie { return diefields.Child(d, &gizmoFields, 3).(*GizmoSpecDie) }
 
-func (d *GizmoDie) Status() *GizmoStatusDie { return diefields.Child(d, gizmoFields.Get().Status) }
+func (d *GizmoDie) Status() *GizmoStatusDie {
+	return diefields.Child(d, &gizmoFields, 4).(*GizmoStatusDie)
+}
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *GizmoDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gizmoFields.Get().Kind)
+func (d *GizmoDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *GizmoDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gizmoFields.Get().APIVersion)
+func (d *GizmoDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 1)
+	return v
 }
 
 func (d *GizmoDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, gizmoFields.Get().Metadata)
+	return diefields.ChildMut(d, &gizmoFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
-func (d *GizmoDieMut) Spec() *GizmoSpecDieMut { return diefields.ChildMut(d, gizmoFields.Get().Spec) }
+func (d *GizmoDieMut) Spec() *GizmoSpecDieMut {
+	return diefields.ChildMut(d, &gizmoFields, 3).(*GizmoSpecDieMut)
+}
 
 func (d *GizmoDieMut) Status() *GizmoStatusDieMut {
-	return diefields.ChildMut(d, gizmoFields.Get().Status)
+	return diefields.ChildMut(d, &gizmoFields, 4).(*GizmoStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -141,7 +308,7 @@ func (d *GizmoDieMut) Status() *GizmoStatusDieMut {
 // GizmoSpecDie is immutable: it reads.
 // [GizmoSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type GizmoSpecDie struct {
-	diebase.DieBase[*GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]
+	diebase.DieBase[*GizmoSpec, *GizmoSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -149,65 +316,113 @@ type GizmoSpecDie struct {
 
 // GizmoSpecDieMut is the mutable die of [GizmoSpec]: see [GizmoSpecDie].
 type GizmoSpecDieMut struct {
-	diebase.DieMutBase[*GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]
+	diebase.DieMutBase[*GizmoSpec, *GizmoSpecDie]
 }
 
-func (*GizmoSpecDie) DieFrom(b diebase.DieBase[*GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]) *GizmoSpecDie {
-	return &GizmoSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *GizmoSpecDie) DieStamp(fn func(m *GizmoSpecDieMut)) *GizmoSpecDie {
+	m, out := new(GizmoSpecDieMut), new(GizmoSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*GizmoSpecDieMut) DieFrom(b diebase.DieMutBase[*GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]) *GizmoSpecDieMut {
-	return &GizmoSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *GizmoSpecDie) DieMutable() *GizmoSpecDieMut {
+	m := new(GizmoSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var GizmoSpecBlank = diebase.Blank[GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoSpecDie) Equal(o *GizmoSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type gizmoSpecFieldsTable struct {
-	Size diefields.Field[*GizmoSpec, int32]
-	Tags diefields.Field[*GizmoSpec, string]
-	Mode diefields.Field[*GizmoSpec, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *GizmoSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoSpecDie) DieValue(*GizmoSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *GizmoSpecDieMut) DieStamp(fn func(m *GizmoSpecDieMut)) *GizmoSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var gizmoSpecFields = &diefields.Table[*gizmoSpecFieldsTable]{Build: func() (f *gizmoSpecFieldsTable) {
-	f = new(gizmoSpecFieldsTable)
-	_ = annotated
-	f.Size = diefields.NewField[*GizmoSpec, int32]("size")
-	f.Tags = diefields.NewField[*GizmoSpec, string]("tags")
-	f.Mode = diefields.NewField[*GizmoSpec, string]("mode")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *GizmoSpecDieMut) DieReadOnly() *GizmoSpecDie {
+	out := new(GizmoSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoSpecDieMut) Equal(o *GizmoSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *GizmoSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoSpecDieMut) DieValue(*GizmoSpec) {}
+
+var GizmoSpecBlank = diebase.BlankOf(new(GizmoSpecDie), nil)
+
+var gizmoSpecFields = diefields.Table{Of: (*GizmoSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "size", Type: (*int32)(nil)},
+	{Wire: "tags", Type: (*string)(nil)},
+	{Wire: "mode", Type: (*string)(nil)},
 }}
 
 // Size is the gizmo's diameter: v2 calls it diameter.
-func (d *GizmoSpecDie) Size() diefields.Value[int32] {
-	return diefields.ValueOf(d, gizmoSpecFields.Get().Size)
+func (d *GizmoSpecDie) Size() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 0)
+	return v
 }
 
 // Tags are comma separated, such as "red,round": v2 lists them.
-func (d *GizmoSpecDie) Tags() diefields.Value[string] {
-	return diefields.ValueOf(d, gizmoSpecFields.Get().Tags)
+func (d *GizmoSpecDie) Tags() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 1)
+	return v
 }
 
 // Mode has no place in v2.
-func (d *GizmoSpecDie) Mode() diefields.Value[string] {
-	return diefields.ValueOf(d, gizmoSpecFields.Get().Mode)
+func (d *GizmoSpecDie) Mode() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 2)
+	return v
 }
 
 // Size is the gizmo's diameter: v2 calls it diameter.
-func (d *GizmoSpecDieMut) Size() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, gizmoSpecFields.Get().Size)
+func (d *GizmoSpecDieMut) Size() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 0)
+	return v
 }
 
 // Tags are comma separated, such as "red,round": v2 lists them.
-func (d *GizmoSpecDieMut) Tags() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gizmoSpecFields.Get().Tags)
+func (d *GizmoSpecDieMut) Tags() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 1)
+	return v
 }
 
 // Mode has no place in v2.
-func (d *GizmoSpecDieMut) Mode() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gizmoSpecFields.Get().Mode)
+func (d *GizmoSpecDieMut) Mode() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -216,7 +431,7 @@ func (d *GizmoSpecDieMut) Mode() diefields.ValueMut[string] {
 // GizmoStatusDie is immutable: it reads.
 // [GizmoStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type GizmoStatusDie struct {
-	diebase.DieBase[*GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]
+	diebase.DieBase[*GizmoStatus, *GizmoStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -224,49 +439,90 @@ type GizmoStatusDie struct {
 
 // GizmoStatusDieMut is the mutable die of [GizmoStatus]: see [GizmoStatusDie].
 type GizmoStatusDieMut struct {
-	diebase.DieMutBase[*GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]
+	diebase.DieMutBase[*GizmoStatus, *GizmoStatusDie]
 }
 
-func (*GizmoStatusDie) DieFrom(b diebase.DieBase[*GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]) *GizmoStatusDie {
-	return &GizmoStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *GizmoStatusDie) DieStamp(fn func(m *GizmoStatusDieMut)) *GizmoStatusDie {
+	m, out := new(GizmoStatusDieMut), new(GizmoStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*GizmoStatusDieMut) DieFrom(b diebase.DieMutBase[*GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]) *GizmoStatusDieMut {
-	return &GizmoStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *GizmoStatusDie) DieMutable() *GizmoStatusDieMut {
+	m := new(GizmoStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var GizmoStatusBlank = diebase.Blank[GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoStatusDie) Equal(o *GizmoStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type gizmoStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[*GizmoStatus, int64]
-	Conditions         diefields.ListMapField[*GizmoStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *GizmoStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoStatusDie) DieValue(*GizmoStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *GizmoStatusDieMut) DieStamp(fn func(m *GizmoStatusDieMut)) *GizmoStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var gizmoStatusFields = &diefields.Table[*gizmoStatusFieldsTable]{Build: func() (f *gizmoStatusFieldsTable) {
-	f = new(gizmoStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*GizmoStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewListMap[*GizmoStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *GizmoStatusDieMut) DieReadOnly() *GizmoStatusDie {
+	out := new(GizmoStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoStatusDieMut) Equal(o *GizmoStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *GizmoStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoStatusDieMut) DieValue(*GizmoStatus) {}
+
+var GizmoStatusBlank = diebase.BlankOf(new(GizmoStatusDie), nil)
+
+var gizmoStatusFields = diefields.Table{Of: (*GizmoStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
-func (d *GizmoStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, gizmoStatusFields.Get().ObservedGeneration)
+func (d *GizmoStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &gizmoStatusFields, 0)
+	return v
 }
 
 func (d *GizmoStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, gizmoStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &gizmoStatusFields, 1)}
 }
 
-func (d *GizmoStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, gizmoStatusFields.Get().ObservedGeneration)
+func (d *GizmoStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoStatusFields, 0)
+	return v
 }
 
 func (d *GizmoStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, gizmoStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &gizmoStatusFields, 1)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -328,8 +584,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/course/gizmo/v1",
 	},
 	Tables: func() {
-		gizmoFields.Get()
-		gizmoSpecFields.Get()
-		gizmoStatusFields.Get()
+		gizmoFields.Build()
+		gizmoSpecFields.Build()
+		gizmoStatusFields.Build()
 	},
 })

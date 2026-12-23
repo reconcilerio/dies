@@ -23,8 +23,8 @@ import "reconciler.io/dies/v2/die/base"
 type DieTypedOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] interface {
 	base.DieOf[T, D, M]
 	base.DieTyped
-	APIVersion() Value[string]
-	Kind() Value[string]
+	APIVersion() *StringValue
+	Kind() *StringValue
 }
 
 // DieTypedMutOf carries a mutable typed die's types for generic code, as
@@ -32,8 +32,8 @@ type DieTypedOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] interfac
 type DieTypedMutOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] interface {
 	base.DieMutOf[T, D, M]
 	base.DieTyped
-	APIVersion() ValueMut[string]
-	Kind() ValueMut[string]
+	APIVersion() *StringValueMut
+	Kind() *StringValueMut
 }
 
 // DieObjectOf carries an immutable object die's types for generic code, as

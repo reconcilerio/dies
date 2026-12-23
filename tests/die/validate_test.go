@@ -40,7 +40,7 @@ func deployment(t *testing.T, yaml string) *dieappsv1.DeploymentDie {
 	if err := die.FeedYAML(m, []byte(yaml)); err != nil {
 		t.Fatal(err)
 	}
-	return m.DieImmutable()
+	return die.Immutable(m)
 }
 
 func errorStrings(errs field.ErrorList) []string {
@@ -227,7 +227,7 @@ spec:
   - spec:
       accessModes: [ReadWriteOnce, ReadWriteSometimes]
 `)))
-	errs := validated(t)(die.ValidateCreate(context.Background(), m.DieImmutable()))
+	errs := validated(t)(die.ValidateCreate(context.Background(), die.Immutable(m)))
 	assertErrors(t, errs,
 		`spec.volumeClaimTemplates[0].spec.accessModes[1]: Unsupported value: "ReadWriteSometimes": supported values: "ReadOnlyMany", "ReadWriteMany", "ReadWriteOnce", "ReadWriteOncePod"`,
 	)
@@ -278,7 +278,7 @@ func TestValidateGatedMarkers(t *testing.T) {
 
 	// +k8s:ifDisabled(InPlacePodVerticalScalingSchedulerPreemption)=+k8s:forbidden
 	n := diecorev1.NodeSpecBlank.DieStamp(func(d *diecorev1.NodeSpecDieMut) {
-		dietesting.NoError(t, d.DieFeed(&diecorev1.NodeSpec{PodPreemptionPolicy: &diecorev1.NodePodPreemptionPolicy{}}))
+		dietesting.NoError(t, die.Feed(d, &diecorev1.NodeSpec{PodPreemptionPolicy: &diecorev1.NodePodPreemptionPolicy{}}))
 	})
 	gate := "InPlacePodVerticalScalingSchedulerPreemption"
 	for _, c := range []struct {

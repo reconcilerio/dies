@@ -44,14 +44,14 @@ func TestErrors(t *testing.T) {
 		check.NoError(t, "Load of a Deployment with 3 replicas should succeed.", err)
 		check.Todo(t, 1, d != nil)
 		check.Equal(t, "The die Load returns should have the Deployment's 3 replicas.", d.Spec().Replicas().Get(), int32(3),
-			"m.DieFeed(deployment) replaces the mutable die's value with the Deployment's: feed it to the blank in a DieStampE, and return the die it returns.")
+			"die.Feed(m, deployment) replaces the mutable die's value with the Deployment's: feed it to the blank in a die.StampE, and return the die it returns.")
 
 		twice := &appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
 			Containers: []corev1.Container{{Name: "app"}, {Name: "app"}},
 		}}}}
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return errs.Load(twice) })
 		check.True(t, "Load of a Deployment with two containers named \"app\" should return an error.", err != nil,
-			"a list map can't hold two elements with the same key, so DieFeed refuses them: return its error, rather than dropping it.")
+			"a list map can't hold two elements with the same key, so die.Feed refuses them: return its error, rather than dropping it.")
 	})
 
 	immutable := json.Unmarshal([]byte(`{}`), dieappsv1.DeploymentBlank)

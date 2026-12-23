@@ -21,6 +21,7 @@ package v1alpha1_test
 import (
 	authenticationv1alpha1 "k8s.io/api/authentication/v1alpha1"
 	dieauthenticationv1alpha1 "reconciler.io/dies/apis/v2/authentication/v1alpha1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
@@ -39,8 +40,10 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dieauthenticationv1alpha1.SelfSubjectReview, *dieauthenticationv1alpha1.SelfSubjectReviewDie, *dieauthenticationv1alpha1.SelfSubjectReviewDieMut]    = (*dieauthenticationv1alpha1.SelfSubjectReviewDie)(nil)
-	_ diefields.DieObjectMutOf[dieauthenticationv1alpha1.SelfSubjectReview, *dieauthenticationv1alpha1.SelfSubjectReviewDie, *dieauthenticationv1alpha1.SelfSubjectReviewDieMut] = (*dieauthenticationv1alpha1.SelfSubjectReviewDieMut)(nil)
+	_ diefields.DieObjectOf[dieauthenticationv1alpha1.SelfSubjectReview, *dieauthenticationv1alpha1.SelfSubjectReviewDie, *dieauthenticationv1alpha1.SelfSubjectReviewDieMut]              = (*dieauthenticationv1alpha1.SelfSubjectReviewDie)(nil)
+	_ diefields.DieObjectMutOf[dieauthenticationv1alpha1.SelfSubjectReview, *dieauthenticationv1alpha1.SelfSubjectReviewDie, *dieauthenticationv1alpha1.SelfSubjectReviewDieMut]           = (*dieauthenticationv1alpha1.SelfSubjectReviewDieMut)(nil)
+	_ diebase.DieOf[dieauthenticationv1alpha1.SelfSubjectReviewStatus, *dieauthenticationv1alpha1.SelfSubjectReviewStatusDie, *dieauthenticationv1alpha1.SelfSubjectReviewStatusDieMut]    = (*dieauthenticationv1alpha1.SelfSubjectReviewStatusDie)(nil)
+	_ diebase.DieMutOf[dieauthenticationv1alpha1.SelfSubjectReviewStatus, *dieauthenticationv1alpha1.SelfSubjectReviewStatusDie, *dieauthenticationv1alpha1.SelfSubjectReviewStatusDieMut] = (*dieauthenticationv1alpha1.SelfSubjectReviewStatusDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

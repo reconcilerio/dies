@@ -1,11 +1,11 @@
 ## Task 1: Observers see every change
 
-A die's `DieObserve` runs a function after each change to it, with the die to write to, and the change: `c.Before` and `c.After`. Observe the spec, which holds both the replicas and `paused`.
+`die.ObserveMut` runs a function after each change to a mutable die, with the die to write to, and the change: `c.Before` and `c.After`. Observe the spec, which holds both the replicas and `paused`.
 
 ## Task 1: Before and after
 
 ```go
-m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 	replicas := c.After.Replicas()
 	spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 })
@@ -29,15 +29,15 @@ Skip a removed condition, `!die.Has(c.After)`, and one whose status didn't chang
 
 ## Task 4: All or nothing
 
-A mutable die has a stamp that keeps its function's writes, and its observers', only if they all succeed: `DieStampAtomic`.
+The `die` package has a stamp of a mutable die that keeps its function's writes, and its observers', only if they all succeed: `die.StampMutAtomic`.
 
 ## Task 4: An atomic stamp
 
-`_, err := m.DieStampAtomic(fn)`, then `return err`.
+`_, err := die.StampMutAtomic(m, fn)`, then `return err`.
 
 ## Task 5: Register before you write
 
-Observers are registered on a mutable die: in `g.DieStampE(func(m *gizmov2.GizmoDieMut) error { … })`, register `ReadyWhen(m)`, of task 2, and `TrackTransitions(m, now)`, of task 3, before the step writes anything.
+Observers are registered on a mutable die: in `die.StampE(g, func(m *gizmov2.GizmoDieMut) error { … })`, register `ReadyWhen(m)`, of task 2, and `TrackTransitions(m, now)`, of task 3, before the step writes anything.
 
 ## Task 5: Try inside the stamp
 

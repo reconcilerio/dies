@@ -21,6 +21,7 @@ package v1_test
 import (
 	flowcontrolv1 "k8s.io/api/flowcontrol/v1"
 	dieflowcontrolv1 "reconciler.io/dies/apis/v2/flowcontrol/v1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -61,14 +62,52 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dieflowcontrolv1.FlowSchema, *dieflowcontrolv1.FlowSchemaDie, *dieflowcontrolv1.FlowSchemaDieMut]                                                    = (*dieflowcontrolv1.FlowSchemaDie)(nil)
-	_ diefields.DieObjectMutOf[dieflowcontrolv1.FlowSchema, *dieflowcontrolv1.FlowSchemaDie, *dieflowcontrolv1.FlowSchemaDieMut]                                                 = (*dieflowcontrolv1.FlowSchemaDieMut)(nil)
-	_ diefields.DieObjectOf[dieflowcontrolv1.PriorityLevelConfiguration, *dieflowcontrolv1.PriorityLevelConfigurationDie, *dieflowcontrolv1.PriorityLevelConfigurationDieMut]    = (*dieflowcontrolv1.PriorityLevelConfigurationDie)(nil)
-	_ diefields.DieObjectMutOf[dieflowcontrolv1.PriorityLevelConfiguration, *dieflowcontrolv1.PriorityLevelConfigurationDie, *dieflowcontrolv1.PriorityLevelConfigurationDieMut] = (*dieflowcontrolv1.PriorityLevelConfigurationDieMut)(nil)
-	_ dielists.DieListOf[*dieflowcontrolv1.FlowSchemaDie]                                                                                                                        = (*dieflowcontrolv1.FlowSchemaListDie)(nil)
-	_ dielists.DieListOf[*dieflowcontrolv1.FlowSchemaDieMut]                                                                                                                     = (*dieflowcontrolv1.FlowSchemaListDieMut)(nil)
-	_ dielists.DieListOf[*dieflowcontrolv1.PriorityLevelConfigurationDie]                                                                                                        = (*dieflowcontrolv1.PriorityLevelConfigurationListDie)(nil)
-	_ dielists.DieListOf[*dieflowcontrolv1.PriorityLevelConfigurationDieMut]                                                                                                     = (*dieflowcontrolv1.PriorityLevelConfigurationListDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.ExemptPriorityLevelConfiguration, *dieflowcontrolv1.ExemptPriorityLevelConfigurationDie, *dieflowcontrolv1.ExemptPriorityLevelConfigurationDieMut]             = (*dieflowcontrolv1.ExemptPriorityLevelConfigurationDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.ExemptPriorityLevelConfiguration, *dieflowcontrolv1.ExemptPriorityLevelConfigurationDie, *dieflowcontrolv1.ExemptPriorityLevelConfigurationDieMut]          = (*dieflowcontrolv1.ExemptPriorityLevelConfigurationDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.FlowDistinguisherMethod, *dieflowcontrolv1.FlowDistinguisherMethodDie, *dieflowcontrolv1.FlowDistinguisherMethodDieMut]                                        = (*dieflowcontrolv1.FlowDistinguisherMethodDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.FlowDistinguisherMethod, *dieflowcontrolv1.FlowDistinguisherMethodDie, *dieflowcontrolv1.FlowDistinguisherMethodDieMut]                                     = (*dieflowcontrolv1.FlowDistinguisherMethodDieMut)(nil)
+	_ diefields.DieObjectOf[dieflowcontrolv1.FlowSchema, *dieflowcontrolv1.FlowSchemaDie, *dieflowcontrolv1.FlowSchemaDieMut]                                                                       = (*dieflowcontrolv1.FlowSchemaDie)(nil)
+	_ diefields.DieObjectMutOf[dieflowcontrolv1.FlowSchema, *dieflowcontrolv1.FlowSchemaDie, *dieflowcontrolv1.FlowSchemaDieMut]                                                                    = (*dieflowcontrolv1.FlowSchemaDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.FlowSchemaCondition, *dieflowcontrolv1.FlowSchemaConditionDie, *dieflowcontrolv1.FlowSchemaConditionDieMut]                                                    = (*dieflowcontrolv1.FlowSchemaConditionDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.FlowSchemaCondition, *dieflowcontrolv1.FlowSchemaConditionDie, *dieflowcontrolv1.FlowSchemaConditionDieMut]                                                 = (*dieflowcontrolv1.FlowSchemaConditionDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.FlowSchemaSpec, *dieflowcontrolv1.FlowSchemaSpecDie, *dieflowcontrolv1.FlowSchemaSpecDieMut]                                                                   = (*dieflowcontrolv1.FlowSchemaSpecDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.FlowSchemaSpec, *dieflowcontrolv1.FlowSchemaSpecDie, *dieflowcontrolv1.FlowSchemaSpecDieMut]                                                                = (*dieflowcontrolv1.FlowSchemaSpecDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.FlowSchemaStatus, *dieflowcontrolv1.FlowSchemaStatusDie, *dieflowcontrolv1.FlowSchemaStatusDieMut]                                                             = (*dieflowcontrolv1.FlowSchemaStatusDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.FlowSchemaStatus, *dieflowcontrolv1.FlowSchemaStatusDie, *dieflowcontrolv1.FlowSchemaStatusDieMut]                                                          = (*dieflowcontrolv1.FlowSchemaStatusDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.GroupSubject, *dieflowcontrolv1.GroupSubjectDie, *dieflowcontrolv1.GroupSubjectDieMut]                                                                         = (*dieflowcontrolv1.GroupSubjectDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.GroupSubject, *dieflowcontrolv1.GroupSubjectDie, *dieflowcontrolv1.GroupSubjectDieMut]                                                                      = (*dieflowcontrolv1.GroupSubjectDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.LimitResponse, *dieflowcontrolv1.LimitResponseDie, *dieflowcontrolv1.LimitResponseDieMut]                                                                      = (*dieflowcontrolv1.LimitResponseDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.LimitResponse, *dieflowcontrolv1.LimitResponseDie, *dieflowcontrolv1.LimitResponseDieMut]                                                                   = (*dieflowcontrolv1.LimitResponseDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.LimitedPriorityLevelConfiguration, *dieflowcontrolv1.LimitedPriorityLevelConfigurationDie, *dieflowcontrolv1.LimitedPriorityLevelConfigurationDieMut]          = (*dieflowcontrolv1.LimitedPriorityLevelConfigurationDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.LimitedPriorityLevelConfiguration, *dieflowcontrolv1.LimitedPriorityLevelConfigurationDie, *dieflowcontrolv1.LimitedPriorityLevelConfigurationDieMut]       = (*dieflowcontrolv1.LimitedPriorityLevelConfigurationDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.NonResourcePolicyRule, *dieflowcontrolv1.NonResourcePolicyRuleDie, *dieflowcontrolv1.NonResourcePolicyRuleDieMut]                                              = (*dieflowcontrolv1.NonResourcePolicyRuleDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.NonResourcePolicyRule, *dieflowcontrolv1.NonResourcePolicyRuleDie, *dieflowcontrolv1.NonResourcePolicyRuleDieMut]                                           = (*dieflowcontrolv1.NonResourcePolicyRuleDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.PolicyRulesWithSubjects, *dieflowcontrolv1.PolicyRulesWithSubjectsDie, *dieflowcontrolv1.PolicyRulesWithSubjectsDieMut]                                        = (*dieflowcontrolv1.PolicyRulesWithSubjectsDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.PolicyRulesWithSubjects, *dieflowcontrolv1.PolicyRulesWithSubjectsDie, *dieflowcontrolv1.PolicyRulesWithSubjectsDieMut]                                     = (*dieflowcontrolv1.PolicyRulesWithSubjectsDieMut)(nil)
+	_ diefields.DieObjectOf[dieflowcontrolv1.PriorityLevelConfiguration, *dieflowcontrolv1.PriorityLevelConfigurationDie, *dieflowcontrolv1.PriorityLevelConfigurationDieMut]                       = (*dieflowcontrolv1.PriorityLevelConfigurationDie)(nil)
+	_ diefields.DieObjectMutOf[dieflowcontrolv1.PriorityLevelConfiguration, *dieflowcontrolv1.PriorityLevelConfigurationDie, *dieflowcontrolv1.PriorityLevelConfigurationDieMut]                    = (*dieflowcontrolv1.PriorityLevelConfigurationDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.PriorityLevelConfigurationCondition, *dieflowcontrolv1.PriorityLevelConfigurationConditionDie, *dieflowcontrolv1.PriorityLevelConfigurationConditionDieMut]    = (*dieflowcontrolv1.PriorityLevelConfigurationConditionDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.PriorityLevelConfigurationCondition, *dieflowcontrolv1.PriorityLevelConfigurationConditionDie, *dieflowcontrolv1.PriorityLevelConfigurationConditionDieMut] = (*dieflowcontrolv1.PriorityLevelConfigurationConditionDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.PriorityLevelConfigurationReference, *dieflowcontrolv1.PriorityLevelConfigurationReferenceDie, *dieflowcontrolv1.PriorityLevelConfigurationReferenceDieMut]    = (*dieflowcontrolv1.PriorityLevelConfigurationReferenceDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.PriorityLevelConfigurationReference, *dieflowcontrolv1.PriorityLevelConfigurationReferenceDie, *dieflowcontrolv1.PriorityLevelConfigurationReferenceDieMut] = (*dieflowcontrolv1.PriorityLevelConfigurationReferenceDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.PriorityLevelConfigurationSpec, *dieflowcontrolv1.PriorityLevelConfigurationSpecDie, *dieflowcontrolv1.PriorityLevelConfigurationSpecDieMut]                   = (*dieflowcontrolv1.PriorityLevelConfigurationSpecDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.PriorityLevelConfigurationSpec, *dieflowcontrolv1.PriorityLevelConfigurationSpecDie, *dieflowcontrolv1.PriorityLevelConfigurationSpecDieMut]                = (*dieflowcontrolv1.PriorityLevelConfigurationSpecDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.PriorityLevelConfigurationStatus, *dieflowcontrolv1.PriorityLevelConfigurationStatusDie, *dieflowcontrolv1.PriorityLevelConfigurationStatusDieMut]             = (*dieflowcontrolv1.PriorityLevelConfigurationStatusDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.PriorityLevelConfigurationStatus, *dieflowcontrolv1.PriorityLevelConfigurationStatusDie, *dieflowcontrolv1.PriorityLevelConfigurationStatusDieMut]          = (*dieflowcontrolv1.PriorityLevelConfigurationStatusDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.QueuingConfiguration, *dieflowcontrolv1.QueuingConfigurationDie, *dieflowcontrolv1.QueuingConfigurationDieMut]                                                 = (*dieflowcontrolv1.QueuingConfigurationDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.QueuingConfiguration, *dieflowcontrolv1.QueuingConfigurationDie, *dieflowcontrolv1.QueuingConfigurationDieMut]                                              = (*dieflowcontrolv1.QueuingConfigurationDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.ResourcePolicyRule, *dieflowcontrolv1.ResourcePolicyRuleDie, *dieflowcontrolv1.ResourcePolicyRuleDieMut]                                                       = (*dieflowcontrolv1.ResourcePolicyRuleDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.ResourcePolicyRule, *dieflowcontrolv1.ResourcePolicyRuleDie, *dieflowcontrolv1.ResourcePolicyRuleDieMut]                                                    = (*dieflowcontrolv1.ResourcePolicyRuleDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.ServiceAccountSubject, *dieflowcontrolv1.ServiceAccountSubjectDie, *dieflowcontrolv1.ServiceAccountSubjectDieMut]                                              = (*dieflowcontrolv1.ServiceAccountSubjectDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.ServiceAccountSubject, *dieflowcontrolv1.ServiceAccountSubjectDie, *dieflowcontrolv1.ServiceAccountSubjectDieMut]                                           = (*dieflowcontrolv1.ServiceAccountSubjectDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.Subject, *dieflowcontrolv1.SubjectDie, *dieflowcontrolv1.SubjectDieMut]                                                                                        = (*dieflowcontrolv1.SubjectDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.Subject, *dieflowcontrolv1.SubjectDie, *dieflowcontrolv1.SubjectDieMut]                                                                                     = (*dieflowcontrolv1.SubjectDieMut)(nil)
+	_ diebase.DieOf[dieflowcontrolv1.UserSubject, *dieflowcontrolv1.UserSubjectDie, *dieflowcontrolv1.UserSubjectDieMut]                                                                            = (*dieflowcontrolv1.UserSubjectDie)(nil)
+	_ diebase.DieMutOf[dieflowcontrolv1.UserSubject, *dieflowcontrolv1.UserSubjectDie, *dieflowcontrolv1.UserSubjectDieMut]                                                                         = (*dieflowcontrolv1.UserSubjectDieMut)(nil)
+	_ dielists.DieListOf[*dieflowcontrolv1.FlowSchemaDie]                                                                                                                                           = (*dieflowcontrolv1.FlowSchemaListDie)(nil)
+	_ dielists.DieListOf[*dieflowcontrolv1.FlowSchemaDieMut]                                                                                                                                        = (*dieflowcontrolv1.FlowSchemaListDieMut)(nil)
+	_ dielists.DieListOf[*dieflowcontrolv1.PriorityLevelConfigurationDie]                                                                                                                           = (*dieflowcontrolv1.PriorityLevelConfigurationListDie)(nil)
+	_ dielists.DieListOf[*dieflowcontrolv1.PriorityLevelConfigurationDieMut]                                                                                                                        = (*dieflowcontrolv1.PriorityLevelConfigurationListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

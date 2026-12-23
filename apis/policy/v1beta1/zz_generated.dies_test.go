@@ -21,6 +21,7 @@ package v1beta1_test
 import (
 	policyv1beta1 "k8s.io/api/policy/v1beta1"
 	diepolicyv1beta1 "reconciler.io/dies/apis/v2/policy/v1beta1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -43,12 +44,16 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[diepolicyv1beta1.Eviction, *diepolicyv1beta1.EvictionDie, *diepolicyv1beta1.EvictionDieMut]                                     = (*diepolicyv1beta1.EvictionDie)(nil)
-	_ diefields.DieObjectMutOf[diepolicyv1beta1.Eviction, *diepolicyv1beta1.EvictionDie, *diepolicyv1beta1.EvictionDieMut]                                  = (*diepolicyv1beta1.EvictionDieMut)(nil)
-	_ diefields.DieObjectOf[diepolicyv1beta1.PodDisruptionBudget, *diepolicyv1beta1.PodDisruptionBudgetDie, *diepolicyv1beta1.PodDisruptionBudgetDieMut]    = (*diepolicyv1beta1.PodDisruptionBudgetDie)(nil)
-	_ diefields.DieObjectMutOf[diepolicyv1beta1.PodDisruptionBudget, *diepolicyv1beta1.PodDisruptionBudgetDie, *diepolicyv1beta1.PodDisruptionBudgetDieMut] = (*diepolicyv1beta1.PodDisruptionBudgetDieMut)(nil)
-	_ dielists.DieListOf[*diepolicyv1beta1.PodDisruptionBudgetDie]                                                                                          = (*diepolicyv1beta1.PodDisruptionBudgetListDie)(nil)
-	_ dielists.DieListOf[*diepolicyv1beta1.PodDisruptionBudgetDieMut]                                                                                       = (*diepolicyv1beta1.PodDisruptionBudgetListDieMut)(nil)
+	_ diefields.DieObjectOf[diepolicyv1beta1.Eviction, *diepolicyv1beta1.EvictionDie, *diepolicyv1beta1.EvictionDieMut]                                               = (*diepolicyv1beta1.EvictionDie)(nil)
+	_ diefields.DieObjectMutOf[diepolicyv1beta1.Eviction, *diepolicyv1beta1.EvictionDie, *diepolicyv1beta1.EvictionDieMut]                                            = (*diepolicyv1beta1.EvictionDieMut)(nil)
+	_ diefields.DieObjectOf[diepolicyv1beta1.PodDisruptionBudget, *diepolicyv1beta1.PodDisruptionBudgetDie, *diepolicyv1beta1.PodDisruptionBudgetDieMut]              = (*diepolicyv1beta1.PodDisruptionBudgetDie)(nil)
+	_ diefields.DieObjectMutOf[diepolicyv1beta1.PodDisruptionBudget, *diepolicyv1beta1.PodDisruptionBudgetDie, *diepolicyv1beta1.PodDisruptionBudgetDieMut]           = (*diepolicyv1beta1.PodDisruptionBudgetDieMut)(nil)
+	_ diebase.DieOf[diepolicyv1beta1.PodDisruptionBudgetSpec, *diepolicyv1beta1.PodDisruptionBudgetSpecDie, *diepolicyv1beta1.PodDisruptionBudgetSpecDieMut]          = (*diepolicyv1beta1.PodDisruptionBudgetSpecDie)(nil)
+	_ diebase.DieMutOf[diepolicyv1beta1.PodDisruptionBudgetSpec, *diepolicyv1beta1.PodDisruptionBudgetSpecDie, *diepolicyv1beta1.PodDisruptionBudgetSpecDieMut]       = (*diepolicyv1beta1.PodDisruptionBudgetSpecDieMut)(nil)
+	_ diebase.DieOf[diepolicyv1beta1.PodDisruptionBudgetStatus, *diepolicyv1beta1.PodDisruptionBudgetStatusDie, *diepolicyv1beta1.PodDisruptionBudgetStatusDieMut]    = (*diepolicyv1beta1.PodDisruptionBudgetStatusDie)(nil)
+	_ diebase.DieMutOf[diepolicyv1beta1.PodDisruptionBudgetStatus, *diepolicyv1beta1.PodDisruptionBudgetStatusDie, *diepolicyv1beta1.PodDisruptionBudgetStatusDieMut] = (*diepolicyv1beta1.PodDisruptionBudgetStatusDieMut)(nil)
+	_ dielists.DieListOf[*diepolicyv1beta1.PodDisruptionBudgetDie]                                                                                                    = (*diepolicyv1beta1.PodDisruptionBudgetListDie)(nil)
+	_ dielists.DieListOf[*diepolicyv1beta1.PodDisruptionBudgetDieMut]                                                                                                 = (*diepolicyv1beta1.PodDisruptionBudgetListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

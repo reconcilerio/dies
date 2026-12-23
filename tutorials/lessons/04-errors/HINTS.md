@@ -1,12 +1,12 @@
 ## Task 1: Feeding can fail
 
-Feeding is work that can fail, so it goes in a `DieStampE` of the blank, whose function returns the error of `m.DieFeed(deployment)`.
+Feeding is work that can fail, so it goes in a `die.StampE` of the blank, whose function returns the error of `die.Feed(m, deployment)`.
 
 ## Task 1: Stamps can return errors
 
 ```go
-d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
-	return m.DieFeed(deployment)
+d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
+	return die.Feed(m, deployment)
 })
 if err != nil {
 	return nil, err

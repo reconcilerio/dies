@@ -15,7 +15,7 @@ This document records why dies v2 is built the way it is: the principles behind 
 
 ### An immutable base plus an intent overlay
 
-A die holds a base value, which is never changed, and a persistent overlay of the writes made since. A write costs about the depth of its path, whatever the object's size. On a Deployment with 50 containers of 50 env vars each, a write takes 277 ns, where v0's deep copy on every stamp took 86 µs. Reads walk the path and stay flat too (about 740 ns). `DeepCopy` is O(1), because neither the base nor the overlay is ever mutated.
+A die holds a base value, which is never changed, and a persistent overlay of the writes made since. A write costs about the depth of its path, whatever the object's size. On a Deployment with 50 containers of 50 env vars each, a write takes 277 ns, where v0's deep copy on every stamp took 86 µs. Reads walk the path and stay flat too (about 740 ns). `die.DeepCopy` is O(1), because neither the base nor the overlay is ever mutated.
 
 ### Patches are encoded from intent, not from the Go value
 
@@ -44,11 +44,11 @@ A die decoded from a server response is exactly what the server has, with no int
 
 ### One method per field, returning a handle
 
-Every field accessor returns a handle: a `Value` or `Optional` for a leaf, a collection (`ListMap`, `Map`, `List`), or a child die. For example: `c.Image().Get()`, `.Set("busybox")`, `.Has()`, `.Clear()`.
+Every field accessor returns a handle: a `StringValue`, `Int32Optional` or the like for a leaf, a collection (`ListMap`, `Map`, `List`), or a child die. For example: `c.Image().Get()`, `.Set("busybox")`, `.Has()`, `.Clear()`.
 
 Writes return nothing. A handle costs one allocation and about 15 ns.
 
-The die's own methods keep a `Die` prefix (`DieFeed`, `DieStamp`), because every other method on a die is a field accessor. Generation fails when an accessor would collide with one, and `+die:field:…,accessor=` renames it.
+The die's own methods keep a `Die` prefix (`DieStamp`, `DieMutable`), because every other method on a die is a field accessor. Generation fails when an accessor would collide with one, and `+die:field:…,accessor=` renames it.
 
 ### Handles and child dies are locations
 
@@ -65,7 +65,7 @@ Every die is a pair: `DeploymentDie`, which only reads, and `DeploymentDieMut`, 
 An alternative design where a single type has mutable/immutable modes, like Dies v0, was rejected. One type that could be either compiled writes to an immutable die, and those writes failed at run time. A write through a child had nowhere to go and panicked, while one on a root returned a new root, so the same call meant two things. Now an immutable die has no writing methods at all:
 - Blanks are immutable.
 - `DieStamp` passes a mutable copy and returns an immutable die.
-- `DieMutable()` and `DieImmutable()` always copy.
+- `DieMutable()` and `die.Immutable(m)` always copy.
 - Methods Go requires on both, such as `metav1.Object`'s setters, panic on the immutable die.
 
 The cost is spelling the mutable type in stamp functions (`func(m *DeploymentDieMut)`), and a duplicate type hierarchy.
@@ -73,7 +73,10 @@ The cost is spelling the mutable type in stamp functions (`func(m *DeploymentDie
 ### Compiled once, not once per die
 
 Go compiles a generic method once per shape of type argument. Every pointer type is one shape, while every struct is its own. So:
-- The bases are generic over the value's pointer type, `DieBase[*T, D, M]`, as are the field tables and field references. Their methods compile once for all dies.
+- The bases are generic over pointer types, `DieBase[*T, M]`, and hold a die's state. A method of a generic base is still compiled twice for each die, for the base and for the die, so they have few.
+- The methods that name a die's types, such as `DieStamp`, and an object die's `metav1.Object` methods are generated on each die, over functions that take any die. They are compiled once per die.
+- The handles of leaves, lists, list maps and maps are types generated for each type of leaf or element, such as `PullPolicyValue`, `TolerationItems`, `ContainerListMap` and `QuantityMapByResourceName`, over bases and functions that aren't generic. As generic types, their methods were compiled again in every package that could reach them, which through a die's accessors is every package that uses the die: they were four fifths of the functions of a package that only named `PodTemplateSpecDie`. A declared type's methods are compiled once, in its own package. The cost is more generated source, and that two packages' handles of the same type can be different types. `die.Value`, `die.Optional`, `fields.List`, `die.ListMap` and `die.Map`, and their mutable forms, are interfaces that all of them have, for generic code.
+- Field tables aren't generic, and aren't code: each is constant data, its types named by nil pointers, and an accessor names its field by index.
 - Operations that don't need to be methods are functions in the `die` package (`die.FeedJSON`, `die.ReleaseApplyPatch`, `die.Intent`). A method of a generic base is compiled for every die whether it's called or not: about 1,400 functions per method in core/v1. A function is compiled once.
 
 ### Errors at the boundaries; mistakes panic
@@ -88,9 +91,9 @@ A rejected design had writes return an error, which errcheck made every caller c
 
 **Two naming conventions:**
 - **`Must` forms** are for operations that usually take data from outside. The plain name returns the error, and the `Must` form panics, as `regexp.MustCompile` does: `ReleaseJSON` and `MustReleaseJSON`, `Find` and `MustFind`, `Hold` and `MustHold`.
-- **`E` forms** are for operations whose failure is usually a mistake in the code. The plain name panics, and the `E` form returns the error: `DieStamp` and `DieStampE` (work that can fail, such as a client read), `client.For` and `ForE`.
+- **`E` forms** are for operations whose failure is usually a mistake in the code. The plain name panics, and the `E` form returns the error: `DieStamp` and `die.StampE`, or `die.StampMutE` of a mutable die (work that can fail, such as a client read), `client.For` and `ForE`.
 
-**`DieStampAtomic`** groups writes as one change for observers, and rolls the whole stamp back if a function returns an error or panics.
+**`die.StampAtomic` and `die.StampMutAtomic`** group writes as one change for observers, and roll the whole stamp back if a function returns an error or panics.
 
 ## Generation
 
@@ -118,7 +121,7 @@ diegen reads upstream source and its markers with `go/packages`, type checking f
 
 ### Generated code behaves like the user's own
 
-- **No per-type work at init:** each field table is a static variable, built on first use.
+- **No per-type work at init:** each field table is a static variable, which the linker lays out, and is built and checked against its type on first use.
 - **One `annotated` variable per package:** every table depends on it, so annotations are registered before any schema is built, whatever order Go initializes variables in.
 - **The user's header:** generated files start with the user's header, then the standard `Code generated … DO NOT EDIT.` line.
 - **Lint-clean output:** generated code passes golangci-lint's default linters, which users may run over generated files too. An alias of a deprecated upstream declaration is deprecated too, with upstream's notice, and carries only the `nolint` directives it needs. Upstream's own lint directives aren't copied into die docs.

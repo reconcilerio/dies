@@ -75,7 +75,7 @@ func TestDieFeedUnstructured(t *testing.T) {
 		dietesting.NoError(t, die.FeedUnstructured(d, unstructuredDeployment()))
 	})
 	if d.GetName() != "web" || d.Spec().Replicas().Get() != 3 || d.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" {
-		t.Errorf("fed %+v", *d.DieRelease())
+		t.Errorf("fed %+v", *die.Release(d))
 	}
 	if !d.Spec().Paused().Has() || d.Spec().MinReadySeconds().Has() {
 		t.Errorf("paused %v, minReadySeconds %v", d.Spec().Paused().Has(), d.Spec().MinReadySeconds().Has())
@@ -98,7 +98,7 @@ func TestDieFeedUnstructured(t *testing.T) {
 		t.Errorf("status %v, which was never present", u.Object["status"])
 	}
 
-	// as with DieFeed, a mutable root discards its intent
+	// as with die.Feed, a mutable root discards its intent
 	m := dieappsv1.DeploymentBlank.DieMutable()
 	m.Spec().Replicas().Set(9)
 	dietesting.NoError(t, die.FeedUnstructured(m, unstructuredDeployment()))

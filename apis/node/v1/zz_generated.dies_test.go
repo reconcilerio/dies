@@ -21,6 +21,7 @@ package v1_test
 import (
 	nodev1 "k8s.io/api/node/v1"
 	dienodev1 "reconciler.io/dies/apis/v2/node/v1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -42,8 +43,12 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
+	_ diebase.DieOf[dienodev1.Overhead, *dienodev1.OverheadDie, *dienodev1.OverheadDieMut]                        = (*dienodev1.OverheadDie)(nil)
+	_ diebase.DieMutOf[dienodev1.Overhead, *dienodev1.OverheadDie, *dienodev1.OverheadDieMut]                     = (*dienodev1.OverheadDieMut)(nil)
 	_ diefields.DieObjectOf[dienodev1.RuntimeClass, *dienodev1.RuntimeClassDie, *dienodev1.RuntimeClassDieMut]    = (*dienodev1.RuntimeClassDie)(nil)
 	_ diefields.DieObjectMutOf[dienodev1.RuntimeClass, *dienodev1.RuntimeClassDie, *dienodev1.RuntimeClassDieMut] = (*dienodev1.RuntimeClassDieMut)(nil)
+	_ diebase.DieOf[dienodev1.Scheduling, *dienodev1.SchedulingDie, *dienodev1.SchedulingDieMut]                  = (*dienodev1.SchedulingDie)(nil)
+	_ diebase.DieMutOf[dienodev1.Scheduling, *dienodev1.SchedulingDie, *dienodev1.SchedulingDieMut]               = (*dienodev1.SchedulingDieMut)(nil)
 	_ dielists.DieListOf[*dienodev1.RuntimeClassDie]                                                              = (*dienodev1.RuntimeClassListDie)(nil)
 	_ dielists.DieListOf[*dienodev1.RuntimeClassDieMut]                                                           = (*dienodev1.RuntimeClassListDieMut)(nil)
 )

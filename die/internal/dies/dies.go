@@ -25,10 +25,16 @@ import (
 )
 
 // Wrap returns a die of type D, which may be a die of any type, immutable or
-// mutable, over state: a zero die, as DieFrom makes of an empty base, whose
-// state is set. D is a pointer, so Wrap is compiled once for every die.
+// mutable, over state: a new, zero die, whose state is set. D is a pointer, so Wrap is compiled once for every die.
 func Wrap[D any](h *core.Holder, at core.Path) D {
 	d := reflect.New(reflect.TypeFor[D]().Elem()).Interface().(D)
+	core.SetState(d, h, at)
+	return d
+}
+
+// New is [Wrap], of the type t of what a die points to.
+func New(t reflect.Type, h *core.Holder, at core.Path) any {
+	d := reflect.New(t).Interface()
 	core.SetState(d, h, at)
 	return d
 }

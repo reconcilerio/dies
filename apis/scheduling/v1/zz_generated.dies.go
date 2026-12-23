@@ -21,9 +21,11 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -43,7 +45,7 @@ import (
 // PriorityClassDie is immutable: it reads.
 // [PriorityClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityClassDie struct {
-	diebase.DieObjectBase[*PriorityClass, *PriorityClassDie, *PriorityClassDieMut]
+	diebase.DieBase[*PriorityClass, *PriorityClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,43 +53,211 @@ type PriorityClassDie struct {
 
 // PriorityClassDieMut is the mutable die of [PriorityClass]: see [PriorityClassDie].
 type PriorityClassDieMut struct {
-	diebase.DieObjectMutBase[*PriorityClass, *PriorityClassDie, *PriorityClassDieMut]
+	diebase.DieMutBase[*PriorityClass, *PriorityClassDie]
 }
 
-func (*PriorityClassDie) DieFrom(b diebase.DieBase[*PriorityClass, *PriorityClassDie, *PriorityClassDieMut]) *PriorityClassDie {
-	return &PriorityClassDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PriorityClassDie) DieStamp(fn func(m *PriorityClassDieMut)) *PriorityClassDie {
+	m, out := new(PriorityClassDieMut), new(PriorityClassDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PriorityClassDieMut) DieFrom(b diebase.DieMutBase[*PriorityClass, *PriorityClassDie, *PriorityClassDieMut]) *PriorityClassDieMut {
-	return &PriorityClassDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *PriorityClassDie) DieMutable() *PriorityClassDieMut {
+	m := new(PriorityClassDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PriorityClassBlank = diebase.BlankOf[PriorityClass, *PriorityClassDie, *PriorityClassDieMut](PriorityClass{TypeMeta: metav1.TypeMeta{APIVersion: "scheduling.k8s.io/v1", Kind: "PriorityClass"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityClassDie) Equal(o *PriorityClassDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityClassDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type priorityClassFieldsTable struct {
-	Kind             diefields.Field[*PriorityClass, string]
-	APIVersion       diefields.Field[*PriorityClass, string]
-	Metadata         diefields.Struct[*PriorityClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Value            diefields.Field[*PriorityClass, int32]
-	GlobalDefault    diefields.Field[*PriorityClass, bool]
-	Description      diefields.Field[*PriorityClass, string]
-	PreemptionPolicy diefields.Field[*PriorityClass, *diecorev1.PreemptionPolicy]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PriorityClassDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *PriorityClassDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *PriorityClassDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *PriorityClassDie) GetObjectMeta() metav1.Object { return d }
+func (d *PriorityClassDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *PriorityClassDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *PriorityClassDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *PriorityClassDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *PriorityClassDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *PriorityClassDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *PriorityClassDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *PriorityClassDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *PriorityClassDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *PriorityClassDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *PriorityClassDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *PriorityClassDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *PriorityClassDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *PriorityClassDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *PriorityClassDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *PriorityClassDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *PriorityClassDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *PriorityClassDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *PriorityClassDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *PriorityClassDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *PriorityClassDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *PriorityClassDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *PriorityClassDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *PriorityClassDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *PriorityClassDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *PriorityClassDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *PriorityClassDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *PriorityClassDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *PriorityClassDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *PriorityClassDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var priorityClassFields = &diefields.Table[*priorityClassFieldsTable]{Build: func() (f *priorityClassFieldsTable) {
-	f = new(priorityClassFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PriorityClass, string]("kind")
-	f.APIVersion = diefields.NewField[*PriorityClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*PriorityClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Value = diefields.NewField[*PriorityClass, int32]("value")
-	f.GlobalDefault = diefields.NewField[*PriorityClass, bool]("globalDefault")
-	f.Description = diefields.NewField[*PriorityClass, string]("description")
-	f.PreemptionPolicy = diefields.NewField[*PriorityClass, *diecorev1.PreemptionPolicy]("preemptionPolicy")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityClassDie) DieValue(*PriorityClass) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PriorityClassDieMut) DieStamp(fn func(m *PriorityClassDieMut)) *PriorityClassDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PriorityClassDieMut) DieReadOnly() *PriorityClassDie {
+	out := new(PriorityClassDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityClassDieMut) Equal(o *PriorityClassDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityClassDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PriorityClassDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *PriorityClassDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *PriorityClassDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *PriorityClassDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *PriorityClassDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *PriorityClassDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *PriorityClassDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *PriorityClassDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *PriorityClassDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *PriorityClassDieMut) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *PriorityClassDieMut) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *PriorityClassDieMut) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *PriorityClassDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *PriorityClassDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *PriorityClassDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *PriorityClassDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *PriorityClassDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *PriorityClassDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *PriorityClassDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *PriorityClassDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *PriorityClassDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *PriorityClassDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *PriorityClassDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *PriorityClassDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *PriorityClassDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *PriorityClassDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *PriorityClassDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *PriorityClassDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *PriorityClassDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *PriorityClassDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *PriorityClassDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *PriorityClassDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *PriorityClassDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *PriorityClassDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityClassDieMut) DieValue(*PriorityClass) {}
+
+var PriorityClassBlank = diebase.BlankOf(new(PriorityClassDie), PriorityClass{TypeMeta: metav1.TypeMeta{APIVersion: "scheduling.k8s.io/v1", Kind: "PriorityClass"}})
+
+var priorityClassFields = diefields.Table{Of: (*PriorityClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "value", Type: (*int32)(nil)},
+	{Wire: "globalDefault", Type: (*bool)(nil)},
+	{Wire: "description", Type: (*string)(nil)},
+	{Wire: "preemptionPolicy", Type: (**diecorev1.PreemptionPolicy)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -95,28 +265,34 @@ var priorityClassFields = &diefields.Table[*priorityClassFieldsTable]{Build: fun
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PriorityClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityClassFields.Get().Kind)
+func (d *PriorityClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PriorityClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityClassFields.Get().APIVersion)
+func (d *PriorityClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PriorityClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, priorityClassFields.Get().Metadata)
+	return diefields.Child(d, &priorityClassFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // value represents the integer value of this priority class. This is the actual priority that pods
 // receive when they have the name of this class in their pod spec.
-func (d *PriorityClassDie) Value() diefields.Value[int32] {
-	return diefields.ValueOf(d, priorityClassFields.Get().Value)
+func (d *PriorityClassDie) Value() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 3)
+	return v
 }
 
 // globalDefault specifies whether this PriorityClass should be considered as
@@ -124,21 +300,27 @@ func (d *PriorityClassDie) Value() diefields.Value[int32] {
 // Only one PriorityClass can be marked as `globalDefault`. However, if more than
 // one PriorityClasses exists with their `globalDefault` field set to true,
 // the smallest value of such global default PriorityClasses will be used as the default priority.
-func (d *PriorityClassDie) GlobalDefault() diefields.Value[bool] {
-	return diefields.ValueOf(d, priorityClassFields.Get().GlobalDefault)
+func (d *PriorityClassDie) GlobalDefault() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 4)
+	return v
 }
 
 // description is an arbitrary string that usually provides guidelines on
 // when this priority class should be used.
-func (d *PriorityClassDie) Description() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityClassFields.Get().Description)
+func (d *PriorityClassDie) Description() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 5)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods with lower priority.
 // One of Never, PreemptLowerPriority.
 // Defaults to PreemptLowerPriority if unset.
-func (d *PriorityClassDie) PreemptionPolicy() diefields.Optional[diecorev1.PreemptionPolicy] {
-	return diefields.OptionalOf(d, priorityClassFields.Get().PreemptionPolicy)
+func (d *PriorityClassDie) PreemptionPolicy() *diecorev1.PreemptionPolicyOptional {
+	v := new(diecorev1.PreemptionPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 6)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -146,28 +328,34 @@ func (d *PriorityClassDie) PreemptionPolicy() diefields.Optional[diecorev1.Preem
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PriorityClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityClassFields.Get().Kind)
+func (d *PriorityClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PriorityClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityClassFields.Get().APIVersion)
+func (d *PriorityClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PriorityClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, priorityClassFields.Get().Metadata)
+	return diefields.ChildMut(d, &priorityClassFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // value represents the integer value of this priority class. This is the actual priority that pods
 // receive when they have the name of this class in their pod spec.
-func (d *PriorityClassDieMut) Value() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, priorityClassFields.Get().Value)
+func (d *PriorityClassDieMut) Value() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 3)
+	return v
 }
 
 // globalDefault specifies whether this PriorityClass should be considered as
@@ -175,21 +363,27 @@ func (d *PriorityClassDieMut) Value() diefields.ValueMut[int32] {
 // Only one PriorityClass can be marked as `globalDefault`. However, if more than
 // one PriorityClasses exists with their `globalDefault` field set to true,
 // the smallest value of such global default PriorityClasses will be used as the default priority.
-func (d *PriorityClassDieMut) GlobalDefault() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, priorityClassFields.Get().GlobalDefault)
+func (d *PriorityClassDieMut) GlobalDefault() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 4)
+	return v
 }
 
 // description is an arbitrary string that usually provides guidelines on
 // when this priority class should be used.
-func (d *PriorityClassDieMut) Description() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityClassFields.Get().Description)
+func (d *PriorityClassDieMut) Description() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 5)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods with lower priority.
 // One of Never, PreemptLowerPriority.
 // Defaults to PreemptLowerPriority if unset.
-func (d *PriorityClassDieMut) PreemptionPolicy() diefields.OptionalMut[diecorev1.PreemptionPolicy] {
-	return diefields.OptionalMutOf(d, priorityClassFields.Get().PreemptionPolicy)
+func (d *PriorityClassDieMut) PreemptionPolicy() *diecorev1.PreemptionPolicyOptionalMut {
+	v := new(diecorev1.PreemptionPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 6)
+	return v
 }
 
 // PriorityClassList is a collection of priority classes.
@@ -223,7 +417,7 @@ func NewPriorityClassListMut(items ...*PriorityClassDieMut) *PriorityClassListDi
 // WorkloadCompositePodGroupAllDisruptionModeDie is immutable: it reads.
 // [WorkloadCompositePodGroupAllDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadCompositePodGroupAllDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]
+	diebase.DieBase[*WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -231,30 +425,82 @@ type WorkloadCompositePodGroupAllDisruptionModeDie struct {
 
 // WorkloadCompositePodGroupAllDisruptionModeDieMut is the mutable die of [WorkloadCompositePodGroupAllDisruptionMode]: see [WorkloadCompositePodGroupAllDisruptionModeDie].
 type WorkloadCompositePodGroupAllDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]
+	diebase.DieMutBase[*WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie]
 }
 
-func (*WorkloadCompositePodGroupAllDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]) *WorkloadCompositePodGroupAllDisruptionModeDie {
-	return &WorkloadCompositePodGroupAllDisruptionModeDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadCompositePodGroupAllDisruptionModeDie) DieStamp(fn func(m *WorkloadCompositePodGroupAllDisruptionModeDieMut)) *WorkloadCompositePodGroupAllDisruptionModeDie {
+	m, out := new(WorkloadCompositePodGroupAllDisruptionModeDieMut), new(WorkloadCompositePodGroupAllDisruptionModeDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadCompositePodGroupAllDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]) *WorkloadCompositePodGroupAllDisruptionModeDieMut {
-	return &WorkloadCompositePodGroupAllDisruptionModeDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadCompositePodGroupAllDisruptionModeDie) DieMutable() *WorkloadCompositePodGroupAllDisruptionModeDieMut {
+	m := new(WorkloadCompositePodGroupAllDisruptionModeDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadCompositePodGroupAllDisruptionModeBlank = diebase.Blank[WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupAllDisruptionModeFieldsTable struct {
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupAllDisruptionModeDie) Equal(o *WorkloadCompositePodGroupAllDisruptionModeDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadCompositePodGroupAllDisruptionModeFields = &diefields.Table[*workloadCompositePodGroupAllDisruptionModeFieldsTable]{Build: func() (f *workloadCompositePodGroupAllDisruptionModeFieldsTable) {
-	f = new(workloadCompositePodGroupAllDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupAllDisruptionModeDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadCompositePodGroupAllDisruptionModeDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupAllDisruptionModeDie) DieValue(*WorkloadCompositePodGroupAllDisruptionMode) {
+}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieStamp(fn func(m *WorkloadCompositePodGroupAllDisruptionModeDieMut)) *WorkloadCompositePodGroupAllDisruptionModeDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieReadOnly() *WorkloadCompositePodGroupAllDisruptionModeDie {
+	out := new(WorkloadCompositePodGroupAllDisruptionModeDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) Equal(o *WorkloadCompositePodGroupAllDisruptionModeDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupAllDisruptionModeDieMut) DieValue(*WorkloadCompositePodGroupAllDisruptionMode) {
+}
+
+var WorkloadCompositePodGroupAllDisruptionModeBlank = diebase.BlankOf(new(WorkloadCompositePodGroupAllDisruptionModeDie), nil)
+
+var workloadCompositePodGroupAllDisruptionModeFields = diefields.Table{Of: (*WorkloadCompositePodGroupAllDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -265,7 +511,7 @@ var workloadCompositePodGroupAllDisruptionModeFields = &diefields.Table[*workloa
 // WorkloadCompositePodGroupBasicSchedulingPolicyDie is immutable: it reads.
 // [WorkloadCompositePodGroupBasicSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadCompositePodGroupBasicSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]
+	diebase.DieBase[*WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -273,30 +519,82 @@ type WorkloadCompositePodGroupBasicSchedulingPolicyDie struct {
 
 // WorkloadCompositePodGroupBasicSchedulingPolicyDieMut is the mutable die of [WorkloadCompositePodGroupBasicSchedulingPolicy]: see [WorkloadCompositePodGroupBasicSchedulingPolicyDie].
 type WorkloadCompositePodGroupBasicSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]
+	diebase.DieMutBase[*WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie]
 }
 
-func (*WorkloadCompositePodGroupBasicSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]) *WorkloadCompositePodGroupBasicSchedulingPolicyDie {
-	return &WorkloadCompositePodGroupBasicSchedulingPolicyDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDie) DieStamp(fn func(m *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut)) *WorkloadCompositePodGroupBasicSchedulingPolicyDie {
+	m, out := new(WorkloadCompositePodGroupBasicSchedulingPolicyDieMut), new(WorkloadCompositePodGroupBasicSchedulingPolicyDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]) *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut {
-	return &WorkloadCompositePodGroupBasicSchedulingPolicyDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDie) DieMutable() *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut {
+	m := new(WorkloadCompositePodGroupBasicSchedulingPolicyDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadCompositePodGroupBasicSchedulingPolicyBlank = diebase.Blank[WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupBasicSchedulingPolicyFieldsTable struct {
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDie) Equal(o *WorkloadCompositePodGroupBasicSchedulingPolicyDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadCompositePodGroupBasicSchedulingPolicyFields = &diefields.Table[*workloadCompositePodGroupBasicSchedulingPolicyFieldsTable]{Build: func() (f *workloadCompositePodGroupBasicSchedulingPolicyFieldsTable) {
-	f = new(workloadCompositePodGroupBasicSchedulingPolicyFieldsTable)
-	_ = annotated
-	return
-}}
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupBasicSchedulingPolicyDie) DieValue(*WorkloadCompositePodGroupBasicSchedulingPolicy) {
+}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieStamp(fn func(m *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut)) *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieReadOnly() *WorkloadCompositePodGroupBasicSchedulingPolicyDie {
+	out := new(WorkloadCompositePodGroupBasicSchedulingPolicyDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) Equal(o *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieValue(*WorkloadCompositePodGroupBasicSchedulingPolicy) {
+}
+
+var WorkloadCompositePodGroupBasicSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadCompositePodGroupBasicSchedulingPolicyDie), nil)
+
+var workloadCompositePodGroupBasicSchedulingPolicyFields = diefields.Table{Of: (*WorkloadCompositePodGroupBasicSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -329,7 +627,7 @@ var workloadCompositePodGroupBasicSchedulingPolicyFields = &diefields.Table[*wor
 // WorkloadCompositePodGroupDisruptionModeDie is immutable: it reads.
 // [WorkloadCompositePodGroupDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadCompositePodGroupDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie, *WorkloadCompositePodGroupDisruptionModeDieMut]
+	diebase.DieBase[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -337,55 +635,106 @@ type WorkloadCompositePodGroupDisruptionModeDie struct {
 
 // WorkloadCompositePodGroupDisruptionModeDieMut is the mutable die of [WorkloadCompositePodGroupDisruptionMode]: see [WorkloadCompositePodGroupDisruptionModeDie].
 type WorkloadCompositePodGroupDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie, *WorkloadCompositePodGroupDisruptionModeDieMut]
+	diebase.DieMutBase[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie]
 }
 
-func (*WorkloadCompositePodGroupDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie, *WorkloadCompositePodGroupDisruptionModeDieMut]) *WorkloadCompositePodGroupDisruptionModeDie {
-	return &WorkloadCompositePodGroupDisruptionModeDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadCompositePodGroupDisruptionModeDie) DieStamp(fn func(m *WorkloadCompositePodGroupDisruptionModeDieMut)) *WorkloadCompositePodGroupDisruptionModeDie {
+	m, out := new(WorkloadCompositePodGroupDisruptionModeDieMut), new(WorkloadCompositePodGroupDisruptionModeDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadCompositePodGroupDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie, *WorkloadCompositePodGroupDisruptionModeDieMut]) *WorkloadCompositePodGroupDisruptionModeDieMut {
-	return &WorkloadCompositePodGroupDisruptionModeDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadCompositePodGroupDisruptionModeDie) DieMutable() *WorkloadCompositePodGroupDisruptionModeDieMut {
+	m := new(WorkloadCompositePodGroupDisruptionModeDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadCompositePodGroupDisruptionModeBlank = diebase.Blank[WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie, *WorkloadCompositePodGroupDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupDisruptionModeFieldsTable struct {
-	Single diefields.Struct[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]
-	All    diefields.Struct[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupDisruptionModeDie) Equal(o *WorkloadCompositePodGroupDisruptionModeDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadCompositePodGroupDisruptionModeFields = &diefields.Table[*workloadCompositePodGroupDisruptionModeFieldsTable]{Build: func() (f *workloadCompositePodGroupDisruptionModeFieldsTable) {
-	f = new(workloadCompositePodGroupDisruptionModeFieldsTable)
-	_ = annotated
-	f.Single = diefields.NewStruct[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]("single")
-	f.All = diefields.NewStruct[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]("all")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupDisruptionModeDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadCompositePodGroupDisruptionModeDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupDisruptionModeDie) DieValue(*WorkloadCompositePodGroupDisruptionMode) {
+}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieStamp(fn func(m *WorkloadCompositePodGroupDisruptionModeDieMut)) *WorkloadCompositePodGroupDisruptionModeDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieReadOnly() *WorkloadCompositePodGroupDisruptionModeDie {
+	out := new(WorkloadCompositePodGroupDisruptionModeDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupDisruptionModeDieMut) Equal(o *WorkloadCompositePodGroupDisruptionModeDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupDisruptionModeDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadCompositePodGroupDisruptionModeDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupDisruptionModeDieMut) DieValue(*WorkloadCompositePodGroupDisruptionMode) {
+}
+
+var WorkloadCompositePodGroupDisruptionModeBlank = diebase.BlankOf(new(WorkloadCompositePodGroupDisruptionModeDie), nil)
+
+var workloadCompositePodGroupDisruptionModeFields = diefields.Table{Of: (*WorkloadCompositePodGroupDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "single", Kind: diefields.Struct, Die: (*WorkloadCompositePodGroupSingleDisruptionModeDie)(nil), DieMut: (*WorkloadCompositePodGroupSingleDisruptionModeDieMut)(nil)},
+	{Wire: "all", Kind: diefields.Struct, Die: (*WorkloadCompositePodGroupAllDisruptionModeDie)(nil), DieMut: (*WorkloadCompositePodGroupAllDisruptionModeDieMut)(nil)},
 }}
 
 // single specifies that child groups can be disrupted independently from
 // each other.
 func (d *WorkloadCompositePodGroupDisruptionModeDie) Single() *WorkloadCompositePodGroupSingleDisruptionModeDie {
-	return diefields.Child(d, workloadCompositePodGroupDisruptionModeFields.Get().Single)
+	return diefields.Child(d, &workloadCompositePodGroupDisruptionModeFields, 0).(*WorkloadCompositePodGroupSingleDisruptionModeDie)
 }
 
 // all specifies that all child groups must be disrupted together.
 func (d *WorkloadCompositePodGroupDisruptionModeDie) All() *WorkloadCompositePodGroupAllDisruptionModeDie {
-	return diefields.Child(d, workloadCompositePodGroupDisruptionModeFields.Get().All)
+	return diefields.Child(d, &workloadCompositePodGroupDisruptionModeFields, 1).(*WorkloadCompositePodGroupAllDisruptionModeDie)
 }
 
 // single specifies that child groups can be disrupted independently from
 // each other.
 func (d *WorkloadCompositePodGroupDisruptionModeDieMut) Single() *WorkloadCompositePodGroupSingleDisruptionModeDieMut {
-	return diefields.ChildMut(d, workloadCompositePodGroupDisruptionModeFields.Get().Single)
+	return diefields.ChildMut(d, &workloadCompositePodGroupDisruptionModeFields, 0).(*WorkloadCompositePodGroupSingleDisruptionModeDieMut)
 }
 
 // all specifies that all child groups must be disrupted together.
 func (d *WorkloadCompositePodGroupDisruptionModeDieMut) All() *WorkloadCompositePodGroupAllDisruptionModeDieMut {
-	return diefields.ChildMut(d, workloadCompositePodGroupDisruptionModeFields.Get().All)
+	return diefields.ChildMut(d, &workloadCompositePodGroupDisruptionModeFields, 1).(*WorkloadCompositePodGroupAllDisruptionModeDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -397,7 +746,7 @@ func (d *WorkloadCompositePodGroupDisruptionModeDieMut) All() *WorkloadComposite
 // WorkloadCompositePodGroupGangSchedulingPolicyDie is immutable: it reads.
 // [WorkloadCompositePodGroupGangSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadCompositePodGroupGangSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]
+	diebase.DieBase[*WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -405,31 +754,83 @@ type WorkloadCompositePodGroupGangSchedulingPolicyDie struct {
 
 // WorkloadCompositePodGroupGangSchedulingPolicyDieMut is the mutable die of [WorkloadCompositePodGroupGangSchedulingPolicy]: see [WorkloadCompositePodGroupGangSchedulingPolicyDie].
 type WorkloadCompositePodGroupGangSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]
+	diebase.DieMutBase[*WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie]
 }
 
-func (*WorkloadCompositePodGroupGangSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]) *WorkloadCompositePodGroupGangSchedulingPolicyDie {
-	return &WorkloadCompositePodGroupGangSchedulingPolicyDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) DieStamp(fn func(m *WorkloadCompositePodGroupGangSchedulingPolicyDieMut)) *WorkloadCompositePodGroupGangSchedulingPolicyDie {
+	m, out := new(WorkloadCompositePodGroupGangSchedulingPolicyDieMut), new(WorkloadCompositePodGroupGangSchedulingPolicyDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]) *WorkloadCompositePodGroupGangSchedulingPolicyDieMut {
-	return &WorkloadCompositePodGroupGangSchedulingPolicyDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) DieMutable() *WorkloadCompositePodGroupGangSchedulingPolicyDieMut {
+	m := new(WorkloadCompositePodGroupGangSchedulingPolicyDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadCompositePodGroupGangSchedulingPolicyBlank = diebase.Blank[WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupGangSchedulingPolicyFieldsTable struct {
-	MinGroupCount diefields.Field[*WorkloadCompositePodGroupGangSchedulingPolicy, *int32]
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) Equal(o *WorkloadCompositePodGroupGangSchedulingPolicyDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadCompositePodGroupGangSchedulingPolicyFields = &diefields.Table[*workloadCompositePodGroupGangSchedulingPolicyFieldsTable]{Build: func() (f *workloadCompositePodGroupGangSchedulingPolicyFieldsTable) {
-	f = new(workloadCompositePodGroupGangSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.MinGroupCount = diefields.NewField[*WorkloadCompositePodGroupGangSchedulingPolicy, *int32]("minGroupCount")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupGangSchedulingPolicyDie) DieValue(*WorkloadCompositePodGroupGangSchedulingPolicy) {
+}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieStamp(fn func(m *WorkloadCompositePodGroupGangSchedulingPolicyDieMut)) *WorkloadCompositePodGroupGangSchedulingPolicyDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieReadOnly() *WorkloadCompositePodGroupGangSchedulingPolicyDie {
+	out := new(WorkloadCompositePodGroupGangSchedulingPolicyDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) Equal(o *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieValue(*WorkloadCompositePodGroupGangSchedulingPolicy) {
+}
+
+var WorkloadCompositePodGroupGangSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadCompositePodGroupGangSchedulingPolicyDie), nil)
+
+var workloadCompositePodGroupGangSchedulingPolicyFields = diefields.Table{Of: (*WorkloadCompositePodGroupGangSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "minGroupCount", Type: (**int32)(nil)},
 }}
 
 // minGroupCount is the minimum number of child groups that must be
@@ -439,8 +840,10 @@ var workloadCompositePodGroupGangSchedulingPolicyFields = &diefields.Table[*work
 // should inject a context-specific sane default (e.g., the number of
 // child groups).
 // If set, it must be a positive integer.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) MinGroupCount() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, workloadCompositePodGroupGangSchedulingPolicyFields.Get().MinGroupCount)
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) MinGroupCount() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &workloadCompositePodGroupGangSchedulingPolicyFields, 0)
+	return v
 }
 
 // minGroupCount is the minimum number of child groups that must be
@@ -450,8 +853,10 @@ func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) MinGroupCount() diefi
 // should inject a context-specific sane default (e.g., the number of
 // child groups).
 // If set, it must be a positive integer.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) MinGroupCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, workloadCompositePodGroupGangSchedulingPolicyFields.Get().MinGroupCount)
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) MinGroupCount() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &workloadCompositePodGroupGangSchedulingPolicyFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -484,7 +889,7 @@ func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) MinGroupCount() di
 // WorkloadCompositePodGroupSchedulingConstraintsDie is immutable: it reads.
 // [WorkloadCompositePodGroupSchedulingConstraintsDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadCompositePodGroupSchedulingConstraintsDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]
+	diebase.DieBase[*WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -492,45 +897,97 @@ type WorkloadCompositePodGroupSchedulingConstraintsDie struct {
 
 // WorkloadCompositePodGroupSchedulingConstraintsDieMut is the mutable die of [WorkloadCompositePodGroupSchedulingConstraints]: see [WorkloadCompositePodGroupSchedulingConstraintsDie].
 type WorkloadCompositePodGroupSchedulingConstraintsDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]
+	diebase.DieMutBase[*WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie]
 }
 
-func (*WorkloadCompositePodGroupSchedulingConstraintsDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]) *WorkloadCompositePodGroupSchedulingConstraintsDie {
-	return &WorkloadCompositePodGroupSchedulingConstraintsDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) DieStamp(fn func(m *WorkloadCompositePodGroupSchedulingConstraintsDieMut)) *WorkloadCompositePodGroupSchedulingConstraintsDie {
+	m, out := new(WorkloadCompositePodGroupSchedulingConstraintsDieMut), new(WorkloadCompositePodGroupSchedulingConstraintsDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]) *WorkloadCompositePodGroupSchedulingConstraintsDieMut {
-	return &WorkloadCompositePodGroupSchedulingConstraintsDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) DieMutable() *WorkloadCompositePodGroupSchedulingConstraintsDieMut {
+	m := new(WorkloadCompositePodGroupSchedulingConstraintsDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadCompositePodGroupSchedulingConstraintsBlank = diebase.Blank[WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupSchedulingConstraintsFieldsTable struct {
-	Topology diefields.ListField[*WorkloadCompositePodGroupSchedulingConstraints, WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) Equal(o *WorkloadCompositePodGroupSchedulingConstraintsDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadCompositePodGroupSchedulingConstraintsFields = &diefields.Table[*workloadCompositePodGroupSchedulingConstraintsFieldsTable]{Build: func() (f *workloadCompositePodGroupSchedulingConstraintsFieldsTable) {
-	f = new(workloadCompositePodGroupSchedulingConstraintsFieldsTable)
-	_ = annotated
-	f.Topology = diefields.NewList[*WorkloadCompositePodGroupSchedulingConstraints, WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut]("topology")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupSchedulingConstraintsDie) DieValue(*WorkloadCompositePodGroupSchedulingConstraints) {
+}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieStamp(fn func(m *WorkloadCompositePodGroupSchedulingConstraintsDieMut)) *WorkloadCompositePodGroupSchedulingConstraintsDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieReadOnly() *WorkloadCompositePodGroupSchedulingConstraintsDie {
+	out := new(WorkloadCompositePodGroupSchedulingConstraintsDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Equal(o *WorkloadCompositePodGroupSchedulingConstraintsDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieValue(*WorkloadCompositePodGroupSchedulingConstraints) {
+}
+
+var WorkloadCompositePodGroupSchedulingConstraintsBlank = diebase.BlankOf(new(WorkloadCompositePodGroupSchedulingConstraintsDie), nil)
+
+var workloadCompositePodGroupSchedulingConstraintsFields = diefields.Table{Of: (*WorkloadCompositePodGroupSchedulingConstraints)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "topology", Kind: diefields.Items, Type: (*WorkloadTopologyConstraint)(nil), Die: (*WorkloadTopologyConstraintDie)(nil), DieMut: (*WorkloadTopologyConstraintDieMut)(nil)},
 }}
 
 // topology specifies desired topological placements for all child groups
 // within the composite group.
 // If unset, no topology placement is requested.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) Topology() *diefields.List[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie] {
-	return diefields.ListOf(d, workloadCompositePodGroupSchedulingConstraintsFields.Get().Topology)
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) Topology() *WorkloadTopologyConstraintItems {
+	return &WorkloadTopologyConstraintItems{ListBase: diefields.ListOf(d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)}
 }
 
 // topology specifies desired topological placements for all child groups
 // within the composite group.
 // If unset, no topology placement is requested.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Topology() *diefields.ListMut[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut] {
-	return diefields.ListMutOf(d, workloadCompositePodGroupSchedulingConstraintsFields.Get().Topology)
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopologyConstraintItemsMut {
+	return &WorkloadTopologyConstraintItemsMut{ListMutBase: diefields.ListMutOf(d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -563,7 +1020,7 @@ func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Topology() *diefi
 // WorkloadCompositePodGroupSchedulingPolicyDie is immutable: it reads.
 // [WorkloadCompositePodGroupSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadCompositePodGroupSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie, *WorkloadCompositePodGroupSchedulingPolicyDieMut]
+	diebase.DieBase[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -571,57 +1028,108 @@ type WorkloadCompositePodGroupSchedulingPolicyDie struct {
 
 // WorkloadCompositePodGroupSchedulingPolicyDieMut is the mutable die of [WorkloadCompositePodGroupSchedulingPolicy]: see [WorkloadCompositePodGroupSchedulingPolicyDie].
 type WorkloadCompositePodGroupSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie, *WorkloadCompositePodGroupSchedulingPolicyDieMut]
+	diebase.DieMutBase[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie]
 }
 
-func (*WorkloadCompositePodGroupSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie, *WorkloadCompositePodGroupSchedulingPolicyDieMut]) *WorkloadCompositePodGroupSchedulingPolicyDie {
-	return &WorkloadCompositePodGroupSchedulingPolicyDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadCompositePodGroupSchedulingPolicyDie) DieStamp(fn func(m *WorkloadCompositePodGroupSchedulingPolicyDieMut)) *WorkloadCompositePodGroupSchedulingPolicyDie {
+	m, out := new(WorkloadCompositePodGroupSchedulingPolicyDieMut), new(WorkloadCompositePodGroupSchedulingPolicyDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadCompositePodGroupSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie, *WorkloadCompositePodGroupSchedulingPolicyDieMut]) *WorkloadCompositePodGroupSchedulingPolicyDieMut {
-	return &WorkloadCompositePodGroupSchedulingPolicyDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadCompositePodGroupSchedulingPolicyDie) DieMutable() *WorkloadCompositePodGroupSchedulingPolicyDieMut {
+	m := new(WorkloadCompositePodGroupSchedulingPolicyDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadCompositePodGroupSchedulingPolicyBlank = diebase.Blank[WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie, *WorkloadCompositePodGroupSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupSchedulingPolicyFieldsTable struct {
-	Basic diefields.Struct[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]
-	Gang  diefields.Struct[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupSchedulingPolicyDie) Equal(o *WorkloadCompositePodGroupSchedulingPolicyDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadCompositePodGroupSchedulingPolicyFields = &diefields.Table[*workloadCompositePodGroupSchedulingPolicyFieldsTable]{Build: func() (f *workloadCompositePodGroupSchedulingPolicyFieldsTable) {
-	f = new(workloadCompositePodGroupSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.Basic = diefields.NewStruct[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]("basic")
-	f.Gang = diefields.NewStruct[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]("gang")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupSchedulingPolicyDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadCompositePodGroupSchedulingPolicyDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupSchedulingPolicyDie) DieValue(*WorkloadCompositePodGroupSchedulingPolicy) {
+}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieStamp(fn func(m *WorkloadCompositePodGroupSchedulingPolicyDieMut)) *WorkloadCompositePodGroupSchedulingPolicyDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieReadOnly() *WorkloadCompositePodGroupSchedulingPolicyDie {
+	out := new(WorkloadCompositePodGroupSchedulingPolicyDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) Equal(o *WorkloadCompositePodGroupSchedulingPolicyDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupSchedulingPolicyDieMut) DieValue(*WorkloadCompositePodGroupSchedulingPolicy) {
+}
+
+var WorkloadCompositePodGroupSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadCompositePodGroupSchedulingPolicyDie), nil)
+
+var workloadCompositePodGroupSchedulingPolicyFields = diefields.Table{Of: (*WorkloadCompositePodGroupSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "basic", Kind: diefields.Struct, Die: (*WorkloadCompositePodGroupBasicSchedulingPolicyDie)(nil), DieMut: (*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut)(nil)},
+	{Wire: "gang", Kind: diefields.Struct, Die: (*WorkloadCompositePodGroupGangSchedulingPolicyDie)(nil), DieMut: (*WorkloadCompositePodGroupGangSchedulingPolicyDieMut)(nil)},
 }}
 
 // basic specifies that the child groups of this composite group should be
 // scheduled independently.
 func (d *WorkloadCompositePodGroupSchedulingPolicyDie) Basic() *WorkloadCompositePodGroupBasicSchedulingPolicyDie {
-	return diefields.Child(d, workloadCompositePodGroupSchedulingPolicyFields.Get().Basic)
+	return diefields.Child(d, &workloadCompositePodGroupSchedulingPolicyFields, 0).(*WorkloadCompositePodGroupBasicSchedulingPolicyDie)
 }
 
 // gang specifies that the child groups of this composite group should be
 // scheduled using all-or-nothing semantics.
 func (d *WorkloadCompositePodGroupSchedulingPolicyDie) Gang() *WorkloadCompositePodGroupGangSchedulingPolicyDie {
-	return diefields.Child(d, workloadCompositePodGroupSchedulingPolicyFields.Get().Gang)
+	return diefields.Child(d, &workloadCompositePodGroupSchedulingPolicyFields, 1).(*WorkloadCompositePodGroupGangSchedulingPolicyDie)
 }
 
 // basic specifies that the child groups of this composite group should be
 // scheduled independently.
 func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) Basic() *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, workloadCompositePodGroupSchedulingPolicyFields.Get().Basic)
+	return diefields.ChildMut(d, &workloadCompositePodGroupSchedulingPolicyFields, 0).(*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut)
 }
 
 // gang specifies that the child groups of this composite group should be
 // scheduled using all-or-nothing semantics.
 func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) Gang() *WorkloadCompositePodGroupGangSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, workloadCompositePodGroupSchedulingPolicyFields.Get().Gang)
+	return diefields.ChildMut(d, &workloadCompositePodGroupSchedulingPolicyFields, 1).(*WorkloadCompositePodGroupGangSchedulingPolicyDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -633,7 +1141,7 @@ func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) Gang() *WorkloadCompos
 // WorkloadCompositePodGroupSingleDisruptionModeDie is immutable: it reads.
 // [WorkloadCompositePodGroupSingleDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadCompositePodGroupSingleDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]
+	diebase.DieBase[*WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -641,30 +1149,82 @@ type WorkloadCompositePodGroupSingleDisruptionModeDie struct {
 
 // WorkloadCompositePodGroupSingleDisruptionModeDieMut is the mutable die of [WorkloadCompositePodGroupSingleDisruptionMode]: see [WorkloadCompositePodGroupSingleDisruptionModeDie].
 type WorkloadCompositePodGroupSingleDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]
+	diebase.DieMutBase[*WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie]
 }
 
-func (*WorkloadCompositePodGroupSingleDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]) *WorkloadCompositePodGroupSingleDisruptionModeDie {
-	return &WorkloadCompositePodGroupSingleDisruptionModeDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDie) DieStamp(fn func(m *WorkloadCompositePodGroupSingleDisruptionModeDieMut)) *WorkloadCompositePodGroupSingleDisruptionModeDie {
+	m, out := new(WorkloadCompositePodGroupSingleDisruptionModeDieMut), new(WorkloadCompositePodGroupSingleDisruptionModeDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]) *WorkloadCompositePodGroupSingleDisruptionModeDieMut {
-	return &WorkloadCompositePodGroupSingleDisruptionModeDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDie) DieMutable() *WorkloadCompositePodGroupSingleDisruptionModeDieMut {
+	m := new(WorkloadCompositePodGroupSingleDisruptionModeDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadCompositePodGroupSingleDisruptionModeBlank = diebase.Blank[WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupSingleDisruptionModeFieldsTable struct {
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDie) Equal(o *WorkloadCompositePodGroupSingleDisruptionModeDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadCompositePodGroupSingleDisruptionModeFields = &diefields.Table[*workloadCompositePodGroupSingleDisruptionModeFieldsTable]{Build: func() (f *workloadCompositePodGroupSingleDisruptionModeFieldsTable) {
-	f = new(workloadCompositePodGroupSingleDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupSingleDisruptionModeDie) DieValue(*WorkloadCompositePodGroupSingleDisruptionMode) {
+}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieStamp(fn func(m *WorkloadCompositePodGroupSingleDisruptionModeDieMut)) *WorkloadCompositePodGroupSingleDisruptionModeDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieReadOnly() *WorkloadCompositePodGroupSingleDisruptionModeDie {
+	out := new(WorkloadCompositePodGroupSingleDisruptionModeDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) Equal(o *WorkloadCompositePodGroupSingleDisruptionModeDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieValue(*WorkloadCompositePodGroupSingleDisruptionMode) {
+}
+
+var WorkloadCompositePodGroupSingleDisruptionModeBlank = diebase.BlankOf(new(WorkloadCompositePodGroupSingleDisruptionModeDie), nil)
+
+var workloadCompositePodGroupSingleDisruptionModeFields = diefields.Table{Of: (*WorkloadCompositePodGroupSingleDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -675,7 +1235,7 @@ var workloadCompositePodGroupSingleDisruptionModeFields = &diefields.Table[*work
 // WorkloadPodGroupAllDisruptionModeDie is immutable: it reads.
 // [WorkloadPodGroupAllDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadPodGroupAllDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]
+	diebase.DieBase[*WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -683,30 +1243,80 @@ type WorkloadPodGroupAllDisruptionModeDie struct {
 
 // WorkloadPodGroupAllDisruptionModeDieMut is the mutable die of [WorkloadPodGroupAllDisruptionMode]: see [WorkloadPodGroupAllDisruptionModeDie].
 type WorkloadPodGroupAllDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]
+	diebase.DieMutBase[*WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie]
 }
 
-func (*WorkloadPodGroupAllDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]) *WorkloadPodGroupAllDisruptionModeDie {
-	return &WorkloadPodGroupAllDisruptionModeDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadPodGroupAllDisruptionModeDie) DieStamp(fn func(m *WorkloadPodGroupAllDisruptionModeDieMut)) *WorkloadPodGroupAllDisruptionModeDie {
+	m, out := new(WorkloadPodGroupAllDisruptionModeDieMut), new(WorkloadPodGroupAllDisruptionModeDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadPodGroupAllDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]) *WorkloadPodGroupAllDisruptionModeDieMut {
-	return &WorkloadPodGroupAllDisruptionModeDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadPodGroupAllDisruptionModeDie) DieMutable() *WorkloadPodGroupAllDisruptionModeDieMut {
+	m := new(WorkloadPodGroupAllDisruptionModeDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadPodGroupAllDisruptionModeBlank = diebase.Blank[WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupAllDisruptionModeFieldsTable struct {
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupAllDisruptionModeDie) Equal(o *WorkloadPodGroupAllDisruptionModeDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadPodGroupAllDisruptionModeFields = &diefields.Table[*workloadPodGroupAllDisruptionModeFieldsTable]{Build: func() (f *workloadPodGroupAllDisruptionModeFieldsTable) {
-	f = new(workloadPodGroupAllDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupAllDisruptionModeDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadPodGroupAllDisruptionModeDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupAllDisruptionModeDie) DieValue(*WorkloadPodGroupAllDisruptionMode) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieStamp(fn func(m *WorkloadPodGroupAllDisruptionModeDieMut)) *WorkloadPodGroupAllDisruptionModeDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieReadOnly() *WorkloadPodGroupAllDisruptionModeDie {
+	out := new(WorkloadPodGroupAllDisruptionModeDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupAllDisruptionModeDieMut) Equal(o *WorkloadPodGroupAllDisruptionModeDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupAllDisruptionModeDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadPodGroupAllDisruptionModeDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupAllDisruptionModeDieMut) DieValue(*WorkloadPodGroupAllDisruptionMode) {}
+
+var WorkloadPodGroupAllDisruptionModeBlank = diebase.BlankOf(new(WorkloadPodGroupAllDisruptionModeDie), nil)
+
+var workloadPodGroupAllDisruptionModeFields = diefields.Table{Of: (*WorkloadPodGroupAllDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -717,7 +1327,7 @@ var workloadPodGroupAllDisruptionModeFields = &diefields.Table[*workloadPodGroup
 // WorkloadPodGroupBasicSchedulingPolicyDie is immutable: it reads.
 // [WorkloadPodGroupBasicSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadPodGroupBasicSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]
+	diebase.DieBase[*WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -725,30 +1335,81 @@ type WorkloadPodGroupBasicSchedulingPolicyDie struct {
 
 // WorkloadPodGroupBasicSchedulingPolicyDieMut is the mutable die of [WorkloadPodGroupBasicSchedulingPolicy]: see [WorkloadPodGroupBasicSchedulingPolicyDie].
 type WorkloadPodGroupBasicSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]
+	diebase.DieMutBase[*WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie]
 }
 
-func (*WorkloadPodGroupBasicSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]) *WorkloadPodGroupBasicSchedulingPolicyDie {
-	return &WorkloadPodGroupBasicSchedulingPolicyDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadPodGroupBasicSchedulingPolicyDie) DieStamp(fn func(m *WorkloadPodGroupBasicSchedulingPolicyDieMut)) *WorkloadPodGroupBasicSchedulingPolicyDie {
+	m, out := new(WorkloadPodGroupBasicSchedulingPolicyDieMut), new(WorkloadPodGroupBasicSchedulingPolicyDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadPodGroupBasicSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]) *WorkloadPodGroupBasicSchedulingPolicyDieMut {
-	return &WorkloadPodGroupBasicSchedulingPolicyDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadPodGroupBasicSchedulingPolicyDie) DieMutable() *WorkloadPodGroupBasicSchedulingPolicyDieMut {
+	m := new(WorkloadPodGroupBasicSchedulingPolicyDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadPodGroupBasicSchedulingPolicyBlank = diebase.Blank[WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupBasicSchedulingPolicyFieldsTable struct {
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupBasicSchedulingPolicyDie) Equal(o *WorkloadPodGroupBasicSchedulingPolicyDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadPodGroupBasicSchedulingPolicyFields = &diefields.Table[*workloadPodGroupBasicSchedulingPolicyFieldsTable]{Build: func() (f *workloadPodGroupBasicSchedulingPolicyFieldsTable) {
-	f = new(workloadPodGroupBasicSchedulingPolicyFieldsTable)
-	_ = annotated
-	return
-}}
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupBasicSchedulingPolicyDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadPodGroupBasicSchedulingPolicyDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupBasicSchedulingPolicyDie) DieValue(*WorkloadPodGroupBasicSchedulingPolicy) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieStamp(fn func(m *WorkloadPodGroupBasicSchedulingPolicyDieMut)) *WorkloadPodGroupBasicSchedulingPolicyDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieReadOnly() *WorkloadPodGroupBasicSchedulingPolicyDie {
+	out := new(WorkloadPodGroupBasicSchedulingPolicyDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) Equal(o *WorkloadPodGroupBasicSchedulingPolicyDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupBasicSchedulingPolicyDieMut) DieValue(*WorkloadPodGroupBasicSchedulingPolicy) {
+}
+
+var WorkloadPodGroupBasicSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadPodGroupBasicSchedulingPolicyDie), nil)
+
+var workloadPodGroupBasicSchedulingPolicyFields = diefields.Table{Of: (*WorkloadPodGroupBasicSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -780,7 +1441,7 @@ var workloadPodGroupBasicSchedulingPolicyFields = &diefields.Table[*workloadPodG
 // WorkloadPodGroupDisruptionModeDie is immutable: it reads.
 // [WorkloadPodGroupDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadPodGroupDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie, *WorkloadPodGroupDisruptionModeDieMut]
+	diebase.DieBase[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -788,53 +1449,100 @@ type WorkloadPodGroupDisruptionModeDie struct {
 
 // WorkloadPodGroupDisruptionModeDieMut is the mutable die of [WorkloadPodGroupDisruptionMode]: see [WorkloadPodGroupDisruptionModeDie].
 type WorkloadPodGroupDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie, *WorkloadPodGroupDisruptionModeDieMut]
+	diebase.DieMutBase[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie]
 }
 
-func (*WorkloadPodGroupDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie, *WorkloadPodGroupDisruptionModeDieMut]) *WorkloadPodGroupDisruptionModeDie {
-	return &WorkloadPodGroupDisruptionModeDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadPodGroupDisruptionModeDie) DieStamp(fn func(m *WorkloadPodGroupDisruptionModeDieMut)) *WorkloadPodGroupDisruptionModeDie {
+	m, out := new(WorkloadPodGroupDisruptionModeDieMut), new(WorkloadPodGroupDisruptionModeDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadPodGroupDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie, *WorkloadPodGroupDisruptionModeDieMut]) *WorkloadPodGroupDisruptionModeDieMut {
-	return &WorkloadPodGroupDisruptionModeDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadPodGroupDisruptionModeDie) DieMutable() *WorkloadPodGroupDisruptionModeDieMut {
+	m := new(WorkloadPodGroupDisruptionModeDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadPodGroupDisruptionModeBlank = diebase.Blank[WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie, *WorkloadPodGroupDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupDisruptionModeFieldsTable struct {
-	Single diefields.Struct[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]
-	All    diefields.Struct[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupDisruptionModeDie) Equal(o *WorkloadPodGroupDisruptionModeDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadPodGroupDisruptionModeFields = &diefields.Table[*workloadPodGroupDisruptionModeFieldsTable]{Build: func() (f *workloadPodGroupDisruptionModeFieldsTable) {
-	f = new(workloadPodGroupDisruptionModeFieldsTable)
-	_ = annotated
-	f.Single = diefields.NewStruct[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]("single")
-	f.All = diefields.NewStruct[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]("all")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupDisruptionModeDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadPodGroupDisruptionModeDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupDisruptionModeDie) DieValue(*WorkloadPodGroupDisruptionMode) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadPodGroupDisruptionModeDieMut) DieStamp(fn func(m *WorkloadPodGroupDisruptionModeDieMut)) *WorkloadPodGroupDisruptionModeDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadPodGroupDisruptionModeDieMut) DieReadOnly() *WorkloadPodGroupDisruptionModeDie {
+	out := new(WorkloadPodGroupDisruptionModeDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupDisruptionModeDieMut) Equal(o *WorkloadPodGroupDisruptionModeDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupDisruptionModeDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadPodGroupDisruptionModeDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupDisruptionModeDieMut) DieValue(*WorkloadPodGroupDisruptionMode) {}
+
+var WorkloadPodGroupDisruptionModeBlank = diebase.BlankOf(new(WorkloadPodGroupDisruptionModeDie), nil)
+
+var workloadPodGroupDisruptionModeFields = diefields.Table{Of: (*WorkloadPodGroupDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "single", Kind: diefields.Struct, Die: (*WorkloadPodGroupSingleDisruptionModeDie)(nil), DieMut: (*WorkloadPodGroupSingleDisruptionModeDieMut)(nil)},
+	{Wire: "all", Kind: diefields.Struct, Die: (*WorkloadPodGroupAllDisruptionModeDie)(nil), DieMut: (*WorkloadPodGroupAllDisruptionModeDieMut)(nil)},
 }}
 
 // single specifies that pods can be disrupted independently from each other.
 func (d *WorkloadPodGroupDisruptionModeDie) Single() *WorkloadPodGroupSingleDisruptionModeDie {
-	return diefields.Child(d, workloadPodGroupDisruptionModeFields.Get().Single)
+	return diefields.Child(d, &workloadPodGroupDisruptionModeFields, 0).(*WorkloadPodGroupSingleDisruptionModeDie)
 }
 
 // all specifies that all pods in the group must be disrupted together.
 func (d *WorkloadPodGroupDisruptionModeDie) All() *WorkloadPodGroupAllDisruptionModeDie {
-	return diefields.Child(d, workloadPodGroupDisruptionModeFields.Get().All)
+	return diefields.Child(d, &workloadPodGroupDisruptionModeFields, 1).(*WorkloadPodGroupAllDisruptionModeDie)
 }
 
 // single specifies that pods can be disrupted independently from each other.
 func (d *WorkloadPodGroupDisruptionModeDieMut) Single() *WorkloadPodGroupSingleDisruptionModeDieMut {
-	return diefields.ChildMut(d, workloadPodGroupDisruptionModeFields.Get().Single)
+	return diefields.ChildMut(d, &workloadPodGroupDisruptionModeFields, 0).(*WorkloadPodGroupSingleDisruptionModeDieMut)
 }
 
 // all specifies that all pods in the group must be disrupted together.
 func (d *WorkloadPodGroupDisruptionModeDieMut) All() *WorkloadPodGroupAllDisruptionModeDieMut {
-	return diefields.ChildMut(d, workloadPodGroupDisruptionModeFields.Get().All)
+	return diefields.ChildMut(d, &workloadPodGroupDisruptionModeFields, 1).(*WorkloadPodGroupAllDisruptionModeDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -846,7 +1554,7 @@ func (d *WorkloadPodGroupDisruptionModeDieMut) All() *WorkloadPodGroupAllDisrupt
 // WorkloadPodGroupGangSchedulingPolicyDie is immutable: it reads.
 // [WorkloadPodGroupGangSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadPodGroupGangSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]
+	diebase.DieBase[*WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -854,31 +1562,81 @@ type WorkloadPodGroupGangSchedulingPolicyDie struct {
 
 // WorkloadPodGroupGangSchedulingPolicyDieMut is the mutable die of [WorkloadPodGroupGangSchedulingPolicy]: see [WorkloadPodGroupGangSchedulingPolicyDie].
 type WorkloadPodGroupGangSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]
+	diebase.DieMutBase[*WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie]
 }
 
-func (*WorkloadPodGroupGangSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]) *WorkloadPodGroupGangSchedulingPolicyDie {
-	return &WorkloadPodGroupGangSchedulingPolicyDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadPodGroupGangSchedulingPolicyDie) DieStamp(fn func(m *WorkloadPodGroupGangSchedulingPolicyDieMut)) *WorkloadPodGroupGangSchedulingPolicyDie {
+	m, out := new(WorkloadPodGroupGangSchedulingPolicyDieMut), new(WorkloadPodGroupGangSchedulingPolicyDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadPodGroupGangSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]) *WorkloadPodGroupGangSchedulingPolicyDieMut {
-	return &WorkloadPodGroupGangSchedulingPolicyDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadPodGroupGangSchedulingPolicyDie) DieMutable() *WorkloadPodGroupGangSchedulingPolicyDieMut {
+	m := new(WorkloadPodGroupGangSchedulingPolicyDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadPodGroupGangSchedulingPolicyBlank = diebase.Blank[WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupGangSchedulingPolicyFieldsTable struct {
-	MinCount diefields.Field[*WorkloadPodGroupGangSchedulingPolicy, *int32]
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupGangSchedulingPolicyDie) Equal(o *WorkloadPodGroupGangSchedulingPolicyDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadPodGroupGangSchedulingPolicyFields = &diefields.Table[*workloadPodGroupGangSchedulingPolicyFieldsTable]{Build: func() (f *workloadPodGroupGangSchedulingPolicyFieldsTable) {
-	f = new(workloadPodGroupGangSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.MinCount = diefields.NewField[*WorkloadPodGroupGangSchedulingPolicy, *int32]("minCount")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupGangSchedulingPolicyDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadPodGroupGangSchedulingPolicyDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupGangSchedulingPolicyDie) DieValue(*WorkloadPodGroupGangSchedulingPolicy) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieStamp(fn func(m *WorkloadPodGroupGangSchedulingPolicyDieMut)) *WorkloadPodGroupGangSchedulingPolicyDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieReadOnly() *WorkloadPodGroupGangSchedulingPolicyDie {
+	out := new(WorkloadPodGroupGangSchedulingPolicyDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) Equal(o *WorkloadPodGroupGangSchedulingPolicyDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupGangSchedulingPolicyDieMut) DieValue(*WorkloadPodGroupGangSchedulingPolicy) {}
+
+var WorkloadPodGroupGangSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadPodGroupGangSchedulingPolicyDie), nil)
+
+var workloadPodGroupGangSchedulingPolicyFields = diefields.Table{Of: (*WorkloadPodGroupGangSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "minCount", Type: (**int32)(nil)},
 }}
 
 // minCount is the minimum number of pods that must be scheduled
@@ -887,8 +1645,10 @@ var workloadPodGroupGangSchedulingPolicyFields = &diefields.Table[*workloadPodGr
 // should inject a context-specific sane default (e.g.,
 // parallelism for a Job).
 // If set, it must be a positive integer.
-func (d *WorkloadPodGroupGangSchedulingPolicyDie) MinCount() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, workloadPodGroupGangSchedulingPolicyFields.Get().MinCount)
+func (d *WorkloadPodGroupGangSchedulingPolicyDie) MinCount() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupGangSchedulingPolicyFields, 0)
+	return v
 }
 
 // minCount is the minimum number of pods that must be scheduled
@@ -897,8 +1657,10 @@ func (d *WorkloadPodGroupGangSchedulingPolicyDie) MinCount() diefields.Optional[
 // should inject a context-specific sane default (e.g.,
 // parallelism for a Job).
 // If set, it must be a positive integer.
-func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) MinCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, workloadPodGroupGangSchedulingPolicyFields.Get().MinCount)
+func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) MinCount() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupGangSchedulingPolicyFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -938,7 +1700,7 @@ func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) MinCount() diefields.Option
 // WorkloadPodGroupResourceClaimDie is immutable: it reads.
 // [WorkloadPodGroupResourceClaimDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadPodGroupResourceClaimDie struct {
-	diebase.DieBase[*WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie, *WorkloadPodGroupResourceClaimDieMut]
+	diebase.DieBase[*WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -946,79 +1708,137 @@ type WorkloadPodGroupResourceClaimDie struct {
 
 // WorkloadPodGroupResourceClaimDieMut is the mutable die of [WorkloadPodGroupResourceClaim]: see [WorkloadPodGroupResourceClaimDie].
 type WorkloadPodGroupResourceClaimDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie, *WorkloadPodGroupResourceClaimDieMut]
+	diebase.DieMutBase[*WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie]
 }
 
-func (*WorkloadPodGroupResourceClaimDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie, *WorkloadPodGroupResourceClaimDieMut]) *WorkloadPodGroupResourceClaimDie {
-	return &WorkloadPodGroupResourceClaimDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadPodGroupResourceClaimDie) DieStamp(fn func(m *WorkloadPodGroupResourceClaimDieMut)) *WorkloadPodGroupResourceClaimDie {
+	m, out := new(WorkloadPodGroupResourceClaimDieMut), new(WorkloadPodGroupResourceClaimDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadPodGroupResourceClaimDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie, *WorkloadPodGroupResourceClaimDieMut]) *WorkloadPodGroupResourceClaimDieMut {
-	return &WorkloadPodGroupResourceClaimDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadPodGroupResourceClaimDie) DieMutable() *WorkloadPodGroupResourceClaimDieMut {
+	m := new(WorkloadPodGroupResourceClaimDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadPodGroupResourceClaimBlank = diebase.Blank[WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie, *WorkloadPodGroupResourceClaimDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupResourceClaimFieldsTable struct {
-	Name                      diefields.Field[*WorkloadPodGroupResourceClaim, string]
-	ResourceClaimName         diefields.Field[*WorkloadPodGroupResourceClaim, *string]
-	ResourceClaimTemplateName diefields.Field[*WorkloadPodGroupResourceClaim, *string]
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupResourceClaimDie) Equal(o *WorkloadPodGroupResourceClaimDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadPodGroupResourceClaimFields = &diefields.Table[*workloadPodGroupResourceClaimFieldsTable]{Build: func() (f *workloadPodGroupResourceClaimFieldsTable) {
-	f = new(workloadPodGroupResourceClaimFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*WorkloadPodGroupResourceClaim, string]("name")
-	f.ResourceClaimName = diefields.NewField[*WorkloadPodGroupResourceClaim, *string]("resourceClaimName")
-	f.ResourceClaimTemplateName = diefields.NewField[*WorkloadPodGroupResourceClaim, *string]("resourceClaimTemplateName")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupResourceClaimDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadPodGroupResourceClaimDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupResourceClaimDie) DieValue(*WorkloadPodGroupResourceClaim) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadPodGroupResourceClaimDieMut) DieStamp(fn func(m *WorkloadPodGroupResourceClaimDieMut)) *WorkloadPodGroupResourceClaimDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadPodGroupResourceClaimDieMut) DieReadOnly() *WorkloadPodGroupResourceClaimDie {
+	out := new(WorkloadPodGroupResourceClaimDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupResourceClaimDieMut) Equal(o *WorkloadPodGroupResourceClaimDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupResourceClaimDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadPodGroupResourceClaimDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupResourceClaimDieMut) DieValue(*WorkloadPodGroupResourceClaim) {}
+
+var WorkloadPodGroupResourceClaimBlank = diebase.BlankOf(new(WorkloadPodGroupResourceClaimDie), nil)
+
+var workloadPodGroupResourceClaimFields = diefields.Table{Of: (*WorkloadPodGroupResourceClaim)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "resourceClaimName", Type: (**string)(nil)},
+	{Wire: "resourceClaimTemplateName", Type: (**string)(nil)},
 }}
 
 // name uniquely identifies this resource claim inside the group.
 // This field is required. It must be a DNS_LABEL.
-func (d *WorkloadPodGroupResourceClaimDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, workloadPodGroupResourceClaimFields.Get().Name)
+func (d *WorkloadPodGroupResourceClaimDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 0)
+	return v
 }
 
 // resourceClaimName is the name of a ResourceClaim object in the same
 // namespace.
 // This field is optional. If it is not specified, no resource claim
 // is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, workloadPodGroupResourceClaimFields.Get().ResourceClaimName)
+func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 1)
+	return v
 }
 
 // resourceClaimTemplateName is the name of a ResourceClaimTemplate
 // object in the same namespace.
 // This field is optional. If it is not specified, no resource claim
 // template is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimTemplateName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, workloadPodGroupResourceClaimFields.Get().ResourceClaimTemplateName)
+func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimTemplateName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 2)
+	return v
 }
 
 // name uniquely identifies this resource claim inside the group.
 // This field is required. It must be a DNS_LABEL.
-func (d *WorkloadPodGroupResourceClaimDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, workloadPodGroupResourceClaimFields.Get().Name)
+func (d *WorkloadPodGroupResourceClaimDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 0)
+	return v
 }
 
 // resourceClaimName is the name of a ResourceClaim object in the same
 // namespace.
 // This field is optional. If it is not specified, no resource claim
 // is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, workloadPodGroupResourceClaimFields.Get().ResourceClaimName)
+func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 1)
+	return v
 }
 
 // resourceClaimTemplateName is the name of a ResourceClaimTemplate
 // object in the same namespace.
 // This field is optional. If it is not specified, no resource claim
 // template is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimTemplateName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, workloadPodGroupResourceClaimFields.Get().ResourceClaimTemplateName)
+func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimTemplateName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1050,7 +1870,7 @@ func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimTemplateName() diefie
 // WorkloadPodGroupSchedulingConstraintsDie is immutable: it reads.
 // [WorkloadPodGroupSchedulingConstraintsDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadPodGroupSchedulingConstraintsDie struct {
-	diebase.DieBase[*WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie, *WorkloadPodGroupSchedulingConstraintsDieMut]
+	diebase.DieBase[*WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1058,45 +1878,96 @@ type WorkloadPodGroupSchedulingConstraintsDie struct {
 
 // WorkloadPodGroupSchedulingConstraintsDieMut is the mutable die of [WorkloadPodGroupSchedulingConstraints]: see [WorkloadPodGroupSchedulingConstraintsDie].
 type WorkloadPodGroupSchedulingConstraintsDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie, *WorkloadPodGroupSchedulingConstraintsDieMut]
+	diebase.DieMutBase[*WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie]
 }
 
-func (*WorkloadPodGroupSchedulingConstraintsDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie, *WorkloadPodGroupSchedulingConstraintsDieMut]) *WorkloadPodGroupSchedulingConstraintsDie {
-	return &WorkloadPodGroupSchedulingConstraintsDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadPodGroupSchedulingConstraintsDie) DieStamp(fn func(m *WorkloadPodGroupSchedulingConstraintsDieMut)) *WorkloadPodGroupSchedulingConstraintsDie {
+	m, out := new(WorkloadPodGroupSchedulingConstraintsDieMut), new(WorkloadPodGroupSchedulingConstraintsDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadPodGroupSchedulingConstraintsDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie, *WorkloadPodGroupSchedulingConstraintsDieMut]) *WorkloadPodGroupSchedulingConstraintsDieMut {
-	return &WorkloadPodGroupSchedulingConstraintsDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadPodGroupSchedulingConstraintsDie) DieMutable() *WorkloadPodGroupSchedulingConstraintsDieMut {
+	m := new(WorkloadPodGroupSchedulingConstraintsDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadPodGroupSchedulingConstraintsBlank = diebase.Blank[WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie, *WorkloadPodGroupSchedulingConstraintsDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupSchedulingConstraintsFieldsTable struct {
-	Topology diefields.ListField[*WorkloadPodGroupSchedulingConstraints, WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupSchedulingConstraintsDie) Equal(o *WorkloadPodGroupSchedulingConstraintsDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadPodGroupSchedulingConstraintsFields = &diefields.Table[*workloadPodGroupSchedulingConstraintsFieldsTable]{Build: func() (f *workloadPodGroupSchedulingConstraintsFieldsTable) {
-	f = new(workloadPodGroupSchedulingConstraintsFieldsTable)
-	_ = annotated
-	f.Topology = diefields.NewList[*WorkloadPodGroupSchedulingConstraints, WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut]("topology")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupSchedulingConstraintsDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadPodGroupSchedulingConstraintsDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupSchedulingConstraintsDie) DieValue(*WorkloadPodGroupSchedulingConstraints) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieStamp(fn func(m *WorkloadPodGroupSchedulingConstraintsDieMut)) *WorkloadPodGroupSchedulingConstraintsDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieReadOnly() *WorkloadPodGroupSchedulingConstraintsDie {
+	out := new(WorkloadPodGroupSchedulingConstraintsDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Equal(o *WorkloadPodGroupSchedulingConstraintsDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupSchedulingConstraintsDieMut) DieValue(*WorkloadPodGroupSchedulingConstraints) {
+}
+
+var WorkloadPodGroupSchedulingConstraintsBlank = diebase.BlankOf(new(WorkloadPodGroupSchedulingConstraintsDie), nil)
+
+var workloadPodGroupSchedulingConstraintsFields = diefields.Table{Of: (*WorkloadPodGroupSchedulingConstraints)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "topology", Kind: diefields.Items, Type: (*WorkloadTopologyConstraint)(nil), Die: (*WorkloadTopologyConstraintDie)(nil), DieMut: (*WorkloadTopologyConstraintDieMut)(nil)},
 }}
 
 // topology specifies desired topological placements for all pods
 // within the pod group.
 // If unset, no topology placement is requested.
-func (d *WorkloadPodGroupSchedulingConstraintsDie) Topology() *diefields.List[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie] {
-	return diefields.ListOf(d, workloadPodGroupSchedulingConstraintsFields.Get().Topology)
+func (d *WorkloadPodGroupSchedulingConstraintsDie) Topology() *WorkloadTopologyConstraintItems {
+	return &WorkloadTopologyConstraintItems{ListBase: diefields.ListOf(d, &workloadPodGroupSchedulingConstraintsFields, 0)}
 }
 
 // topology specifies desired topological placements for all pods
 // within the pod group.
 // If unset, no topology placement is requested.
-func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Topology() *diefields.ListMut[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut] {
-	return diefields.ListMutOf(d, workloadPodGroupSchedulingConstraintsFields.Get().Topology)
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopologyConstraintItemsMut {
+	return &WorkloadTopologyConstraintItemsMut{ListMutBase: diefields.ListMutOf(d, &workloadPodGroupSchedulingConstraintsFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1134,7 +2005,7 @@ func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Topology() *diefields.List
 // WorkloadPodGroupSchedulingPolicyDie is immutable: it reads.
 // [WorkloadPodGroupSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadPodGroupSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie, *WorkloadPodGroupSchedulingPolicyDieMut]
+	diebase.DieBase[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1142,55 +2013,104 @@ type WorkloadPodGroupSchedulingPolicyDie struct {
 
 // WorkloadPodGroupSchedulingPolicyDieMut is the mutable die of [WorkloadPodGroupSchedulingPolicy]: see [WorkloadPodGroupSchedulingPolicyDie].
 type WorkloadPodGroupSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie, *WorkloadPodGroupSchedulingPolicyDieMut]
+	diebase.DieMutBase[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie]
 }
 
-func (*WorkloadPodGroupSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie, *WorkloadPodGroupSchedulingPolicyDieMut]) *WorkloadPodGroupSchedulingPolicyDie {
-	return &WorkloadPodGroupSchedulingPolicyDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadPodGroupSchedulingPolicyDie) DieStamp(fn func(m *WorkloadPodGroupSchedulingPolicyDieMut)) *WorkloadPodGroupSchedulingPolicyDie {
+	m, out := new(WorkloadPodGroupSchedulingPolicyDieMut), new(WorkloadPodGroupSchedulingPolicyDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadPodGroupSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie, *WorkloadPodGroupSchedulingPolicyDieMut]) *WorkloadPodGroupSchedulingPolicyDieMut {
-	return &WorkloadPodGroupSchedulingPolicyDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadPodGroupSchedulingPolicyDie) DieMutable() *WorkloadPodGroupSchedulingPolicyDieMut {
+	m := new(WorkloadPodGroupSchedulingPolicyDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadPodGroupSchedulingPolicyBlank = diebase.Blank[WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie, *WorkloadPodGroupSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupSchedulingPolicyFieldsTable struct {
-	Basic diefields.Struct[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]
-	Gang  diefields.Struct[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupSchedulingPolicyDie) Equal(o *WorkloadPodGroupSchedulingPolicyDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadPodGroupSchedulingPolicyFields = &diefields.Table[*workloadPodGroupSchedulingPolicyFieldsTable]{Build: func() (f *workloadPodGroupSchedulingPolicyFieldsTable) {
-	f = new(workloadPodGroupSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.Basic = diefields.NewStruct[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]("basic")
-	f.Gang = diefields.NewStruct[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]("gang")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupSchedulingPolicyDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadPodGroupSchedulingPolicyDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupSchedulingPolicyDie) DieValue(*WorkloadPodGroupSchedulingPolicy) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieStamp(fn func(m *WorkloadPodGroupSchedulingPolicyDieMut)) *WorkloadPodGroupSchedulingPolicyDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieReadOnly() *WorkloadPodGroupSchedulingPolicyDie {
+	out := new(WorkloadPodGroupSchedulingPolicyDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupSchedulingPolicyDieMut) Equal(o *WorkloadPodGroupSchedulingPolicyDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupSchedulingPolicyDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadPodGroupSchedulingPolicyDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupSchedulingPolicyDieMut) DieValue(*WorkloadPodGroupSchedulingPolicy) {}
+
+var WorkloadPodGroupSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadPodGroupSchedulingPolicyDie), nil)
+
+var workloadPodGroupSchedulingPolicyFields = diefields.Table{Of: (*WorkloadPodGroupSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "basic", Kind: diefields.Struct, Die: (*WorkloadPodGroupBasicSchedulingPolicyDie)(nil), DieMut: (*WorkloadPodGroupBasicSchedulingPolicyDieMut)(nil)},
+	{Wire: "gang", Kind: diefields.Struct, Die: (*WorkloadPodGroupGangSchedulingPolicyDie)(nil), DieMut: (*WorkloadPodGroupGangSchedulingPolicyDieMut)(nil)},
 }}
 
 // basic specifies that standard, pod-by-pod Kubernetes scheduling
 // behavior should be used.
 func (d *WorkloadPodGroupSchedulingPolicyDie) Basic() *WorkloadPodGroupBasicSchedulingPolicyDie {
-	return diefields.Child(d, workloadPodGroupSchedulingPolicyFields.Get().Basic)
+	return diefields.Child(d, &workloadPodGroupSchedulingPolicyFields, 0).(*WorkloadPodGroupBasicSchedulingPolicyDie)
 }
 
 // gang specifies all-or-nothing scheduling semantics.
 func (d *WorkloadPodGroupSchedulingPolicyDie) Gang() *WorkloadPodGroupGangSchedulingPolicyDie {
-	return diefields.Child(d, workloadPodGroupSchedulingPolicyFields.Get().Gang)
+	return diefields.Child(d, &workloadPodGroupSchedulingPolicyFields, 1).(*WorkloadPodGroupGangSchedulingPolicyDie)
 }
 
 // basic specifies that standard, pod-by-pod Kubernetes scheduling
 // behavior should be used.
 func (d *WorkloadPodGroupSchedulingPolicyDieMut) Basic() *WorkloadPodGroupBasicSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, workloadPodGroupSchedulingPolicyFields.Get().Basic)
+	return diefields.ChildMut(d, &workloadPodGroupSchedulingPolicyFields, 0).(*WorkloadPodGroupBasicSchedulingPolicyDieMut)
 }
 
 // gang specifies all-or-nothing scheduling semantics.
 func (d *WorkloadPodGroupSchedulingPolicyDieMut) Gang() *WorkloadPodGroupGangSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, workloadPodGroupSchedulingPolicyFields.Get().Gang)
+	return diefields.ChildMut(d, &workloadPodGroupSchedulingPolicyFields, 1).(*WorkloadPodGroupGangSchedulingPolicyDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1202,7 +2122,7 @@ func (d *WorkloadPodGroupSchedulingPolicyDieMut) Gang() *WorkloadPodGroupGangSch
 // WorkloadPodGroupSingleDisruptionModeDie is immutable: it reads.
 // [WorkloadPodGroupSingleDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadPodGroupSingleDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]
+	diebase.DieBase[*WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1210,30 +2130,80 @@ type WorkloadPodGroupSingleDisruptionModeDie struct {
 
 // WorkloadPodGroupSingleDisruptionModeDieMut is the mutable die of [WorkloadPodGroupSingleDisruptionMode]: see [WorkloadPodGroupSingleDisruptionModeDie].
 type WorkloadPodGroupSingleDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]
+	diebase.DieMutBase[*WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie]
 }
 
-func (*WorkloadPodGroupSingleDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]) *WorkloadPodGroupSingleDisruptionModeDie {
-	return &WorkloadPodGroupSingleDisruptionModeDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadPodGroupSingleDisruptionModeDie) DieStamp(fn func(m *WorkloadPodGroupSingleDisruptionModeDieMut)) *WorkloadPodGroupSingleDisruptionModeDie {
+	m, out := new(WorkloadPodGroupSingleDisruptionModeDieMut), new(WorkloadPodGroupSingleDisruptionModeDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadPodGroupSingleDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]) *WorkloadPodGroupSingleDisruptionModeDieMut {
-	return &WorkloadPodGroupSingleDisruptionModeDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadPodGroupSingleDisruptionModeDie) DieMutable() *WorkloadPodGroupSingleDisruptionModeDieMut {
+	m := new(WorkloadPodGroupSingleDisruptionModeDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadPodGroupSingleDisruptionModeBlank = diebase.Blank[WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupSingleDisruptionModeFieldsTable struct {
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupSingleDisruptionModeDie) Equal(o *WorkloadPodGroupSingleDisruptionModeDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadPodGroupSingleDisruptionModeFields = &diefields.Table[*workloadPodGroupSingleDisruptionModeFieldsTable]{Build: func() (f *workloadPodGroupSingleDisruptionModeFieldsTable) {
-	f = new(workloadPodGroupSingleDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupSingleDisruptionModeDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadPodGroupSingleDisruptionModeDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupSingleDisruptionModeDie) DieValue(*WorkloadPodGroupSingleDisruptionMode) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieStamp(fn func(m *WorkloadPodGroupSingleDisruptionModeDieMut)) *WorkloadPodGroupSingleDisruptionModeDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieReadOnly() *WorkloadPodGroupSingleDisruptionModeDie {
+	out := new(WorkloadPodGroupSingleDisruptionModeDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadPodGroupSingleDisruptionModeDieMut) Equal(o *WorkloadPodGroupSingleDisruptionModeDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadPodGroupSingleDisruptionModeDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadPodGroupSingleDisruptionModeDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadPodGroupSingleDisruptionModeDieMut) DieValue(*WorkloadPodGroupSingleDisruptionMode) {}
+
+var WorkloadPodGroupSingleDisruptionModeBlank = diebase.BlankOf(new(WorkloadPodGroupSingleDisruptionModeDie), nil)
+
+var workloadPodGroupSingleDisruptionModeFields = diefields.Table{Of: (*WorkloadPodGroupSingleDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1244,7 +2214,7 @@ var workloadPodGroupSingleDisruptionModeFields = &diefields.Table[*workloadPodGr
 // WorkloadTopologyConstraintDie is immutable: it reads.
 // [WorkloadTopologyConstraintDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadTopologyConstraintDie struct {
-	diebase.DieBase[*WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut]
+	diebase.DieBase[*WorkloadTopologyConstraint, *WorkloadTopologyConstraintDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1252,31 +2222,77 @@ type WorkloadTopologyConstraintDie struct {
 
 // WorkloadTopologyConstraintDieMut is the mutable die of [WorkloadTopologyConstraint]: see [WorkloadTopologyConstraintDie].
 type WorkloadTopologyConstraintDieMut struct {
-	diebase.DieMutBase[*WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut]
+	diebase.DieMutBase[*WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie]
 }
 
-func (*WorkloadTopologyConstraintDie) DieFrom(b diebase.DieBase[*WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut]) *WorkloadTopologyConstraintDie {
-	return &WorkloadTopologyConstraintDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *WorkloadTopologyConstraintDie) DieStamp(fn func(m *WorkloadTopologyConstraintDieMut)) *WorkloadTopologyConstraintDie {
+	m, out := new(WorkloadTopologyConstraintDieMut), new(WorkloadTopologyConstraintDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*WorkloadTopologyConstraintDieMut) DieFrom(b diebase.DieMutBase[*WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut]) *WorkloadTopologyConstraintDieMut {
-	return &WorkloadTopologyConstraintDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *WorkloadTopologyConstraintDie) DieMutable() *WorkloadTopologyConstraintDieMut {
+	m := new(WorkloadTopologyConstraintDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var WorkloadTopologyConstraintBlank = diebase.Blank[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadTopologyConstraintFieldsTable struct {
-	Key diefields.Field[*WorkloadTopologyConstraint, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadTopologyConstraintDie) Equal(o *WorkloadTopologyConstraintDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var workloadTopologyConstraintFields = &diefields.Table[*workloadTopologyConstraintFieldsTable]{Build: func() (f *workloadTopologyConstraintFieldsTable) {
-	f = new(workloadTopologyConstraintFieldsTable)
-	_ = annotated
-	f.Key = diefields.NewField[*WorkloadTopologyConstraint, string]("key")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadTopologyConstraintDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *WorkloadTopologyConstraintDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadTopologyConstraintDie) DieValue(*WorkloadTopologyConstraint) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *WorkloadTopologyConstraintDieMut) DieStamp(fn func(m *WorkloadTopologyConstraintDieMut)) *WorkloadTopologyConstraintDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *WorkloadTopologyConstraintDieMut) DieReadOnly() *WorkloadTopologyConstraintDie {
+	out := new(WorkloadTopologyConstraintDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *WorkloadTopologyConstraintDieMut) Equal(o *WorkloadTopologyConstraintDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *WorkloadTopologyConstraintDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *WorkloadTopologyConstraintDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*WorkloadTopologyConstraintDieMut) DieValue(*WorkloadTopologyConstraint) {}
+
+var WorkloadTopologyConstraintBlank = diebase.BlankOf(new(WorkloadTopologyConstraintDie), nil)
+
+var workloadTopologyConstraintFields = diefields.Table{Of: (*WorkloadTopologyConstraint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "key", Type: (*string)(nil)},
 }}
 
 // key specifies the key of the node label representing the topology domain.
@@ -1286,8 +2302,10 @@ var workloadTopologyConstraintFields = &diefields.Table[*workloadTopologyConstra
 // is missing or has an empty value do not belong to any domain instance, so
 // pods within the PodGroup/CompositePodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
-func (d *WorkloadTopologyConstraintDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, workloadTopologyConstraintFields.Get().Key)
+func (d *WorkloadTopologyConstraintDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &workloadTopologyConstraintFields, 0)
+	return v
 }
 
 // key specifies the key of the node label representing the topology domain.
@@ -1297,8 +2315,10 @@ func (d *WorkloadTopologyConstraintDie) Key() diefields.Value[string] {
 // is missing or has an empty value do not belong to any domain instance, so
 // pods within the PodGroup/CompositePodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
-func (d *WorkloadTopologyConstraintDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, workloadTopologyConstraintFields.Get().Key)
+func (d *WorkloadTopologyConstraintDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &workloadTopologyConstraintFields, 0)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1343,6 +2363,113 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
 	"PriorityClass": {Plural: "priorityclasses", Singular: "priorityclass"},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// WorkloadTopologyConstraintItems is the handle of a list of WorkloadTopologyConstraint elements of an immutable die: see
+// [diefields.List].
+type WorkloadTopologyConstraintItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*WorkloadTopologyConstraintItems) DieValue(*[]WorkloadTopologyConstraint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *WorkloadTopologyConstraintItems) Get() []WorkloadTopologyConstraint {
+	return diefields.ListValue(&l.ListBase).([]WorkloadTopologyConstraint)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *WorkloadTopologyConstraintItems) Lookup() ([]WorkloadTopologyConstraint, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *WorkloadTopologyConstraintItems) At(i int) *WorkloadTopologyConstraintDie {
+	d := new(WorkloadTopologyConstraintDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *WorkloadTopologyConstraintItems) All() iter.Seq2[int, *WorkloadTopologyConstraintDie] {
+	return func(yield func(int, *WorkloadTopologyConstraintDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// WorkloadTopologyConstraintItemsMut is the handle of a list of WorkloadTopologyConstraint elements of a mutable die: see
+// [diefields.ListMut].
+type WorkloadTopologyConstraintItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*WorkloadTopologyConstraintItemsMut) DieValue(*[]WorkloadTopologyConstraint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *WorkloadTopologyConstraintItemsMut) Get() []WorkloadTopologyConstraint {
+	return diefields.ListValue(&l.ListBase).([]WorkloadTopologyConstraint)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *WorkloadTopologyConstraintItemsMut) Lookup() ([]WorkloadTopologyConstraint, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *WorkloadTopologyConstraintItemsMut) At(i int) *WorkloadTopologyConstraintDieMut {
+	d := new(WorkloadTopologyConstraintDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *WorkloadTopologyConstraintItemsMut) All() iter.Seq2[int, *WorkloadTopologyConstraintDieMut] {
+	return func(yield func(int, *WorkloadTopologyConstraintDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *WorkloadTopologyConstraintItemsMut) DieReadOnly() *WorkloadTopologyConstraintItems {
+	return &WorkloadTopologyConstraintItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *WorkloadTopologyConstraintItemsMut) Set(items ...diebase.LocatedAs[WorkloadTopologyConstraint]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *WorkloadTopologyConstraintItemsMut) SetValue(items ...WorkloadTopologyConstraint) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *WorkloadTopologyConstraintItemsMut) Append(items ...diebase.LocatedAs[WorkloadTopologyConstraint]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *WorkloadTopologyConstraintItemsMut) AppendValue(items ...WorkloadTopologyConstraint) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *WorkloadTopologyConstraintItemsMut) Replace(src diebase.LocatedAs[[]WorkloadTopologyConstraint]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -1399,22 +2526,22 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/scheduling/v1",
 	},
 	Tables: func() {
-		priorityClassFields.Get()
-		workloadCompositePodGroupAllDisruptionModeFields.Get()
-		workloadCompositePodGroupBasicSchedulingPolicyFields.Get()
-		workloadCompositePodGroupDisruptionModeFields.Get()
-		workloadCompositePodGroupGangSchedulingPolicyFields.Get()
-		workloadCompositePodGroupSchedulingConstraintsFields.Get()
-		workloadCompositePodGroupSchedulingPolicyFields.Get()
-		workloadCompositePodGroupSingleDisruptionModeFields.Get()
-		workloadPodGroupAllDisruptionModeFields.Get()
-		workloadPodGroupBasicSchedulingPolicyFields.Get()
-		workloadPodGroupDisruptionModeFields.Get()
-		workloadPodGroupGangSchedulingPolicyFields.Get()
-		workloadPodGroupResourceClaimFields.Get()
-		workloadPodGroupSchedulingConstraintsFields.Get()
-		workloadPodGroupSchedulingPolicyFields.Get()
-		workloadPodGroupSingleDisruptionModeFields.Get()
-		workloadTopologyConstraintFields.Get()
+		priorityClassFields.Build()
+		workloadCompositePodGroupAllDisruptionModeFields.Build()
+		workloadCompositePodGroupBasicSchedulingPolicyFields.Build()
+		workloadCompositePodGroupDisruptionModeFields.Build()
+		workloadCompositePodGroupGangSchedulingPolicyFields.Build()
+		workloadCompositePodGroupSchedulingConstraintsFields.Build()
+		workloadCompositePodGroupSchedulingPolicyFields.Build()
+		workloadCompositePodGroupSingleDisruptionModeFields.Build()
+		workloadPodGroupAllDisruptionModeFields.Build()
+		workloadPodGroupBasicSchedulingPolicyFields.Build()
+		workloadPodGroupDisruptionModeFields.Build()
+		workloadPodGroupGangSchedulingPolicyFields.Build()
+		workloadPodGroupResourceClaimFields.Build()
+		workloadPodGroupSchedulingConstraintsFields.Build()
+		workloadPodGroupSchedulingPolicyFields.Build()
+		workloadPodGroupSingleDisruptionModeFields.Build()
+		workloadTopologyConstraintFields.Build()
 	},
 })

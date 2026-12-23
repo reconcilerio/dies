@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -52,7 +53,7 @@ import (
 // CertificateSigningRequestDie is immutable: it reads.
 // [CertificateSigningRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestDie struct {
-	diebase.DieObjectBase[*CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut]
+	diebase.DieBase[*CertificateSigningRequest, *CertificateSigningRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -60,39 +61,261 @@ type CertificateSigningRequestDie struct {
 
 // CertificateSigningRequestDieMut is the mutable die of [CertificateSigningRequest]: see [CertificateSigningRequestDie].
 type CertificateSigningRequestDieMut struct {
-	diebase.DieObjectMutBase[*CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut]
+	diebase.DieMutBase[*CertificateSigningRequest, *CertificateSigningRequestDie]
 }
 
-func (*CertificateSigningRequestDie) DieFrom(b diebase.DieBase[*CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut]) *CertificateSigningRequestDie {
-	return &CertificateSigningRequestDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CertificateSigningRequestDie) DieStamp(fn func(m *CertificateSigningRequestDieMut)) *CertificateSigningRequestDie {
+	m, out := new(CertificateSigningRequestDieMut), new(CertificateSigningRequestDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CertificateSigningRequestDieMut) DieFrom(b diebase.DieMutBase[*CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut]) *CertificateSigningRequestDieMut {
-	return &CertificateSigningRequestDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *CertificateSigningRequestDie) DieMutable() *CertificateSigningRequestDieMut {
+	m := new(CertificateSigningRequestDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CertificateSigningRequestBlank = diebase.BlankOf[CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut](CertificateSigningRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "CertificateSigningRequest"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type certificateSigningRequestFieldsTable struct {
-	Kind       diefields.Field[*CertificateSigningRequest, string]
-	APIVersion diefields.Field[*CertificateSigningRequest, string]
-	Metadata   diefields.Struct[*CertificateSigningRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*CertificateSigningRequest, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]
-	Status     diefields.Struct[*CertificateSigningRequest, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestDie) Equal(o *CertificateSigningRequestDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var certificateSigningRequestFields = &diefields.Table[*certificateSigningRequestFieldsTable]{Build: func() (f *certificateSigningRequestFieldsTable) {
-	f = new(certificateSigningRequestFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CertificateSigningRequest, string]("kind")
-	f.APIVersion = diefields.NewField[*CertificateSigningRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*CertificateSigningRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*CertificateSigningRequest, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*CertificateSigningRequest, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]("status")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CertificateSigningRequestDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CertificateSigningRequestDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *CertificateSigningRequestDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CertificateSigningRequestDie) GetObjectMeta() metav1.Object { return d }
+func (d *CertificateSigningRequestDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *CertificateSigningRequestDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CertificateSigningRequestDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *CertificateSigningRequestDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *CertificateSigningRequestDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *CertificateSigningRequestDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *CertificateSigningRequestDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *CertificateSigningRequestDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *CertificateSigningRequestDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *CertificateSigningRequestDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *CertificateSigningRequestDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *CertificateSigningRequestDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CertificateSigningRequestDie) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *CertificateSigningRequestDie) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CertificateSigningRequestDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CertificateSigningRequestDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CertificateSigningRequestDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CertificateSigningRequestDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CertificateSigningRequestDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CertificateSigningRequestDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CertificateSigningRequestDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *CertificateSigningRequestDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *CertificateSigningRequestDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CertificateSigningRequestDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *CertificateSigningRequestDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *CertificateSigningRequestDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *CertificateSigningRequestDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CertificateSigningRequestDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CertificateSigningRequestDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CertificateSigningRequestDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestDie) DieValue(*CertificateSigningRequest) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CertificateSigningRequestDieMut) DieStamp(fn func(m *CertificateSigningRequestDieMut)) *CertificateSigningRequestDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CertificateSigningRequestDieMut) DieReadOnly() *CertificateSigningRequestDie {
+	out := new(CertificateSigningRequestDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestDieMut) Equal(o *CertificateSigningRequestDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CertificateSigningRequestDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CertificateSigningRequestDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *CertificateSigningRequestDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CertificateSigningRequestDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *CertificateSigningRequestDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *CertificateSigningRequestDieMut) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *CertificateSigningRequestDieMut) GetName() string  { return diebase.MetadataOf(d).GetName() }
+func (d *CertificateSigningRequestDieMut) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *CertificateSigningRequestDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *CertificateSigningRequestDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *CertificateSigningRequestDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *CertificateSigningRequestDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *CertificateSigningRequestDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *CertificateSigningRequestDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *CertificateSigningRequestDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *CertificateSigningRequestDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *CertificateSigningRequestDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *CertificateSigningRequestDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CertificateSigningRequestDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CertificateSigningRequestDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CertificateSigningRequestDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CertificateSigningRequestDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CertificateSigningRequestDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CertificateSigningRequestDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CertificateSigningRequestDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *CertificateSigningRequestDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *CertificateSigningRequestDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CertificateSigningRequestDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *CertificateSigningRequestDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *CertificateSigningRequestDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *CertificateSigningRequestDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CertificateSigningRequestDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CertificateSigningRequestDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CertificateSigningRequestDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestDieMut) DieValue(*CertificateSigningRequest) {}
+
+var CertificateSigningRequestBlank = diebase.BlankOf(new(CertificateSigningRequestDie), CertificateSigningRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "CertificateSigningRequest"}})
+
+var certificateSigningRequestFields = diefields.Table{Of: (*CertificateSigningRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*CertificateSigningRequestSpecDie)(nil), DieMut: (*CertificateSigningRequestSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*CertificateSigningRequestStatusDie)(nil), DieMut: (*CertificateSigningRequestStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -100,34 +323,38 @@ var certificateSigningRequestFields = &diefields.Table[*certificateSigningReques
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CertificateSigningRequestDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestFields.Get().Kind)
+func (d *CertificateSigningRequestDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CertificateSigningRequestDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestFields.Get().APIVersion)
+func (d *CertificateSigningRequestDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 func (d *CertificateSigningRequestDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, certificateSigningRequestFields.Get().Metadata)
+	return diefields.Child(d, &certificateSigningRequestFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the certificate request, and is immutable after creation.
 // Only the request, signerName, expirationSeconds, and usages fields can be set on creation.
 // Other fields are derived by Kubernetes and cannot be modified by users.
 func (d *CertificateSigningRequestDie) Spec() *CertificateSigningRequestSpecDie {
-	return diefields.Child(d, certificateSigningRequestFields.Get().Spec)
+	return diefields.Child(d, &certificateSigningRequestFields, 3).(*CertificateSigningRequestSpecDie)
 }
 
 // status contains information about whether the request is approved or denied,
 // and the certificate issued by the signer, or the failure condition indicating signer failure.
 func (d *CertificateSigningRequestDie) Status() *CertificateSigningRequestStatusDie {
-	return diefields.Child(d, certificateSigningRequestFields.Get().Status)
+	return diefields.Child(d, &certificateSigningRequestFields, 4).(*CertificateSigningRequestStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -135,34 +362,38 @@ func (d *CertificateSigningRequestDie) Status() *CertificateSigningRequestStatus
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CertificateSigningRequestDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestFields.Get().Kind)
+func (d *CertificateSigningRequestDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CertificateSigningRequestDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestFields.Get().APIVersion)
+func (d *CertificateSigningRequestDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 func (d *CertificateSigningRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, certificateSigningRequestFields.Get().Metadata)
+	return diefields.ChildMut(d, &certificateSigningRequestFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the certificate request, and is immutable after creation.
 // Only the request, signerName, expirationSeconds, and usages fields can be set on creation.
 // Other fields are derived by Kubernetes and cannot be modified by users.
 func (d *CertificateSigningRequestDieMut) Spec() *CertificateSigningRequestSpecDieMut {
-	return diefields.ChildMut(d, certificateSigningRequestFields.Get().Spec)
+	return diefields.ChildMut(d, &certificateSigningRequestFields, 3).(*CertificateSigningRequestSpecDieMut)
 }
 
 // status contains information about whether the request is approved or denied,
 // and the certificate issued by the signer, or the failure condition indicating signer failure.
 func (d *CertificateSigningRequestDieMut) Status() *CertificateSigningRequestStatusDieMut {
-	return diefields.ChildMut(d, certificateSigningRequestFields.Get().Status)
+	return diefields.ChildMut(d, &certificateSigningRequestFields, 4).(*CertificateSigningRequestStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -173,7 +404,7 @@ func (d *CertificateSigningRequestDieMut) Status() *CertificateSigningRequestSta
 // CertificateSigningRequestConditionDie is immutable: it reads.
 // [CertificateSigningRequestConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestConditionDie struct {
-	diebase.DieBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]
+	diebase.DieBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -181,41 +412,86 @@ type CertificateSigningRequestConditionDie struct {
 
 // CertificateSigningRequestConditionDieMut is the mutable die of [CertificateSigningRequestCondition]: see [CertificateSigningRequestConditionDie].
 type CertificateSigningRequestConditionDieMut struct {
-	diebase.DieMutBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]
+	diebase.DieMutBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie]
 }
 
-func (*CertificateSigningRequestConditionDie) DieFrom(b diebase.DieBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]) *CertificateSigningRequestConditionDie {
-	return &CertificateSigningRequestConditionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CertificateSigningRequestConditionDie) DieStamp(fn func(m *CertificateSigningRequestConditionDieMut)) *CertificateSigningRequestConditionDie {
+	m, out := new(CertificateSigningRequestConditionDieMut), new(CertificateSigningRequestConditionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CertificateSigningRequestConditionDieMut) DieFrom(b diebase.DieMutBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]) *CertificateSigningRequestConditionDieMut {
-	return &CertificateSigningRequestConditionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CertificateSigningRequestConditionDie) DieMutable() *CertificateSigningRequestConditionDieMut {
+	m := new(CertificateSigningRequestConditionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CertificateSigningRequestConditionBlank = diebase.Blank[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type certificateSigningRequestConditionFieldsTable struct {
-	Type               diefields.Field[*CertificateSigningRequestCondition, RequestConditionType]
-	Status             diefields.Field[*CertificateSigningRequestCondition, diecorev1.ConditionStatus]
-	Reason             diefields.Field[*CertificateSigningRequestCondition, string]
-	Message            diefields.Field[*CertificateSigningRequestCondition, string]
-	LastUpdateTime     diefields.Field[*CertificateSigningRequestCondition, diemetav1.Time]
-	LastTransitionTime diefields.Field[*CertificateSigningRequestCondition, diemetav1.Time]
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestConditionDie) Equal(o *CertificateSigningRequestConditionDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var certificateSigningRequestConditionFields = &diefields.Table[*certificateSigningRequestConditionFieldsTable]{Build: func() (f *certificateSigningRequestConditionFieldsTable) {
-	f = new(certificateSigningRequestConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*CertificateSigningRequestCondition, RequestConditionType]("type")
-	f.Status = diefields.NewField[*CertificateSigningRequestCondition, diecorev1.ConditionStatus]("status")
-	f.Reason = diefields.NewField[*CertificateSigningRequestCondition, string]("reason")
-	f.Message = diefields.NewField[*CertificateSigningRequestCondition, string]("message")
-	f.LastUpdateTime = diefields.NewField[*CertificateSigningRequestCondition, diemetav1.Time]("lastUpdateTime")
-	f.LastTransitionTime = diefields.NewField[*CertificateSigningRequestCondition, diemetav1.Time]("lastTransitionTime")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestConditionDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CertificateSigningRequestConditionDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestConditionDie) DieValue(*CertificateSigningRequestCondition) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CertificateSigningRequestConditionDieMut) DieStamp(fn func(m *CertificateSigningRequestConditionDieMut)) *CertificateSigningRequestConditionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CertificateSigningRequestConditionDieMut) DieReadOnly() *CertificateSigningRequestConditionDie {
+	out := new(CertificateSigningRequestConditionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestConditionDieMut) Equal(o *CertificateSigningRequestConditionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestConditionDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CertificateSigningRequestConditionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestConditionDieMut) DieValue(*CertificateSigningRequestCondition) {}
+
+var CertificateSigningRequestConditionBlank = diebase.BlankOf(new(CertificateSigningRequestConditionDie), nil)
+
+var certificateSigningRequestConditionFields = diefields.Table{Of: (*CertificateSigningRequestCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*RequestConditionType)(nil)},
+	{Wire: "status", Type: (*diecorev1.ConditionStatus)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "lastUpdateTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
 }}
 
 // type of the condition. Known conditions are "Approved", "Denied", and "Failed".
@@ -233,36 +509,48 @@ var certificateSigningRequestConditionFields = &diefields.Table[*certificateSign
 // Approved, Denied, and Failed conditions cannot be removed once added.
 //
 // Only one condition of a given type is allowed.
-func (d *CertificateSigningRequestConditionDie) Type() diefields.Value[RequestConditionType] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Type)
+func (d *CertificateSigningRequestConditionDie) Type() *RequestConditionTypeValue {
+	v := new(RequestConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
 // Approved, Denied, and Failed conditions may not be "False" or "Unknown".
-func (d *CertificateSigningRequestConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Status)
+func (d *CertificateSigningRequestConditionDie) Status() *diecorev1.ConditionStatusValue {
+	v := new(diecorev1.ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 1)
+	return v
 }
 
 // reason indicates a brief reason for the request state
-func (d *CertificateSigningRequestConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Reason)
+func (d *CertificateSigningRequestConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 2)
+	return v
 }
 
 // message contains a human readable message with details about the request state
-func (d *CertificateSigningRequestConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Message)
+func (d *CertificateSigningRequestConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 3)
+	return v
 }
 
 // lastUpdateTime is the time of the last update to this condition
-func (d *CertificateSigningRequestConditionDie) LastUpdateTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().LastUpdateTime)
+func (d *CertificateSigningRequestConditionDie) LastUpdateTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 4)
+	return v
 }
 
 // lastTransitionTime is the time the condition last transitioned from one status to another.
 // If unset, when a new condition type is added or an existing condition's status is changed,
 // the server defaults this to the current time.
-func (d *CertificateSigningRequestConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().LastTransitionTime)
+func (d *CertificateSigningRequestConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 5)
+	return v
 }
 
 // type of the condition. Known conditions are "Approved", "Denied", and "Failed".
@@ -280,36 +568,48 @@ func (d *CertificateSigningRequestConditionDie) LastTransitionTime() diefields.V
 // Approved, Denied, and Failed conditions cannot be removed once added.
 //
 // Only one condition of a given type is allowed.
-func (d *CertificateSigningRequestConditionDieMut) Type() diefields.ValueMut[RequestConditionType] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Type)
+func (d *CertificateSigningRequestConditionDieMut) Type() *RequestConditionTypeValueMut {
+	v := new(RequestConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
 // Approved, Denied, and Failed conditions may not be "False" or "Unknown".
-func (d *CertificateSigningRequestConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Status)
+func (d *CertificateSigningRequestConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
+	v := new(diecorev1.ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 1)
+	return v
 }
 
 // reason indicates a brief reason for the request state
-func (d *CertificateSigningRequestConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Reason)
+func (d *CertificateSigningRequestConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 2)
+	return v
 }
 
 // message contains a human readable message with details about the request state
-func (d *CertificateSigningRequestConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Message)
+func (d *CertificateSigningRequestConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 3)
+	return v
 }
 
 // lastUpdateTime is the time of the last update to this condition
-func (d *CertificateSigningRequestConditionDieMut) LastUpdateTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().LastUpdateTime)
+func (d *CertificateSigningRequestConditionDieMut) LastUpdateTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 4)
+	return v
 }
 
 // lastTransitionTime is the time the condition last transitioned from one status to another.
 // If unset, when a new condition type is added or an existing condition's status is changed,
 // the server defaults this to the current time.
-func (d *CertificateSigningRequestConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().LastTransitionTime)
+func (d *CertificateSigningRequestConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 5)
+	return v
 }
 
 // CertificateSigningRequestList is a collection of CertificateSigningRequest objects
@@ -342,7 +642,7 @@ func NewCertificateSigningRequestListMut(items ...*CertificateSigningRequestDieM
 // CertificateSigningRequestSpecDie is immutable: it reads.
 // [CertificateSigningRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestSpecDie struct {
-	diebase.DieBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]
+	diebase.DieBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -350,51 +650,94 @@ type CertificateSigningRequestSpecDie struct {
 
 // CertificateSigningRequestSpecDieMut is the mutable die of [CertificateSigningRequestSpec]: see [CertificateSigningRequestSpecDie].
 type CertificateSigningRequestSpecDieMut struct {
-	diebase.DieMutBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]
+	diebase.DieMutBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie]
 }
 
-func (*CertificateSigningRequestSpecDie) DieFrom(b diebase.DieBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]) *CertificateSigningRequestSpecDie {
-	return &CertificateSigningRequestSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CertificateSigningRequestSpecDie) DieStamp(fn func(m *CertificateSigningRequestSpecDieMut)) *CertificateSigningRequestSpecDie {
+	m, out := new(CertificateSigningRequestSpecDieMut), new(CertificateSigningRequestSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CertificateSigningRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]) *CertificateSigningRequestSpecDieMut {
-	return &CertificateSigningRequestSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CertificateSigningRequestSpecDie) DieMutable() *CertificateSigningRequestSpecDieMut {
+	m := new(CertificateSigningRequestSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CertificateSigningRequestSpecBlank = diebase.Blank[CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type certificateSigningRequestSpecFieldsTable struct {
-	Request           diefields.Field[*CertificateSigningRequestSpec, []byte]
-	SignerName        diefields.Field[*CertificateSigningRequestSpec, string]
-	ExpirationSeconds diefields.Field[*CertificateSigningRequestSpec, *int32]
-	Usages            diefields.ListField[*CertificateSigningRequestSpec, KeyUsage, diefields.Value[KeyUsage], diefields.ValueMut[KeyUsage]]
-	Username          diefields.Field[*CertificateSigningRequestSpec, string]
-	UID               diefields.Field[*CertificateSigningRequestSpec, string]
-	Groups            diefields.ListField[*CertificateSigningRequestSpec, string, diefields.Value[string], diefields.ValueMut[string]]
-	Extra             diefields.MapField[*CertificateSigningRequestSpec, string, ExtraValue]
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestSpecDie) Equal(o *CertificateSigningRequestSpecDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var certificateSigningRequestSpecFields = &diefields.Table[*certificateSigningRequestSpecFieldsTable]{Build: func() (f *certificateSigningRequestSpecFieldsTable) {
-	f = new(certificateSigningRequestSpecFieldsTable)
-	_ = annotated
-	f.Request = diefields.NewField[*CertificateSigningRequestSpec, []byte]("request")
-	f.SignerName = diefields.NewField[*CertificateSigningRequestSpec, string]("signerName")
-	f.ExpirationSeconds = diefields.NewField[*CertificateSigningRequestSpec, *int32]("expirationSeconds")
-	f.Usages = diefields.NewValueList[*CertificateSigningRequestSpec, KeyUsage]("usages")
-	f.Username = diefields.NewField[*CertificateSigningRequestSpec, string]("username")
-	f.UID = diefields.NewField[*CertificateSigningRequestSpec, string]("uid")
-	f.Groups = diefields.NewValueList[*CertificateSigningRequestSpec, string]("groups")
-	f.Extra = diefields.NewMap[*CertificateSigningRequestSpec, string, ExtraValue]("extra")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CertificateSigningRequestSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestSpecDie) DieValue(*CertificateSigningRequestSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CertificateSigningRequestSpecDieMut) DieStamp(fn func(m *CertificateSigningRequestSpecDieMut)) *CertificateSigningRequestSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CertificateSigningRequestSpecDieMut) DieReadOnly() *CertificateSigningRequestSpecDie {
+	out := new(CertificateSigningRequestSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestSpecDieMut) Equal(o *CertificateSigningRequestSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestSpecDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CertificateSigningRequestSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestSpecDieMut) DieValue(*CertificateSigningRequestSpec) {}
+
+var CertificateSigningRequestSpecBlank = diebase.BlankOf(new(CertificateSigningRequestSpecDie), nil)
+
+var certificateSigningRequestSpecFields = diefields.Table{Of: (*CertificateSigningRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "request", Type: (*[]byte)(nil)},
+	{Wire: "signerName", Type: (*string)(nil)},
+	{Wire: "expirationSeconds", Type: (**int32)(nil)},
+	{Wire: "usages", Kind: diefields.Items, Type: (*KeyUsage)(nil)},
+	{Wire: "username", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*string)(nil)},
+	{Wire: "groups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "extra", Kind: diefields.Entries, Type: (*map[string]ExtraValue)(nil)},
 }}
 
 // request contains an x509 certificate signing request encoded in a "CERTIFICATE REQUEST" PEM block.
 // When serialized as JSON or YAML, the data is additionally base64-encoded.
-func (d *CertificateSigningRequestSpecDie) Request() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().Request)
+func (d *CertificateSigningRequestSpecDie) Request() *diefields.ByteSliceValue {
+	v := new(diefields.ByteSliceValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 0)
+	return v
 }
 
 // signerName indicates the requested signer, and is a qualified name.
@@ -418,8 +761,10 @@ func (d *CertificateSigningRequestSpecDie) Request() diefields.Value[[]byte] {
 //  4. Required, permitted, or forbidden key usages / extended key usages.
 //  5. Expiration/certificate lifetime: whether it is fixed by the signer, configurable by the admin.
 //  6. Whether or not requests for CA certificates are allowed.
-func (d *CertificateSigningRequestSpecDie) SignerName() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().SignerName)
+func (d *CertificateSigningRequestSpecDie) SignerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 1)
+	return v
 }
 
 // expirationSeconds is the requested duration of validity of the issued
@@ -440,8 +785,10 @@ func (d *CertificateSigningRequestSpecDie) SignerName() diefields.Value[string] 
 //  3. Signer whose configured minimum is longer than the requested duration
 //
 // The minimum valid value for expirationSeconds is 600, i.e. 10 minutes.
-func (d *CertificateSigningRequestSpecDie) ExpirationSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, certificateSigningRequestSpecFields.Get().ExpirationSeconds)
+func (d *CertificateSigningRequestSpecDie) ExpirationSeconds() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 2)
+	return v
 }
 
 // usages specifies a set of key usages requested in the issued certificate.
@@ -463,38 +810,46 @@ func (d *CertificateSigningRequestSpecDie) ExpirationSeconds() diefields.Optiona
 // When request contains a x509 certificate signing request signed with an ML-DSA key, usages
 // must contain at least one of "digital signature", "content commitment", "cert sign", or "crl sign"
 // and must not contain "key encipherment", "key agreement", "data encipherment", "encipher only", or "decipher only".
-func (d *CertificateSigningRequestSpecDie) Usages() *diefields.List[KeyUsage, diefields.Value[KeyUsage]] {
-	return diefields.ListOf(d, certificateSigningRequestSpecFields.Get().Usages)
+func (d *CertificateSigningRequestSpecDie) Usages() *KeyUsageItems {
+	return &KeyUsageItems{ListBase: diefields.ListOf(d, &certificateSigningRequestSpecFields, 3)}
 }
 
 // username contains the name of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDie) Username() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().Username)
+func (d *CertificateSigningRequestSpecDie) Username() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 4)
+	return v
 }
 
 // uid contains the uid of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDie) UID() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().UID)
+func (d *CertificateSigningRequestSpecDie) UID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 5)
+	return v
 }
 
 // groups contains group membership of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDie) Groups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, certificateSigningRequestSpecFields.Get().Groups)
+func (d *CertificateSigningRequestSpecDie) Groups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &certificateSigningRequestSpecFields, 6)}
 }
 
 // extra contains extra attributes of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDie) Extra() *diefields.Map[string, ExtraValue] {
-	return diefields.MapOf(d, certificateSigningRequestSpecFields.Get().Extra)
+func (d *CertificateSigningRequestSpecDie) Extra() *ExtraValueMap {
+	m := new(ExtraValueMap)
+	diefields.LocateMap(&m.MapBase, d, &certificateSigningRequestSpecFields, 7)
+	return m
 }
 
 // request contains an x509 certificate signing request encoded in a "CERTIFICATE REQUEST" PEM block.
 // When serialized as JSON or YAML, the data is additionally base64-encoded.
-func (d *CertificateSigningRequestSpecDieMut) Request() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().Request)
+func (d *CertificateSigningRequestSpecDieMut) Request() *diefields.ByteSliceValueMut {
+	v := new(diefields.ByteSliceValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 0)
+	return v
 }
 
 // signerName indicates the requested signer, and is a qualified name.
@@ -518,8 +873,10 @@ func (d *CertificateSigningRequestSpecDieMut) Request() diefields.ValueMut[[]byt
 //  4. Required, permitted, or forbidden key usages / extended key usages.
 //  5. Expiration/certificate lifetime: whether it is fixed by the signer, configurable by the admin.
 //  6. Whether or not requests for CA certificates are allowed.
-func (d *CertificateSigningRequestSpecDieMut) SignerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().SignerName)
+func (d *CertificateSigningRequestSpecDieMut) SignerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 1)
+	return v
 }
 
 // expirationSeconds is the requested duration of validity of the issued
@@ -540,8 +897,10 @@ func (d *CertificateSigningRequestSpecDieMut) SignerName() diefields.ValueMut[st
 //  3. Signer whose configured minimum is longer than the requested duration
 //
 // The minimum valid value for expirationSeconds is 600, i.e. 10 minutes.
-func (d *CertificateSigningRequestSpecDieMut) ExpirationSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, certificateSigningRequestSpecFields.Get().ExpirationSeconds)
+func (d *CertificateSigningRequestSpecDieMut) ExpirationSeconds() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 2)
+	return v
 }
 
 // usages specifies a set of key usages requested in the issued certificate.
@@ -563,32 +922,38 @@ func (d *CertificateSigningRequestSpecDieMut) ExpirationSeconds() diefields.Opti
 // When request contains a x509 certificate signing request signed with an ML-DSA key, usages
 // must contain at least one of "digital signature", "content commitment", "cert sign", or "crl sign"
 // and must not contain "key encipherment", "key agreement", "data encipherment", "encipher only", or "decipher only".
-func (d *CertificateSigningRequestSpecDieMut) Usages() *diefields.ListMut[KeyUsage, diefields.Value[KeyUsage], diefields.ValueMut[KeyUsage]] {
-	return diefields.ListMutOf(d, certificateSigningRequestSpecFields.Get().Usages)
+func (d *CertificateSigningRequestSpecDieMut) Usages() *KeyUsageItemsMut {
+	return &KeyUsageItemsMut{ListMutBase: diefields.ListMutOf(d, &certificateSigningRequestSpecFields, 3)}
 }
 
 // username contains the name of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDieMut) Username() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().Username)
+func (d *CertificateSigningRequestSpecDieMut) Username() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 4)
+	return v
 }
 
 // uid contains the uid of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDieMut) UID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().UID)
+func (d *CertificateSigningRequestSpecDieMut) UID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 5)
+	return v
 }
 
 // groups contains group membership of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDieMut) Groups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, certificateSigningRequestSpecFields.Get().Groups)
+func (d *CertificateSigningRequestSpecDieMut) Groups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &certificateSigningRequestSpecFields, 6)}
 }
 
 // extra contains extra attributes of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDieMut) Extra() *diefields.MapMut[string, ExtraValue] {
-	return diefields.MapMutOf(d, certificateSigningRequestSpecFields.Get().Extra)
+func (d *CertificateSigningRequestSpecDieMut) Extra() *ExtraValueMapMut {
+	m := new(ExtraValueMapMut)
+	diefields.LocateMap(&m.MapBase, d, &certificateSigningRequestSpecFields, 7)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -600,7 +965,7 @@ func (d *CertificateSigningRequestSpecDieMut) Extra() *diefields.MapMut[string, 
 // CertificateSigningRequestStatusDie is immutable: it reads.
 // [CertificateSigningRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestStatusDie struct {
-	diebase.DieBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]
+	diebase.DieBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -608,38 +973,85 @@ type CertificateSigningRequestStatusDie struct {
 
 // CertificateSigningRequestStatusDieMut is the mutable die of [CertificateSigningRequestStatus]: see [CertificateSigningRequestStatusDie].
 type CertificateSigningRequestStatusDieMut struct {
-	diebase.DieMutBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]
+	diebase.DieMutBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie]
 }
 
-func (*CertificateSigningRequestStatusDie) DieFrom(b diebase.DieBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]) *CertificateSigningRequestStatusDie {
-	return &CertificateSigningRequestStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CertificateSigningRequestStatusDie) DieStamp(fn func(m *CertificateSigningRequestStatusDieMut)) *CertificateSigningRequestStatusDie {
+	m, out := new(CertificateSigningRequestStatusDieMut), new(CertificateSigningRequestStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CertificateSigningRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]) *CertificateSigningRequestStatusDieMut {
-	return &CertificateSigningRequestStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CertificateSigningRequestStatusDie) DieMutable() *CertificateSigningRequestStatusDieMut {
+	m := new(CertificateSigningRequestStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CertificateSigningRequestStatusBlank = diebase.Blank[CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type certificateSigningRequestStatusFieldsTable struct {
-	Conditions  diefields.ListMapField[*CertificateSigningRequestStatus, CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut, RequestConditionType]
-	Certificate diefields.Field[*CertificateSigningRequestStatus, []byte]
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestStatusDie) Equal(o *CertificateSigningRequestStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var certificateSigningRequestStatusFields = &diefields.Table[*certificateSigningRequestStatusFieldsTable]{Build: func() (f *certificateSigningRequestStatusFieldsTable) {
-	f = new(certificateSigningRequestStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*CertificateSigningRequestStatus, CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]("conditions", func(k RequestConditionType) []any { return []any{k} }, func(e CertificateSigningRequestCondition) RequestConditionType { return e.Type })
-	f.Certificate = diefields.NewField[*CertificateSigningRequestStatus, []byte]("certificate")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CertificateSigningRequestStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestStatusDie) DieValue(*CertificateSigningRequestStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CertificateSigningRequestStatusDieMut) DieStamp(fn func(m *CertificateSigningRequestStatusDieMut)) *CertificateSigningRequestStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CertificateSigningRequestStatusDieMut) DieReadOnly() *CertificateSigningRequestStatusDie {
+	out := new(CertificateSigningRequestStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestStatusDieMut) Equal(o *CertificateSigningRequestStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestStatusDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CertificateSigningRequestStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestStatusDieMut) DieValue(*CertificateSigningRequestStatus) {}
+
+var CertificateSigningRequestStatusBlank = diebase.BlankOf(new(CertificateSigningRequestStatusDie), nil)
+
+var certificateSigningRequestStatusFields = diefields.Table{Of: (*CertificateSigningRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*CertificateSigningRequestCondition)(nil), Die: (*CertificateSigningRequestConditionDie)(nil), DieMut: (*CertificateSigningRequestConditionDieMut)(nil)},
+	{Wire: "certificate", Type: (*[]byte)(nil)},
 }}
 
 // conditions applied to the request. Known conditions are "Approved", "Denied", and "Failed".
 func (d *CertificateSigningRequestStatusDie) Conditions() *CertificateSigningRequestConditionListMap {
-	return diefields.ListMapOf(d, certificateSigningRequestStatusFields.Get().Conditions)
+	return &CertificateSigningRequestConditionListMap{ListMapBase: diefields.ListMapOf(d, &certificateSigningRequestStatusFields, 0)}
 }
 
 // certificate is populated with an issued certificate by the signer after an Approved condition is present.
@@ -668,13 +1080,15 @@ func (d *CertificateSigningRequestStatusDie) Conditions() *CertificateSigningReq
 //	...
 //	-----END CERTIFICATE-----
 //	)
-func (d *CertificateSigningRequestStatusDie) Certificate() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, certificateSigningRequestStatusFields.Get().Certificate)
+func (d *CertificateSigningRequestStatusDie) Certificate() *diefields.ByteSliceValue {
+	v := new(diefields.ByteSliceValue)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestStatusFields, 1)
+	return v
 }
 
 // conditions applied to the request. Known conditions are "Approved", "Denied", and "Failed".
 func (d *CertificateSigningRequestStatusDieMut) Conditions() *CertificateSigningRequestConditionListMapMut {
-	return diefields.ListMapMutOf(d, certificateSigningRequestStatusFields.Get().Conditions)
+	return &CertificateSigningRequestConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &certificateSigningRequestStatusFields, 0)}
 }
 
 // certificate is populated with an issued certificate by the signer after an Approved condition is present.
@@ -703,8 +1117,10 @@ func (d *CertificateSigningRequestStatusDieMut) Conditions() *CertificateSigning
 //	...
 //	-----END CERTIFICATE-----
 //	)
-func (d *CertificateSigningRequestStatusDieMut) Certificate() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, certificateSigningRequestStatusFields.Get().Certificate)
+func (d *CertificateSigningRequestStatusDieMut) Certificate() *diefields.ByteSliceValueMut {
+	v := new(diefields.ByteSliceValueMut)
+	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestStatusFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -729,7 +1145,7 @@ func (d *CertificateSigningRequestStatusDieMut) Certificate() diefields.ValueMut
 // ClusterTrustBundleDie is immutable: it reads.
 // [ClusterTrustBundleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleDie struct {
-	diebase.DieObjectBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]
+	diebase.DieBase[*ClusterTrustBundle, *ClusterTrustBundleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -737,37 +1153,228 @@ type ClusterTrustBundleDie struct {
 
 // ClusterTrustBundleDieMut is the mutable die of [ClusterTrustBundle]: see [ClusterTrustBundleDie].
 type ClusterTrustBundleDieMut struct {
-	diebase.DieObjectMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]
+	diebase.DieMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie]
 }
 
-func (*ClusterTrustBundleDie) DieFrom(b diebase.DieBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]) *ClusterTrustBundleDie {
-	return &ClusterTrustBundleDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ClusterTrustBundleDie) DieStamp(fn func(m *ClusterTrustBundleDieMut)) *ClusterTrustBundleDie {
+	m, out := new(ClusterTrustBundleDieMut), new(ClusterTrustBundleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ClusterTrustBundleDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]) *ClusterTrustBundleDieMut {
-	return &ClusterTrustBundleDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *ClusterTrustBundleDie) DieMutable() *ClusterTrustBundleDieMut {
+	m := new(ClusterTrustBundleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ClusterTrustBundleBlank = diebase.BlankOf[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut](ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "ClusterTrustBundle"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleDie) Equal(o *ClusterTrustBundleDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type clusterTrustBundleFieldsTable struct {
-	Kind       diefields.Field[*ClusterTrustBundle, string]
-	APIVersion diefields.Field[*ClusterTrustBundle, string]
-	Metadata   diefields.Struct[*ClusterTrustBundle, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ClusterTrustBundle, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ClusterTrustBundleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ClusterTrustBundleDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ClusterTrustBundleDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ClusterTrustBundleDie) GetObjectMeta() metav1.Object { return d }
+func (d *ClusterTrustBundleDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ClusterTrustBundleDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ClusterTrustBundleDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ClusterTrustBundleDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ClusterTrustBundleDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *ClusterTrustBundleDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *ClusterTrustBundleDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *ClusterTrustBundleDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *ClusterTrustBundleDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ClusterTrustBundleDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *ClusterTrustBundleDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *ClusterTrustBundleDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ClusterTrustBundleDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ClusterTrustBundleDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ClusterTrustBundleDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ClusterTrustBundleDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ClusterTrustBundleDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ClusterTrustBundleDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ClusterTrustBundleDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ClusterTrustBundleDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ClusterTrustBundleDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *ClusterTrustBundleDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ClusterTrustBundleDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ClusterTrustBundleDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ClusterTrustBundleDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *ClusterTrustBundleDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ClusterTrustBundleDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ClusterTrustBundleDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ClusterTrustBundleDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ClusterTrustBundleDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var clusterTrustBundleFields = &diefields.Table[*clusterTrustBundleFieldsTable]{Build: func() (f *clusterTrustBundleFieldsTable) {
-	f = new(clusterTrustBundleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ClusterTrustBundle, string]("kind")
-	f.APIVersion = diefields.NewField[*ClusterTrustBundle, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ClusterTrustBundle, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ClusterTrustBundle, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]("spec")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleDie) DieValue(*ClusterTrustBundle) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ClusterTrustBundleDieMut) DieStamp(fn func(m *ClusterTrustBundleDieMut)) *ClusterTrustBundleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ClusterTrustBundleDieMut) DieReadOnly() *ClusterTrustBundleDie {
+	out := new(ClusterTrustBundleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleDieMut) Equal(o *ClusterTrustBundleDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ClusterTrustBundleDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ClusterTrustBundleDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ClusterTrustBundleDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ClusterTrustBundleDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *ClusterTrustBundleDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ClusterTrustBundleDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ClusterTrustBundleDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ClusterTrustBundleDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ClusterTrustBundleDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *ClusterTrustBundleDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *ClusterTrustBundleDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *ClusterTrustBundleDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *ClusterTrustBundleDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ClusterTrustBundleDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *ClusterTrustBundleDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *ClusterTrustBundleDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ClusterTrustBundleDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ClusterTrustBundleDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ClusterTrustBundleDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ClusterTrustBundleDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ClusterTrustBundleDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ClusterTrustBundleDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ClusterTrustBundleDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ClusterTrustBundleDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ClusterTrustBundleDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *ClusterTrustBundleDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ClusterTrustBundleDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ClusterTrustBundleDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ClusterTrustBundleDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *ClusterTrustBundleDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ClusterTrustBundleDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ClusterTrustBundleDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ClusterTrustBundleDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ClusterTrustBundleDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleDieMut) DieValue(*ClusterTrustBundle) {}
+
+var ClusterTrustBundleBlank = diebase.BlankOf(new(ClusterTrustBundleDie), ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "ClusterTrustBundle"}})
+
+var clusterTrustBundleFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ClusterTrustBundleSpecDie)(nil), DieMut: (*ClusterTrustBundleSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -775,26 +1382,30 @@ var clusterTrustBundleFields = &diefields.Table[*clusterTrustBundleFieldsTable]{
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterTrustBundleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleFields.Get().Kind)
+func (d *ClusterTrustBundleDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterTrustBundleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleFields.Get().APIVersion)
+func (d *ClusterTrustBundleDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 1)
+	return v
 }
 
 // metadata contains the object metadata.
 func (d *ClusterTrustBundleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, clusterTrustBundleFields.Get().Metadata)
+	return diefields.Child(d, &clusterTrustBundleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the signer (if any) and trust anchors.
 func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
-	return diefields.Child(d, clusterTrustBundleFields.Get().Spec)
+	return diefields.Child(d, &clusterTrustBundleFields, 3).(*ClusterTrustBundleSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -802,26 +1413,30 @@ func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterTrustBundleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleFields.Get().Kind)
+func (d *ClusterTrustBundleDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterTrustBundleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleFields.Get().APIVersion)
+func (d *ClusterTrustBundleDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 1)
+	return v
 }
 
 // metadata contains the object metadata.
 func (d *ClusterTrustBundleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, clusterTrustBundleFields.Get().Metadata)
+	return diefields.ChildMut(d, &clusterTrustBundleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the signer (if any) and trust anchors.
 func (d *ClusterTrustBundleDieMut) Spec() *ClusterTrustBundleSpecDieMut {
-	return diefields.ChildMut(d, clusterTrustBundleFields.Get().Spec)
+	return diefields.ChildMut(d, &clusterTrustBundleFields, 3).(*ClusterTrustBundleSpecDieMut)
 }
 
 // ClusterTrustBundleList is a collection of ClusterTrustBundle objects
@@ -854,7 +1469,7 @@ func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTr
 // ClusterTrustBundleSpecDie is immutable: it reads.
 // [ClusterTrustBundleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleSpecDie struct {
-	diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
+	diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -862,33 +1477,78 @@ type ClusterTrustBundleSpecDie struct {
 
 // ClusterTrustBundleSpecDieMut is the mutable die of [ClusterTrustBundleSpec]: see [ClusterTrustBundleSpecDie].
 type ClusterTrustBundleSpecDieMut struct {
-	diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
+	diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie]
 }
 
-func (*ClusterTrustBundleSpecDie) DieFrom(b diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]) *ClusterTrustBundleSpecDie {
-	return &ClusterTrustBundleSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ClusterTrustBundleSpecDie) DieStamp(fn func(m *ClusterTrustBundleSpecDieMut)) *ClusterTrustBundleSpecDie {
+	m, out := new(ClusterTrustBundleSpecDieMut), new(ClusterTrustBundleSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ClusterTrustBundleSpecDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]) *ClusterTrustBundleSpecDieMut {
-	return &ClusterTrustBundleSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ClusterTrustBundleSpecDie) DieMutable() *ClusterTrustBundleSpecDieMut {
+	m := new(ClusterTrustBundleSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ClusterTrustBundleSpecBlank = diebase.Blank[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type clusterTrustBundleSpecFieldsTable struct {
-	SignerName  diefields.Field[*ClusterTrustBundleSpec, string]
-	TrustBundle diefields.Field[*ClusterTrustBundleSpec, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleSpecDie) Equal(o *ClusterTrustBundleSpecDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var clusterTrustBundleSpecFields = &diefields.Table[*clusterTrustBundleSpecFieldsTable]{Build: func() (f *clusterTrustBundleSpecFieldsTable) {
-	f = new(clusterTrustBundleSpecFieldsTable)
-	_ = annotated
-	f.SignerName = diefields.NewField[*ClusterTrustBundleSpec, string]("signerName")
-	f.TrustBundle = diefields.NewField[*ClusterTrustBundleSpec, string]("trustBundle")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ClusterTrustBundleSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleSpecDie) DieValue(*ClusterTrustBundleSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ClusterTrustBundleSpecDieMut) DieStamp(fn func(m *ClusterTrustBundleSpecDieMut)) *ClusterTrustBundleSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ClusterTrustBundleSpecDieMut) DieReadOnly() *ClusterTrustBundleSpecDie {
+	out := new(ClusterTrustBundleSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleSpecDieMut) Equal(o *ClusterTrustBundleSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ClusterTrustBundleSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleSpecDieMut) DieValue(*ClusterTrustBundleSpec) {}
+
+var ClusterTrustBundleSpecBlank = diebase.BlankOf(new(ClusterTrustBundleSpecDie), nil)
+
+var clusterTrustBundleSpecFields = diefields.Table{Of: (*ClusterTrustBundleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "signerName", Type: (*string)(nil)},
+	{Wire: "trustBundle", Type: (*string)(nil)},
 }}
 
 // signerName indicates the associated signer, if any.
@@ -909,8 +1569,10 @@ var clusterTrustBundleSpecFields = &diefields.Table[*clusterTrustBundleSpecField
 //
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
-func (d *ClusterTrustBundleSpecDie) SignerName() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleSpecFields.Get().SignerName)
+func (d *ClusterTrustBundleSpecDie) SignerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 0)
+	return v
 }
 
 // trustBundle contains the individual X.509 trust anchors for this
@@ -924,8 +1586,10 @@ func (d *ClusterTrustBundleSpecDie) SignerName() diefields.Value[string] {
 // Users of ClusterTrustBundles, including Kubelet, are free to reorder and
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
-func (d *ClusterTrustBundleSpecDie) TrustBundle() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleSpecFields.Get().TrustBundle)
+func (d *ClusterTrustBundleSpecDie) TrustBundle() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 1)
+	return v
 }
 
 // signerName indicates the associated signer, if any.
@@ -946,8 +1610,10 @@ func (d *ClusterTrustBundleSpecDie) TrustBundle() diefields.Value[string] {
 //
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
-func (d *ClusterTrustBundleSpecDieMut) SignerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleSpecFields.Get().SignerName)
+func (d *ClusterTrustBundleSpecDieMut) SignerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 0)
+	return v
 }
 
 // trustBundle contains the individual X.509 trust anchors for this
@@ -961,8 +1627,10 @@ func (d *ClusterTrustBundleSpecDieMut) SignerName() diefields.ValueMut[string] {
 // Users of ClusterTrustBundles, including Kubelet, are free to reorder and
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
-func (d *ClusterTrustBundleSpecDieMut) TrustBundle() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleSpecFields.Get().TrustBundle)
+func (d *ClusterTrustBundleSpecDieMut) TrustBundle() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -976,7 +1644,7 @@ func (d *ClusterTrustBundleSpecDieMut) TrustBundle() diefields.ValueMut[string] 
 // PodCertificateRequestDie is immutable: it reads.
 // [PodCertificateRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodCertificateRequestDie struct {
-	diebase.DieObjectBase[*PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut]
+	diebase.DieBase[*PodCertificateRequest, *PodCertificateRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -984,39 +1652,247 @@ type PodCertificateRequestDie struct {
 
 // PodCertificateRequestDieMut is the mutable die of [PodCertificateRequest]: see [PodCertificateRequestDie].
 type PodCertificateRequestDieMut struct {
-	diebase.DieObjectMutBase[*PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut]
+	diebase.DieMutBase[*PodCertificateRequest, *PodCertificateRequestDie]
 }
 
-func (*PodCertificateRequestDie) DieFrom(b diebase.DieBase[*PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut]) *PodCertificateRequestDie {
-	return &PodCertificateRequestDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PodCertificateRequestDie) DieStamp(fn func(m *PodCertificateRequestDieMut)) *PodCertificateRequestDie {
+	m, out := new(PodCertificateRequestDieMut), new(PodCertificateRequestDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PodCertificateRequestDieMut) DieFrom(b diebase.DieMutBase[*PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut]) *PodCertificateRequestDieMut {
-	return &PodCertificateRequestDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *PodCertificateRequestDie) DieMutable() *PodCertificateRequestDieMut {
+	m := new(PodCertificateRequestDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PodCertificateRequestBlank = diebase.BlankOf[PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut](PodCertificateRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "PodCertificateRequest"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podCertificateRequestFieldsTable struct {
-	Kind       diefields.Field[*PodCertificateRequest, string]
-	APIVersion diefields.Field[*PodCertificateRequest, string]
-	Metadata   diefields.Struct[*PodCertificateRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*PodCertificateRequest, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]
-	Status     diefields.Struct[*PodCertificateRequest, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestDie) Equal(o *PodCertificateRequestDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var podCertificateRequestFields = &diefields.Table[*podCertificateRequestFieldsTable]{Build: func() (f *podCertificateRequestFieldsTable) {
-	f = new(podCertificateRequestFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PodCertificateRequest, string]("kind")
-	f.APIVersion = diefields.NewField[*PodCertificateRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*PodCertificateRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*PodCertificateRequest, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*PodCertificateRequest, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]("status")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PodCertificateRequestDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *PodCertificateRequestDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *PodCertificateRequestDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *PodCertificateRequestDie) GetObjectMeta() metav1.Object { return d }
+func (d *PodCertificateRequestDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *PodCertificateRequestDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *PodCertificateRequestDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *PodCertificateRequestDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *PodCertificateRequestDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *PodCertificateRequestDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *PodCertificateRequestDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *PodCertificateRequestDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *PodCertificateRequestDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *PodCertificateRequestDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *PodCertificateRequestDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *PodCertificateRequestDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *PodCertificateRequestDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *PodCertificateRequestDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *PodCertificateRequestDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *PodCertificateRequestDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *PodCertificateRequestDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *PodCertificateRequestDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *PodCertificateRequestDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *PodCertificateRequestDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *PodCertificateRequestDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *PodCertificateRequestDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *PodCertificateRequestDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *PodCertificateRequestDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *PodCertificateRequestDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *PodCertificateRequestDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *PodCertificateRequestDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *PodCertificateRequestDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *PodCertificateRequestDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *PodCertificateRequestDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestDie) DieValue(*PodCertificateRequest) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PodCertificateRequestDieMut) DieStamp(fn func(m *PodCertificateRequestDieMut)) *PodCertificateRequestDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PodCertificateRequestDieMut) DieReadOnly() *PodCertificateRequestDie {
+	out := new(PodCertificateRequestDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestDieMut) Equal(o *PodCertificateRequestDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PodCertificateRequestDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *PodCertificateRequestDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *PodCertificateRequestDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *PodCertificateRequestDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *PodCertificateRequestDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *PodCertificateRequestDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *PodCertificateRequestDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *PodCertificateRequestDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *PodCertificateRequestDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *PodCertificateRequestDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *PodCertificateRequestDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *PodCertificateRequestDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *PodCertificateRequestDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *PodCertificateRequestDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *PodCertificateRequestDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *PodCertificateRequestDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *PodCertificateRequestDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *PodCertificateRequestDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *PodCertificateRequestDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *PodCertificateRequestDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *PodCertificateRequestDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *PodCertificateRequestDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *PodCertificateRequestDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *PodCertificateRequestDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *PodCertificateRequestDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *PodCertificateRequestDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *PodCertificateRequestDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *PodCertificateRequestDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *PodCertificateRequestDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *PodCertificateRequestDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *PodCertificateRequestDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *PodCertificateRequestDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *PodCertificateRequestDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *PodCertificateRequestDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestDieMut) DieValue(*PodCertificateRequest) {}
+
+var PodCertificateRequestBlank = diebase.BlankOf(new(PodCertificateRequestDie), PodCertificateRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "PodCertificateRequest"}})
+
+var podCertificateRequestFields = diefields.Table{Of: (*PodCertificateRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*PodCertificateRequestSpecDie)(nil), DieMut: (*PodCertificateRequestSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*PodCertificateRequestStatusDie)(nil), DieMut: (*PodCertificateRequestStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1024,31 +1900,35 @@ var podCertificateRequestFields = &diefields.Table[*podCertificateRequestFieldsT
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodCertificateRequestDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestFields.Get().Kind)
+func (d *PodCertificateRequestDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodCertificateRequestDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestFields.Get().APIVersion)
+func (d *PodCertificateRequestDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestFields, 1)
+	return v
 }
 
 // metadata contains the object metadata.
 func (d *PodCertificateRequestDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, podCertificateRequestFields.Get().Metadata)
+	return diefields.Child(d, &podCertificateRequestFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the details about the certificate being requested.
 func (d *PodCertificateRequestDie) Spec() *PodCertificateRequestSpecDie {
-	return diefields.Child(d, podCertificateRequestFields.Get().Spec)
+	return diefields.Child(d, &podCertificateRequestFields, 3).(*PodCertificateRequestSpecDie)
 }
 
 // status contains the issued certificate, and a standard set of conditions.
 func (d *PodCertificateRequestDie) Status() *PodCertificateRequestStatusDie {
-	return diefields.Child(d, podCertificateRequestFields.Get().Status)
+	return diefields.Child(d, &podCertificateRequestFields, 4).(*PodCertificateRequestStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1056,31 +1936,35 @@ func (d *PodCertificateRequestDie) Status() *PodCertificateRequestStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodCertificateRequestDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestFields.Get().Kind)
+func (d *PodCertificateRequestDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodCertificateRequestDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestFields.Get().APIVersion)
+func (d *PodCertificateRequestDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestFields, 1)
+	return v
 }
 
 // metadata contains the object metadata.
 func (d *PodCertificateRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, podCertificateRequestFields.Get().Metadata)
+	return diefields.ChildMut(d, &podCertificateRequestFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the details about the certificate being requested.
 func (d *PodCertificateRequestDieMut) Spec() *PodCertificateRequestSpecDieMut {
-	return diefields.ChildMut(d, podCertificateRequestFields.Get().Spec)
+	return diefields.ChildMut(d, &podCertificateRequestFields, 3).(*PodCertificateRequestSpecDieMut)
 }
 
 // status contains the issued certificate, and a standard set of conditions.
 func (d *PodCertificateRequestDieMut) Status() *PodCertificateRequestStatusDieMut {
-	return diefields.ChildMut(d, podCertificateRequestFields.Get().Status)
+	return diefields.ChildMut(d, &podCertificateRequestFields, 4).(*PodCertificateRequestStatusDieMut)
 }
 
 // PodCertificateRequestList is a collection of PodCertificateRequest objects
@@ -1114,7 +1998,7 @@ func NewPodCertificateRequestListMut(items ...*PodCertificateRequestDieMut) *Pod
 // PodCertificateRequestSpecDie is immutable: it reads.
 // [PodCertificateRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodCertificateRequestSpecDie struct {
-	diebase.DieBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]
+	diebase.DieBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1122,49 +2006,86 @@ type PodCertificateRequestSpecDie struct {
 
 // PodCertificateRequestSpecDieMut is the mutable die of [PodCertificateRequestSpec]: see [PodCertificateRequestSpecDie].
 type PodCertificateRequestSpecDieMut struct {
-	diebase.DieMutBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]
+	diebase.DieMutBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie]
 }
 
-func (*PodCertificateRequestSpecDie) DieFrom(b diebase.DieBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]) *PodCertificateRequestSpecDie {
-	return &PodCertificateRequestSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PodCertificateRequestSpecDie) DieStamp(fn func(m *PodCertificateRequestSpecDieMut)) *PodCertificateRequestSpecDie {
+	m, out := new(PodCertificateRequestSpecDieMut), new(PodCertificateRequestSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PodCertificateRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]) *PodCertificateRequestSpecDieMut {
-	return &PodCertificateRequestSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PodCertificateRequestSpecDie) DieMutable() *PodCertificateRequestSpecDieMut {
+	m := new(PodCertificateRequestSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PodCertificateRequestSpecBlank = diebase.Blank[PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podCertificateRequestSpecFieldsTable struct {
-	SignerName                diefields.Field[*PodCertificateRequestSpec, string]
-	PodName                   diefields.Field[*PodCertificateRequestSpec, string]
-	PodUID                    diefields.Field[*PodCertificateRequestSpec, types.UID]
-	ServiceAccountName        diefields.Field[*PodCertificateRequestSpec, string]
-	ServiceAccountUID         diefields.Field[*PodCertificateRequestSpec, types.UID]
-	NodeName                  diefields.Field[*PodCertificateRequestSpec, types.NodeName]
-	NodeUID                   diefields.Field[*PodCertificateRequestSpec, types.UID]
-	MaxExpirationSeconds      diefields.Field[*PodCertificateRequestSpec, *int32]
-	StubPKCS10Request         diefields.Field[*PodCertificateRequestSpec, []byte]
-	UnverifiedUserAnnotations diefields.MapField[*PodCertificateRequestSpec, string, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestSpecDie) Equal(o *PodCertificateRequestSpecDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var podCertificateRequestSpecFields = &diefields.Table[*podCertificateRequestSpecFieldsTable]{Build: func() (f *podCertificateRequestSpecFieldsTable) {
-	f = new(podCertificateRequestSpecFieldsTable)
-	_ = annotated
-	f.SignerName = diefields.NewField[*PodCertificateRequestSpec, string]("signerName")
-	f.PodName = diefields.NewField[*PodCertificateRequestSpec, string]("podName")
-	f.PodUID = diefields.NewField[*PodCertificateRequestSpec, types.UID]("podUID")
-	f.ServiceAccountName = diefields.NewField[*PodCertificateRequestSpec, string]("serviceAccountName")
-	f.ServiceAccountUID = diefields.NewField[*PodCertificateRequestSpec, types.UID]("serviceAccountUID")
-	f.NodeName = diefields.NewField[*PodCertificateRequestSpec, types.NodeName]("nodeName")
-	f.NodeUID = diefields.NewField[*PodCertificateRequestSpec, types.UID]("nodeUID")
-	f.MaxExpirationSeconds = diefields.NewField[*PodCertificateRequestSpec, *int32]("maxExpirationSeconds")
-	f.StubPKCS10Request = diefields.NewField[*PodCertificateRequestSpec, []byte]("stubPKCS10Request")
-	f.UnverifiedUserAnnotations = diefields.NewMap[*PodCertificateRequestSpec, string, string]("unverifiedUserAnnotations")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PodCertificateRequestSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestSpecDie) DieValue(*PodCertificateRequestSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PodCertificateRequestSpecDieMut) DieStamp(fn func(m *PodCertificateRequestSpecDieMut)) *PodCertificateRequestSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PodCertificateRequestSpecDieMut) DieReadOnly() *PodCertificateRequestSpecDie {
+	out := new(PodCertificateRequestSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestSpecDieMut) Equal(o *PodCertificateRequestSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PodCertificateRequestSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestSpecDieMut) DieValue(*PodCertificateRequestSpec) {}
+
+var PodCertificateRequestSpecBlank = diebase.BlankOf(new(PodCertificateRequestSpecDie), nil)
+
+var podCertificateRequestSpecFields = diefields.Table{Of: (*PodCertificateRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "signerName", Type: (*string)(nil)},
+	{Wire: "podName", Type: (*string)(nil)},
+	{Wire: "podUID", Type: (*types.UID)(nil)},
+	{Wire: "serviceAccountName", Type: (*string)(nil)},
+	{Wire: "serviceAccountUID", Type: (*types.UID)(nil)},
+	{Wire: "nodeName", Type: (*types.NodeName)(nil)},
+	{Wire: "nodeUID", Type: (*types.UID)(nil)},
+	{Wire: "maxExpirationSeconds", Type: (**int32)(nil)},
+	{Wire: "stubPKCS10Request", Type: (*[]byte)(nil)},
+	{Wire: "unverifiedUserAnnotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
 }}
 
 // signerName indicates the requested signer.
@@ -1175,38 +2096,52 @@ var podCertificateRequestSpecFields = &diefields.Table[*podCertificateRequestSpe
 // `kubernetes.io/kube-apiserver-client-pod`, which will issue client
 // certificates understood by kube-apiserver.  It is currently
 // unimplemented.
-func (d *PodCertificateRequestSpecDie) SignerName() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().SignerName)
+func (d *PodCertificateRequestSpecDie) SignerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 0)
+	return v
 }
 
 // podName is the name of the pod into which the certificate will be mounted.
-func (d *PodCertificateRequestSpecDie) PodName() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().PodName)
+func (d *PodCertificateRequestSpecDie) PodName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 1)
+	return v
 }
 
 // podUID is the UID of the pod into which the certificate will be mounted.
-func (d *PodCertificateRequestSpecDie) PodUID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().PodUID)
+func (d *PodCertificateRequestSpecDie) PodUID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 2)
+	return v
 }
 
 // serviceAccountName is the name of the service account the pod is running as.
-func (d *PodCertificateRequestSpecDie) ServiceAccountName() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().ServiceAccountName)
+func (d *PodCertificateRequestSpecDie) ServiceAccountName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 3)
+	return v
 }
 
 // serviceAccountUID is the UID of the service account the pod is running as.
-func (d *PodCertificateRequestSpecDie) ServiceAccountUID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().ServiceAccountUID)
+func (d *PodCertificateRequestSpecDie) ServiceAccountUID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 4)
+	return v
 }
 
 // nodeName is the name of the node the pod is assigned to.
-func (d *PodCertificateRequestSpecDie) NodeName() diefields.Value[types.NodeName] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().NodeName)
+func (d *PodCertificateRequestSpecDie) NodeName() *NodeNameValue {
+	v := new(NodeNameValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 5)
+	return v
 }
 
 // nodeUID is the UID of the node the pod is assigned to.
-func (d *PodCertificateRequestSpecDie) NodeUID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().NodeUID)
+func (d *PodCertificateRequestSpecDie) NodeUID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 6)
+	return v
 }
 
 // maxExpirationSeconds is the maximum lifetime permitted for the
@@ -1221,8 +2156,10 @@ func (d *PodCertificateRequestSpecDie) NodeUID() diefields.Value[types.UID] {
 // seconds (1 hour).  This constraint is enforced by kube-apiserver.
 // `kubernetes.io` signers will never issue certificates with a lifetime
 // longer than 24 hours.
-func (d *PodCertificateRequestSpecDie) MaxExpirationSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, podCertificateRequestSpecFields.Get().MaxExpirationSeconds)
+func (d *PodCertificateRequestSpecDie) MaxExpirationSeconds() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 7)
+	return v
 }
 
 // stubPKCS10Request is a PKCS#10 certificate signing request (DER-serialized) generated by
@@ -1243,8 +2180,10 @@ func (d *PodCertificateRequestSpecDie) MaxExpirationSeconds() diefields.Optional
 // setting a status.conditions entry with a type of "Denied" and a reason of
 // "UnsupportedKeyType". It may also suggest a key type that it does support
 // in the message field.
-func (d *PodCertificateRequestSpecDie) StubPKCS10Request() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().StubPKCS10Request)
+func (d *PodCertificateRequestSpecDie) StubPKCS10Request() *diefields.ByteSliceValue {
+	v := new(diefields.ByteSliceValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 8)
+	return v
 }
 
 // unverifiedUserAnnotations allow pod authors to pass additional information to
@@ -1257,8 +2196,10 @@ func (d *PodCertificateRequestSpecDie) StubPKCS10Request() diefields.Value[[]byt
 //
 // Signers should document the keys and values they support.  Signers should
 // deny requests that contain keys they do not recognize.
-func (d *PodCertificateRequestSpecDie) UnverifiedUserAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, podCertificateRequestSpecFields.Get().UnverifiedUserAnnotations)
+func (d *PodCertificateRequestSpecDie) UnverifiedUserAnnotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &podCertificateRequestSpecFields, 9)
+	return m
 }
 
 // signerName indicates the requested signer.
@@ -1269,38 +2210,52 @@ func (d *PodCertificateRequestSpecDie) UnverifiedUserAnnotations() *diefields.Ma
 // `kubernetes.io/kube-apiserver-client-pod`, which will issue client
 // certificates understood by kube-apiserver.  It is currently
 // unimplemented.
-func (d *PodCertificateRequestSpecDieMut) SignerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().SignerName)
+func (d *PodCertificateRequestSpecDieMut) SignerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 0)
+	return v
 }
 
 // podName is the name of the pod into which the certificate will be mounted.
-func (d *PodCertificateRequestSpecDieMut) PodName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().PodName)
+func (d *PodCertificateRequestSpecDieMut) PodName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 1)
+	return v
 }
 
 // podUID is the UID of the pod into which the certificate will be mounted.
-func (d *PodCertificateRequestSpecDieMut) PodUID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().PodUID)
+func (d *PodCertificateRequestSpecDieMut) PodUID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 2)
+	return v
 }
 
 // serviceAccountName is the name of the service account the pod is running as.
-func (d *PodCertificateRequestSpecDieMut) ServiceAccountName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().ServiceAccountName)
+func (d *PodCertificateRequestSpecDieMut) ServiceAccountName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 3)
+	return v
 }
 
 // serviceAccountUID is the UID of the service account the pod is running as.
-func (d *PodCertificateRequestSpecDieMut) ServiceAccountUID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().ServiceAccountUID)
+func (d *PodCertificateRequestSpecDieMut) ServiceAccountUID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 4)
+	return v
 }
 
 // nodeName is the name of the node the pod is assigned to.
-func (d *PodCertificateRequestSpecDieMut) NodeName() diefields.ValueMut[types.NodeName] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().NodeName)
+func (d *PodCertificateRequestSpecDieMut) NodeName() *NodeNameValueMut {
+	v := new(NodeNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 5)
+	return v
 }
 
 // nodeUID is the UID of the node the pod is assigned to.
-func (d *PodCertificateRequestSpecDieMut) NodeUID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().NodeUID)
+func (d *PodCertificateRequestSpecDieMut) NodeUID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 6)
+	return v
 }
 
 // maxExpirationSeconds is the maximum lifetime permitted for the
@@ -1315,8 +2270,10 @@ func (d *PodCertificateRequestSpecDieMut) NodeUID() diefields.ValueMut[types.UID
 // seconds (1 hour).  This constraint is enforced by kube-apiserver.
 // `kubernetes.io` signers will never issue certificates with a lifetime
 // longer than 24 hours.
-func (d *PodCertificateRequestSpecDieMut) MaxExpirationSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, podCertificateRequestSpecFields.Get().MaxExpirationSeconds)
+func (d *PodCertificateRequestSpecDieMut) MaxExpirationSeconds() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 7)
+	return v
 }
 
 // stubPKCS10Request is a PKCS#10 certificate signing request (DER-serialized) generated by
@@ -1337,8 +2294,10 @@ func (d *PodCertificateRequestSpecDieMut) MaxExpirationSeconds() diefields.Optio
 // setting a status.conditions entry with a type of "Denied" and a reason of
 // "UnsupportedKeyType". It may also suggest a key type that it does support
 // in the message field.
-func (d *PodCertificateRequestSpecDieMut) StubPKCS10Request() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().StubPKCS10Request)
+func (d *PodCertificateRequestSpecDieMut) StubPKCS10Request() *diefields.ByteSliceValueMut {
+	v := new(diefields.ByteSliceValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 8)
+	return v
 }
 
 // unverifiedUserAnnotations allow pod authors to pass additional information to
@@ -1351,8 +2310,10 @@ func (d *PodCertificateRequestSpecDieMut) StubPKCS10Request() diefields.ValueMut
 //
 // Signers should document the keys and values they support.  Signers should
 // deny requests that contain keys they do not recognize.
-func (d *PodCertificateRequestSpecDieMut) UnverifiedUserAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, podCertificateRequestSpecFields.Get().UnverifiedUserAnnotations)
+func (d *PodCertificateRequestSpecDieMut) UnverifiedUserAnnotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &podCertificateRequestSpecFields, 9)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -1364,7 +2325,7 @@ func (d *PodCertificateRequestSpecDieMut) UnverifiedUserAnnotations() *diefields
 // PodCertificateRequestStatusDie is immutable: it reads.
 // [PodCertificateRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodCertificateRequestStatusDie struct {
-	diebase.DieBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]
+	diebase.DieBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1372,39 +2333,81 @@ type PodCertificateRequestStatusDie struct {
 
 // PodCertificateRequestStatusDieMut is the mutable die of [PodCertificateRequestStatus]: see [PodCertificateRequestStatusDie].
 type PodCertificateRequestStatusDieMut struct {
-	diebase.DieMutBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]
+	diebase.DieMutBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie]
 }
 
-func (*PodCertificateRequestStatusDie) DieFrom(b diebase.DieBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]) *PodCertificateRequestStatusDie {
-	return &PodCertificateRequestStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PodCertificateRequestStatusDie) DieStamp(fn func(m *PodCertificateRequestStatusDieMut)) *PodCertificateRequestStatusDie {
+	m, out := new(PodCertificateRequestStatusDieMut), new(PodCertificateRequestStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PodCertificateRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]) *PodCertificateRequestStatusDieMut {
-	return &PodCertificateRequestStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PodCertificateRequestStatusDie) DieMutable() *PodCertificateRequestStatusDieMut {
+	m := new(PodCertificateRequestStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PodCertificateRequestStatusBlank = diebase.Blank[PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podCertificateRequestStatusFieldsTable struct {
-	Conditions       diefields.ListMapField[*PodCertificateRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	CertificateChain diefields.Field[*PodCertificateRequestStatus, string]
-	NotBefore        diefields.Field[*PodCertificateRequestStatus, *diemetav1.Time]
-	BeginRefreshAt   diefields.Field[*PodCertificateRequestStatus, *diemetav1.Time]
-	NotAfter         diefields.Field[*PodCertificateRequestStatus, *diemetav1.Time]
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestStatusDie) Equal(o *PodCertificateRequestStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var podCertificateRequestStatusFields = &diefields.Table[*podCertificateRequestStatusFieldsTable]{Build: func() (f *podCertificateRequestStatusFieldsTable) {
-	f = new(podCertificateRequestStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*PodCertificateRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.CertificateChain = diefields.NewField[*PodCertificateRequestStatus, string]("certificateChain")
-	f.NotBefore = diefields.NewField[*PodCertificateRequestStatus, *diemetav1.Time]("notBefore")
-	f.BeginRefreshAt = diefields.NewField[*PodCertificateRequestStatus, *diemetav1.Time]("beginRefreshAt")
-	f.NotAfter = diefields.NewField[*PodCertificateRequestStatus, *diemetav1.Time]("notAfter")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PodCertificateRequestStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestStatusDie) DieValue(*PodCertificateRequestStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PodCertificateRequestStatusDieMut) DieStamp(fn func(m *PodCertificateRequestStatusDieMut)) *PodCertificateRequestStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PodCertificateRequestStatusDieMut) DieReadOnly() *PodCertificateRequestStatusDie {
+	out := new(PodCertificateRequestStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestStatusDieMut) Equal(o *PodCertificateRequestStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PodCertificateRequestStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestStatusDieMut) DieValue(*PodCertificateRequestStatus) {}
+
+var PodCertificateRequestStatusBlank = diebase.BlankOf(new(PodCertificateRequestStatusDie), nil)
+
+var podCertificateRequestStatusFields = diefields.Table{Of: (*PodCertificateRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
+	{Wire: "certificateChain", Type: (*string)(nil)},
+	{Wire: "notBefore", Type: (**diemetav1.Time)(nil)},
+	{Wire: "beginRefreshAt", Type: (**diemetav1.Time)(nil)},
+	{Wire: "notAfter", Type: (**diemetav1.Time)(nil)},
 }}
 
 // conditions applied to the request.
@@ -1416,7 +2419,7 @@ var podCertificateRequestStatusFields = &diefields.Table[*podCertificateRequestS
 // If the request is denied with `Reason=UnsupportedKeyType`, the signer may
 // suggest a key type that will work in the message field.
 func (d *PodCertificateRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, podCertificateRequestStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &podCertificateRequestStatusFields, 0)}
 }
 
 // certificateChain is populated with an issued certificate by the signer.
@@ -1439,8 +2442,10 @@ func (d *PodCertificateRequestStatusDie) Conditions() *diemetav1.ConditionListMa
 // intermediate certificates and presented in TLS handshakes.  When
 // projecting the chain into a pod volume, kubelet will drop any data
 // in-between the PEM blocks, as well as any PEM block headers.
-func (d *PodCertificateRequestStatusDie) CertificateChain() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestStatusFields.Get().CertificateChain)
+func (d *PodCertificateRequestStatusDie) CertificateChain() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 1)
+	return v
 }
 
 // notBefore is the time at which the certificate becomes valid.  The value
@@ -1448,8 +2453,10 @@ func (d *PodCertificateRequestStatusDie) CertificateChain() diefields.Value[stri
 // certificateChain.  This field is set via the /status subresource.  Once
 // populated, it is immutable. The signer must set this field at the same
 // time it sets certificateChain.
-func (d *PodCertificateRequestStatusDie) NotBefore() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, podCertificateRequestStatusFields.Get().NotBefore)
+func (d *PodCertificateRequestStatusDie) NotBefore() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 2)
+	return v
 }
 
 // beginRefreshAt is the time at which the kubelet should begin trying to
@@ -1459,8 +2466,10 @@ func (d *PodCertificateRequestStatusDie) NotBefore() diefields.Optional[diemetav
 //
 // This field is only a hint.  Kubelet may start refreshing before or after
 // this time if necessary.
-func (d *PodCertificateRequestStatusDie) BeginRefreshAt() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, podCertificateRequestStatusFields.Get().BeginRefreshAt)
+func (d *PodCertificateRequestStatusDie) BeginRefreshAt() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 3)
+	return v
 }
 
 // notAfter is the time at which the certificate expires.  The value must be
@@ -1468,8 +2477,10 @@ func (d *PodCertificateRequestStatusDie) BeginRefreshAt() diefields.Optional[die
 // certificateChain.  This field is set via the /status subresource.  Once
 // populated, it is immutable.  The signer must set this field at the same
 // time it sets certificateChain.
-func (d *PodCertificateRequestStatusDie) NotAfter() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, podCertificateRequestStatusFields.Get().NotAfter)
+func (d *PodCertificateRequestStatusDie) NotAfter() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 4)
+	return v
 }
 
 // conditions applied to the request.
@@ -1481,7 +2492,7 @@ func (d *PodCertificateRequestStatusDie) NotAfter() diefields.Optional[diemetav1
 // If the request is denied with `Reason=UnsupportedKeyType`, the signer may
 // suggest a key type that will work in the message field.
 func (d *PodCertificateRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, podCertificateRequestStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &podCertificateRequestStatusFields, 0)}
 }
 
 // certificateChain is populated with an issued certificate by the signer.
@@ -1504,8 +2515,10 @@ func (d *PodCertificateRequestStatusDieMut) Conditions() *diemetav1.ConditionLis
 // intermediate certificates and presented in TLS handshakes.  When
 // projecting the chain into a pod volume, kubelet will drop any data
 // in-between the PEM blocks, as well as any PEM block headers.
-func (d *PodCertificateRequestStatusDieMut) CertificateChain() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestStatusFields.Get().CertificateChain)
+func (d *PodCertificateRequestStatusDieMut) CertificateChain() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 1)
+	return v
 }
 
 // notBefore is the time at which the certificate becomes valid.  The value
@@ -1513,8 +2526,10 @@ func (d *PodCertificateRequestStatusDieMut) CertificateChain() diefields.ValueMu
 // certificateChain.  This field is set via the /status subresource.  Once
 // populated, it is immutable. The signer must set this field at the same
 // time it sets certificateChain.
-func (d *PodCertificateRequestStatusDieMut) NotBefore() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, podCertificateRequestStatusFields.Get().NotBefore)
+func (d *PodCertificateRequestStatusDieMut) NotBefore() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 2)
+	return v
 }
 
 // beginRefreshAt is the time at which the kubelet should begin trying to
@@ -1524,8 +2539,10 @@ func (d *PodCertificateRequestStatusDieMut) NotBefore() diefields.OptionalMut[di
 //
 // This field is only a hint.  Kubelet may start refreshing before or after
 // this time if necessary.
-func (d *PodCertificateRequestStatusDieMut) BeginRefreshAt() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, podCertificateRequestStatusFields.Get().BeginRefreshAt)
+func (d *PodCertificateRequestStatusDieMut) BeginRefreshAt() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 3)
+	return v
 }
 
 // notAfter is the time at which the certificate expires.  The value must be
@@ -1533,8 +2550,10 @@ func (d *PodCertificateRequestStatusDieMut) BeginRefreshAt() diefields.OptionalM
 // certificateChain.  This field is set via the /status subresource.  Once
 // populated, it is immutable.  The signer must set this field at the same
 // time it sets certificateChain.
-func (d *PodCertificateRequestStatusDieMut) NotAfter() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, podCertificateRequestStatusFields.Get().NotAfter)
+func (d *PodCertificateRequestStatusDieMut) NotAfter() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 4)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1594,11 +2613,541 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"PodCertificateRequest":     {Plural: "podcertificaterequests", Singular: "podcertificaterequest", Namespaced: true, Subresources: []string{"status"}},
 })
 
-// CertificateSigningRequestConditionListMap is the list map of an immutable die's CertificateSigningRequestCondition elements, keyed by type.
-type CertificateSigningRequestConditionListMap = diefields.ListMap[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, RequestConditionType]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// CertificateSigningRequestConditionListMapMut is the list map of a mutable die's CertificateSigningRequestCondition elements, keyed by type.
-type CertificateSigningRequestConditionListMapMut = diefields.ListMapMut[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut, RequestConditionType]
+// CertificateSigningRequestConditionListMap is the list map of an immutable die's CertificateSigningRequestCondition elements, keyed
+// by type: see [diefields.ListMap].
+type CertificateSigningRequestConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CertificateSigningRequestConditionListMap) DieValue(*[]CertificateSigningRequestCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CertificateSigningRequestConditionListMap) Get() []CertificateSigningRequestCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]CertificateSigningRequestCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CertificateSigningRequestConditionListMap) At(k RequestConditionType) *CertificateSigningRequestConditionDie {
+	d := new(CertificateSigningRequestConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CertificateSigningRequestConditionListMap) Has(k RequestConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CertificateSigningRequestConditionListMap) Lookup(k RequestConditionType) (*CertificateSigningRequestConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CertificateSigningRequestConditionListMap) Keys() []RequestConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CertificateSigningRequestCondition)
+	keys := make([]RequestConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CertificateSigningRequestConditionListMap) All() iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionDie] {
+	return func(yield func(RequestConditionType, *CertificateSigningRequestConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CertificateSigningRequestConditionListMapMut is the list map of a mutable die's CertificateSigningRequestCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type CertificateSigningRequestConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CertificateSigningRequestConditionListMapMut) DieValue(*[]CertificateSigningRequestCondition) {
+}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CertificateSigningRequestConditionListMapMut) Get() []CertificateSigningRequestCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]CertificateSigningRequestCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CertificateSigningRequestConditionListMapMut) At(k RequestConditionType) *CertificateSigningRequestConditionDieMut {
+	d := new(CertificateSigningRequestConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CertificateSigningRequestConditionListMapMut) Has(k RequestConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CertificateSigningRequestConditionListMapMut) Lookup(k RequestConditionType) (*CertificateSigningRequestConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CertificateSigningRequestConditionListMapMut) Keys() []RequestConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CertificateSigningRequestCondition)
+	keys := make([]RequestConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CertificateSigningRequestConditionListMapMut) All() iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionDieMut] {
+	return func(yield func(RequestConditionType, *CertificateSigningRequestConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *CertificateSigningRequestConditionListMapMut) DieReadOnly() *CertificateSigningRequestConditionListMap {
+	return &CertificateSigningRequestConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *CertificateSigningRequestConditionListMapMut) Remove(k RequestConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *CertificateSigningRequestConditionListMapMut) Set(c CertificateSigningRequestCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CertificateSigningRequestConditionListMapMut) Replace(src diebase.LocatedAs[[]CertificateSigningRequestCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *CertificateSigningRequestConditionListMapMut) DieObserveEach(fn func(e *CertificateSigningRequestConditionDieMut, c diebase.Change[*CertificateSigningRequestConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(CertificateSigningRequestConditionDieMut), new(CertificateSigningRequestConditionDie), new(CertificateSigningRequestConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*CertificateSigningRequestConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// KeyUsageItems is the handle of a list of KeyUsage elements of an immutable die: see
+// [diefields.List].
+type KeyUsageItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*KeyUsageItems) DieValue(*[]KeyUsage) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *KeyUsageItems) Get() []KeyUsage { return diefields.ListValue(&l.ListBase).([]KeyUsage) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *KeyUsageItems) Lookup() ([]KeyUsage, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *KeyUsageItems) At(i int) *KeyUsageValue {
+	return &KeyUsageValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
+}
+
+// All returns the index and handle of each element, in order.
+func (l *KeyUsageItems) All() iter.Seq2[int, *KeyUsageValue] {
+	return func(yield func(int, *KeyUsageValue) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// KeyUsageItemsMut is the handle of a list of KeyUsage elements of a mutable die: see
+// [diefields.ListMut].
+type KeyUsageItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*KeyUsageItemsMut) DieValue(*[]KeyUsage) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *KeyUsageItemsMut) Get() []KeyUsage { return diefields.ListValue(&l.ListBase).([]KeyUsage) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *KeyUsageItemsMut) Lookup() ([]KeyUsage, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *KeyUsageItemsMut) At(i int) *KeyUsageValueMut {
+	return &KeyUsageValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
+}
+
+// All returns the index and handle of each element, in order.
+func (l *KeyUsageItemsMut) All() iter.Seq2[int, *KeyUsageValueMut] {
+	return func(yield func(int, *KeyUsageValueMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *KeyUsageItemsMut) DieReadOnly() *KeyUsageItems { return &KeyUsageItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *KeyUsageItemsMut) Set(items ...diebase.LocatedAs[KeyUsage]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *KeyUsageItemsMut) SetValue(items ...KeyUsage) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *KeyUsageItemsMut) Append(items ...diebase.LocatedAs[KeyUsage]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *KeyUsageItemsMut) AppendValue(items ...KeyUsage) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *KeyUsageItemsMut) Replace(src diebase.LocatedAs[[]KeyUsage]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueMap is the handle of a map of string to ExtraValue of an immutable die: see
+// [diefields.Map].
+type ExtraValueMap struct{ diefields.MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*ExtraValueMap) DieValue(*map[string]ExtraValue) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *ExtraValueMap) Get() (out map[string]ExtraValue) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *ExtraValueMap) At(k string) ExtraValue {
+	return diefields.ReadEntry(&m.MapBase, k).(ExtraValue)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *ExtraValueMap) Entry(k string) *ExtraValueValue {
+	v := new(ExtraValueValue)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *ExtraValueMap) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *ExtraValueMap) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *ExtraValueMap) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *ExtraValueMap) All() iter.Seq2[string, ExtraValue] {
+	return func(yield func(string, ExtraValue) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueMapMut is the handle of a map of string to ExtraValue of a mutable die: see
+// [diefields.MapMut].
+type ExtraValueMapMut struct{ diefields.MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*ExtraValueMapMut) DieValue(*map[string]ExtraValue) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *ExtraValueMapMut) Get() (out map[string]ExtraValue) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *ExtraValueMapMut) At(k string) ExtraValue {
+	return diefields.ReadEntry(&m.MapBase, k).(ExtraValue)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *ExtraValueMapMut) Entry(k string) *ExtraValueValueMut {
+	v := new(ExtraValueValueMut)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *ExtraValueMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *ExtraValueMapMut) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *ExtraValueMapMut) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *ExtraValueMapMut) All() iter.Seq2[string, ExtraValue] {
+	return func(yield func(string, ExtraValue) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *ExtraValueMapMut) DieReadOnly() *ExtraValueMap { return &ExtraValueMap{MapBase: m.MapBase} }
+
+// Set sets the value for key k.
+func (m *ExtraValueMapMut) Set(k string, v ExtraValue) { diefields.SetEntry(&m.MapMutBase, k, &v) }
+
+// Remove removes key k.
+func (m *ExtraValueMapMut) Remove(k string) { diefields.RemoveEntry(&m.MapMutBase, k) }
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *ExtraValueMapMut) Replace(src diebase.LocatedAs[map[string]ExtraValue]) {
+	diefields.ReplaceMap(&m.MapMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueValue is the handle of a leaf of type ExtraValue of an immutable die: see
+// [diefields.Value].
+type ExtraValueValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ExtraValueValue) DieValue(*ExtraValue) {}
+
+// Get returns a copy of the current value.
+func (v *ExtraValueValue) Get() ExtraValue { return diefields.ReadValue(&v.ValueBase).(ExtraValue) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ExtraValueValue) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueValueMut is the handle of a leaf of type ExtraValue of a mutable die: see
+// [diefields.ValueMut].
+type ExtraValueValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ExtraValueValueMut) DieValue(*ExtraValue) {}
+
+// Get returns a copy of the current value.
+func (v *ExtraValueValueMut) Get() ExtraValue { return diefields.ReadValue(&v.ValueBase).(ExtraValue) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ExtraValueValueMut) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ExtraValueValueMut) DieReadOnly() *ExtraValueValue {
+	return &ExtraValueValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ExtraValueValueMut) Set(x ExtraValue) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ExtraValueValueMut) Replace(src diebase.LocatedAs[ExtraValue]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// KeyUsageValue is the handle of a leaf of type KeyUsage of an immutable die: see
+// [diefields.Value].
+type KeyUsageValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*KeyUsageValue) DieValue(*KeyUsage) {}
+
+// Get returns a copy of the current value.
+func (v *KeyUsageValue) Get() KeyUsage { return diefields.ReadValue(&v.ValueBase).(KeyUsage) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *KeyUsageValue) Lookup() (KeyUsage, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// KeyUsageValueMut is the handle of a leaf of type KeyUsage of a mutable die: see
+// [diefields.ValueMut].
+type KeyUsageValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*KeyUsageValueMut) DieValue(*KeyUsage) {}
+
+// Get returns a copy of the current value.
+func (v *KeyUsageValueMut) Get() KeyUsage { return diefields.ReadValue(&v.ValueBase).(KeyUsage) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *KeyUsageValueMut) Lookup() (KeyUsage, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *KeyUsageValueMut) DieReadOnly() *KeyUsageValue {
+	return &KeyUsageValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *KeyUsageValueMut) Set(x KeyUsage) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *KeyUsageValueMut) Replace(src diebase.LocatedAs[KeyUsage]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeNameValue is the handle of a leaf of type types.NodeName of an immutable die: see
+// [diefields.Value].
+type NodeNameValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeNameValue) DieValue(*types.NodeName) {}
+
+// Get returns a copy of the current value.
+func (v *NodeNameValue) Get() types.NodeName {
+	return diefields.ReadValue(&v.ValueBase).(types.NodeName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeNameValue) Lookup() (types.NodeName, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeNameValueMut is the handle of a leaf of type types.NodeName of a mutable die: see
+// [diefields.ValueMut].
+type NodeNameValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeNameValueMut) DieValue(*types.NodeName) {}
+
+// Get returns a copy of the current value.
+func (v *NodeNameValueMut) Get() types.NodeName {
+	return diefields.ReadValue(&v.ValueBase).(types.NodeName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeNameValueMut) Lookup() (types.NodeName, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *NodeNameValueMut) DieReadOnly() *NodeNameValue {
+	return &NodeNameValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *NodeNameValueMut) Set(x types.NodeName) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *NodeNameValueMut) Replace(src diebase.LocatedAs[types.NodeName]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RequestConditionTypeValue is the handle of a leaf of type RequestConditionType of an immutable die: see
+// [diefields.Value].
+type RequestConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*RequestConditionTypeValue) DieValue(*RequestConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *RequestConditionTypeValue) Get() RequestConditionType {
+	return diefields.ReadValue(&v.ValueBase).(RequestConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *RequestConditionTypeValue) Lookup() (RequestConditionType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RequestConditionTypeValueMut is the handle of a leaf of type RequestConditionType of a mutable die: see
+// [diefields.ValueMut].
+type RequestConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*RequestConditionTypeValueMut) DieValue(*RequestConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *RequestConditionTypeValueMut) Get() RequestConditionType {
+	return diefields.ReadValue(&v.ValueBase).(RequestConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *RequestConditionTypeValueMut) Lookup() (RequestConditionType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *RequestConditionTypeValueMut) DieReadOnly() *RequestConditionTypeValue {
+	return &RequestConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *RequestConditionTypeValueMut) Set(x RequestConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *RequestConditionTypeValueMut) Replace(src diebase.LocatedAs[RequestConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -1661,14 +3210,14 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/certificates/v1",
 	},
 	Tables: func() {
-		certificateSigningRequestFields.Get()
-		certificateSigningRequestConditionFields.Get()
-		certificateSigningRequestSpecFields.Get()
-		certificateSigningRequestStatusFields.Get()
-		clusterTrustBundleFields.Get()
-		clusterTrustBundleSpecFields.Get()
-		podCertificateRequestFields.Get()
-		podCertificateRequestSpecFields.Get()
-		podCertificateRequestStatusFields.Get()
+		certificateSigningRequestFields.Build()
+		certificateSigningRequestConditionFields.Build()
+		certificateSigningRequestSpecFields.Build()
+		certificateSigningRequestStatusFields.Build()
+		clusterTrustBundleFields.Build()
+		clusterTrustBundleSpecFields.Build()
+		podCertificateRequestFields.Build()
+		podCertificateRequestSpecFields.Build()
+		podCertificateRequestStatusFields.Build()
 	},
 })

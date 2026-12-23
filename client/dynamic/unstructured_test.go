@@ -161,7 +161,7 @@ func TestUnstructuredDies(t *testing.T) {
 	stamped := thing.DieStamp(func(m *dieunstructured.ObjectMut) {
 		m.Node().Field("spec").Field("minReady").Set(int64(7))
 	})
-	cfg := stamped.DieMustReleaseApplyConfiguration()
+	cfg := die.MustReleaseApplyConfiguration(stamped)
 	thing, err = things.Apply(ctx, cfg, client.FieldOwner("test"))
 	dietesting.NoError(t, err)
 	// the apply configuration keeps the result, of the die's mold too
@@ -181,7 +181,7 @@ func TestUnstructuredDies(t *testing.T) {
 	// a mutable unstructured die, of its prototype's mold
 	mut, err := client.ForKind(things, thingGVK, client.WithPrototype(ref.DieMutable())).Get(ctx, client.KeyOf(ref))
 	dietesting.NoError(t, err)
-	clearsAsNull(t, mut.DieImmutable())
+	clearsAsNull(t, die.Immutable(mut))
 
 	// a list's items are of the prototype's mold
 	list, err := things.List(ctx)

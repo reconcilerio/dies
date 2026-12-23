@@ -21,9 +21,11 @@ limitations under the License.
 package v1beta1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	intstr "k8s.io/apimachinery/pkg/util/intstr"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
@@ -44,7 +46,7 @@ import (
 // HTTPIngressPathDie is immutable: it reads.
 // [HTTPIngressPathDieMut], its mutable die, also writes, as DieStamp passes it.
 type HTTPIngressPathDie struct {
-	diebase.DieBase[*HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut]
+	diebase.DieBase[*HTTPIngressPath, *HTTPIngressPathDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -52,43 +54,81 @@ type HTTPIngressPathDie struct {
 
 // HTTPIngressPathDieMut is the mutable die of [HTTPIngressPath]: see [HTTPIngressPathDie].
 type HTTPIngressPathDieMut struct {
-	diebase.DieMutBase[*HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut]
+	diebase.DieMutBase[*HTTPIngressPath, *HTTPIngressPathDie]
 }
 
-func (*HTTPIngressPathDie) DieFrom(b diebase.DieBase[*HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut]) *HTTPIngressPathDie {
-	return &HTTPIngressPathDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *HTTPIngressPathDie) DieStamp(fn func(m *HTTPIngressPathDieMut)) *HTTPIngressPathDie {
+	m, out := new(HTTPIngressPathDieMut), new(HTTPIngressPathDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*HTTPIngressPathDieMut) DieFrom(b diebase.DieMutBase[*HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut]) *HTTPIngressPathDieMut {
-	return &HTTPIngressPathDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *HTTPIngressPathDie) DieMutable() *HTTPIngressPathDieMut {
+	m := new(HTTPIngressPathDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var HTTPIngressPathBlank = diebase.Blank[HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *HTTPIngressPathDie) Equal(o *HTTPIngressPathDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *HTTPIngressPathDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type hTTPIngressPathFieldsTable struct {
-	Path     diefields.Field[*HTTPIngressPath, string]
-	PathType diefields.Field[*HTTPIngressPath, *PathType]
-	Backend  diefields.Struct[*HTTPIngressPath, *IngressBackendDie, *IngressBackendDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *HTTPIngressPathDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HTTPIngressPathDie) DieValue(*HTTPIngressPath) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *HTTPIngressPathDieMut) DieStamp(fn func(m *HTTPIngressPathDieMut)) *HTTPIngressPathDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var hTTPIngressPathFields = &diefields.Table[*hTTPIngressPathFieldsTable]{Build: func() (f *hTTPIngressPathFieldsTable) {
-	f = new(hTTPIngressPathFieldsTable)
-	_ = annotated
-	f.Path = diefields.NewField[*HTTPIngressPath, string]("path")
-	f.PathType = diefields.NewField[*HTTPIngressPath, *PathType]("pathType")
-	f.Backend = diefields.NewStruct[*HTTPIngressPath, *IngressBackendDie, *IngressBackendDieMut]("backend")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *HTTPIngressPathDieMut) DieReadOnly() *HTTPIngressPathDie {
+	out := new(HTTPIngressPathDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *HTTPIngressPathDieMut) Equal(o *HTTPIngressPathDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *HTTPIngressPathDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *HTTPIngressPathDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HTTPIngressPathDieMut) DieValue(*HTTPIngressPath) {}
+
+var HTTPIngressPathBlank = diebase.BlankOf(new(HTTPIngressPathDie), nil)
+
+var hTTPIngressPathFields = diefields.Table{Of: (*HTTPIngressPath)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "path", Type: (*string)(nil)},
+	{Wire: "pathType", Type: (**PathType)(nil)},
+	{Wire: "backend", Kind: diefields.Struct, Die: (*IngressBackendDie)(nil), DieMut: (*IngressBackendDieMut)(nil)},
 }}
 
 // path is matched against the path of an incoming request. Currently it can
 // contain characters disallowed from the conventional "path" part of a URL
 // as defined by RFC 3986. Paths must begin with a '/' and must be present
 // when using PathType with value "Exact" or "Prefix".
-func (d *HTTPIngressPathDie) Path() diefields.Value[string] {
-	return diefields.ValueOf(d, hTTPIngressPathFields.Get().Path)
+func (d *HTTPIngressPathDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 0)
+	return v
 }
 
 // pathType determines the interpretation of the path matching. PathType can
@@ -107,22 +147,26 @@ func (d *HTTPIngressPathDie) Path() diefields.Value[string] {
 //
 // Implementations are required to support all path types.
 // Defaults to ImplementationSpecific.
-func (d *HTTPIngressPathDie) PathType() diefields.Optional[PathType] {
-	return diefields.OptionalOf(d, hTTPIngressPathFields.Get().PathType)
+func (d *HTTPIngressPathDie) PathType() *PathTypeOptional {
+	v := new(PathTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 1)
+	return v
 }
 
 // backend defines the referenced service endpoint to which the traffic
 // will be forwarded to.
 func (d *HTTPIngressPathDie) Backend() *IngressBackendDie {
-	return diefields.Child(d, hTTPIngressPathFields.Get().Backend)
+	return diefields.Child(d, &hTTPIngressPathFields, 2).(*IngressBackendDie)
 }
 
 // path is matched against the path of an incoming request. Currently it can
 // contain characters disallowed from the conventional "path" part of a URL
 // as defined by RFC 3986. Paths must begin with a '/' and must be present
 // when using PathType with value "Exact" or "Prefix".
-func (d *HTTPIngressPathDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, hTTPIngressPathFields.Get().Path)
+func (d *HTTPIngressPathDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 0)
+	return v
 }
 
 // pathType determines the interpretation of the path matching. PathType can
@@ -141,14 +185,16 @@ func (d *HTTPIngressPathDieMut) Path() diefields.ValueMut[string] {
 //
 // Implementations are required to support all path types.
 // Defaults to ImplementationSpecific.
-func (d *HTTPIngressPathDieMut) PathType() diefields.OptionalMut[PathType] {
-	return diefields.OptionalMutOf(d, hTTPIngressPathFields.Get().PathType)
+func (d *HTTPIngressPathDieMut) PathType() *PathTypeOptionalMut {
+	v := new(PathTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 1)
+	return v
 }
 
 // backend defines the referenced service endpoint to which the traffic
 // will be forwarded to.
 func (d *HTTPIngressPathDieMut) Backend() *IngressBackendDieMut {
-	return diefields.ChildMut(d, hTTPIngressPathFields.Get().Backend)
+	return diefields.ChildMut(d, &hTTPIngressPathFields, 2).(*IngressBackendDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -163,7 +209,7 @@ func (d *HTTPIngressPathDieMut) Backend() *IngressBackendDieMut {
 // HTTPIngressRuleValueDie is immutable: it reads.
 // [HTTPIngressRuleValueDieMut], its mutable die, also writes, as DieStamp passes it.
 type HTTPIngressRuleValueDie struct {
-	diebase.DieBase[*HTTPIngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]
+	diebase.DieBase[*HTTPIngressRuleValue, *HTTPIngressRuleValueDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -171,41 +217,83 @@ type HTTPIngressRuleValueDie struct {
 
 // HTTPIngressRuleValueDieMut is the mutable die of [HTTPIngressRuleValue]: see [HTTPIngressRuleValueDie].
 type HTTPIngressRuleValueDieMut struct {
-	diebase.DieMutBase[*HTTPIngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]
+	diebase.DieMutBase[*HTTPIngressRuleValue, *HTTPIngressRuleValueDie]
 }
 
-func (*HTTPIngressRuleValueDie) DieFrom(b diebase.DieBase[*HTTPIngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]) *HTTPIngressRuleValueDie {
-	return &HTTPIngressRuleValueDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *HTTPIngressRuleValueDie) DieStamp(fn func(m *HTTPIngressRuleValueDieMut)) *HTTPIngressRuleValueDie {
+	m, out := new(HTTPIngressRuleValueDieMut), new(HTTPIngressRuleValueDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*HTTPIngressRuleValueDieMut) DieFrom(b diebase.DieMutBase[*HTTPIngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]) *HTTPIngressRuleValueDieMut {
-	return &HTTPIngressRuleValueDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *HTTPIngressRuleValueDie) DieMutable() *HTTPIngressRuleValueDieMut {
+	m := new(HTTPIngressRuleValueDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var HTTPIngressRuleValueBlank = diebase.Blank[HTTPIngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *HTTPIngressRuleValueDie) Equal(o *HTTPIngressRuleValueDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *HTTPIngressRuleValueDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type hTTPIngressRuleValueFieldsTable struct {
-	Paths diefields.ListField[*HTTPIngressRuleValue, HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *HTTPIngressRuleValueDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HTTPIngressRuleValueDie) DieValue(*HTTPIngressRuleValue) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *HTTPIngressRuleValueDieMut) DieStamp(fn func(m *HTTPIngressRuleValueDieMut)) *HTTPIngressRuleValueDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var hTTPIngressRuleValueFields = &diefields.Table[*hTTPIngressRuleValueFieldsTable]{Build: func() (f *hTTPIngressRuleValueFieldsTable) {
-	f = new(hTTPIngressRuleValueFieldsTable)
-	_ = annotated
-	f.Paths = diefields.NewList[*HTTPIngressRuleValue, HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut]("paths")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *HTTPIngressRuleValueDieMut) DieReadOnly() *HTTPIngressRuleValueDie {
+	out := new(HTTPIngressRuleValueDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *HTTPIngressRuleValueDieMut) Equal(o *HTTPIngressRuleValueDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *HTTPIngressRuleValueDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *HTTPIngressRuleValueDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HTTPIngressRuleValueDieMut) DieValue(*HTTPIngressRuleValue) {}
+
+var HTTPIngressRuleValueBlank = diebase.BlankOf(new(HTTPIngressRuleValueDie), nil)
+
+var hTTPIngressRuleValueFields = diefields.Table{Of: (*HTTPIngressRuleValue)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "paths", Kind: diefields.Items, Type: (*HTTPIngressPath)(nil), Die: (*HTTPIngressPathDie)(nil), DieMut: (*HTTPIngressPathDieMut)(nil)},
 }}
 
 // paths is a collection of paths that map requests to backends.
-func (d *HTTPIngressRuleValueDie) Paths() *diefields.List[HTTPIngressPath, *HTTPIngressPathDie] {
-	return diefields.ListOf(d, hTTPIngressRuleValueFields.Get().Paths)
+func (d *HTTPIngressRuleValueDie) Paths() *HTTPIngressPathItems {
+	return &HTTPIngressPathItems{ListBase: diefields.ListOf(d, &hTTPIngressRuleValueFields, 0)}
 }
 
 // paths is a collection of paths that map requests to backends.
-func (d *HTTPIngressRuleValueDieMut) Paths() *diefields.ListMut[HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut] {
-	return diefields.ListMutOf(d, hTTPIngressRuleValueFields.Get().Paths)
+func (d *HTTPIngressRuleValueDieMut) Paths() *HTTPIngressPathItemsMut {
+	return &HTTPIngressPathItemsMut{ListMutBase: diefields.ListMutOf(d, &hTTPIngressRuleValueFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -222,7 +310,7 @@ func (d *HTTPIngressRuleValueDieMut) Paths() *diefields.ListMut[HTTPIngressPath,
 // IPAddressDie is immutable: it reads.
 // [IPAddressDieMut], its mutable die, also writes, as DieStamp passes it.
 type IPAddressDie struct {
-	diebase.DieObjectBase[*IPAddress, *IPAddressDie, *IPAddressDieMut]
+	diebase.DieBase[*IPAddress, *IPAddressDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -230,37 +318,200 @@ type IPAddressDie struct {
 
 // IPAddressDieMut is the mutable die of [IPAddress]: see [IPAddressDie].
 type IPAddressDieMut struct {
-	diebase.DieObjectMutBase[*IPAddress, *IPAddressDie, *IPAddressDieMut]
+	diebase.DieMutBase[*IPAddress, *IPAddressDie]
 }
 
-func (*IPAddressDie) DieFrom(b diebase.DieBase[*IPAddress, *IPAddressDie, *IPAddressDieMut]) *IPAddressDie {
-	return &IPAddressDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IPAddressDie) DieStamp(fn func(m *IPAddressDieMut)) *IPAddressDie {
+	m, out := new(IPAddressDieMut), new(IPAddressDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IPAddressDieMut) DieFrom(b diebase.DieMutBase[*IPAddress, *IPAddressDie, *IPAddressDieMut]) *IPAddressDieMut {
-	return &IPAddressDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *IPAddressDie) DieMutable() *IPAddressDieMut {
+	m := new(IPAddressDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IPAddressBlank = diebase.BlankOf[IPAddress, *IPAddressDie, *IPAddressDieMut](IPAddress{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "IPAddress"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *IPAddressDie) Equal(o *IPAddressDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IPAddressDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type iPAddressFieldsTable struct {
-	Kind       diefields.Field[*IPAddress, string]
-	APIVersion diefields.Field[*IPAddress, string]
-	Metadata   diefields.Struct[*IPAddress, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*IPAddress, *IPAddressSpecDie, *IPAddressSpecDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IPAddressDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *IPAddressDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *IPAddressDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *IPAddressDie) GetObjectMeta() metav1.Object { return d }
+func (d *IPAddressDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *IPAddressDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *IPAddressDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *IPAddressDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *IPAddressDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *IPAddressDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *IPAddressDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *IPAddressDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *IPAddressDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *IPAddressDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *IPAddressDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *IPAddressDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *IPAddressDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *IPAddressDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *IPAddressDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *IPAddressDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *IPAddressDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *IPAddressDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *IPAddressDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *IPAddressDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *IPAddressDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *IPAddressDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *IPAddressDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *IPAddressDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *IPAddressDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *IPAddressDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *IPAddressDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *IPAddressDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *IPAddressDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *IPAddressDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var iPAddressFields = &diefields.Table[*iPAddressFieldsTable]{Build: func() (f *iPAddressFieldsTable) {
-	f = new(iPAddressFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*IPAddress, string]("kind")
-	f.APIVersion = diefields.NewField[*IPAddress, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*IPAddress, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*IPAddress, *IPAddressSpecDie, *IPAddressSpecDieMut]("spec")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IPAddressDie) DieValue(*IPAddress) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IPAddressDieMut) DieStamp(fn func(m *IPAddressDieMut)) *IPAddressDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IPAddressDieMut) DieReadOnly() *IPAddressDie {
+	out := new(IPAddressDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IPAddressDieMut) Equal(o *IPAddressDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IPAddressDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IPAddressDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *IPAddressDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *IPAddressDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *IPAddressDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *IPAddressDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *IPAddressDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *IPAddressDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *IPAddressDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *IPAddressDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *IPAddressDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *IPAddressDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *IPAddressDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *IPAddressDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *IPAddressDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *IPAddressDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *IPAddressDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *IPAddressDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *IPAddressDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *IPAddressDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *IPAddressDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *IPAddressDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *IPAddressDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *IPAddressDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *IPAddressDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *IPAddressDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *IPAddressDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *IPAddressDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *IPAddressDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *IPAddressDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *IPAddressDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *IPAddressDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *IPAddressDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *IPAddressDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *IPAddressDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IPAddressDieMut) DieValue(*IPAddress) {}
+
+var IPAddressBlank = diebase.BlankOf(new(IPAddressDie), IPAddress{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "IPAddress"}})
+
+var iPAddressFields = diefields.Table{Of: (*IPAddress)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*IPAddressSpecDie)(nil), DieMut: (*IPAddressSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -268,28 +519,32 @@ var iPAddressFields = &diefields.Table[*iPAddressFieldsTable]{Build: func() (f *
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IPAddressDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, iPAddressFields.Get().Kind)
+func (d *IPAddressDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IPAddressDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, iPAddressFields.Get().APIVersion)
+func (d *IPAddressDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IPAddressDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, iPAddressFields.Get().Metadata)
+	return diefields.Child(d, &iPAddressFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the IPAddress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IPAddressDie) Spec() *IPAddressSpecDie {
-	return diefields.Child(d, iPAddressFields.Get().Spec)
+	return diefields.Child(d, &iPAddressFields, 3).(*IPAddressSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -297,28 +552,32 @@ func (d *IPAddressDie) Spec() *IPAddressSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IPAddressDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, iPAddressFields.Get().Kind)
+func (d *IPAddressDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IPAddressDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, iPAddressFields.Get().APIVersion)
+func (d *IPAddressDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IPAddressDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, iPAddressFields.Get().Metadata)
+	return diefields.ChildMut(d, &iPAddressFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the IPAddress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IPAddressDieMut) Spec() *IPAddressSpecDieMut {
-	return diefields.ChildMut(d, iPAddressFields.Get().Spec)
+	return diefields.ChildMut(d, &iPAddressFields, 3).(*IPAddressSpecDieMut)
 }
 
 // IPAddressList contains a list of IPAddress.
@@ -351,7 +610,7 @@ func NewIPAddressListMut(items ...*IPAddressDieMut) *IPAddressListDieMut {
 // IPAddressSpecDie is immutable: it reads.
 // [IPAddressSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type IPAddressSpecDie struct {
-	diebase.DieBase[*IPAddressSpec, *IPAddressSpecDie, *IPAddressSpecDieMut]
+	diebase.DieBase[*IPAddressSpec, *IPAddressSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -359,43 +618,81 @@ type IPAddressSpecDie struct {
 
 // IPAddressSpecDieMut is the mutable die of [IPAddressSpec]: see [IPAddressSpecDie].
 type IPAddressSpecDieMut struct {
-	diebase.DieMutBase[*IPAddressSpec, *IPAddressSpecDie, *IPAddressSpecDieMut]
+	diebase.DieMutBase[*IPAddressSpec, *IPAddressSpecDie]
 }
 
-func (*IPAddressSpecDie) DieFrom(b diebase.DieBase[*IPAddressSpec, *IPAddressSpecDie, *IPAddressSpecDieMut]) *IPAddressSpecDie {
-	return &IPAddressSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IPAddressSpecDie) DieStamp(fn func(m *IPAddressSpecDieMut)) *IPAddressSpecDie {
+	m, out := new(IPAddressSpecDieMut), new(IPAddressSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IPAddressSpecDieMut) DieFrom(b diebase.DieMutBase[*IPAddressSpec, *IPAddressSpecDie, *IPAddressSpecDieMut]) *IPAddressSpecDieMut {
-	return &IPAddressSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IPAddressSpecDie) DieMutable() *IPAddressSpecDieMut {
+	m := new(IPAddressSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IPAddressSpecBlank = diebase.Blank[IPAddressSpec, *IPAddressSpecDie, *IPAddressSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *IPAddressSpecDie) Equal(o *IPAddressSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IPAddressSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type iPAddressSpecFieldsTable struct {
-	ParentRef diefields.Struct[*IPAddressSpec, *ParentReferenceDie, *ParentReferenceDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IPAddressSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IPAddressSpecDie) DieValue(*IPAddressSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IPAddressSpecDieMut) DieStamp(fn func(m *IPAddressSpecDieMut)) *IPAddressSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var iPAddressSpecFields = &diefields.Table[*iPAddressSpecFieldsTable]{Build: func() (f *iPAddressSpecFieldsTable) {
-	f = new(iPAddressSpecFieldsTable)
-	_ = annotated
-	f.ParentRef = diefields.NewStruct[*IPAddressSpec, *ParentReferenceDie, *ParentReferenceDieMut]("parentRef")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IPAddressSpecDieMut) DieReadOnly() *IPAddressSpecDie {
+	out := new(IPAddressSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IPAddressSpecDieMut) Equal(o *IPAddressSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IPAddressSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IPAddressSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IPAddressSpecDieMut) DieValue(*IPAddressSpec) {}
+
+var IPAddressSpecBlank = diebase.BlankOf(new(IPAddressSpecDie), nil)
+
+var iPAddressSpecFields = diefields.Table{Of: (*IPAddressSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "parentRef", Kind: diefields.Struct, Die: (*ParentReferenceDie)(nil), DieMut: (*ParentReferenceDieMut)(nil)},
 }}
 
 // parentRef references the resource that an IPAddress is attached to.
 // An IPAddress must reference a parent object.
 func (d *IPAddressSpecDie) ParentRef() *ParentReferenceDie {
-	return diefields.Child(d, iPAddressSpecFields.Get().ParentRef)
+	return diefields.Child(d, &iPAddressSpecFields, 0).(*ParentReferenceDie)
 }
 
 // parentRef references the resource that an IPAddress is attached to.
 // An IPAddress must reference a parent object.
 func (d *IPAddressSpecDieMut) ParentRef() *ParentReferenceDieMut {
-	return diefields.ChildMut(d, iPAddressSpecFields.Get().ParentRef)
+	return diefields.ChildMut(d, &iPAddressSpecFields, 0).(*ParentReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -409,7 +706,7 @@ func (d *IPAddressSpecDieMut) ParentRef() *ParentReferenceDieMut {
 // IngressDie is immutable: it reads.
 // [IngressDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressDie struct {
-	diebase.DieObjectBase[*Ingress, *IngressDie, *IngressDieMut]
+	diebase.DieBase[*Ingress, *IngressDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -417,39 +714,199 @@ type IngressDie struct {
 
 // IngressDieMut is the mutable die of [Ingress]: see [IngressDie].
 type IngressDieMut struct {
-	diebase.DieObjectMutBase[*Ingress, *IngressDie, *IngressDieMut]
+	diebase.DieMutBase[*Ingress, *IngressDie]
 }
 
-func (*IngressDie) DieFrom(b diebase.DieBase[*Ingress, *IngressDie, *IngressDieMut]) *IngressDie {
-	return &IngressDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressDie) DieStamp(fn func(m *IngressDieMut)) *IngressDie {
+	m, out := new(IngressDieMut), new(IngressDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressDieMut) DieFrom(b diebase.DieMutBase[*Ingress, *IngressDie, *IngressDieMut]) *IngressDieMut {
-	return &IngressDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressDie) DieMutable() *IngressDieMut {
+	m := new(IngressDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressBlank = diebase.BlankOf[Ingress, *IngressDie, *IngressDieMut](Ingress{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "Ingress"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressDie) Equal(o *IngressDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ingressFieldsTable struct {
-	Kind       diefields.Field[*Ingress, string]
-	APIVersion diefields.Field[*Ingress, string]
-	Metadata   diefields.Struct[*Ingress, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Ingress, *IngressSpecDie, *IngressSpecDieMut]
-	Status     diefields.Struct[*Ingress, *IngressStatusDie, *IngressStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *IngressDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *IngressDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *IngressDie) GetObjectMeta() metav1.Object { return d }
+func (d *IngressDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *IngressDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *IngressDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *IngressDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *IngressDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *IngressDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *IngressDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *IngressDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *IngressDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *IngressDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *IngressDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *IngressDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *IngressDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *IngressDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *IngressDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *IngressDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *IngressDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *IngressDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *IngressDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *IngressDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *IngressDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *IngressDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *IngressDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *IngressDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *IngressDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *IngressDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *IngressDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *IngressDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *IngressDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *IngressDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var ingressFields = &diefields.Table[*ingressFieldsTable]{Build: func() (f *ingressFieldsTable) {
-	f = new(ingressFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Ingress, string]("kind")
-	f.APIVersion = diefields.NewField[*Ingress, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Ingress, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Ingress, *IngressSpecDie, *IngressSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Ingress, *IngressStatusDie, *IngressStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressDie) DieValue(*Ingress) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressDieMut) DieStamp(fn func(m *IngressDieMut)) *IngressDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressDieMut) DieReadOnly() *IngressDie {
+	out := new(IngressDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressDieMut) Equal(o *IngressDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *IngressDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *IngressDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *IngressDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *IngressDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *IngressDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *IngressDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *IngressDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *IngressDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *IngressDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *IngressDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *IngressDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *IngressDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *IngressDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *IngressDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *IngressDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *IngressDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *IngressDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *IngressDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *IngressDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *IngressDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *IngressDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *IngressDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *IngressDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *IngressDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *IngressDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *IngressDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *IngressDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *IngressDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *IngressDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *IngressDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *IngressDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *IngressDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *IngressDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressDieMut) DieValue(*Ingress) {}
+
+var IngressBlank = diebase.BlankOf(new(IngressDie), Ingress{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "Ingress"}})
+
+var ingressFields = diefields.Table{Of: (*Ingress)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*IngressSpecDie)(nil), DieMut: (*IngressSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*IngressStatusDie)(nil), DieMut: (*IngressStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -457,32 +914,38 @@ var ingressFields = &diefields.Table[*ingressFieldsTable]{Build: func() (f *ingr
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressFields.Get().Kind)
+func (d *IngressDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressFields.Get().APIVersion)
+func (d *IngressDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, ingressFields.Get().Metadata)
+	return diefields.Child(d, &ingressFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
-func (d *IngressDie) Spec() *IngressSpecDie { return diefields.Child(d, ingressFields.Get().Spec) }
+func (d *IngressDie) Spec() *IngressSpecDie {
+	return diefields.Child(d, &ingressFields, 3).(*IngressSpecDie)
+}
 
 // status is the current state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDie) Status() *IngressStatusDie {
-	return diefields.Child(d, ingressFields.Get().Status)
+	return diefields.Child(d, &ingressFields, 4).(*IngressStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -490,34 +953,38 @@ func (d *IngressDie) Status() *IngressStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressFields.Get().Kind)
+func (d *IngressDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressFields.Get().APIVersion)
+func (d *IngressDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, ingressFields.Get().Metadata)
+	return diefields.ChildMut(d, &ingressFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDieMut) Spec() *IngressSpecDieMut {
-	return diefields.ChildMut(d, ingressFields.Get().Spec)
+	return diefields.ChildMut(d, &ingressFields, 3).(*IngressSpecDieMut)
 }
 
 // status is the current state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDieMut) Status() *IngressStatusDieMut {
-	return diefields.ChildMut(d, ingressFields.Get().Status)
+	return diefields.ChildMut(d, &ingressFields, 4).(*IngressStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -528,7 +995,7 @@ func (d *IngressDieMut) Status() *IngressStatusDieMut {
 // IngressBackendDie is immutable: it reads.
 // [IngressBackendDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressBackendDie struct {
-	diebase.DieBase[*IngressBackend, *IngressBackendDie, *IngressBackendDieMut]
+	diebase.DieBase[*IngressBackend, *IngressBackendDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -536,69 +1003,113 @@ type IngressBackendDie struct {
 
 // IngressBackendDieMut is the mutable die of [IngressBackend]: see [IngressBackendDie].
 type IngressBackendDieMut struct {
-	diebase.DieMutBase[*IngressBackend, *IngressBackendDie, *IngressBackendDieMut]
+	diebase.DieMutBase[*IngressBackend, *IngressBackendDie]
 }
 
-func (*IngressBackendDie) DieFrom(b diebase.DieBase[*IngressBackend, *IngressBackendDie, *IngressBackendDieMut]) *IngressBackendDie {
-	return &IngressBackendDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressBackendDie) DieStamp(fn func(m *IngressBackendDieMut)) *IngressBackendDie {
+	m, out := new(IngressBackendDieMut), new(IngressBackendDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressBackendDieMut) DieFrom(b diebase.DieMutBase[*IngressBackend, *IngressBackendDie, *IngressBackendDieMut]) *IngressBackendDieMut {
-	return &IngressBackendDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressBackendDie) DieMutable() *IngressBackendDieMut {
+	m := new(IngressBackendDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressBackendBlank = diebase.Blank[IngressBackend, *IngressBackendDie, *IngressBackendDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressBackendDie) Equal(o *IngressBackendDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressBackendDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ingressBackendFieldsTable struct {
-	ServiceName diefields.Field[*IngressBackend, string]
-	ServicePort diefields.Field[*IngressBackend, intstr.IntOrString]
-	Resource    diefields.Struct[*IngressBackend, *diecorev1.TypedLocalObjectReferenceDie, *diecorev1.TypedLocalObjectReferenceDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressBackendDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressBackendDie) DieValue(*IngressBackend) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressBackendDieMut) DieStamp(fn func(m *IngressBackendDieMut)) *IngressBackendDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var ingressBackendFields = &diefields.Table[*ingressBackendFieldsTable]{Build: func() (f *ingressBackendFieldsTable) {
-	f = new(ingressBackendFieldsTable)
-	_ = annotated
-	f.ServiceName = diefields.NewField[*IngressBackend, string]("serviceName")
-	f.ServicePort = diefields.NewField[*IngressBackend, intstr.IntOrString]("servicePort")
-	f.Resource = diefields.NewStruct[*IngressBackend, *diecorev1.TypedLocalObjectReferenceDie, *diecorev1.TypedLocalObjectReferenceDieMut]("resource")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressBackendDieMut) DieReadOnly() *IngressBackendDie {
+	out := new(IngressBackendDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressBackendDieMut) Equal(o *IngressBackendDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressBackendDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressBackendDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressBackendDieMut) DieValue(*IngressBackend) {}
+
+var IngressBackendBlank = diebase.BlankOf(new(IngressBackendDie), nil)
+
+var ingressBackendFields = diefields.Table{Of: (*IngressBackend)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "serviceName", Type: (*string)(nil)},
+	{Wire: "servicePort", Type: (*intstr.IntOrString)(nil)},
+	{Wire: "resource", Kind: diefields.Struct, Die: (*diecorev1.TypedLocalObjectReferenceDie)(nil), DieMut: (*diecorev1.TypedLocalObjectReferenceDieMut)(nil)},
 }}
 
 // serviceName specifies the name of the referenced service.
-func (d *IngressBackendDie) ServiceName() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressBackendFields.Get().ServiceName)
+func (d *IngressBackendDie) ServiceName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 0)
+	return v
 }
 
 // servicePort Specifies the port of the referenced service.
-func (d *IngressBackendDie) ServicePort() diefields.Value[intstr.IntOrString] {
-	return diefields.ValueOf(d, ingressBackendFields.Get().ServicePort)
+func (d *IngressBackendDie) ServicePort() *diefields.IntOrStringValue {
+	v := new(diefields.IntOrStringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 1)
+	return v
 }
 
 // resource is an ObjectRef to another Kubernetes resource in the namespace
 // of the Ingress object. If resource is specified, serviceName and servicePort
 // must not be specified.
 func (d *IngressBackendDie) Resource() *diecorev1.TypedLocalObjectReferenceDie {
-	return diefields.Child(d, ingressBackendFields.Get().Resource)
+	return diefields.Child(d, &ingressBackendFields, 2).(*diecorev1.TypedLocalObjectReferenceDie)
 }
 
 // serviceName specifies the name of the referenced service.
-func (d *IngressBackendDieMut) ServiceName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressBackendFields.Get().ServiceName)
+func (d *IngressBackendDieMut) ServiceName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 0)
+	return v
 }
 
 // servicePort Specifies the port of the referenced service.
-func (d *IngressBackendDieMut) ServicePort() diefields.ValueMut[intstr.IntOrString] {
-	return diefields.ValueMutOf(d, ingressBackendFields.Get().ServicePort)
+func (d *IngressBackendDieMut) ServicePort() *diefields.IntOrStringValueMut {
+	v := new(diefields.IntOrStringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 1)
+	return v
 }
 
 // resource is an ObjectRef to another Kubernetes resource in the namespace
 // of the Ingress object. If resource is specified, serviceName and servicePort
 // must not be specified.
 func (d *IngressBackendDieMut) Resource() *diecorev1.TypedLocalObjectReferenceDieMut {
-	return diefields.ChildMut(d, ingressBackendFields.Get().Resource)
+	return diefields.ChildMut(d, &ingressBackendFields, 2).(*diecorev1.TypedLocalObjectReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -613,7 +1124,7 @@ func (d *IngressBackendDieMut) Resource() *diecorev1.TypedLocalObjectReferenceDi
 // IngressClassDie is immutable: it reads.
 // [IngressClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressClassDie struct {
-	diebase.DieObjectBase[*IngressClass, *IngressClassDie, *IngressClassDieMut]
+	diebase.DieBase[*IngressClass, *IngressClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -621,37 +1132,206 @@ type IngressClassDie struct {
 
 // IngressClassDieMut is the mutable die of [IngressClass]: see [IngressClassDie].
 type IngressClassDieMut struct {
-	diebase.DieObjectMutBase[*IngressClass, *IngressClassDie, *IngressClassDieMut]
+	diebase.DieMutBase[*IngressClass, *IngressClassDie]
 }
 
-func (*IngressClassDie) DieFrom(b diebase.DieBase[*IngressClass, *IngressClassDie, *IngressClassDieMut]) *IngressClassDie {
-	return &IngressClassDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressClassDie) DieStamp(fn func(m *IngressClassDieMut)) *IngressClassDie {
+	m, out := new(IngressClassDieMut), new(IngressClassDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressClassDieMut) DieFrom(b diebase.DieMutBase[*IngressClass, *IngressClassDie, *IngressClassDieMut]) *IngressClassDieMut {
-	return &IngressClassDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressClassDie) DieMutable() *IngressClassDieMut {
+	m := new(IngressClassDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressClassBlank = diebase.BlankOf[IngressClass, *IngressClassDie, *IngressClassDieMut](IngressClass{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "IngressClass"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressClassDie) Equal(o *IngressClassDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressClassDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ingressClassFieldsTable struct {
-	Kind       diefields.Field[*IngressClass, string]
-	APIVersion diefields.Field[*IngressClass, string]
-	Metadata   diefields.Struct[*IngressClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*IngressClass, *IngressClassSpecDie, *IngressClassSpecDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressClassDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *IngressClassDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *IngressClassDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *IngressClassDie) GetObjectMeta() metav1.Object { return d }
+func (d *IngressClassDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *IngressClassDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *IngressClassDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *IngressClassDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *IngressClassDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *IngressClassDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *IngressClassDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *IngressClassDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *IngressClassDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *IngressClassDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *IngressClassDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *IngressClassDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *IngressClassDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *IngressClassDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *IngressClassDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *IngressClassDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *IngressClassDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *IngressClassDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *IngressClassDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *IngressClassDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *IngressClassDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *IngressClassDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *IngressClassDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *IngressClassDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *IngressClassDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *IngressClassDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *IngressClassDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *IngressClassDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *IngressClassDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *IngressClassDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var ingressClassFields = &diefields.Table[*ingressClassFieldsTable]{Build: func() (f *ingressClassFieldsTable) {
-	f = new(ingressClassFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*IngressClass, string]("kind")
-	f.APIVersion = diefields.NewField[*IngressClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*IngressClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*IngressClass, *IngressClassSpecDie, *IngressClassSpecDieMut]("spec")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressClassDie) DieValue(*IngressClass) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressClassDieMut) DieStamp(fn func(m *IngressClassDieMut)) *IngressClassDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressClassDieMut) DieReadOnly() *IngressClassDie {
+	out := new(IngressClassDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressClassDieMut) Equal(o *IngressClassDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressClassDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressClassDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *IngressClassDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *IngressClassDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *IngressClassDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *IngressClassDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *IngressClassDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *IngressClassDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *IngressClassDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *IngressClassDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *IngressClassDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *IngressClassDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *IngressClassDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *IngressClassDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *IngressClassDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *IngressClassDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *IngressClassDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *IngressClassDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *IngressClassDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *IngressClassDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *IngressClassDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *IngressClassDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *IngressClassDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *IngressClassDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *IngressClassDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *IngressClassDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *IngressClassDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *IngressClassDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *IngressClassDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *IngressClassDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *IngressClassDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *IngressClassDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *IngressClassDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *IngressClassDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *IngressClassDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressClassDieMut) DieValue(*IngressClass) {}
+
+var IngressClassBlank = diebase.BlankOf(new(IngressClassDie), IngressClass{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "IngressClass"}})
+
+var ingressClassFields = diefields.Table{Of: (*IngressClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*IngressClassSpecDie)(nil), DieMut: (*IngressClassSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -659,28 +1339,32 @@ var ingressClassFields = &diefields.Table[*ingressClassFieldsTable]{Build: func(
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressClassFields.Get().Kind)
+func (d *IngressClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressClassFields.Get().APIVersion)
+func (d *IngressClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, ingressClassFields.Get().Metadata)
+	return diefields.Child(d, &ingressClassFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the IngressClass.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressClassDie) Spec() *IngressClassSpecDie {
-	return diefields.Child(d, ingressClassFields.Get().Spec)
+	return diefields.Child(d, &ingressClassFields, 3).(*IngressClassSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -688,28 +1372,32 @@ func (d *IngressClassDie) Spec() *IngressClassSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressClassFields.Get().Kind)
+func (d *IngressClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressClassFields.Get().APIVersion)
+func (d *IngressClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, ingressClassFields.Get().Metadata)
+	return diefields.ChildMut(d, &ingressClassFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the IngressClass.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressClassDieMut) Spec() *IngressClassSpecDieMut {
-	return diefields.ChildMut(d, ingressClassFields.Get().Spec)
+	return diefields.ChildMut(d, &ingressClassFields, 3).(*IngressClassSpecDieMut)
 }
 
 // IngressClassList is a collection of IngressClasses.
@@ -743,7 +1431,7 @@ func NewIngressClassListMut(items ...*IngressClassDieMut) *IngressClassListDieMu
 // IngressClassParametersReferenceDie is immutable: it reads.
 // [IngressClassParametersReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressClassParametersReferenceDie struct {
-	diebase.DieBase[*IngressClassParametersReference, *IngressClassParametersReferenceDie, *IngressClassParametersReferenceDieMut]
+	diebase.DieBase[*IngressClassParametersReference, *IngressClassParametersReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -751,103 +1439,167 @@ type IngressClassParametersReferenceDie struct {
 
 // IngressClassParametersReferenceDieMut is the mutable die of [IngressClassParametersReference]: see [IngressClassParametersReferenceDie].
 type IngressClassParametersReferenceDieMut struct {
-	diebase.DieMutBase[*IngressClassParametersReference, *IngressClassParametersReferenceDie, *IngressClassParametersReferenceDieMut]
+	diebase.DieMutBase[*IngressClassParametersReference, *IngressClassParametersReferenceDie]
 }
 
-func (*IngressClassParametersReferenceDie) DieFrom(b diebase.DieBase[*IngressClassParametersReference, *IngressClassParametersReferenceDie, *IngressClassParametersReferenceDieMut]) *IngressClassParametersReferenceDie {
-	return &IngressClassParametersReferenceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressClassParametersReferenceDie) DieStamp(fn func(m *IngressClassParametersReferenceDieMut)) *IngressClassParametersReferenceDie {
+	m, out := new(IngressClassParametersReferenceDieMut), new(IngressClassParametersReferenceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressClassParametersReferenceDieMut) DieFrom(b diebase.DieMutBase[*IngressClassParametersReference, *IngressClassParametersReferenceDie, *IngressClassParametersReferenceDieMut]) *IngressClassParametersReferenceDieMut {
-	return &IngressClassParametersReferenceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressClassParametersReferenceDie) DieMutable() *IngressClassParametersReferenceDieMut {
+	m := new(IngressClassParametersReferenceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressClassParametersReferenceBlank = diebase.Blank[IngressClassParametersReference, *IngressClassParametersReferenceDie, *IngressClassParametersReferenceDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressClassParametersReferenceFieldsTable struct {
-	APIGroup  diefields.Field[*IngressClassParametersReference, *string]
-	Kind      diefields.Field[*IngressClassParametersReference, string]
-	Name      diefields.Field[*IngressClassParametersReference, string]
-	Scope     diefields.Field[*IngressClassParametersReference, *string]
-	Namespace diefields.Field[*IngressClassParametersReference, *string]
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressClassParametersReferenceDie) Equal(o *IngressClassParametersReferenceDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var ingressClassParametersReferenceFields = &diefields.Table[*ingressClassParametersReferenceFieldsTable]{Build: func() (f *ingressClassParametersReferenceFieldsTable) {
-	f = new(ingressClassParametersReferenceFieldsTable)
-	_ = annotated
-	f.APIGroup = diefields.NewField[*IngressClassParametersReference, *string]("apiGroup")
-	f.Kind = diefields.NewField[*IngressClassParametersReference, string]("kind")
-	f.Name = diefields.NewField[*IngressClassParametersReference, string]("name")
-	f.Scope = diefields.NewField[*IngressClassParametersReference, *string]("scope")
-	f.Namespace = diefields.NewField[*IngressClassParametersReference, *string]("namespace")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressClassParametersReferenceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressClassParametersReferenceDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressClassParametersReferenceDie) DieValue(*IngressClassParametersReference) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressClassParametersReferenceDieMut) DieStamp(fn func(m *IngressClassParametersReferenceDieMut)) *IngressClassParametersReferenceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressClassParametersReferenceDieMut) DieReadOnly() *IngressClassParametersReferenceDie {
+	out := new(IngressClassParametersReferenceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressClassParametersReferenceDieMut) Equal(o *IngressClassParametersReferenceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressClassParametersReferenceDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressClassParametersReferenceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressClassParametersReferenceDieMut) DieValue(*IngressClassParametersReference) {}
+
+var IngressClassParametersReferenceBlank = diebase.BlankOf(new(IngressClassParametersReferenceDie), nil)
+
+var ingressClassParametersReferenceFields = diefields.Table{Of: (*IngressClassParametersReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiGroup", Type: (**string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "scope", Type: (**string)(nil)},
+	{Wire: "namespace", Type: (**string)(nil)},
 }}
 
 // apiGroup is the group for the resource being referenced. If APIGroup is
 // not specified, the specified Kind must be in the core API group. For any
 // other third-party types, APIGroup is required.
-func (d *IngressClassParametersReferenceDie) APIGroup() diefields.Optional[string] {
-	return diefields.OptionalOf(d, ingressClassParametersReferenceFields.Get().APIGroup)
+func (d *IngressClassParametersReferenceDie) APIGroup() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced.
-func (d *IngressClassParametersReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressClassParametersReferenceFields.Get().Kind)
+func (d *IngressClassParametersReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced.
-func (d *IngressClassParametersReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressClassParametersReferenceFields.Get().Name)
+func (d *IngressClassParametersReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 2)
+	return v
 }
 
 // scope represents if this refers to a cluster or namespace scoped resource.
 // This may be set to "Cluster" (default) or "Namespace".
 // Note: unlike networking.k8s.io/v1, this API version has no defaulting
 // for this field, so it must be set explicitly.
-func (d *IngressClassParametersReferenceDie) Scope() diefields.Optional[string] {
-	return diefields.OptionalOf(d, ingressClassParametersReferenceFields.Get().Scope)
+func (d *IngressClassParametersReferenceDie) Scope() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 3)
+	return v
 }
 
 // namespace is the namespace of the resource being referenced. This field is
 // required when scope is set to "Namespace" and must be unset when scope is set to
 // "Cluster".
-func (d *IngressClassParametersReferenceDie) Namespace() diefields.Optional[string] {
-	return diefields.OptionalOf(d, ingressClassParametersReferenceFields.Get().Namespace)
+func (d *IngressClassParametersReferenceDie) Namespace() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 4)
+	return v
 }
 
 // apiGroup is the group for the resource being referenced. If APIGroup is
 // not specified, the specified Kind must be in the core API group. For any
 // other third-party types, APIGroup is required.
-func (d *IngressClassParametersReferenceDieMut) APIGroup() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, ingressClassParametersReferenceFields.Get().APIGroup)
+func (d *IngressClassParametersReferenceDieMut) APIGroup() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced.
-func (d *IngressClassParametersReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressClassParametersReferenceFields.Get().Kind)
+func (d *IngressClassParametersReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced.
-func (d *IngressClassParametersReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressClassParametersReferenceFields.Get().Name)
+func (d *IngressClassParametersReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 2)
+	return v
 }
 
 // scope represents if this refers to a cluster or namespace scoped resource.
 // This may be set to "Cluster" (default) or "Namespace".
 // Note: unlike networking.k8s.io/v1, this API version has no defaulting
 // for this field, so it must be set explicitly.
-func (d *IngressClassParametersReferenceDieMut) Scope() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, ingressClassParametersReferenceFields.Get().Scope)
+func (d *IngressClassParametersReferenceDieMut) Scope() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 3)
+	return v
 }
 
 // namespace is the namespace of the resource being referenced. This field is
 // required when scope is set to "Namespace" and must be unset when scope is set to
 // "Cluster".
-func (d *IngressClassParametersReferenceDieMut) Namespace() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, ingressClassParametersReferenceFields.Get().Namespace)
+func (d *IngressClassParametersReferenceDieMut) Namespace() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 4)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -858,7 +1610,7 @@ func (d *IngressClassParametersReferenceDieMut) Namespace() diefields.OptionalMu
 // IngressClassSpecDie is immutable: it reads.
 // [IngressClassSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressClassSpecDie struct {
-	diebase.DieBase[*IngressClassSpec, *IngressClassSpecDie, *IngressClassSpecDieMut]
+	diebase.DieBase[*IngressClassSpec, *IngressClassSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -866,33 +1618,70 @@ type IngressClassSpecDie struct {
 
 // IngressClassSpecDieMut is the mutable die of [IngressClassSpec]: see [IngressClassSpecDie].
 type IngressClassSpecDieMut struct {
-	diebase.DieMutBase[*IngressClassSpec, *IngressClassSpecDie, *IngressClassSpecDieMut]
+	diebase.DieMutBase[*IngressClassSpec, *IngressClassSpecDie]
 }
 
-func (*IngressClassSpecDie) DieFrom(b diebase.DieBase[*IngressClassSpec, *IngressClassSpecDie, *IngressClassSpecDieMut]) *IngressClassSpecDie {
-	return &IngressClassSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressClassSpecDie) DieStamp(fn func(m *IngressClassSpecDieMut)) *IngressClassSpecDie {
+	m, out := new(IngressClassSpecDieMut), new(IngressClassSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressClassSpecDieMut) DieFrom(b diebase.DieMutBase[*IngressClassSpec, *IngressClassSpecDie, *IngressClassSpecDieMut]) *IngressClassSpecDieMut {
-	return &IngressClassSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressClassSpecDie) DieMutable() *IngressClassSpecDieMut {
+	m := new(IngressClassSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressClassSpecBlank = diebase.Blank[IngressClassSpec, *IngressClassSpecDie, *IngressClassSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressClassSpecDie) Equal(o *IngressClassSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressClassSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ingressClassSpecFieldsTable struct {
-	Controller diefields.Field[*IngressClassSpec, string]
-	Parameters diefields.Struct[*IngressClassSpec, *IngressClassParametersReferenceDie, *IngressClassParametersReferenceDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressClassSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressClassSpecDie) DieValue(*IngressClassSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressClassSpecDieMut) DieStamp(fn func(m *IngressClassSpecDieMut)) *IngressClassSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var ingressClassSpecFields = &diefields.Table[*ingressClassSpecFieldsTable]{Build: func() (f *ingressClassSpecFieldsTable) {
-	f = new(ingressClassSpecFieldsTable)
-	_ = annotated
-	f.Controller = diefields.NewField[*IngressClassSpec, string]("controller")
-	f.Parameters = diefields.NewStruct[*IngressClassSpec, *IngressClassParametersReferenceDie, *IngressClassParametersReferenceDieMut]("parameters")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressClassSpecDieMut) DieReadOnly() *IngressClassSpecDie {
+	out := new(IngressClassSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressClassSpecDieMut) Equal(o *IngressClassSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressClassSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressClassSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressClassSpecDieMut) DieValue(*IngressClassSpec) {}
+
+var IngressClassSpecBlank = diebase.BlankOf(new(IngressClassSpecDie), nil)
+
+var ingressClassSpecFields = diefields.Table{Of: (*IngressClassSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "controller", Type: (*string)(nil)},
+	{Wire: "parameters", Kind: diefields.Struct, Die: (*IngressClassParametersReferenceDie)(nil), DieMut: (*IngressClassParametersReferenceDieMut)(nil)},
 }}
 
 // controller refers to the name of the controller that should handle this
@@ -901,15 +1690,17 @@ var ingressClassSpecFields = &diefields.Table[*ingressClassSpecFieldsTable]{Buil
 // same implementing controller. This should be specified as a
 // domain-prefixed path no more than 250 characters in length, e.g.
 // "acme.io/ingress-controller". This field is immutable.
-func (d *IngressClassSpecDie) Controller() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressClassSpecFields.Get().Controller)
+func (d *IngressClassSpecDie) Controller() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassSpecFields, 0)
+	return v
 }
 
 // parameters is a link to a custom resource containing additional
 // configuration for the controller. This is optional if the controller does
 // not require extra parameters.
 func (d *IngressClassSpecDie) Parameters() *IngressClassParametersReferenceDie {
-	return diefields.Child(d, ingressClassSpecFields.Get().Parameters)
+	return diefields.Child(d, &ingressClassSpecFields, 1).(*IngressClassParametersReferenceDie)
 }
 
 // controller refers to the name of the controller that should handle this
@@ -918,15 +1709,17 @@ func (d *IngressClassSpecDie) Parameters() *IngressClassParametersReferenceDie {
 // same implementing controller. This should be specified as a
 // domain-prefixed path no more than 250 characters in length, e.g.
 // "acme.io/ingress-controller". This field is immutable.
-func (d *IngressClassSpecDieMut) Controller() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressClassSpecFields.Get().Controller)
+func (d *IngressClassSpecDieMut) Controller() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassSpecFields, 0)
+	return v
 }
 
 // parameters is a link to a custom resource containing additional
 // configuration for the controller. This is optional if the controller does
 // not require extra parameters.
 func (d *IngressClassSpecDieMut) Parameters() *IngressClassParametersReferenceDieMut {
-	return diefields.ChildMut(d, ingressClassSpecFields.Get().Parameters)
+	return diefields.ChildMut(d, &ingressClassSpecFields, 1).(*IngressClassParametersReferenceDieMut)
 }
 
 // IngressList is a collection of Ingress.
@@ -959,7 +1752,7 @@ func NewIngressListMut(items ...*IngressDieMut) *IngressListDieMut {
 // IngressLoadBalancerIngressDie is immutable: it reads.
 // [IngressLoadBalancerIngressDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressLoadBalancerIngressDie struct {
-	diebase.DieBase[*IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut]
+	diebase.DieBase[*IngressLoadBalancerIngress, *IngressLoadBalancerIngressDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -967,65 +1760,117 @@ type IngressLoadBalancerIngressDie struct {
 
 // IngressLoadBalancerIngressDieMut is the mutable die of [IngressLoadBalancerIngress]: see [IngressLoadBalancerIngressDie].
 type IngressLoadBalancerIngressDieMut struct {
-	diebase.DieMutBase[*IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut]
+	diebase.DieMutBase[*IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie]
 }
 
-func (*IngressLoadBalancerIngressDie) DieFrom(b diebase.DieBase[*IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut]) *IngressLoadBalancerIngressDie {
-	return &IngressLoadBalancerIngressDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressLoadBalancerIngressDie) DieStamp(fn func(m *IngressLoadBalancerIngressDieMut)) *IngressLoadBalancerIngressDie {
+	m, out := new(IngressLoadBalancerIngressDieMut), new(IngressLoadBalancerIngressDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressLoadBalancerIngressDieMut) DieFrom(b diebase.DieMutBase[*IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut]) *IngressLoadBalancerIngressDieMut {
-	return &IngressLoadBalancerIngressDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressLoadBalancerIngressDie) DieMutable() *IngressLoadBalancerIngressDieMut {
+	m := new(IngressLoadBalancerIngressDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressLoadBalancerIngressBlank = diebase.Blank[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressLoadBalancerIngressFieldsTable struct {
-	IP       diefields.Field[*IngressLoadBalancerIngress, string]
-	Hostname diefields.Field[*IngressLoadBalancerIngress, string]
-	Ports    diefields.ListField[*IngressLoadBalancerIngress, IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressLoadBalancerIngressDie) Equal(o *IngressLoadBalancerIngressDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var ingressLoadBalancerIngressFields = &diefields.Table[*ingressLoadBalancerIngressFieldsTable]{Build: func() (f *ingressLoadBalancerIngressFieldsTable) {
-	f = new(ingressLoadBalancerIngressFieldsTable)
-	_ = annotated
-	f.IP = diefields.NewField[*IngressLoadBalancerIngress, string]("ip")
-	f.Hostname = diefields.NewField[*IngressLoadBalancerIngress, string]("hostname")
-	f.Ports = diefields.NewList[*IngressLoadBalancerIngress, IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut]("ports")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressLoadBalancerIngressDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressLoadBalancerIngressDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressLoadBalancerIngressDie) DieValue(*IngressLoadBalancerIngress) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressLoadBalancerIngressDieMut) DieStamp(fn func(m *IngressLoadBalancerIngressDieMut)) *IngressLoadBalancerIngressDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressLoadBalancerIngressDieMut) DieReadOnly() *IngressLoadBalancerIngressDie {
+	out := new(IngressLoadBalancerIngressDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressLoadBalancerIngressDieMut) Equal(o *IngressLoadBalancerIngressDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressLoadBalancerIngressDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressLoadBalancerIngressDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressLoadBalancerIngressDieMut) DieValue(*IngressLoadBalancerIngress) {}
+
+var IngressLoadBalancerIngressBlank = diebase.BlankOf(new(IngressLoadBalancerIngressDie), nil)
+
+var ingressLoadBalancerIngressFields = diefields.Table{Of: (*IngressLoadBalancerIngress)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ip", Type: (*string)(nil)},
+	{Wire: "hostname", Type: (*string)(nil)},
+	{Wire: "ports", Kind: diefields.Items, Type: (*IngressPortStatus)(nil), Die: (*IngressPortStatusDie)(nil), DieMut: (*IngressPortStatusDieMut)(nil)},
 }}
 
 // ip is set for load-balancer ingress points that are IP based.
-func (d *IngressLoadBalancerIngressDie) IP() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressLoadBalancerIngressFields.Get().IP)
+func (d *IngressLoadBalancerIngressDie) IP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 0)
+	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
-func (d *IngressLoadBalancerIngressDie) Hostname() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressLoadBalancerIngressFields.Get().Hostname)
+func (d *IngressLoadBalancerIngressDie) Hostname() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 1)
+	return v
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
-func (d *IngressLoadBalancerIngressDie) Ports() *diefields.List[IngressPortStatus, *IngressPortStatusDie] {
-	return diefields.ListOf(d, ingressLoadBalancerIngressFields.Get().Ports)
+func (d *IngressLoadBalancerIngressDie) Ports() *IngressPortStatusItems {
+	return &IngressPortStatusItems{ListBase: diefields.ListOf(d, &ingressLoadBalancerIngressFields, 2)}
 }
 
 // ip is set for load-balancer ingress points that are IP based.
-func (d *IngressLoadBalancerIngressDieMut) IP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressLoadBalancerIngressFields.Get().IP)
+func (d *IngressLoadBalancerIngressDieMut) IP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 0)
+	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
-func (d *IngressLoadBalancerIngressDieMut) Hostname() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressLoadBalancerIngressFields.Get().Hostname)
+func (d *IngressLoadBalancerIngressDieMut) Hostname() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 1)
+	return v
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
-func (d *IngressLoadBalancerIngressDieMut) Ports() *diefields.ListMut[IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut] {
-	return diefields.ListMutOf(d, ingressLoadBalancerIngressFields.Get().Ports)
+func (d *IngressLoadBalancerIngressDieMut) Ports() *IngressPortStatusItemsMut {
+	return &IngressPortStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressLoadBalancerIngressFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1036,7 +1881,7 @@ func (d *IngressLoadBalancerIngressDieMut) Ports() *diefields.ListMut[IngressPor
 // IngressLoadBalancerStatusDie is immutable: it reads.
 // [IngressLoadBalancerStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressLoadBalancerStatusDie struct {
-	diebase.DieBase[*IngressLoadBalancerStatus, *IngressLoadBalancerStatusDie, *IngressLoadBalancerStatusDieMut]
+	diebase.DieBase[*IngressLoadBalancerStatus, *IngressLoadBalancerStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1044,41 +1889,87 @@ type IngressLoadBalancerStatusDie struct {
 
 // IngressLoadBalancerStatusDieMut is the mutable die of [IngressLoadBalancerStatus]: see [IngressLoadBalancerStatusDie].
 type IngressLoadBalancerStatusDieMut struct {
-	diebase.DieMutBase[*IngressLoadBalancerStatus, *IngressLoadBalancerStatusDie, *IngressLoadBalancerStatusDieMut]
+	diebase.DieMutBase[*IngressLoadBalancerStatus, *IngressLoadBalancerStatusDie]
 }
 
-func (*IngressLoadBalancerStatusDie) DieFrom(b diebase.DieBase[*IngressLoadBalancerStatus, *IngressLoadBalancerStatusDie, *IngressLoadBalancerStatusDieMut]) *IngressLoadBalancerStatusDie {
-	return &IngressLoadBalancerStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressLoadBalancerStatusDie) DieStamp(fn func(m *IngressLoadBalancerStatusDieMut)) *IngressLoadBalancerStatusDie {
+	m, out := new(IngressLoadBalancerStatusDieMut), new(IngressLoadBalancerStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressLoadBalancerStatusDieMut) DieFrom(b diebase.DieMutBase[*IngressLoadBalancerStatus, *IngressLoadBalancerStatusDie, *IngressLoadBalancerStatusDieMut]) *IngressLoadBalancerStatusDieMut {
-	return &IngressLoadBalancerStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressLoadBalancerStatusDie) DieMutable() *IngressLoadBalancerStatusDieMut {
+	m := new(IngressLoadBalancerStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressLoadBalancerStatusBlank = diebase.Blank[IngressLoadBalancerStatus, *IngressLoadBalancerStatusDie, *IngressLoadBalancerStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressLoadBalancerStatusFieldsTable struct {
-	Ingress diefields.ListField[*IngressLoadBalancerStatus, IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressLoadBalancerStatusDie) Equal(o *IngressLoadBalancerStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var ingressLoadBalancerStatusFields = &diefields.Table[*ingressLoadBalancerStatusFieldsTable]{Build: func() (f *ingressLoadBalancerStatusFieldsTable) {
-	f = new(ingressLoadBalancerStatusFieldsTable)
-	_ = annotated
-	f.Ingress = diefields.NewList[*IngressLoadBalancerStatus, IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut]("ingress")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressLoadBalancerStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressLoadBalancerStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressLoadBalancerStatusDie) DieValue(*IngressLoadBalancerStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressLoadBalancerStatusDieMut) DieStamp(fn func(m *IngressLoadBalancerStatusDieMut)) *IngressLoadBalancerStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressLoadBalancerStatusDieMut) DieReadOnly() *IngressLoadBalancerStatusDie {
+	out := new(IngressLoadBalancerStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressLoadBalancerStatusDieMut) Equal(o *IngressLoadBalancerStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressLoadBalancerStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressLoadBalancerStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressLoadBalancerStatusDieMut) DieValue(*IngressLoadBalancerStatus) {}
+
+var IngressLoadBalancerStatusBlank = diebase.BlankOf(new(IngressLoadBalancerStatusDie), nil)
+
+var ingressLoadBalancerStatusFields = diefields.Table{Of: (*IngressLoadBalancerStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ingress", Kind: diefields.Items, Type: (*IngressLoadBalancerIngress)(nil), Die: (*IngressLoadBalancerIngressDie)(nil), DieMut: (*IngressLoadBalancerIngressDieMut)(nil)},
 }}
 
 // ingress is a list containing ingress points for the load-balancer.
-func (d *IngressLoadBalancerStatusDie) Ingress() *diefields.List[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie] {
-	return diefields.ListOf(d, ingressLoadBalancerStatusFields.Get().Ingress)
+func (d *IngressLoadBalancerStatusDie) Ingress() *IngressLoadBalancerIngressItems {
+	return &IngressLoadBalancerIngressItems{ListBase: diefields.ListOf(d, &ingressLoadBalancerStatusFields, 0)}
 }
 
 // ingress is a list containing ingress points for the load-balancer.
-func (d *IngressLoadBalancerStatusDieMut) Ingress() *diefields.ListMut[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut] {
-	return diefields.ListMutOf(d, ingressLoadBalancerStatusFields.Get().Ingress)
+func (d *IngressLoadBalancerStatusDieMut) Ingress() *IngressLoadBalancerIngressItemsMut {
+	return &IngressLoadBalancerIngressItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressLoadBalancerStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1089,7 +1980,7 @@ func (d *IngressLoadBalancerStatusDieMut) Ingress() *diefields.ListMut[IngressLo
 // IngressPortStatusDie is immutable: it reads.
 // [IngressPortStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressPortStatusDie struct {
-	diebase.DieBase[*IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut]
+	diebase.DieBase[*IngressPortStatus, *IngressPortStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1097,46 +1988,86 @@ type IngressPortStatusDie struct {
 
 // IngressPortStatusDieMut is the mutable die of [IngressPortStatus]: see [IngressPortStatusDie].
 type IngressPortStatusDieMut struct {
-	diebase.DieMutBase[*IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut]
+	diebase.DieMutBase[*IngressPortStatus, *IngressPortStatusDie]
 }
 
-func (*IngressPortStatusDie) DieFrom(b diebase.DieBase[*IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut]) *IngressPortStatusDie {
-	return &IngressPortStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressPortStatusDie) DieStamp(fn func(m *IngressPortStatusDieMut)) *IngressPortStatusDie {
+	m, out := new(IngressPortStatusDieMut), new(IngressPortStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressPortStatusDieMut) DieFrom(b diebase.DieMutBase[*IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut]) *IngressPortStatusDieMut {
-	return &IngressPortStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressPortStatusDie) DieMutable() *IngressPortStatusDieMut {
+	m := new(IngressPortStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressPortStatusBlank = diebase.Blank[IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressPortStatusDie) Equal(o *IngressPortStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressPortStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ingressPortStatusFieldsTable struct {
-	Port     diefields.Field[*IngressPortStatus, int32]
-	Protocol diefields.Field[*IngressPortStatus, diecorev1.Protocol]
-	Error    diefields.Field[*IngressPortStatus, *string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressPortStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressPortStatusDie) DieValue(*IngressPortStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressPortStatusDieMut) DieStamp(fn func(m *IngressPortStatusDieMut)) *IngressPortStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var ingressPortStatusFields = &diefields.Table[*ingressPortStatusFieldsTable]{Build: func() (f *ingressPortStatusFieldsTable) {
-	f = new(ingressPortStatusFieldsTable)
-	_ = annotated
-	f.Port = diefields.NewField[*IngressPortStatus, int32]("port")
-	f.Protocol = diefields.NewField[*IngressPortStatus, diecorev1.Protocol]("protocol")
-	f.Error = diefields.NewField[*IngressPortStatus, *string]("error")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressPortStatusDieMut) DieReadOnly() *IngressPortStatusDie {
+	out := new(IngressPortStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressPortStatusDieMut) Equal(o *IngressPortStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressPortStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressPortStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressPortStatusDieMut) DieValue(*IngressPortStatus) {}
+
+var IngressPortStatusBlank = diebase.BlankOf(new(IngressPortStatusDie), nil)
+
+var ingressPortStatusFields = diefields.Table{Of: (*IngressPortStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "port", Type: (*int32)(nil)},
+	{Wire: "protocol", Type: (*diecorev1.Protocol)(nil)},
+	{Wire: "error", Type: (**string)(nil)},
 }}
 
 // port is the port number of the ingress port.
-func (d *IngressPortStatusDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf(d, ingressPortStatusFields.Get().Port)
+func (d *IngressPortStatusDie) Port() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 0)
+	return v
 }
 
 // protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
-func (d *IngressPortStatusDie) Protocol() diefields.Value[diecorev1.Protocol] {
-	return diefields.ValueOf(d, ingressPortStatusFields.Get().Protocol)
+func (d *IngressPortStatusDie) Protocol() *diecorev1.ProtocolValue {
+	v := new(diecorev1.ProtocolValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 1)
+	return v
 }
 
 // error is to record the problem with the service port
@@ -1148,19 +2079,25 @@ func (d *IngressPortStatusDie) Protocol() diefields.Value[diecorev1.Protocol] {
 //
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
-func (d *IngressPortStatusDie) Error() diefields.Optional[string] {
-	return diefields.OptionalOf(d, ingressPortStatusFields.Get().Error)
+func (d *IngressPortStatusDie) Error() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 2)
+	return v
 }
 
 // port is the port number of the ingress port.
-func (d *IngressPortStatusDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, ingressPortStatusFields.Get().Port)
+func (d *IngressPortStatusDieMut) Port() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 0)
+	return v
 }
 
 // protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
-func (d *IngressPortStatusDieMut) Protocol() diefields.ValueMut[diecorev1.Protocol] {
-	return diefields.ValueMutOf(d, ingressPortStatusFields.Get().Protocol)
+func (d *IngressPortStatusDieMut) Protocol() *diecorev1.ProtocolValueMut {
+	v := new(diecorev1.ProtocolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 1)
+	return v
 }
 
 // error is to record the problem with the service port
@@ -1172,8 +2109,10 @@ func (d *IngressPortStatusDieMut) Protocol() diefields.ValueMut[diecorev1.Protoc
 //
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
-func (d *IngressPortStatusDieMut) Error() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, ingressPortStatusFields.Get().Error)
+func (d *IngressPortStatusDieMut) Error() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1186,7 +2125,7 @@ func (d *IngressPortStatusDieMut) Error() diefields.OptionalMut[string] {
 // IngressRuleDie is immutable: it reads.
 // [IngressRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressRuleDie struct {
-	diebase.DieBase[*IngressRule, *IngressRuleDie, *IngressRuleDieMut]
+	diebase.DieBase[*IngressRule, *IngressRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1194,35 +2133,71 @@ type IngressRuleDie struct {
 
 // IngressRuleDieMut is the mutable die of [IngressRule]: see [IngressRuleDie].
 type IngressRuleDieMut struct {
-	diebase.DieMutBase[*IngressRule, *IngressRuleDie, *IngressRuleDieMut]
+	diebase.DieMutBase[*IngressRule, *IngressRuleDie]
 }
 
-func (*IngressRuleDie) DieFrom(b diebase.DieBase[*IngressRule, *IngressRuleDie, *IngressRuleDieMut]) *IngressRuleDie {
-	return &IngressRuleDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressRuleDie) DieStamp(fn func(m *IngressRuleDieMut)) *IngressRuleDie {
+	m, out := new(IngressRuleDieMut), new(IngressRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressRuleDieMut) DieFrom(b diebase.DieMutBase[*IngressRule, *IngressRuleDie, *IngressRuleDieMut]) *IngressRuleDieMut {
-	return &IngressRuleDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressRuleDie) DieMutable() *IngressRuleDieMut {
+	m := new(IngressRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressRuleBlank = diebase.Blank[IngressRule, *IngressRuleDie, *IngressRuleDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressRuleDie) Equal(o *IngressRuleDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ingressRuleFieldsTable struct {
-	Host             diefields.Field[*IngressRule, string]
-	HTTP             diefields.Struct[*IngressRule, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]
-	IngressRuleValue diefields.Struct[*IngressRule, *IngressRuleValueDie, *IngressRuleValueDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressRuleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressRuleDie) DieValue(*IngressRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressRuleDieMut) DieStamp(fn func(m *IngressRuleDieMut)) *IngressRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var ingressRuleFields = &diefields.Table[*ingressRuleFieldsTable]{Build: func() (f *ingressRuleFieldsTable) {
-	f = new(ingressRuleFieldsTable)
-	_ = annotated
-	f.Host = diefields.NewField[*IngressRule, string]("host")
-	f.HTTP = diefields.NewStruct[*IngressRule, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]("http")
-	f.IngressRuleValue = diefields.NewInlineStruct[*IngressRule, *IngressRuleValueDie, *IngressRuleValueDieMut]()
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressRuleDieMut) DieReadOnly() *IngressRuleDie {
+	out := new(IngressRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressRuleDieMut) Equal(o *IngressRuleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressRuleDieMut) DieValue(*IngressRule) {}
+
+var IngressRuleBlank = diebase.BlankOf(new(IngressRuleDie), nil)
+
+var ingressRuleFields = diefields.Table{Of: (*IngressRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "host", Type: (*string)(nil)},
+	{Wire: "http", Kind: diefields.Struct, Die: (*HTTPIngressRuleValueDie)(nil), DieMut: (*HTTPIngressRuleValueDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*IngressRuleValueDie)(nil), DieMut: (*IngressRuleValueDieMut)(nil)},
 }}
 
 // host is the fully qualified domain name of a network host, as defined by RFC 3986.
@@ -1248,13 +2223,15 @@ var ingressRuleFields = &diefields.Table[*ingressRuleFieldsTable]{Build: func() 
 // 1. If Host is precise, the request matches this rule if the http host header is equal to Host.
 // 2. If Host is a wildcard, then the request matches this rule if the http host header
 // is to equal to the suffix (removing the first label) of the wildcard rule.
-func (d *IngressRuleDie) Host() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressRuleFields.Get().Host)
+func (d *IngressRuleDie) Host() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressRuleFields, 0)
+	return v
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleDie) HTTP() *HTTPIngressRuleValueDie {
-	return diefields.Child(d, ingressRuleFields.Get().HTTP)
+	return diefields.Child(d, &ingressRuleFields, 1).(*HTTPIngressRuleValueDie)
 }
 
 // IngressRuleValue is the IngressRuleValue this inlines, whose fields are this one's, on the wire.
@@ -1264,7 +2241,7 @@ func (d *IngressRuleDie) HTTP() *HTTPIngressRuleValueDie {
 // default backend, is left to the controller fulfilling the Ingress. Http is
 // currently the only supported IngressRuleValue.
 func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
-	return diefields.Child(d, ingressRuleFields.Get().IngressRuleValue)
+	return diefields.Child(d, &ingressRuleFields, 2).(*IngressRuleValueDie)
 }
 
 // host is the fully qualified domain name of a network host, as defined by RFC 3986.
@@ -1290,13 +2267,15 @@ func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
 // 1. If Host is precise, the request matches this rule if the http host header is equal to Host.
 // 2. If Host is a wildcard, then the request matches this rule if the http host header
 // is to equal to the suffix (removing the first label) of the wildcard rule.
-func (d *IngressRuleDieMut) Host() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressRuleFields.Get().Host)
+func (d *IngressRuleDieMut) Host() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressRuleFields, 0)
+	return v
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleDieMut) HTTP() *HTTPIngressRuleValueDieMut {
-	return diefields.ChildMut(d, ingressRuleFields.Get().HTTP)
+	return diefields.ChildMut(d, &ingressRuleFields, 1).(*HTTPIngressRuleValueDieMut)
 }
 
 // IngressRuleValue is the IngressRuleValue this inlines, whose fields are this one's, on the wire.
@@ -1306,7 +2285,7 @@ func (d *IngressRuleDieMut) HTTP() *HTTPIngressRuleValueDieMut {
 // default backend, is left to the controller fulfilling the Ingress. Http is
 // currently the only supported IngressRuleValue.
 func (d *IngressRuleDieMut) IngressRuleValue() *IngressRuleValueDieMut {
-	return diefields.ChildMut(d, ingressRuleFields.Get().IngressRuleValue)
+	return diefields.ChildMut(d, &ingressRuleFields, 2).(*IngressRuleValueDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1320,7 +2299,7 @@ func (d *IngressRuleDieMut) IngressRuleValue() *IngressRuleValueDieMut {
 // IngressRuleValueDie is immutable: it reads.
 // [IngressRuleValueDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressRuleValueDie struct {
-	diebase.DieBase[*IngressRuleValue, *IngressRuleValueDie, *IngressRuleValueDieMut]
+	diebase.DieBase[*IngressRuleValue, *IngressRuleValueDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1328,41 +2307,79 @@ type IngressRuleValueDie struct {
 
 // IngressRuleValueDieMut is the mutable die of [IngressRuleValue]: see [IngressRuleValueDie].
 type IngressRuleValueDieMut struct {
-	diebase.DieMutBase[*IngressRuleValue, *IngressRuleValueDie, *IngressRuleValueDieMut]
+	diebase.DieMutBase[*IngressRuleValue, *IngressRuleValueDie]
 }
 
-func (*IngressRuleValueDie) DieFrom(b diebase.DieBase[*IngressRuleValue, *IngressRuleValueDie, *IngressRuleValueDieMut]) *IngressRuleValueDie {
-	return &IngressRuleValueDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressRuleValueDie) DieStamp(fn func(m *IngressRuleValueDieMut)) *IngressRuleValueDie {
+	m, out := new(IngressRuleValueDieMut), new(IngressRuleValueDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressRuleValueDieMut) DieFrom(b diebase.DieMutBase[*IngressRuleValue, *IngressRuleValueDie, *IngressRuleValueDieMut]) *IngressRuleValueDieMut {
-	return &IngressRuleValueDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressRuleValueDie) DieMutable() *IngressRuleValueDieMut {
+	m := new(IngressRuleValueDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressRuleValueBlank = diebase.Blank[IngressRuleValue, *IngressRuleValueDie, *IngressRuleValueDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressRuleValueDie) Equal(o *IngressRuleValueDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressRuleValueDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ingressRuleValueFieldsTable struct {
-	HTTP diefields.Struct[*IngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressRuleValueDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressRuleValueDie) DieValue(*IngressRuleValue) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressRuleValueDieMut) DieStamp(fn func(m *IngressRuleValueDieMut)) *IngressRuleValueDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var ingressRuleValueFields = &diefields.Table[*ingressRuleValueFieldsTable]{Build: func() (f *ingressRuleValueFieldsTable) {
-	f = new(ingressRuleValueFieldsTable)
-	_ = annotated
-	f.HTTP = diefields.NewStruct[*IngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]("http")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressRuleValueDieMut) DieReadOnly() *IngressRuleValueDie {
+	out := new(IngressRuleValueDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressRuleValueDieMut) Equal(o *IngressRuleValueDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressRuleValueDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressRuleValueDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressRuleValueDieMut) DieValue(*IngressRuleValue) {}
+
+var IngressRuleValueBlank = diebase.BlankOf(new(IngressRuleValueDie), nil)
+
+var ingressRuleValueFields = diefields.Table{Of: (*IngressRuleValue)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "http", Kind: diefields.Struct, Die: (*HTTPIngressRuleValueDie)(nil), DieMut: (*HTTPIngressRuleValueDieMut)(nil)},
 }}
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleValueDie) HTTP() *HTTPIngressRuleValueDie {
-	return diefields.Child(d, ingressRuleValueFields.Get().HTTP)
+	return diefields.Child(d, &ingressRuleValueFields, 0).(*HTTPIngressRuleValueDie)
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleValueDieMut) HTTP() *HTTPIngressRuleValueDieMut {
-	return diefields.ChildMut(d, ingressRuleValueFields.Get().HTTP)
+	return diefields.ChildMut(d, &ingressRuleValueFields, 0).(*HTTPIngressRuleValueDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1373,7 +2390,7 @@ func (d *IngressRuleValueDieMut) HTTP() *HTTPIngressRuleValueDieMut {
 // IngressSpecDie is immutable: it reads.
 // [IngressSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressSpecDie struct {
-	diebase.DieBase[*IngressSpec, *IngressSpecDie, *IngressSpecDieMut]
+	diebase.DieBase[*IngressSpec, *IngressSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1381,37 +2398,72 @@ type IngressSpecDie struct {
 
 // IngressSpecDieMut is the mutable die of [IngressSpec]: see [IngressSpecDie].
 type IngressSpecDieMut struct {
-	diebase.DieMutBase[*IngressSpec, *IngressSpecDie, *IngressSpecDieMut]
+	diebase.DieMutBase[*IngressSpec, *IngressSpecDie]
 }
 
-func (*IngressSpecDie) DieFrom(b diebase.DieBase[*IngressSpec, *IngressSpecDie, *IngressSpecDieMut]) *IngressSpecDie {
-	return &IngressSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressSpecDie) DieStamp(fn func(m *IngressSpecDieMut)) *IngressSpecDie {
+	m, out := new(IngressSpecDieMut), new(IngressSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressSpecDieMut) DieFrom(b diebase.DieMutBase[*IngressSpec, *IngressSpecDie, *IngressSpecDieMut]) *IngressSpecDieMut {
-	return &IngressSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressSpecDie) DieMutable() *IngressSpecDieMut {
+	m := new(IngressSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressSpecBlank = diebase.Blank[IngressSpec, *IngressSpecDie, *IngressSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressSpecDie) Equal(o *IngressSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ingressSpecFieldsTable struct {
-	IngressClassName diefields.Field[*IngressSpec, *string]
-	Backend          diefields.Struct[*IngressSpec, *IngressBackendDie, *IngressBackendDieMut]
-	TLS              diefields.ListField[*IngressSpec, IngressTLS, *IngressTLSDie, *IngressTLSDieMut]
-	Rules            diefields.ListField[*IngressSpec, IngressRule, *IngressRuleDie, *IngressRuleDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressSpecDie) DieValue(*IngressSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressSpecDieMut) DieStamp(fn func(m *IngressSpecDieMut)) *IngressSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var ingressSpecFields = &diefields.Table[*ingressSpecFieldsTable]{Build: func() (f *ingressSpecFieldsTable) {
-	f = new(ingressSpecFieldsTable)
-	_ = annotated
-	f.IngressClassName = diefields.NewField[*IngressSpec, *string]("ingressClassName")
-	f.Backend = diefields.NewStruct[*IngressSpec, *IngressBackendDie, *IngressBackendDieMut]("backend")
-	f.TLS = diefields.NewList[*IngressSpec, IngressTLS, *IngressTLSDie, *IngressTLSDieMut]("tls")
-	f.Rules = diefields.NewList[*IngressSpec, IngressRule, *IngressRuleDie, *IngressRuleDieMut]("rules")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressSpecDieMut) DieReadOnly() *IngressSpecDie {
+	out := new(IngressSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressSpecDieMut) Equal(o *IngressSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressSpecDieMut) DieValue(*IngressSpec) {}
+
+var IngressSpecBlank = diebase.BlankOf(new(IngressSpecDie), nil)
+
+var ingressSpecFields = diefields.Table{Of: (*IngressSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ingressClassName", Type: (**string)(nil)},
+	{Wire: "backend", Kind: diefields.Struct, Die: (*IngressBackendDie)(nil), DieMut: (*IngressBackendDieMut)(nil)},
+	{Wire: "tls", Kind: diefields.Items, Type: (*IngressTLS)(nil), Die: (*IngressTLSDie)(nil), DieMut: (*IngressTLSDieMut)(nil)},
+	{Wire: "rules", Kind: diefields.Items, Type: (*IngressRule)(nil), Die: (*IngressRuleDie)(nil), DieMut: (*IngressRuleDieMut)(nil)},
 }}
 
 // ingressClassName is the name of the IngressClass cluster resource. The
@@ -1424,8 +2476,10 @@ var ingressSpecFields = &diefields.Table[*ingressSpecFieldsTable]{Build: func() 
 // specified. An IngressClass resource may be marked as default, which can
 // be used to set a default value for this field. For more information,
 // refer to the IngressClass documentation.
-func (d *IngressSpecDie) IngressClassName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, ingressSpecFields.Get().IngressClassName)
+func (d *IngressSpecDie) IngressClassName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressSpecFields, 0)
+	return v
 }
 
 // backend is the default backend capable of servicing requests that don't match any
@@ -1433,7 +2487,7 @@ func (d *IngressSpecDie) IngressClassName() diefields.Optional[string] {
 // is optional to allow the loadbalancer controller or defaulting logic to
 // specify a global default.
 func (d *IngressSpecDie) Backend() *IngressBackendDie {
-	return diefields.Child(d, ingressSpecFields.Get().Backend)
+	return diefields.Child(d, &ingressSpecFields, 1).(*IngressBackendDie)
 }
 
 // tls represents the TLS configuration. Currently the Ingress only supports a
@@ -1441,14 +2495,14 @@ func (d *IngressSpecDie) Backend() *IngressBackendDie {
 // they will be multiplexed on the same port according to the hostname specified
 // through the SNI TLS extension, if the ingress controller fulfilling the
 // ingress supports SNI.
-func (d *IngressSpecDie) TLS() *diefields.List[IngressTLS, *IngressTLSDie] {
-	return diefields.ListOf(d, ingressSpecFields.Get().TLS)
+func (d *IngressSpecDie) TLS() *IngressTLSItems {
+	return &IngressTLSItems{ListBase: diefields.ListOf(d, &ingressSpecFields, 2)}
 }
 
 // rules is a list of host rules used to configure the Ingress. If unspecified, or
 // no rule matches, all traffic is sent to the default backend.
-func (d *IngressSpecDie) Rules() *diefields.List[IngressRule, *IngressRuleDie] {
-	return diefields.ListOf(d, ingressSpecFields.Get().Rules)
+func (d *IngressSpecDie) Rules() *IngressRuleItems {
+	return &IngressRuleItems{ListBase: diefields.ListOf(d, &ingressSpecFields, 3)}
 }
 
 // ingressClassName is the name of the IngressClass cluster resource. The
@@ -1461,8 +2515,10 @@ func (d *IngressSpecDie) Rules() *diefields.List[IngressRule, *IngressRuleDie] {
 // specified. An IngressClass resource may be marked as default, which can
 // be used to set a default value for this field. For more information,
 // refer to the IngressClass documentation.
-func (d *IngressSpecDieMut) IngressClassName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, ingressSpecFields.Get().IngressClassName)
+func (d *IngressSpecDieMut) IngressClassName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressSpecFields, 0)
+	return v
 }
 
 // backend is the default backend capable of servicing requests that don't match any
@@ -1470,7 +2526,7 @@ func (d *IngressSpecDieMut) IngressClassName() diefields.OptionalMut[string] {
 // is optional to allow the loadbalancer controller or defaulting logic to
 // specify a global default.
 func (d *IngressSpecDieMut) Backend() *IngressBackendDieMut {
-	return diefields.ChildMut(d, ingressSpecFields.Get().Backend)
+	return diefields.ChildMut(d, &ingressSpecFields, 1).(*IngressBackendDieMut)
 }
 
 // tls represents the TLS configuration. Currently the Ingress only supports a
@@ -1478,14 +2534,14 @@ func (d *IngressSpecDieMut) Backend() *IngressBackendDieMut {
 // they will be multiplexed on the same port according to the hostname specified
 // through the SNI TLS extension, if the ingress controller fulfilling the
 // ingress supports SNI.
-func (d *IngressSpecDieMut) TLS() *diefields.ListMut[IngressTLS, *IngressTLSDie, *IngressTLSDieMut] {
-	return diefields.ListMutOf(d, ingressSpecFields.Get().TLS)
+func (d *IngressSpecDieMut) TLS() *IngressTLSItemsMut {
+	return &IngressTLSItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressSpecFields, 2)}
 }
 
 // rules is a list of host rules used to configure the Ingress. If unspecified, or
 // no rule matches, all traffic is sent to the default backend.
-func (d *IngressSpecDieMut) Rules() *diefields.ListMut[IngressRule, *IngressRuleDie, *IngressRuleDieMut] {
-	return diefields.ListMutOf(d, ingressSpecFields.Get().Rules)
+func (d *IngressSpecDieMut) Rules() *IngressRuleItemsMut {
+	return &IngressRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressSpecFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1496,7 +2552,7 @@ func (d *IngressSpecDieMut) Rules() *diefields.ListMut[IngressRule, *IngressRule
 // IngressStatusDie is immutable: it reads.
 // [IngressStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressStatusDie struct {
-	diebase.DieBase[*IngressStatus, *IngressStatusDie, *IngressStatusDieMut]
+	diebase.DieBase[*IngressStatus, *IngressStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1504,41 +2560,79 @@ type IngressStatusDie struct {
 
 // IngressStatusDieMut is the mutable die of [IngressStatus]: see [IngressStatusDie].
 type IngressStatusDieMut struct {
-	diebase.DieMutBase[*IngressStatus, *IngressStatusDie, *IngressStatusDieMut]
+	diebase.DieMutBase[*IngressStatus, *IngressStatusDie]
 }
 
-func (*IngressStatusDie) DieFrom(b diebase.DieBase[*IngressStatus, *IngressStatusDie, *IngressStatusDieMut]) *IngressStatusDie {
-	return &IngressStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressStatusDie) DieStamp(fn func(m *IngressStatusDieMut)) *IngressStatusDie {
+	m, out := new(IngressStatusDieMut), new(IngressStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressStatusDieMut) DieFrom(b diebase.DieMutBase[*IngressStatus, *IngressStatusDie, *IngressStatusDieMut]) *IngressStatusDieMut {
-	return &IngressStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressStatusDie) DieMutable() *IngressStatusDieMut {
+	m := new(IngressStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressStatusBlank = diebase.Blank[IngressStatus, *IngressStatusDie, *IngressStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressStatusDie) Equal(o *IngressStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ingressStatusFieldsTable struct {
-	LoadBalancer diefields.Struct[*IngressStatus, *IngressLoadBalancerStatusDie, *IngressLoadBalancerStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressStatusDie) DieValue(*IngressStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressStatusDieMut) DieStamp(fn func(m *IngressStatusDieMut)) *IngressStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var ingressStatusFields = &diefields.Table[*ingressStatusFieldsTable]{Build: func() (f *ingressStatusFieldsTable) {
-	f = new(ingressStatusFieldsTable)
-	_ = annotated
-	f.LoadBalancer = diefields.NewStruct[*IngressStatus, *IngressLoadBalancerStatusDie, *IngressLoadBalancerStatusDieMut]("loadBalancer")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressStatusDieMut) DieReadOnly() *IngressStatusDie {
+	out := new(IngressStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressStatusDieMut) Equal(o *IngressStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressStatusDieMut) DieValue(*IngressStatus) {}
+
+var IngressStatusBlank = diebase.BlankOf(new(IngressStatusDie), nil)
+
+var ingressStatusFields = diefields.Table{Of: (*IngressStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "loadBalancer", Kind: diefields.Struct, Die: (*IngressLoadBalancerStatusDie)(nil), DieMut: (*IngressLoadBalancerStatusDieMut)(nil)},
 }}
 
 // loadBalancer contains the current status of the load-balancer.
 func (d *IngressStatusDie) LoadBalancer() *IngressLoadBalancerStatusDie {
-	return diefields.Child(d, ingressStatusFields.Get().LoadBalancer)
+	return diefields.Child(d, &ingressStatusFields, 0).(*IngressLoadBalancerStatusDie)
 }
 
 // loadBalancer contains the current status of the load-balancer.
 func (d *IngressStatusDieMut) LoadBalancer() *IngressLoadBalancerStatusDieMut {
-	return diefields.ChildMut(d, ingressStatusFields.Get().LoadBalancer)
+	return diefields.ChildMut(d, &ingressStatusFields, 0).(*IngressLoadBalancerStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1549,7 +2643,7 @@ func (d *IngressStatusDieMut) LoadBalancer() *IngressLoadBalancerStatusDieMut {
 // IngressTLSDie is immutable: it reads.
 // [IngressTLSDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngressTLSDie struct {
-	diebase.DieBase[*IngressTLS, *IngressTLSDie, *IngressTLSDieMut]
+	diebase.DieBase[*IngressTLS, *IngressTLSDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1557,41 +2651,78 @@ type IngressTLSDie struct {
 
 // IngressTLSDieMut is the mutable die of [IngressTLS]: see [IngressTLSDie].
 type IngressTLSDieMut struct {
-	diebase.DieMutBase[*IngressTLS, *IngressTLSDie, *IngressTLSDieMut]
+	diebase.DieMutBase[*IngressTLS, *IngressTLSDie]
 }
 
-func (*IngressTLSDie) DieFrom(b diebase.DieBase[*IngressTLS, *IngressTLSDie, *IngressTLSDieMut]) *IngressTLSDie {
-	return &IngressTLSDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngressTLSDie) DieStamp(fn func(m *IngressTLSDieMut)) *IngressTLSDie {
+	m, out := new(IngressTLSDieMut), new(IngressTLSDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngressTLSDieMut) DieFrom(b diebase.DieMutBase[*IngressTLS, *IngressTLSDie, *IngressTLSDieMut]) *IngressTLSDieMut {
-	return &IngressTLSDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngressTLSDie) DieMutable() *IngressTLSDieMut {
+	m := new(IngressTLSDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngressTLSBlank = diebase.Blank[IngressTLS, *IngressTLSDie, *IngressTLSDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressTLSDie) Equal(o *IngressTLSDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressTLSDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ingressTLSFieldsTable struct {
-	Hosts      diefields.ListField[*IngressTLS, string, diefields.Value[string], diefields.ValueMut[string]]
-	SecretName diefields.Field[*IngressTLS, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngressTLSDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressTLSDie) DieValue(*IngressTLS) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngressTLSDieMut) DieStamp(fn func(m *IngressTLSDieMut)) *IngressTLSDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var ingressTLSFields = &diefields.Table[*ingressTLSFieldsTable]{Build: func() (f *ingressTLSFieldsTable) {
-	f = new(ingressTLSFieldsTable)
-	_ = annotated
-	f.Hosts = diefields.NewValueList[*IngressTLS, string]("hosts")
-	f.SecretName = diefields.NewField[*IngressTLS, string]("secretName")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngressTLSDieMut) DieReadOnly() *IngressTLSDie {
+	out := new(IngressTLSDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngressTLSDieMut) Equal(o *IngressTLSDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngressTLSDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngressTLSDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngressTLSDieMut) DieValue(*IngressTLS) {}
+
+var IngressTLSBlank = diebase.BlankOf(new(IngressTLSDie), nil)
+
+var ingressTLSFields = diefields.Table{Of: (*IngressTLS)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "hosts", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "secretName", Type: (*string)(nil)},
 }}
 
 // hosts is a list of hosts included in the TLS certificate. The values in
 // this list must match the name/s used in the tlsSecret. Defaults to the
 // wildcard host setting for the loadbalancer controller fulfilling this
 // Ingress, if left unspecified.
-func (d *IngressTLSDie) Hosts() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, ingressTLSFields.Get().Hosts)
+func (d *IngressTLSDie) Hosts() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &ingressTLSFields, 0)}
 }
 
 // secretName is the name of the secret used to terminate TLS traffic on
@@ -1599,16 +2730,18 @@ func (d *IngressTLSDie) Hosts() *diefields.List[string, diefields.Value[string]]
 // hostname alone. If the SNI host in a listener conflicts with the "Host"
 // header field used by an IngressRule, the SNI host is used for termination
 // and value of the Host header is used for routing.
-func (d *IngressTLSDie) SecretName() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressTLSFields.Get().SecretName)
+func (d *IngressTLSDie) SecretName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressTLSFields, 1)
+	return v
 }
 
 // hosts is a list of hosts included in the TLS certificate. The values in
 // this list must match the name/s used in the tlsSecret. Defaults to the
 // wildcard host setting for the loadbalancer controller fulfilling this
 // Ingress, if left unspecified.
-func (d *IngressTLSDieMut) Hosts() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, ingressTLSFields.Get().Hosts)
+func (d *IngressTLSDieMut) Hosts() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressTLSFields, 0)}
 }
 
 // secretName is the name of the secret used to terminate TLS traffic on
@@ -1616,8 +2749,10 @@ func (d *IngressTLSDieMut) Hosts() *diefields.ListMut[string, diefields.Value[st
 // hostname alone. If the SNI host in a listener conflicts with the "Host"
 // header field used by an IngressRule, the SNI host is used for termination
 // and value of the Host header is used for routing.
-func (d *IngressTLSDieMut) SecretName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressTLSFields.Get().SecretName)
+func (d *IngressTLSDieMut) SecretName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressTLSFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1628,7 +2763,7 @@ func (d *IngressTLSDieMut) SecretName() diefields.ValueMut[string] {
 // ParentReferenceDie is immutable: it reads.
 // [ParentReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ParentReferenceDie struct {
-	diebase.DieBase[*ParentReference, *ParentReferenceDie, *ParentReferenceDieMut]
+	diebase.DieBase[*ParentReference, *ParentReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1636,77 +2771,128 @@ type ParentReferenceDie struct {
 
 // ParentReferenceDieMut is the mutable die of [ParentReference]: see [ParentReferenceDie].
 type ParentReferenceDieMut struct {
-	diebase.DieMutBase[*ParentReference, *ParentReferenceDie, *ParentReferenceDieMut]
+	diebase.DieMutBase[*ParentReference, *ParentReferenceDie]
 }
 
-func (*ParentReferenceDie) DieFrom(b diebase.DieBase[*ParentReference, *ParentReferenceDie, *ParentReferenceDieMut]) *ParentReferenceDie {
-	return &ParentReferenceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ParentReferenceDie) DieStamp(fn func(m *ParentReferenceDieMut)) *ParentReferenceDie {
+	m, out := new(ParentReferenceDieMut), new(ParentReferenceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ParentReferenceDieMut) DieFrom(b diebase.DieMutBase[*ParentReference, *ParentReferenceDie, *ParentReferenceDieMut]) *ParentReferenceDieMut {
-	return &ParentReferenceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ParentReferenceDie) DieMutable() *ParentReferenceDieMut {
+	m := new(ParentReferenceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ParentReferenceBlank = diebase.Blank[ParentReference, *ParentReferenceDie, *ParentReferenceDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ParentReferenceDie) Equal(o *ParentReferenceDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ParentReferenceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type parentReferenceFieldsTable struct {
-	Group     diefields.Field[*ParentReference, string]
-	Resource  diefields.Field[*ParentReference, string]
-	Namespace diefields.Field[*ParentReference, string]
-	Name      diefields.Field[*ParentReference, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ParentReferenceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ParentReferenceDie) DieValue(*ParentReference) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ParentReferenceDieMut) DieStamp(fn func(m *ParentReferenceDieMut)) *ParentReferenceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var parentReferenceFields = &diefields.Table[*parentReferenceFieldsTable]{Build: func() (f *parentReferenceFieldsTable) {
-	f = new(parentReferenceFieldsTable)
-	_ = annotated
-	f.Group = diefields.NewField[*ParentReference, string]("group")
-	f.Resource = diefields.NewField[*ParentReference, string]("resource")
-	f.Namespace = diefields.NewField[*ParentReference, string]("namespace")
-	f.Name = diefields.NewField[*ParentReference, string]("name")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ParentReferenceDieMut) DieReadOnly() *ParentReferenceDie {
+	out := new(ParentReferenceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ParentReferenceDieMut) Equal(o *ParentReferenceDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ParentReferenceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ParentReferenceDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ParentReferenceDieMut) DieValue(*ParentReference) {}
+
+var ParentReferenceBlank = diebase.BlankOf(new(ParentReferenceDie), nil)
+
+var parentReferenceFields = diefields.Table{Of: (*ParentReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "resource", Type: (*string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // group is the group of the object being referenced.
-func (d *ParentReferenceDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, parentReferenceFields.Get().Group)
+func (d *ParentReferenceDie) Group() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 0)
+	return v
 }
 
 // resource is the resource of the object being referenced.
-func (d *ParentReferenceDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf(d, parentReferenceFields.Get().Resource)
+func (d *ParentReferenceDie) Resource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 1)
+	return v
 }
 
 // namespace is the namespace of the object being referenced.
-func (d *ParentReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, parentReferenceFields.Get().Namespace)
+func (d *ParentReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 2)
+	return v
 }
 
 // name is the name of the object being referenced.
-func (d *ParentReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, parentReferenceFields.Get().Name)
+func (d *ParentReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 3)
+	return v
 }
 
 // group is the group of the object being referenced.
-func (d *ParentReferenceDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, parentReferenceFields.Get().Group)
+func (d *ParentReferenceDieMut) Group() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 0)
+	return v
 }
 
 // resource is the resource of the object being referenced.
-func (d *ParentReferenceDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, parentReferenceFields.Get().Resource)
+func (d *ParentReferenceDieMut) Resource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 1)
+	return v
 }
 
 // namespace is the namespace of the object being referenced.
-func (d *ParentReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, parentReferenceFields.Get().Namespace)
+func (d *ParentReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 2)
+	return v
 }
 
 // name is the name of the object being referenced.
-func (d *ParentReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, parentReferenceFields.Get().Name)
+func (d *ParentReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1718,7 +2904,7 @@ func (d *ParentReferenceDieMut) Name() diefields.ValueMut[string] {
 // ServiceCIDRDie is immutable: it reads.
 // [ServiceCIDRDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceCIDRDie struct {
-	diebase.DieObjectBase[*ServiceCIDR, *ServiceCIDRDie, *ServiceCIDRDieMut]
+	diebase.DieBase[*ServiceCIDR, *ServiceCIDRDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1726,39 +2912,203 @@ type ServiceCIDRDie struct {
 
 // ServiceCIDRDieMut is the mutable die of [ServiceCIDR]: see [ServiceCIDRDie].
 type ServiceCIDRDieMut struct {
-	diebase.DieObjectMutBase[*ServiceCIDR, *ServiceCIDRDie, *ServiceCIDRDieMut]
+	diebase.DieMutBase[*ServiceCIDR, *ServiceCIDRDie]
 }
 
-func (*ServiceCIDRDie) DieFrom(b diebase.DieBase[*ServiceCIDR, *ServiceCIDRDie, *ServiceCIDRDieMut]) *ServiceCIDRDie {
-	return &ServiceCIDRDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ServiceCIDRDie) DieStamp(fn func(m *ServiceCIDRDieMut)) *ServiceCIDRDie {
+	m, out := new(ServiceCIDRDieMut), new(ServiceCIDRDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ServiceCIDRDieMut) DieFrom(b diebase.DieMutBase[*ServiceCIDR, *ServiceCIDRDie, *ServiceCIDRDieMut]) *ServiceCIDRDieMut {
-	return &ServiceCIDRDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *ServiceCIDRDie) DieMutable() *ServiceCIDRDieMut {
+	m := new(ServiceCIDRDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ServiceCIDRBlank = diebase.BlankOf[ServiceCIDR, *ServiceCIDRDie, *ServiceCIDRDieMut](ServiceCIDR{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "ServiceCIDR"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *ServiceCIDRDie) Equal(o *ServiceCIDRDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServiceCIDRDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type serviceCIDRFieldsTable struct {
-	Kind       diefields.Field[*ServiceCIDR, string]
-	APIVersion diefields.Field[*ServiceCIDR, string]
-	Metadata   diefields.Struct[*ServiceCIDR, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ServiceCIDR, *ServiceCIDRSpecDie, *ServiceCIDRSpecDieMut]
-	Status     diefields.Struct[*ServiceCIDR, *ServiceCIDRStatusDie, *ServiceCIDRStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ServiceCIDRDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ServiceCIDRDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ServiceCIDRDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ServiceCIDRDie) GetObjectMeta() metav1.Object { return d }
+func (d *ServiceCIDRDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ServiceCIDRDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ServiceCIDRDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ServiceCIDRDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ServiceCIDRDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *ServiceCIDRDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *ServiceCIDRDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *ServiceCIDRDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *ServiceCIDRDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ServiceCIDRDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *ServiceCIDRDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *ServiceCIDRDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ServiceCIDRDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ServiceCIDRDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ServiceCIDRDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ServiceCIDRDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ServiceCIDRDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ServiceCIDRDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ServiceCIDRDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ServiceCIDRDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ServiceCIDRDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *ServiceCIDRDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ServiceCIDRDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ServiceCIDRDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *ServiceCIDRDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *ServiceCIDRDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ServiceCIDRDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ServiceCIDRDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ServiceCIDRDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ServiceCIDRDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var serviceCIDRFields = &diefields.Table[*serviceCIDRFieldsTable]{Build: func() (f *serviceCIDRFieldsTable) {
-	f = new(serviceCIDRFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ServiceCIDR, string]("kind")
-	f.APIVersion = diefields.NewField[*ServiceCIDR, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ServiceCIDR, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ServiceCIDR, *ServiceCIDRSpecDie, *ServiceCIDRSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*ServiceCIDR, *ServiceCIDRStatusDie, *ServiceCIDRStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServiceCIDRDie) DieValue(*ServiceCIDR) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ServiceCIDRDieMut) DieStamp(fn func(m *ServiceCIDRDieMut)) *ServiceCIDRDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ServiceCIDRDieMut) DieReadOnly() *ServiceCIDRDie {
+	out := new(ServiceCIDRDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ServiceCIDRDieMut) Equal(o *ServiceCIDRDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServiceCIDRDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ServiceCIDRDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ServiceCIDRDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ServiceCIDRDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ServiceCIDRDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *ServiceCIDRDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ServiceCIDRDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ServiceCIDRDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ServiceCIDRDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ServiceCIDRDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *ServiceCIDRDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *ServiceCIDRDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *ServiceCIDRDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *ServiceCIDRDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ServiceCIDRDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *ServiceCIDRDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *ServiceCIDRDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ServiceCIDRDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ServiceCIDRDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ServiceCIDRDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ServiceCIDRDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ServiceCIDRDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ServiceCIDRDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ServiceCIDRDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ServiceCIDRDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ServiceCIDRDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *ServiceCIDRDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ServiceCIDRDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ServiceCIDRDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ServiceCIDRDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *ServiceCIDRDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ServiceCIDRDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ServiceCIDRDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ServiceCIDRDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ServiceCIDRDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServiceCIDRDieMut) DieValue(*ServiceCIDR) {}
+
+var ServiceCIDRBlank = diebase.BlankOf(new(ServiceCIDRDie), ServiceCIDR{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "ServiceCIDR"}})
+
+var serviceCIDRFields = diefields.Table{Of: (*ServiceCIDR)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ServiceCIDRSpecDie)(nil), DieMut: (*ServiceCIDRSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*ServiceCIDRStatusDie)(nil), DieMut: (*ServiceCIDRStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1766,34 +3116,38 @@ var serviceCIDRFields = &diefields.Table[*serviceCIDRFieldsTable]{Build: func() 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceCIDRDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceCIDRFields.Get().Kind)
+func (d *ServiceCIDRDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceCIDRDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceCIDRFields.Get().APIVersion)
+func (d *ServiceCIDRDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ServiceCIDRDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, serviceCIDRFields.Get().Metadata)
+	return diefields.Child(d, &serviceCIDRFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDie) Spec() *ServiceCIDRSpecDie {
-	return diefields.Child(d, serviceCIDRFields.Get().Spec)
+	return diefields.Child(d, &serviceCIDRFields, 3).(*ServiceCIDRSpecDie)
 }
 
 // status represents the current state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDie) Status() *ServiceCIDRStatusDie {
-	return diefields.Child(d, serviceCIDRFields.Get().Status)
+	return diefields.Child(d, &serviceCIDRFields, 4).(*ServiceCIDRStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1801,34 +3155,38 @@ func (d *ServiceCIDRDie) Status() *ServiceCIDRStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceCIDRDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceCIDRFields.Get().Kind)
+func (d *ServiceCIDRDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceCIDRDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceCIDRFields.Get().APIVersion)
+func (d *ServiceCIDRDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ServiceCIDRDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, serviceCIDRFields.Get().Metadata)
+	return diefields.ChildMut(d, &serviceCIDRFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDieMut) Spec() *ServiceCIDRSpecDieMut {
-	return diefields.ChildMut(d, serviceCIDRFields.Get().Spec)
+	return diefields.ChildMut(d, &serviceCIDRFields, 3).(*ServiceCIDRSpecDieMut)
 }
 
 // status represents the current state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDieMut) Status() *ServiceCIDRStatusDieMut {
-	return diefields.ChildMut(d, serviceCIDRFields.Get().Status)
+	return diefields.ChildMut(d, &serviceCIDRFields, 4).(*ServiceCIDRStatusDieMut)
 }
 
 // ServiceCIDRList contains a list of ServiceCIDR objects.
@@ -1861,7 +3219,7 @@ func NewServiceCIDRListMut(items ...*ServiceCIDRDieMut) *ServiceCIDRListDieMut {
 // ServiceCIDRSpecDie is immutable: it reads.
 // [ServiceCIDRSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceCIDRSpecDie struct {
-	diebase.DieBase[*ServiceCIDRSpec, *ServiceCIDRSpecDie, *ServiceCIDRSpecDieMut]
+	diebase.DieBase[*ServiceCIDRSpec, *ServiceCIDRSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1869,45 +3227,83 @@ type ServiceCIDRSpecDie struct {
 
 // ServiceCIDRSpecDieMut is the mutable die of [ServiceCIDRSpec]: see [ServiceCIDRSpecDie].
 type ServiceCIDRSpecDieMut struct {
-	diebase.DieMutBase[*ServiceCIDRSpec, *ServiceCIDRSpecDie, *ServiceCIDRSpecDieMut]
+	diebase.DieMutBase[*ServiceCIDRSpec, *ServiceCIDRSpecDie]
 }
 
-func (*ServiceCIDRSpecDie) DieFrom(b diebase.DieBase[*ServiceCIDRSpec, *ServiceCIDRSpecDie, *ServiceCIDRSpecDieMut]) *ServiceCIDRSpecDie {
-	return &ServiceCIDRSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ServiceCIDRSpecDie) DieStamp(fn func(m *ServiceCIDRSpecDieMut)) *ServiceCIDRSpecDie {
+	m, out := new(ServiceCIDRSpecDieMut), new(ServiceCIDRSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ServiceCIDRSpecDieMut) DieFrom(b diebase.DieMutBase[*ServiceCIDRSpec, *ServiceCIDRSpecDie, *ServiceCIDRSpecDieMut]) *ServiceCIDRSpecDieMut {
-	return &ServiceCIDRSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ServiceCIDRSpecDie) DieMutable() *ServiceCIDRSpecDieMut {
+	m := new(ServiceCIDRSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ServiceCIDRSpecBlank = diebase.Blank[ServiceCIDRSpec, *ServiceCIDRSpecDie, *ServiceCIDRSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ServiceCIDRSpecDie) Equal(o *ServiceCIDRSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServiceCIDRSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type serviceCIDRSpecFieldsTable struct {
-	CIDRs diefields.ListField[*ServiceCIDRSpec, string, diefields.Value[string], diefields.ValueMut[string]]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ServiceCIDRSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServiceCIDRSpecDie) DieValue(*ServiceCIDRSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ServiceCIDRSpecDieMut) DieStamp(fn func(m *ServiceCIDRSpecDieMut)) *ServiceCIDRSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var serviceCIDRSpecFields = &diefields.Table[*serviceCIDRSpecFieldsTable]{Build: func() (f *serviceCIDRSpecFieldsTable) {
-	f = new(serviceCIDRSpecFieldsTable)
-	_ = annotated
-	f.CIDRs = diefields.NewValueList[*ServiceCIDRSpec, string]("cidrs")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ServiceCIDRSpecDieMut) DieReadOnly() *ServiceCIDRSpecDie {
+	out := new(ServiceCIDRSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ServiceCIDRSpecDieMut) Equal(o *ServiceCIDRSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServiceCIDRSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ServiceCIDRSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServiceCIDRSpecDieMut) DieValue(*ServiceCIDRSpec) {}
+
+var ServiceCIDRSpecBlank = diebase.BlankOf(new(ServiceCIDRSpecDie), nil)
+
+var serviceCIDRSpecFields = diefields.Table{Of: (*ServiceCIDRSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "cidrs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // cidrs defines the IP blocks in CIDR notation (e.g. "192.168.0.0/24" or "2001:db8::/64")
 // from which to assign service cluster IPs. Max of two CIDRs is allowed, one of each IP family.
 // This field is immutable.
-func (d *ServiceCIDRSpecDie) CIDRs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, serviceCIDRSpecFields.Get().CIDRs)
+func (d *ServiceCIDRSpecDie) CIDRs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &serviceCIDRSpecFields, 0)}
 }
 
 // cidrs defines the IP blocks in CIDR notation (e.g. "192.168.0.0/24" or "2001:db8::/64")
 // from which to assign service cluster IPs. Max of two CIDRs is allowed, one of each IP family.
 // This field is immutable.
-func (d *ServiceCIDRSpecDieMut) CIDRs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, serviceCIDRSpecFields.Get().CIDRs)
+func (d *ServiceCIDRSpecDieMut) CIDRs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &serviceCIDRSpecFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1918,7 +3314,7 @@ func (d *ServiceCIDRSpecDieMut) CIDRs() *diefields.ListMut[string, diefields.Val
 // ServiceCIDRStatusDie is immutable: it reads.
 // [ServiceCIDRStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceCIDRStatusDie struct {
-	diebase.DieBase[*ServiceCIDRStatus, *ServiceCIDRStatusDie, *ServiceCIDRStatusDieMut]
+	diebase.DieBase[*ServiceCIDRStatus, *ServiceCIDRStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1926,43 +3322,81 @@ type ServiceCIDRStatusDie struct {
 
 // ServiceCIDRStatusDieMut is the mutable die of [ServiceCIDRStatus]: see [ServiceCIDRStatusDie].
 type ServiceCIDRStatusDieMut struct {
-	diebase.DieMutBase[*ServiceCIDRStatus, *ServiceCIDRStatusDie, *ServiceCIDRStatusDieMut]
+	diebase.DieMutBase[*ServiceCIDRStatus, *ServiceCIDRStatusDie]
 }
 
-func (*ServiceCIDRStatusDie) DieFrom(b diebase.DieBase[*ServiceCIDRStatus, *ServiceCIDRStatusDie, *ServiceCIDRStatusDieMut]) *ServiceCIDRStatusDie {
-	return &ServiceCIDRStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ServiceCIDRStatusDie) DieStamp(fn func(m *ServiceCIDRStatusDieMut)) *ServiceCIDRStatusDie {
+	m, out := new(ServiceCIDRStatusDieMut), new(ServiceCIDRStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ServiceCIDRStatusDieMut) DieFrom(b diebase.DieMutBase[*ServiceCIDRStatus, *ServiceCIDRStatusDie, *ServiceCIDRStatusDieMut]) *ServiceCIDRStatusDieMut {
-	return &ServiceCIDRStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ServiceCIDRStatusDie) DieMutable() *ServiceCIDRStatusDieMut {
+	m := new(ServiceCIDRStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ServiceCIDRStatusBlank = diebase.Blank[ServiceCIDRStatus, *ServiceCIDRStatusDie, *ServiceCIDRStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ServiceCIDRStatusDie) Equal(o *ServiceCIDRStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServiceCIDRStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type serviceCIDRStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*ServiceCIDRStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ServiceCIDRStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServiceCIDRStatusDie) DieValue(*ServiceCIDRStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ServiceCIDRStatusDieMut) DieStamp(fn func(m *ServiceCIDRStatusDieMut)) *ServiceCIDRStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var serviceCIDRStatusFields = &diefields.Table[*serviceCIDRStatusFieldsTable]{Build: func() (f *serviceCIDRStatusFieldsTable) {
-	f = new(serviceCIDRStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*ServiceCIDRStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ServiceCIDRStatusDieMut) DieReadOnly() *ServiceCIDRStatusDie {
+	out := new(ServiceCIDRStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ServiceCIDRStatusDieMut) Equal(o *ServiceCIDRStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServiceCIDRStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ServiceCIDRStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServiceCIDRStatusDieMut) DieValue(*ServiceCIDRStatus) {}
+
+var ServiceCIDRStatusBlank = diebase.BlankOf(new(ServiceCIDRStatusDie), nil)
+
+var serviceCIDRStatusFields = diefields.Table{Of: (*ServiceCIDRStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR.
 // Current service state
 func (d *ServiceCIDRStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, serviceCIDRStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &serviceCIDRStatusFields, 0)}
 }
 
 // conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR.
 // Current service state
 func (d *ServiceCIDRStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, serviceCIDRStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &serviceCIDRStatusFields, 0)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2028,6 +3462,584 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"IngressClass": {Plural: "ingressclasses", Singular: "ingressclass"},
 	"ServiceCIDR":  {Plural: "servicecidrs", Singular: "servicecidr", Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HTTPIngressPathItems is the handle of a list of HTTPIngressPath elements of an immutable die: see
+// [diefields.List].
+type HTTPIngressPathItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HTTPIngressPathItems) DieValue(*[]HTTPIngressPath) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HTTPIngressPathItems) Get() []HTTPIngressPath {
+	return diefields.ListValue(&l.ListBase).([]HTTPIngressPath)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *HTTPIngressPathItems) Lookup() ([]HTTPIngressPath, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *HTTPIngressPathItems) At(i int) *HTTPIngressPathDie {
+	d := new(HTTPIngressPathDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *HTTPIngressPathItems) All() iter.Seq2[int, *HTTPIngressPathDie] {
+	return func(yield func(int, *HTTPIngressPathDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HTTPIngressPathItemsMut is the handle of a list of HTTPIngressPath elements of a mutable die: see
+// [diefields.ListMut].
+type HTTPIngressPathItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HTTPIngressPathItemsMut) DieValue(*[]HTTPIngressPath) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HTTPIngressPathItemsMut) Get() []HTTPIngressPath {
+	return diefields.ListValue(&l.ListBase).([]HTTPIngressPath)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *HTTPIngressPathItemsMut) Lookup() ([]HTTPIngressPath, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *HTTPIngressPathItemsMut) At(i int) *HTTPIngressPathDieMut {
+	d := new(HTTPIngressPathDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *HTTPIngressPathItemsMut) All() iter.Seq2[int, *HTTPIngressPathDieMut] {
+	return func(yield func(int, *HTTPIngressPathDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *HTTPIngressPathItemsMut) DieReadOnly() *HTTPIngressPathItems {
+	return &HTTPIngressPathItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *HTTPIngressPathItemsMut) Set(items ...diebase.LocatedAs[HTTPIngressPath]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *HTTPIngressPathItemsMut) SetValue(items ...HTTPIngressPath) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *HTTPIngressPathItemsMut) Append(items ...diebase.LocatedAs[HTTPIngressPath]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *HTTPIngressPathItemsMut) AppendValue(items ...HTTPIngressPath) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *HTTPIngressPathItemsMut) Replace(src diebase.LocatedAs[[]HTTPIngressPath]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressLoadBalancerIngressItems is the handle of a list of IngressLoadBalancerIngress elements of an immutable die: see
+// [diefields.List].
+type IngressLoadBalancerIngressItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressLoadBalancerIngressItems) DieValue(*[]IngressLoadBalancerIngress) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressLoadBalancerIngressItems) Get() []IngressLoadBalancerIngress {
+	return diefields.ListValue(&l.ListBase).([]IngressLoadBalancerIngress)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressLoadBalancerIngressItems) Lookup() ([]IngressLoadBalancerIngress, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *IngressLoadBalancerIngressItems) At(i int) *IngressLoadBalancerIngressDie {
+	d := new(IngressLoadBalancerIngressDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressLoadBalancerIngressItems) All() iter.Seq2[int, *IngressLoadBalancerIngressDie] {
+	return func(yield func(int, *IngressLoadBalancerIngressDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressLoadBalancerIngressItemsMut is the handle of a list of IngressLoadBalancerIngress elements of a mutable die: see
+// [diefields.ListMut].
+type IngressLoadBalancerIngressItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressLoadBalancerIngressItemsMut) DieValue(*[]IngressLoadBalancerIngress) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressLoadBalancerIngressItemsMut) Get() []IngressLoadBalancerIngress {
+	return diefields.ListValue(&l.ListBase).([]IngressLoadBalancerIngress)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressLoadBalancerIngressItemsMut) Lookup() ([]IngressLoadBalancerIngress, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *IngressLoadBalancerIngressItemsMut) At(i int) *IngressLoadBalancerIngressDieMut {
+	d := new(IngressLoadBalancerIngressDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressLoadBalancerIngressItemsMut) All() iter.Seq2[int, *IngressLoadBalancerIngressDieMut] {
+	return func(yield func(int, *IngressLoadBalancerIngressDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *IngressLoadBalancerIngressItemsMut) DieReadOnly() *IngressLoadBalancerIngressItems {
+	return &IngressLoadBalancerIngressItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *IngressLoadBalancerIngressItemsMut) Set(items ...diebase.LocatedAs[IngressLoadBalancerIngress]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *IngressLoadBalancerIngressItemsMut) SetValue(items ...IngressLoadBalancerIngress) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *IngressLoadBalancerIngressItemsMut) Append(items ...diebase.LocatedAs[IngressLoadBalancerIngress]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *IngressLoadBalancerIngressItemsMut) AppendValue(items ...IngressLoadBalancerIngress) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *IngressLoadBalancerIngressItemsMut) Replace(src diebase.LocatedAs[[]IngressLoadBalancerIngress]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressPortStatusItems is the handle of a list of IngressPortStatus elements of an immutable die: see
+// [diefields.List].
+type IngressPortStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressPortStatusItems) DieValue(*[]IngressPortStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressPortStatusItems) Get() []IngressPortStatus {
+	return diefields.ListValue(&l.ListBase).([]IngressPortStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressPortStatusItems) Lookup() ([]IngressPortStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressPortStatusItems) At(i int) *IngressPortStatusDie {
+	d := new(IngressPortStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressPortStatusItems) All() iter.Seq2[int, *IngressPortStatusDie] {
+	return func(yield func(int, *IngressPortStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressPortStatusItemsMut is the handle of a list of IngressPortStatus elements of a mutable die: see
+// [diefields.ListMut].
+type IngressPortStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressPortStatusItemsMut) DieValue(*[]IngressPortStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressPortStatusItemsMut) Get() []IngressPortStatus {
+	return diefields.ListValue(&l.ListBase).([]IngressPortStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressPortStatusItemsMut) Lookup() ([]IngressPortStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressPortStatusItemsMut) At(i int) *IngressPortStatusDieMut {
+	d := new(IngressPortStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressPortStatusItemsMut) All() iter.Seq2[int, *IngressPortStatusDieMut] {
+	return func(yield func(int, *IngressPortStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *IngressPortStatusItemsMut) DieReadOnly() *IngressPortStatusItems {
+	return &IngressPortStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *IngressPortStatusItemsMut) Set(items ...diebase.LocatedAs[IngressPortStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *IngressPortStatusItemsMut) SetValue(items ...IngressPortStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *IngressPortStatusItemsMut) Append(items ...diebase.LocatedAs[IngressPortStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *IngressPortStatusItemsMut) AppendValue(items ...IngressPortStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *IngressPortStatusItemsMut) Replace(src diebase.LocatedAs[[]IngressPortStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressRuleItems is the handle of a list of IngressRule elements of an immutable die: see
+// [diefields.List].
+type IngressRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressRuleItems) DieValue(*[]IngressRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressRuleItems) Get() []IngressRule {
+	return diefields.ListValue(&l.ListBase).([]IngressRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressRuleItems) Lookup() ([]IngressRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressRuleItems) At(i int) *IngressRuleDie {
+	d := new(IngressRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressRuleItems) All() iter.Seq2[int, *IngressRuleDie] {
+	return func(yield func(int, *IngressRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressRuleItemsMut is the handle of a list of IngressRule elements of a mutable die: see
+// [diefields.ListMut].
+type IngressRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressRuleItemsMut) DieValue(*[]IngressRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressRuleItemsMut) Get() []IngressRule {
+	return diefields.ListValue(&l.ListBase).([]IngressRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressRuleItemsMut) Lookup() ([]IngressRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressRuleItemsMut) At(i int) *IngressRuleDieMut {
+	d := new(IngressRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressRuleItemsMut) All() iter.Seq2[int, *IngressRuleDieMut] {
+	return func(yield func(int, *IngressRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *IngressRuleItemsMut) DieReadOnly() *IngressRuleItems {
+	return &IngressRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *IngressRuleItemsMut) Set(items ...diebase.LocatedAs[IngressRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *IngressRuleItemsMut) SetValue(items ...IngressRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *IngressRuleItemsMut) Append(items ...diebase.LocatedAs[IngressRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *IngressRuleItemsMut) AppendValue(items ...IngressRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *IngressRuleItemsMut) Replace(src diebase.LocatedAs[[]IngressRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressTLSItems is the handle of a list of IngressTLS elements of an immutable die: see
+// [diefields.List].
+type IngressTLSItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressTLSItems) DieValue(*[]IngressTLS) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressTLSItems) Get() []IngressTLS { return diefields.ListValue(&l.ListBase).([]IngressTLS) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressTLSItems) Lookup() ([]IngressTLS, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressTLSItems) At(i int) *IngressTLSDie {
+	d := new(IngressTLSDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressTLSItems) All() iter.Seq2[int, *IngressTLSDie] {
+	return func(yield func(int, *IngressTLSDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressTLSItemsMut is the handle of a list of IngressTLS elements of a mutable die: see
+// [diefields.ListMut].
+type IngressTLSItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressTLSItemsMut) DieValue(*[]IngressTLS) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressTLSItemsMut) Get() []IngressTLS {
+	return diefields.ListValue(&l.ListBase).([]IngressTLS)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressTLSItemsMut) Lookup() ([]IngressTLS, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressTLSItemsMut) At(i int) *IngressTLSDieMut {
+	d := new(IngressTLSDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressTLSItemsMut) All() iter.Seq2[int, *IngressTLSDieMut] {
+	return func(yield func(int, *IngressTLSDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *IngressTLSItemsMut) DieReadOnly() *IngressTLSItems {
+	return &IngressTLSItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *IngressTLSItemsMut) Set(items ...diebase.LocatedAs[IngressTLS]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *IngressTLSItemsMut) SetValue(items ...IngressTLS) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *IngressTLSItemsMut) Append(items ...diebase.LocatedAs[IngressTLS]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *IngressTLSItemsMut) AppendValue(items ...IngressTLS) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *IngressTLSItemsMut) Replace(src diebase.LocatedAs[[]IngressTLS]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PathTypeOptional is the handle of a pointer leaf of type PathType of an immutable die: see
+// [diefields.Optional].
+type PathTypeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PathTypeOptional) DieValue(**PathType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PathTypeOptional) Get() (x PathType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PathTypeOptional) Ptr() *PathType { return diefields.ReadValue(&v.ValueBase).(*PathType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PathTypeOptional) Lookup() (PathType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PathTypeOptionalMut is the handle of a pointer leaf of type PathType of a mutable die: see
+// [diefields.OptionalMut].
+type PathTypeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PathTypeOptionalMut) DieValue(**PathType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PathTypeOptionalMut) Get() (x PathType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PathTypeOptionalMut) Ptr() *PathType { return diefields.ReadValue(&v.ValueBase).(*PathType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PathTypeOptionalMut) Lookup() (PathType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PathTypeOptionalMut) DieReadOnly() *PathTypeOptional {
+	return &PathTypeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PathTypeOptionalMut) Set(x PathType) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PathTypeOptionalMut) Replace(src diebase.LocatedAs[*PathType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -2106,26 +4118,26 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/networking/v1beta1",
 	},
 	Tables: func() {
-		hTTPIngressPathFields.Get()
-		hTTPIngressRuleValueFields.Get()
-		iPAddressFields.Get()
-		iPAddressSpecFields.Get()
-		ingressFields.Get()
-		ingressBackendFields.Get()
-		ingressClassFields.Get()
-		ingressClassParametersReferenceFields.Get()
-		ingressClassSpecFields.Get()
-		ingressLoadBalancerIngressFields.Get()
-		ingressLoadBalancerStatusFields.Get()
-		ingressPortStatusFields.Get()
-		ingressRuleFields.Get()
-		ingressRuleValueFields.Get()
-		ingressSpecFields.Get()
-		ingressStatusFields.Get()
-		ingressTLSFields.Get()
-		parentReferenceFields.Get()
-		serviceCIDRFields.Get()
-		serviceCIDRSpecFields.Get()
-		serviceCIDRStatusFields.Get()
+		hTTPIngressPathFields.Build()
+		hTTPIngressRuleValueFields.Build()
+		iPAddressFields.Build()
+		iPAddressSpecFields.Build()
+		ingressFields.Build()
+		ingressBackendFields.Build()
+		ingressClassFields.Build()
+		ingressClassParametersReferenceFields.Build()
+		ingressClassSpecFields.Build()
+		ingressLoadBalancerIngressFields.Build()
+		ingressLoadBalancerStatusFields.Build()
+		ingressPortStatusFields.Build()
+		ingressRuleFields.Build()
+		ingressRuleValueFields.Build()
+		ingressSpecFields.Build()
+		ingressStatusFields.Build()
+		ingressTLSFields.Build()
+		parentReferenceFields.Build()
+		serviceCIDRFields.Build()
+		serviceCIDRSpecFields.Build()
+		serviceCIDRStatusFields.Build()
 	},
 })

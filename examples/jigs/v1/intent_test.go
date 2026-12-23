@@ -49,7 +49,7 @@ func TestJigIntentIsTheSources(t *testing.T) {
 	assertIntent(t, "jig's template", die.Intent(ps.Template()), `set .template.spec.containers[name=app].image = "app:1"`)
 
 	// as for a jig of an immutable die, whose intent was written to it
-	ro, _ := jigsv1.PodSpecableJig.MustHold(deploy.DieImmutable())
+	ro, _ := jigsv1.PodSpecableJig.MustHold(die.Immutable(deploy))
 	assertIntent(t, "immutable jig", die.Intent(ro), `set .template.spec.containers[name=app].image = "app:1"`)
 }
 
@@ -117,7 +117,7 @@ func TestJigsOfDifferentTypesCompare(t *testing.T) {
 	})
 	y, _ := jigsv1.PodSpecableJig.MustHold(fed)
 	x := deploy("app:1")
-	if x.DieRelease().Template.Spec.Containers[0].Image != y.DieRelease().Template.Spec.Containers[0].Image {
+	if die.Release(x).Template.Spec.Containers[0].Image != die.Release(y).Template.Spec.Containers[0].Image {
 		t.Fatalf("expected the same image")
 	}
 	if x.Equal(y) || diecmp.Diff(x, y) == "" {

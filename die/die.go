@@ -104,38 +104,42 @@ type Located = base.Located
 type LocatedAs[X any] = base.LocatedAs[X]
 
 // Change is a change an observer observes, as immutable forms of its target,
-// a die or a handle, before and after. See [base.DieMutBase.DieObserve] and
-// [ObserveAt].
+// a die or a handle, before and after. See [ObserveMut] and [ObserveAt].
 type Change[D any] = base.Change[D]
 
-// Value is a handle to a leaf field of type V of an immutable die.
+// Value is a handle to a leaf field of type V of an immutable die, for generic
+// code: an accessor returns the type declared for its field's, such as
+// *fields.StringValue.
 type Value[V any] = fields.Value[V]
 
 // ValueMut is a handle to a leaf field of type V of a mutable die, which
-// writes it.
+// writes it, for generic code.
 type ValueMut[V any] = fields.ValueMut[V]
 
 // Optional is a handle to a leaf field held by pointer, of type V, of an
-// immutable die.
+// immutable die, for generic code.
 type Optional[V any] = fields.Optional[V]
 
 // OptionalMut is a handle to a leaf field held by pointer, of type V, of a
-// mutable die, which writes it.
+// mutable die, which writes it, for generic code.
 type OptionalMut[V any] = fields.OptionalMut[V]
 
-// ListMap is the collection for a list-map field of an immutable die, of C
-// elements with CD dies, keyed by K.
+// ListMap is the handle of a list-map field of an immutable die, of C
+// elements with CD dies, keyed by K, for generic code: a die package names
+// its own, such as ContainerListMap.
 type ListMap[C, CD, K any] = fields.ListMap[C, CD, K]
 
-// ListMapMut is the collection for a list-map field of a mutable die, of C
-// elements with mutable CDM dies and immutable CD dies, keyed by K.
+// ListMapMut is the handle of a list-map field of a mutable die, of C
+// elements with mutable CDM dies and immutable CD dies, keyed by K, for
+// generic code.
 type ListMapMut[C, CD, CDM, K any] = fields.ListMapMut[C, CD, CDM, K]
 
-// Map is the collection for a map field of an immutable die, with K keys and
-// V values.
+// Map is the handle of a map field of an immutable die, with K keys and V
+// values, for generic code: an accessor returns the type declared for its
+// field's, such as *fields.StringMap.
 type Map[K ~string, V any] = fields.Map[K, V]
 
-// MapMut is the collection for a map field of a mutable die.
+// MapMut is the handle of a map field of a mutable die, for generic code.
 type MapMut[K ~string, V any] = fields.MapMut[K, V]
 
 // Error is a die's error. Functions that take content from elsewhere return

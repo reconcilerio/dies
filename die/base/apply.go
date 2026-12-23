@@ -55,7 +55,7 @@ var _ runtime.ApplyConfiguration = (*ApplyConfiguration)(nil)
 // [ApplyConfiguration], whose result, once a client has decoded it, is a D,
 // from [ApplyConfigurationOf.Applied]:
 //
-//	ac := d.DieMustReleaseApplyConfiguration()
+//	ac := die.MustReleaseApplyConfiguration(d)
 //	if err := c.Apply(ctx, ac, client.FieldOwner("me")); err != nil { ... }
 //	d = ac.MustApplied()
 //
@@ -69,9 +69,11 @@ type ApplyConfigurationOf[D Die] struct {
 var _ runtime.ApplyConfiguration = (*ApplyConfigurationOf[Die])(nil)
 
 // ReleaseApplyConfiguration returns a root die's intent as an apply
-// configuration, or the part of it scopes keep, as [ReleaseApplyPatch] does.
-// It returns an error for a die within another. The die package re-exports
-// it.
+// configuration, what an apply sends, the object's identity included, or the
+// part of it scopes keep, as [ReleaseApplyPatch] does. Once a client has
+// applied it, its Applied is the object the server returned, as a D, mutable
+// if d is. It returns an error for a die within another. The die package
+// re-exports it.
 func ReleaseApplyConfiguration[D Die](d D, scopes ...Scope) (*ApplyConfigurationOf[D], error) {
 	if r, err := refOf(d); err != nil {
 		return nil, err
@@ -229,45 +231,4 @@ func FeedApplyConfiguration(d MutableDie, ac any) error {
 	}
 	_, err = core.FeedIntent(r.H, r.At, raw)
 	return err
-}
-
-// The apply configuration methods of object dies, which every object die
-// has.
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration, what an apply sends, the object's identity included, or the
-// part of it scopes keep, such as die.Subresource("status"). Once a client
-// has applied it, its Applied is the object the server returned, as a die of
-// this die's type. The die must be a root.
-func (b *DieObjectBase[T, D, M]) DieReleaseApplyConfiguration(scopes ...Scope) (*ApplyConfigurationOf[D], error) {
-	return ReleaseApplyConfiguration(wrap[T, D, M](hold[T](&b.state), b.at), scopes...)
-}
-
-// DieMustReleaseApplyConfiguration is
-// [DieObjectBase.DieReleaseApplyConfiguration], panicking rather than
-// returning an error.
-func (b *DieObjectBase[T, D, M]) DieMustReleaseApplyConfiguration(scopes ...Scope) *ApplyConfigurationOf[D] {
-	return core.Must(b.DieReleaseApplyConfiguration(scopes...))
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration, as [DieObjectBase.DieReleaseApplyConfiguration] does, whose
-// Applied is a mutable die of this die's type.
-func (b *DieObjectMutBase[T, D, M]) DieReleaseApplyConfiguration(scopes ...Scope) (*ApplyConfigurationOf[M], error) {
-	return ReleaseApplyConfiguration(self(&b.DieMutBase), scopes...)
-}
-
-// DieMustReleaseApplyConfiguration is
-// [DieObjectMutBase.DieReleaseApplyConfiguration], panicking rather than
-// returning an error.
-func (b *DieObjectMutBase[T, D, M]) DieMustReleaseApplyConfiguration(scopes ...Scope) *ApplyConfigurationOf[M] {
-	return core.Must(b.DieReleaseApplyConfiguration(scopes...))
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, of any type, such as the fields a manager owns that
-// client-go's Extract functions return: each value it sets becomes intent,
-// over the die's value.
-func (b *DieObjectMutBase[T, D, M]) DieFeedApplyConfiguration(ac any) error {
-	return FeedApplyConfiguration(self(&b.DieMutBase), ac)
 }

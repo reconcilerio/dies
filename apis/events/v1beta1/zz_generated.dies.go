@@ -24,6 +24,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -47,7 +48,7 @@ import (
 // EventDie is immutable: it reads.
 // [EventDieMut], its mutable die, also writes, as DieStamp passes it.
 type EventDie struct {
-	diebase.DieObjectBase[*Event, *EventDie, *EventDieMut]
+	diebase.DieBase[*Event, *EventDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -55,63 +56,205 @@ type EventDie struct {
 
 // EventDieMut is the mutable die of [Event]: see [EventDie].
 type EventDieMut struct {
-	diebase.DieObjectMutBase[*Event, *EventDie, *EventDieMut]
+	diebase.DieMutBase[*Event, *EventDie]
 }
 
-func (*EventDie) DieFrom(b diebase.DieBase[*Event, *EventDie, *EventDieMut]) *EventDie {
-	return &EventDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EventDie) DieStamp(fn func(m *EventDieMut)) *EventDie {
+	m, out := new(EventDieMut), new(EventDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EventDieMut) DieFrom(b diebase.DieMutBase[*Event, *EventDie, *EventDieMut]) *EventDieMut {
-	return &EventDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *EventDie) DieMutable() *EventDieMut {
+	m := new(EventDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EventBlank = diebase.BlankOf[Event, *EventDie, *EventDieMut](Event{TypeMeta: metav1.TypeMeta{APIVersion: "events.k8s.io/v1beta1", Kind: "Event"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *EventDie) Equal(o *EventDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EventDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type eventFieldsTable struct {
-	Kind                     diefields.Field[*Event, string]
-	APIVersion               diefields.Field[*Event, string]
-	Metadata                 diefields.Struct[*Event, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	EventTime                diefields.Field[*Event, diemetav1.MicroTime]
-	Series                   diefields.Struct[*Event, *EventSeriesDie, *EventSeriesDieMut]
-	ReportingController      diefields.Field[*Event, string]
-	ReportingInstance        diefields.Field[*Event, string]
-	Action                   diefields.Field[*Event, string]
-	Reason                   diefields.Field[*Event, string]
-	Regarding                diefields.Struct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	Related                  diefields.Struct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	Note                     diefields.Field[*Event, string]
-	Type                     diefields.Field[*Event, string]
-	DeprecatedSource         diefields.Struct[*Event, *diecorev1.EventSourceDie, *diecorev1.EventSourceDieMut]
-	DeprecatedFirstTimestamp diefields.Field[*Event, diemetav1.Time]
-	DeprecatedLastTimestamp  diefields.Field[*Event, diemetav1.Time]
-	DeprecatedCount          diefields.Field[*Event, int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EventDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *EventDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *EventDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *EventDie) GetObjectMeta() metav1.Object { return d }
+func (d *EventDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *EventDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *EventDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *EventDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *EventDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *EventDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *EventDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *EventDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *EventDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *EventDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *EventDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *EventDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *EventDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *EventDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *EventDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *EventDie) SetCreationTimestamp(v metav1.Time) { diebase.MetadataOf(d).SetCreationTimestamp(v) }
+func (d *EventDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *EventDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *EventDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *EventDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *EventDie) GetLabels() map[string]string       { return diebase.MetadataOf(d).GetLabels() }
+func (d *EventDie) SetLabels(v map[string]string)      { diebase.MetadataOf(d).SetLabels(v) }
+func (d *EventDie) GetAnnotations() map[string]string  { return diebase.MetadataOf(d).GetAnnotations() }
+func (d *EventDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *EventDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *EventDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *EventDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *EventDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *EventDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *EventDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var eventFields = &diefields.Table[*eventFieldsTable]{Build: func() (f *eventFieldsTable) {
-	f = new(eventFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Event, string]("kind")
-	f.APIVersion = diefields.NewField[*Event, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Event, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.EventTime = diefields.NewField[*Event, diemetav1.MicroTime]("eventTime")
-	f.Series = diefields.NewStruct[*Event, *EventSeriesDie, *EventSeriesDieMut]("series")
-	f.ReportingController = diefields.NewField[*Event, string]("reportingController")
-	f.ReportingInstance = diefields.NewField[*Event, string]("reportingInstance")
-	f.Action = diefields.NewField[*Event, string]("action")
-	f.Reason = diefields.NewField[*Event, string]("reason")
-	f.Regarding = diefields.NewStruct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("regarding")
-	f.Related = diefields.NewStruct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("related")
-	f.Note = diefields.NewField[*Event, string]("note")
-	f.Type = diefields.NewField[*Event, string]("type")
-	f.DeprecatedSource = diefields.NewStruct[*Event, *diecorev1.EventSourceDie, *diecorev1.EventSourceDieMut]("deprecatedSource")
-	f.DeprecatedFirstTimestamp = diefields.NewField[*Event, diemetav1.Time]("deprecatedFirstTimestamp")
-	f.DeprecatedLastTimestamp = diefields.NewField[*Event, diemetav1.Time]("deprecatedLastTimestamp")
-	f.DeprecatedCount = diefields.NewField[*Event, int32]("deprecatedCount")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EventDie) DieValue(*Event) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EventDieMut) DieStamp(fn func(m *EventDieMut)) *EventDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EventDieMut) DieReadOnly() *EventDie {
+	out := new(EventDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EventDieMut) Equal(o *EventDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EventDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EventDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *EventDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *EventDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *EventDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *EventDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *EventDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *EventDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *EventDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *EventDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *EventDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *EventDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *EventDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *EventDieMut) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *EventDieMut) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *EventDieMut) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *EventDieMut) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *EventDieMut) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *EventDieMut) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *EventDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *EventDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *EventDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *EventDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *EventDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *EventDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *EventDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *EventDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *EventDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *EventDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *EventDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *EventDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *EventDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *EventDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *EventDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *EventDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EventDieMut) DieValue(*Event) {}
+
+var EventBlank = diebase.BlankOf(new(EventDie), Event{TypeMeta: metav1.TypeMeta{APIVersion: "events.k8s.io/v1beta1", Kind: "Event"}})
+
+var eventFields = diefields.Table{Of: (*Event)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "eventTime", Type: (*diemetav1.MicroTime)(nil)},
+	{Wire: "series", Kind: diefields.Struct, Die: (*EventSeriesDie)(nil), DieMut: (*EventSeriesDieMut)(nil)},
+	{Wire: "reportingController", Type: (*string)(nil)},
+	{Wire: "reportingInstance", Type: (*string)(nil)},
+	{Wire: "action", Type: (*string)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "regarding", Kind: diefields.Struct, Die: (*diecorev1.ObjectReferenceDie)(nil), DieMut: (*diecorev1.ObjectReferenceDieMut)(nil)},
+	{Wire: "related", Kind: diefields.Struct, Die: (*diecorev1.ObjectReferenceDie)(nil), DieMut: (*diecorev1.ObjectReferenceDieMut)(nil)},
+	{Wire: "note", Type: (*string)(nil)},
+	{Wire: "type", Type: (*string)(nil)},
+	{Wire: "deprecatedSource", Kind: diefields.Struct, Die: (*diecorev1.EventSourceDie)(nil), DieMut: (*diecorev1.EventSourceDieMut)(nil)},
+	{Wire: "deprecatedFirstTimestamp", Type: (*diemetav1.Time)(nil)},
+	{Wire: "deprecatedLastTimestamp", Type: (*diemetav1.Time)(nil)},
+	{Wire: "deprecatedCount", Type: (*int32)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -119,100 +262,126 @@ var eventFields = &diefields.Table[*eventFieldsTable]{Build: func() (f *eventFie
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EventDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().Kind)
+func (d *EventDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EventDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().APIVersion)
+func (d *EventDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *EventDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, eventFields.Get().Metadata)
+	return diefields.Child(d, &eventFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // eventTime is the time when this Event was first observed. It is required.
-func (d *EventDie) EventTime() diefields.Value[diemetav1.MicroTime] {
-	return diefields.ValueOf(d, eventFields.Get().EventTime)
+func (d *EventDie) EventTime() *MicroTimeValue {
+	v := new(MicroTimeValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 3)
+	return v
 }
 
 // series is data about the Event series this event represents or nil if it's a singleton Event.
-func (d *EventDie) Series() *EventSeriesDie { return diefields.Child(d, eventFields.Get().Series) }
+func (d *EventDie) Series() *EventSeriesDie {
+	return diefields.Child(d, &eventFields, 4).(*EventSeriesDie)
+}
 
 // reportingController is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
 // This field cannot be empty for new Events.
-func (d *EventDie) ReportingController() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().ReportingController)
+func (d *EventDie) ReportingController() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 5)
+	return v
 }
 
 // reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`.
 // This field cannot be empty for new Events and it can have at most 128 characters.
-func (d *EventDie) ReportingInstance() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().ReportingInstance)
+func (d *EventDie) ReportingInstance() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 6)
+	return v
 }
 
 // action is what action was taken/failed regarding to the regarding object. It is machine-readable.
 // This field can have at most 128 characters.
-func (d *EventDie) Action() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().Action)
+func (d *EventDie) Action() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 7)
+	return v
 }
 
 // reason is why the action was taken. It is human-readable.
 // This field can have at most 128 characters.
-func (d *EventDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().Reason)
+func (d *EventDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 8)
+	return v
 }
 
 // regarding contains the object this Event is about. In most cases it's an Object reporting controller
 // implements, e.g. ReplicaSetController implements ReplicaSets and this event is emitted because
 // it acts on some changes in a ReplicaSet object.
 func (d *EventDie) Regarding() *diecorev1.ObjectReferenceDie {
-	return diefields.Child(d, eventFields.Get().Regarding)
+	return diefields.Child(d, &eventFields, 9).(*diecorev1.ObjectReferenceDie)
 }
 
 // related is the optional secondary object for more complex actions. E.g. when regarding object triggers
 // a creation or deletion of related object.
 func (d *EventDie) Related() *diecorev1.ObjectReferenceDie {
-	return diefields.Child(d, eventFields.Get().Related)
+	return diefields.Child(d, &eventFields, 10).(*diecorev1.ObjectReferenceDie)
 }
 
 // note is a human-readable description of the status of this operation.
 // Maximal length of the note is 1kB, but libraries should be prepared to
 // handle values up to 64kB.
-func (d *EventDie) Note() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().Note)
+func (d *EventDie) Note() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 11)
+	return v
 }
 
 // type is the type of this event (Normal, Warning), new types could be added in the future.
 // It is machine-readable.
-func (d *EventDie) Type() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().Type)
+func (d *EventDie) Type() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 12)
+	return v
 }
 
 // deprecatedSource is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDie) DeprecatedSource() *diecorev1.EventSourceDie {
-	return diefields.Child(d, eventFields.Get().DeprecatedSource)
+	return diefields.Child(d, &eventFields, 13).(*diecorev1.EventSourceDie)
 }
 
 // deprecatedFirstTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDie) DeprecatedFirstTimestamp() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, eventFields.Get().DeprecatedFirstTimestamp)
+func (d *EventDie) DeprecatedFirstTimestamp() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 14)
+	return v
 }
 
 // deprecatedLastTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDie) DeprecatedLastTimestamp() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, eventFields.Get().DeprecatedLastTimestamp)
+func (d *EventDie) DeprecatedLastTimestamp() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 15)
+	return v
 }
 
 // deprecatedCount is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDie) DeprecatedCount() diefields.Value[int32] {
-	return diefields.ValueOf(d, eventFields.Get().DeprecatedCount)
+func (d *EventDie) DeprecatedCount() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 16)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -220,102 +389,126 @@ func (d *EventDie) DeprecatedCount() diefields.Value[int32] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EventDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().Kind)
+func (d *EventDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EventDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().APIVersion)
+func (d *EventDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *EventDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, eventFields.Get().Metadata)
+	return diefields.ChildMut(d, &eventFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // eventTime is the time when this Event was first observed. It is required.
-func (d *EventDieMut) EventTime() diefields.ValueMut[diemetav1.MicroTime] {
-	return diefields.ValueMutOf(d, eventFields.Get().EventTime)
+func (d *EventDieMut) EventTime() *MicroTimeValueMut {
+	v := new(MicroTimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 3)
+	return v
 }
 
 // series is data about the Event series this event represents or nil if it's a singleton Event.
 func (d *EventDieMut) Series() *EventSeriesDieMut {
-	return diefields.ChildMut(d, eventFields.Get().Series)
+	return diefields.ChildMut(d, &eventFields, 4).(*EventSeriesDieMut)
 }
 
 // reportingController is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
 // This field cannot be empty for new Events.
-func (d *EventDieMut) ReportingController() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().ReportingController)
+func (d *EventDieMut) ReportingController() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 5)
+	return v
 }
 
 // reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`.
 // This field cannot be empty for new Events and it can have at most 128 characters.
-func (d *EventDieMut) ReportingInstance() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().ReportingInstance)
+func (d *EventDieMut) ReportingInstance() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 6)
+	return v
 }
 
 // action is what action was taken/failed regarding to the regarding object. It is machine-readable.
 // This field can have at most 128 characters.
-func (d *EventDieMut) Action() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().Action)
+func (d *EventDieMut) Action() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 7)
+	return v
 }
 
 // reason is why the action was taken. It is human-readable.
 // This field can have at most 128 characters.
-func (d *EventDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().Reason)
+func (d *EventDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 8)
+	return v
 }
 
 // regarding contains the object this Event is about. In most cases it's an Object reporting controller
 // implements, e.g. ReplicaSetController implements ReplicaSets and this event is emitted because
 // it acts on some changes in a ReplicaSet object.
 func (d *EventDieMut) Regarding() *diecorev1.ObjectReferenceDieMut {
-	return diefields.ChildMut(d, eventFields.Get().Regarding)
+	return diefields.ChildMut(d, &eventFields, 9).(*diecorev1.ObjectReferenceDieMut)
 }
 
 // related is the optional secondary object for more complex actions. E.g. when regarding object triggers
 // a creation or deletion of related object.
 func (d *EventDieMut) Related() *diecorev1.ObjectReferenceDieMut {
-	return diefields.ChildMut(d, eventFields.Get().Related)
+	return diefields.ChildMut(d, &eventFields, 10).(*diecorev1.ObjectReferenceDieMut)
 }
 
 // note is a human-readable description of the status of this operation.
 // Maximal length of the note is 1kB, but libraries should be prepared to
 // handle values up to 64kB.
-func (d *EventDieMut) Note() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().Note)
+func (d *EventDieMut) Note() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 11)
+	return v
 }
 
 // type is the type of this event (Normal, Warning), new types could be added in the future.
 // It is machine-readable.
-func (d *EventDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().Type)
+func (d *EventDieMut) Type() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 12)
+	return v
 }
 
 // deprecatedSource is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDieMut) DeprecatedSource() *diecorev1.EventSourceDieMut {
-	return diefields.ChildMut(d, eventFields.Get().DeprecatedSource)
+	return diefields.ChildMut(d, &eventFields, 13).(*diecorev1.EventSourceDieMut)
 }
 
 // deprecatedFirstTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDieMut) DeprecatedFirstTimestamp() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, eventFields.Get().DeprecatedFirstTimestamp)
+func (d *EventDieMut) DeprecatedFirstTimestamp() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 14)
+	return v
 }
 
 // deprecatedLastTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDieMut) DeprecatedLastTimestamp() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, eventFields.Get().DeprecatedLastTimestamp)
+func (d *EventDieMut) DeprecatedLastTimestamp() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 15)
+	return v
 }
 
 // deprecatedCount is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDieMut) DeprecatedCount() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, eventFields.Get().DeprecatedCount)
+func (d *EventDieMut) DeprecatedCount() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 16)
+	return v
 }
 
 // EventList is a list of Event objects.
@@ -349,7 +542,7 @@ func NewEventListMut(items ...*EventDieMut) *EventListDieMut {
 // EventSeriesDie is immutable: it reads.
 // [EventSeriesDieMut], its mutable die, also writes, as DieStamp passes it.
 type EventSeriesDie struct {
-	diebase.DieBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]
+	diebase.DieBase[*EventSeries, *EventSeriesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -357,53 +550,98 @@ type EventSeriesDie struct {
 
 // EventSeriesDieMut is the mutable die of [EventSeries]: see [EventSeriesDie].
 type EventSeriesDieMut struct {
-	diebase.DieMutBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]
+	diebase.DieMutBase[*EventSeries, *EventSeriesDie]
 }
 
-func (*EventSeriesDie) DieFrom(b diebase.DieBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]) *EventSeriesDie {
-	return &EventSeriesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EventSeriesDie) DieStamp(fn func(m *EventSeriesDieMut)) *EventSeriesDie {
+	m, out := new(EventSeriesDieMut), new(EventSeriesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EventSeriesDieMut) DieFrom(b diebase.DieMutBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]) *EventSeriesDieMut {
-	return &EventSeriesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EventSeriesDie) DieMutable() *EventSeriesDieMut {
+	m := new(EventSeriesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EventSeriesBlank = diebase.Blank[EventSeries, *EventSeriesDie, *EventSeriesDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EventSeriesDie) Equal(o *EventSeriesDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EventSeriesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type eventSeriesFieldsTable struct {
-	Count            diefields.Field[*EventSeries, int32]
-	LastObservedTime diefields.Field[*EventSeries, diemetav1.MicroTime]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EventSeriesDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EventSeriesDie) DieValue(*EventSeries) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EventSeriesDieMut) DieStamp(fn func(m *EventSeriesDieMut)) *EventSeriesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var eventSeriesFields = &diefields.Table[*eventSeriesFieldsTable]{Build: func() (f *eventSeriesFieldsTable) {
-	f = new(eventSeriesFieldsTable)
-	_ = annotated
-	f.Count = diefields.NewField[*EventSeries, int32]("count")
-	f.LastObservedTime = diefields.NewField[*EventSeries, diemetav1.MicroTime]("lastObservedTime")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EventSeriesDieMut) DieReadOnly() *EventSeriesDie {
+	out := new(EventSeriesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EventSeriesDieMut) Equal(o *EventSeriesDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EventSeriesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EventSeriesDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EventSeriesDieMut) DieValue(*EventSeries) {}
+
+var EventSeriesBlank = diebase.BlankOf(new(EventSeriesDie), nil)
+
+var eventSeriesFields = diefields.Table{Of: (*EventSeries)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "count", Type: (*int32)(nil)},
+	{Wire: "lastObservedTime", Type: (*diemetav1.MicroTime)(nil)},
 }}
 
 // count is the number of occurrences in this series up to the last heartbeat time.
-func (d *EventSeriesDie) Count() diefields.Value[int32] {
-	return diefields.ValueOf(d, eventSeriesFields.Get().Count)
+func (d *EventSeriesDie) Count() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 0)
+	return v
 }
 
 // lastObservedTime is the time when last Event from the series was seen before last heartbeat.
-func (d *EventSeriesDie) LastObservedTime() diefields.Value[diemetav1.MicroTime] {
-	return diefields.ValueOf(d, eventSeriesFields.Get().LastObservedTime)
+func (d *EventSeriesDie) LastObservedTime() *MicroTimeValue {
+	v := new(MicroTimeValue)
+	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 1)
+	return v
 }
 
 // count is the number of occurrences in this series up to the last heartbeat time.
-func (d *EventSeriesDieMut) Count() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, eventSeriesFields.Get().Count)
+func (d *EventSeriesDieMut) Count() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 0)
+	return v
 }
 
 // lastObservedTime is the time when last Event from the series was seen before last heartbeat.
-func (d *EventSeriesDieMut) LastObservedTime() diefields.ValueMut[diemetav1.MicroTime] {
-	return diefields.ValueMutOf(d, eventSeriesFields.Get().LastObservedTime)
+func (d *EventSeriesDieMut) LastObservedTime() *MicroTimeValueMut {
+	v := new(MicroTimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 1)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -449,6 +687,55 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Event": {Plural: "events", Singular: "event", Namespaced: true},
 })
 
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MicroTimeValue is the handle of a leaf of type diemetav1.MicroTime of an immutable die: see
+// [diefields.Value].
+type MicroTimeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MicroTimeValue) DieValue(*diemetav1.MicroTime) {}
+
+// Get returns a copy of the current value.
+func (v *MicroTimeValue) Get() diemetav1.MicroTime {
+	return diefields.ReadValue(&v.ValueBase).(diemetav1.MicroTime)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MicroTimeValue) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MicroTimeValueMut is the handle of a leaf of type diemetav1.MicroTime of a mutable die: see
+// [diefields.ValueMut].
+type MicroTimeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MicroTimeValueMut) DieValue(*diemetav1.MicroTime) {}
+
+// Get returns a copy of the current value.
+func (v *MicroTimeValueMut) Get() diemetav1.MicroTime {
+	return diefields.ReadValue(&v.ValueBase).(diemetav1.MicroTime)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MicroTimeValueMut) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *MicroTimeValueMut) DieReadOnly() *MicroTimeValue {
+	return &MicroTimeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *MicroTimeValueMut) Set(x diemetav1.MicroTime) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *MicroTimeValueMut) Replace(src diebase.LocatedAs[diemetav1.MicroTime]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/events/v1beta1",
@@ -469,7 +756,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/events/v1beta1",
 	},
 	Tables: func() {
-		eventFields.Get()
-		eventSeriesFields.Get()
+		eventFields.Build()
+		eventSeriesFields.Build()
 	},
 })

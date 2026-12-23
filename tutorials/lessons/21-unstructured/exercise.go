@@ -45,7 +45,7 @@ func WithPort(d *dieunstructured.Object, name string, port int64) *dieunstructur
 // widget's content can't hold them, such as a .spec that isn't an object.
 func Rescaled(d *dieunstructured.Object, replicas int64) (*dieunstructured.Object, error) {
 	// TODO(4): check .spec.replicas is writable, then set it, in a
-	// DieStampE of d.
+	// die.StampE of d.
 	return nil, nil
 }
 

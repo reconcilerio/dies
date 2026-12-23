@@ -21,9 +21,11 @@ limitations under the License.
 package v1beta2
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -44,7 +46,7 @@ import (
 // ExemptPriorityLevelConfigurationDie is immutable: it reads.
 // [ExemptPriorityLevelConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type ExemptPriorityLevelConfigurationDie struct {
-	diebase.DieBase[*ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]
+	diebase.DieBase[*ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -52,33 +54,82 @@ type ExemptPriorityLevelConfigurationDie struct {
 
 // ExemptPriorityLevelConfigurationDieMut is the mutable die of [ExemptPriorityLevelConfiguration]: see [ExemptPriorityLevelConfigurationDie].
 type ExemptPriorityLevelConfigurationDieMut struct {
-	diebase.DieMutBase[*ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]
+	diebase.DieMutBase[*ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie]
 }
 
-func (*ExemptPriorityLevelConfigurationDie) DieFrom(b diebase.DieBase[*ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]) *ExemptPriorityLevelConfigurationDie {
-	return &ExemptPriorityLevelConfigurationDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ExemptPriorityLevelConfigurationDie) DieStamp(fn func(m *ExemptPriorityLevelConfigurationDieMut)) *ExemptPriorityLevelConfigurationDie {
+	m, out := new(ExemptPriorityLevelConfigurationDieMut), new(ExemptPriorityLevelConfigurationDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ExemptPriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[*ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]) *ExemptPriorityLevelConfigurationDieMut {
-	return &ExemptPriorityLevelConfigurationDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ExemptPriorityLevelConfigurationDie) DieMutable() *ExemptPriorityLevelConfigurationDieMut {
+	m := new(ExemptPriorityLevelConfigurationDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ExemptPriorityLevelConfigurationBlank = diebase.Blank[ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type exemptPriorityLevelConfigurationFieldsTable struct {
-	NominalConcurrencyShares diefields.Field[*ExemptPriorityLevelConfiguration, *int32]
-	LendablePercent          diefields.Field[*ExemptPriorityLevelConfiguration, *int32]
+// Equal reports whether two dies have the same value and intent.
+func (d *ExemptPriorityLevelConfigurationDie) Equal(o *ExemptPriorityLevelConfigurationDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var exemptPriorityLevelConfigurationFields = &diefields.Table[*exemptPriorityLevelConfigurationFieldsTable]{Build: func() (f *exemptPriorityLevelConfigurationFieldsTable) {
-	f = new(exemptPriorityLevelConfigurationFieldsTable)
-	_ = annotated
-	f.NominalConcurrencyShares = diefields.NewField[*ExemptPriorityLevelConfiguration, *int32]("nominalConcurrencyShares")
-	f.LendablePercent = diefields.NewField[*ExemptPriorityLevelConfiguration, *int32]("lendablePercent")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *ExemptPriorityLevelConfigurationDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ExemptPriorityLevelConfigurationDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ExemptPriorityLevelConfigurationDie) DieValue(*ExemptPriorityLevelConfiguration) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ExemptPriorityLevelConfigurationDieMut) DieStamp(fn func(m *ExemptPriorityLevelConfigurationDieMut)) *ExemptPriorityLevelConfigurationDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ExemptPriorityLevelConfigurationDieMut) DieReadOnly() *ExemptPriorityLevelConfigurationDie {
+	out := new(ExemptPriorityLevelConfigurationDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ExemptPriorityLevelConfigurationDieMut) Equal(o *ExemptPriorityLevelConfigurationDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ExemptPriorityLevelConfigurationDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ExemptPriorityLevelConfigurationDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ExemptPriorityLevelConfigurationDieMut) DieValue(*ExemptPriorityLevelConfiguration) {}
+
+var ExemptPriorityLevelConfigurationBlank = diebase.BlankOf(new(ExemptPriorityLevelConfigurationDie), nil)
+
+var exemptPriorityLevelConfigurationFields = diefields.Table{Of: (*ExemptPriorityLevelConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "nominalConcurrencyShares", Type: (**int32)(nil)},
+	{Wire: "lendablePercent", Type: (**int32)(nil)},
 }}
 
 // nominalConcurrencyShares (NCS) contributes to the computation of the
@@ -95,8 +146,10 @@ var exemptPriorityLevelConfigurationFields = &diefields.Table[*exemptPriorityLev
 // Bigger numbers mean a larger nominal concurrency limit,
 // at the expense of every other priority level.
 // This field has a default value of zero.
-func (d *ExemptPriorityLevelConfigurationDie) NominalConcurrencyShares() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, exemptPriorityLevelConfigurationFields.Get().NominalConcurrencyShares)
+func (d *ExemptPriorityLevelConfigurationDie) NominalConcurrencyShares() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &exemptPriorityLevelConfigurationFields, 0)
+	return v
 }
 
 // lendablePercent prescribes the fraction of the level's NominalCL that
@@ -106,8 +159,10 @@ func (d *ExemptPriorityLevelConfigurationDie) NominalConcurrencyShares() diefiel
 // as this level's LendableConcurrencyLimit (LendableCL), is defined as follows.
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
-func (d *ExemptPriorityLevelConfigurationDie) LendablePercent() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, exemptPriorityLevelConfigurationFields.Get().LendablePercent)
+func (d *ExemptPriorityLevelConfigurationDie) LendablePercent() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &exemptPriorityLevelConfigurationFields, 1)
+	return v
 }
 
 // nominalConcurrencyShares (NCS) contributes to the computation of the
@@ -124,8 +179,10 @@ func (d *ExemptPriorityLevelConfigurationDie) LendablePercent() diefields.Option
 // Bigger numbers mean a larger nominal concurrency limit,
 // at the expense of every other priority level.
 // This field has a default value of zero.
-func (d *ExemptPriorityLevelConfigurationDieMut) NominalConcurrencyShares() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, exemptPriorityLevelConfigurationFields.Get().NominalConcurrencyShares)
+func (d *ExemptPriorityLevelConfigurationDieMut) NominalConcurrencyShares() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &exemptPriorityLevelConfigurationFields, 0)
+	return v
 }
 
 // lendablePercent prescribes the fraction of the level's NominalCL that
@@ -135,8 +192,10 @@ func (d *ExemptPriorityLevelConfigurationDieMut) NominalConcurrencyShares() dief
 // as this level's LendableConcurrencyLimit (LendableCL), is defined as follows.
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
-func (d *ExemptPriorityLevelConfigurationDieMut) LendablePercent() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, exemptPriorityLevelConfigurationFields.Get().LendablePercent)
+func (d *ExemptPriorityLevelConfigurationDieMut) LendablePercent() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &exemptPriorityLevelConfigurationFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -147,7 +206,7 @@ func (d *ExemptPriorityLevelConfigurationDieMut) LendablePercent() diefields.Opt
 // FlowDistinguisherMethodDie is immutable: it reads.
 // [FlowDistinguisherMethodDieMut], its mutable die, also writes, as DieStamp passes it.
 type FlowDistinguisherMethodDie struct {
-	diebase.DieBase[*FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]
+	diebase.DieBase[*FlowDistinguisherMethod, *FlowDistinguisherMethodDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -155,45 +214,95 @@ type FlowDistinguisherMethodDie struct {
 
 // FlowDistinguisherMethodDieMut is the mutable die of [FlowDistinguisherMethod]: see [FlowDistinguisherMethodDie].
 type FlowDistinguisherMethodDieMut struct {
-	diebase.DieMutBase[*FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]
+	diebase.DieMutBase[*FlowDistinguisherMethod, *FlowDistinguisherMethodDie]
 }
 
-func (*FlowDistinguisherMethodDie) DieFrom(b diebase.DieBase[*FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]) *FlowDistinguisherMethodDie {
-	return &FlowDistinguisherMethodDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *FlowDistinguisherMethodDie) DieStamp(fn func(m *FlowDistinguisherMethodDieMut)) *FlowDistinguisherMethodDie {
+	m, out := new(FlowDistinguisherMethodDieMut), new(FlowDistinguisherMethodDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*FlowDistinguisherMethodDieMut) DieFrom(b diebase.DieMutBase[*FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]) *FlowDistinguisherMethodDieMut {
-	return &FlowDistinguisherMethodDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *FlowDistinguisherMethodDie) DieMutable() *FlowDistinguisherMethodDieMut {
+	m := new(FlowDistinguisherMethodDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var FlowDistinguisherMethodBlank = diebase.Blank[FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type flowDistinguisherMethodFieldsTable struct {
-	Type diefields.Field[*FlowDistinguisherMethod, FlowDistinguisherMethodType]
+// Equal reports whether two dies have the same value and intent.
+func (d *FlowDistinguisherMethodDie) Equal(o *FlowDistinguisherMethodDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var flowDistinguisherMethodFields = &diefields.Table[*flowDistinguisherMethodFieldsTable]{Build: func() (f *flowDistinguisherMethodFieldsTable) {
-	f = new(flowDistinguisherMethodFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*FlowDistinguisherMethod, FlowDistinguisherMethodType]("type")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *FlowDistinguisherMethodDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *FlowDistinguisherMethodDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FlowDistinguisherMethodDie) DieValue(*FlowDistinguisherMethod) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *FlowDistinguisherMethodDieMut) DieStamp(fn func(m *FlowDistinguisherMethodDieMut)) *FlowDistinguisherMethodDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *FlowDistinguisherMethodDieMut) DieReadOnly() *FlowDistinguisherMethodDie {
+	out := new(FlowDistinguisherMethodDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *FlowDistinguisherMethodDieMut) Equal(o *FlowDistinguisherMethodDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *FlowDistinguisherMethodDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *FlowDistinguisherMethodDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FlowDistinguisherMethodDieMut) DieValue(*FlowDistinguisherMethod) {}
+
+var FlowDistinguisherMethodBlank = diebase.BlankOf(new(FlowDistinguisherMethodDie), nil)
+
+var flowDistinguisherMethodFields = diefields.Table{Of: (*FlowDistinguisherMethod)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*FlowDistinguisherMethodType)(nil)},
 }}
 
 // type is the type of flow distinguisher method
 // The supported types are "ByUser" and "ByNamespace".
 // Required.
-func (d *FlowDistinguisherMethodDie) Type() diefields.Value[FlowDistinguisherMethodType] {
-	return diefields.ValueOf(d, flowDistinguisherMethodFields.Get().Type)
+func (d *FlowDistinguisherMethodDie) Type() *FlowDistinguisherMethodTypeValue {
+	v := new(FlowDistinguisherMethodTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &flowDistinguisherMethodFields, 0)
+	return v
 }
 
 // type is the type of flow distinguisher method
 // The supported types are "ByUser" and "ByNamespace".
 // Required.
-func (d *FlowDistinguisherMethodDieMut) Type() diefields.ValueMut[FlowDistinguisherMethodType] {
-	return diefields.ValueMutOf(d, flowDistinguisherMethodFields.Get().Type)
+func (d *FlowDistinguisherMethodDieMut) Type() *FlowDistinguisherMethodTypeValueMut {
+	v := new(FlowDistinguisherMethodTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowDistinguisherMethodFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -205,7 +314,7 @@ func (d *FlowDistinguisherMethodDieMut) Type() diefields.ValueMut[FlowDistinguis
 // FlowSchemaDie is immutable: it reads.
 // [FlowSchemaDieMut], its mutable die, also writes, as DieStamp passes it.
 type FlowSchemaDie struct {
-	diebase.DieObjectBase[*FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]
+	diebase.DieBase[*FlowSchema, *FlowSchemaDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -213,39 +322,203 @@ type FlowSchemaDie struct {
 
 // FlowSchemaDieMut is the mutable die of [FlowSchema]: see [FlowSchemaDie].
 type FlowSchemaDieMut struct {
-	diebase.DieObjectMutBase[*FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]
+	diebase.DieMutBase[*FlowSchema, *FlowSchemaDie]
 }
 
-func (*FlowSchemaDie) DieFrom(b diebase.DieBase[*FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]) *FlowSchemaDie {
-	return &FlowSchemaDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *FlowSchemaDie) DieStamp(fn func(m *FlowSchemaDieMut)) *FlowSchemaDie {
+	m, out := new(FlowSchemaDieMut), new(FlowSchemaDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*FlowSchemaDieMut) DieFrom(b diebase.DieMutBase[*FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]) *FlowSchemaDieMut {
-	return &FlowSchemaDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *FlowSchemaDie) DieMutable() *FlowSchemaDieMut {
+	m := new(FlowSchemaDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var FlowSchemaBlank = diebase.BlankOf[FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut](FlowSchema{TypeMeta: metav1.TypeMeta{APIVersion: "flowcontrol.apiserver.k8s.io/v1beta2", Kind: "FlowSchema"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *FlowSchemaDie) Equal(o *FlowSchemaDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *FlowSchemaDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type flowSchemaFieldsTable struct {
-	Kind       diefields.Field[*FlowSchema, string]
-	APIVersion diefields.Field[*FlowSchema, string]
-	Metadata   diefields.Struct[*FlowSchema, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*FlowSchema, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]
-	Status     diefields.Struct[*FlowSchema, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *FlowSchemaDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *FlowSchemaDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *FlowSchemaDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *FlowSchemaDie) GetObjectMeta() metav1.Object { return d }
+func (d *FlowSchemaDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *FlowSchemaDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *FlowSchemaDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *FlowSchemaDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *FlowSchemaDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *FlowSchemaDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *FlowSchemaDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *FlowSchemaDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *FlowSchemaDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *FlowSchemaDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *FlowSchemaDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *FlowSchemaDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *FlowSchemaDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *FlowSchemaDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *FlowSchemaDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *FlowSchemaDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *FlowSchemaDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *FlowSchemaDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *FlowSchemaDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *FlowSchemaDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *FlowSchemaDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *FlowSchemaDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *FlowSchemaDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *FlowSchemaDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *FlowSchemaDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *FlowSchemaDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *FlowSchemaDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *FlowSchemaDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *FlowSchemaDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *FlowSchemaDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var flowSchemaFields = &diefields.Table[*flowSchemaFieldsTable]{Build: func() (f *flowSchemaFieldsTable) {
-	f = new(flowSchemaFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*FlowSchema, string]("kind")
-	f.APIVersion = diefields.NewField[*FlowSchema, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*FlowSchema, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*FlowSchema, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*FlowSchema, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FlowSchemaDie) DieValue(*FlowSchema) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *FlowSchemaDieMut) DieStamp(fn func(m *FlowSchemaDieMut)) *FlowSchemaDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *FlowSchemaDieMut) DieReadOnly() *FlowSchemaDie {
+	out := new(FlowSchemaDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *FlowSchemaDieMut) Equal(o *FlowSchemaDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *FlowSchemaDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *FlowSchemaDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *FlowSchemaDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *FlowSchemaDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *FlowSchemaDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *FlowSchemaDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *FlowSchemaDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *FlowSchemaDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *FlowSchemaDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *FlowSchemaDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *FlowSchemaDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *FlowSchemaDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *FlowSchemaDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *FlowSchemaDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *FlowSchemaDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *FlowSchemaDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *FlowSchemaDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *FlowSchemaDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *FlowSchemaDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *FlowSchemaDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *FlowSchemaDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *FlowSchemaDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *FlowSchemaDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *FlowSchemaDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *FlowSchemaDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *FlowSchemaDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *FlowSchemaDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *FlowSchemaDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *FlowSchemaDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *FlowSchemaDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *FlowSchemaDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *FlowSchemaDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *FlowSchemaDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *FlowSchemaDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *FlowSchemaDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FlowSchemaDieMut) DieValue(*FlowSchema) {}
+
+var FlowSchemaBlank = diebase.BlankOf(new(FlowSchemaDie), FlowSchema{TypeMeta: metav1.TypeMeta{APIVersion: "flowcontrol.apiserver.k8s.io/v1beta2", Kind: "FlowSchema"}})
+
+var flowSchemaFields = diefields.Table{Of: (*FlowSchema)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*FlowSchemaSpecDie)(nil), DieMut: (*FlowSchemaSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*FlowSchemaStatusDie)(nil), DieMut: (*FlowSchemaStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -253,34 +526,38 @@ var flowSchemaFields = &diefields.Table[*flowSchemaFieldsTable]{Build: func() (f
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *FlowSchemaDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, flowSchemaFields.Get().Kind)
+func (d *FlowSchemaDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *FlowSchemaDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, flowSchemaFields.Get().APIVersion)
+func (d *FlowSchemaDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *FlowSchemaDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, flowSchemaFields.Get().Metadata)
+	return diefields.Child(d, &flowSchemaFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of the desired behavior of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDie) Spec() *FlowSchemaSpecDie {
-	return diefields.Child(d, flowSchemaFields.Get().Spec)
+	return diefields.Child(d, &flowSchemaFields, 3).(*FlowSchemaSpecDie)
 }
 
 // status is the current status of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDie) Status() *FlowSchemaStatusDie {
-	return diefields.Child(d, flowSchemaFields.Get().Status)
+	return diefields.Child(d, &flowSchemaFields, 4).(*FlowSchemaStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -288,34 +565,38 @@ func (d *FlowSchemaDie) Status() *FlowSchemaStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *FlowSchemaDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, flowSchemaFields.Get().Kind)
+func (d *FlowSchemaDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *FlowSchemaDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, flowSchemaFields.Get().APIVersion)
+func (d *FlowSchemaDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *FlowSchemaDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, flowSchemaFields.Get().Metadata)
+	return diefields.ChildMut(d, &flowSchemaFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of the desired behavior of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDieMut) Spec() *FlowSchemaSpecDieMut {
-	return diefields.ChildMut(d, flowSchemaFields.Get().Spec)
+	return diefields.ChildMut(d, &flowSchemaFields, 3).(*FlowSchemaSpecDieMut)
 }
 
 // status is the current status of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDieMut) Status() *FlowSchemaStatusDieMut {
-	return diefields.ChildMut(d, flowSchemaFields.Get().Status)
+	return diefields.ChildMut(d, &flowSchemaFields, 4).(*FlowSchemaStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -326,7 +607,7 @@ func (d *FlowSchemaDieMut) Status() *FlowSchemaStatusDieMut {
 // FlowSchemaConditionDie is immutable: it reads.
 // [FlowSchemaConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type FlowSchemaConditionDie struct {
-	diebase.DieBase[*FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]
+	diebase.DieBase[*FlowSchemaCondition, *FlowSchemaConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -334,93 +615,151 @@ type FlowSchemaConditionDie struct {
 
 // FlowSchemaConditionDieMut is the mutable die of [FlowSchemaCondition]: see [FlowSchemaConditionDie].
 type FlowSchemaConditionDieMut struct {
-	diebase.DieMutBase[*FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]
+	diebase.DieMutBase[*FlowSchemaCondition, *FlowSchemaConditionDie]
 }
 
-func (*FlowSchemaConditionDie) DieFrom(b diebase.DieBase[*FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]) *FlowSchemaConditionDie {
-	return &FlowSchemaConditionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *FlowSchemaConditionDie) DieStamp(fn func(m *FlowSchemaConditionDieMut)) *FlowSchemaConditionDie {
+	m, out := new(FlowSchemaConditionDieMut), new(FlowSchemaConditionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*FlowSchemaConditionDieMut) DieFrom(b diebase.DieMutBase[*FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]) *FlowSchemaConditionDieMut {
-	return &FlowSchemaConditionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *FlowSchemaConditionDie) DieMutable() *FlowSchemaConditionDieMut {
+	m := new(FlowSchemaConditionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var FlowSchemaConditionBlank = diebase.Blank[FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *FlowSchemaConditionDie) Equal(o *FlowSchemaConditionDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *FlowSchemaConditionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type flowSchemaConditionFieldsTable struct {
-	Type               diefields.Field[*FlowSchemaCondition, FlowSchemaConditionType]
-	Status             diefields.Field[*FlowSchemaCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[*FlowSchemaCondition, diemetav1.Time]
-	Reason             diefields.Field[*FlowSchemaCondition, string]
-	Message            diefields.Field[*FlowSchemaCondition, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *FlowSchemaConditionDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FlowSchemaConditionDie) DieValue(*FlowSchemaCondition) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *FlowSchemaConditionDieMut) DieStamp(fn func(m *FlowSchemaConditionDieMut)) *FlowSchemaConditionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var flowSchemaConditionFields = &diefields.Table[*flowSchemaConditionFieldsTable]{Build: func() (f *flowSchemaConditionFieldsTable) {
-	f = new(flowSchemaConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*FlowSchemaCondition, FlowSchemaConditionType]("type")
-	f.Status = diefields.NewField[*FlowSchemaCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[*FlowSchemaCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*FlowSchemaCondition, string]("reason")
-	f.Message = diefields.NewField[*FlowSchemaCondition, string]("message")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *FlowSchemaConditionDieMut) DieReadOnly() *FlowSchemaConditionDie {
+	out := new(FlowSchemaConditionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *FlowSchemaConditionDieMut) Equal(o *FlowSchemaConditionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *FlowSchemaConditionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *FlowSchemaConditionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FlowSchemaConditionDieMut) DieValue(*FlowSchemaCondition) {}
+
+var FlowSchemaConditionBlank = diebase.BlankOf(new(FlowSchemaConditionDie), nil)
+
+var flowSchemaConditionFields = diefields.Table{Of: (*FlowSchemaCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*FlowSchemaConditionType)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // type is the type of the condition.
 // Required.
-func (d *FlowSchemaConditionDie) Type() diefields.Value[FlowSchemaConditionType] {
-	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Type)
+func (d *FlowSchemaConditionDie) Type() *FlowSchemaConditionTypeValue {
+	v := new(FlowSchemaConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
-func (d *FlowSchemaConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Status)
+func (d *FlowSchemaConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *FlowSchemaConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, flowSchemaConditionFields.Get().LastTransitionTime)
+func (d *FlowSchemaConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 2)
+	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *FlowSchemaConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Reason)
+func (d *FlowSchemaConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *FlowSchemaConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Message)
+func (d *FlowSchemaConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 4)
+	return v
 }
 
 // type is the type of the condition.
 // Required.
-func (d *FlowSchemaConditionDieMut) Type() diefields.ValueMut[FlowSchemaConditionType] {
-	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Type)
+func (d *FlowSchemaConditionDieMut) Type() *FlowSchemaConditionTypeValueMut {
+	v := new(FlowSchemaConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
-func (d *FlowSchemaConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Status)
+func (d *FlowSchemaConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *FlowSchemaConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().LastTransitionTime)
+func (d *FlowSchemaConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 2)
+	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *FlowSchemaConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Reason)
+func (d *FlowSchemaConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *FlowSchemaConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Message)
+func (d *FlowSchemaConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 4)
+	return v
 }
 
 // FlowSchemaList is a list of FlowSchema objects.
@@ -453,7 +792,7 @@ func NewFlowSchemaListMut(items ...*FlowSchemaDieMut) *FlowSchemaListDieMut {
 // FlowSchemaSpecDie is immutable: it reads.
 // [FlowSchemaSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type FlowSchemaSpecDie struct {
-	diebase.DieBase[*FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]
+	diebase.DieBase[*FlowSchemaSpec, *FlowSchemaSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -461,93 +800,132 @@ type FlowSchemaSpecDie struct {
 
 // FlowSchemaSpecDieMut is the mutable die of [FlowSchemaSpec]: see [FlowSchemaSpecDie].
 type FlowSchemaSpecDieMut struct {
-	diebase.DieMutBase[*FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]
+	diebase.DieMutBase[*FlowSchemaSpec, *FlowSchemaSpecDie]
 }
 
-func (*FlowSchemaSpecDie) DieFrom(b diebase.DieBase[*FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]) *FlowSchemaSpecDie {
-	return &FlowSchemaSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *FlowSchemaSpecDie) DieStamp(fn func(m *FlowSchemaSpecDieMut)) *FlowSchemaSpecDie {
+	m, out := new(FlowSchemaSpecDieMut), new(FlowSchemaSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*FlowSchemaSpecDieMut) DieFrom(b diebase.DieMutBase[*FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]) *FlowSchemaSpecDieMut {
-	return &FlowSchemaSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *FlowSchemaSpecDie) DieMutable() *FlowSchemaSpecDieMut {
+	m := new(FlowSchemaSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var FlowSchemaSpecBlank = diebase.Blank[FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *FlowSchemaSpecDie) Equal(o *FlowSchemaSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *FlowSchemaSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type flowSchemaSpecFieldsTable struct {
-	PriorityLevelConfiguration diefields.Struct[*FlowSchemaSpec, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]
-	MatchingPrecedence         diefields.Field[*FlowSchemaSpec, int32]
-	DistinguisherMethod        diefields.Struct[*FlowSchemaSpec, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]
-	Rules                      diefields.ListField[*FlowSchemaSpec, PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *FlowSchemaSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FlowSchemaSpecDie) DieValue(*FlowSchemaSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *FlowSchemaSpecDieMut) DieStamp(fn func(m *FlowSchemaSpecDieMut)) *FlowSchemaSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var flowSchemaSpecFields = &diefields.Table[*flowSchemaSpecFieldsTable]{Build: func() (f *flowSchemaSpecFieldsTable) {
-	f = new(flowSchemaSpecFieldsTable)
-	_ = annotated
-	f.PriorityLevelConfiguration = diefields.NewStruct[*FlowSchemaSpec, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]("priorityLevelConfiguration")
-	f.MatchingPrecedence = diefields.NewField[*FlowSchemaSpec, int32]("matchingPrecedence")
-	f.DistinguisherMethod = diefields.NewStruct[*FlowSchemaSpec, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]("distinguisherMethod")
-	f.Rules = diefields.NewList[*FlowSchemaSpec, PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]("rules")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *FlowSchemaSpecDieMut) DieReadOnly() *FlowSchemaSpecDie {
+	out := new(FlowSchemaSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *FlowSchemaSpecDieMut) Equal(o *FlowSchemaSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *FlowSchemaSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *FlowSchemaSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FlowSchemaSpecDieMut) DieValue(*FlowSchemaSpec) {}
+
+var FlowSchemaSpecBlank = diebase.BlankOf(new(FlowSchemaSpecDie), nil)
+
+var flowSchemaSpecFields = diefields.Table{Of: (*FlowSchemaSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "priorityLevelConfiguration", Kind: diefields.Struct, Die: (*PriorityLevelConfigurationReferenceDie)(nil), DieMut: (*PriorityLevelConfigurationReferenceDieMut)(nil)},
+	{Wire: "matchingPrecedence", Type: (*int32)(nil)},
+	{Wire: "distinguisherMethod", Kind: diefields.Struct, Die: (*FlowDistinguisherMethodDie)(nil), DieMut: (*FlowDistinguisherMethodDieMut)(nil)},
+	{Wire: "rules", Kind: diefields.Items, Type: (*PolicyRulesWithSubjects)(nil), Die: (*PolicyRulesWithSubjectsDie)(nil), DieMut: (*PolicyRulesWithSubjectsDieMut)(nil)},
 }}
 
 // priorityLevelConfiguration should reference a PriorityLevelConfiguration in the cluster. If the reference cannot
 // be resolved, the FlowSchema will be ignored and marked as invalid in its status.
 // Required.
 func (d *FlowSchemaSpecDie) PriorityLevelConfiguration() *PriorityLevelConfigurationReferenceDie {
-	return diefields.Child(d, flowSchemaSpecFields.Get().PriorityLevelConfiguration)
+	return diefields.Child(d, &flowSchemaSpecFields, 0).(*PriorityLevelConfigurationReferenceDie)
 }
 
 // matchingPrecedence is used to choose among the FlowSchemas that match a given request. The chosen
 // FlowSchema is among those with the numerically lowest (which we take to be logically highest)
 // MatchingPrecedence.  Each MatchingPrecedence value must be ranged in [1,10000].
 // Note that if the precedence is not specified, it will be set to 1000 as default.
-func (d *FlowSchemaSpecDie) MatchingPrecedence() diefields.Value[int32] {
-	return diefields.ValueOf(d, flowSchemaSpecFields.Get().MatchingPrecedence)
+func (d *FlowSchemaSpecDie) MatchingPrecedence() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaSpecFields, 1)
+	return v
 }
 
 // distinguisherMethod defines how to compute the flow distinguisher for requests that match this schema.
 // `nil` specifies that the distinguisher is disabled and thus will always be the empty string.
 func (d *FlowSchemaSpecDie) DistinguisherMethod() *FlowDistinguisherMethodDie {
-	return diefields.Child(d, flowSchemaSpecFields.Get().DistinguisherMethod)
+	return diefields.Child(d, &flowSchemaSpecFields, 2).(*FlowDistinguisherMethodDie)
 }
 
 // rules describes which requests will match this flow schema. This FlowSchema matches a request if and only if
 // at least one member of rules matches the request.
 // if it is an empty slice, there will be no requests matching the FlowSchema.
-func (d *FlowSchemaSpecDie) Rules() *diefields.List[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie] {
-	return diefields.ListOf(d, flowSchemaSpecFields.Get().Rules)
+func (d *FlowSchemaSpecDie) Rules() *PolicyRulesWithSubjectsItems {
+	return &PolicyRulesWithSubjectsItems{ListBase: diefields.ListOf(d, &flowSchemaSpecFields, 3)}
 }
 
 // priorityLevelConfiguration should reference a PriorityLevelConfiguration in the cluster. If the reference cannot
 // be resolved, the FlowSchema will be ignored and marked as invalid in its status.
 // Required.
 func (d *FlowSchemaSpecDieMut) PriorityLevelConfiguration() *PriorityLevelConfigurationReferenceDieMut {
-	return diefields.ChildMut(d, flowSchemaSpecFields.Get().PriorityLevelConfiguration)
+	return diefields.ChildMut(d, &flowSchemaSpecFields, 0).(*PriorityLevelConfigurationReferenceDieMut)
 }
 
 // matchingPrecedence is used to choose among the FlowSchemas that match a given request. The chosen
 // FlowSchema is among those with the numerically lowest (which we take to be logically highest)
 // MatchingPrecedence.  Each MatchingPrecedence value must be ranged in [1,10000].
 // Note that if the precedence is not specified, it will be set to 1000 as default.
-func (d *FlowSchemaSpecDieMut) MatchingPrecedence() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, flowSchemaSpecFields.Get().MatchingPrecedence)
+func (d *FlowSchemaSpecDieMut) MatchingPrecedence() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaSpecFields, 1)
+	return v
 }
 
 // distinguisherMethod defines how to compute the flow distinguisher for requests that match this schema.
 // `nil` specifies that the distinguisher is disabled and thus will always be the empty string.
 func (d *FlowSchemaSpecDieMut) DistinguisherMethod() *FlowDistinguisherMethodDieMut {
-	return diefields.ChildMut(d, flowSchemaSpecFields.Get().DistinguisherMethod)
+	return diefields.ChildMut(d, &flowSchemaSpecFields, 2).(*FlowDistinguisherMethodDieMut)
 }
 
 // rules describes which requests will match this flow schema. This FlowSchema matches a request if and only if
 // at least one member of rules matches the request.
 // if it is an empty slice, there will be no requests matching the FlowSchema.
-func (d *FlowSchemaSpecDieMut) Rules() *diefields.ListMut[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut] {
-	return diefields.ListMutOf(d, flowSchemaSpecFields.Get().Rules)
+func (d *FlowSchemaSpecDieMut) Rules() *PolicyRulesWithSubjectsItemsMut {
+	return &PolicyRulesWithSubjectsItemsMut{ListMutBase: diefields.ListMutOf(d, &flowSchemaSpecFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -558,7 +936,7 @@ func (d *FlowSchemaSpecDieMut) Rules() *diefields.ListMut[PolicyRulesWithSubject
 // FlowSchemaStatusDie is immutable: it reads.
 // [FlowSchemaStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type FlowSchemaStatusDie struct {
-	diebase.DieBase[*FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]
+	diebase.DieBase[*FlowSchemaStatus, *FlowSchemaStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -566,41 +944,79 @@ type FlowSchemaStatusDie struct {
 
 // FlowSchemaStatusDieMut is the mutable die of [FlowSchemaStatus]: see [FlowSchemaStatusDie].
 type FlowSchemaStatusDieMut struct {
-	diebase.DieMutBase[*FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]
+	diebase.DieMutBase[*FlowSchemaStatus, *FlowSchemaStatusDie]
 }
 
-func (*FlowSchemaStatusDie) DieFrom(b diebase.DieBase[*FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]) *FlowSchemaStatusDie {
-	return &FlowSchemaStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *FlowSchemaStatusDie) DieStamp(fn func(m *FlowSchemaStatusDieMut)) *FlowSchemaStatusDie {
+	m, out := new(FlowSchemaStatusDieMut), new(FlowSchemaStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*FlowSchemaStatusDieMut) DieFrom(b diebase.DieMutBase[*FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]) *FlowSchemaStatusDieMut {
-	return &FlowSchemaStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *FlowSchemaStatusDie) DieMutable() *FlowSchemaStatusDieMut {
+	m := new(FlowSchemaStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var FlowSchemaStatusBlank = diebase.Blank[FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *FlowSchemaStatusDie) Equal(o *FlowSchemaStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *FlowSchemaStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type flowSchemaStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*FlowSchemaStatus, FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut, FlowSchemaConditionType]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *FlowSchemaStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FlowSchemaStatusDie) DieValue(*FlowSchemaStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *FlowSchemaStatusDieMut) DieStamp(fn func(m *FlowSchemaStatusDieMut)) *FlowSchemaStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var flowSchemaStatusFields = &diefields.Table[*flowSchemaStatusFieldsTable]{Build: func() (f *flowSchemaStatusFieldsTable) {
-	f = new(flowSchemaStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*FlowSchemaStatus, FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]("conditions", func(k FlowSchemaConditionType) []any { return []any{k} }, func(e FlowSchemaCondition) FlowSchemaConditionType { return e.Type })
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *FlowSchemaStatusDieMut) DieReadOnly() *FlowSchemaStatusDie {
+	out := new(FlowSchemaStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *FlowSchemaStatusDieMut) Equal(o *FlowSchemaStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *FlowSchemaStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *FlowSchemaStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FlowSchemaStatusDieMut) DieValue(*FlowSchemaStatus) {}
+
+var FlowSchemaStatusBlank = diebase.BlankOf(new(FlowSchemaStatusDie), nil)
+
+var flowSchemaStatusFields = diefields.Table{Of: (*FlowSchemaStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*FlowSchemaCondition)(nil), Die: (*FlowSchemaConditionDie)(nil), DieMut: (*FlowSchemaConditionDieMut)(nil)},
 }}
 
 // `conditions` is a list of the current states of FlowSchema.
 func (d *FlowSchemaStatusDie) Conditions() *FlowSchemaConditionListMap {
-	return diefields.ListMapOf(d, flowSchemaStatusFields.Get().Conditions)
+	return &FlowSchemaConditionListMap{ListMapBase: diefields.ListMapOf(d, &flowSchemaStatusFields, 0)}
 }
 
 // `conditions` is a list of the current states of FlowSchema.
 func (d *FlowSchemaStatusDieMut) Conditions() *FlowSchemaConditionListMapMut {
-	return diefields.ListMapMutOf(d, flowSchemaStatusFields.Get().Conditions)
+	return &FlowSchemaConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &flowSchemaStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -611,7 +1027,7 @@ func (d *FlowSchemaStatusDieMut) Conditions() *FlowSchemaConditionListMapMut {
 // GroupSubjectDie is immutable: it reads.
 // [GroupSubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type GroupSubjectDie struct {
-	diebase.DieBase[*GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]
+	diebase.DieBase[*GroupSubject, *GroupSubjectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -619,47 +1035,89 @@ type GroupSubjectDie struct {
 
 // GroupSubjectDieMut is the mutable die of [GroupSubject]: see [GroupSubjectDie].
 type GroupSubjectDieMut struct {
-	diebase.DieMutBase[*GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]
+	diebase.DieMutBase[*GroupSubject, *GroupSubjectDie]
 }
 
-func (*GroupSubjectDie) DieFrom(b diebase.DieBase[*GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]) *GroupSubjectDie {
-	return &GroupSubjectDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *GroupSubjectDie) DieStamp(fn func(m *GroupSubjectDieMut)) *GroupSubjectDie {
+	m, out := new(GroupSubjectDieMut), new(GroupSubjectDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*GroupSubjectDieMut) DieFrom(b diebase.DieMutBase[*GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]) *GroupSubjectDieMut {
-	return &GroupSubjectDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *GroupSubjectDie) DieMutable() *GroupSubjectDieMut {
+	m := new(GroupSubjectDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var GroupSubjectBlank = diebase.Blank[GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *GroupSubjectDie) Equal(o *GroupSubjectDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *GroupSubjectDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type groupSubjectFieldsTable struct {
-	Name diefields.Field[*GroupSubject, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *GroupSubjectDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GroupSubjectDie) DieValue(*GroupSubject) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *GroupSubjectDieMut) DieStamp(fn func(m *GroupSubjectDieMut)) *GroupSubjectDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var groupSubjectFields = &diefields.Table[*groupSubjectFieldsTable]{Build: func() (f *groupSubjectFieldsTable) {
-	f = new(groupSubjectFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*GroupSubject, string]("name")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *GroupSubjectDieMut) DieReadOnly() *GroupSubjectDie {
+	out := new(GroupSubjectDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *GroupSubjectDieMut) Equal(o *GroupSubjectDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GroupSubjectDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *GroupSubjectDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GroupSubjectDieMut) DieValue(*GroupSubject) {}
+
+var GroupSubjectBlank = diebase.BlankOf(new(GroupSubjectDie), nil)
+
+var groupSubjectFields = diefields.Table{Of: (*GroupSubject)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name is the user group that matches, or "*" to match all user groups.
 // See https://github.com/kubernetes/apiserver/blob/master/pkg/authentication/user/user.go for some
 // well-known group names.
 // Required.
-func (d *GroupSubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, groupSubjectFields.Get().Name)
+func (d *GroupSubjectDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &groupSubjectFields, 0)
+	return v
 }
 
 // name is the user group that matches, or "*" to match all user groups.
 // See https://github.com/kubernetes/apiserver/blob/master/pkg/authentication/user/user.go for some
 // well-known group names.
 // Required.
-func (d *GroupSubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupSubjectFields.Get().Name)
+func (d *GroupSubjectDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &groupSubjectFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -670,7 +1128,7 @@ func (d *GroupSubjectDieMut) Name() diefields.ValueMut[string] {
 // LimitResponseDie is immutable: it reads.
 // [LimitResponseDieMut], its mutable die, also writes, as DieStamp passes it.
 type LimitResponseDie struct {
-	diebase.DieBase[*LimitResponse, *LimitResponseDie, *LimitResponseDieMut]
+	diebase.DieBase[*LimitResponse, *LimitResponseDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -678,33 +1136,70 @@ type LimitResponseDie struct {
 
 // LimitResponseDieMut is the mutable die of [LimitResponse]: see [LimitResponseDie].
 type LimitResponseDieMut struct {
-	diebase.DieMutBase[*LimitResponse, *LimitResponseDie, *LimitResponseDieMut]
+	diebase.DieMutBase[*LimitResponse, *LimitResponseDie]
 }
 
-func (*LimitResponseDie) DieFrom(b diebase.DieBase[*LimitResponse, *LimitResponseDie, *LimitResponseDieMut]) *LimitResponseDie {
-	return &LimitResponseDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *LimitResponseDie) DieStamp(fn func(m *LimitResponseDieMut)) *LimitResponseDie {
+	m, out := new(LimitResponseDieMut), new(LimitResponseDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*LimitResponseDieMut) DieFrom(b diebase.DieMutBase[*LimitResponse, *LimitResponseDie, *LimitResponseDieMut]) *LimitResponseDieMut {
-	return &LimitResponseDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *LimitResponseDie) DieMutable() *LimitResponseDieMut {
+	m := new(LimitResponseDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var LimitResponseBlank = diebase.Blank[LimitResponse, *LimitResponseDie, *LimitResponseDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *LimitResponseDie) Equal(o *LimitResponseDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *LimitResponseDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type limitResponseFieldsTable struct {
-	Type    diefields.Field[*LimitResponse, LimitResponseType]
-	Queuing diefields.Struct[*LimitResponse, *QueuingConfigurationDie, *QueuingConfigurationDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *LimitResponseDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LimitResponseDie) DieValue(*LimitResponse) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *LimitResponseDieMut) DieStamp(fn func(m *LimitResponseDieMut)) *LimitResponseDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var limitResponseFields = &diefields.Table[*limitResponseFieldsTable]{Build: func() (f *limitResponseFieldsTable) {
-	f = new(limitResponseFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*LimitResponse, LimitResponseType]("type")
-	f.Queuing = diefields.NewStruct[*LimitResponse, *QueuingConfigurationDie, *QueuingConfigurationDieMut]("queuing")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *LimitResponseDieMut) DieReadOnly() *LimitResponseDie {
+	out := new(LimitResponseDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *LimitResponseDieMut) Equal(o *LimitResponseDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LimitResponseDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *LimitResponseDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LimitResponseDieMut) DieValue(*LimitResponse) {}
+
+var LimitResponseBlank = diebase.BlankOf(new(LimitResponseDie), nil)
+
+var limitResponseFields = diefields.Table{Of: (*LimitResponse)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*LimitResponseType)(nil)},
+	{Wire: "queuing", Kind: diefields.Struct, Die: (*QueuingConfigurationDie)(nil), DieMut: (*QueuingConfigurationDieMut)(nil)},
 }}
 
 // type is "Queue" or "Reject".
@@ -714,14 +1209,16 @@ var limitResponseFields = &diefields.Table[*limitResponseFieldsTable]{Build: fun
 // "Reject" means that requests that can not be executed upon arrival
 // are rejected.
 // Required.
-func (d *LimitResponseDie) Type() diefields.Value[LimitResponseType] {
-	return diefields.ValueOf(d, limitResponseFields.Get().Type)
+func (d *LimitResponseDie) Type() *LimitResponseTypeValue {
+	v := new(LimitResponseTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &limitResponseFields, 0)
+	return v
 }
 
 // queuing holds the configuration parameters for queuing.
 // This field may be non-empty only if `type` is `"Queue"`.
 func (d *LimitResponseDie) Queuing() *QueuingConfigurationDie {
-	return diefields.Child(d, limitResponseFields.Get().Queuing)
+	return diefields.Child(d, &limitResponseFields, 1).(*QueuingConfigurationDie)
 }
 
 // type is "Queue" or "Reject".
@@ -731,14 +1228,16 @@ func (d *LimitResponseDie) Queuing() *QueuingConfigurationDie {
 // "Reject" means that requests that can not be executed upon arrival
 // are rejected.
 // Required.
-func (d *LimitResponseDieMut) Type() diefields.ValueMut[LimitResponseType] {
-	return diefields.ValueMutOf(d, limitResponseFields.Get().Type)
+func (d *LimitResponseDieMut) Type() *LimitResponseTypeValueMut {
+	v := new(LimitResponseTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &limitResponseFields, 0)
+	return v
 }
 
 // queuing holds the configuration parameters for queuing.
 // This field may be non-empty only if `type` is `"Queue"`.
 func (d *LimitResponseDieMut) Queuing() *QueuingConfigurationDieMut {
-	return diefields.ChildMut(d, limitResponseFields.Get().Queuing)
+	return diefields.ChildMut(d, &limitResponseFields, 1).(*QueuingConfigurationDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -752,7 +1251,7 @@ func (d *LimitResponseDieMut) Queuing() *QueuingConfigurationDieMut {
 // LimitedPriorityLevelConfigurationDie is immutable: it reads.
 // [LimitedPriorityLevelConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type LimitedPriorityLevelConfigurationDie struct {
-	diebase.DieBase[*LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]
+	diebase.DieBase[*LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -760,37 +1259,84 @@ type LimitedPriorityLevelConfigurationDie struct {
 
 // LimitedPriorityLevelConfigurationDieMut is the mutable die of [LimitedPriorityLevelConfiguration]: see [LimitedPriorityLevelConfigurationDie].
 type LimitedPriorityLevelConfigurationDieMut struct {
-	diebase.DieMutBase[*LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]
+	diebase.DieMutBase[*LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie]
 }
 
-func (*LimitedPriorityLevelConfigurationDie) DieFrom(b diebase.DieBase[*LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]) *LimitedPriorityLevelConfigurationDie {
-	return &LimitedPriorityLevelConfigurationDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *LimitedPriorityLevelConfigurationDie) DieStamp(fn func(m *LimitedPriorityLevelConfigurationDieMut)) *LimitedPriorityLevelConfigurationDie {
+	m, out := new(LimitedPriorityLevelConfigurationDieMut), new(LimitedPriorityLevelConfigurationDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*LimitedPriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[*LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]) *LimitedPriorityLevelConfigurationDieMut {
-	return &LimitedPriorityLevelConfigurationDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *LimitedPriorityLevelConfigurationDie) DieMutable() *LimitedPriorityLevelConfigurationDieMut {
+	m := new(LimitedPriorityLevelConfigurationDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var LimitedPriorityLevelConfigurationBlank = diebase.Blank[LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type limitedPriorityLevelConfigurationFieldsTable struct {
-	AssuredConcurrencyShares diefields.Field[*LimitedPriorityLevelConfiguration, int32]
-	LimitResponse            diefields.Struct[*LimitedPriorityLevelConfiguration, *LimitResponseDie, *LimitResponseDieMut]
-	LendablePercent          diefields.Field[*LimitedPriorityLevelConfiguration, *int32]
-	BorrowingLimitPercent    diefields.Field[*LimitedPriorityLevelConfiguration, *int32]
+// Equal reports whether two dies have the same value and intent.
+func (d *LimitedPriorityLevelConfigurationDie) Equal(o *LimitedPriorityLevelConfigurationDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var limitedPriorityLevelConfigurationFields = &diefields.Table[*limitedPriorityLevelConfigurationFieldsTable]{Build: func() (f *limitedPriorityLevelConfigurationFieldsTable) {
-	f = new(limitedPriorityLevelConfigurationFieldsTable)
-	_ = annotated
-	f.AssuredConcurrencyShares = diefields.NewField[*LimitedPriorityLevelConfiguration, int32]("assuredConcurrencyShares")
-	f.LimitResponse = diefields.NewStruct[*LimitedPriorityLevelConfiguration, *LimitResponseDie, *LimitResponseDieMut]("limitResponse")
-	f.LendablePercent = diefields.NewField[*LimitedPriorityLevelConfiguration, *int32]("lendablePercent")
-	f.BorrowingLimitPercent = diefields.NewField[*LimitedPriorityLevelConfiguration, *int32]("borrowingLimitPercent")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *LimitedPriorityLevelConfigurationDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *LimitedPriorityLevelConfigurationDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LimitedPriorityLevelConfigurationDie) DieValue(*LimitedPriorityLevelConfiguration) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *LimitedPriorityLevelConfigurationDieMut) DieStamp(fn func(m *LimitedPriorityLevelConfigurationDieMut)) *LimitedPriorityLevelConfigurationDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *LimitedPriorityLevelConfigurationDieMut) DieReadOnly() *LimitedPriorityLevelConfigurationDie {
+	out := new(LimitedPriorityLevelConfigurationDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *LimitedPriorityLevelConfigurationDieMut) Equal(o *LimitedPriorityLevelConfigurationDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LimitedPriorityLevelConfigurationDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *LimitedPriorityLevelConfigurationDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LimitedPriorityLevelConfigurationDieMut) DieValue(*LimitedPriorityLevelConfiguration) {}
+
+var LimitedPriorityLevelConfigurationBlank = diebase.BlankOf(new(LimitedPriorityLevelConfigurationDie), nil)
+
+var limitedPriorityLevelConfigurationFields = diefields.Table{Of: (*LimitedPriorityLevelConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "assuredConcurrencyShares", Type: (*int32)(nil)},
+	{Wire: "limitResponse", Kind: diefields.Struct, Die: (*LimitResponseDie)(nil), DieMut: (*LimitResponseDieMut)(nil)},
+	{Wire: "lendablePercent", Type: (**int32)(nil)},
+	{Wire: "borrowingLimitPercent", Type: (**int32)(nil)},
 }}
 
 // assuredConcurrencyShares (ACS) configures the execution
@@ -808,13 +1354,15 @@ var limitedPriorityLevelConfigurationFields = &diefields.Table[*limitedPriorityL
 // bigger numbers of ACS mean more reserved concurrent requests (at the
 // expense of every other PL).
 // This field has a default value of 30.
-func (d *LimitedPriorityLevelConfigurationDie) AssuredConcurrencyShares() diefields.Value[int32] {
-	return diefields.ValueOf(d, limitedPriorityLevelConfigurationFields.Get().AssuredConcurrencyShares)
+func (d *LimitedPriorityLevelConfigurationDie) AssuredConcurrencyShares() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 0)
+	return v
 }
 
 // limitResponse indicates what to do with requests that can not be executed right now
 func (d *LimitedPriorityLevelConfigurationDie) LimitResponse() *LimitResponseDie {
-	return diefields.Child(d, limitedPriorityLevelConfigurationFields.Get().LimitResponse)
+	return diefields.Child(d, &limitedPriorityLevelConfigurationFields, 1).(*LimitResponseDie)
 }
 
 // lendablePercent prescribes the fraction of the level's NominalCL that
@@ -824,8 +1372,10 @@ func (d *LimitedPriorityLevelConfigurationDie) LimitResponse() *LimitResponseDie
 // as this level's LendableConcurrencyLimit (LendableCL), is defined as follows.
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
-func (d *LimitedPriorityLevelConfigurationDie) LendablePercent() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, limitedPriorityLevelConfigurationFields.Get().LendablePercent)
+func (d *LimitedPriorityLevelConfigurationDie) LendablePercent() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 2)
+	return v
 }
 
 // borrowingLimitPercent configures a limit on how many
@@ -843,8 +1393,10 @@ func (d *LimitedPriorityLevelConfigurationDie) LendablePercent() diefields.Optio
 // priority level can borrow a number of seats that is greater than
 // its own nominal concurrency limit (NominalCL).
 // When this field is left `nil`, the limit is effectively infinite.
-func (d *LimitedPriorityLevelConfigurationDie) BorrowingLimitPercent() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, limitedPriorityLevelConfigurationFields.Get().BorrowingLimitPercent)
+func (d *LimitedPriorityLevelConfigurationDie) BorrowingLimitPercent() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 3)
+	return v
 }
 
 // assuredConcurrencyShares (ACS) configures the execution
@@ -862,13 +1414,15 @@ func (d *LimitedPriorityLevelConfigurationDie) BorrowingLimitPercent() diefields
 // bigger numbers of ACS mean more reserved concurrent requests (at the
 // expense of every other PL).
 // This field has a default value of 30.
-func (d *LimitedPriorityLevelConfigurationDieMut) AssuredConcurrencyShares() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, limitedPriorityLevelConfigurationFields.Get().AssuredConcurrencyShares)
+func (d *LimitedPriorityLevelConfigurationDieMut) AssuredConcurrencyShares() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 0)
+	return v
 }
 
 // limitResponse indicates what to do with requests that can not be executed right now
 func (d *LimitedPriorityLevelConfigurationDieMut) LimitResponse() *LimitResponseDieMut {
-	return diefields.ChildMut(d, limitedPriorityLevelConfigurationFields.Get().LimitResponse)
+	return diefields.ChildMut(d, &limitedPriorityLevelConfigurationFields, 1).(*LimitResponseDieMut)
 }
 
 // lendablePercent prescribes the fraction of the level's NominalCL that
@@ -878,8 +1432,10 @@ func (d *LimitedPriorityLevelConfigurationDieMut) LimitResponse() *LimitResponse
 // as this level's LendableConcurrencyLimit (LendableCL), is defined as follows.
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
-func (d *LimitedPriorityLevelConfigurationDieMut) LendablePercent() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, limitedPriorityLevelConfigurationFields.Get().LendablePercent)
+func (d *LimitedPriorityLevelConfigurationDieMut) LendablePercent() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 2)
+	return v
 }
 
 // borrowingLimitPercent configures a limit on how many
@@ -897,8 +1453,10 @@ func (d *LimitedPriorityLevelConfigurationDieMut) LendablePercent() diefields.Op
 // priority level can borrow a number of seats that is greater than
 // its own nominal concurrency limit (NominalCL).
 // When this field is left `nil`, the limit is effectively infinite.
-func (d *LimitedPriorityLevelConfigurationDieMut) BorrowingLimitPercent() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, limitedPriorityLevelConfigurationFields.Get().BorrowingLimitPercent)
+func (d *LimitedPriorityLevelConfigurationDieMut) BorrowingLimitPercent() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -911,7 +1469,7 @@ func (d *LimitedPriorityLevelConfigurationDieMut) BorrowingLimitPercent() diefie
 // NonResourcePolicyRuleDie is immutable: it reads.
 // [NonResourcePolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type NonResourcePolicyRuleDie struct {
-	diebase.DieBase[*NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]
+	diebase.DieBase[*NonResourcePolicyRule, *NonResourcePolicyRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -919,40 +1477,85 @@ type NonResourcePolicyRuleDie struct {
 
 // NonResourcePolicyRuleDieMut is the mutable die of [NonResourcePolicyRule]: see [NonResourcePolicyRuleDie].
 type NonResourcePolicyRuleDieMut struct {
-	diebase.DieMutBase[*NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]
+	diebase.DieMutBase[*NonResourcePolicyRule, *NonResourcePolicyRuleDie]
 }
 
-func (*NonResourcePolicyRuleDie) DieFrom(b diebase.DieBase[*NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]) *NonResourcePolicyRuleDie {
-	return &NonResourcePolicyRuleDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *NonResourcePolicyRuleDie) DieStamp(fn func(m *NonResourcePolicyRuleDieMut)) *NonResourcePolicyRuleDie {
+	m, out := new(NonResourcePolicyRuleDieMut), new(NonResourcePolicyRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*NonResourcePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]) *NonResourcePolicyRuleDieMut {
-	return &NonResourcePolicyRuleDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *NonResourcePolicyRuleDie) DieMutable() *NonResourcePolicyRuleDieMut {
+	m := new(NonResourcePolicyRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var NonResourcePolicyRuleBlank = diebase.Blank[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nonResourcePolicyRuleFieldsTable struct {
-	Verbs           diefields.ListField[*NonResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	NonResourceURLs diefields.ListField[*NonResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+// Equal reports whether two dies have the same value and intent.
+func (d *NonResourcePolicyRuleDie) Equal(o *NonResourcePolicyRuleDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var nonResourcePolicyRuleFields = &diefields.Table[*nonResourcePolicyRuleFieldsTable]{Build: func() (f *nonResourcePolicyRuleFieldsTable) {
-	f = new(nonResourcePolicyRuleFieldsTable)
-	_ = annotated
-	f.Verbs = diefields.NewValueList[*NonResourcePolicyRule, string]("verbs")
-	f.NonResourceURLs = diefields.NewValueList[*NonResourcePolicyRule, string]("nonResourceURLs")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *NonResourcePolicyRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *NonResourcePolicyRuleDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NonResourcePolicyRuleDie) DieValue(*NonResourcePolicyRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *NonResourcePolicyRuleDieMut) DieStamp(fn func(m *NonResourcePolicyRuleDieMut)) *NonResourcePolicyRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *NonResourcePolicyRuleDieMut) DieReadOnly() *NonResourcePolicyRuleDie {
+	out := new(NonResourcePolicyRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *NonResourcePolicyRuleDieMut) Equal(o *NonResourcePolicyRuleDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *NonResourcePolicyRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *NonResourcePolicyRuleDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NonResourcePolicyRuleDieMut) DieValue(*NonResourcePolicyRule) {}
+
+var NonResourcePolicyRuleBlank = diebase.BlankOf(new(NonResourcePolicyRuleDie), nil)
+
+var nonResourcePolicyRuleFields = diefields.Table{Of: (*NonResourcePolicyRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "nonResourceURLs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs. If it is present, it must be the only entry.
 // Required.
-func (d *NonResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, nonResourcePolicyRuleFields.Get().Verbs)
+func (d *NonResourcePolicyRuleDie) Verbs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &nonResourcePolicyRuleFields, 0)}
 }
 
 // nonResourceURLs is a set of url prefixes that a user should have access to and may not be empty.
@@ -965,15 +1568,15 @@ func (d *NonResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Val
 //
 // "*" matches all non-resource urls. if it is present, it must be the only entry.
 // Required.
-func (d *NonResourcePolicyRuleDie) NonResourceURLs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, nonResourcePolicyRuleFields.Get().NonResourceURLs)
+func (d *NonResourcePolicyRuleDie) NonResourceURLs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &nonResourcePolicyRuleFields, 1)}
 }
 
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs. If it is present, it must be the only entry.
 // Required.
-func (d *NonResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, nonResourcePolicyRuleFields.Get().Verbs)
+func (d *NonResourcePolicyRuleDieMut) Verbs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &nonResourcePolicyRuleFields, 0)}
 }
 
 // nonResourceURLs is a set of url prefixes that a user should have access to and may not be empty.
@@ -986,8 +1589,8 @@ func (d *NonResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefiel
 //
 // "*" matches all non-resource urls. if it is present, it must be the only entry.
 // Required.
-func (d *NonResourcePolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, nonResourcePolicyRuleFields.Get().NonResourceURLs)
+func (d *NonResourcePolicyRuleDieMut) NonResourceURLs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &nonResourcePolicyRuleFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1001,7 +1604,7 @@ func (d *NonResourcePolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[strin
 // PolicyRulesWithSubjectsDie is immutable: it reads.
 // [PolicyRulesWithSubjectsDieMut], its mutable die, also writes, as DieStamp passes it.
 type PolicyRulesWithSubjectsDie struct {
-	diebase.DieBase[*PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]
+	diebase.DieBase[*PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1009,77 +1612,121 @@ type PolicyRulesWithSubjectsDie struct {
 
 // PolicyRulesWithSubjectsDieMut is the mutable die of [PolicyRulesWithSubjects]: see [PolicyRulesWithSubjectsDie].
 type PolicyRulesWithSubjectsDieMut struct {
-	diebase.DieMutBase[*PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]
+	diebase.DieMutBase[*PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie]
 }
 
-func (*PolicyRulesWithSubjectsDie) DieFrom(b diebase.DieBase[*PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]) *PolicyRulesWithSubjectsDie {
-	return &PolicyRulesWithSubjectsDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PolicyRulesWithSubjectsDie) DieStamp(fn func(m *PolicyRulesWithSubjectsDieMut)) *PolicyRulesWithSubjectsDie {
+	m, out := new(PolicyRulesWithSubjectsDieMut), new(PolicyRulesWithSubjectsDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PolicyRulesWithSubjectsDieMut) DieFrom(b diebase.DieMutBase[*PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]) *PolicyRulesWithSubjectsDieMut {
-	return &PolicyRulesWithSubjectsDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PolicyRulesWithSubjectsDie) DieMutable() *PolicyRulesWithSubjectsDieMut {
+	m := new(PolicyRulesWithSubjectsDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PolicyRulesWithSubjectsBlank = diebase.Blank[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type policyRulesWithSubjectsFieldsTable struct {
-	Subjects         diefields.ListField[*PolicyRulesWithSubjects, Subject, *SubjectDie, *SubjectDieMut]
-	ResourceRules    diefields.ListField[*PolicyRulesWithSubjects, ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]
-	NonResourceRules diefields.ListField[*PolicyRulesWithSubjects, NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *PolicyRulesWithSubjectsDie) Equal(o *PolicyRulesWithSubjectsDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var policyRulesWithSubjectsFields = &diefields.Table[*policyRulesWithSubjectsFieldsTable]{Build: func() (f *policyRulesWithSubjectsFieldsTable) {
-	f = new(policyRulesWithSubjectsFieldsTable)
-	_ = annotated
-	f.Subjects = diefields.NewList[*PolicyRulesWithSubjects, Subject, *SubjectDie, *SubjectDieMut]("subjects")
-	f.ResourceRules = diefields.NewList[*PolicyRulesWithSubjects, ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]("resourceRules")
-	f.NonResourceRules = diefields.NewList[*PolicyRulesWithSubjects, NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]("nonResourceRules")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *PolicyRulesWithSubjectsDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PolicyRulesWithSubjectsDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PolicyRulesWithSubjectsDie) DieValue(*PolicyRulesWithSubjects) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PolicyRulesWithSubjectsDieMut) DieStamp(fn func(m *PolicyRulesWithSubjectsDieMut)) *PolicyRulesWithSubjectsDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PolicyRulesWithSubjectsDieMut) DieReadOnly() *PolicyRulesWithSubjectsDie {
+	out := new(PolicyRulesWithSubjectsDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PolicyRulesWithSubjectsDieMut) Equal(o *PolicyRulesWithSubjectsDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PolicyRulesWithSubjectsDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PolicyRulesWithSubjectsDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PolicyRulesWithSubjectsDieMut) DieValue(*PolicyRulesWithSubjects) {}
+
+var PolicyRulesWithSubjectsBlank = diebase.BlankOf(new(PolicyRulesWithSubjectsDie), nil)
+
+var policyRulesWithSubjectsFields = diefields.Table{Of: (*PolicyRulesWithSubjects)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "subjects", Kind: diefields.Items, Type: (*Subject)(nil), Die: (*SubjectDie)(nil), DieMut: (*SubjectDieMut)(nil)},
+	{Wire: "resourceRules", Kind: diefields.Items, Type: (*ResourcePolicyRule)(nil), Die: (*ResourcePolicyRuleDie)(nil), DieMut: (*ResourcePolicyRuleDieMut)(nil)},
+	{Wire: "nonResourceRules", Kind: diefields.Items, Type: (*NonResourcePolicyRule)(nil), Die: (*NonResourcePolicyRuleDie)(nil), DieMut: (*NonResourcePolicyRuleDieMut)(nil)},
 }}
 
 // subjects is the list of normal user, serviceaccount, or group that this rule cares about.
 // There must be at least one member in this slice.
 // A slice that includes both the system:authenticated and system:unauthenticated user groups matches every request.
 // Required.
-func (d *PolicyRulesWithSubjectsDie) Subjects() *diefields.List[Subject, *SubjectDie] {
-	return diefields.ListOf(d, policyRulesWithSubjectsFields.Get().Subjects)
+func (d *PolicyRulesWithSubjectsDie) Subjects() *SubjectItems {
+	return &SubjectItems{ListBase: diefields.ListOf(d, &policyRulesWithSubjectsFields, 0)}
 }
 
 // resourceRules is a slice of ResourcePolicyRules that identify matching requests according to their verb and the
 // target resource.
 // At least one of `resourceRules` and `nonResourceRules` has to be non-empty.
-func (d *PolicyRulesWithSubjectsDie) ResourceRules() *diefields.List[ResourcePolicyRule, *ResourcePolicyRuleDie] {
-	return diefields.ListOf(d, policyRulesWithSubjectsFields.Get().ResourceRules)
+func (d *PolicyRulesWithSubjectsDie) ResourceRules() *ResourcePolicyRuleItems {
+	return &ResourcePolicyRuleItems{ListBase: diefields.ListOf(d, &policyRulesWithSubjectsFields, 1)}
 }
 
 // nonResourceRules is a list of NonResourcePolicyRules that identify matching requests according to their verb
 // and the target non-resource URL.
-func (d *PolicyRulesWithSubjectsDie) NonResourceRules() *diefields.List[NonResourcePolicyRule, *NonResourcePolicyRuleDie] {
-	return diefields.ListOf(d, policyRulesWithSubjectsFields.Get().NonResourceRules)
+func (d *PolicyRulesWithSubjectsDie) NonResourceRules() *NonResourcePolicyRuleItems {
+	return &NonResourcePolicyRuleItems{ListBase: diefields.ListOf(d, &policyRulesWithSubjectsFields, 2)}
 }
 
 // subjects is the list of normal user, serviceaccount, or group that this rule cares about.
 // There must be at least one member in this slice.
 // A slice that includes both the system:authenticated and system:unauthenticated user groups matches every request.
 // Required.
-func (d *PolicyRulesWithSubjectsDieMut) Subjects() *diefields.ListMut[Subject, *SubjectDie, *SubjectDieMut] {
-	return diefields.ListMutOf(d, policyRulesWithSubjectsFields.Get().Subjects)
+func (d *PolicyRulesWithSubjectsDieMut) Subjects() *SubjectItemsMut {
+	return &SubjectItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRulesWithSubjectsFields, 0)}
 }
 
 // resourceRules is a slice of ResourcePolicyRules that identify matching requests according to their verb and the
 // target resource.
 // At least one of `resourceRules` and `nonResourceRules` has to be non-empty.
-func (d *PolicyRulesWithSubjectsDieMut) ResourceRules() *diefields.ListMut[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut] {
-	return diefields.ListMutOf(d, policyRulesWithSubjectsFields.Get().ResourceRules)
+func (d *PolicyRulesWithSubjectsDieMut) ResourceRules() *ResourcePolicyRuleItemsMut {
+	return &ResourcePolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRulesWithSubjectsFields, 1)}
 }
 
 // nonResourceRules is a list of NonResourcePolicyRules that identify matching requests according to their verb
 // and the target non-resource URL.
-func (d *PolicyRulesWithSubjectsDieMut) NonResourceRules() *diefields.ListMut[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut] {
-	return diefields.ListMutOf(d, policyRulesWithSubjectsFields.Get().NonResourceRules)
+func (d *PolicyRulesWithSubjectsDieMut) NonResourceRules() *NonResourcePolicyRuleItemsMut {
+	return &NonResourcePolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRulesWithSubjectsFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1090,7 +1737,7 @@ func (d *PolicyRulesWithSubjectsDieMut) NonResourceRules() *diefields.ListMut[No
 // PriorityLevelConfigurationDie is immutable: it reads.
 // [PriorityLevelConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityLevelConfigurationDie struct {
-	diebase.DieObjectBase[*PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]
+	diebase.DieBase[*PriorityLevelConfiguration, *PriorityLevelConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1098,39 +1745,267 @@ type PriorityLevelConfigurationDie struct {
 
 // PriorityLevelConfigurationDieMut is the mutable die of [PriorityLevelConfiguration]: see [PriorityLevelConfigurationDie].
 type PriorityLevelConfigurationDieMut struct {
-	diebase.DieObjectMutBase[*PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]
+	diebase.DieMutBase[*PriorityLevelConfiguration, *PriorityLevelConfigurationDie]
 }
 
-func (*PriorityLevelConfigurationDie) DieFrom(b diebase.DieBase[*PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]) *PriorityLevelConfigurationDie {
-	return &PriorityLevelConfigurationDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PriorityLevelConfigurationDie) DieStamp(fn func(m *PriorityLevelConfigurationDieMut)) *PriorityLevelConfigurationDie {
+	m, out := new(PriorityLevelConfigurationDieMut), new(PriorityLevelConfigurationDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[*PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]) *PriorityLevelConfigurationDieMut {
-	return &PriorityLevelConfigurationDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *PriorityLevelConfigurationDie) DieMutable() *PriorityLevelConfigurationDieMut {
+	m := new(PriorityLevelConfigurationDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PriorityLevelConfigurationBlank = diebase.BlankOf[PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut](PriorityLevelConfiguration{TypeMeta: metav1.TypeMeta{APIVersion: "flowcontrol.apiserver.k8s.io/v1beta2", Kind: "PriorityLevelConfiguration"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type priorityLevelConfigurationFieldsTable struct {
-	Kind       diefields.Field[*PriorityLevelConfiguration, string]
-	APIVersion diefields.Field[*PriorityLevelConfiguration, string]
-	Metadata   diefields.Struct[*PriorityLevelConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*PriorityLevelConfiguration, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]
-	Status     diefields.Struct[*PriorityLevelConfiguration, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityLevelConfigurationDie) Equal(o *PriorityLevelConfigurationDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var priorityLevelConfigurationFields = &diefields.Table[*priorityLevelConfigurationFieldsTable]{Build: func() (f *priorityLevelConfigurationFieldsTable) {
-	f = new(priorityLevelConfigurationFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PriorityLevelConfiguration, string]("kind")
-	f.APIVersion = diefields.NewField[*PriorityLevelConfiguration, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*PriorityLevelConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*PriorityLevelConfiguration, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*PriorityLevelConfiguration, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]("status")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityLevelConfigurationDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PriorityLevelConfigurationDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *PriorityLevelConfigurationDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *PriorityLevelConfigurationDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *PriorityLevelConfigurationDie) GetObjectMeta() metav1.Object { return d }
+func (d *PriorityLevelConfigurationDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *PriorityLevelConfigurationDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *PriorityLevelConfigurationDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *PriorityLevelConfigurationDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *PriorityLevelConfigurationDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *PriorityLevelConfigurationDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *PriorityLevelConfigurationDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *PriorityLevelConfigurationDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *PriorityLevelConfigurationDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *PriorityLevelConfigurationDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *PriorityLevelConfigurationDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *PriorityLevelConfigurationDie) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *PriorityLevelConfigurationDie) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *PriorityLevelConfigurationDie) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *PriorityLevelConfigurationDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *PriorityLevelConfigurationDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *PriorityLevelConfigurationDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *PriorityLevelConfigurationDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *PriorityLevelConfigurationDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *PriorityLevelConfigurationDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *PriorityLevelConfigurationDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *PriorityLevelConfigurationDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *PriorityLevelConfigurationDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *PriorityLevelConfigurationDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *PriorityLevelConfigurationDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *PriorityLevelConfigurationDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *PriorityLevelConfigurationDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *PriorityLevelConfigurationDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *PriorityLevelConfigurationDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *PriorityLevelConfigurationDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationDie) DieValue(*PriorityLevelConfiguration) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PriorityLevelConfigurationDieMut) DieStamp(fn func(m *PriorityLevelConfigurationDieMut)) *PriorityLevelConfigurationDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PriorityLevelConfigurationDieMut) DieReadOnly() *PriorityLevelConfigurationDie {
+	out := new(PriorityLevelConfigurationDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityLevelConfigurationDieMut) Equal(o *PriorityLevelConfigurationDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityLevelConfigurationDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PriorityLevelConfigurationDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *PriorityLevelConfigurationDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *PriorityLevelConfigurationDieMut) DeepCopyObject() runtime.Object {
+	return diebase.DeepCopy(d)
+}
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *PriorityLevelConfigurationDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *PriorityLevelConfigurationDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *PriorityLevelConfigurationDieMut) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetName() string  { return diebase.MetadataOf(d).GetName() }
+func (d *PriorityLevelConfigurationDieMut) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *PriorityLevelConfigurationDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *PriorityLevelConfigurationDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *PriorityLevelConfigurationDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *PriorityLevelConfigurationDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *PriorityLevelConfigurationDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *PriorityLevelConfigurationDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *PriorityLevelConfigurationDieMut) SetSelfLink(v string) {
+	diebase.MetadataOf(d).SetSelfLink(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *PriorityLevelConfigurationDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *PriorityLevelConfigurationDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *PriorityLevelConfigurationDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *PriorityLevelConfigurationDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *PriorityLevelConfigurationDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *PriorityLevelConfigurationDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *PriorityLevelConfigurationDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *PriorityLevelConfigurationDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *PriorityLevelConfigurationDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationDieMut) DieValue(*PriorityLevelConfiguration) {}
+
+var PriorityLevelConfigurationBlank = diebase.BlankOf(new(PriorityLevelConfigurationDie), PriorityLevelConfiguration{TypeMeta: metav1.TypeMeta{APIVersion: "flowcontrol.apiserver.k8s.io/v1beta2", Kind: "PriorityLevelConfiguration"}})
+
+var priorityLevelConfigurationFields = diefields.Table{Of: (*PriorityLevelConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*PriorityLevelConfigurationSpecDie)(nil), DieMut: (*PriorityLevelConfigurationSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*PriorityLevelConfigurationStatusDie)(nil), DieMut: (*PriorityLevelConfigurationStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1138,34 +2013,38 @@ var priorityLevelConfigurationFields = &diefields.Table[*priorityLevelConfigurat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PriorityLevelConfigurationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityLevelConfigurationFields.Get().Kind)
+func (d *PriorityLevelConfigurationDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PriorityLevelConfigurationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityLevelConfigurationFields.Get().APIVersion)
+func (d *PriorityLevelConfigurationDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PriorityLevelConfigurationDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, priorityLevelConfigurationFields.Get().Metadata)
+	return diefields.Child(d, &priorityLevelConfigurationFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of the desired behavior of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDie) Spec() *PriorityLevelConfigurationSpecDie {
-	return diefields.Child(d, priorityLevelConfigurationFields.Get().Spec)
+	return diefields.Child(d, &priorityLevelConfigurationFields, 3).(*PriorityLevelConfigurationSpecDie)
 }
 
 // status is the current status of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDie) Status() *PriorityLevelConfigurationStatusDie {
-	return diefields.Child(d, priorityLevelConfigurationFields.Get().Status)
+	return diefields.Child(d, &priorityLevelConfigurationFields, 4).(*PriorityLevelConfigurationStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1173,34 +2052,38 @@ func (d *PriorityLevelConfigurationDie) Status() *PriorityLevelConfigurationStat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PriorityLevelConfigurationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationFields.Get().Kind)
+func (d *PriorityLevelConfigurationDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PriorityLevelConfigurationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationFields.Get().APIVersion)
+func (d *PriorityLevelConfigurationDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PriorityLevelConfigurationDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, priorityLevelConfigurationFields.Get().Metadata)
+	return diefields.ChildMut(d, &priorityLevelConfigurationFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of the desired behavior of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDieMut) Spec() *PriorityLevelConfigurationSpecDieMut {
-	return diefields.ChildMut(d, priorityLevelConfigurationFields.Get().Spec)
+	return diefields.ChildMut(d, &priorityLevelConfigurationFields, 3).(*PriorityLevelConfigurationSpecDieMut)
 }
 
 // status is the current status of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDieMut) Status() *PriorityLevelConfigurationStatusDieMut {
-	return diefields.ChildMut(d, priorityLevelConfigurationFields.Get().Status)
+	return diefields.ChildMut(d, &priorityLevelConfigurationFields, 4).(*PriorityLevelConfigurationStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1211,7 +2094,7 @@ func (d *PriorityLevelConfigurationDieMut) Status() *PriorityLevelConfigurationS
 // PriorityLevelConfigurationConditionDie is immutable: it reads.
 // [PriorityLevelConfigurationConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityLevelConfigurationConditionDie struct {
-	diebase.DieBase[*PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]
+	diebase.DieBase[*PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1219,93 +2102,159 @@ type PriorityLevelConfigurationConditionDie struct {
 
 // PriorityLevelConfigurationConditionDieMut is the mutable die of [PriorityLevelConfigurationCondition]: see [PriorityLevelConfigurationConditionDie].
 type PriorityLevelConfigurationConditionDieMut struct {
-	diebase.DieMutBase[*PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]
+	diebase.DieMutBase[*PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie]
 }
 
-func (*PriorityLevelConfigurationConditionDie) DieFrom(b diebase.DieBase[*PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]) *PriorityLevelConfigurationConditionDie {
-	return &PriorityLevelConfigurationConditionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PriorityLevelConfigurationConditionDie) DieStamp(fn func(m *PriorityLevelConfigurationConditionDieMut)) *PriorityLevelConfigurationConditionDie {
+	m, out := new(PriorityLevelConfigurationConditionDieMut), new(PriorityLevelConfigurationConditionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PriorityLevelConfigurationConditionDieMut) DieFrom(b diebase.DieMutBase[*PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]) *PriorityLevelConfigurationConditionDieMut {
-	return &PriorityLevelConfigurationConditionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PriorityLevelConfigurationConditionDie) DieMutable() *PriorityLevelConfigurationConditionDieMut {
+	m := new(PriorityLevelConfigurationConditionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PriorityLevelConfigurationConditionBlank = diebase.Blank[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type priorityLevelConfigurationConditionFieldsTable struct {
-	Type               diefields.Field[*PriorityLevelConfigurationCondition, PriorityLevelConfigurationConditionType]
-	Status             diefields.Field[*PriorityLevelConfigurationCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[*PriorityLevelConfigurationCondition, diemetav1.Time]
-	Reason             diefields.Field[*PriorityLevelConfigurationCondition, string]
-	Message            diefields.Field[*PriorityLevelConfigurationCondition, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityLevelConfigurationConditionDie) Equal(o *PriorityLevelConfigurationConditionDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var priorityLevelConfigurationConditionFields = &diefields.Table[*priorityLevelConfigurationConditionFieldsTable]{Build: func() (f *priorityLevelConfigurationConditionFieldsTable) {
-	f = new(priorityLevelConfigurationConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*PriorityLevelConfigurationCondition, PriorityLevelConfigurationConditionType]("type")
-	f.Status = diefields.NewField[*PriorityLevelConfigurationCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[*PriorityLevelConfigurationCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*PriorityLevelConfigurationCondition, string]("reason")
-	f.Message = diefields.NewField[*PriorityLevelConfigurationCondition, string]("message")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityLevelConfigurationConditionDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PriorityLevelConfigurationConditionDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationConditionDie) DieValue(*PriorityLevelConfigurationCondition) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PriorityLevelConfigurationConditionDieMut) DieStamp(fn func(m *PriorityLevelConfigurationConditionDieMut)) *PriorityLevelConfigurationConditionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PriorityLevelConfigurationConditionDieMut) DieReadOnly() *PriorityLevelConfigurationConditionDie {
+	out := new(PriorityLevelConfigurationConditionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityLevelConfigurationConditionDieMut) Equal(o *PriorityLevelConfigurationConditionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityLevelConfigurationConditionDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PriorityLevelConfigurationConditionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationConditionDieMut) DieValue(*PriorityLevelConfigurationCondition) {}
+
+var PriorityLevelConfigurationConditionBlank = diebase.BlankOf(new(PriorityLevelConfigurationConditionDie), nil)
+
+var priorityLevelConfigurationConditionFields = diefields.Table{Of: (*PriorityLevelConfigurationCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*PriorityLevelConfigurationConditionType)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // type is the type of the condition.
 // Required.
-func (d *PriorityLevelConfigurationConditionDie) Type() diefields.Value[PriorityLevelConfigurationConditionType] {
-	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Type)
+func (d *PriorityLevelConfigurationConditionDie) Type() *PriorityLevelConfigurationConditionTypeValue {
+	v := new(PriorityLevelConfigurationConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
-func (d *PriorityLevelConfigurationConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Status)
+func (d *PriorityLevelConfigurationConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *PriorityLevelConfigurationConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().LastTransitionTime)
+func (d *PriorityLevelConfigurationConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 2)
+	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *PriorityLevelConfigurationConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Reason)
+func (d *PriorityLevelConfigurationConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *PriorityLevelConfigurationConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Message)
+func (d *PriorityLevelConfigurationConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 4)
+	return v
 }
 
 // type is the type of the condition.
 // Required.
-func (d *PriorityLevelConfigurationConditionDieMut) Type() diefields.ValueMut[PriorityLevelConfigurationConditionType] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Type)
+func (d *PriorityLevelConfigurationConditionDieMut) Type() *PriorityLevelConfigurationConditionTypeValueMut {
+	v := new(PriorityLevelConfigurationConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
-func (d *PriorityLevelConfigurationConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Status)
+func (d *PriorityLevelConfigurationConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *PriorityLevelConfigurationConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().LastTransitionTime)
+func (d *PriorityLevelConfigurationConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 2)
+	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *PriorityLevelConfigurationConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Reason)
+func (d *PriorityLevelConfigurationConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *PriorityLevelConfigurationConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Message)
+func (d *PriorityLevelConfigurationConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 4)
+	return v
 }
 
 // PriorityLevelConfigurationList is a list of PriorityLevelConfiguration objects.
@@ -1338,7 +2287,7 @@ func NewPriorityLevelConfigurationListMut(items ...*PriorityLevelConfigurationDi
 // PriorityLevelConfigurationReferenceDie is immutable: it reads.
 // [PriorityLevelConfigurationReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityLevelConfigurationReferenceDie struct {
-	diebase.DieBase[*PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]
+	diebase.DieBase[*PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1346,43 +2295,97 @@ type PriorityLevelConfigurationReferenceDie struct {
 
 // PriorityLevelConfigurationReferenceDieMut is the mutable die of [PriorityLevelConfigurationReference]: see [PriorityLevelConfigurationReferenceDie].
 type PriorityLevelConfigurationReferenceDieMut struct {
-	diebase.DieMutBase[*PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]
+	diebase.DieMutBase[*PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie]
 }
 
-func (*PriorityLevelConfigurationReferenceDie) DieFrom(b diebase.DieBase[*PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]) *PriorityLevelConfigurationReferenceDie {
-	return &PriorityLevelConfigurationReferenceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PriorityLevelConfigurationReferenceDie) DieStamp(fn func(m *PriorityLevelConfigurationReferenceDieMut)) *PriorityLevelConfigurationReferenceDie {
+	m, out := new(PriorityLevelConfigurationReferenceDieMut), new(PriorityLevelConfigurationReferenceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PriorityLevelConfigurationReferenceDieMut) DieFrom(b diebase.DieMutBase[*PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]) *PriorityLevelConfigurationReferenceDieMut {
-	return &PriorityLevelConfigurationReferenceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PriorityLevelConfigurationReferenceDie) DieMutable() *PriorityLevelConfigurationReferenceDieMut {
+	m := new(PriorityLevelConfigurationReferenceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PriorityLevelConfigurationReferenceBlank = diebase.Blank[PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type priorityLevelConfigurationReferenceFieldsTable struct {
-	Name diefields.Field[*PriorityLevelConfigurationReference, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityLevelConfigurationReferenceDie) Equal(o *PriorityLevelConfigurationReferenceDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var priorityLevelConfigurationReferenceFields = &diefields.Table[*priorityLevelConfigurationReferenceFieldsTable]{Build: func() (f *priorityLevelConfigurationReferenceFieldsTable) {
-	f = new(priorityLevelConfigurationReferenceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*PriorityLevelConfigurationReference, string]("name")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityLevelConfigurationReferenceDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PriorityLevelConfigurationReferenceDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationReferenceDie) DieValue(*PriorityLevelConfigurationReference) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PriorityLevelConfigurationReferenceDieMut) DieStamp(fn func(m *PriorityLevelConfigurationReferenceDieMut)) *PriorityLevelConfigurationReferenceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PriorityLevelConfigurationReferenceDieMut) DieReadOnly() *PriorityLevelConfigurationReferenceDie {
+	out := new(PriorityLevelConfigurationReferenceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityLevelConfigurationReferenceDieMut) Equal(o *PriorityLevelConfigurationReferenceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityLevelConfigurationReferenceDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PriorityLevelConfigurationReferenceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationReferenceDieMut) DieValue(*PriorityLevelConfigurationReference) {}
+
+var PriorityLevelConfigurationReferenceBlank = diebase.BlankOf(new(PriorityLevelConfigurationReferenceDie), nil)
+
+var priorityLevelConfigurationReferenceFields = diefields.Table{Of: (*PriorityLevelConfigurationReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name is the name of the priority level configuration being referenced
 // Required.
-func (d *PriorityLevelConfigurationReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityLevelConfigurationReferenceFields.Get().Name)
+func (d *PriorityLevelConfigurationReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationReferenceFields, 0)
+	return v
 }
 
 // name is the name of the priority level configuration being referenced
 // Required.
-func (d *PriorityLevelConfigurationReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationReferenceFields.Get().Name)
+func (d *PriorityLevelConfigurationReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationReferenceFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1393,7 +2396,7 @@ func (d *PriorityLevelConfigurationReferenceDieMut) Name() diefields.ValueMut[st
 // PriorityLevelConfigurationSpecDie is immutable: it reads.
 // [PriorityLevelConfigurationSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityLevelConfigurationSpecDie struct {
-	diebase.DieBase[*PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]
+	diebase.DieBase[*PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1401,35 +2404,81 @@ type PriorityLevelConfigurationSpecDie struct {
 
 // PriorityLevelConfigurationSpecDieMut is the mutable die of [PriorityLevelConfigurationSpec]: see [PriorityLevelConfigurationSpecDie].
 type PriorityLevelConfigurationSpecDieMut struct {
-	diebase.DieMutBase[*PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]
+	diebase.DieMutBase[*PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie]
 }
 
-func (*PriorityLevelConfigurationSpecDie) DieFrom(b diebase.DieBase[*PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]) *PriorityLevelConfigurationSpecDie {
-	return &PriorityLevelConfigurationSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PriorityLevelConfigurationSpecDie) DieStamp(fn func(m *PriorityLevelConfigurationSpecDieMut)) *PriorityLevelConfigurationSpecDie {
+	m, out := new(PriorityLevelConfigurationSpecDieMut), new(PriorityLevelConfigurationSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PriorityLevelConfigurationSpecDieMut) DieFrom(b diebase.DieMutBase[*PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]) *PriorityLevelConfigurationSpecDieMut {
-	return &PriorityLevelConfigurationSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PriorityLevelConfigurationSpecDie) DieMutable() *PriorityLevelConfigurationSpecDieMut {
+	m := new(PriorityLevelConfigurationSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PriorityLevelConfigurationSpecBlank = diebase.Blank[PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type priorityLevelConfigurationSpecFieldsTable struct {
-	Type    diefields.Field[*PriorityLevelConfigurationSpec, PriorityLevelEnablement]
-	Limited diefields.Struct[*PriorityLevelConfigurationSpec, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]
-	Exempt  diefields.Struct[*PriorityLevelConfigurationSpec, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityLevelConfigurationSpecDie) Equal(o *PriorityLevelConfigurationSpecDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var priorityLevelConfigurationSpecFields = &diefields.Table[*priorityLevelConfigurationSpecFieldsTable]{Build: func() (f *priorityLevelConfigurationSpecFieldsTable) {
-	f = new(priorityLevelConfigurationSpecFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*PriorityLevelConfigurationSpec, PriorityLevelEnablement]("type")
-	f.Limited = diefields.NewStruct[*PriorityLevelConfigurationSpec, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]("limited")
-	f.Exempt = diefields.NewStruct[*PriorityLevelConfigurationSpec, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]("exempt")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityLevelConfigurationSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PriorityLevelConfigurationSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationSpecDie) DieValue(*PriorityLevelConfigurationSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PriorityLevelConfigurationSpecDieMut) DieStamp(fn func(m *PriorityLevelConfigurationSpecDieMut)) *PriorityLevelConfigurationSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PriorityLevelConfigurationSpecDieMut) DieReadOnly() *PriorityLevelConfigurationSpecDie {
+	out := new(PriorityLevelConfigurationSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityLevelConfigurationSpecDieMut) Equal(o *PriorityLevelConfigurationSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityLevelConfigurationSpecDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PriorityLevelConfigurationSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationSpecDieMut) DieValue(*PriorityLevelConfigurationSpec) {}
+
+var PriorityLevelConfigurationSpecBlank = diebase.BlankOf(new(PriorityLevelConfigurationSpecDie), nil)
+
+var priorityLevelConfigurationSpecFields = diefields.Table{Of: (*PriorityLevelConfigurationSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*PriorityLevelEnablement)(nil)},
+	{Wire: "limited", Kind: diefields.Struct, Die: (*LimitedPriorityLevelConfigurationDie)(nil), DieMut: (*LimitedPriorityLevelConfigurationDieMut)(nil)},
+	{Wire: "exempt", Kind: diefields.Struct, Die: (*ExemptPriorityLevelConfigurationDie)(nil), DieMut: (*ExemptPriorityLevelConfigurationDieMut)(nil)},
 }}
 
 // type indicates whether this priority level is subject to
@@ -1441,14 +2490,16 @@ var priorityLevelConfigurationSpecFields = &diefields.Table[*priorityLevelConfig
 // _are_ subject to limits and (b) some of the server's limited
 // capacity is made available exclusively to this priority level.
 // Required.
-func (d *PriorityLevelConfigurationSpecDie) Type() diefields.Value[PriorityLevelEnablement] {
-	return diefields.ValueOf(d, priorityLevelConfigurationSpecFields.Get().Type)
+func (d *PriorityLevelConfigurationSpecDie) Type() *PriorityLevelEnablementValue {
+	v := new(PriorityLevelEnablementValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationSpecFields, 0)
+	return v
 }
 
 // limited specifies how requests are handled for a Limited priority level.
 // This field must be non-empty if and only if type is `"Limited"`.
 func (d *PriorityLevelConfigurationSpecDie) Limited() *LimitedPriorityLevelConfigurationDie {
-	return diefields.Child(d, priorityLevelConfigurationSpecFields.Get().Limited)
+	return diefields.Child(d, &priorityLevelConfigurationSpecFields, 1).(*LimitedPriorityLevelConfigurationDie)
 }
 
 // exempt specifies how requests are handled for an exempt priority level.
@@ -1457,7 +2508,7 @@ func (d *PriorityLevelConfigurationSpecDie) Limited() *LimitedPriorityLevelConfi
 // If empty and `type` is `"Exempt"` then the default values
 // for `ExemptPriorityLevelConfiguration` apply.
 func (d *PriorityLevelConfigurationSpecDie) Exempt() *ExemptPriorityLevelConfigurationDie {
-	return diefields.Child(d, priorityLevelConfigurationSpecFields.Get().Exempt)
+	return diefields.Child(d, &priorityLevelConfigurationSpecFields, 2).(*ExemptPriorityLevelConfigurationDie)
 }
 
 // type indicates whether this priority level is subject to
@@ -1469,14 +2520,16 @@ func (d *PriorityLevelConfigurationSpecDie) Exempt() *ExemptPriorityLevelConfigu
 // _are_ subject to limits and (b) some of the server's limited
 // capacity is made available exclusively to this priority level.
 // Required.
-func (d *PriorityLevelConfigurationSpecDieMut) Type() diefields.ValueMut[PriorityLevelEnablement] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationSpecFields.Get().Type)
+func (d *PriorityLevelConfigurationSpecDieMut) Type() *PriorityLevelEnablementValueMut {
+	v := new(PriorityLevelEnablementValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationSpecFields, 0)
+	return v
 }
 
 // limited specifies how requests are handled for a Limited priority level.
 // This field must be non-empty if and only if type is `"Limited"`.
 func (d *PriorityLevelConfigurationSpecDieMut) Limited() *LimitedPriorityLevelConfigurationDieMut {
-	return diefields.ChildMut(d, priorityLevelConfigurationSpecFields.Get().Limited)
+	return diefields.ChildMut(d, &priorityLevelConfigurationSpecFields, 1).(*LimitedPriorityLevelConfigurationDieMut)
 }
 
 // exempt specifies how requests are handled for an exempt priority level.
@@ -1485,7 +2538,7 @@ func (d *PriorityLevelConfigurationSpecDieMut) Limited() *LimitedPriorityLevelCo
 // If empty and `type` is `"Exempt"` then the default values
 // for `ExemptPriorityLevelConfiguration` apply.
 func (d *PriorityLevelConfigurationSpecDieMut) Exempt() *ExemptPriorityLevelConfigurationDieMut {
-	return diefields.ChildMut(d, priorityLevelConfigurationSpecFields.Get().Exempt)
+	return diefields.ChildMut(d, &priorityLevelConfigurationSpecFields, 2).(*ExemptPriorityLevelConfigurationDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1496,7 +2549,7 @@ func (d *PriorityLevelConfigurationSpecDieMut) Exempt() *ExemptPriorityLevelConf
 // PriorityLevelConfigurationStatusDie is immutable: it reads.
 // [PriorityLevelConfigurationStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityLevelConfigurationStatusDie struct {
-	diebase.DieBase[*PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]
+	diebase.DieBase[*PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1504,41 +2557,91 @@ type PriorityLevelConfigurationStatusDie struct {
 
 // PriorityLevelConfigurationStatusDieMut is the mutable die of [PriorityLevelConfigurationStatus]: see [PriorityLevelConfigurationStatusDie].
 type PriorityLevelConfigurationStatusDieMut struct {
-	diebase.DieMutBase[*PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]
+	diebase.DieMutBase[*PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie]
 }
 
-func (*PriorityLevelConfigurationStatusDie) DieFrom(b diebase.DieBase[*PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]) *PriorityLevelConfigurationStatusDie {
-	return &PriorityLevelConfigurationStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PriorityLevelConfigurationStatusDie) DieStamp(fn func(m *PriorityLevelConfigurationStatusDieMut)) *PriorityLevelConfigurationStatusDie {
+	m, out := new(PriorityLevelConfigurationStatusDieMut), new(PriorityLevelConfigurationStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PriorityLevelConfigurationStatusDieMut) DieFrom(b diebase.DieMutBase[*PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]) *PriorityLevelConfigurationStatusDieMut {
-	return &PriorityLevelConfigurationStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PriorityLevelConfigurationStatusDie) DieMutable() *PriorityLevelConfigurationStatusDieMut {
+	m := new(PriorityLevelConfigurationStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PriorityLevelConfigurationStatusBlank = diebase.Blank[PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type priorityLevelConfigurationStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*PriorityLevelConfigurationStatus, PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut, PriorityLevelConfigurationConditionType]
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityLevelConfigurationStatusDie) Equal(o *PriorityLevelConfigurationStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var priorityLevelConfigurationStatusFields = &diefields.Table[*priorityLevelConfigurationStatusFieldsTable]{Build: func() (f *priorityLevelConfigurationStatusFieldsTable) {
-	f = new(priorityLevelConfigurationStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*PriorityLevelConfigurationStatus, PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]("conditions", func(k PriorityLevelConfigurationConditionType) []any { return []any{k} }, func(e PriorityLevelConfigurationCondition) PriorityLevelConfigurationConditionType { return e.Type })
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityLevelConfigurationStatusDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PriorityLevelConfigurationStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationStatusDie) DieValue(*PriorityLevelConfigurationStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PriorityLevelConfigurationStatusDieMut) DieStamp(fn func(m *PriorityLevelConfigurationStatusDieMut)) *PriorityLevelConfigurationStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PriorityLevelConfigurationStatusDieMut) DieReadOnly() *PriorityLevelConfigurationStatusDie {
+	out := new(PriorityLevelConfigurationStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PriorityLevelConfigurationStatusDieMut) Equal(o *PriorityLevelConfigurationStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PriorityLevelConfigurationStatusDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PriorityLevelConfigurationStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationStatusDieMut) DieValue(*PriorityLevelConfigurationStatus) {}
+
+var PriorityLevelConfigurationStatusBlank = diebase.BlankOf(new(PriorityLevelConfigurationStatusDie), nil)
+
+var priorityLevelConfigurationStatusFields = diefields.Table{Of: (*PriorityLevelConfigurationStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*PriorityLevelConfigurationCondition)(nil), Die: (*PriorityLevelConfigurationConditionDie)(nil), DieMut: (*PriorityLevelConfigurationConditionDieMut)(nil)},
 }}
 
 // `conditions` is the current state of "request-priority".
 func (d *PriorityLevelConfigurationStatusDie) Conditions() *PriorityLevelConfigurationConditionListMap {
-	return diefields.ListMapOf(d, priorityLevelConfigurationStatusFields.Get().Conditions)
+	return &PriorityLevelConfigurationConditionListMap{ListMapBase: diefields.ListMapOf(d, &priorityLevelConfigurationStatusFields, 0)}
 }
 
 // `conditions` is the current state of "request-priority".
 func (d *PriorityLevelConfigurationStatusDieMut) Conditions() *PriorityLevelConfigurationConditionListMapMut {
-	return diefields.ListMapMutOf(d, priorityLevelConfigurationStatusFields.Get().Conditions)
+	return &PriorityLevelConfigurationConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &priorityLevelConfigurationStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1549,7 +2652,7 @@ func (d *PriorityLevelConfigurationStatusDieMut) Conditions() *PriorityLevelConf
 // QueuingConfigurationDie is immutable: it reads.
 // [QueuingConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type QueuingConfigurationDie struct {
-	diebase.DieBase[*QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]
+	diebase.DieBase[*QueuingConfiguration, *QueuingConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1557,35 +2660,75 @@ type QueuingConfigurationDie struct {
 
 // QueuingConfigurationDieMut is the mutable die of [QueuingConfiguration]: see [QueuingConfigurationDie].
 type QueuingConfigurationDieMut struct {
-	diebase.DieMutBase[*QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]
+	diebase.DieMutBase[*QueuingConfiguration, *QueuingConfigurationDie]
 }
 
-func (*QueuingConfigurationDie) DieFrom(b diebase.DieBase[*QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]) *QueuingConfigurationDie {
-	return &QueuingConfigurationDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *QueuingConfigurationDie) DieStamp(fn func(m *QueuingConfigurationDieMut)) *QueuingConfigurationDie {
+	m, out := new(QueuingConfigurationDieMut), new(QueuingConfigurationDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*QueuingConfigurationDieMut) DieFrom(b diebase.DieMutBase[*QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]) *QueuingConfigurationDieMut {
-	return &QueuingConfigurationDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *QueuingConfigurationDie) DieMutable() *QueuingConfigurationDieMut {
+	m := new(QueuingConfigurationDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var QueuingConfigurationBlank = diebase.Blank[QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *QueuingConfigurationDie) Equal(o *QueuingConfigurationDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *QueuingConfigurationDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type queuingConfigurationFieldsTable struct {
-	Queues           diefields.Field[*QueuingConfiguration, int32]
-	HandSize         diefields.Field[*QueuingConfiguration, int32]
-	QueueLengthLimit diefields.Field[*QueuingConfiguration, int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *QueuingConfigurationDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*QueuingConfigurationDie) DieValue(*QueuingConfiguration) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *QueuingConfigurationDieMut) DieStamp(fn func(m *QueuingConfigurationDieMut)) *QueuingConfigurationDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var queuingConfigurationFields = &diefields.Table[*queuingConfigurationFieldsTable]{Build: func() (f *queuingConfigurationFieldsTable) {
-	f = new(queuingConfigurationFieldsTable)
-	_ = annotated
-	f.Queues = diefields.NewField[*QueuingConfiguration, int32]("queues")
-	f.HandSize = diefields.NewField[*QueuingConfiguration, int32]("handSize")
-	f.QueueLengthLimit = diefields.NewField[*QueuingConfiguration, int32]("queueLengthLimit")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *QueuingConfigurationDieMut) DieReadOnly() *QueuingConfigurationDie {
+	out := new(QueuingConfigurationDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *QueuingConfigurationDieMut) Equal(o *QueuingConfigurationDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *QueuingConfigurationDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *QueuingConfigurationDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*QueuingConfigurationDieMut) DieValue(*QueuingConfiguration) {}
+
+var QueuingConfigurationBlank = diebase.BlankOf(new(QueuingConfigurationDie), nil)
+
+var queuingConfigurationFields = diefields.Table{Of: (*QueuingConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "queues", Type: (*int32)(nil)},
+	{Wire: "handSize", Type: (*int32)(nil)},
+	{Wire: "queueLengthLimit", Type: (*int32)(nil)},
 }}
 
 // queues is the number of queues for this priority level. The
@@ -1594,8 +2737,10 @@ var queuingConfigurationFields = &diefields.Table[*queuingConfigurationFieldsTab
 // shufflesharding and thus makes the distinguisher method of
 // associated flow schemas irrelevant.  This field has a default
 // value of 64.
-func (d *QueuingConfigurationDie) Queues() diefields.Value[int32] {
-	return diefields.ValueOf(d, queuingConfigurationFields.Get().Queues)
+func (d *QueuingConfigurationDie) Queues() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 0)
+	return v
 }
 
 // handSize is a small positive number that configures the
@@ -1609,16 +2754,20 @@ func (d *QueuingConfigurationDie) Queues() diefields.Value[int32] {
 // saturate most of the queues).  See the user-facing
 // documentation for more extensive guidance on setting this
 // field.  This field has a default value of 8.
-func (d *QueuingConfigurationDie) HandSize() diefields.Value[int32] {
-	return diefields.ValueOf(d, queuingConfigurationFields.Get().HandSize)
+func (d *QueuingConfigurationDie) HandSize() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 1)
+	return v
 }
 
 // queueLengthLimit is the maximum number of requests allowed to
 // be waiting in a given queue of this priority level at a time;
 // excess requests are rejected.  This value must be positive.  If
 // not specified, it will be defaulted to 50.
-func (d *QueuingConfigurationDie) QueueLengthLimit() diefields.Value[int32] {
-	return diefields.ValueOf(d, queuingConfigurationFields.Get().QueueLengthLimit)
+func (d *QueuingConfigurationDie) QueueLengthLimit() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 2)
+	return v
 }
 
 // queues is the number of queues for this priority level. The
@@ -1627,8 +2776,10 @@ func (d *QueuingConfigurationDie) QueueLengthLimit() diefields.Value[int32] {
 // shufflesharding and thus makes the distinguisher method of
 // associated flow schemas irrelevant.  This field has a default
 // value of 64.
-func (d *QueuingConfigurationDieMut) Queues() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, queuingConfigurationFields.Get().Queues)
+func (d *QueuingConfigurationDieMut) Queues() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 0)
+	return v
 }
 
 // handSize is a small positive number that configures the
@@ -1642,16 +2793,20 @@ func (d *QueuingConfigurationDieMut) Queues() diefields.ValueMut[int32] {
 // saturate most of the queues).  See the user-facing
 // documentation for more extensive guidance on setting this
 // field.  This field has a default value of 8.
-func (d *QueuingConfigurationDieMut) HandSize() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, queuingConfigurationFields.Get().HandSize)
+func (d *QueuingConfigurationDieMut) HandSize() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 1)
+	return v
 }
 
 // queueLengthLimit is the maximum number of requests allowed to
 // be waiting in a given queue of this priority level at a time;
 // excess requests are rejected.  This value must be positive.  If
 // not specified, it will be defaulted to 50.
-func (d *QueuingConfigurationDieMut) QueueLengthLimit() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, queuingConfigurationFields.Get().QueueLengthLimit)
+func (d *QueuingConfigurationDieMut) QueueLengthLimit() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1670,7 +2825,7 @@ func (d *QueuingConfigurationDieMut) QueueLengthLimit() diefields.ValueMut[int32
 // ResourcePolicyRuleDie is immutable: it reads.
 // [ResourcePolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourcePolicyRuleDie struct {
-	diebase.DieBase[*ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]
+	diebase.DieBase[*ResourcePolicyRule, *ResourcePolicyRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1678,53 +2833,91 @@ type ResourcePolicyRuleDie struct {
 
 // ResourcePolicyRuleDieMut is the mutable die of [ResourcePolicyRule]: see [ResourcePolicyRuleDie].
 type ResourcePolicyRuleDieMut struct {
-	diebase.DieMutBase[*ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]
+	diebase.DieMutBase[*ResourcePolicyRule, *ResourcePolicyRuleDie]
 }
 
-func (*ResourcePolicyRuleDie) DieFrom(b diebase.DieBase[*ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]) *ResourcePolicyRuleDie {
-	return &ResourcePolicyRuleDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourcePolicyRuleDie) DieStamp(fn func(m *ResourcePolicyRuleDieMut)) *ResourcePolicyRuleDie {
+	m, out := new(ResourcePolicyRuleDieMut), new(ResourcePolicyRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourcePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]) *ResourcePolicyRuleDieMut {
-	return &ResourcePolicyRuleDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourcePolicyRuleDie) DieMutable() *ResourcePolicyRuleDieMut {
+	m := new(ResourcePolicyRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourcePolicyRuleBlank = diebase.Blank[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePolicyRuleDie) Equal(o *ResourcePolicyRuleDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePolicyRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type resourcePolicyRuleFieldsTable struct {
-	Verbs        diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIGroups    diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources    diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	ClusterScope diefields.Field[*ResourcePolicyRule, bool]
-	Namespaces   diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourcePolicyRuleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePolicyRuleDie) DieValue(*ResourcePolicyRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourcePolicyRuleDieMut) DieStamp(fn func(m *ResourcePolicyRuleDieMut)) *ResourcePolicyRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var resourcePolicyRuleFields = &diefields.Table[*resourcePolicyRuleFieldsTable]{Build: func() (f *resourcePolicyRuleFieldsTable) {
-	f = new(resourcePolicyRuleFieldsTable)
-	_ = annotated
-	f.Verbs = diefields.NewValueList[*ResourcePolicyRule, string]("verbs")
-	f.APIGroups = diefields.NewValueList[*ResourcePolicyRule, string]("apiGroups")
-	f.Resources = diefields.NewValueList[*ResourcePolicyRule, string]("resources")
-	f.ClusterScope = diefields.NewField[*ResourcePolicyRule, bool]("clusterScope")
-	f.Namespaces = diefields.NewValueList[*ResourcePolicyRule, string]("namespaces")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourcePolicyRuleDieMut) DieReadOnly() *ResourcePolicyRuleDie {
+	out := new(ResourcePolicyRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePolicyRuleDieMut) Equal(o *ResourcePolicyRuleDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePolicyRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourcePolicyRuleDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePolicyRuleDieMut) DieValue(*ResourcePolicyRule) {}
+
+var ResourcePolicyRuleBlank = diebase.BlankOf(new(ResourcePolicyRuleDie), nil)
+
+var resourcePolicyRuleFields = diefields.Table{Of: (*ResourcePolicyRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "clusterScope", Type: (*bool)(nil)},
+	{Wire: "namespaces", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourcePolicyRuleFields.Get().Verbs)
+func (d *ResourcePolicyRuleDie) Verbs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourcePolicyRuleFields, 0)}
 }
 
 // apiGroups is a list of matching API groups and may not be empty.
 // "*" matches all API groups and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourcePolicyRuleFields.Get().APIGroups)
+func (d *ResourcePolicyRuleDie) APIGroups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourcePolicyRuleFields, 1)}
 }
 
 // resources is a list of matching resources (i.e., lowercase
@@ -1732,8 +2925,8 @@ func (d *ResourcePolicyRuleDie) APIGroups() *diefields.List[string, diefields.Va
 // "services", "nodes/status" ].  This list may not be empty.
 // "*" matches all resources and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourcePolicyRuleFields.Get().Resources)
+func (d *ResourcePolicyRuleDie) Resources() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourcePolicyRuleFields, 2)}
 }
 
 // clusterScope indicates whether to match requests that do not
@@ -1741,8 +2934,10 @@ func (d *ResourcePolicyRuleDie) Resources() *diefields.List[string, diefields.Va
 // is not namespaced or the request targets all namespaces).
 // If this field is omitted or false then the `namespaces` field
 // must contain a non-empty list.
-func (d *ResourcePolicyRuleDie) ClusterScope() diefields.Value[bool] {
-	return diefields.ValueOf(d, resourcePolicyRuleFields.Get().ClusterScope)
+func (d *ResourcePolicyRuleDie) ClusterScope() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &resourcePolicyRuleFields, 3)
+	return v
 }
 
 // namespaces is a list of target namespaces that restricts
@@ -1753,22 +2948,22 @@ func (d *ResourcePolicyRuleDie) ClusterScope() diefields.Value[bool] {
 // not specify_ a namespace (see the `clusterScope` field for
 // that).
 // This list may be empty, but only if `clusterScope` is true.
-func (d *ResourcePolicyRuleDie) Namespaces() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourcePolicyRuleFields.Get().Namespaces)
+func (d *ResourcePolicyRuleDie) Namespaces() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourcePolicyRuleFields, 4)}
 }
 
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().Verbs)
+func (d *ResourcePolicyRuleDieMut) Verbs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourcePolicyRuleFields, 0)}
 }
 
 // apiGroups is a list of matching API groups and may not be empty.
 // "*" matches all API groups and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().APIGroups)
+func (d *ResourcePolicyRuleDieMut) APIGroups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourcePolicyRuleFields, 1)}
 }
 
 // resources is a list of matching resources (i.e., lowercase
@@ -1776,8 +2971,8 @@ func (d *ResourcePolicyRuleDieMut) APIGroups() *diefields.ListMut[string, diefie
 // "services", "nodes/status" ].  This list may not be empty.
 // "*" matches all resources and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().Resources)
+func (d *ResourcePolicyRuleDieMut) Resources() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourcePolicyRuleFields, 2)}
 }
 
 // clusterScope indicates whether to match requests that do not
@@ -1785,8 +2980,10 @@ func (d *ResourcePolicyRuleDieMut) Resources() *diefields.ListMut[string, diefie
 // is not namespaced or the request targets all namespaces).
 // If this field is omitted or false then the `namespaces` field
 // must contain a non-empty list.
-func (d *ResourcePolicyRuleDieMut) ClusterScope() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, resourcePolicyRuleFields.Get().ClusterScope)
+func (d *ResourcePolicyRuleDieMut) ClusterScope() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePolicyRuleFields, 3)
+	return v
 }
 
 // namespaces is a list of target namespaces that restricts
@@ -1797,8 +2994,8 @@ func (d *ResourcePolicyRuleDieMut) ClusterScope() diefields.ValueMut[bool] {
 // not specify_ a namespace (see the `clusterScope` field for
 // that).
 // This list may be empty, but only if `clusterScope` is true.
-func (d *ResourcePolicyRuleDieMut) Namespaces() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().Namespaces)
+func (d *ResourcePolicyRuleDieMut) Namespaces() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourcePolicyRuleFields, 4)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1809,7 +3006,7 @@ func (d *ResourcePolicyRuleDieMut) Namespaces() *diefields.ListMut[string, diefi
 // ServiceAccountSubjectDie is immutable: it reads.
 // [ServiceAccountSubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceAccountSubjectDie struct {
-	diebase.DieBase[*ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]
+	diebase.DieBase[*ServiceAccountSubject, *ServiceAccountSubjectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1817,57 +3014,110 @@ type ServiceAccountSubjectDie struct {
 
 // ServiceAccountSubjectDieMut is the mutable die of [ServiceAccountSubject]: see [ServiceAccountSubjectDie].
 type ServiceAccountSubjectDieMut struct {
-	diebase.DieMutBase[*ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]
+	diebase.DieMutBase[*ServiceAccountSubject, *ServiceAccountSubjectDie]
 }
 
-func (*ServiceAccountSubjectDie) DieFrom(b diebase.DieBase[*ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]) *ServiceAccountSubjectDie {
-	return &ServiceAccountSubjectDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ServiceAccountSubjectDie) DieStamp(fn func(m *ServiceAccountSubjectDieMut)) *ServiceAccountSubjectDie {
+	m, out := new(ServiceAccountSubjectDieMut), new(ServiceAccountSubjectDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ServiceAccountSubjectDieMut) DieFrom(b diebase.DieMutBase[*ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]) *ServiceAccountSubjectDieMut {
-	return &ServiceAccountSubjectDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ServiceAccountSubjectDie) DieMutable() *ServiceAccountSubjectDieMut {
+	m := new(ServiceAccountSubjectDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ServiceAccountSubjectBlank = diebase.Blank[ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceAccountSubjectFieldsTable struct {
-	Namespace diefields.Field[*ServiceAccountSubject, string]
-	Name      diefields.Field[*ServiceAccountSubject, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *ServiceAccountSubjectDie) Equal(o *ServiceAccountSubjectDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var serviceAccountSubjectFields = &diefields.Table[*serviceAccountSubjectFieldsTable]{Build: func() (f *serviceAccountSubjectFieldsTable) {
-	f = new(serviceAccountSubjectFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*ServiceAccountSubject, string]("namespace")
-	f.Name = diefields.NewField[*ServiceAccountSubject, string]("name")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServiceAccountSubjectDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ServiceAccountSubjectDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServiceAccountSubjectDie) DieValue(*ServiceAccountSubject) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ServiceAccountSubjectDieMut) DieStamp(fn func(m *ServiceAccountSubjectDieMut)) *ServiceAccountSubjectDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ServiceAccountSubjectDieMut) DieReadOnly() *ServiceAccountSubjectDie {
+	out := new(ServiceAccountSubjectDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ServiceAccountSubjectDieMut) Equal(o *ServiceAccountSubjectDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ServiceAccountSubjectDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ServiceAccountSubjectDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ServiceAccountSubjectDieMut) DieValue(*ServiceAccountSubject) {}
+
+var ServiceAccountSubjectBlank = diebase.BlankOf(new(ServiceAccountSubjectDie), nil)
+
+var serviceAccountSubjectFields = diefields.Table{Of: (*ServiceAccountSubject)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // namespace is the namespace of matching ServiceAccount objects.
 // Required.
-func (d *ServiceAccountSubjectDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceAccountSubjectFields.Get().Namespace)
+func (d *ServiceAccountSubjectDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountSubjectFields, 0)
+	return v
 }
 
 // name is the name of matching ServiceAccount objects, or "*" to match regardless of name.
 // Required.
-func (d *ServiceAccountSubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceAccountSubjectFields.Get().Name)
+func (d *ServiceAccountSubjectDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountSubjectFields, 1)
+	return v
 }
 
 // namespace is the namespace of matching ServiceAccount objects.
 // Required.
-func (d *ServiceAccountSubjectDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceAccountSubjectFields.Get().Namespace)
+func (d *ServiceAccountSubjectDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountSubjectFields, 0)
+	return v
 }
 
 // name is the name of matching ServiceAccount objects, or "*" to match regardless of name.
 // Required.
-func (d *ServiceAccountSubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceAccountSubjectFields.Get().Name)
+func (d *ServiceAccountSubjectDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountSubjectFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1879,7 +3129,7 @@ func (d *ServiceAccountSubjectDieMut) Name() diefields.ValueMut[string] {
 // SubjectDie is immutable: it reads.
 // [SubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectDie struct {
-	diebase.DieBase[*Subject, *SubjectDie, *SubjectDieMut]
+	diebase.DieBase[*Subject, *SubjectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1887,75 +3137,118 @@ type SubjectDie struct {
 
 // SubjectDieMut is the mutable die of [Subject]: see [SubjectDie].
 type SubjectDieMut struct {
-	diebase.DieMutBase[*Subject, *SubjectDie, *SubjectDieMut]
+	diebase.DieMutBase[*Subject, *SubjectDie]
 }
 
-func (*SubjectDie) DieFrom(b diebase.DieBase[*Subject, *SubjectDie, *SubjectDieMut]) *SubjectDie {
-	return &SubjectDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SubjectDie) DieStamp(fn func(m *SubjectDieMut)) *SubjectDie {
+	m, out := new(SubjectDieMut), new(SubjectDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SubjectDieMut) DieFrom(b diebase.DieMutBase[*Subject, *SubjectDie, *SubjectDieMut]) *SubjectDieMut {
-	return &SubjectDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SubjectDie) DieMutable() *SubjectDieMut {
+	m := new(SubjectDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SubjectBlank = diebase.Blank[Subject, *SubjectDie, *SubjectDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectDie) Equal(o *SubjectDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type subjectFieldsTable struct {
-	Kind           diefields.Field[*Subject, SubjectKind]
-	User           diefields.Struct[*Subject, *UserSubjectDie, *UserSubjectDieMut]
-	Group          diefields.Struct[*Subject, *GroupSubjectDie, *GroupSubjectDieMut]
-	ServiceAccount diefields.Struct[*Subject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SubjectDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectDie) DieValue(*Subject) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SubjectDieMut) DieStamp(fn func(m *SubjectDieMut)) *SubjectDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var subjectFields = &diefields.Table[*subjectFieldsTable]{Build: func() (f *subjectFieldsTable) {
-	f = new(subjectFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Subject, SubjectKind]("kind")
-	f.User = diefields.NewStruct[*Subject, *UserSubjectDie, *UserSubjectDieMut]("user")
-	f.Group = diefields.NewStruct[*Subject, *GroupSubjectDie, *GroupSubjectDieMut]("group")
-	f.ServiceAccount = diefields.NewStruct[*Subject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]("serviceAccount")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SubjectDieMut) DieReadOnly() *SubjectDie {
+	out := new(SubjectDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectDieMut) Equal(o *SubjectDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SubjectDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectDieMut) DieValue(*Subject) {}
+
+var SubjectBlank = diebase.BlankOf(new(SubjectDie), nil)
+
+var subjectFields = diefields.Table{Of: (*Subject)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*SubjectKind)(nil)},
+	{Wire: "user", Kind: diefields.Struct, Die: (*UserSubjectDie)(nil), DieMut: (*UserSubjectDieMut)(nil)},
+	{Wire: "group", Kind: diefields.Struct, Die: (*GroupSubjectDie)(nil), DieMut: (*GroupSubjectDieMut)(nil)},
+	{Wire: "serviceAccount", Kind: diefields.Struct, Die: (*ServiceAccountSubjectDie)(nil), DieMut: (*ServiceAccountSubjectDieMut)(nil)},
 }}
 
 // kind indicates which one of the other fields is non-empty.
 // Required
-func (d *SubjectDie) Kind() diefields.Value[SubjectKind] {
-	return diefields.ValueOf(d, subjectFields.Get().Kind)
+func (d *SubjectDie) Kind() *SubjectKindValue {
+	v := new(SubjectKindValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 0)
+	return v
 }
 
 // user matches based on username.
-func (d *SubjectDie) User() *UserSubjectDie { return diefields.Child(d, subjectFields.Get().User) }
+func (d *SubjectDie) User() *UserSubjectDie {
+	return diefields.Child(d, &subjectFields, 1).(*UserSubjectDie)
+}
 
 // group matches based on user group name.
-func (d *SubjectDie) Group() *GroupSubjectDie { return diefields.Child(d, subjectFields.Get().Group) }
+func (d *SubjectDie) Group() *GroupSubjectDie {
+	return diefields.Child(d, &subjectFields, 2).(*GroupSubjectDie)
+}
 
 // serviceAccount matches ServiceAccounts.
 func (d *SubjectDie) ServiceAccount() *ServiceAccountSubjectDie {
-	return diefields.Child(d, subjectFields.Get().ServiceAccount)
+	return diefields.Child(d, &subjectFields, 3).(*ServiceAccountSubjectDie)
 }
 
 // kind indicates which one of the other fields is non-empty.
 // Required
-func (d *SubjectDieMut) Kind() diefields.ValueMut[SubjectKind] {
-	return diefields.ValueMutOf(d, subjectFields.Get().Kind)
+func (d *SubjectDieMut) Kind() *SubjectKindValueMut {
+	v := new(SubjectKindValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 0)
+	return v
 }
 
 // user matches based on username.
 func (d *SubjectDieMut) User() *UserSubjectDieMut {
-	return diefields.ChildMut(d, subjectFields.Get().User)
+	return diefields.ChildMut(d, &subjectFields, 1).(*UserSubjectDieMut)
 }
 
 // group matches based on user group name.
 func (d *SubjectDieMut) Group() *GroupSubjectDieMut {
-	return diefields.ChildMut(d, subjectFields.Get().Group)
+	return diefields.ChildMut(d, &subjectFields, 2).(*GroupSubjectDieMut)
 }
 
 // serviceAccount matches ServiceAccounts.
 func (d *SubjectDieMut) ServiceAccount() *ServiceAccountSubjectDieMut {
-	return diefields.ChildMut(d, subjectFields.Get().ServiceAccount)
+	return diefields.ChildMut(d, &subjectFields, 3).(*ServiceAccountSubjectDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1966,7 +3259,7 @@ func (d *SubjectDieMut) ServiceAccount() *ServiceAccountSubjectDieMut {
 // UserSubjectDie is immutable: it reads.
 // [UserSubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type UserSubjectDie struct {
-	diebase.DieBase[*UserSubject, *UserSubjectDie, *UserSubjectDieMut]
+	diebase.DieBase[*UserSubject, *UserSubjectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1974,43 +3267,85 @@ type UserSubjectDie struct {
 
 // UserSubjectDieMut is the mutable die of [UserSubject]: see [UserSubjectDie].
 type UserSubjectDieMut struct {
-	diebase.DieMutBase[*UserSubject, *UserSubjectDie, *UserSubjectDieMut]
+	diebase.DieMutBase[*UserSubject, *UserSubjectDie]
 }
 
-func (*UserSubjectDie) DieFrom(b diebase.DieBase[*UserSubject, *UserSubjectDie, *UserSubjectDieMut]) *UserSubjectDie {
-	return &UserSubjectDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *UserSubjectDie) DieStamp(fn func(m *UserSubjectDieMut)) *UserSubjectDie {
+	m, out := new(UserSubjectDieMut), new(UserSubjectDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*UserSubjectDieMut) DieFrom(b diebase.DieMutBase[*UserSubject, *UserSubjectDie, *UserSubjectDieMut]) *UserSubjectDieMut {
-	return &UserSubjectDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *UserSubjectDie) DieMutable() *UserSubjectDieMut {
+	m := new(UserSubjectDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var UserSubjectBlank = diebase.Blank[UserSubject, *UserSubjectDie, *UserSubjectDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *UserSubjectDie) Equal(o *UserSubjectDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *UserSubjectDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type userSubjectFieldsTable struct {
-	Name diefields.Field[*UserSubject, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *UserSubjectDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*UserSubjectDie) DieValue(*UserSubject) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *UserSubjectDieMut) DieStamp(fn func(m *UserSubjectDieMut)) *UserSubjectDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var userSubjectFields = &diefields.Table[*userSubjectFieldsTable]{Build: func() (f *userSubjectFieldsTable) {
-	f = new(userSubjectFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*UserSubject, string]("name")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *UserSubjectDieMut) DieReadOnly() *UserSubjectDie {
+	out := new(UserSubjectDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *UserSubjectDieMut) Equal(o *UserSubjectDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *UserSubjectDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *UserSubjectDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*UserSubjectDieMut) DieValue(*UserSubject) {}
+
+var UserSubjectBlank = diebase.BlankOf(new(UserSubjectDie), nil)
+
+var userSubjectFields = diefields.Table{Of: (*UserSubject)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name is the username that matches, or "*" to match all usernames.
 // Required.
-func (d *UserSubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, userSubjectFields.Get().Name)
+func (d *UserSubjectDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &userSubjectFields, 0)
+	return v
 }
 
 // name is the username that matches, or "*" to match all usernames.
 // Required.
-func (d *UserSubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, userSubjectFields.Get().Name)
+func (d *UserSubjectDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &userSubjectFields, 0)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2063,17 +3398,1059 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"PriorityLevelConfiguration": {Plural: "prioritylevelconfigurations", Singular: "prioritylevelconfiguration", Subresources: []string{"status"}},
 })
 
-// FlowSchemaConditionListMap is the list map of an immutable die's FlowSchemaCondition elements, keyed by type.
-type FlowSchemaConditionListMap = diefields.ListMap[FlowSchemaCondition, *FlowSchemaConditionDie, FlowSchemaConditionType]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// FlowSchemaConditionListMapMut is the list map of a mutable die's FlowSchemaCondition elements, keyed by type.
-type FlowSchemaConditionListMapMut = diefields.ListMapMut[FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut, FlowSchemaConditionType]
+// FlowSchemaConditionListMap is the list map of an immutable die's FlowSchemaCondition elements, keyed
+// by type: see [diefields.ListMap].
+type FlowSchemaConditionListMap struct{ diefields.ListMapBase }
 
-// PriorityLevelConfigurationConditionListMap is the list map of an immutable die's PriorityLevelConfigurationCondition elements, keyed by type.
-type PriorityLevelConfigurationConditionListMap = diefields.ListMap[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, PriorityLevelConfigurationConditionType]
+// DieValue marks the list as a location of its value. It does nothing.
+func (*FlowSchemaConditionListMap) DieValue(*[]FlowSchemaCondition) {}
 
-// PriorityLevelConfigurationConditionListMapMut is the list map of a mutable die's PriorityLevelConfigurationCondition elements, keyed by type.
-type PriorityLevelConfigurationConditionListMapMut = diefields.ListMapMut[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut, PriorityLevelConfigurationConditionType]
+// Get returns a copy of the list, or nil when it is absent.
+func (l *FlowSchemaConditionListMap) Get() []FlowSchemaCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]FlowSchemaCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *FlowSchemaConditionListMap) At(k FlowSchemaConditionType) *FlowSchemaConditionDie {
+	d := new(FlowSchemaConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *FlowSchemaConditionListMap) Has(k FlowSchemaConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *FlowSchemaConditionListMap) Lookup(k FlowSchemaConditionType) (*FlowSchemaConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *FlowSchemaConditionListMap) Keys() []FlowSchemaConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]FlowSchemaCondition)
+	keys := make([]FlowSchemaConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *FlowSchemaConditionListMap) All() iter.Seq2[FlowSchemaConditionType, *FlowSchemaConditionDie] {
+	return func(yield func(FlowSchemaConditionType, *FlowSchemaConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowSchemaConditionListMapMut is the list map of a mutable die's FlowSchemaCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type FlowSchemaConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*FlowSchemaConditionListMapMut) DieValue(*[]FlowSchemaCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *FlowSchemaConditionListMapMut) Get() []FlowSchemaCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]FlowSchemaCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *FlowSchemaConditionListMapMut) At(k FlowSchemaConditionType) *FlowSchemaConditionDieMut {
+	d := new(FlowSchemaConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *FlowSchemaConditionListMapMut) Has(k FlowSchemaConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *FlowSchemaConditionListMapMut) Lookup(k FlowSchemaConditionType) (*FlowSchemaConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *FlowSchemaConditionListMapMut) Keys() []FlowSchemaConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]FlowSchemaCondition)
+	keys := make([]FlowSchemaConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *FlowSchemaConditionListMapMut) All() iter.Seq2[FlowSchemaConditionType, *FlowSchemaConditionDieMut] {
+	return func(yield func(FlowSchemaConditionType, *FlowSchemaConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *FlowSchemaConditionListMapMut) DieReadOnly() *FlowSchemaConditionListMap {
+	return &FlowSchemaConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *FlowSchemaConditionListMapMut) Remove(k FlowSchemaConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *FlowSchemaConditionListMapMut) Set(c FlowSchemaCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *FlowSchemaConditionListMapMut) Replace(src diebase.LocatedAs[[]FlowSchemaCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *FlowSchemaConditionListMapMut) DieObserveEach(fn func(e *FlowSchemaConditionDieMut, c diebase.Change[*FlowSchemaConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(FlowSchemaConditionDieMut), new(FlowSchemaConditionDie), new(FlowSchemaConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*FlowSchemaConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NonResourcePolicyRuleItems is the handle of a list of NonResourcePolicyRule elements of an immutable die: see
+// [diefields.List].
+type NonResourcePolicyRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NonResourcePolicyRuleItems) DieValue(*[]NonResourcePolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NonResourcePolicyRuleItems) Get() []NonResourcePolicyRule {
+	return diefields.ListValue(&l.ListBase).([]NonResourcePolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NonResourcePolicyRuleItems) Lookup() ([]NonResourcePolicyRule, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *NonResourcePolicyRuleItems) At(i int) *NonResourcePolicyRuleDie {
+	d := new(NonResourcePolicyRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NonResourcePolicyRuleItems) All() iter.Seq2[int, *NonResourcePolicyRuleDie] {
+	return func(yield func(int, *NonResourcePolicyRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NonResourcePolicyRuleItemsMut is the handle of a list of NonResourcePolicyRule elements of a mutable die: see
+// [diefields.ListMut].
+type NonResourcePolicyRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NonResourcePolicyRuleItemsMut) DieValue(*[]NonResourcePolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NonResourcePolicyRuleItemsMut) Get() []NonResourcePolicyRule {
+	return diefields.ListValue(&l.ListBase).([]NonResourcePolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NonResourcePolicyRuleItemsMut) Lookup() ([]NonResourcePolicyRule, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *NonResourcePolicyRuleItemsMut) At(i int) *NonResourcePolicyRuleDieMut {
+	d := new(NonResourcePolicyRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NonResourcePolicyRuleItemsMut) All() iter.Seq2[int, *NonResourcePolicyRuleDieMut] {
+	return func(yield func(int, *NonResourcePolicyRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *NonResourcePolicyRuleItemsMut) DieReadOnly() *NonResourcePolicyRuleItems {
+	return &NonResourcePolicyRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *NonResourcePolicyRuleItemsMut) Set(items ...diebase.LocatedAs[NonResourcePolicyRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *NonResourcePolicyRuleItemsMut) SetValue(items ...NonResourcePolicyRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *NonResourcePolicyRuleItemsMut) Append(items ...diebase.LocatedAs[NonResourcePolicyRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *NonResourcePolicyRuleItemsMut) AppendValue(items ...NonResourcePolicyRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *NonResourcePolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]NonResourcePolicyRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyRulesWithSubjectsItems is the handle of a list of PolicyRulesWithSubjects elements of an immutable die: see
+// [diefields.List].
+type PolicyRulesWithSubjectsItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PolicyRulesWithSubjectsItems) DieValue(*[]PolicyRulesWithSubjects) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PolicyRulesWithSubjectsItems) Get() []PolicyRulesWithSubjects {
+	return diefields.ListValue(&l.ListBase).([]PolicyRulesWithSubjects)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PolicyRulesWithSubjectsItems) Lookup() ([]PolicyRulesWithSubjects, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *PolicyRulesWithSubjectsItems) At(i int) *PolicyRulesWithSubjectsDie {
+	d := new(PolicyRulesWithSubjectsDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PolicyRulesWithSubjectsItems) All() iter.Seq2[int, *PolicyRulesWithSubjectsDie] {
+	return func(yield func(int, *PolicyRulesWithSubjectsDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyRulesWithSubjectsItemsMut is the handle of a list of PolicyRulesWithSubjects elements of a mutable die: see
+// [diefields.ListMut].
+type PolicyRulesWithSubjectsItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PolicyRulesWithSubjectsItemsMut) DieValue(*[]PolicyRulesWithSubjects) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PolicyRulesWithSubjectsItemsMut) Get() []PolicyRulesWithSubjects {
+	return diefields.ListValue(&l.ListBase).([]PolicyRulesWithSubjects)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PolicyRulesWithSubjectsItemsMut) Lookup() ([]PolicyRulesWithSubjects, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *PolicyRulesWithSubjectsItemsMut) At(i int) *PolicyRulesWithSubjectsDieMut {
+	d := new(PolicyRulesWithSubjectsDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PolicyRulesWithSubjectsItemsMut) All() iter.Seq2[int, *PolicyRulesWithSubjectsDieMut] {
+	return func(yield func(int, *PolicyRulesWithSubjectsDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PolicyRulesWithSubjectsItemsMut) DieReadOnly() *PolicyRulesWithSubjectsItems {
+	return &PolicyRulesWithSubjectsItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PolicyRulesWithSubjectsItemsMut) Set(items ...diebase.LocatedAs[PolicyRulesWithSubjects]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PolicyRulesWithSubjectsItemsMut) SetValue(items ...PolicyRulesWithSubjects) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PolicyRulesWithSubjectsItemsMut) Append(items ...diebase.LocatedAs[PolicyRulesWithSubjects]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PolicyRulesWithSubjectsItemsMut) AppendValue(items ...PolicyRulesWithSubjects) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PolicyRulesWithSubjectsItemsMut) Replace(src diebase.LocatedAs[[]PolicyRulesWithSubjects]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelConfigurationConditionListMap is the list map of an immutable die's PriorityLevelConfigurationCondition elements, keyed
+// by type: see [diefields.ListMap].
+type PriorityLevelConfigurationConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationConditionListMap) DieValue(*[]PriorityLevelConfigurationCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PriorityLevelConfigurationConditionListMap) Get() []PriorityLevelConfigurationCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]PriorityLevelConfigurationCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *PriorityLevelConfigurationConditionListMap) At(k PriorityLevelConfigurationConditionType) *PriorityLevelConfigurationConditionDie {
+	d := new(PriorityLevelConfigurationConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *PriorityLevelConfigurationConditionListMap) Has(k PriorityLevelConfigurationConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *PriorityLevelConfigurationConditionListMap) Lookup(k PriorityLevelConfigurationConditionType) (*PriorityLevelConfigurationConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *PriorityLevelConfigurationConditionListMap) Keys() []PriorityLevelConfigurationConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]PriorityLevelConfigurationCondition)
+	keys := make([]PriorityLevelConfigurationConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *PriorityLevelConfigurationConditionListMap) All() iter.Seq2[PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDie] {
+	return func(yield func(PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelConfigurationConditionListMapMut is the list map of a mutable die's PriorityLevelConfigurationCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type PriorityLevelConfigurationConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationConditionListMapMut) DieValue(*[]PriorityLevelConfigurationCondition) {
+}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PriorityLevelConfigurationConditionListMapMut) Get() []PriorityLevelConfigurationCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]PriorityLevelConfigurationCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *PriorityLevelConfigurationConditionListMapMut) At(k PriorityLevelConfigurationConditionType) *PriorityLevelConfigurationConditionDieMut {
+	d := new(PriorityLevelConfigurationConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *PriorityLevelConfigurationConditionListMapMut) Has(k PriorityLevelConfigurationConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *PriorityLevelConfigurationConditionListMapMut) Lookup(k PriorityLevelConfigurationConditionType) (*PriorityLevelConfigurationConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *PriorityLevelConfigurationConditionListMapMut) Keys() []PriorityLevelConfigurationConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]PriorityLevelConfigurationCondition)
+	keys := make([]PriorityLevelConfigurationConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *PriorityLevelConfigurationConditionListMapMut) All() iter.Seq2[PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDieMut] {
+	return func(yield func(PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *PriorityLevelConfigurationConditionListMapMut) DieReadOnly() *PriorityLevelConfigurationConditionListMap {
+	return &PriorityLevelConfigurationConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *PriorityLevelConfigurationConditionListMapMut) Remove(k PriorityLevelConfigurationConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *PriorityLevelConfigurationConditionListMapMut) Set(c PriorityLevelConfigurationCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PriorityLevelConfigurationConditionListMapMut) Replace(src diebase.LocatedAs[[]PriorityLevelConfigurationCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *PriorityLevelConfigurationConditionListMapMut) DieObserveEach(fn func(e *PriorityLevelConfigurationConditionDieMut, c diebase.Change[*PriorityLevelConfigurationConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(PriorityLevelConfigurationConditionDieMut), new(PriorityLevelConfigurationConditionDie), new(PriorityLevelConfigurationConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*PriorityLevelConfigurationConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourcePolicyRuleItems is the handle of a list of ResourcePolicyRule elements of an immutable die: see
+// [diefields.List].
+type ResourcePolicyRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResourcePolicyRuleItems) DieValue(*[]ResourcePolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResourcePolicyRuleItems) Get() []ResourcePolicyRule {
+	return diefields.ListValue(&l.ListBase).([]ResourcePolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ResourcePolicyRuleItems) Lookup() ([]ResourcePolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ResourcePolicyRuleItems) At(i int) *ResourcePolicyRuleDie {
+	d := new(ResourcePolicyRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ResourcePolicyRuleItems) All() iter.Seq2[int, *ResourcePolicyRuleDie] {
+	return func(yield func(int, *ResourcePolicyRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourcePolicyRuleItemsMut is the handle of a list of ResourcePolicyRule elements of a mutable die: see
+// [diefields.ListMut].
+type ResourcePolicyRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResourcePolicyRuleItemsMut) DieValue(*[]ResourcePolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResourcePolicyRuleItemsMut) Get() []ResourcePolicyRule {
+	return diefields.ListValue(&l.ListBase).([]ResourcePolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ResourcePolicyRuleItemsMut) Lookup() ([]ResourcePolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ResourcePolicyRuleItemsMut) At(i int) *ResourcePolicyRuleDieMut {
+	d := new(ResourcePolicyRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ResourcePolicyRuleItemsMut) All() iter.Seq2[int, *ResourcePolicyRuleDieMut] {
+	return func(yield func(int, *ResourcePolicyRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ResourcePolicyRuleItemsMut) DieReadOnly() *ResourcePolicyRuleItems {
+	return &ResourcePolicyRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ResourcePolicyRuleItemsMut) Set(items ...diebase.LocatedAs[ResourcePolicyRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ResourcePolicyRuleItemsMut) SetValue(items ...ResourcePolicyRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ResourcePolicyRuleItemsMut) Append(items ...diebase.LocatedAs[ResourcePolicyRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ResourcePolicyRuleItemsMut) AppendValue(items ...ResourcePolicyRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ResourcePolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]ResourcePolicyRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectItems is the handle of a list of Subject elements of an immutable die: see
+// [diefields.List].
+type SubjectItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SubjectItems) DieValue(*[]Subject) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SubjectItems) Get() []Subject { return diefields.ListValue(&l.ListBase).([]Subject) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SubjectItems) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SubjectItems) At(i int) *SubjectDie {
+	d := new(SubjectDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SubjectItems) All() iter.Seq2[int, *SubjectDie] {
+	return func(yield func(int, *SubjectDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectItemsMut is the handle of a list of Subject elements of a mutable die: see
+// [diefields.ListMut].
+type SubjectItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SubjectItemsMut) DieValue(*[]Subject) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SubjectItemsMut) Get() []Subject { return diefields.ListValue(&l.ListBase).([]Subject) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SubjectItemsMut) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SubjectItemsMut) At(i int) *SubjectDieMut {
+	d := new(SubjectDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SubjectItemsMut) All() iter.Seq2[int, *SubjectDieMut] {
+	return func(yield func(int, *SubjectDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *SubjectItemsMut) DieReadOnly() *SubjectItems { return &SubjectItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *SubjectItemsMut) Set(items ...diebase.LocatedAs[Subject]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *SubjectItemsMut) SetValue(items ...Subject) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *SubjectItemsMut) Append(items ...diebase.LocatedAs[Subject]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *SubjectItemsMut) AppendValue(items ...Subject) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *SubjectItemsMut) Replace(src diebase.LocatedAs[[]Subject]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValue is the handle of a leaf of type ConditionStatus of an immutable die: see
+// [diefields.Value].
+type ConditionStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValue) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValue) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValue) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValueMut is the handle of a leaf of type ConditionStatus of a mutable die: see
+// [diefields.ValueMut].
+type ConditionStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValueMut) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValueMut) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
+	return &ConditionStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionStatusValueMut) Set(x ConditionStatus) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionStatusValueMut) Replace(src diebase.LocatedAs[ConditionStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowDistinguisherMethodTypeValue is the handle of a leaf of type FlowDistinguisherMethodType of an immutable die: see
+// [diefields.Value].
+type FlowDistinguisherMethodTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FlowDistinguisherMethodTypeValue) DieValue(*FlowDistinguisherMethodType) {}
+
+// Get returns a copy of the current value.
+func (v *FlowDistinguisherMethodTypeValue) Get() FlowDistinguisherMethodType {
+	return diefields.ReadValue(&v.ValueBase).(FlowDistinguisherMethodType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FlowDistinguisherMethodTypeValue) Lookup() (FlowDistinguisherMethodType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowDistinguisherMethodTypeValueMut is the handle of a leaf of type FlowDistinguisherMethodType of a mutable die: see
+// [diefields.ValueMut].
+type FlowDistinguisherMethodTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FlowDistinguisherMethodTypeValueMut) DieValue(*FlowDistinguisherMethodType) {}
+
+// Get returns a copy of the current value.
+func (v *FlowDistinguisherMethodTypeValueMut) Get() FlowDistinguisherMethodType {
+	return diefields.ReadValue(&v.ValueBase).(FlowDistinguisherMethodType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FlowDistinguisherMethodTypeValueMut) Lookup() (FlowDistinguisherMethodType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FlowDistinguisherMethodTypeValueMut) DieReadOnly() *FlowDistinguisherMethodTypeValue {
+	return &FlowDistinguisherMethodTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FlowDistinguisherMethodTypeValueMut) Set(x FlowDistinguisherMethodType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FlowDistinguisherMethodTypeValueMut) Replace(src diebase.LocatedAs[FlowDistinguisherMethodType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowSchemaConditionTypeValue is the handle of a leaf of type FlowSchemaConditionType of an immutable die: see
+// [diefields.Value].
+type FlowSchemaConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FlowSchemaConditionTypeValue) DieValue(*FlowSchemaConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *FlowSchemaConditionTypeValue) Get() FlowSchemaConditionType {
+	return diefields.ReadValue(&v.ValueBase).(FlowSchemaConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FlowSchemaConditionTypeValue) Lookup() (FlowSchemaConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowSchemaConditionTypeValueMut is the handle of a leaf of type FlowSchemaConditionType of a mutable die: see
+// [diefields.ValueMut].
+type FlowSchemaConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FlowSchemaConditionTypeValueMut) DieValue(*FlowSchemaConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *FlowSchemaConditionTypeValueMut) Get() FlowSchemaConditionType {
+	return diefields.ReadValue(&v.ValueBase).(FlowSchemaConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FlowSchemaConditionTypeValueMut) Lookup() (FlowSchemaConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FlowSchemaConditionTypeValueMut) DieReadOnly() *FlowSchemaConditionTypeValue {
+	return &FlowSchemaConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FlowSchemaConditionTypeValueMut) Set(x FlowSchemaConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FlowSchemaConditionTypeValueMut) Replace(src diebase.LocatedAs[FlowSchemaConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LimitResponseTypeValue is the handle of a leaf of type LimitResponseType of an immutable die: see
+// [diefields.Value].
+type LimitResponseTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*LimitResponseTypeValue) DieValue(*LimitResponseType) {}
+
+// Get returns a copy of the current value.
+func (v *LimitResponseTypeValue) Get() LimitResponseType {
+	return diefields.ReadValue(&v.ValueBase).(LimitResponseType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *LimitResponseTypeValue) Lookup() (LimitResponseType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LimitResponseTypeValueMut is the handle of a leaf of type LimitResponseType of a mutable die: see
+// [diefields.ValueMut].
+type LimitResponseTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*LimitResponseTypeValueMut) DieValue(*LimitResponseType) {}
+
+// Get returns a copy of the current value.
+func (v *LimitResponseTypeValueMut) Get() LimitResponseType {
+	return diefields.ReadValue(&v.ValueBase).(LimitResponseType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *LimitResponseTypeValueMut) Lookup() (LimitResponseType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *LimitResponseTypeValueMut) DieReadOnly() *LimitResponseTypeValue {
+	return &LimitResponseTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *LimitResponseTypeValueMut) Set(x LimitResponseType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *LimitResponseTypeValueMut) Replace(src diebase.LocatedAs[LimitResponseType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelConfigurationConditionTypeValue is the handle of a leaf of type PriorityLevelConfigurationConditionType of an immutable die: see
+// [diefields.Value].
+type PriorityLevelConfigurationConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationConditionTypeValue) DieValue(*PriorityLevelConfigurationConditionType) {
+}
+
+// Get returns a copy of the current value.
+func (v *PriorityLevelConfigurationConditionTypeValue) Get() PriorityLevelConfigurationConditionType {
+	return diefields.ReadValue(&v.ValueBase).(PriorityLevelConfigurationConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PriorityLevelConfigurationConditionTypeValue) Lookup() (PriorityLevelConfigurationConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelConfigurationConditionTypeValueMut is the handle of a leaf of type PriorityLevelConfigurationConditionType of a mutable die: see
+// [diefields.ValueMut].
+type PriorityLevelConfigurationConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationConditionTypeValueMut) DieValue(*PriorityLevelConfigurationConditionType) {
+}
+
+// Get returns a copy of the current value.
+func (v *PriorityLevelConfigurationConditionTypeValueMut) Get() PriorityLevelConfigurationConditionType {
+	return diefields.ReadValue(&v.ValueBase).(PriorityLevelConfigurationConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PriorityLevelConfigurationConditionTypeValueMut) Lookup() (PriorityLevelConfigurationConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PriorityLevelConfigurationConditionTypeValueMut) DieReadOnly() *PriorityLevelConfigurationConditionTypeValue {
+	return &PriorityLevelConfigurationConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PriorityLevelConfigurationConditionTypeValueMut) Set(x PriorityLevelConfigurationConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PriorityLevelConfigurationConditionTypeValueMut) Replace(src diebase.LocatedAs[PriorityLevelConfigurationConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelEnablementValue is the handle of a leaf of type PriorityLevelEnablement of an immutable die: see
+// [diefields.Value].
+type PriorityLevelEnablementValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PriorityLevelEnablementValue) DieValue(*PriorityLevelEnablement) {}
+
+// Get returns a copy of the current value.
+func (v *PriorityLevelEnablementValue) Get() PriorityLevelEnablement {
+	return diefields.ReadValue(&v.ValueBase).(PriorityLevelEnablement)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PriorityLevelEnablementValue) Lookup() (PriorityLevelEnablement, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelEnablementValueMut is the handle of a leaf of type PriorityLevelEnablement of a mutable die: see
+// [diefields.ValueMut].
+type PriorityLevelEnablementValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PriorityLevelEnablementValueMut) DieValue(*PriorityLevelEnablement) {}
+
+// Get returns a copy of the current value.
+func (v *PriorityLevelEnablementValueMut) Get() PriorityLevelEnablement {
+	return diefields.ReadValue(&v.ValueBase).(PriorityLevelEnablement)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PriorityLevelEnablementValueMut) Lookup() (PriorityLevelEnablement, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PriorityLevelEnablementValueMut) DieReadOnly() *PriorityLevelEnablementValue {
+	return &PriorityLevelEnablementValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PriorityLevelEnablementValueMut) Set(x PriorityLevelEnablement) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PriorityLevelEnablementValueMut) Replace(src diebase.LocatedAs[PriorityLevelEnablement]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectKindValue is the handle of a leaf of type SubjectKind of an immutable die: see
+// [diefields.Value].
+type SubjectKindValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SubjectKindValue) DieValue(*SubjectKind) {}
+
+// Get returns a copy of the current value.
+func (v *SubjectKindValue) Get() SubjectKind { return diefields.ReadValue(&v.ValueBase).(SubjectKind) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SubjectKindValue) Lookup() (SubjectKind, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectKindValueMut is the handle of a leaf of type SubjectKind of a mutable die: see
+// [diefields.ValueMut].
+type SubjectKindValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SubjectKindValueMut) DieValue(*SubjectKind) {}
+
+// Get returns a copy of the current value.
+func (v *SubjectKindValueMut) Get() SubjectKind {
+	return diefields.ReadValue(&v.ValueBase).(SubjectKind)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SubjectKindValueMut) Lookup() (SubjectKind, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *SubjectKindValueMut) DieReadOnly() *SubjectKindValue {
+	return &SubjectKindValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *SubjectKindValueMut) Set(x SubjectKind) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *SubjectKindValueMut) Replace(src diebase.LocatedAs[SubjectKind]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -2165,26 +4542,26 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/flowcontrol/v1beta2",
 	},
 	Tables: func() {
-		exemptPriorityLevelConfigurationFields.Get()
-		flowDistinguisherMethodFields.Get()
-		flowSchemaFields.Get()
-		flowSchemaConditionFields.Get()
-		flowSchemaSpecFields.Get()
-		flowSchemaStatusFields.Get()
-		groupSubjectFields.Get()
-		limitResponseFields.Get()
-		limitedPriorityLevelConfigurationFields.Get()
-		nonResourcePolicyRuleFields.Get()
-		policyRulesWithSubjectsFields.Get()
-		priorityLevelConfigurationFields.Get()
-		priorityLevelConfigurationConditionFields.Get()
-		priorityLevelConfigurationReferenceFields.Get()
-		priorityLevelConfigurationSpecFields.Get()
-		priorityLevelConfigurationStatusFields.Get()
-		queuingConfigurationFields.Get()
-		resourcePolicyRuleFields.Get()
-		serviceAccountSubjectFields.Get()
-		subjectFields.Get()
-		userSubjectFields.Get()
+		exemptPriorityLevelConfigurationFields.Build()
+		flowDistinguisherMethodFields.Build()
+		flowSchemaFields.Build()
+		flowSchemaConditionFields.Build()
+		flowSchemaSpecFields.Build()
+		flowSchemaStatusFields.Build()
+		groupSubjectFields.Build()
+		limitResponseFields.Build()
+		limitedPriorityLevelConfigurationFields.Build()
+		nonResourcePolicyRuleFields.Build()
+		policyRulesWithSubjectsFields.Build()
+		priorityLevelConfigurationFields.Build()
+		priorityLevelConfigurationConditionFields.Build()
+		priorityLevelConfigurationReferenceFields.Build()
+		priorityLevelConfigurationSpecFields.Build()
+		priorityLevelConfigurationStatusFields.Build()
+		queuingConfigurationFields.Build()
+		resourcePolicyRuleFields.Build()
+		serviceAccountSubjectFields.Build()
+		subjectFields.Build()
+		userSubjectFields.Build()
 	},
 })

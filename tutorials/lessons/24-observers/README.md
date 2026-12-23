@@ -22,7 +22,7 @@ Each section introduces an idea, then gives you a task to try it in the editor t
 Some fields follow from others: a Ready condition from the conditions it depends on, a condition's `lastTransitionTime` from its status. Code that writes the others has to remember to update them, every time. An **observer** does it for you: a function a die calls after each change to what it observes, which may write in response.
 
 ```go
-m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 	replicas := c.After.Replicas()
 	spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 })
@@ -36,7 +36,7 @@ The observer gets the die, mutable, to write, and a `die.Change` of immutable di
 
 | Register                                   | Observes                                         |
 | ------------------------------------------ | ------------------------------------------------ |
-| `d.DieObserve(fn)`                         | a die                                            |
+| `die.ObserveMut(m, fn)`                    | a die                                            |
 | `die.ObserveAt(m, location, fn)`           | a location within a die: a field, a list map, a map |
 | `listMap.DieObserveEach(fn)`               | each element of a list map: called once for each element added, removed or changed |
 
@@ -65,10 +65,10 @@ die.ObserveAt(m, func(m *gizmov2.GizmoDieMut) *diemetav1.ConditionListMapMut {
 
 ## Atomic stamps
 
-Observers see each write as it's made, so writing a condition's status, then its reason, calls them twice, the first time half done. `DieStampAtomic` holds the notifications until its function returns, so its writes are one change. If the function returns an error, or panics, it rolls back everything: its writes, and what the observers wrote in response. Its function returns an error, unlike a stamp's, so that work that can fail, such as a client's call, can call the change off.
+Observers see each write as it's made, so writing a condition's status, then its reason, calls them twice, the first time half done. `die.StampMutAtomic` holds the notifications until its function returns, so its writes are one change. If the function returns an error, or panics, it rolls back everything: its writes, and what the observers wrote in response. Its function returns an error, unlike a stamp's, so that work that can fail, such as a client's call, can call the change off.
 
 ```go
-_, err := m.DieStampAtomic(func(m *gizmov2.GizmoDieMut) error {
+_, err := die.StampMutAtomic(m, func(m *gizmov2.GizmoDieMut) error {
 	return deploy(m) // all or nothing
 })
 ```

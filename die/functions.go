@@ -17,6 +17,8 @@ limitations under the License.
 package die
 
 import (
+	"reflect"
+
 	"reconciler.io/dies/v2/die/base"
 )
 
@@ -33,6 +35,37 @@ func Has(d Die) bool { return base.Has(d) }
 // Intent describes the intent a die records, one operation per line: see
 // [base.Intent].
 func Intent(d Die) string { return base.Intent(d) }
+
+// Root returns the root die a die is within, sharing its state, such as the
+// *DeploymentDie a pod spec is within, or the die itself for a root. Assert
+// it as a type, or as metav1.Object for an object's identity whatever its
+// type:
+//
+//	namespace := die.Root(d).(metav1.Object).GetNamespace()
+//
+// A handle's root is its DieRoot.
+func Root(d Die) Die { return base.Root(d) }
+
+// RootType returns the type of the root value a die is within, such as
+// Deployment for a die within a Deployment. A handle's is its DieRootType.
+func RootType(d Die) reflect.Type { return base.RootType(d) }
+
+// DeepCopy returns an independent copy of a die, immutable or mutable as the
+// die is: neither sees the other's writes. The copy of a root keeps its
+// intent; that of a die within another, or presented by a jig, is a new root
+// holding its current value. It is cheap: see [base.DeepCopy].
+func DeepCopy[D Die](d D) D { return base.DeepCopy(d) }
+
+// Immutable returns an immutable copy of a mutable die: of a root, its value
+// and intent; of a die within another, or presented by a jig, a new root
+// holding its current value. Later writes to the die never reach the copy.
+//
+//	m := web.DieMutable()
+//	m.Spec().Replicas().Set(5)
+//	frozen := die.Immutable(m) // 5 replicas, whatever m does next
+func Immutable[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](m M) D {
+	return base.Immutable(m)
+}
 
 // Fields returns the fields a die manages, in order, as locations within it.
 func Fields(d Die) []FieldInfo { return base.Fields(d) }

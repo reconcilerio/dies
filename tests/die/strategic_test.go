@@ -39,9 +39,9 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 	served.Name = "web"
 	served.Spec.Containers = []corev1.Container{{Name: "app", Image: "app:1"}, {Name: "sidecar", Image: "sidecar:1"}, {Name: "debug", Image: "debug:1"}}
 	read := diecorev1.PodBlank.DieMutable()
-	dietesting.NoError(t, read.DieFeed(served))
+	dietesting.NoError(t, die.Feed(read, served))
 
-	changed := read.DieImmutable().DieStamp(func(m *diecorev1.PodDieMut) {
+	changed := die.Immutable(read).DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Spec().Containers().At("app").Image().Set("app:2")
 		m.Spec().Containers().Remove("debug")
 		m.Status().Phase().Set(corev1.PodRunning)
@@ -56,7 +56,7 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 	dietesting.NoError(t, err)
 	var got corev1.Pod
 	dietesting.NoError(t, json.Unmarshal(merged, &got))
-	if want := changed.DieRelease(); !reflect.DeepEqual(got.Spec.Containers, want.Spec.Containers) || got.Status.Phase != corev1.PodRunning {
+	if want := die.Release(changed); !reflect.DeepEqual(got.Spec.Containers, want.Spec.Containers) || got.Status.Phase != corev1.PodRunning {
 		t.Errorf("merged %+v, want %+v", got.Spec.Containers, want.Spec.Containers)
 	}
 
@@ -66,7 +66,7 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 		t.Errorf("status %s", status)
 	}
 	// without intent, a patch is empty
-	if p := die.MustReleaseStrategicMergePatch(read.DieImmutable()); string(p) != "{}" {
+	if p := die.MustReleaseStrategicMergePatch(die.Immutable(read)); string(p) != "{}" {
 		t.Errorf("no intent: %s", p)
 	}
 	// an unstructured die has no strategies

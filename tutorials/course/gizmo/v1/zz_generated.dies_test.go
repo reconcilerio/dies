@@ -20,6 +20,7 @@ package v1_test
 
 import (
 	gizmov1 "reconciler.io/dies/tutorials/course/gizmo/v1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
@@ -39,6 +40,10 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[gizmov1.Gizmo, *gizmov1.GizmoDie, *gizmov1.GizmoDieMut]    = (*gizmov1.GizmoDie)(nil)
-	_ diefields.DieObjectMutOf[gizmov1.Gizmo, *gizmov1.GizmoDie, *gizmov1.GizmoDieMut] = (*gizmov1.GizmoDieMut)(nil)
+	_ diefields.DieObjectOf[gizmov1.Gizmo, *gizmov1.GizmoDie, *gizmov1.GizmoDieMut]              = (*gizmov1.GizmoDie)(nil)
+	_ diefields.DieObjectMutOf[gizmov1.Gizmo, *gizmov1.GizmoDie, *gizmov1.GizmoDieMut]           = (*gizmov1.GizmoDieMut)(nil)
+	_ diebase.DieOf[gizmov1.GizmoSpec, *gizmov1.GizmoSpecDie, *gizmov1.GizmoSpecDieMut]          = (*gizmov1.GizmoSpecDie)(nil)
+	_ diebase.DieMutOf[gizmov1.GizmoSpec, *gizmov1.GizmoSpecDie, *gizmov1.GizmoSpecDieMut]       = (*gizmov1.GizmoSpecDieMut)(nil)
+	_ diebase.DieOf[gizmov1.GizmoStatus, *gizmov1.GizmoStatusDie, *gizmov1.GizmoStatusDieMut]    = (*gizmov1.GizmoStatusDie)(nil)
+	_ diebase.DieMutOf[gizmov1.GizmoStatus, *gizmov1.GizmoStatusDie, *gizmov1.GizmoStatusDieMut] = (*gizmov1.GizmoStatusDieMut)(nil)
 )

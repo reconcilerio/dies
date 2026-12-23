@@ -29,8 +29,7 @@ import (
 
 // Feeding and releasing convert dies to and from the forms Kubernetes code
 // uses. They are functions of a die, rather than its methods, so that they
-// are compiled once rather than for each type of die. A die's own methods
-// feed and release its Go value: DieFeed and DieRelease.
+// are compiled once rather than for each type of die.
 //
 // Feeding takes content from elsewhere into a mutable die, and returns an
 // error: it decodes, and checks what it takes in, such as a list map's keys.
@@ -44,10 +43,24 @@ func refOf(d Die) (refs.Ref, error) {
 	return r, nil
 }
 
+// Feed replaces a mutable die's value with a copy of the Go value r points
+// to, or the zero value for nil: see [base.Feed]. It returns an error if the
+// die can't hold it, such as a list map with two elements of the same key.
+//
+//	d, err := die.StampE(DeploymentBlank, func(m *DeploymentDieMut) error {
+//		return die.Feed(m, deployment)
+//	})
+func Feed[P any](m interface {
+	MutableDie
+	DieValue(P)
+}, r P) error {
+	return base.Feed(m, r)
+}
+
 // FeedJSON feeds a die a value decoded from JSON. On a root die, as decoding
 // does, the values the JSON has are present, zero or not, and fields the
 // die's type doesn't have are kept, to be encoded again. Otherwise it feeds
-// the value as DieFeed does: a root die discards its intent and a die within
+// the value as [Feed] does: a root die discards its intent and a die within
 // another sets the value as intent. It fails if the JSON doesn't decode as
 // the die's type.
 func FeedJSON(d MutableDie, data []byte) error {
@@ -84,7 +97,7 @@ func FeedYAMLFile[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](d D, n
 		var zero D
 		return zero, err
 	}
-	return m.DieImmutable(), nil
+	return Immutable[T, D](m), nil
 }
 
 // MustFeedYAMLFile is [FeedYAMLFile], panicking rather than returning an
@@ -146,6 +159,18 @@ func FeedMergePatch(d MutableDie, patch []byte) error {
 		return err
 	}
 	return r.FeedPatch("FeedMergePatch", core.MergePatch, patch)
+}
+
+// Release returns a die's current value as its Go type, a pointer to a copy:
+// changing it doesn't change the die. Fields the type doesn't have aren't in
+// it, though the die keeps them; [ReleaseJSON] has them.
+//
+//	deployment := die.Release(d) // a *appsv1.Deployment
+func Release[P any](d interface {
+	Die
+	DieValue(P)
+}) P {
+	return base.Release(d)
 }
 
 // ReleaseJSON returns a die's current value as JSON, as its MarshalJSON

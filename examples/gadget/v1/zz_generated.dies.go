@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -34,7 +35,7 @@ import (
 // GadgetPartDie is immutable: it reads.
 // [GadgetPartDieMut], its mutable die, also writes, as DieStamp passes it.
 type GadgetPartDie struct {
-	diebase.DieBase[*GadgetPart, *GadgetPartDie, *GadgetPartDieMut]
+	diebase.DieBase[*GadgetPart, *GadgetPartDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -42,39 +43,81 @@ type GadgetPartDie struct {
 
 // GadgetPartDieMut is the mutable die of [GadgetPart]: see [GadgetPartDie].
 type GadgetPartDieMut struct {
-	diebase.DieMutBase[*GadgetPart, *GadgetPartDie, *GadgetPartDieMut]
+	diebase.DieMutBase[*GadgetPart, *GadgetPartDie]
 }
 
-func (*GadgetPartDie) DieFrom(b diebase.DieBase[*GadgetPart, *GadgetPartDie, *GadgetPartDieMut]) *GadgetPartDie {
-	return &GadgetPartDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *GadgetPartDie) DieStamp(fn func(m *GadgetPartDieMut)) *GadgetPartDie {
+	m, out := new(GadgetPartDieMut), new(GadgetPartDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*GadgetPartDieMut) DieFrom(b diebase.DieMutBase[*GadgetPart, *GadgetPartDie, *GadgetPartDieMut]) *GadgetPartDieMut {
-	return &GadgetPartDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *GadgetPartDie) DieMutable() *GadgetPartDieMut {
+	m := new(GadgetPartDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var GadgetPartBlank = diebase.Blank[GadgetPart, *GadgetPartDie, *GadgetPartDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *GadgetPartDie) Equal(o *GadgetPartDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *GadgetPartDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type gadgetPartFieldsTable struct {
-	Name diefields.Field[*GadgetPart, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *GadgetPartDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GadgetPartDie) DieValue(*GadgetPart) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *GadgetPartDieMut) DieStamp(fn func(m *GadgetPartDieMut)) *GadgetPartDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var gadgetPartFields = &diefields.Table[*gadgetPartFieldsTable]{Build: func() (f *gadgetPartFieldsTable) {
-	f = new(gadgetPartFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*GadgetPart, string]("name")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *GadgetPartDieMut) DieReadOnly() *GadgetPartDie {
+	out := new(GadgetPartDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *GadgetPartDieMut) Equal(o *GadgetPartDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GadgetPartDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *GadgetPartDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GadgetPartDieMut) DieValue(*GadgetPart) {}
+
+var GadgetPartBlank = diebase.BlankOf(new(GadgetPartDie), nil)
+
+var gadgetPartFields = diefields.Table{Of: (*GadgetPart)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
-func (d *GadgetPartDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, gadgetPartFields.Get().Name)
+func (d *GadgetPartDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gadgetPartFields, 0)
+	return v
 }
 
-func (d *GadgetPartDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gadgetPartFields.Get().Name)
+func (d *GadgetPartDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gadgetPartFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -86,7 +129,7 @@ func (d *GadgetPartDieMut) Name() diefields.ValueMut[string] {
 // GadgetSpecDie is immutable: it reads.
 // [GadgetSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type GadgetSpecDie struct {
-	diebase.DieBase[*GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]
+	diebase.DieBase[*GadgetSpec, *GadgetSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -94,39 +137,77 @@ type GadgetSpecDie struct {
 
 // GadgetSpecDieMut is the mutable die of [GadgetSpec]: see [GadgetSpecDie].
 type GadgetSpecDieMut struct {
-	diebase.DieMutBase[*GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]
+	diebase.DieMutBase[*GadgetSpec, *GadgetSpecDie]
 }
 
-func (*GadgetSpecDie) DieFrom(b diebase.DieBase[*GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]) *GadgetSpecDie {
-	return &GadgetSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *GadgetSpecDie) DieStamp(fn func(m *GadgetSpecDieMut)) *GadgetSpecDie {
+	m, out := new(GadgetSpecDieMut), new(GadgetSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*GadgetSpecDieMut) DieFrom(b diebase.DieMutBase[*GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]) *GadgetSpecDieMut {
-	return &GadgetSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *GadgetSpecDie) DieMutable() *GadgetSpecDieMut {
+	m := new(GadgetSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var GadgetSpecBlank = diebase.Blank[GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *GadgetSpecDie) Equal(o *GadgetSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *GadgetSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type gadgetSpecFieldsTable struct {
-	Parts diefields.ListField[*GadgetSpec, GadgetPart, *GadgetPartDie, *GadgetPartDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *GadgetSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GadgetSpecDie) DieValue(*GadgetSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *GadgetSpecDieMut) DieStamp(fn func(m *GadgetSpecDieMut)) *GadgetSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var gadgetSpecFields = &diefields.Table[*gadgetSpecFieldsTable]{Build: func() (f *gadgetSpecFieldsTable) {
-	f = new(gadgetSpecFieldsTable)
-	_ = annotated
-	f.Parts = diefields.NewList[*GadgetSpec, GadgetPart, *GadgetPartDie, *GadgetPartDieMut]("parts")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *GadgetSpecDieMut) DieReadOnly() *GadgetSpecDie {
+	out := new(GadgetSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *GadgetSpecDieMut) Equal(o *GadgetSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GadgetSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *GadgetSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GadgetSpecDieMut) DieValue(*GadgetSpec) {}
+
+var GadgetSpecBlank = diebase.BlankOf(new(GadgetSpecDie), nil)
+
+var gadgetSpecFields = diefields.Table{Of: (*GadgetSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "parts", Kind: diefields.Items, Type: (*GadgetPart)(nil), Die: (*GadgetPartDie)(nil), DieMut: (*GadgetPartDieMut)(nil)},
 }}
 
-func (d *GadgetSpecDie) Parts() *diefields.List[GadgetPart, *GadgetPartDie] {
-	return diefields.ListOf(d, gadgetSpecFields.Get().Parts)
+func (d *GadgetSpecDie) Parts() *GadgetPartItems {
+	return &GadgetPartItems{ListBase: diefields.ListOf(d, &gadgetSpecFields, 0)}
 }
 
-func (d *GadgetSpecDieMut) Parts() *diefields.ListMut[GadgetPart, *GadgetPartDie, *GadgetPartDieMut] {
-	return diefields.ListMutOf(d, gadgetSpecFields.Get().Parts)
+func (d *GadgetSpecDieMut) Parts() *GadgetPartItemsMut {
+	return &GadgetPartItemsMut{ListMutBase: diefields.ListMutOf(d, &gadgetSpecFields, 0)}
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -136,6 +217,107 @@ var SchemeBuilder = dieschemes.NewBuilder()
 // AddToScheme registers this package's mutable dies with a scheme: here,
 // nothing.
 var AddToScheme = SchemeBuilder.AddToScheme
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GadgetPartItems is the handle of a list of GadgetPart elements of an immutable die: see
+// [diefields.List].
+type GadgetPartItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*GadgetPartItems) DieValue(*[]GadgetPart) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *GadgetPartItems) Get() []GadgetPart { return diefields.ListValue(&l.ListBase).([]GadgetPart) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *GadgetPartItems) Lookup() ([]GadgetPart, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *GadgetPartItems) At(i int) *GadgetPartDie {
+	d := new(GadgetPartDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *GadgetPartItems) All() iter.Seq2[int, *GadgetPartDie] {
+	return func(yield func(int, *GadgetPartDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GadgetPartItemsMut is the handle of a list of GadgetPart elements of a mutable die: see
+// [diefields.ListMut].
+type GadgetPartItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*GadgetPartItemsMut) DieValue(*[]GadgetPart) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *GadgetPartItemsMut) Get() []GadgetPart {
+	return diefields.ListValue(&l.ListBase).([]GadgetPart)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *GadgetPartItemsMut) Lookup() ([]GadgetPart, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *GadgetPartItemsMut) At(i int) *GadgetPartDieMut {
+	d := new(GadgetPartDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *GadgetPartItemsMut) All() iter.Seq2[int, *GadgetPartDieMut] {
+	return func(yield func(int, *GadgetPartDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *GadgetPartItemsMut) DieReadOnly() *GadgetPartItems {
+	return &GadgetPartItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *GadgetPartItemsMut) Set(items ...diebase.LocatedAs[GadgetPart]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *GadgetPartItemsMut) SetValue(items ...GadgetPart) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *GadgetPartItemsMut) Append(items ...diebase.LocatedAs[GadgetPart]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *GadgetPartItemsMut) AppendValue(items ...GadgetPart) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *GadgetPartItemsMut) Replace(src diebase.LocatedAs[[]GadgetPart]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -153,7 +335,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/gadget/v1",
 	},
 	Tables: func() {
-		gadgetPartFields.Get()
-		gadgetSpecFields.Get()
+		gadgetPartFields.Build()
+		gadgetSpecFields.Build()
 	},
 })

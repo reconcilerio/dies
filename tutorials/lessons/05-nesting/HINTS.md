@@ -8,11 +8,11 @@ Inside the stamp: `return m.Spec().Template().Spec().ServiceAccountName().Set(na
 
 ## Task 2: A die knows its root
 
-Every die knows the root it's within: `spec.DieRoot()` returns it, as a `die.Die`.
+Every die knows the root it's within: `die.Root(spec)` returns it, as a `die.Die`.
 
 ## Task 2: Assert your way back
 
-A type assertion gets the Deployment: `d, _ := spec.DieRoot().(*dieappsv1.DeploymentDie)`.
+A type assertion gets the Deployment: `d, _ := die.Root(spec).(*dieappsv1.DeploymentDie)`.
 
 ## Task 3: Children stamp too
 

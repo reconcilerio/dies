@@ -20,6 +20,7 @@ package v1_test
 
 import (
 	duckv1 "reconciler.io/dies/examples/knative/duck/v1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -67,22 +68,50 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
+	_ diebase.DieOf[duckv1.AddressStatus, *duckv1.AddressStatusDie, *duckv1.AddressStatusDieMut]                              = (*duckv1.AddressStatusDie)(nil)
+	_ diebase.DieMutOf[duckv1.AddressStatus, *duckv1.AddressStatusDie, *duckv1.AddressStatusDieMut]                           = (*duckv1.AddressStatusDieMut)(nil)
+	_ diebase.DieOf[duckv1.Addressable, *duckv1.AddressableDie, *duckv1.AddressableDieMut]                                    = (*duckv1.AddressableDie)(nil)
+	_ diebase.DieMutOf[duckv1.Addressable, *duckv1.AddressableDie, *duckv1.AddressableDieMut]                                 = (*duckv1.AddressableDieMut)(nil)
 	_ diefields.DieObjectOf[duckv1.AddressableType, *duckv1.AddressableTypeDie, *duckv1.AddressableTypeDieMut]                = (*duckv1.AddressableTypeDie)(nil)
 	_ diefields.DieObjectMutOf[duckv1.AddressableType, *duckv1.AddressableTypeDie, *duckv1.AddressableTypeDieMut]             = (*duckv1.AddressableTypeDieMut)(nil)
+	_ diebase.DieOf[duckv1.AuthStatus, *duckv1.AuthStatusDie, *duckv1.AuthStatusDieMut]                                       = (*duckv1.AuthStatusDie)(nil)
+	_ diebase.DieMutOf[duckv1.AuthStatus, *duckv1.AuthStatusDie, *duckv1.AuthStatusDieMut]                                    = (*duckv1.AuthStatusDieMut)(nil)
+	_ diebase.DieOf[duckv1.AuthenticatableStatus, *duckv1.AuthenticatableStatusDie, *duckv1.AuthenticatableStatusDieMut]      = (*duckv1.AuthenticatableStatusDie)(nil)
+	_ diebase.DieMutOf[duckv1.AuthenticatableStatus, *duckv1.AuthenticatableStatusDie, *duckv1.AuthenticatableStatusDieMut]   = (*duckv1.AuthenticatableStatusDieMut)(nil)
 	_ diefields.DieObjectOf[duckv1.AuthenticatableType, *duckv1.AuthenticatableTypeDie, *duckv1.AuthenticatableTypeDieMut]    = (*duckv1.AuthenticatableTypeDie)(nil)
 	_ diefields.DieObjectMutOf[duckv1.AuthenticatableType, *duckv1.AuthenticatableTypeDie, *duckv1.AuthenticatableTypeDieMut] = (*duckv1.AuthenticatableTypeDieMut)(nil)
 	_ diefields.DieObjectOf[duckv1.Binding, *duckv1.BindingDie, *duckv1.BindingDieMut]                                        = (*duckv1.BindingDie)(nil)
 	_ diefields.DieObjectMutOf[duckv1.Binding, *duckv1.BindingDie, *duckv1.BindingDieMut]                                     = (*duckv1.BindingDieMut)(nil)
+	_ diebase.DieOf[duckv1.BindingSpec, *duckv1.BindingSpecDie, *duckv1.BindingSpecDieMut]                                    = (*duckv1.BindingSpecDie)(nil)
+	_ diebase.DieMutOf[duckv1.BindingSpec, *duckv1.BindingSpecDie, *duckv1.BindingSpecDieMut]                                 = (*duckv1.BindingSpecDieMut)(nil)
+	_ diebase.DieOf[duckv1.CloudEventAttributes, *duckv1.CloudEventAttributesDie, *duckv1.CloudEventAttributesDieMut]         = (*duckv1.CloudEventAttributesDie)(nil)
+	_ diebase.DieMutOf[duckv1.CloudEventAttributes, *duckv1.CloudEventAttributesDie, *duckv1.CloudEventAttributesDieMut]      = (*duckv1.CloudEventAttributesDieMut)(nil)
+	_ diebase.DieOf[duckv1.CloudEventOverrides, *duckv1.CloudEventOverridesDie, *duckv1.CloudEventOverridesDieMut]            = (*duckv1.CloudEventOverridesDie)(nil)
+	_ diebase.DieMutOf[duckv1.CloudEventOverrides, *duckv1.CloudEventOverridesDie, *duckv1.CloudEventOverridesDieMut]         = (*duckv1.CloudEventOverridesDieMut)(nil)
 	_ diefields.DieObjectOf[duckv1.CronJob, *duckv1.CronJobDie, *duckv1.CronJobDieMut]                                        = (*duckv1.CronJobDie)(nil)
 	_ diefields.DieObjectMutOf[duckv1.CronJob, *duckv1.CronJobDie, *duckv1.CronJobDieMut]                                     = (*duckv1.CronJobDieMut)(nil)
+	_ diebase.DieOf[duckv1.Destination, *duckv1.DestinationDie, *duckv1.DestinationDieMut]                                    = (*duckv1.DestinationDie)(nil)
+	_ diebase.DieMutOf[duckv1.Destination, *duckv1.DestinationDie, *duckv1.DestinationDieMut]                                 = (*duckv1.DestinationDieMut)(nil)
+	_ diebase.DieOf[duckv1.KReference, *duckv1.KReferenceDie, *duckv1.KReferenceDieMut]                                       = (*duckv1.KReferenceDie)(nil)
+	_ diebase.DieMutOf[duckv1.KReference, *duckv1.KReferenceDie, *duckv1.KReferenceDieMut]                                    = (*duckv1.KReferenceDieMut)(nil)
 	_ diefields.DieObjectOf[duckv1.KResource, *duckv1.KResourceDie, *duckv1.KResourceDieMut]                                  = (*duckv1.KResourceDie)(nil)
 	_ diefields.DieObjectMutOf[duckv1.KResource, *duckv1.KResourceDie, *duckv1.KResourceDieMut]                               = (*duckv1.KResourceDieMut)(nil)
 	_ diefields.DieObjectOf[duckv1.Pod, *duckv1.PodDie, *duckv1.PodDieMut]                                                    = (*duckv1.PodDie)(nil)
 	_ diefields.DieObjectMutOf[duckv1.Pod, *duckv1.PodDie, *duckv1.PodDieMut]                                                 = (*duckv1.PodDieMut)(nil)
+	_ diebase.DieOf[duckv1.PodSpecable, *duckv1.PodSpecableDie, *duckv1.PodSpecableDieMut]                                    = (*duckv1.PodSpecableDie)(nil)
+	_ diebase.DieMutOf[duckv1.PodSpecable, *duckv1.PodSpecableDie, *duckv1.PodSpecableDieMut]                                 = (*duckv1.PodSpecableDieMut)(nil)
 	_ diefields.DieObjectOf[duckv1.Source, *duckv1.SourceDie, *duckv1.SourceDieMut]                                           = (*duckv1.SourceDie)(nil)
 	_ diefields.DieObjectMutOf[duckv1.Source, *duckv1.SourceDie, *duckv1.SourceDieMut]                                        = (*duckv1.SourceDieMut)(nil)
+	_ diebase.DieOf[duckv1.SourceSpec, *duckv1.SourceSpecDie, *duckv1.SourceSpecDieMut]                                       = (*duckv1.SourceSpecDie)(nil)
+	_ diebase.DieMutOf[duckv1.SourceSpec, *duckv1.SourceSpecDie, *duckv1.SourceSpecDieMut]                                    = (*duckv1.SourceSpecDieMut)(nil)
+	_ diebase.DieOf[duckv1.SourceStatus, *duckv1.SourceStatusDie, *duckv1.SourceStatusDieMut]                                 = (*duckv1.SourceStatusDie)(nil)
+	_ diebase.DieMutOf[duckv1.SourceStatus, *duckv1.SourceStatusDie, *duckv1.SourceStatusDieMut]                              = (*duckv1.SourceStatusDieMut)(nil)
+	_ diebase.DieOf[duckv1.Status, *duckv1.StatusDie, *duckv1.StatusDieMut]                                                   = (*duckv1.StatusDie)(nil)
+	_ diebase.DieMutOf[duckv1.Status, *duckv1.StatusDie, *duckv1.StatusDieMut]                                                = (*duckv1.StatusDieMut)(nil)
 	_ diefields.DieObjectOf[duckv1.WithPod, *duckv1.WithPodDie, *duckv1.WithPodDieMut]                                        = (*duckv1.WithPodDie)(nil)
 	_ diefields.DieObjectMutOf[duckv1.WithPod, *duckv1.WithPodDie, *duckv1.WithPodDieMut]                                     = (*duckv1.WithPodDieMut)(nil)
+	_ diebase.DieOf[duckv1.WithPodSpec, *duckv1.WithPodSpecDie, *duckv1.WithPodSpecDieMut]                                    = (*duckv1.WithPodSpecDie)(nil)
+	_ diebase.DieMutOf[duckv1.WithPodSpec, *duckv1.WithPodSpecDie, *duckv1.WithPodSpecDieMut]                                 = (*duckv1.WithPodSpecDieMut)(nil)
 	_ dielists.DieListOf[*duckv1.AddressableTypeDie]                                                                          = (*duckv1.AddressableTypeListDie)(nil)
 	_ dielists.DieListOf[*duckv1.AddressableTypeDieMut]                                                                       = (*duckv1.AddressableTypeListDieMut)(nil)
 	_ dielists.DieListOf[*duckv1.AuthenticatableTypeDie]                                                                      = (*duckv1.AuthenticatableTypeListDie)(nil)

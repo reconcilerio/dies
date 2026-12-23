@@ -24,6 +24,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	dieauthenticationv1 "reconciler.io/dies/apis/v2/authentication/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -43,7 +44,7 @@ import (
 // SelfSubjectReviewDie is immutable: it reads.
 // [SelfSubjectReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectReviewDie struct {
-	diebase.DieObjectBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]
+	diebase.DieBase[*SelfSubjectReview, *SelfSubjectReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,37 +52,218 @@ type SelfSubjectReviewDie struct {
 
 // SelfSubjectReviewDieMut is the mutable die of [SelfSubjectReview]: see [SelfSubjectReviewDie].
 type SelfSubjectReviewDieMut struct {
-	diebase.DieObjectMutBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]
+	diebase.DieMutBase[*SelfSubjectReview, *SelfSubjectReviewDie]
 }
 
-func (*SelfSubjectReviewDie) DieFrom(b diebase.DieBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]) *SelfSubjectReviewDie {
-	return &SelfSubjectReviewDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SelfSubjectReviewDie) DieStamp(fn func(m *SelfSubjectReviewDieMut)) *SelfSubjectReviewDie {
+	m, out := new(SelfSubjectReviewDieMut), new(SelfSubjectReviewDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SelfSubjectReviewDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]) *SelfSubjectReviewDieMut {
-	return &SelfSubjectReviewDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *SelfSubjectReviewDie) DieMutable() *SelfSubjectReviewDieMut {
+	m := new(SelfSubjectReviewDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SelfSubjectReviewBlank = diebase.BlankOf[SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut](SelfSubjectReview{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1alpha1", Kind: "SelfSubjectReview"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectReviewDie) Equal(o *SelfSubjectReviewDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type selfSubjectReviewFieldsTable struct {
-	Kind       diefields.Field[*SelfSubjectReview, string]
-	APIVersion diefields.Field[*SelfSubjectReview, string]
-	Metadata   diefields.Struct[*SelfSubjectReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Status     diefields.Struct[*SelfSubjectReview, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SelfSubjectReviewDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SelfSubjectReviewDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *SelfSubjectReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SelfSubjectReviewDie) GetObjectMeta() metav1.Object { return d }
+func (d *SelfSubjectReviewDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *SelfSubjectReviewDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SelfSubjectReviewDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *SelfSubjectReviewDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *SelfSubjectReviewDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *SelfSubjectReviewDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *SelfSubjectReviewDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *SelfSubjectReviewDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *SelfSubjectReviewDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *SelfSubjectReviewDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *SelfSubjectReviewDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *SelfSubjectReviewDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SelfSubjectReviewDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *SelfSubjectReviewDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SelfSubjectReviewDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SelfSubjectReviewDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SelfSubjectReviewDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SelfSubjectReviewDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SelfSubjectReviewDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SelfSubjectReviewDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SelfSubjectReviewDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *SelfSubjectReviewDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *SelfSubjectReviewDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SelfSubjectReviewDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *SelfSubjectReviewDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *SelfSubjectReviewDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *SelfSubjectReviewDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SelfSubjectReviewDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SelfSubjectReviewDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SelfSubjectReviewDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var selfSubjectReviewFields = &diefields.Table[*selfSubjectReviewFieldsTable]{Build: func() (f *selfSubjectReviewFieldsTable) {
-	f = new(selfSubjectReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*SelfSubjectReview, string]("kind")
-	f.APIVersion = diefields.NewField[*SelfSubjectReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*SelfSubjectReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Status = diefields.NewStruct[*SelfSubjectReview, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectReviewDie) DieValue(*SelfSubjectReview) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SelfSubjectReviewDieMut) DieStamp(fn func(m *SelfSubjectReviewDieMut)) *SelfSubjectReviewDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SelfSubjectReviewDieMut) DieReadOnly() *SelfSubjectReviewDie {
+	out := new(SelfSubjectReviewDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectReviewDieMut) Equal(o *SelfSubjectReviewDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SelfSubjectReviewDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SelfSubjectReviewDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *SelfSubjectReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SelfSubjectReviewDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *SelfSubjectReviewDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *SelfSubjectReviewDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SelfSubjectReviewDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *SelfSubjectReviewDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *SelfSubjectReviewDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *SelfSubjectReviewDieMut) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *SelfSubjectReviewDieMut) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *SelfSubjectReviewDieMut) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *SelfSubjectReviewDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *SelfSubjectReviewDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *SelfSubjectReviewDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *SelfSubjectReviewDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SelfSubjectReviewDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *SelfSubjectReviewDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SelfSubjectReviewDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SelfSubjectReviewDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SelfSubjectReviewDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SelfSubjectReviewDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SelfSubjectReviewDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SelfSubjectReviewDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SelfSubjectReviewDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *SelfSubjectReviewDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *SelfSubjectReviewDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SelfSubjectReviewDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *SelfSubjectReviewDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *SelfSubjectReviewDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *SelfSubjectReviewDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SelfSubjectReviewDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SelfSubjectReviewDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SelfSubjectReviewDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectReviewDieMut) DieValue(*SelfSubjectReview) {}
+
+var SelfSubjectReviewBlank = diebase.BlankOf(new(SelfSubjectReviewDie), SelfSubjectReview{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1alpha1", Kind: "SelfSubjectReview"}})
+
+var selfSubjectReviewFields = diefields.Table{Of: (*SelfSubjectReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SelfSubjectReviewStatusDie)(nil), DieMut: (*SelfSubjectReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -89,27 +271,31 @@ var selfSubjectReviewFields = &diefields.Table[*selfSubjectReviewFieldsTable]{Bu
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectReviewFields.Get().Kind)
+func (d *SelfSubjectReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectReviewFields.Get().APIVersion)
+func (d *SelfSubjectReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, selfSubjectReviewFields.Get().Metadata)
+	return diefields.Child(d, &selfSubjectReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // status is filled in by the server with the user attributes.
 func (d *SelfSubjectReviewDie) Status() *SelfSubjectReviewStatusDie {
-	return diefields.Child(d, selfSubjectReviewFields.Get().Status)
+	return diefields.Child(d, &selfSubjectReviewFields, 3).(*SelfSubjectReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -117,27 +303,31 @@ func (d *SelfSubjectReviewDie) Status() *SelfSubjectReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectReviewFields.Get().Kind)
+func (d *SelfSubjectReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectReviewFields.Get().APIVersion)
+func (d *SelfSubjectReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, selfSubjectReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &selfSubjectReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // status is filled in by the server with the user attributes.
 func (d *SelfSubjectReviewDieMut) Status() *SelfSubjectReviewStatusDieMut {
-	return diefields.ChildMut(d, selfSubjectReviewFields.Get().Status)
+	return diefields.ChildMut(d, &selfSubjectReviewFields, 3).(*SelfSubjectReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -148,7 +338,7 @@ func (d *SelfSubjectReviewDieMut) Status() *SelfSubjectReviewStatusDieMut {
 // SelfSubjectReviewStatusDie is immutable: it reads.
 // [SelfSubjectReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectReviewStatusDie struct {
-	diebase.DieBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
+	diebase.DieBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -156,41 +346,87 @@ type SelfSubjectReviewStatusDie struct {
 
 // SelfSubjectReviewStatusDieMut is the mutable die of [SelfSubjectReviewStatus]: see [SelfSubjectReviewStatusDie].
 type SelfSubjectReviewStatusDieMut struct {
-	diebase.DieMutBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
+	diebase.DieMutBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie]
 }
 
-func (*SelfSubjectReviewStatusDie) DieFrom(b diebase.DieBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]) *SelfSubjectReviewStatusDie {
-	return &SelfSubjectReviewStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SelfSubjectReviewStatusDie) DieStamp(fn func(m *SelfSubjectReviewStatusDieMut)) *SelfSubjectReviewStatusDie {
+	m, out := new(SelfSubjectReviewStatusDieMut), new(SelfSubjectReviewStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SelfSubjectReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]) *SelfSubjectReviewStatusDieMut {
-	return &SelfSubjectReviewStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SelfSubjectReviewStatusDie) DieMutable() *SelfSubjectReviewStatusDieMut {
+	m := new(SelfSubjectReviewStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SelfSubjectReviewStatusBlank = diebase.Blank[SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectReviewStatusFieldsTable struct {
-	UserInfo diefields.Struct[*SelfSubjectReviewStatus, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectReviewStatusDie) Equal(o *SelfSubjectReviewStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var selfSubjectReviewStatusFields = &diefields.Table[*selfSubjectReviewStatusFieldsTable]{Build: func() (f *selfSubjectReviewStatusFieldsTable) {
-	f = new(selfSubjectReviewStatusFieldsTable)
-	_ = annotated
-	f.UserInfo = diefields.NewStruct[*SelfSubjectReviewStatus, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]("userInfo")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectReviewStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SelfSubjectReviewStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectReviewStatusDie) DieValue(*SelfSubjectReviewStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SelfSubjectReviewStatusDieMut) DieStamp(fn func(m *SelfSubjectReviewStatusDieMut)) *SelfSubjectReviewStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SelfSubjectReviewStatusDieMut) DieReadOnly() *SelfSubjectReviewStatusDie {
+	out := new(SelfSubjectReviewStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectReviewStatusDieMut) Equal(o *SelfSubjectReviewStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectReviewStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SelfSubjectReviewStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectReviewStatusDieMut) DieValue(*SelfSubjectReviewStatus) {}
+
+var SelfSubjectReviewStatusBlank = diebase.BlankOf(new(SelfSubjectReviewStatusDie), nil)
+
+var selfSubjectReviewStatusFields = diefields.Table{Of: (*SelfSubjectReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "userInfo", Kind: diefields.Struct, Die: (*dieauthenticationv1.UserInfoDie)(nil), DieMut: (*dieauthenticationv1.UserInfoDieMut)(nil)},
 }}
 
 // userInfo is a set of attributes belonging to the user making this request.
 func (d *SelfSubjectReviewStatusDie) UserInfo() *dieauthenticationv1.UserInfoDie {
-	return diefields.Child(d, selfSubjectReviewStatusFields.Get().UserInfo)
+	return diefields.Child(d, &selfSubjectReviewStatusFields, 0).(*dieauthenticationv1.UserInfoDie)
 }
 
 // userInfo is a set of attributes belonging to the user making this request.
 func (d *SelfSubjectReviewStatusDieMut) UserInfo() *dieauthenticationv1.UserInfoDieMut {
-	return diefields.ChildMut(d, selfSubjectReviewStatusFields.Get().UserInfo)
+	return diefields.ChildMut(d, &selfSubjectReviewStatusFields, 0).(*dieauthenticationv1.UserInfoDieMut)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -250,7 +486,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authentication/v1alpha1",
 	},
 	Tables: func() {
-		selfSubjectReviewFields.Get()
-		selfSubjectReviewStatusFields.Get()
+		selfSubjectReviewFields.Build()
+		selfSubjectReviewStatusFields.Build()
 	},
 })

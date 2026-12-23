@@ -163,7 +163,7 @@ func TestApplySendsAtomicStructsWhole(t *testing.T) {
 	got := apply(t, stamped2, "localizer", false)
 	ref := got.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef()
 	if ref.Name().Get() != "settings" || ref.Key().Get() != "colour" {
-		t.Errorf("configMapKeyRef %+v", *ref.DieRelease())
+		t.Errorf("configMapKeyRef %+v", *die.Release(ref))
 	}
 }
 
@@ -194,7 +194,7 @@ func TestApplyCustomResourceStatus(t *testing.T) {
 		t.Errorf("conditions %v, want Ready and Healthy", conditions.Keys())
 	}
 	if got.Spec().Ports().At("http").Port().Get() != 80 {
-		t.Errorf("spec %+v", *got.Spec().DieRelease())
+		t.Errorf("spec %+v", *die.Release(got.Spec()))
 	}
 }
 

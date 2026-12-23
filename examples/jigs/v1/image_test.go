@@ -79,7 +79,7 @@ func TestRetagThroughJigs(t *testing.T) {
 	if !ok {
 		t.Fatal("no container jig")
 	}
-	if got := *c.Image().DieRelease(); !reflect.DeepEqual(got, jigsv1.ImageReference{Repository: "registry.example:5000/team/app", Tag: "v1", Digest: "sha256:abc"}) {
+	if got := *die.Release(c.Image()); !reflect.DeepEqual(got, jigsv1.ImageReference{Repository: "registry.example:5000/team/app", Tag: "v1", Digest: "sha256:abc"}) {
 		t.Errorf("parts %+v", got)
 	}
 	c.Image().Tag().Set("v2")

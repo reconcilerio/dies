@@ -27,7 +27,7 @@ import (
 )
 
 // Content is what a die holds, as plain values: its current value and its
-// intent. Two dies are [DieBase.Equal] when their contents are deeply equal,
+// intent. Two dies are [DieOf.Equal] when their contents are deeply equal,
 // so a diff of their contents, such as dietest.Transform makes with go-cmp,
 // is empty exactly when they are equal.
 type Content struct {
@@ -114,7 +114,7 @@ func equal(a refs.Ref, b Die) (bool, error) {
 }
 
 // ReleaseOf returns the current value of a die as its type has it, as
-// [DieBase.DieRelease] does, but boxed as a value; or nil for a nil die.
+// [Release] does, but boxed as a value; or nil for a nil die.
 // Unlike [Content], it holds neither intent nor fields the type doesn't have.
 func ReleaseOf(d Die) any {
 	if d == nil {

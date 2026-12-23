@@ -21,10 +21,12 @@ limitations under the License.
 package v2
 
 import (
+	iter "iter"
 	resource "k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -49,7 +51,7 @@ import (
 // ContainerResourceMetricSourceDie is immutable: it reads.
 // [ContainerResourceMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ContainerResourceMetricSourceDie struct {
-	diebase.DieBase[*ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]
+	diebase.DieBase[*ContainerResourceMetricSource, *ContainerResourceMetricSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -57,65 +59,119 @@ type ContainerResourceMetricSourceDie struct {
 
 // ContainerResourceMetricSourceDieMut is the mutable die of [ContainerResourceMetricSource]: see [ContainerResourceMetricSourceDie].
 type ContainerResourceMetricSourceDieMut struct {
-	diebase.DieMutBase[*ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]
+	diebase.DieMutBase[*ContainerResourceMetricSource, *ContainerResourceMetricSourceDie]
 }
 
-func (*ContainerResourceMetricSourceDie) DieFrom(b diebase.DieBase[*ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]) *ContainerResourceMetricSourceDie {
-	return &ContainerResourceMetricSourceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ContainerResourceMetricSourceDie) DieStamp(fn func(m *ContainerResourceMetricSourceDieMut)) *ContainerResourceMetricSourceDie {
+	m, out := new(ContainerResourceMetricSourceDieMut), new(ContainerResourceMetricSourceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ContainerResourceMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]) *ContainerResourceMetricSourceDieMut {
-	return &ContainerResourceMetricSourceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ContainerResourceMetricSourceDie) DieMutable() *ContainerResourceMetricSourceDieMut {
+	m := new(ContainerResourceMetricSourceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ContainerResourceMetricSourceBlank = diebase.Blank[ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type containerResourceMetricSourceFieldsTable struct {
-	Name      diefields.Field[*ContainerResourceMetricSource, diecorev1.ResourceName]
-	Target    diefields.Struct[*ContainerResourceMetricSource, *MetricTargetDie, *MetricTargetDieMut]
-	Container diefields.Field[*ContainerResourceMetricSource, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *ContainerResourceMetricSourceDie) Equal(o *ContainerResourceMetricSourceDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var containerResourceMetricSourceFields = &diefields.Table[*containerResourceMetricSourceFieldsTable]{Build: func() (f *containerResourceMetricSourceFieldsTable) {
-	f = new(containerResourceMetricSourceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ContainerResourceMetricSource, diecorev1.ResourceName]("name")
-	f.Target = diefields.NewStruct[*ContainerResourceMetricSource, *MetricTargetDie, *MetricTargetDieMut]("target")
-	f.Container = diefields.NewField[*ContainerResourceMetricSource, string]("container")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *ContainerResourceMetricSourceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ContainerResourceMetricSourceDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ContainerResourceMetricSourceDie) DieValue(*ContainerResourceMetricSource) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ContainerResourceMetricSourceDieMut) DieStamp(fn func(m *ContainerResourceMetricSourceDieMut)) *ContainerResourceMetricSourceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ContainerResourceMetricSourceDieMut) DieReadOnly() *ContainerResourceMetricSourceDie {
+	out := new(ContainerResourceMetricSourceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ContainerResourceMetricSourceDieMut) Equal(o *ContainerResourceMetricSourceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ContainerResourceMetricSourceDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ContainerResourceMetricSourceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ContainerResourceMetricSourceDieMut) DieValue(*ContainerResourceMetricSource) {}
+
+var ContainerResourceMetricSourceBlank = diebase.BlankOf(new(ContainerResourceMetricSourceDie), nil)
+
+var containerResourceMetricSourceFields = diefields.Table{Of: (*ContainerResourceMetricSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*diecorev1.ResourceName)(nil)},
+	{Wire: "target", Kind: diefields.Struct, Die: (*MetricTargetDie)(nil), DieMut: (*MetricTargetDieMut)(nil)},
+	{Wire: "container", Type: (*string)(nil)},
 }}
 
 // name is the name of the resource in question.
-func (d *ContainerResourceMetricSourceDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf(d, containerResourceMetricSourceFields.Get().Name)
+func (d *ContainerResourceMetricSourceDie) Name() *diecorev1.ResourceNameValue {
+	v := new(diecorev1.ResourceNameValue)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 0)
+	return v
 }
 
 // target specifies the target value for the given metric
 func (d *ContainerResourceMetricSourceDie) Target() *MetricTargetDie {
-	return diefields.Child(d, containerResourceMetricSourceFields.Get().Target)
+	return diefields.Child(d, &containerResourceMetricSourceFields, 1).(*MetricTargetDie)
 }
 
 // container is the name of the container in the pods of the scaling target
-func (d *ContainerResourceMetricSourceDie) Container() diefields.Value[string] {
-	return diefields.ValueOf(d, containerResourceMetricSourceFields.Get().Container)
+func (d *ContainerResourceMetricSourceDie) Container() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 2)
+	return v
 }
 
 // name is the name of the resource in question.
-func (d *ContainerResourceMetricSourceDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf(d, containerResourceMetricSourceFields.Get().Name)
+func (d *ContainerResourceMetricSourceDieMut) Name() *diecorev1.ResourceNameValueMut {
+	v := new(diecorev1.ResourceNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 0)
+	return v
 }
 
 // target specifies the target value for the given metric
 func (d *ContainerResourceMetricSourceDieMut) Target() *MetricTargetDieMut {
-	return diefields.ChildMut(d, containerResourceMetricSourceFields.Get().Target)
+	return diefields.ChildMut(d, &containerResourceMetricSourceFields, 1).(*MetricTargetDieMut)
 }
 
 // container is the name of the container in the pods of the scaling target
-func (d *ContainerResourceMetricSourceDieMut) Container() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, containerResourceMetricSourceFields.Get().Container)
+func (d *ContainerResourceMetricSourceDieMut) Container() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -130,7 +186,7 @@ func (d *ContainerResourceMetricSourceDieMut) Container() diefields.ValueMut[str
 // ContainerResourceMetricStatusDie is immutable: it reads.
 // [ContainerResourceMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ContainerResourceMetricStatusDie struct {
-	diebase.DieBase[*ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]
+	diebase.DieBase[*ContainerResourceMetricStatus, *ContainerResourceMetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -138,65 +194,119 @@ type ContainerResourceMetricStatusDie struct {
 
 // ContainerResourceMetricStatusDieMut is the mutable die of [ContainerResourceMetricStatus]: see [ContainerResourceMetricStatusDie].
 type ContainerResourceMetricStatusDieMut struct {
-	diebase.DieMutBase[*ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]
+	diebase.DieMutBase[*ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie]
 }
 
-func (*ContainerResourceMetricStatusDie) DieFrom(b diebase.DieBase[*ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]) *ContainerResourceMetricStatusDie {
-	return &ContainerResourceMetricStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ContainerResourceMetricStatusDie) DieStamp(fn func(m *ContainerResourceMetricStatusDieMut)) *ContainerResourceMetricStatusDie {
+	m, out := new(ContainerResourceMetricStatusDieMut), new(ContainerResourceMetricStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ContainerResourceMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]) *ContainerResourceMetricStatusDieMut {
-	return &ContainerResourceMetricStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ContainerResourceMetricStatusDie) DieMutable() *ContainerResourceMetricStatusDieMut {
+	m := new(ContainerResourceMetricStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ContainerResourceMetricStatusBlank = diebase.Blank[ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type containerResourceMetricStatusFieldsTable struct {
-	Name      diefields.Field[*ContainerResourceMetricStatus, diecorev1.ResourceName]
-	Current   diefields.Struct[*ContainerResourceMetricStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]
-	Container diefields.Field[*ContainerResourceMetricStatus, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *ContainerResourceMetricStatusDie) Equal(o *ContainerResourceMetricStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var containerResourceMetricStatusFields = &diefields.Table[*containerResourceMetricStatusFieldsTable]{Build: func() (f *containerResourceMetricStatusFieldsTable) {
-	f = new(containerResourceMetricStatusFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ContainerResourceMetricStatus, diecorev1.ResourceName]("name")
-	f.Current = diefields.NewStruct[*ContainerResourceMetricStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]("current")
-	f.Container = diefields.NewField[*ContainerResourceMetricStatus, string]("container")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *ContainerResourceMetricStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ContainerResourceMetricStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ContainerResourceMetricStatusDie) DieValue(*ContainerResourceMetricStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ContainerResourceMetricStatusDieMut) DieStamp(fn func(m *ContainerResourceMetricStatusDieMut)) *ContainerResourceMetricStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ContainerResourceMetricStatusDieMut) DieReadOnly() *ContainerResourceMetricStatusDie {
+	out := new(ContainerResourceMetricStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ContainerResourceMetricStatusDieMut) Equal(o *ContainerResourceMetricStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ContainerResourceMetricStatusDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ContainerResourceMetricStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ContainerResourceMetricStatusDieMut) DieValue(*ContainerResourceMetricStatus) {}
+
+var ContainerResourceMetricStatusBlank = diebase.BlankOf(new(ContainerResourceMetricStatusDie), nil)
+
+var containerResourceMetricStatusFields = diefields.Table{Of: (*ContainerResourceMetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*diecorev1.ResourceName)(nil)},
+	{Wire: "current", Kind: diefields.Struct, Die: (*MetricValueStatusDie)(nil), DieMut: (*MetricValueStatusDieMut)(nil)},
+	{Wire: "container", Type: (*string)(nil)},
 }}
 
 // name is the name of the resource in question.
-func (d *ContainerResourceMetricStatusDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf(d, containerResourceMetricStatusFields.Get().Name)
+func (d *ContainerResourceMetricStatusDie) Name() *diecorev1.ResourceNameValue {
+	v := new(diecorev1.ResourceNameValue)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 0)
+	return v
 }
 
 // current contains the current value for the given metric
 func (d *ContainerResourceMetricStatusDie) Current() *MetricValueStatusDie {
-	return diefields.Child(d, containerResourceMetricStatusFields.Get().Current)
+	return diefields.Child(d, &containerResourceMetricStatusFields, 1).(*MetricValueStatusDie)
 }
 
 // container is the name of the container in the pods of the scaling target
-func (d *ContainerResourceMetricStatusDie) Container() diefields.Value[string] {
-	return diefields.ValueOf(d, containerResourceMetricStatusFields.Get().Container)
+func (d *ContainerResourceMetricStatusDie) Container() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 2)
+	return v
 }
 
 // name is the name of the resource in question.
-func (d *ContainerResourceMetricStatusDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf(d, containerResourceMetricStatusFields.Get().Name)
+func (d *ContainerResourceMetricStatusDieMut) Name() *diecorev1.ResourceNameValueMut {
+	v := new(diecorev1.ResourceNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 0)
+	return v
 }
 
 // current contains the current value for the given metric
 func (d *ContainerResourceMetricStatusDieMut) Current() *MetricValueStatusDieMut {
-	return diefields.ChildMut(d, containerResourceMetricStatusFields.Get().Current)
+	return diefields.ChildMut(d, &containerResourceMetricStatusFields, 1).(*MetricValueStatusDieMut)
 }
 
 // container is the name of the container in the pods of the scaling target
-func (d *ContainerResourceMetricStatusDieMut) Container() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, containerResourceMetricStatusFields.Get().Container)
+func (d *ContainerResourceMetricStatusDieMut) Container() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -207,7 +317,7 @@ func (d *ContainerResourceMetricStatusDieMut) Container() diefields.ValueMut[str
 // CrossVersionObjectReferenceDie is immutable: it reads.
 // [CrossVersionObjectReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type CrossVersionObjectReferenceDie struct {
-	diebase.DieBase[*CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
+	diebase.DieBase[*CrossVersionObjectReference, *CrossVersionObjectReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -215,65 +325,121 @@ type CrossVersionObjectReferenceDie struct {
 
 // CrossVersionObjectReferenceDieMut is the mutable die of [CrossVersionObjectReference]: see [CrossVersionObjectReferenceDie].
 type CrossVersionObjectReferenceDieMut struct {
-	diebase.DieMutBase[*CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
+	diebase.DieMutBase[*CrossVersionObjectReference, *CrossVersionObjectReferenceDie]
 }
 
-func (*CrossVersionObjectReferenceDie) DieFrom(b diebase.DieBase[*CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]) *CrossVersionObjectReferenceDie {
-	return &CrossVersionObjectReferenceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CrossVersionObjectReferenceDie) DieStamp(fn func(m *CrossVersionObjectReferenceDieMut)) *CrossVersionObjectReferenceDie {
+	m, out := new(CrossVersionObjectReferenceDieMut), new(CrossVersionObjectReferenceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CrossVersionObjectReferenceDieMut) DieFrom(b diebase.DieMutBase[*CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]) *CrossVersionObjectReferenceDieMut {
-	return &CrossVersionObjectReferenceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CrossVersionObjectReferenceDie) DieMutable() *CrossVersionObjectReferenceDieMut {
+	m := new(CrossVersionObjectReferenceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CrossVersionObjectReferenceBlank = diebase.Blank[CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type crossVersionObjectReferenceFieldsTable struct {
-	Kind       diefields.Field[*CrossVersionObjectReference, string]
-	Name       diefields.Field[*CrossVersionObjectReference, string]
-	APIVersion diefields.Field[*CrossVersionObjectReference, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *CrossVersionObjectReferenceDie) Equal(o *CrossVersionObjectReferenceDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var crossVersionObjectReferenceFields = &diefields.Table[*crossVersionObjectReferenceFieldsTable]{Build: func() (f *crossVersionObjectReferenceFieldsTable) {
-	f = new(crossVersionObjectReferenceFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CrossVersionObjectReference, string]("kind")
-	f.Name = diefields.NewField[*CrossVersionObjectReference, string]("name")
-	f.APIVersion = diefields.NewField[*CrossVersionObjectReference, string]("apiVersion")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *CrossVersionObjectReferenceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CrossVersionObjectReferenceDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CrossVersionObjectReferenceDie) DieValue(*CrossVersionObjectReference) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CrossVersionObjectReferenceDieMut) DieStamp(fn func(m *CrossVersionObjectReferenceDieMut)) *CrossVersionObjectReferenceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CrossVersionObjectReferenceDieMut) DieReadOnly() *CrossVersionObjectReferenceDie {
+	out := new(CrossVersionObjectReferenceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CrossVersionObjectReferenceDieMut) Equal(o *CrossVersionObjectReferenceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CrossVersionObjectReferenceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CrossVersionObjectReferenceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CrossVersionObjectReferenceDieMut) DieValue(*CrossVersionObjectReference) {}
+
+var CrossVersionObjectReferenceBlank = diebase.BlankOf(new(CrossVersionObjectReferenceDie), nil)
+
+var crossVersionObjectReferenceFields = diefields.Table{Of: (*CrossVersionObjectReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
 }}
 
 // kind is the kind of the referent; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CrossVersionObjectReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, crossVersionObjectReferenceFields.Get().Kind)
+func (d *CrossVersionObjectReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 0)
+	return v
 }
 
 // name is the name of the referent; More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *CrossVersionObjectReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, crossVersionObjectReferenceFields.Get().Name)
+func (d *CrossVersionObjectReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 1)
+	return v
 }
 
 // apiVersion is the API version of the referent
-func (d *CrossVersionObjectReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, crossVersionObjectReferenceFields.Get().APIVersion)
+func (d *CrossVersionObjectReferenceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 2)
+	return v
 }
 
 // kind is the kind of the referent; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CrossVersionObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, crossVersionObjectReferenceFields.Get().Kind)
+func (d *CrossVersionObjectReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 0)
+	return v
 }
 
 // name is the name of the referent; More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *CrossVersionObjectReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, crossVersionObjectReferenceFields.Get().Name)
+func (d *CrossVersionObjectReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 1)
+	return v
 }
 
 // apiVersion is the API version of the referent
-func (d *CrossVersionObjectReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, crossVersionObjectReferenceFields.Get().APIVersion)
+func (d *CrossVersionObjectReferenceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -286,7 +452,7 @@ func (d *CrossVersionObjectReferenceDieMut) APIVersion() diefields.ValueMut[stri
 // ExternalMetricSourceDie is immutable: it reads.
 // [ExternalMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ExternalMetricSourceDie struct {
-	diebase.DieBase[*ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]
+	diebase.DieBase[*ExternalMetricSource, *ExternalMetricSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -294,53 +460,94 @@ type ExternalMetricSourceDie struct {
 
 // ExternalMetricSourceDieMut is the mutable die of [ExternalMetricSource]: see [ExternalMetricSourceDie].
 type ExternalMetricSourceDieMut struct {
-	diebase.DieMutBase[*ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]
+	diebase.DieMutBase[*ExternalMetricSource, *ExternalMetricSourceDie]
 }
 
-func (*ExternalMetricSourceDie) DieFrom(b diebase.DieBase[*ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]) *ExternalMetricSourceDie {
-	return &ExternalMetricSourceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ExternalMetricSourceDie) DieStamp(fn func(m *ExternalMetricSourceDieMut)) *ExternalMetricSourceDie {
+	m, out := new(ExternalMetricSourceDieMut), new(ExternalMetricSourceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ExternalMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]) *ExternalMetricSourceDieMut {
-	return &ExternalMetricSourceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ExternalMetricSourceDie) DieMutable() *ExternalMetricSourceDieMut {
+	m := new(ExternalMetricSourceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ExternalMetricSourceBlank = diebase.Blank[ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ExternalMetricSourceDie) Equal(o *ExternalMetricSourceDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ExternalMetricSourceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type externalMetricSourceFieldsTable struct {
-	Metric diefields.Struct[*ExternalMetricSource, *MetricIdentifierDie, *MetricIdentifierDieMut]
-	Target diefields.Struct[*ExternalMetricSource, *MetricTargetDie, *MetricTargetDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ExternalMetricSourceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ExternalMetricSourceDie) DieValue(*ExternalMetricSource) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ExternalMetricSourceDieMut) DieStamp(fn func(m *ExternalMetricSourceDieMut)) *ExternalMetricSourceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var externalMetricSourceFields = &diefields.Table[*externalMetricSourceFieldsTable]{Build: func() (f *externalMetricSourceFieldsTable) {
-	f = new(externalMetricSourceFieldsTable)
-	_ = annotated
-	f.Metric = diefields.NewStruct[*ExternalMetricSource, *MetricIdentifierDie, *MetricIdentifierDieMut]("metric")
-	f.Target = diefields.NewStruct[*ExternalMetricSource, *MetricTargetDie, *MetricTargetDieMut]("target")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ExternalMetricSourceDieMut) DieReadOnly() *ExternalMetricSourceDie {
+	out := new(ExternalMetricSourceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ExternalMetricSourceDieMut) Equal(o *ExternalMetricSourceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ExternalMetricSourceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ExternalMetricSourceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ExternalMetricSourceDieMut) DieValue(*ExternalMetricSource) {}
+
+var ExternalMetricSourceBlank = diebase.BlankOf(new(ExternalMetricSourceDie), nil)
+
+var externalMetricSourceFields = diefields.Table{Of: (*ExternalMetricSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metric", Kind: diefields.Struct, Die: (*MetricIdentifierDie)(nil), DieMut: (*MetricIdentifierDieMut)(nil)},
+	{Wire: "target", Kind: diefields.Struct, Die: (*MetricTargetDie)(nil), DieMut: (*MetricTargetDieMut)(nil)},
 }}
 
 // metric identifies the target metric by name and selector
 func (d *ExternalMetricSourceDie) Metric() *MetricIdentifierDie {
-	return diefields.Child(d, externalMetricSourceFields.Get().Metric)
+	return diefields.Child(d, &externalMetricSourceFields, 0).(*MetricIdentifierDie)
 }
 
 // target specifies the target value for the given metric
 func (d *ExternalMetricSourceDie) Target() *MetricTargetDie {
-	return diefields.Child(d, externalMetricSourceFields.Get().Target)
+	return diefields.Child(d, &externalMetricSourceFields, 1).(*MetricTargetDie)
 }
 
 // metric identifies the target metric by name and selector
 func (d *ExternalMetricSourceDieMut) Metric() *MetricIdentifierDieMut {
-	return diefields.ChildMut(d, externalMetricSourceFields.Get().Metric)
+	return diefields.ChildMut(d, &externalMetricSourceFields, 0).(*MetricIdentifierDieMut)
 }
 
 // target specifies the target value for the given metric
 func (d *ExternalMetricSourceDieMut) Target() *MetricTargetDieMut {
-	return diefields.ChildMut(d, externalMetricSourceFields.Get().Target)
+	return diefields.ChildMut(d, &externalMetricSourceFields, 1).(*MetricTargetDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -352,7 +559,7 @@ func (d *ExternalMetricSourceDieMut) Target() *MetricTargetDieMut {
 // ExternalMetricStatusDie is immutable: it reads.
 // [ExternalMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ExternalMetricStatusDie struct {
-	diebase.DieBase[*ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]
+	diebase.DieBase[*ExternalMetricStatus, *ExternalMetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -360,53 +567,94 @@ type ExternalMetricStatusDie struct {
 
 // ExternalMetricStatusDieMut is the mutable die of [ExternalMetricStatus]: see [ExternalMetricStatusDie].
 type ExternalMetricStatusDieMut struct {
-	diebase.DieMutBase[*ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]
+	diebase.DieMutBase[*ExternalMetricStatus, *ExternalMetricStatusDie]
 }
 
-func (*ExternalMetricStatusDie) DieFrom(b diebase.DieBase[*ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]) *ExternalMetricStatusDie {
-	return &ExternalMetricStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ExternalMetricStatusDie) DieStamp(fn func(m *ExternalMetricStatusDieMut)) *ExternalMetricStatusDie {
+	m, out := new(ExternalMetricStatusDieMut), new(ExternalMetricStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ExternalMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]) *ExternalMetricStatusDieMut {
-	return &ExternalMetricStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ExternalMetricStatusDie) DieMutable() *ExternalMetricStatusDieMut {
+	m := new(ExternalMetricStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ExternalMetricStatusBlank = diebase.Blank[ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ExternalMetricStatusDie) Equal(o *ExternalMetricStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ExternalMetricStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type externalMetricStatusFieldsTable struct {
-	Metric  diefields.Struct[*ExternalMetricStatus, *MetricIdentifierDie, *MetricIdentifierDieMut]
-	Current diefields.Struct[*ExternalMetricStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ExternalMetricStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ExternalMetricStatusDie) DieValue(*ExternalMetricStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ExternalMetricStatusDieMut) DieStamp(fn func(m *ExternalMetricStatusDieMut)) *ExternalMetricStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var externalMetricStatusFields = &diefields.Table[*externalMetricStatusFieldsTable]{Build: func() (f *externalMetricStatusFieldsTable) {
-	f = new(externalMetricStatusFieldsTable)
-	_ = annotated
-	f.Metric = diefields.NewStruct[*ExternalMetricStatus, *MetricIdentifierDie, *MetricIdentifierDieMut]("metric")
-	f.Current = diefields.NewStruct[*ExternalMetricStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]("current")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ExternalMetricStatusDieMut) DieReadOnly() *ExternalMetricStatusDie {
+	out := new(ExternalMetricStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ExternalMetricStatusDieMut) Equal(o *ExternalMetricStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ExternalMetricStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ExternalMetricStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ExternalMetricStatusDieMut) DieValue(*ExternalMetricStatus) {}
+
+var ExternalMetricStatusBlank = diebase.BlankOf(new(ExternalMetricStatusDie), nil)
+
+var externalMetricStatusFields = diefields.Table{Of: (*ExternalMetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metric", Kind: diefields.Struct, Die: (*MetricIdentifierDie)(nil), DieMut: (*MetricIdentifierDieMut)(nil)},
+	{Wire: "current", Kind: diefields.Struct, Die: (*MetricValueStatusDie)(nil), DieMut: (*MetricValueStatusDieMut)(nil)},
 }}
 
 // metric identifies the target metric by name and selector
 func (d *ExternalMetricStatusDie) Metric() *MetricIdentifierDie {
-	return diefields.Child(d, externalMetricStatusFields.Get().Metric)
+	return diefields.Child(d, &externalMetricStatusFields, 0).(*MetricIdentifierDie)
 }
 
 // current contains the current value for the given metric
 func (d *ExternalMetricStatusDie) Current() *MetricValueStatusDie {
-	return diefields.Child(d, externalMetricStatusFields.Get().Current)
+	return diefields.Child(d, &externalMetricStatusFields, 1).(*MetricValueStatusDie)
 }
 
 // metric identifies the target metric by name and selector
 func (d *ExternalMetricStatusDieMut) Metric() *MetricIdentifierDieMut {
-	return diefields.ChildMut(d, externalMetricStatusFields.Get().Metric)
+	return diefields.ChildMut(d, &externalMetricStatusFields, 0).(*MetricIdentifierDieMut)
 }
 
 // current contains the current value for the given metric
 func (d *ExternalMetricStatusDieMut) Current() *MetricValueStatusDieMut {
-	return diefields.ChildMut(d, externalMetricStatusFields.Get().Current)
+	return diefields.ChildMut(d, &externalMetricStatusFields, 1).(*MetricValueStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -417,7 +665,7 @@ func (d *ExternalMetricStatusDieMut) Current() *MetricValueStatusDieMut {
 // HPAScalingPolicyDie is immutable: it reads.
 // [HPAScalingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type HPAScalingPolicyDie struct {
-	diebase.DieBase[*HPAScalingPolicy, *HPAScalingPolicyDie, *HPAScalingPolicyDieMut]
+	diebase.DieBase[*HPAScalingPolicy, *HPAScalingPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -425,69 +673,117 @@ type HPAScalingPolicyDie struct {
 
 // HPAScalingPolicyDieMut is the mutable die of [HPAScalingPolicy]: see [HPAScalingPolicyDie].
 type HPAScalingPolicyDieMut struct {
-	diebase.DieMutBase[*HPAScalingPolicy, *HPAScalingPolicyDie, *HPAScalingPolicyDieMut]
+	diebase.DieMutBase[*HPAScalingPolicy, *HPAScalingPolicyDie]
 }
 
-func (*HPAScalingPolicyDie) DieFrom(b diebase.DieBase[*HPAScalingPolicy, *HPAScalingPolicyDie, *HPAScalingPolicyDieMut]) *HPAScalingPolicyDie {
-	return &HPAScalingPolicyDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *HPAScalingPolicyDie) DieStamp(fn func(m *HPAScalingPolicyDieMut)) *HPAScalingPolicyDie {
+	m, out := new(HPAScalingPolicyDieMut), new(HPAScalingPolicyDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*HPAScalingPolicyDieMut) DieFrom(b diebase.DieMutBase[*HPAScalingPolicy, *HPAScalingPolicyDie, *HPAScalingPolicyDieMut]) *HPAScalingPolicyDieMut {
-	return &HPAScalingPolicyDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *HPAScalingPolicyDie) DieMutable() *HPAScalingPolicyDieMut {
+	m := new(HPAScalingPolicyDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var HPAScalingPolicyBlank = diebase.Blank[HPAScalingPolicy, *HPAScalingPolicyDie, *HPAScalingPolicyDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *HPAScalingPolicyDie) Equal(o *HPAScalingPolicyDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *HPAScalingPolicyDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type hPAScalingPolicyFieldsTable struct {
-	Type          diefields.Field[*HPAScalingPolicy, HPAScalingPolicyType]
-	Value         diefields.Field[*HPAScalingPolicy, int32]
-	PeriodSeconds diefields.Field[*HPAScalingPolicy, int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *HPAScalingPolicyDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HPAScalingPolicyDie) DieValue(*HPAScalingPolicy) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *HPAScalingPolicyDieMut) DieStamp(fn func(m *HPAScalingPolicyDieMut)) *HPAScalingPolicyDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var hPAScalingPolicyFields = &diefields.Table[*hPAScalingPolicyFieldsTable]{Build: func() (f *hPAScalingPolicyFieldsTable) {
-	f = new(hPAScalingPolicyFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*HPAScalingPolicy, HPAScalingPolicyType]("type")
-	f.Value = diefields.NewField[*HPAScalingPolicy, int32]("value")
-	f.PeriodSeconds = diefields.NewField[*HPAScalingPolicy, int32]("periodSeconds")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *HPAScalingPolicyDieMut) DieReadOnly() *HPAScalingPolicyDie {
+	out := new(HPAScalingPolicyDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *HPAScalingPolicyDieMut) Equal(o *HPAScalingPolicyDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *HPAScalingPolicyDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *HPAScalingPolicyDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HPAScalingPolicyDieMut) DieValue(*HPAScalingPolicy) {}
+
+var HPAScalingPolicyBlank = diebase.BlankOf(new(HPAScalingPolicyDie), nil)
+
+var hPAScalingPolicyFields = diefields.Table{Of: (*HPAScalingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*HPAScalingPolicyType)(nil)},
+	{Wire: "value", Type: (*int32)(nil)},
+	{Wire: "periodSeconds", Type: (*int32)(nil)},
 }}
 
 // type is used to specify the scaling policy.
-func (d *HPAScalingPolicyDie) Type() diefields.Value[HPAScalingPolicyType] {
-	return diefields.ValueOf(d, hPAScalingPolicyFields.Get().Type)
+func (d *HPAScalingPolicyDie) Type() *HPAScalingPolicyTypeValue {
+	v := new(HPAScalingPolicyTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 0)
+	return v
 }
 
 // value contains the amount of change which is permitted by the policy.
 // It must be greater than zero
-func (d *HPAScalingPolicyDie) Value() diefields.Value[int32] {
-	return diefields.ValueOf(d, hPAScalingPolicyFields.Get().Value)
+func (d *HPAScalingPolicyDie) Value() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 1)
+	return v
 }
 
 // periodSeconds specifies the window of time for which the policy should hold true.
 // PeriodSeconds must be greater than zero and less than or equal to 1800 (30 min).
-func (d *HPAScalingPolicyDie) PeriodSeconds() diefields.Value[int32] {
-	return diefields.ValueOf(d, hPAScalingPolicyFields.Get().PeriodSeconds)
+func (d *HPAScalingPolicyDie) PeriodSeconds() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 2)
+	return v
 }
 
 // type is used to specify the scaling policy.
-func (d *HPAScalingPolicyDieMut) Type() diefields.ValueMut[HPAScalingPolicyType] {
-	return diefields.ValueMutOf(d, hPAScalingPolicyFields.Get().Type)
+func (d *HPAScalingPolicyDieMut) Type() *HPAScalingPolicyTypeValueMut {
+	v := new(HPAScalingPolicyTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 0)
+	return v
 }
 
 // value contains the amount of change which is permitted by the policy.
 // It must be greater than zero
-func (d *HPAScalingPolicyDieMut) Value() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, hPAScalingPolicyFields.Get().Value)
+func (d *HPAScalingPolicyDieMut) Value() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 1)
+	return v
 }
 
 // periodSeconds specifies the window of time for which the policy should hold true.
 // PeriodSeconds must be greater than zero and less than or equal to 1800 (30 min).
-func (d *HPAScalingPolicyDieMut) PeriodSeconds() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, hPAScalingPolicyFields.Get().PeriodSeconds)
+func (d *HPAScalingPolicyDieMut) PeriodSeconds() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -508,7 +804,7 @@ func (d *HPAScalingPolicyDieMut) PeriodSeconds() diefields.ValueMut[int32] {
 // HPAScalingRulesDie is immutable: it reads.
 // [HPAScalingRulesDieMut], its mutable die, also writes, as DieStamp passes it.
 type HPAScalingRulesDie struct {
-	diebase.DieBase[*HPAScalingRules, *HPAScalingRulesDie, *HPAScalingRulesDieMut]
+	diebase.DieBase[*HPAScalingRules, *HPAScalingRulesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -516,37 +812,72 @@ type HPAScalingRulesDie struct {
 
 // HPAScalingRulesDieMut is the mutable die of [HPAScalingRules]: see [HPAScalingRulesDie].
 type HPAScalingRulesDieMut struct {
-	diebase.DieMutBase[*HPAScalingRules, *HPAScalingRulesDie, *HPAScalingRulesDieMut]
+	diebase.DieMutBase[*HPAScalingRules, *HPAScalingRulesDie]
 }
 
-func (*HPAScalingRulesDie) DieFrom(b diebase.DieBase[*HPAScalingRules, *HPAScalingRulesDie, *HPAScalingRulesDieMut]) *HPAScalingRulesDie {
-	return &HPAScalingRulesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *HPAScalingRulesDie) DieStamp(fn func(m *HPAScalingRulesDieMut)) *HPAScalingRulesDie {
+	m, out := new(HPAScalingRulesDieMut), new(HPAScalingRulesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*HPAScalingRulesDieMut) DieFrom(b diebase.DieMutBase[*HPAScalingRules, *HPAScalingRulesDie, *HPAScalingRulesDieMut]) *HPAScalingRulesDieMut {
-	return &HPAScalingRulesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *HPAScalingRulesDie) DieMutable() *HPAScalingRulesDieMut {
+	m := new(HPAScalingRulesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var HPAScalingRulesBlank = diebase.Blank[HPAScalingRules, *HPAScalingRulesDie, *HPAScalingRulesDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *HPAScalingRulesDie) Equal(o *HPAScalingRulesDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *HPAScalingRulesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type hPAScalingRulesFieldsTable struct {
-	StabilizationWindowSeconds diefields.Field[*HPAScalingRules, *int32]
-	SelectPolicy               diefields.Field[*HPAScalingRules, *ScalingPolicySelect]
-	Policies                   diefields.ListField[*HPAScalingRules, HPAScalingPolicy, *HPAScalingPolicyDie, *HPAScalingPolicyDieMut]
-	Tolerance                  diefields.Field[*HPAScalingRules, *resource.Quantity]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *HPAScalingRulesDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HPAScalingRulesDie) DieValue(*HPAScalingRules) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *HPAScalingRulesDieMut) DieStamp(fn func(m *HPAScalingRulesDieMut)) *HPAScalingRulesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var hPAScalingRulesFields = &diefields.Table[*hPAScalingRulesFieldsTable]{Build: func() (f *hPAScalingRulesFieldsTable) {
-	f = new(hPAScalingRulesFieldsTable)
-	_ = annotated
-	f.StabilizationWindowSeconds = diefields.NewField[*HPAScalingRules, *int32]("stabilizationWindowSeconds")
-	f.SelectPolicy = diefields.NewField[*HPAScalingRules, *ScalingPolicySelect]("selectPolicy")
-	f.Policies = diefields.NewList[*HPAScalingRules, HPAScalingPolicy, *HPAScalingPolicyDie, *HPAScalingPolicyDieMut]("policies")
-	f.Tolerance = diefields.NewField[*HPAScalingRules, *resource.Quantity]("tolerance")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *HPAScalingRulesDieMut) DieReadOnly() *HPAScalingRulesDie {
+	out := new(HPAScalingRulesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *HPAScalingRulesDieMut) Equal(o *HPAScalingRulesDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *HPAScalingRulesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *HPAScalingRulesDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HPAScalingRulesDieMut) DieValue(*HPAScalingRules) {}
+
+var HPAScalingRulesBlank = diebase.BlankOf(new(HPAScalingRulesDie), nil)
+
+var hPAScalingRulesFields = diefields.Table{Of: (*HPAScalingRules)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "stabilizationWindowSeconds", Type: (**int32)(nil)},
+	{Wire: "selectPolicy", Type: (**ScalingPolicySelect)(nil)},
+	{Wire: "policies", Kind: diefields.Items, Type: (*HPAScalingPolicy)(nil), Die: (*HPAScalingPolicyDie)(nil), DieMut: (*HPAScalingPolicyDieMut)(nil)},
+	{Wire: "tolerance", Type: (**resource.Quantity)(nil)},
 }}
 
 // stabilizationWindowSeconds is the number of seconds for which past recommendations should be
@@ -555,22 +886,26 @@ var hPAScalingRulesFields = &diefields.Table[*hPAScalingRulesFieldsTable]{Build:
 // If not set, use the default values:
 // - For scale up: 0 (i.e. no stabilization is done).
 // - For scale down: 300 (i.e. the stabilization window is 300 seconds long).
-func (d *HPAScalingRulesDie) StabilizationWindowSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, hPAScalingRulesFields.Get().StabilizationWindowSeconds)
+func (d *HPAScalingRulesDie) StabilizationWindowSeconds() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 0)
+	return v
 }
 
 // selectPolicy is used to specify which policy should be used.
 // If not set, the default value Max is used.
-func (d *HPAScalingRulesDie) SelectPolicy() diefields.Optional[ScalingPolicySelect] {
-	return diefields.OptionalOf(d, hPAScalingRulesFields.Get().SelectPolicy)
+func (d *HPAScalingRulesDie) SelectPolicy() *ScalingPolicySelectOptional {
+	v := new(ScalingPolicySelectOptional)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 1)
+	return v
 }
 
 // policies is a list of potential scaling polices which can be used during scaling.
 // If not set, use the default values:
 // - For scale up: allow doubling the number of pods, or an absolute change of 4 pods in a 15s window.
 // - For scale down: allow all pods to be removed in a 15s window.
-func (d *HPAScalingRulesDie) Policies() *diefields.List[HPAScalingPolicy, *HPAScalingPolicyDie] {
-	return diefields.ListOf(d, hPAScalingRulesFields.Get().Policies)
+func (d *HPAScalingRulesDie) Policies() *HPAScalingPolicyItems {
+	return &HPAScalingPolicyItems{ListBase: diefields.ListOf(d, &hPAScalingRulesFields, 2)}
 }
 
 // tolerance is the tolerance on the ratio between the current and desired
@@ -581,8 +916,10 @@ func (d *HPAScalingRulesDie) Policies() *diefields.List[HPAScalingPolicy, *HPASc
 // For example, if autoscaling is configured with a memory consumption target of 100Mi,
 // and scale-down and scale-up tolerances of 5% and 1% respectively, scaling will be
 // triggered when the actual consumption falls below 95Mi or exceeds 101Mi.
-func (d *HPAScalingRulesDie) Tolerance() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, hPAScalingRulesFields.Get().Tolerance)
+func (d *HPAScalingRulesDie) Tolerance() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 3)
+	return v
 }
 
 // stabilizationWindowSeconds is the number of seconds for which past recommendations should be
@@ -591,22 +928,26 @@ func (d *HPAScalingRulesDie) Tolerance() diefields.Optional[resource.Quantity] {
 // If not set, use the default values:
 // - For scale up: 0 (i.e. no stabilization is done).
 // - For scale down: 300 (i.e. the stabilization window is 300 seconds long).
-func (d *HPAScalingRulesDieMut) StabilizationWindowSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, hPAScalingRulesFields.Get().StabilizationWindowSeconds)
+func (d *HPAScalingRulesDieMut) StabilizationWindowSeconds() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 0)
+	return v
 }
 
 // selectPolicy is used to specify which policy should be used.
 // If not set, the default value Max is used.
-func (d *HPAScalingRulesDieMut) SelectPolicy() diefields.OptionalMut[ScalingPolicySelect] {
-	return diefields.OptionalMutOf(d, hPAScalingRulesFields.Get().SelectPolicy)
+func (d *HPAScalingRulesDieMut) SelectPolicy() *ScalingPolicySelectOptionalMut {
+	v := new(ScalingPolicySelectOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 1)
+	return v
 }
 
 // policies is a list of potential scaling polices which can be used during scaling.
 // If not set, use the default values:
 // - For scale up: allow doubling the number of pods, or an absolute change of 4 pods in a 15s window.
 // - For scale down: allow all pods to be removed in a 15s window.
-func (d *HPAScalingRulesDieMut) Policies() *diefields.ListMut[HPAScalingPolicy, *HPAScalingPolicyDie, *HPAScalingPolicyDieMut] {
-	return diefields.ListMutOf(d, hPAScalingRulesFields.Get().Policies)
+func (d *HPAScalingRulesDieMut) Policies() *HPAScalingPolicyItemsMut {
+	return &HPAScalingPolicyItemsMut{ListMutBase: diefields.ListMutOf(d, &hPAScalingRulesFields, 2)}
 }
 
 // tolerance is the tolerance on the ratio between the current and desired
@@ -617,8 +958,10 @@ func (d *HPAScalingRulesDieMut) Policies() *diefields.ListMut[HPAScalingPolicy, 
 // For example, if autoscaling is configured with a memory consumption target of 100Mi,
 // and scale-down and scale-up tolerances of 5% and 1% respectively, scaling will be
 // triggered when the actual consumption falls below 95Mi or exceeds 101Mi.
-func (d *HPAScalingRulesDieMut) Tolerance() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, hPAScalingRulesFields.Get().Tolerance)
+func (d *HPAScalingRulesDieMut) Tolerance() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -631,7 +974,7 @@ func (d *HPAScalingRulesDieMut) Tolerance() diefields.OptionalMut[resource.Quant
 // HorizontalPodAutoscalerDie is immutable: it reads.
 // [HorizontalPodAutoscalerDieMut], its mutable die, also writes, as DieStamp passes it.
 type HorizontalPodAutoscalerDie struct {
-	diebase.DieObjectBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]
+	diebase.DieBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -639,39 +982,257 @@ type HorizontalPodAutoscalerDie struct {
 
 // HorizontalPodAutoscalerDieMut is the mutable die of [HorizontalPodAutoscaler]: see [HorizontalPodAutoscalerDie].
 type HorizontalPodAutoscalerDieMut struct {
-	diebase.DieObjectMutBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]
+	diebase.DieMutBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie]
 }
 
-func (*HorizontalPodAutoscalerDie) DieFrom(b diebase.DieBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]) *HorizontalPodAutoscalerDie {
-	return &HorizontalPodAutoscalerDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *HorizontalPodAutoscalerDie) DieStamp(fn func(m *HorizontalPodAutoscalerDieMut)) *HorizontalPodAutoscalerDie {
+	m, out := new(HorizontalPodAutoscalerDieMut), new(HorizontalPodAutoscalerDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*HorizontalPodAutoscalerDieMut) DieFrom(b diebase.DieMutBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]) *HorizontalPodAutoscalerDieMut {
-	return &HorizontalPodAutoscalerDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *HorizontalPodAutoscalerDie) DieMutable() *HorizontalPodAutoscalerDieMut {
+	m := new(HorizontalPodAutoscalerDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var HorizontalPodAutoscalerBlank = diebase.BlankOf[HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut](HorizontalPodAutoscaler{TypeMeta: metav1.TypeMeta{APIVersion: "autoscaling/v2", Kind: "HorizontalPodAutoscaler"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type horizontalPodAutoscalerFieldsTable struct {
-	Kind       diefields.Field[*HorizontalPodAutoscaler, string]
-	APIVersion diefields.Field[*HorizontalPodAutoscaler, string]
-	Metadata   diefields.Struct[*HorizontalPodAutoscaler, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]
-	Status     diefields.Struct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *HorizontalPodAutoscalerDie) Equal(o *HorizontalPodAutoscalerDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var horizontalPodAutoscalerFields = &diefields.Table[*horizontalPodAutoscalerFieldsTable]{Build: func() (f *horizontalPodAutoscalerFieldsTable) {
-	f = new(horizontalPodAutoscalerFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*HorizontalPodAutoscaler, string]("kind")
-	f.APIVersion = diefields.NewField[*HorizontalPodAutoscaler, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*HorizontalPodAutoscaler, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]("status")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *HorizontalPodAutoscalerDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *HorizontalPodAutoscalerDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *HorizontalPodAutoscalerDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *HorizontalPodAutoscalerDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *HorizontalPodAutoscalerDie) GetObjectMeta() metav1.Object { return d }
+func (d *HorizontalPodAutoscalerDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *HorizontalPodAutoscalerDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *HorizontalPodAutoscalerDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *HorizontalPodAutoscalerDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *HorizontalPodAutoscalerDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *HorizontalPodAutoscalerDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *HorizontalPodAutoscalerDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *HorizontalPodAutoscalerDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *HorizontalPodAutoscalerDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *HorizontalPodAutoscalerDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *HorizontalPodAutoscalerDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *HorizontalPodAutoscalerDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *HorizontalPodAutoscalerDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *HorizontalPodAutoscalerDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *HorizontalPodAutoscalerDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *HorizontalPodAutoscalerDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *HorizontalPodAutoscalerDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *HorizontalPodAutoscalerDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *HorizontalPodAutoscalerDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *HorizontalPodAutoscalerDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *HorizontalPodAutoscalerDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerDie) DieValue(*HorizontalPodAutoscaler) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *HorizontalPodAutoscalerDieMut) DieStamp(fn func(m *HorizontalPodAutoscalerDieMut)) *HorizontalPodAutoscalerDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *HorizontalPodAutoscalerDieMut) DieReadOnly() *HorizontalPodAutoscalerDie {
+	out := new(HorizontalPodAutoscalerDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *HorizontalPodAutoscalerDieMut) Equal(o *HorizontalPodAutoscalerDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *HorizontalPodAutoscalerDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *HorizontalPodAutoscalerDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *HorizontalPodAutoscalerDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *HorizontalPodAutoscalerDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *HorizontalPodAutoscalerDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *HorizontalPodAutoscalerDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *HorizontalPodAutoscalerDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *HorizontalPodAutoscalerDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *HorizontalPodAutoscalerDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *HorizontalPodAutoscalerDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *HorizontalPodAutoscalerDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *HorizontalPodAutoscalerDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerDieMut) DieValue(*HorizontalPodAutoscaler) {}
+
+var HorizontalPodAutoscalerBlank = diebase.BlankOf(new(HorizontalPodAutoscalerDie), HorizontalPodAutoscaler{TypeMeta: metav1.TypeMeta{APIVersion: "autoscaling/v2", Kind: "HorizontalPodAutoscaler"}})
+
+var horizontalPodAutoscalerFields = diefields.Table{Of: (*HorizontalPodAutoscaler)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*HorizontalPodAutoscalerSpecDie)(nil), DieMut: (*HorizontalPodAutoscalerSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*HorizontalPodAutoscalerStatusDie)(nil), DieMut: (*HorizontalPodAutoscalerStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -679,33 +1240,37 @@ var horizontalPodAutoscalerFields = &diefields.Table[*horizontalPodAutoscalerFie
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *HorizontalPodAutoscalerDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerFields.Get().Kind)
+func (d *HorizontalPodAutoscalerDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *HorizontalPodAutoscalerDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerFields.Get().APIVersion)
+func (d *HorizontalPodAutoscalerDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *HorizontalPodAutoscalerDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, horizontalPodAutoscalerFields.Get().Metadata)
+	return diefields.Child(d, &horizontalPodAutoscalerFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification for the behaviour of the autoscaler.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
 func (d *HorizontalPodAutoscalerDie) Spec() *HorizontalPodAutoscalerSpecDie {
-	return diefields.Child(d, horizontalPodAutoscalerFields.Get().Spec)
+	return diefields.Child(d, &horizontalPodAutoscalerFields, 3).(*HorizontalPodAutoscalerSpecDie)
 }
 
 // status is the current information about the autoscaler.
 func (d *HorizontalPodAutoscalerDie) Status() *HorizontalPodAutoscalerStatusDie {
-	return diefields.Child(d, horizontalPodAutoscalerFields.Get().Status)
+	return diefields.Child(d, &horizontalPodAutoscalerFields, 4).(*HorizontalPodAutoscalerStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -713,33 +1278,37 @@ func (d *HorizontalPodAutoscalerDie) Status() *HorizontalPodAutoscalerStatusDie 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *HorizontalPodAutoscalerDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerFields.Get().Kind)
+func (d *HorizontalPodAutoscalerDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *HorizontalPodAutoscalerDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerFields.Get().APIVersion)
+func (d *HorizontalPodAutoscalerDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *HorizontalPodAutoscalerDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerFields.Get().Metadata)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification for the behaviour of the autoscaler.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
 func (d *HorizontalPodAutoscalerDieMut) Spec() *HorizontalPodAutoscalerSpecDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerFields.Get().Spec)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerFields, 3).(*HorizontalPodAutoscalerSpecDieMut)
 }
 
 // status is the current information about the autoscaler.
 func (d *HorizontalPodAutoscalerDieMut) Status() *HorizontalPodAutoscalerStatusDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerFields.Get().Status)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerFields, 4).(*HorizontalPodAutoscalerStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -751,7 +1320,7 @@ func (d *HorizontalPodAutoscalerDieMut) Status() *HorizontalPodAutoscalerStatusD
 // HorizontalPodAutoscalerBehaviorDie is immutable: it reads.
 // [HorizontalPodAutoscalerBehaviorDieMut], its mutable die, also writes, as DieStamp passes it.
 type HorizontalPodAutoscalerBehaviorDie struct {
-	diebase.DieBase[*HorizontalPodAutoscalerBehavior, *HorizontalPodAutoscalerBehaviorDie, *HorizontalPodAutoscalerBehaviorDieMut]
+	diebase.DieBase[*HorizontalPodAutoscalerBehavior, *HorizontalPodAutoscalerBehaviorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -759,33 +1328,80 @@ type HorizontalPodAutoscalerBehaviorDie struct {
 
 // HorizontalPodAutoscalerBehaviorDieMut is the mutable die of [HorizontalPodAutoscalerBehavior]: see [HorizontalPodAutoscalerBehaviorDie].
 type HorizontalPodAutoscalerBehaviorDieMut struct {
-	diebase.DieMutBase[*HorizontalPodAutoscalerBehavior, *HorizontalPodAutoscalerBehaviorDie, *HorizontalPodAutoscalerBehaviorDieMut]
+	diebase.DieMutBase[*HorizontalPodAutoscalerBehavior, *HorizontalPodAutoscalerBehaviorDie]
 }
 
-func (*HorizontalPodAutoscalerBehaviorDie) DieFrom(b diebase.DieBase[*HorizontalPodAutoscalerBehavior, *HorizontalPodAutoscalerBehaviorDie, *HorizontalPodAutoscalerBehaviorDieMut]) *HorizontalPodAutoscalerBehaviorDie {
-	return &HorizontalPodAutoscalerBehaviorDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *HorizontalPodAutoscalerBehaviorDie) DieStamp(fn func(m *HorizontalPodAutoscalerBehaviorDieMut)) *HorizontalPodAutoscalerBehaviorDie {
+	m, out := new(HorizontalPodAutoscalerBehaviorDieMut), new(HorizontalPodAutoscalerBehaviorDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*HorizontalPodAutoscalerBehaviorDieMut) DieFrom(b diebase.DieMutBase[*HorizontalPodAutoscalerBehavior, *HorizontalPodAutoscalerBehaviorDie, *HorizontalPodAutoscalerBehaviorDieMut]) *HorizontalPodAutoscalerBehaviorDieMut {
-	return &HorizontalPodAutoscalerBehaviorDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *HorizontalPodAutoscalerBehaviorDie) DieMutable() *HorizontalPodAutoscalerBehaviorDieMut {
+	m := new(HorizontalPodAutoscalerBehaviorDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var HorizontalPodAutoscalerBehaviorBlank = diebase.Blank[HorizontalPodAutoscalerBehavior, *HorizontalPodAutoscalerBehaviorDie, *HorizontalPodAutoscalerBehaviorDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type horizontalPodAutoscalerBehaviorFieldsTable struct {
-	ScaleUp   diefields.Struct[*HorizontalPodAutoscalerBehavior, *HPAScalingRulesDie, *HPAScalingRulesDieMut]
-	ScaleDown diefields.Struct[*HorizontalPodAutoscalerBehavior, *HPAScalingRulesDie, *HPAScalingRulesDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *HorizontalPodAutoscalerBehaviorDie) Equal(o *HorizontalPodAutoscalerBehaviorDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var horizontalPodAutoscalerBehaviorFields = &diefields.Table[*horizontalPodAutoscalerBehaviorFieldsTable]{Build: func() (f *horizontalPodAutoscalerBehaviorFieldsTable) {
-	f = new(horizontalPodAutoscalerBehaviorFieldsTable)
-	_ = annotated
-	f.ScaleUp = diefields.NewStruct[*HorizontalPodAutoscalerBehavior, *HPAScalingRulesDie, *HPAScalingRulesDieMut]("scaleUp")
-	f.ScaleDown = diefields.NewStruct[*HorizontalPodAutoscalerBehavior, *HPAScalingRulesDie, *HPAScalingRulesDieMut]("scaleDown")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *HorizontalPodAutoscalerBehaviorDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *HorizontalPodAutoscalerBehaviorDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerBehaviorDie) DieValue(*HorizontalPodAutoscalerBehavior) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *HorizontalPodAutoscalerBehaviorDieMut) DieStamp(fn func(m *HorizontalPodAutoscalerBehaviorDieMut)) *HorizontalPodAutoscalerBehaviorDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *HorizontalPodAutoscalerBehaviorDieMut) DieReadOnly() *HorizontalPodAutoscalerBehaviorDie {
+	out := new(HorizontalPodAutoscalerBehaviorDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *HorizontalPodAutoscalerBehaviorDieMut) Equal(o *HorizontalPodAutoscalerBehaviorDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *HorizontalPodAutoscalerBehaviorDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *HorizontalPodAutoscalerBehaviorDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerBehaviorDieMut) DieValue(*HorizontalPodAutoscalerBehavior) {}
+
+var HorizontalPodAutoscalerBehaviorBlank = diebase.BlankOf(new(HorizontalPodAutoscalerBehaviorDie), nil)
+
+var horizontalPodAutoscalerBehaviorFields = diefields.Table{Of: (*HorizontalPodAutoscalerBehavior)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "scaleUp", Kind: diefields.Struct, Die: (*HPAScalingRulesDie)(nil), DieMut: (*HPAScalingRulesDieMut)(nil)},
+	{Wire: "scaleDown", Kind: diefields.Struct, Die: (*HPAScalingRulesDie)(nil), DieMut: (*HPAScalingRulesDieMut)(nil)},
 }}
 
 // scaleUp is scaling policy for scaling Up.
@@ -795,7 +1411,7 @@ var horizontalPodAutoscalerBehaviorFields = &diefields.Table[*horizontalPodAutos
 //
 // No stabilization is used.
 func (d *HorizontalPodAutoscalerBehaviorDie) ScaleUp() *HPAScalingRulesDie {
-	return diefields.Child(d, horizontalPodAutoscalerBehaviorFields.Get().ScaleUp)
+	return diefields.Child(d, &horizontalPodAutoscalerBehaviorFields, 0).(*HPAScalingRulesDie)
 }
 
 // scaleDown is scaling policy for scaling Down.
@@ -803,7 +1419,7 @@ func (d *HorizontalPodAutoscalerBehaviorDie) ScaleUp() *HPAScalingRulesDie {
 // 300 second stabilization window (i.e., the highest recommendation for
 // the last 300sec is used).
 func (d *HorizontalPodAutoscalerBehaviorDie) ScaleDown() *HPAScalingRulesDie {
-	return diefields.Child(d, horizontalPodAutoscalerBehaviorFields.Get().ScaleDown)
+	return diefields.Child(d, &horizontalPodAutoscalerBehaviorFields, 1).(*HPAScalingRulesDie)
 }
 
 // scaleUp is scaling policy for scaling Up.
@@ -813,7 +1429,7 @@ func (d *HorizontalPodAutoscalerBehaviorDie) ScaleDown() *HPAScalingRulesDie {
 //
 // No stabilization is used.
 func (d *HorizontalPodAutoscalerBehaviorDieMut) ScaleUp() *HPAScalingRulesDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerBehaviorFields.Get().ScaleUp)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerBehaviorFields, 0).(*HPAScalingRulesDieMut)
 }
 
 // scaleDown is scaling policy for scaling Down.
@@ -821,7 +1437,7 @@ func (d *HorizontalPodAutoscalerBehaviorDieMut) ScaleUp() *HPAScalingRulesDieMut
 // 300 second stabilization window (i.e., the highest recommendation for
 // the last 300sec is used).
 func (d *HorizontalPodAutoscalerBehaviorDieMut) ScaleDown() *HPAScalingRulesDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerBehaviorFields.Get().ScaleDown)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerBehaviorFields, 1).(*HPAScalingRulesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -833,7 +1449,7 @@ func (d *HorizontalPodAutoscalerBehaviorDieMut) ScaleDown() *HPAScalingRulesDieM
 // HorizontalPodAutoscalerConditionDie is immutable: it reads.
 // [HorizontalPodAutoscalerConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type HorizontalPodAutoscalerConditionDie struct {
-	diebase.DieBase[*HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]
+	diebase.DieBase[*HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -841,109 +1457,178 @@ type HorizontalPodAutoscalerConditionDie struct {
 
 // HorizontalPodAutoscalerConditionDieMut is the mutable die of [HorizontalPodAutoscalerCondition]: see [HorizontalPodAutoscalerConditionDie].
 type HorizontalPodAutoscalerConditionDieMut struct {
-	diebase.DieMutBase[*HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]
+	diebase.DieMutBase[*HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie]
 }
 
-func (*HorizontalPodAutoscalerConditionDie) DieFrom(b diebase.DieBase[*HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]) *HorizontalPodAutoscalerConditionDie {
-	return &HorizontalPodAutoscalerConditionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *HorizontalPodAutoscalerConditionDie) DieStamp(fn func(m *HorizontalPodAutoscalerConditionDieMut)) *HorizontalPodAutoscalerConditionDie {
+	m, out := new(HorizontalPodAutoscalerConditionDieMut), new(HorizontalPodAutoscalerConditionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*HorizontalPodAutoscalerConditionDieMut) DieFrom(b diebase.DieMutBase[*HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]) *HorizontalPodAutoscalerConditionDieMut {
-	return &HorizontalPodAutoscalerConditionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *HorizontalPodAutoscalerConditionDie) DieMutable() *HorizontalPodAutoscalerConditionDieMut {
+	m := new(HorizontalPodAutoscalerConditionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var HorizontalPodAutoscalerConditionBlank = diebase.Blank[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type horizontalPodAutoscalerConditionFieldsTable struct {
-	Type               diefields.Field[*HorizontalPodAutoscalerCondition, HorizontalPodAutoscalerConditionType]
-	Status             diefields.Field[*HorizontalPodAutoscalerCondition, diecorev1.ConditionStatus]
-	LastTransitionTime diefields.Field[*HorizontalPodAutoscalerCondition, diemetav1.Time]
-	Reason             diefields.Field[*HorizontalPodAutoscalerCondition, string]
-	Message            diefields.Field[*HorizontalPodAutoscalerCondition, string]
-	ObservedGeneration diefields.Field[*HorizontalPodAutoscalerCondition, *int64]
+// Equal reports whether two dies have the same value and intent.
+func (d *HorizontalPodAutoscalerConditionDie) Equal(o *HorizontalPodAutoscalerConditionDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var horizontalPodAutoscalerConditionFields = &diefields.Table[*horizontalPodAutoscalerConditionFieldsTable]{Build: func() (f *horizontalPodAutoscalerConditionFieldsTable) {
-	f = new(horizontalPodAutoscalerConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*HorizontalPodAutoscalerCondition, HorizontalPodAutoscalerConditionType]("type")
-	f.Status = diefields.NewField[*HorizontalPodAutoscalerCondition, diecorev1.ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[*HorizontalPodAutoscalerCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*HorizontalPodAutoscalerCondition, string]("reason")
-	f.Message = diefields.NewField[*HorizontalPodAutoscalerCondition, string]("message")
-	f.ObservedGeneration = diefields.NewField[*HorizontalPodAutoscalerCondition, *int64]("observedGeneration")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *HorizontalPodAutoscalerConditionDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *HorizontalPodAutoscalerConditionDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerConditionDie) DieValue(*HorizontalPodAutoscalerCondition) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *HorizontalPodAutoscalerConditionDieMut) DieStamp(fn func(m *HorizontalPodAutoscalerConditionDieMut)) *HorizontalPodAutoscalerConditionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *HorizontalPodAutoscalerConditionDieMut) DieReadOnly() *HorizontalPodAutoscalerConditionDie {
+	out := new(HorizontalPodAutoscalerConditionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *HorizontalPodAutoscalerConditionDieMut) Equal(o *HorizontalPodAutoscalerConditionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *HorizontalPodAutoscalerConditionDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *HorizontalPodAutoscalerConditionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerConditionDieMut) DieValue(*HorizontalPodAutoscalerCondition) {}
+
+var HorizontalPodAutoscalerConditionBlank = diebase.BlankOf(new(HorizontalPodAutoscalerConditionDie), nil)
+
+var horizontalPodAutoscalerConditionFields = diefields.Table{Of: (*HorizontalPodAutoscalerCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*HorizontalPodAutoscalerConditionType)(nil)},
+	{Wire: "status", Type: (*diecorev1.ConditionStatus)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "observedGeneration", Type: (**int64)(nil)},
 }}
 
 // type describes the current condition
-func (d *HorizontalPodAutoscalerConditionDie) Type() diefields.Value[HorizontalPodAutoscalerConditionType] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().Type)
+func (d *HorizontalPodAutoscalerConditionDie) Type() *HorizontalPodAutoscalerConditionTypeValue {
+	v := new(HorizontalPodAutoscalerConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, should be one of True, False, Unknown
-func (d *HorizontalPodAutoscalerConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().Status)
+func (d *HorizontalPodAutoscalerConditionDie) Status() *diecorev1.ConditionStatusValue {
+	v := new(diecorev1.ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from
 // one status to another
-func (d *HorizontalPodAutoscalerConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().LastTransitionTime)
+func (d *HorizontalPodAutoscalerConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 2)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *HorizontalPodAutoscalerConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().Reason)
+func (d *HorizontalPodAutoscalerConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 3)
+	return v
 }
 
 // message is a human-readable explanation containing details about
 // the transition
-func (d *HorizontalPodAutoscalerConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().Message)
+func (d *HorizontalPodAutoscalerConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 4)
+	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
-func (d *HorizontalPodAutoscalerConditionDie) ObservedGeneration() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, horizontalPodAutoscalerConditionFields.Get().ObservedGeneration)
+func (d *HorizontalPodAutoscalerConditionDie) ObservedGeneration() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 5)
+	return v
 }
 
 // type describes the current condition
-func (d *HorizontalPodAutoscalerConditionDieMut) Type() diefields.ValueMut[HorizontalPodAutoscalerConditionType] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().Type)
+func (d *HorizontalPodAutoscalerConditionDieMut) Type() *HorizontalPodAutoscalerConditionTypeValueMut {
+	v := new(HorizontalPodAutoscalerConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, should be one of True, False, Unknown
-func (d *HorizontalPodAutoscalerConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().Status)
+func (d *HorizontalPodAutoscalerConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
+	v := new(diecorev1.ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from
 // one status to another
-func (d *HorizontalPodAutoscalerConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().LastTransitionTime)
+func (d *HorizontalPodAutoscalerConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 2)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *HorizontalPodAutoscalerConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().Reason)
+func (d *HorizontalPodAutoscalerConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 3)
+	return v
 }
 
 // message is a human-readable explanation containing details about
 // the transition
-func (d *HorizontalPodAutoscalerConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().Message)
+func (d *HorizontalPodAutoscalerConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 4)
+	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
-func (d *HorizontalPodAutoscalerConditionDieMut) ObservedGeneration() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, horizontalPodAutoscalerConditionFields.Get().ObservedGeneration)
+func (d *HorizontalPodAutoscalerConditionDieMut) ObservedGeneration() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 5)
+	return v
 }
 
 // HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects.
@@ -976,7 +1661,7 @@ func NewHorizontalPodAutoscalerListMut(items ...*HorizontalPodAutoscalerDieMut) 
 // HorizontalPodAutoscalerSpecDie is immutable: it reads.
 // [HorizontalPodAutoscalerSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type HorizontalPodAutoscalerSpecDie struct {
-	diebase.DieBase[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]
+	diebase.DieBase[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -984,45 +1669,87 @@ type HorizontalPodAutoscalerSpecDie struct {
 
 // HorizontalPodAutoscalerSpecDieMut is the mutable die of [HorizontalPodAutoscalerSpec]: see [HorizontalPodAutoscalerSpecDie].
 type HorizontalPodAutoscalerSpecDieMut struct {
-	diebase.DieMutBase[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]
+	diebase.DieMutBase[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie]
 }
 
-func (*HorizontalPodAutoscalerSpecDie) DieFrom(b diebase.DieBase[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]) *HorizontalPodAutoscalerSpecDie {
-	return &HorizontalPodAutoscalerSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *HorizontalPodAutoscalerSpecDie) DieStamp(fn func(m *HorizontalPodAutoscalerSpecDieMut)) *HorizontalPodAutoscalerSpecDie {
+	m, out := new(HorizontalPodAutoscalerSpecDieMut), new(HorizontalPodAutoscalerSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*HorizontalPodAutoscalerSpecDieMut) DieFrom(b diebase.DieMutBase[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]) *HorizontalPodAutoscalerSpecDieMut {
-	return &HorizontalPodAutoscalerSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *HorizontalPodAutoscalerSpecDie) DieMutable() *HorizontalPodAutoscalerSpecDieMut {
+	m := new(HorizontalPodAutoscalerSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var HorizontalPodAutoscalerSpecBlank = diebase.Blank[HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type horizontalPodAutoscalerSpecFieldsTable struct {
-	ScaleTargetRef diefields.Struct[*HorizontalPodAutoscalerSpec, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
-	MinReplicas    diefields.Field[*HorizontalPodAutoscalerSpec, *int32]
-	MaxReplicas    diefields.Field[*HorizontalPodAutoscalerSpec, int32]
-	Metrics        diefields.ListField[*HorizontalPodAutoscalerSpec, MetricSpec, *MetricSpecDie, *MetricSpecDieMut]
-	Behavior       diefields.Struct[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerBehaviorDie, *HorizontalPodAutoscalerBehaviorDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *HorizontalPodAutoscalerSpecDie) Equal(o *HorizontalPodAutoscalerSpecDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var horizontalPodAutoscalerSpecFields = &diefields.Table[*horizontalPodAutoscalerSpecFieldsTable]{Build: func() (f *horizontalPodAutoscalerSpecFieldsTable) {
-	f = new(horizontalPodAutoscalerSpecFieldsTable)
-	_ = annotated
-	f.ScaleTargetRef = diefields.NewStruct[*HorizontalPodAutoscalerSpec, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("scaleTargetRef")
-	f.MinReplicas = diefields.NewField[*HorizontalPodAutoscalerSpec, *int32]("minReplicas")
-	f.MaxReplicas = diefields.NewField[*HorizontalPodAutoscalerSpec, int32]("maxReplicas")
-	f.Metrics = diefields.NewList[*HorizontalPodAutoscalerSpec, MetricSpec, *MetricSpecDie, *MetricSpecDieMut]("metrics")
-	f.Behavior = diefields.NewStruct[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerBehaviorDie, *HorizontalPodAutoscalerBehaviorDieMut]("behavior")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *HorizontalPodAutoscalerSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *HorizontalPodAutoscalerSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerSpecDie) DieValue(*HorizontalPodAutoscalerSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *HorizontalPodAutoscalerSpecDieMut) DieStamp(fn func(m *HorizontalPodAutoscalerSpecDieMut)) *HorizontalPodAutoscalerSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *HorizontalPodAutoscalerSpecDieMut) DieReadOnly() *HorizontalPodAutoscalerSpecDie {
+	out := new(HorizontalPodAutoscalerSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *HorizontalPodAutoscalerSpecDieMut) Equal(o *HorizontalPodAutoscalerSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *HorizontalPodAutoscalerSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *HorizontalPodAutoscalerSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerSpecDieMut) DieValue(*HorizontalPodAutoscalerSpec) {}
+
+var HorizontalPodAutoscalerSpecBlank = diebase.BlankOf(new(HorizontalPodAutoscalerSpecDie), nil)
+
+var horizontalPodAutoscalerSpecFields = diefields.Table{Of: (*HorizontalPodAutoscalerSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "scaleTargetRef", Kind: diefields.Struct, Die: (*CrossVersionObjectReferenceDie)(nil), DieMut: (*CrossVersionObjectReferenceDieMut)(nil)},
+	{Wire: "minReplicas", Type: (**int32)(nil)},
+	{Wire: "maxReplicas", Type: (*int32)(nil)},
+	{Wire: "metrics", Kind: diefields.Items, Type: (*MetricSpec)(nil), Die: (*MetricSpecDie)(nil), DieMut: (*MetricSpecDieMut)(nil)},
+	{Wire: "behavior", Kind: diefields.Struct, Die: (*HorizontalPodAutoscalerBehaviorDie)(nil), DieMut: (*HorizontalPodAutoscalerBehaviorDieMut)(nil)},
 }}
 
 // scaleTargetRef points to the target resource to scale, and is used to the pods for which metrics
 // should be collected, as well as to actually change the replica count.
 func (d *HorizontalPodAutoscalerSpecDie) ScaleTargetRef() *CrossVersionObjectReferenceDie {
-	return diefields.Child(d, horizontalPodAutoscalerSpecFields.Get().ScaleTargetRef)
+	return diefields.Child(d, &horizontalPodAutoscalerSpecFields, 0).(*CrossVersionObjectReferenceDie)
 }
 
 // minReplicas is the lower limit for the number of replicas to which the autoscaler
@@ -1030,14 +1757,18 @@ func (d *HorizontalPodAutoscalerSpecDie) ScaleTargetRef() *CrossVersionObjectRef
 // alpha feature gate HPAScaleToZero is enabled and at least one Object or External
 // metric is configured.  Scaling is active as long as at least one metric value is
 // available.
-func (d *HorizontalPodAutoscalerSpecDie) MinReplicas() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, horizontalPodAutoscalerSpecFields.Get().MinReplicas)
+func (d *HorizontalPodAutoscalerSpecDie) MinReplicas() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 1)
+	return v
 }
 
 // maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up.
 // It cannot be less that minReplicas.
-func (d *HorizontalPodAutoscalerSpecDie) MaxReplicas() diefields.Value[int32] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerSpecFields.Get().MaxReplicas)
+func (d *HorizontalPodAutoscalerSpecDie) MaxReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 2)
+	return v
 }
 
 // metrics contains the specifications for which to use to calculate the
@@ -1048,21 +1779,21 @@ func (d *HorizontalPodAutoscalerSpecDie) MaxReplicas() diefields.Value[int32] {
 // increased, and vice-versa.  See the individual metric source types for
 // more information about how each type of metric must respond.
 // If not set, the default metric will be set to 80% average CPU utilization.
-func (d *HorizontalPodAutoscalerSpecDie) Metrics() *diefields.List[MetricSpec, *MetricSpecDie] {
-	return diefields.ListOf(d, horizontalPodAutoscalerSpecFields.Get().Metrics)
+func (d *HorizontalPodAutoscalerSpecDie) Metrics() *MetricSpecItems {
+	return &MetricSpecItems{ListBase: diefields.ListOf(d, &horizontalPodAutoscalerSpecFields, 3)}
 }
 
 // behavior configures the scaling behavior of the target
 // in both Up and Down directions (scaleUp and scaleDown fields respectively).
 // If not set, the default HPAScalingRules for scale up and scale down are used.
 func (d *HorizontalPodAutoscalerSpecDie) Behavior() *HorizontalPodAutoscalerBehaviorDie {
-	return diefields.Child(d, horizontalPodAutoscalerSpecFields.Get().Behavior)
+	return diefields.Child(d, &horizontalPodAutoscalerSpecFields, 4).(*HorizontalPodAutoscalerBehaviorDie)
 }
 
 // scaleTargetRef points to the target resource to scale, and is used to the pods for which metrics
 // should be collected, as well as to actually change the replica count.
 func (d *HorizontalPodAutoscalerSpecDieMut) ScaleTargetRef() *CrossVersionObjectReferenceDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerSpecFields.Get().ScaleTargetRef)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerSpecFields, 0).(*CrossVersionObjectReferenceDieMut)
 }
 
 // minReplicas is the lower limit for the number of replicas to which the autoscaler
@@ -1070,14 +1801,18 @@ func (d *HorizontalPodAutoscalerSpecDieMut) ScaleTargetRef() *CrossVersionObject
 // alpha feature gate HPAScaleToZero is enabled and at least one Object or External
 // metric is configured.  Scaling is active as long as at least one metric value is
 // available.
-func (d *HorizontalPodAutoscalerSpecDieMut) MinReplicas() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, horizontalPodAutoscalerSpecFields.Get().MinReplicas)
+func (d *HorizontalPodAutoscalerSpecDieMut) MinReplicas() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 1)
+	return v
 }
 
 // maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up.
 // It cannot be less that minReplicas.
-func (d *HorizontalPodAutoscalerSpecDieMut) MaxReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerSpecFields.Get().MaxReplicas)
+func (d *HorizontalPodAutoscalerSpecDieMut) MaxReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 2)
+	return v
 }
 
 // metrics contains the specifications for which to use to calculate the
@@ -1088,15 +1823,15 @@ func (d *HorizontalPodAutoscalerSpecDieMut) MaxReplicas() diefields.ValueMut[int
 // increased, and vice-versa.  See the individual metric source types for
 // more information about how each type of metric must respond.
 // If not set, the default metric will be set to 80% average CPU utilization.
-func (d *HorizontalPodAutoscalerSpecDieMut) Metrics() *diefields.ListMut[MetricSpec, *MetricSpecDie, *MetricSpecDieMut] {
-	return diefields.ListMutOf(d, horizontalPodAutoscalerSpecFields.Get().Metrics)
+func (d *HorizontalPodAutoscalerSpecDieMut) Metrics() *MetricSpecItemsMut {
+	return &MetricSpecItemsMut{ListMutBase: diefields.ListMutOf(d, &horizontalPodAutoscalerSpecFields, 3)}
 }
 
 // behavior configures the scaling behavior of the target
 // in both Up and Down directions (scaleUp and scaleDown fields respectively).
 // If not set, the default HPAScalingRules for scale up and scale down are used.
 func (d *HorizontalPodAutoscalerSpecDieMut) Behavior() *HorizontalPodAutoscalerBehaviorDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerSpecFields.Get().Behavior)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerSpecFields, 4).(*HorizontalPodAutoscalerBehaviorDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1107,7 +1842,7 @@ func (d *HorizontalPodAutoscalerSpecDieMut) Behavior() *HorizontalPodAutoscalerB
 // HorizontalPodAutoscalerStatusDie is immutable: it reads.
 // [HorizontalPodAutoscalerStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type HorizontalPodAutoscalerStatusDie struct {
-	diebase.DieBase[*HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]
+	diebase.DieBase[*HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1115,109 +1850,168 @@ type HorizontalPodAutoscalerStatusDie struct {
 
 // HorizontalPodAutoscalerStatusDieMut is the mutable die of [HorizontalPodAutoscalerStatus]: see [HorizontalPodAutoscalerStatusDie].
 type HorizontalPodAutoscalerStatusDieMut struct {
-	diebase.DieMutBase[*HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]
+	diebase.DieMutBase[*HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie]
 }
 
-func (*HorizontalPodAutoscalerStatusDie) DieFrom(b diebase.DieBase[*HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]) *HorizontalPodAutoscalerStatusDie {
-	return &HorizontalPodAutoscalerStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *HorizontalPodAutoscalerStatusDie) DieStamp(fn func(m *HorizontalPodAutoscalerStatusDieMut)) *HorizontalPodAutoscalerStatusDie {
+	m, out := new(HorizontalPodAutoscalerStatusDieMut), new(HorizontalPodAutoscalerStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*HorizontalPodAutoscalerStatusDieMut) DieFrom(b diebase.DieMutBase[*HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]) *HorizontalPodAutoscalerStatusDieMut {
-	return &HorizontalPodAutoscalerStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *HorizontalPodAutoscalerStatusDie) DieMutable() *HorizontalPodAutoscalerStatusDieMut {
+	m := new(HorizontalPodAutoscalerStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var HorizontalPodAutoscalerStatusBlank = diebase.Blank[HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type horizontalPodAutoscalerStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[*HorizontalPodAutoscalerStatus, *int64]
-	LastScaleTime      diefields.Field[*HorizontalPodAutoscalerStatus, *diemetav1.Time]
-	CurrentReplicas    diefields.Field[*HorizontalPodAutoscalerStatus, int32]
-	DesiredReplicas    diefields.Field[*HorizontalPodAutoscalerStatus, int32]
-	CurrentMetrics     diefields.ListField[*HorizontalPodAutoscalerStatus, MetricStatus, *MetricStatusDie, *MetricStatusDieMut]
-	Conditions         diefields.ListMapField[*HorizontalPodAutoscalerStatus, HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut, HorizontalPodAutoscalerConditionType]
+// Equal reports whether two dies have the same value and intent.
+func (d *HorizontalPodAutoscalerStatusDie) Equal(o *HorizontalPodAutoscalerStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var horizontalPodAutoscalerStatusFields = &diefields.Table[*horizontalPodAutoscalerStatusFieldsTable]{Build: func() (f *horizontalPodAutoscalerStatusFieldsTable) {
-	f = new(horizontalPodAutoscalerStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*HorizontalPodAutoscalerStatus, *int64]("observedGeneration")
-	f.LastScaleTime = diefields.NewField[*HorizontalPodAutoscalerStatus, *diemetav1.Time]("lastScaleTime")
-	f.CurrentReplicas = diefields.NewField[*HorizontalPodAutoscalerStatus, int32]("currentReplicas")
-	f.DesiredReplicas = diefields.NewField[*HorizontalPodAutoscalerStatus, int32]("desiredReplicas")
-	f.CurrentMetrics = diefields.NewList[*HorizontalPodAutoscalerStatus, MetricStatus, *MetricStatusDie, *MetricStatusDieMut]("currentMetrics")
-	f.Conditions = diefields.NewListMap[*HorizontalPodAutoscalerStatus, HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]("conditions", func(k HorizontalPodAutoscalerConditionType) []any { return []any{k} }, func(e HorizontalPodAutoscalerCondition) HorizontalPodAutoscalerConditionType { return e.Type })
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *HorizontalPodAutoscalerStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *HorizontalPodAutoscalerStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerStatusDie) DieValue(*HorizontalPodAutoscalerStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *HorizontalPodAutoscalerStatusDieMut) DieStamp(fn func(m *HorizontalPodAutoscalerStatusDieMut)) *HorizontalPodAutoscalerStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *HorizontalPodAutoscalerStatusDieMut) DieReadOnly() *HorizontalPodAutoscalerStatusDie {
+	out := new(HorizontalPodAutoscalerStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *HorizontalPodAutoscalerStatusDieMut) Equal(o *HorizontalPodAutoscalerStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *HorizontalPodAutoscalerStatusDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *HorizontalPodAutoscalerStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerStatusDieMut) DieValue(*HorizontalPodAutoscalerStatus) {}
+
+var HorizontalPodAutoscalerStatusBlank = diebase.BlankOf(new(HorizontalPodAutoscalerStatusDie), nil)
+
+var horizontalPodAutoscalerStatusFields = diefields.Table{Of: (*HorizontalPodAutoscalerStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (**int64)(nil)},
+	{Wire: "lastScaleTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "currentReplicas", Type: (*int32)(nil)},
+	{Wire: "desiredReplicas", Type: (*int32)(nil)},
+	{Wire: "currentMetrics", Kind: diefields.Items, Type: (*MetricStatus)(nil), Die: (*MetricStatusDie)(nil), DieMut: (*MetricStatusDieMut)(nil)},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*HorizontalPodAutoscalerCondition)(nil), Die: (*HorizontalPodAutoscalerConditionDie)(nil), DieMut: (*HorizontalPodAutoscalerConditionDieMut)(nil)},
 }}
 
 // observedGeneration is the most recent generation observed by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) ObservedGeneration() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, horizontalPodAutoscalerStatusFields.Get().ObservedGeneration)
+func (d *HorizontalPodAutoscalerStatusDie) ObservedGeneration() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 0)
+	return v
 }
 
 // lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods,
 // used by the autoscaler to control how often the number of pods is changed.
-func (d *HorizontalPodAutoscalerStatusDie) LastScaleTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, horizontalPodAutoscalerStatusFields.Get().LastScaleTime)
+func (d *HorizontalPodAutoscalerStatusDie) LastScaleTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 1)
+	return v
 }
 
 // currentReplicas is current number of replicas of pods managed by this autoscaler,
 // as last seen by the autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) CurrentReplicas() diefields.Value[int32] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerStatusFields.Get().CurrentReplicas)
+func (d *HorizontalPodAutoscalerStatusDie) CurrentReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 2)
+	return v
 }
 
 // desiredReplicas is the desired number of replicas of pods managed by this autoscaler,
 // as last calculated by the autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) DesiredReplicas() diefields.Value[int32] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerStatusFields.Get().DesiredReplicas)
+func (d *HorizontalPodAutoscalerStatusDie) DesiredReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 3)
+	return v
 }
 
 // currentMetrics is the last read state of the metrics used by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) CurrentMetrics() *diefields.List[MetricStatus, *MetricStatusDie] {
-	return diefields.ListOf(d, horizontalPodAutoscalerStatusFields.Get().CurrentMetrics)
+func (d *HorizontalPodAutoscalerStatusDie) CurrentMetrics() *MetricStatusItems {
+	return &MetricStatusItems{ListBase: diefields.ListOf(d, &horizontalPodAutoscalerStatusFields, 4)}
 }
 
 // conditions is the set of conditions required for this autoscaler to scale its target,
 // and indicates whether or not those conditions are met.
 func (d *HorizontalPodAutoscalerStatusDie) Conditions() *HorizontalPodAutoscalerConditionListMap {
-	return diefields.ListMapOf(d, horizontalPodAutoscalerStatusFields.Get().Conditions)
+	return &HorizontalPodAutoscalerConditionListMap{ListMapBase: diefields.ListMapOf(d, &horizontalPodAutoscalerStatusFields, 5)}
 }
 
 // observedGeneration is the most recent generation observed by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) ObservedGeneration() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, horizontalPodAutoscalerStatusFields.Get().ObservedGeneration)
+func (d *HorizontalPodAutoscalerStatusDieMut) ObservedGeneration() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 0)
+	return v
 }
 
 // lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods,
 // used by the autoscaler to control how often the number of pods is changed.
-func (d *HorizontalPodAutoscalerStatusDieMut) LastScaleTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, horizontalPodAutoscalerStatusFields.Get().LastScaleTime)
+func (d *HorizontalPodAutoscalerStatusDieMut) LastScaleTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 1)
+	return v
 }
 
 // currentReplicas is current number of replicas of pods managed by this autoscaler,
 // as last seen by the autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) CurrentReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerStatusFields.Get().CurrentReplicas)
+func (d *HorizontalPodAutoscalerStatusDieMut) CurrentReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 2)
+	return v
 }
 
 // desiredReplicas is the desired number of replicas of pods managed by this autoscaler,
 // as last calculated by the autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) DesiredReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerStatusFields.Get().DesiredReplicas)
+func (d *HorizontalPodAutoscalerStatusDieMut) DesiredReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 3)
+	return v
 }
 
 // currentMetrics is the last read state of the metrics used by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) CurrentMetrics() *diefields.ListMut[MetricStatus, *MetricStatusDie, *MetricStatusDieMut] {
-	return diefields.ListMutOf(d, horizontalPodAutoscalerStatusFields.Get().CurrentMetrics)
+func (d *HorizontalPodAutoscalerStatusDieMut) CurrentMetrics() *MetricStatusItemsMut {
+	return &MetricStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &horizontalPodAutoscalerStatusFields, 4)}
 }
 
 // conditions is the set of conditions required for this autoscaler to scale its target,
 // and indicates whether or not those conditions are met.
 func (d *HorizontalPodAutoscalerStatusDieMut) Conditions() *HorizontalPodAutoscalerConditionListMapMut {
-	return diefields.ListMapMutOf(d, horizontalPodAutoscalerStatusFields.Get().Conditions)
+	return &HorizontalPodAutoscalerConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &horizontalPodAutoscalerStatusFields, 5)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1228,7 +2022,7 @@ func (d *HorizontalPodAutoscalerStatusDieMut) Conditions() *HorizontalPodAutosca
 // MetricIdentifierDie is immutable: it reads.
 // [MetricIdentifierDieMut], its mutable die, also writes, as DieStamp passes it.
 type MetricIdentifierDie struct {
-	diebase.DieBase[*MetricIdentifier, *MetricIdentifierDie, *MetricIdentifierDieMut]
+	diebase.DieBase[*MetricIdentifier, *MetricIdentifierDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1236,57 +2030,98 @@ type MetricIdentifierDie struct {
 
 // MetricIdentifierDieMut is the mutable die of [MetricIdentifier]: see [MetricIdentifierDie].
 type MetricIdentifierDieMut struct {
-	diebase.DieMutBase[*MetricIdentifier, *MetricIdentifierDie, *MetricIdentifierDieMut]
+	diebase.DieMutBase[*MetricIdentifier, *MetricIdentifierDie]
 }
 
-func (*MetricIdentifierDie) DieFrom(b diebase.DieBase[*MetricIdentifier, *MetricIdentifierDie, *MetricIdentifierDieMut]) *MetricIdentifierDie {
-	return &MetricIdentifierDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *MetricIdentifierDie) DieStamp(fn func(m *MetricIdentifierDieMut)) *MetricIdentifierDie {
+	m, out := new(MetricIdentifierDieMut), new(MetricIdentifierDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*MetricIdentifierDieMut) DieFrom(b diebase.DieMutBase[*MetricIdentifier, *MetricIdentifierDie, *MetricIdentifierDieMut]) *MetricIdentifierDieMut {
-	return &MetricIdentifierDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *MetricIdentifierDie) DieMutable() *MetricIdentifierDieMut {
+	m := new(MetricIdentifierDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var MetricIdentifierBlank = diebase.Blank[MetricIdentifier, *MetricIdentifierDie, *MetricIdentifierDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *MetricIdentifierDie) Equal(o *MetricIdentifierDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *MetricIdentifierDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type metricIdentifierFieldsTable struct {
-	Name     diefields.Field[*MetricIdentifier, string]
-	Selector diefields.Struct[*MetricIdentifier, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *MetricIdentifierDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*MetricIdentifierDie) DieValue(*MetricIdentifier) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *MetricIdentifierDieMut) DieStamp(fn func(m *MetricIdentifierDieMut)) *MetricIdentifierDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var metricIdentifierFields = &diefields.Table[*metricIdentifierFieldsTable]{Build: func() (f *metricIdentifierFieldsTable) {
-	f = new(metricIdentifierFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*MetricIdentifier, string]("name")
-	f.Selector = diefields.NewStruct[*MetricIdentifier, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *MetricIdentifierDieMut) DieReadOnly() *MetricIdentifierDie {
+	out := new(MetricIdentifierDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *MetricIdentifierDieMut) Equal(o *MetricIdentifierDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *MetricIdentifierDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *MetricIdentifierDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*MetricIdentifierDieMut) DieValue(*MetricIdentifier) {}
+
+var MetricIdentifierBlank = diebase.BlankOf(new(MetricIdentifierDie), nil)
+
+var metricIdentifierFields = diefields.Table{Of: (*MetricIdentifier)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "selector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
 }}
 
 // name is the name of the given metric
-func (d *MetricIdentifierDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, metricIdentifierFields.Get().Name)
+func (d *MetricIdentifierDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &metricIdentifierFields, 0)
+	return v
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric
 // When set, it is passed as an additional parameter to the metrics server for more specific metrics scoping.
 // When unset, just the metricName will be used to gather metrics.
 func (d *MetricIdentifierDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, metricIdentifierFields.Get().Selector)
+	return diefields.Child(d, &metricIdentifierFields, 1).(*diemetav1.LabelSelectorDie)
 }
 
 // name is the name of the given metric
-func (d *MetricIdentifierDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, metricIdentifierFields.Get().Name)
+func (d *MetricIdentifierDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &metricIdentifierFields, 0)
+	return v
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric
 // When set, it is passed as an additional parameter to the metrics server for more specific metrics scoping.
 // When unset, just the metricName will be used to gather metrics.
 func (d *MetricIdentifierDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, metricIdentifierFields.Get().Selector)
+	return diefields.ChildMut(d, &metricIdentifierFields, 1).(*diemetav1.LabelSelectorDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1298,7 +2133,7 @@ func (d *MetricIdentifierDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 // MetricSpecDie is immutable: it reads.
 // [MetricSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type MetricSpecDie struct {
-	diebase.DieBase[*MetricSpec, *MetricSpecDie, *MetricSpecDieMut]
+	diebase.DieBase[*MetricSpec, *MetricSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1306,60 +2141,95 @@ type MetricSpecDie struct {
 
 // MetricSpecDieMut is the mutable die of [MetricSpec]: see [MetricSpecDie].
 type MetricSpecDieMut struct {
-	diebase.DieMutBase[*MetricSpec, *MetricSpecDie, *MetricSpecDieMut]
+	diebase.DieMutBase[*MetricSpec, *MetricSpecDie]
 }
 
-func (*MetricSpecDie) DieFrom(b diebase.DieBase[*MetricSpec, *MetricSpecDie, *MetricSpecDieMut]) *MetricSpecDie {
-	return &MetricSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *MetricSpecDie) DieStamp(fn func(m *MetricSpecDieMut)) *MetricSpecDie {
+	m, out := new(MetricSpecDieMut), new(MetricSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*MetricSpecDieMut) DieFrom(b diebase.DieMutBase[*MetricSpec, *MetricSpecDie, *MetricSpecDieMut]) *MetricSpecDieMut {
-	return &MetricSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *MetricSpecDie) DieMutable() *MetricSpecDieMut {
+	m := new(MetricSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var MetricSpecBlank = diebase.Blank[MetricSpec, *MetricSpecDie, *MetricSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *MetricSpecDie) Equal(o *MetricSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *MetricSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type metricSpecFieldsTable struct {
-	Type              diefields.Field[*MetricSpec, MetricSourceType]
-	Object            diefields.Struct[*MetricSpec, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]
-	Pods              diefields.Struct[*MetricSpec, *PodsMetricSourceDie, *PodsMetricSourceDieMut]
-	Resource          diefields.Struct[*MetricSpec, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]
-	ContainerResource diefields.Struct[*MetricSpec, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]
-	External          diefields.Struct[*MetricSpec, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *MetricSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*MetricSpecDie) DieValue(*MetricSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *MetricSpecDieMut) DieStamp(fn func(m *MetricSpecDieMut)) *MetricSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var metricSpecFields = &diefields.Table[*metricSpecFieldsTable]{Build: func() (f *metricSpecFieldsTable) {
-	f = new(metricSpecFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*MetricSpec, MetricSourceType]("type")
-	f.Object = diefields.NewStruct[*MetricSpec, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]("object")
-	f.Pods = diefields.NewStruct[*MetricSpec, *PodsMetricSourceDie, *PodsMetricSourceDieMut]("pods")
-	f.Resource = diefields.NewStruct[*MetricSpec, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]("resource")
-	f.ContainerResource = diefields.NewStruct[*MetricSpec, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]("containerResource")
-	f.External = diefields.NewStruct[*MetricSpec, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]("external")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *MetricSpecDieMut) DieReadOnly() *MetricSpecDie {
+	out := new(MetricSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *MetricSpecDieMut) Equal(o *MetricSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *MetricSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *MetricSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*MetricSpecDieMut) DieValue(*MetricSpec) {}
+
+var MetricSpecBlank = diebase.BlankOf(new(MetricSpecDie), nil)
+
+var metricSpecFields = diefields.Table{Of: (*MetricSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*MetricSourceType)(nil)},
+	{Wire: "object", Kind: diefields.Struct, Die: (*ObjectMetricSourceDie)(nil), DieMut: (*ObjectMetricSourceDieMut)(nil)},
+	{Wire: "pods", Kind: diefields.Struct, Die: (*PodsMetricSourceDie)(nil), DieMut: (*PodsMetricSourceDieMut)(nil)},
+	{Wire: "resource", Kind: diefields.Struct, Die: (*ResourceMetricSourceDie)(nil), DieMut: (*ResourceMetricSourceDieMut)(nil)},
+	{Wire: "containerResource", Kind: diefields.Struct, Die: (*ContainerResourceMetricSourceDie)(nil), DieMut: (*ContainerResourceMetricSourceDieMut)(nil)},
+	{Wire: "external", Kind: diefields.Struct, Die: (*ExternalMetricSourceDie)(nil), DieMut: (*ExternalMetricSourceDieMut)(nil)},
 }}
 
 // type is the type of metric source.  It should be one of "ContainerResource", "External",
 // "Object", "Pods" or "Resource", each mapping to a matching field in the object.
-func (d *MetricSpecDie) Type() diefields.Value[MetricSourceType] {
-	return diefields.ValueOf(d, metricSpecFields.Get().Type)
+func (d *MetricSpecDie) Type() *MetricSourceTypeValue {
+	v := new(MetricSourceTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &metricSpecFields, 0)
+	return v
 }
 
 // object refers to a metric describing a single kubernetes object
 // (for example, hits-per-second on an Ingress object).
 func (d *MetricSpecDie) Object() *ObjectMetricSourceDie {
-	return diefields.Child(d, metricSpecFields.Get().Object)
+	return diefields.Child(d, &metricSpecFields, 1).(*ObjectMetricSourceDie)
 }
 
 // pods refers to a metric describing each pod in the current scale target
 // (for example, transactions-processed-per-second).  The values will be
 // averaged together before being compared to the target value.
 func (d *MetricSpecDie) Pods() *PodsMetricSourceDie {
-	return diefields.Child(d, metricSpecFields.Get().Pods)
+	return diefields.Child(d, &metricSpecFields, 2).(*PodsMetricSourceDie)
 }
 
 // resource refers to a resource metric (such as those specified in
@@ -1368,7 +2238,7 @@ func (d *MetricSpecDie) Pods() *PodsMetricSourceDie {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricSpecDie) Resource() *ResourceMetricSourceDie {
-	return diefields.Child(d, metricSpecFields.Get().Resource)
+	return diefields.Child(d, &metricSpecFields, 3).(*ResourceMetricSourceDie)
 }
 
 // containerResource refers to a resource metric (such as those specified in
@@ -1377,7 +2247,7 @@ func (d *MetricSpecDie) Resource() *ResourceMetricSourceDie {
 // built in to Kubernetes, and have special scaling options on top of those
 // available to normal per-pod metrics using the "pods" source.
 func (d *MetricSpecDie) ContainerResource() *ContainerResourceMetricSourceDie {
-	return diefields.Child(d, metricSpecFields.Get().ContainerResource)
+	return diefields.Child(d, &metricSpecFields, 4).(*ContainerResourceMetricSourceDie)
 }
 
 // external refers to a global metric that is not associated
@@ -1386,26 +2256,28 @@ func (d *MetricSpecDie) ContainerResource() *ContainerResourceMetricSourceDie {
 // (for example length of queue in cloud messaging service, or
 // QPS from loadbalancer running outside of cluster).
 func (d *MetricSpecDie) External() *ExternalMetricSourceDie {
-	return diefields.Child(d, metricSpecFields.Get().External)
+	return diefields.Child(d, &metricSpecFields, 5).(*ExternalMetricSourceDie)
 }
 
 // type is the type of metric source.  It should be one of "ContainerResource", "External",
 // "Object", "Pods" or "Resource", each mapping to a matching field in the object.
-func (d *MetricSpecDieMut) Type() diefields.ValueMut[MetricSourceType] {
-	return diefields.ValueMutOf(d, metricSpecFields.Get().Type)
+func (d *MetricSpecDieMut) Type() *MetricSourceTypeValueMut {
+	v := new(MetricSourceTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &metricSpecFields, 0)
+	return v
 }
 
 // object refers to a metric describing a single kubernetes object
 // (for example, hits-per-second on an Ingress object).
 func (d *MetricSpecDieMut) Object() *ObjectMetricSourceDieMut {
-	return diefields.ChildMut(d, metricSpecFields.Get().Object)
+	return diefields.ChildMut(d, &metricSpecFields, 1).(*ObjectMetricSourceDieMut)
 }
 
 // pods refers to a metric describing each pod in the current scale target
 // (for example, transactions-processed-per-second).  The values will be
 // averaged together before being compared to the target value.
 func (d *MetricSpecDieMut) Pods() *PodsMetricSourceDieMut {
-	return diefields.ChildMut(d, metricSpecFields.Get().Pods)
+	return diefields.ChildMut(d, &metricSpecFields, 2).(*PodsMetricSourceDieMut)
 }
 
 // resource refers to a resource metric (such as those specified in
@@ -1414,7 +2286,7 @@ func (d *MetricSpecDieMut) Pods() *PodsMetricSourceDieMut {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricSpecDieMut) Resource() *ResourceMetricSourceDieMut {
-	return diefields.ChildMut(d, metricSpecFields.Get().Resource)
+	return diefields.ChildMut(d, &metricSpecFields, 3).(*ResourceMetricSourceDieMut)
 }
 
 // containerResource refers to a resource metric (such as those specified in
@@ -1423,7 +2295,7 @@ func (d *MetricSpecDieMut) Resource() *ResourceMetricSourceDieMut {
 // built in to Kubernetes, and have special scaling options on top of those
 // available to normal per-pod metrics using the "pods" source.
 func (d *MetricSpecDieMut) ContainerResource() *ContainerResourceMetricSourceDieMut {
-	return diefields.ChildMut(d, metricSpecFields.Get().ContainerResource)
+	return diefields.ChildMut(d, &metricSpecFields, 4).(*ContainerResourceMetricSourceDieMut)
 }
 
 // external refers to a global metric that is not associated
@@ -1432,7 +2304,7 @@ func (d *MetricSpecDieMut) ContainerResource() *ContainerResourceMetricSourceDie
 // (for example length of queue in cloud messaging service, or
 // QPS from loadbalancer running outside of cluster).
 func (d *MetricSpecDieMut) External() *ExternalMetricSourceDieMut {
-	return diefields.ChildMut(d, metricSpecFields.Get().External)
+	return diefields.ChildMut(d, &metricSpecFields, 5).(*ExternalMetricSourceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1443,7 +2315,7 @@ func (d *MetricSpecDieMut) External() *ExternalMetricSourceDieMut {
 // MetricStatusDie is immutable: it reads.
 // [MetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type MetricStatusDie struct {
-	diebase.DieBase[*MetricStatus, *MetricStatusDie, *MetricStatusDieMut]
+	diebase.DieBase[*MetricStatus, *MetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1451,60 +2323,95 @@ type MetricStatusDie struct {
 
 // MetricStatusDieMut is the mutable die of [MetricStatus]: see [MetricStatusDie].
 type MetricStatusDieMut struct {
-	diebase.DieMutBase[*MetricStatus, *MetricStatusDie, *MetricStatusDieMut]
+	diebase.DieMutBase[*MetricStatus, *MetricStatusDie]
 }
 
-func (*MetricStatusDie) DieFrom(b diebase.DieBase[*MetricStatus, *MetricStatusDie, *MetricStatusDieMut]) *MetricStatusDie {
-	return &MetricStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *MetricStatusDie) DieStamp(fn func(m *MetricStatusDieMut)) *MetricStatusDie {
+	m, out := new(MetricStatusDieMut), new(MetricStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*MetricStatusDieMut) DieFrom(b diebase.DieMutBase[*MetricStatus, *MetricStatusDie, *MetricStatusDieMut]) *MetricStatusDieMut {
-	return &MetricStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *MetricStatusDie) DieMutable() *MetricStatusDieMut {
+	m := new(MetricStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var MetricStatusBlank = diebase.Blank[MetricStatus, *MetricStatusDie, *MetricStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *MetricStatusDie) Equal(o *MetricStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *MetricStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type metricStatusFieldsTable struct {
-	Type              diefields.Field[*MetricStatus, MetricSourceType]
-	Object            diefields.Struct[*MetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]
-	Pods              diefields.Struct[*MetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]
-	Resource          diefields.Struct[*MetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]
-	ContainerResource diefields.Struct[*MetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]
-	External          diefields.Struct[*MetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *MetricStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*MetricStatusDie) DieValue(*MetricStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *MetricStatusDieMut) DieStamp(fn func(m *MetricStatusDieMut)) *MetricStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var metricStatusFields = &diefields.Table[*metricStatusFieldsTable]{Build: func() (f *metricStatusFieldsTable) {
-	f = new(metricStatusFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*MetricStatus, MetricSourceType]("type")
-	f.Object = diefields.NewStruct[*MetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]("object")
-	f.Pods = diefields.NewStruct[*MetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]("pods")
-	f.Resource = diefields.NewStruct[*MetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]("resource")
-	f.ContainerResource = diefields.NewStruct[*MetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]("containerResource")
-	f.External = diefields.NewStruct[*MetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]("external")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *MetricStatusDieMut) DieReadOnly() *MetricStatusDie {
+	out := new(MetricStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *MetricStatusDieMut) Equal(o *MetricStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *MetricStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *MetricStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*MetricStatusDieMut) DieValue(*MetricStatus) {}
+
+var MetricStatusBlank = diebase.BlankOf(new(MetricStatusDie), nil)
+
+var metricStatusFields = diefields.Table{Of: (*MetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*MetricSourceType)(nil)},
+	{Wire: "object", Kind: diefields.Struct, Die: (*ObjectMetricStatusDie)(nil), DieMut: (*ObjectMetricStatusDieMut)(nil)},
+	{Wire: "pods", Kind: diefields.Struct, Die: (*PodsMetricStatusDie)(nil), DieMut: (*PodsMetricStatusDieMut)(nil)},
+	{Wire: "resource", Kind: diefields.Struct, Die: (*ResourceMetricStatusDie)(nil), DieMut: (*ResourceMetricStatusDieMut)(nil)},
+	{Wire: "containerResource", Kind: diefields.Struct, Die: (*ContainerResourceMetricStatusDie)(nil), DieMut: (*ContainerResourceMetricStatusDieMut)(nil)},
+	{Wire: "external", Kind: diefields.Struct, Die: (*ExternalMetricStatusDie)(nil), DieMut: (*ExternalMetricStatusDieMut)(nil)},
 }}
 
 // type is the type of metric source.  It will be one of "ContainerResource", "External",
 // "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
-func (d *MetricStatusDie) Type() diefields.Value[MetricSourceType] {
-	return diefields.ValueOf(d, metricStatusFields.Get().Type)
+func (d *MetricStatusDie) Type() *MetricSourceTypeValue {
+	v := new(MetricSourceTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &metricStatusFields, 0)
+	return v
 }
 
 // object refers to a metric describing a single kubernetes object
 // (for example, hits-per-second on an Ingress object).
 func (d *MetricStatusDie) Object() *ObjectMetricStatusDie {
-	return diefields.Child(d, metricStatusFields.Get().Object)
+	return diefields.Child(d, &metricStatusFields, 1).(*ObjectMetricStatusDie)
 }
 
 // pods refers to a metric describing each pod in the current scale target
 // (for example, transactions-processed-per-second).  The values will be
 // averaged together before being compared to the target value.
 func (d *MetricStatusDie) Pods() *PodsMetricStatusDie {
-	return diefields.Child(d, metricStatusFields.Get().Pods)
+	return diefields.Child(d, &metricStatusFields, 2).(*PodsMetricStatusDie)
 }
 
 // resource refers to a resource metric (such as those specified in
@@ -1513,7 +2420,7 @@ func (d *MetricStatusDie) Pods() *PodsMetricStatusDie {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricStatusDie) Resource() *ResourceMetricStatusDie {
-	return diefields.Child(d, metricStatusFields.Get().Resource)
+	return diefields.Child(d, &metricStatusFields, 3).(*ResourceMetricStatusDie)
 }
 
 // containerResource refers to a resource metric (such as those specified in
@@ -1522,7 +2429,7 @@ func (d *MetricStatusDie) Resource() *ResourceMetricStatusDie {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricStatusDie) ContainerResource() *ContainerResourceMetricStatusDie {
-	return diefields.Child(d, metricStatusFields.Get().ContainerResource)
+	return diefields.Child(d, &metricStatusFields, 4).(*ContainerResourceMetricStatusDie)
 }
 
 // external refers to a global metric that is not associated
@@ -1531,26 +2438,28 @@ func (d *MetricStatusDie) ContainerResource() *ContainerResourceMetricStatusDie 
 // (for example length of queue in cloud messaging service, or
 // QPS from loadbalancer running outside of cluster).
 func (d *MetricStatusDie) External() *ExternalMetricStatusDie {
-	return diefields.Child(d, metricStatusFields.Get().External)
+	return diefields.Child(d, &metricStatusFields, 5).(*ExternalMetricStatusDie)
 }
 
 // type is the type of metric source.  It will be one of "ContainerResource", "External",
 // "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
-func (d *MetricStatusDieMut) Type() diefields.ValueMut[MetricSourceType] {
-	return diefields.ValueMutOf(d, metricStatusFields.Get().Type)
+func (d *MetricStatusDieMut) Type() *MetricSourceTypeValueMut {
+	v := new(MetricSourceTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &metricStatusFields, 0)
+	return v
 }
 
 // object refers to a metric describing a single kubernetes object
 // (for example, hits-per-second on an Ingress object).
 func (d *MetricStatusDieMut) Object() *ObjectMetricStatusDieMut {
-	return diefields.ChildMut(d, metricStatusFields.Get().Object)
+	return diefields.ChildMut(d, &metricStatusFields, 1).(*ObjectMetricStatusDieMut)
 }
 
 // pods refers to a metric describing each pod in the current scale target
 // (for example, transactions-processed-per-second).  The values will be
 // averaged together before being compared to the target value.
 func (d *MetricStatusDieMut) Pods() *PodsMetricStatusDieMut {
-	return diefields.ChildMut(d, metricStatusFields.Get().Pods)
+	return diefields.ChildMut(d, &metricStatusFields, 2).(*PodsMetricStatusDieMut)
 }
 
 // resource refers to a resource metric (such as those specified in
@@ -1559,7 +2468,7 @@ func (d *MetricStatusDieMut) Pods() *PodsMetricStatusDieMut {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricStatusDieMut) Resource() *ResourceMetricStatusDieMut {
-	return diefields.ChildMut(d, metricStatusFields.Get().Resource)
+	return diefields.ChildMut(d, &metricStatusFields, 3).(*ResourceMetricStatusDieMut)
 }
 
 // containerResource refers to a resource metric (such as those specified in
@@ -1568,7 +2477,7 @@ func (d *MetricStatusDieMut) Resource() *ResourceMetricStatusDieMut {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricStatusDieMut) ContainerResource() *ContainerResourceMetricStatusDieMut {
-	return diefields.ChildMut(d, metricStatusFields.Get().ContainerResource)
+	return diefields.ChildMut(d, &metricStatusFields, 4).(*ContainerResourceMetricStatusDieMut)
 }
 
 // external refers to a global metric that is not associated
@@ -1577,7 +2486,7 @@ func (d *MetricStatusDieMut) ContainerResource() *ContainerResourceMetricStatusD
 // (for example length of queue in cloud messaging service, or
 // QPS from loadbalancer running outside of cluster).
 func (d *MetricStatusDieMut) External() *ExternalMetricStatusDieMut {
-	return diefields.ChildMut(d, metricStatusFields.Get().External)
+	return diefields.ChildMut(d, &metricStatusFields, 5).(*ExternalMetricStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1588,7 +2497,7 @@ func (d *MetricStatusDieMut) External() *ExternalMetricStatusDieMut {
 // MetricTargetDie is immutable: it reads.
 // [MetricTargetDieMut], its mutable die, also writes, as DieStamp passes it.
 type MetricTargetDie struct {
-	diebase.DieBase[*MetricTarget, *MetricTargetDie, *MetricTargetDieMut]
+	diebase.DieBase[*MetricTarget, *MetricTargetDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1596,85 +2505,136 @@ type MetricTargetDie struct {
 
 // MetricTargetDieMut is the mutable die of [MetricTarget]: see [MetricTargetDie].
 type MetricTargetDieMut struct {
-	diebase.DieMutBase[*MetricTarget, *MetricTargetDie, *MetricTargetDieMut]
+	diebase.DieMutBase[*MetricTarget, *MetricTargetDie]
 }
 
-func (*MetricTargetDie) DieFrom(b diebase.DieBase[*MetricTarget, *MetricTargetDie, *MetricTargetDieMut]) *MetricTargetDie {
-	return &MetricTargetDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *MetricTargetDie) DieStamp(fn func(m *MetricTargetDieMut)) *MetricTargetDie {
+	m, out := new(MetricTargetDieMut), new(MetricTargetDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*MetricTargetDieMut) DieFrom(b diebase.DieMutBase[*MetricTarget, *MetricTargetDie, *MetricTargetDieMut]) *MetricTargetDieMut {
-	return &MetricTargetDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *MetricTargetDie) DieMutable() *MetricTargetDieMut {
+	m := new(MetricTargetDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var MetricTargetBlank = diebase.Blank[MetricTarget, *MetricTargetDie, *MetricTargetDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *MetricTargetDie) Equal(o *MetricTargetDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *MetricTargetDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type metricTargetFieldsTable struct {
-	Type               diefields.Field[*MetricTarget, MetricTargetType]
-	Value              diefields.Field[*MetricTarget, *resource.Quantity]
-	AverageValue       diefields.Field[*MetricTarget, *resource.Quantity]
-	AverageUtilization diefields.Field[*MetricTarget, *int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *MetricTargetDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*MetricTargetDie) DieValue(*MetricTarget) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *MetricTargetDieMut) DieStamp(fn func(m *MetricTargetDieMut)) *MetricTargetDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var metricTargetFields = &diefields.Table[*metricTargetFieldsTable]{Build: func() (f *metricTargetFieldsTable) {
-	f = new(metricTargetFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*MetricTarget, MetricTargetType]("type")
-	f.Value = diefields.NewField[*MetricTarget, *resource.Quantity]("value")
-	f.AverageValue = diefields.NewField[*MetricTarget, *resource.Quantity]("averageValue")
-	f.AverageUtilization = diefields.NewField[*MetricTarget, *int32]("averageUtilization")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *MetricTargetDieMut) DieReadOnly() *MetricTargetDie {
+	out := new(MetricTargetDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *MetricTargetDieMut) Equal(o *MetricTargetDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *MetricTargetDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *MetricTargetDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*MetricTargetDieMut) DieValue(*MetricTarget) {}
+
+var MetricTargetBlank = diebase.BlankOf(new(MetricTargetDie), nil)
+
+var metricTargetFields = diefields.Table{Of: (*MetricTarget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*MetricTargetType)(nil)},
+	{Wire: "value", Type: (**resource.Quantity)(nil)},
+	{Wire: "averageValue", Type: (**resource.Quantity)(nil)},
+	{Wire: "averageUtilization", Type: (**int32)(nil)},
 }}
 
 // type represents whether the metric type is Utilization, Value, or AverageValue
-func (d *MetricTargetDie) Type() diefields.Value[MetricTargetType] {
-	return diefields.ValueOf(d, metricTargetFields.Get().Type)
+func (d *MetricTargetDie) Type() *MetricTargetTypeValue {
+	v := new(MetricTargetTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 0)
+	return v
 }
 
 // value is the target value of the metric (as a quantity).
-func (d *MetricTargetDie) Value() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, metricTargetFields.Get().Value)
+func (d *MetricTargetDie) Value() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 1)
+	return v
 }
 
 // averageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *MetricTargetDie) AverageValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, metricTargetFields.Get().AverageValue)
+func (d *MetricTargetDie) AverageValue() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 2)
+	return v
 }
 
 // averageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
 // Currently only valid for Resource metric source type
-func (d *MetricTargetDie) AverageUtilization() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, metricTargetFields.Get().AverageUtilization)
+func (d *MetricTargetDie) AverageUtilization() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 3)
+	return v
 }
 
 // type represents whether the metric type is Utilization, Value, or AverageValue
-func (d *MetricTargetDieMut) Type() diefields.ValueMut[MetricTargetType] {
-	return diefields.ValueMutOf(d, metricTargetFields.Get().Type)
+func (d *MetricTargetDieMut) Type() *MetricTargetTypeValueMut {
+	v := new(MetricTargetTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 0)
+	return v
 }
 
 // value is the target value of the metric (as a quantity).
-func (d *MetricTargetDieMut) Value() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, metricTargetFields.Get().Value)
+func (d *MetricTargetDieMut) Value() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 1)
+	return v
 }
 
 // averageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *MetricTargetDieMut) AverageValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, metricTargetFields.Get().AverageValue)
+func (d *MetricTargetDieMut) AverageValue() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 2)
+	return v
 }
 
 // averageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
 // Currently only valid for Resource metric source type
-func (d *MetricTargetDieMut) AverageUtilization() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, metricTargetFields.Get().AverageUtilization)
+func (d *MetricTargetDieMut) AverageUtilization() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1685,7 +2645,7 @@ func (d *MetricTargetDieMut) AverageUtilization() diefields.OptionalMut[int32] {
 // MetricValueStatusDie is immutable: it reads.
 // [MetricValueStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type MetricValueStatusDie struct {
-	diebase.DieBase[*MetricValueStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]
+	diebase.DieBase[*MetricValueStatus, *MetricValueStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1693,71 +2653,119 @@ type MetricValueStatusDie struct {
 
 // MetricValueStatusDieMut is the mutable die of [MetricValueStatus]: see [MetricValueStatusDie].
 type MetricValueStatusDieMut struct {
-	diebase.DieMutBase[*MetricValueStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]
+	diebase.DieMutBase[*MetricValueStatus, *MetricValueStatusDie]
 }
 
-func (*MetricValueStatusDie) DieFrom(b diebase.DieBase[*MetricValueStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]) *MetricValueStatusDie {
-	return &MetricValueStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *MetricValueStatusDie) DieStamp(fn func(m *MetricValueStatusDieMut)) *MetricValueStatusDie {
+	m, out := new(MetricValueStatusDieMut), new(MetricValueStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*MetricValueStatusDieMut) DieFrom(b diebase.DieMutBase[*MetricValueStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]) *MetricValueStatusDieMut {
-	return &MetricValueStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *MetricValueStatusDie) DieMutable() *MetricValueStatusDieMut {
+	m := new(MetricValueStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var MetricValueStatusBlank = diebase.Blank[MetricValueStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *MetricValueStatusDie) Equal(o *MetricValueStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *MetricValueStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type metricValueStatusFieldsTable struct {
-	Value              diefields.Field[*MetricValueStatus, *resource.Quantity]
-	AverageValue       diefields.Field[*MetricValueStatus, *resource.Quantity]
-	AverageUtilization diefields.Field[*MetricValueStatus, *int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *MetricValueStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*MetricValueStatusDie) DieValue(*MetricValueStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *MetricValueStatusDieMut) DieStamp(fn func(m *MetricValueStatusDieMut)) *MetricValueStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var metricValueStatusFields = &diefields.Table[*metricValueStatusFieldsTable]{Build: func() (f *metricValueStatusFieldsTable) {
-	f = new(metricValueStatusFieldsTable)
-	_ = annotated
-	f.Value = diefields.NewField[*MetricValueStatus, *resource.Quantity]("value")
-	f.AverageValue = diefields.NewField[*MetricValueStatus, *resource.Quantity]("averageValue")
-	f.AverageUtilization = diefields.NewField[*MetricValueStatus, *int32]("averageUtilization")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *MetricValueStatusDieMut) DieReadOnly() *MetricValueStatusDie {
+	out := new(MetricValueStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *MetricValueStatusDieMut) Equal(o *MetricValueStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *MetricValueStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *MetricValueStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*MetricValueStatusDieMut) DieValue(*MetricValueStatus) {}
+
+var MetricValueStatusBlank = diebase.BlankOf(new(MetricValueStatusDie), nil)
+
+var metricValueStatusFields = diefields.Table{Of: (*MetricValueStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "value", Type: (**resource.Quantity)(nil)},
+	{Wire: "averageValue", Type: (**resource.Quantity)(nil)},
+	{Wire: "averageUtilization", Type: (**int32)(nil)},
 }}
 
 // value is the current value of the metric (as a quantity).
-func (d *MetricValueStatusDie) Value() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, metricValueStatusFields.Get().Value)
+func (d *MetricValueStatusDie) Value() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 0)
+	return v
 }
 
 // averageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *MetricValueStatusDie) AverageValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, metricValueStatusFields.Get().AverageValue)
+func (d *MetricValueStatusDie) AverageValue() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 1)
+	return v
 }
 
 // averageUtilization is the current value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
-func (d *MetricValueStatusDie) AverageUtilization() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, metricValueStatusFields.Get().AverageUtilization)
+func (d *MetricValueStatusDie) AverageUtilization() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 2)
+	return v
 }
 
 // value is the current value of the metric (as a quantity).
-func (d *MetricValueStatusDieMut) Value() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, metricValueStatusFields.Get().Value)
+func (d *MetricValueStatusDieMut) Value() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 0)
+	return v
 }
 
 // averageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *MetricValueStatusDieMut) AverageValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, metricValueStatusFields.Get().AverageValue)
+func (d *MetricValueStatusDieMut) AverageValue() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 1)
+	return v
 }
 
 // averageUtilization is the current value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
-func (d *MetricValueStatusDieMut) AverageUtilization() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, metricValueStatusFields.Get().AverageUtilization)
+func (d *MetricValueStatusDieMut) AverageUtilization() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1769,7 +2777,7 @@ func (d *MetricValueStatusDieMut) AverageUtilization() diefields.OptionalMut[int
 // ObjectMetricSourceDie is immutable: it reads.
 // [ObjectMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ObjectMetricSourceDie struct {
-	diebase.DieBase[*ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]
+	diebase.DieBase[*ObjectMetricSource, *ObjectMetricSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1777,65 +2785,105 @@ type ObjectMetricSourceDie struct {
 
 // ObjectMetricSourceDieMut is the mutable die of [ObjectMetricSource]: see [ObjectMetricSourceDie].
 type ObjectMetricSourceDieMut struct {
-	diebase.DieMutBase[*ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]
+	diebase.DieMutBase[*ObjectMetricSource, *ObjectMetricSourceDie]
 }
 
-func (*ObjectMetricSourceDie) DieFrom(b diebase.DieBase[*ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]) *ObjectMetricSourceDie {
-	return &ObjectMetricSourceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ObjectMetricSourceDie) DieStamp(fn func(m *ObjectMetricSourceDieMut)) *ObjectMetricSourceDie {
+	m, out := new(ObjectMetricSourceDieMut), new(ObjectMetricSourceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ObjectMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]) *ObjectMetricSourceDieMut {
-	return &ObjectMetricSourceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ObjectMetricSourceDie) DieMutable() *ObjectMetricSourceDieMut {
+	m := new(ObjectMetricSourceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ObjectMetricSourceBlank = diebase.Blank[ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ObjectMetricSourceDie) Equal(o *ObjectMetricSourceDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ObjectMetricSourceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type objectMetricSourceFieldsTable struct {
-	DescribedObject diefields.Struct[*ObjectMetricSource, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
-	Target          diefields.Struct[*ObjectMetricSource, *MetricTargetDie, *MetricTargetDieMut]
-	Metric          diefields.Struct[*ObjectMetricSource, *MetricIdentifierDie, *MetricIdentifierDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ObjectMetricSourceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ObjectMetricSourceDie) DieValue(*ObjectMetricSource) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ObjectMetricSourceDieMut) DieStamp(fn func(m *ObjectMetricSourceDieMut)) *ObjectMetricSourceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var objectMetricSourceFields = &diefields.Table[*objectMetricSourceFieldsTable]{Build: func() (f *objectMetricSourceFieldsTable) {
-	f = new(objectMetricSourceFieldsTable)
-	_ = annotated
-	f.DescribedObject = diefields.NewStruct[*ObjectMetricSource, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("describedObject")
-	f.Target = diefields.NewStruct[*ObjectMetricSource, *MetricTargetDie, *MetricTargetDieMut]("target")
-	f.Metric = diefields.NewStruct[*ObjectMetricSource, *MetricIdentifierDie, *MetricIdentifierDieMut]("metric")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ObjectMetricSourceDieMut) DieReadOnly() *ObjectMetricSourceDie {
+	out := new(ObjectMetricSourceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ObjectMetricSourceDieMut) Equal(o *ObjectMetricSourceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ObjectMetricSourceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ObjectMetricSourceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ObjectMetricSourceDieMut) DieValue(*ObjectMetricSource) {}
+
+var ObjectMetricSourceBlank = diebase.BlankOf(new(ObjectMetricSourceDie), nil)
+
+var objectMetricSourceFields = diefields.Table{Of: (*ObjectMetricSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "describedObject", Kind: diefields.Struct, Die: (*CrossVersionObjectReferenceDie)(nil), DieMut: (*CrossVersionObjectReferenceDieMut)(nil)},
+	{Wire: "target", Kind: diefields.Struct, Die: (*MetricTargetDie)(nil), DieMut: (*MetricTargetDieMut)(nil)},
+	{Wire: "metric", Kind: diefields.Struct, Die: (*MetricIdentifierDie)(nil), DieMut: (*MetricIdentifierDieMut)(nil)},
 }}
 
 // describedObject specifies the descriptions of a object,such as kind,name apiVersion
 func (d *ObjectMetricSourceDie) DescribedObject() *CrossVersionObjectReferenceDie {
-	return diefields.Child(d, objectMetricSourceFields.Get().DescribedObject)
+	return diefields.Child(d, &objectMetricSourceFields, 0).(*CrossVersionObjectReferenceDie)
 }
 
 // target specifies the target value for the given metric
 func (d *ObjectMetricSourceDie) Target() *MetricTargetDie {
-	return diefields.Child(d, objectMetricSourceFields.Get().Target)
+	return diefields.Child(d, &objectMetricSourceFields, 1).(*MetricTargetDie)
 }
 
 // metric identifies the target metric by name and selector
 func (d *ObjectMetricSourceDie) Metric() *MetricIdentifierDie {
-	return diefields.Child(d, objectMetricSourceFields.Get().Metric)
+	return diefields.Child(d, &objectMetricSourceFields, 2).(*MetricIdentifierDie)
 }
 
 // describedObject specifies the descriptions of a object,such as kind,name apiVersion
 func (d *ObjectMetricSourceDieMut) DescribedObject() *CrossVersionObjectReferenceDieMut {
-	return diefields.ChildMut(d, objectMetricSourceFields.Get().DescribedObject)
+	return diefields.ChildMut(d, &objectMetricSourceFields, 0).(*CrossVersionObjectReferenceDieMut)
 }
 
 // target specifies the target value for the given metric
 func (d *ObjectMetricSourceDieMut) Target() *MetricTargetDieMut {
-	return diefields.ChildMut(d, objectMetricSourceFields.Get().Target)
+	return diefields.ChildMut(d, &objectMetricSourceFields, 1).(*MetricTargetDieMut)
 }
 
 // metric identifies the target metric by name and selector
 func (d *ObjectMetricSourceDieMut) Metric() *MetricIdentifierDieMut {
-	return diefields.ChildMut(d, objectMetricSourceFields.Get().Metric)
+	return diefields.ChildMut(d, &objectMetricSourceFields, 2).(*MetricIdentifierDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1847,7 +2895,7 @@ func (d *ObjectMetricSourceDieMut) Metric() *MetricIdentifierDieMut {
 // ObjectMetricStatusDie is immutable: it reads.
 // [ObjectMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ObjectMetricStatusDie struct {
-	diebase.DieBase[*ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]
+	diebase.DieBase[*ObjectMetricStatus, *ObjectMetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1855,65 +2903,105 @@ type ObjectMetricStatusDie struct {
 
 // ObjectMetricStatusDieMut is the mutable die of [ObjectMetricStatus]: see [ObjectMetricStatusDie].
 type ObjectMetricStatusDieMut struct {
-	diebase.DieMutBase[*ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]
+	diebase.DieMutBase[*ObjectMetricStatus, *ObjectMetricStatusDie]
 }
 
-func (*ObjectMetricStatusDie) DieFrom(b diebase.DieBase[*ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]) *ObjectMetricStatusDie {
-	return &ObjectMetricStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ObjectMetricStatusDie) DieStamp(fn func(m *ObjectMetricStatusDieMut)) *ObjectMetricStatusDie {
+	m, out := new(ObjectMetricStatusDieMut), new(ObjectMetricStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ObjectMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]) *ObjectMetricStatusDieMut {
-	return &ObjectMetricStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ObjectMetricStatusDie) DieMutable() *ObjectMetricStatusDieMut {
+	m := new(ObjectMetricStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ObjectMetricStatusBlank = diebase.Blank[ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ObjectMetricStatusDie) Equal(o *ObjectMetricStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ObjectMetricStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type objectMetricStatusFieldsTable struct {
-	Metric          diefields.Struct[*ObjectMetricStatus, *MetricIdentifierDie, *MetricIdentifierDieMut]
-	Current         diefields.Struct[*ObjectMetricStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]
-	DescribedObject diefields.Struct[*ObjectMetricStatus, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ObjectMetricStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ObjectMetricStatusDie) DieValue(*ObjectMetricStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ObjectMetricStatusDieMut) DieStamp(fn func(m *ObjectMetricStatusDieMut)) *ObjectMetricStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var objectMetricStatusFields = &diefields.Table[*objectMetricStatusFieldsTable]{Build: func() (f *objectMetricStatusFieldsTable) {
-	f = new(objectMetricStatusFieldsTable)
-	_ = annotated
-	f.Metric = diefields.NewStruct[*ObjectMetricStatus, *MetricIdentifierDie, *MetricIdentifierDieMut]("metric")
-	f.Current = diefields.NewStruct[*ObjectMetricStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]("current")
-	f.DescribedObject = diefields.NewStruct[*ObjectMetricStatus, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("describedObject")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ObjectMetricStatusDieMut) DieReadOnly() *ObjectMetricStatusDie {
+	out := new(ObjectMetricStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ObjectMetricStatusDieMut) Equal(o *ObjectMetricStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ObjectMetricStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ObjectMetricStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ObjectMetricStatusDieMut) DieValue(*ObjectMetricStatus) {}
+
+var ObjectMetricStatusBlank = diebase.BlankOf(new(ObjectMetricStatusDie), nil)
+
+var objectMetricStatusFields = diefields.Table{Of: (*ObjectMetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metric", Kind: diefields.Struct, Die: (*MetricIdentifierDie)(nil), DieMut: (*MetricIdentifierDieMut)(nil)},
+	{Wire: "current", Kind: diefields.Struct, Die: (*MetricValueStatusDie)(nil), DieMut: (*MetricValueStatusDieMut)(nil)},
+	{Wire: "describedObject", Kind: diefields.Struct, Die: (*CrossVersionObjectReferenceDie)(nil), DieMut: (*CrossVersionObjectReferenceDieMut)(nil)},
 }}
 
 // metric identifies the target metric by name and selector
 func (d *ObjectMetricStatusDie) Metric() *MetricIdentifierDie {
-	return diefields.Child(d, objectMetricStatusFields.Get().Metric)
+	return diefields.Child(d, &objectMetricStatusFields, 0).(*MetricIdentifierDie)
 }
 
 // current contains the current value for the given metric
 func (d *ObjectMetricStatusDie) Current() *MetricValueStatusDie {
-	return diefields.Child(d, objectMetricStatusFields.Get().Current)
+	return diefields.Child(d, &objectMetricStatusFields, 1).(*MetricValueStatusDie)
 }
 
 // describedObject specifies the descriptions of a object,such as kind,name apiVersion
 func (d *ObjectMetricStatusDie) DescribedObject() *CrossVersionObjectReferenceDie {
-	return diefields.Child(d, objectMetricStatusFields.Get().DescribedObject)
+	return diefields.Child(d, &objectMetricStatusFields, 2).(*CrossVersionObjectReferenceDie)
 }
 
 // metric identifies the target metric by name and selector
 func (d *ObjectMetricStatusDieMut) Metric() *MetricIdentifierDieMut {
-	return diefields.ChildMut(d, objectMetricStatusFields.Get().Metric)
+	return diefields.ChildMut(d, &objectMetricStatusFields, 0).(*MetricIdentifierDieMut)
 }
 
 // current contains the current value for the given metric
 func (d *ObjectMetricStatusDieMut) Current() *MetricValueStatusDieMut {
-	return diefields.ChildMut(d, objectMetricStatusFields.Get().Current)
+	return diefields.ChildMut(d, &objectMetricStatusFields, 1).(*MetricValueStatusDieMut)
 }
 
 // describedObject specifies the descriptions of a object,such as kind,name apiVersion
 func (d *ObjectMetricStatusDieMut) DescribedObject() *CrossVersionObjectReferenceDieMut {
-	return diefields.ChildMut(d, objectMetricStatusFields.Get().DescribedObject)
+	return diefields.ChildMut(d, &objectMetricStatusFields, 2).(*CrossVersionObjectReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1927,7 +3015,7 @@ func (d *ObjectMetricStatusDieMut) DescribedObject() *CrossVersionObjectReferenc
 // PodsMetricSourceDie is immutable: it reads.
 // [PodsMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodsMetricSourceDie struct {
-	diebase.DieBase[*PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]
+	diebase.DieBase[*PodsMetricSource, *PodsMetricSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1935,53 +3023,90 @@ type PodsMetricSourceDie struct {
 
 // PodsMetricSourceDieMut is the mutable die of [PodsMetricSource]: see [PodsMetricSourceDie].
 type PodsMetricSourceDieMut struct {
-	diebase.DieMutBase[*PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]
+	diebase.DieMutBase[*PodsMetricSource, *PodsMetricSourceDie]
 }
 
-func (*PodsMetricSourceDie) DieFrom(b diebase.DieBase[*PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]) *PodsMetricSourceDie {
-	return &PodsMetricSourceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PodsMetricSourceDie) DieStamp(fn func(m *PodsMetricSourceDieMut)) *PodsMetricSourceDie {
+	m, out := new(PodsMetricSourceDieMut), new(PodsMetricSourceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PodsMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]) *PodsMetricSourceDieMut {
-	return &PodsMetricSourceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PodsMetricSourceDie) DieMutable() *PodsMetricSourceDieMut {
+	m := new(PodsMetricSourceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PodsMetricSourceBlank = diebase.Blank[PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PodsMetricSourceDie) Equal(o *PodsMetricSourceDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodsMetricSourceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type podsMetricSourceFieldsTable struct {
-	Metric diefields.Struct[*PodsMetricSource, *MetricIdentifierDie, *MetricIdentifierDieMut]
-	Target diefields.Struct[*PodsMetricSource, *MetricTargetDie, *MetricTargetDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PodsMetricSourceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodsMetricSourceDie) DieValue(*PodsMetricSource) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PodsMetricSourceDieMut) DieStamp(fn func(m *PodsMetricSourceDieMut)) *PodsMetricSourceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var podsMetricSourceFields = &diefields.Table[*podsMetricSourceFieldsTable]{Build: func() (f *podsMetricSourceFieldsTable) {
-	f = new(podsMetricSourceFieldsTable)
-	_ = annotated
-	f.Metric = diefields.NewStruct[*PodsMetricSource, *MetricIdentifierDie, *MetricIdentifierDieMut]("metric")
-	f.Target = diefields.NewStruct[*PodsMetricSource, *MetricTargetDie, *MetricTargetDieMut]("target")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PodsMetricSourceDieMut) DieReadOnly() *PodsMetricSourceDie {
+	out := new(PodsMetricSourceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PodsMetricSourceDieMut) Equal(o *PodsMetricSourceDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodsMetricSourceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PodsMetricSourceDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodsMetricSourceDieMut) DieValue(*PodsMetricSource) {}
+
+var PodsMetricSourceBlank = diebase.BlankOf(new(PodsMetricSourceDie), nil)
+
+var podsMetricSourceFields = diefields.Table{Of: (*PodsMetricSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metric", Kind: diefields.Struct, Die: (*MetricIdentifierDie)(nil), DieMut: (*MetricIdentifierDieMut)(nil)},
+	{Wire: "target", Kind: diefields.Struct, Die: (*MetricTargetDie)(nil), DieMut: (*MetricTargetDieMut)(nil)},
 }}
 
 // metric identifies the target metric by name and selector
 func (d *PodsMetricSourceDie) Metric() *MetricIdentifierDie {
-	return diefields.Child(d, podsMetricSourceFields.Get().Metric)
+	return diefields.Child(d, &podsMetricSourceFields, 0).(*MetricIdentifierDie)
 }
 
 // target specifies the target value for the given metric
 func (d *PodsMetricSourceDie) Target() *MetricTargetDie {
-	return diefields.Child(d, podsMetricSourceFields.Get().Target)
+	return diefields.Child(d, &podsMetricSourceFields, 1).(*MetricTargetDie)
 }
 
 // metric identifies the target metric by name and selector
 func (d *PodsMetricSourceDieMut) Metric() *MetricIdentifierDieMut {
-	return diefields.ChildMut(d, podsMetricSourceFields.Get().Metric)
+	return diefields.ChildMut(d, &podsMetricSourceFields, 0).(*MetricIdentifierDieMut)
 }
 
 // target specifies the target value for the given metric
 func (d *PodsMetricSourceDieMut) Target() *MetricTargetDieMut {
-	return diefields.ChildMut(d, podsMetricSourceFields.Get().Target)
+	return diefields.ChildMut(d, &podsMetricSourceFields, 1).(*MetricTargetDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1993,7 +3118,7 @@ func (d *PodsMetricSourceDieMut) Target() *MetricTargetDieMut {
 // PodsMetricStatusDie is immutable: it reads.
 // [PodsMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodsMetricStatusDie struct {
-	diebase.DieBase[*PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]
+	diebase.DieBase[*PodsMetricStatus, *PodsMetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2001,53 +3126,90 @@ type PodsMetricStatusDie struct {
 
 // PodsMetricStatusDieMut is the mutable die of [PodsMetricStatus]: see [PodsMetricStatusDie].
 type PodsMetricStatusDieMut struct {
-	diebase.DieMutBase[*PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]
+	diebase.DieMutBase[*PodsMetricStatus, *PodsMetricStatusDie]
 }
 
-func (*PodsMetricStatusDie) DieFrom(b diebase.DieBase[*PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]) *PodsMetricStatusDie {
-	return &PodsMetricStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PodsMetricStatusDie) DieStamp(fn func(m *PodsMetricStatusDieMut)) *PodsMetricStatusDie {
+	m, out := new(PodsMetricStatusDieMut), new(PodsMetricStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PodsMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]) *PodsMetricStatusDieMut {
-	return &PodsMetricStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PodsMetricStatusDie) DieMutable() *PodsMetricStatusDieMut {
+	m := new(PodsMetricStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PodsMetricStatusBlank = diebase.Blank[PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PodsMetricStatusDie) Equal(o *PodsMetricStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodsMetricStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type podsMetricStatusFieldsTable struct {
-	Metric  diefields.Struct[*PodsMetricStatus, *MetricIdentifierDie, *MetricIdentifierDieMut]
-	Current diefields.Struct[*PodsMetricStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PodsMetricStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodsMetricStatusDie) DieValue(*PodsMetricStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PodsMetricStatusDieMut) DieStamp(fn func(m *PodsMetricStatusDieMut)) *PodsMetricStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var podsMetricStatusFields = &diefields.Table[*podsMetricStatusFieldsTable]{Build: func() (f *podsMetricStatusFieldsTable) {
-	f = new(podsMetricStatusFieldsTable)
-	_ = annotated
-	f.Metric = diefields.NewStruct[*PodsMetricStatus, *MetricIdentifierDie, *MetricIdentifierDieMut]("metric")
-	f.Current = diefields.NewStruct[*PodsMetricStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]("current")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PodsMetricStatusDieMut) DieReadOnly() *PodsMetricStatusDie {
+	out := new(PodsMetricStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PodsMetricStatusDieMut) Equal(o *PodsMetricStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodsMetricStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PodsMetricStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodsMetricStatusDieMut) DieValue(*PodsMetricStatus) {}
+
+var PodsMetricStatusBlank = diebase.BlankOf(new(PodsMetricStatusDie), nil)
+
+var podsMetricStatusFields = diefields.Table{Of: (*PodsMetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metric", Kind: diefields.Struct, Die: (*MetricIdentifierDie)(nil), DieMut: (*MetricIdentifierDieMut)(nil)},
+	{Wire: "current", Kind: diefields.Struct, Die: (*MetricValueStatusDie)(nil), DieMut: (*MetricValueStatusDieMut)(nil)},
 }}
 
 // metric identifies the target metric by name and selector
 func (d *PodsMetricStatusDie) Metric() *MetricIdentifierDie {
-	return diefields.Child(d, podsMetricStatusFields.Get().Metric)
+	return diefields.Child(d, &podsMetricStatusFields, 0).(*MetricIdentifierDie)
 }
 
 // current contains the current value for the given metric
 func (d *PodsMetricStatusDie) Current() *MetricValueStatusDie {
-	return diefields.Child(d, podsMetricStatusFields.Get().Current)
+	return diefields.Child(d, &podsMetricStatusFields, 1).(*MetricValueStatusDie)
 }
 
 // metric identifies the target metric by name and selector
 func (d *PodsMetricStatusDieMut) Metric() *MetricIdentifierDieMut {
-	return diefields.ChildMut(d, podsMetricStatusFields.Get().Metric)
+	return diefields.ChildMut(d, &podsMetricStatusFields, 0).(*MetricIdentifierDieMut)
 }
 
 // current contains the current value for the given metric
 func (d *PodsMetricStatusDieMut) Current() *MetricValueStatusDieMut {
-	return diefields.ChildMut(d, podsMetricStatusFields.Get().Current)
+	return diefields.ChildMut(d, &podsMetricStatusFields, 1).(*MetricValueStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2064,7 +3226,7 @@ func (d *PodsMetricStatusDieMut) Current() *MetricValueStatusDieMut {
 // ResourceMetricSourceDie is immutable: it reads.
 // [ResourceMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceMetricSourceDie struct {
-	diebase.DieBase[*ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]
+	diebase.DieBase[*ResourceMetricSource, *ResourceMetricSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2072,53 +3234,98 @@ type ResourceMetricSourceDie struct {
 
 // ResourceMetricSourceDieMut is the mutable die of [ResourceMetricSource]: see [ResourceMetricSourceDie].
 type ResourceMetricSourceDieMut struct {
-	diebase.DieMutBase[*ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]
+	diebase.DieMutBase[*ResourceMetricSource, *ResourceMetricSourceDie]
 }
 
-func (*ResourceMetricSourceDie) DieFrom(b diebase.DieBase[*ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]) *ResourceMetricSourceDie {
-	return &ResourceMetricSourceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourceMetricSourceDie) DieStamp(fn func(m *ResourceMetricSourceDieMut)) *ResourceMetricSourceDie {
+	m, out := new(ResourceMetricSourceDieMut), new(ResourceMetricSourceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourceMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]) *ResourceMetricSourceDieMut {
-	return &ResourceMetricSourceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourceMetricSourceDie) DieMutable() *ResourceMetricSourceDieMut {
+	m := new(ResourceMetricSourceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourceMetricSourceBlank = diebase.Blank[ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceMetricSourceDie) Equal(o *ResourceMetricSourceDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceMetricSourceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type resourceMetricSourceFieldsTable struct {
-	Name   diefields.Field[*ResourceMetricSource, diecorev1.ResourceName]
-	Target diefields.Struct[*ResourceMetricSource, *MetricTargetDie, *MetricTargetDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourceMetricSourceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceMetricSourceDie) DieValue(*ResourceMetricSource) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourceMetricSourceDieMut) DieStamp(fn func(m *ResourceMetricSourceDieMut)) *ResourceMetricSourceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var resourceMetricSourceFields = &diefields.Table[*resourceMetricSourceFieldsTable]{Build: func() (f *resourceMetricSourceFieldsTable) {
-	f = new(resourceMetricSourceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ResourceMetricSource, diecorev1.ResourceName]("name")
-	f.Target = diefields.NewStruct[*ResourceMetricSource, *MetricTargetDie, *MetricTargetDieMut]("target")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourceMetricSourceDieMut) DieReadOnly() *ResourceMetricSourceDie {
+	out := new(ResourceMetricSourceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceMetricSourceDieMut) Equal(o *ResourceMetricSourceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceMetricSourceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourceMetricSourceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceMetricSourceDieMut) DieValue(*ResourceMetricSource) {}
+
+var ResourceMetricSourceBlank = diebase.BlankOf(new(ResourceMetricSourceDie), nil)
+
+var resourceMetricSourceFields = diefields.Table{Of: (*ResourceMetricSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*diecorev1.ResourceName)(nil)},
+	{Wire: "target", Kind: diefields.Struct, Die: (*MetricTargetDie)(nil), DieMut: (*MetricTargetDieMut)(nil)},
 }}
 
 // name is the name of the resource in question.
-func (d *ResourceMetricSourceDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf(d, resourceMetricSourceFields.Get().Name)
+func (d *ResourceMetricSourceDie) Name() *diecorev1.ResourceNameValue {
+	v := new(diecorev1.ResourceNameValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceMetricSourceFields, 0)
+	return v
 }
 
 // target specifies the target value for the given metric
 func (d *ResourceMetricSourceDie) Target() *MetricTargetDie {
-	return diefields.Child(d, resourceMetricSourceFields.Get().Target)
+	return diefields.Child(d, &resourceMetricSourceFields, 1).(*MetricTargetDie)
 }
 
 // name is the name of the resource in question.
-func (d *ResourceMetricSourceDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf(d, resourceMetricSourceFields.Get().Name)
+func (d *ResourceMetricSourceDieMut) Name() *diecorev1.ResourceNameValueMut {
+	v := new(diecorev1.ResourceNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceMetricSourceFields, 0)
+	return v
 }
 
 // target specifies the target value for the given metric
 func (d *ResourceMetricSourceDieMut) Target() *MetricTargetDieMut {
-	return diefields.ChildMut(d, resourceMetricSourceFields.Get().Target)
+	return diefields.ChildMut(d, &resourceMetricSourceFields, 1).(*MetricTargetDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2133,7 +3340,7 @@ func (d *ResourceMetricSourceDieMut) Target() *MetricTargetDieMut {
 // ResourceMetricStatusDie is immutable: it reads.
 // [ResourceMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceMetricStatusDie struct {
-	diebase.DieBase[*ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]
+	diebase.DieBase[*ResourceMetricStatus, *ResourceMetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2141,53 +3348,98 @@ type ResourceMetricStatusDie struct {
 
 // ResourceMetricStatusDieMut is the mutable die of [ResourceMetricStatus]: see [ResourceMetricStatusDie].
 type ResourceMetricStatusDieMut struct {
-	diebase.DieMutBase[*ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]
+	diebase.DieMutBase[*ResourceMetricStatus, *ResourceMetricStatusDie]
 }
 
-func (*ResourceMetricStatusDie) DieFrom(b diebase.DieBase[*ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]) *ResourceMetricStatusDie {
-	return &ResourceMetricStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourceMetricStatusDie) DieStamp(fn func(m *ResourceMetricStatusDieMut)) *ResourceMetricStatusDie {
+	m, out := new(ResourceMetricStatusDieMut), new(ResourceMetricStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourceMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]) *ResourceMetricStatusDieMut {
-	return &ResourceMetricStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourceMetricStatusDie) DieMutable() *ResourceMetricStatusDieMut {
+	m := new(ResourceMetricStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourceMetricStatusBlank = diebase.Blank[ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceMetricStatusDie) Equal(o *ResourceMetricStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceMetricStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type resourceMetricStatusFieldsTable struct {
-	Name    diefields.Field[*ResourceMetricStatus, diecorev1.ResourceName]
-	Current diefields.Struct[*ResourceMetricStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourceMetricStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceMetricStatusDie) DieValue(*ResourceMetricStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourceMetricStatusDieMut) DieStamp(fn func(m *ResourceMetricStatusDieMut)) *ResourceMetricStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var resourceMetricStatusFields = &diefields.Table[*resourceMetricStatusFieldsTable]{Build: func() (f *resourceMetricStatusFieldsTable) {
-	f = new(resourceMetricStatusFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ResourceMetricStatus, diecorev1.ResourceName]("name")
-	f.Current = diefields.NewStruct[*ResourceMetricStatus, *MetricValueStatusDie, *MetricValueStatusDieMut]("current")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourceMetricStatusDieMut) DieReadOnly() *ResourceMetricStatusDie {
+	out := new(ResourceMetricStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceMetricStatusDieMut) Equal(o *ResourceMetricStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceMetricStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourceMetricStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceMetricStatusDieMut) DieValue(*ResourceMetricStatus) {}
+
+var ResourceMetricStatusBlank = diebase.BlankOf(new(ResourceMetricStatusDie), nil)
+
+var resourceMetricStatusFields = diefields.Table{Of: (*ResourceMetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*diecorev1.ResourceName)(nil)},
+	{Wire: "current", Kind: diefields.Struct, Die: (*MetricValueStatusDie)(nil), DieMut: (*MetricValueStatusDieMut)(nil)},
 }}
 
 // name is the name of the resource in question.
-func (d *ResourceMetricStatusDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf(d, resourceMetricStatusFields.Get().Name)
+func (d *ResourceMetricStatusDie) Name() *diecorev1.ResourceNameValue {
+	v := new(diecorev1.ResourceNameValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceMetricStatusFields, 0)
+	return v
 }
 
 // current contains the current value for the given metric
 func (d *ResourceMetricStatusDie) Current() *MetricValueStatusDie {
-	return diefields.Child(d, resourceMetricStatusFields.Get().Current)
+	return diefields.Child(d, &resourceMetricStatusFields, 1).(*MetricValueStatusDie)
 }
 
 // name is the name of the resource in question.
-func (d *ResourceMetricStatusDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf(d, resourceMetricStatusFields.Get().Name)
+func (d *ResourceMetricStatusDieMut) Name() *diecorev1.ResourceNameValueMut {
+	v := new(diecorev1.ResourceNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceMetricStatusFields, 0)
+	return v
 }
 
 // current contains the current value for the given metric
 func (d *ResourceMetricStatusDieMut) Current() *MetricValueStatusDieMut {
-	return diefields.ChildMut(d, resourceMetricStatusFields.Get().Current)
+	return diefields.ChildMut(d, &resourceMetricStatusFields, 1).(*MetricValueStatusDieMut)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2233,11 +3485,723 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"HorizontalPodAutoscaler": {Plural: "horizontalpodautoscalers", Singular: "horizontalpodautoscaler", Namespaced: true, Subresources: []string{"status"}},
 })
 
-// HorizontalPodAutoscalerConditionListMap is the list map of an immutable die's HorizontalPodAutoscalerCondition elements, keyed by type.
-type HorizontalPodAutoscalerConditionListMap = diefields.ListMap[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, HorizontalPodAutoscalerConditionType]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// HorizontalPodAutoscalerConditionListMapMut is the list map of a mutable die's HorizontalPodAutoscalerCondition elements, keyed by type.
-type HorizontalPodAutoscalerConditionListMapMut = diefields.ListMapMut[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut, HorizontalPodAutoscalerConditionType]
+// HPAScalingPolicyItems is the handle of a list of HPAScalingPolicy elements of an immutable die: see
+// [diefields.List].
+type HPAScalingPolicyItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HPAScalingPolicyItems) DieValue(*[]HPAScalingPolicy) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HPAScalingPolicyItems) Get() []HPAScalingPolicy {
+	return diefields.ListValue(&l.ListBase).([]HPAScalingPolicy)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *HPAScalingPolicyItems) Lookup() ([]HPAScalingPolicy, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *HPAScalingPolicyItems) At(i int) *HPAScalingPolicyDie {
+	d := new(HPAScalingPolicyDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *HPAScalingPolicyItems) All() iter.Seq2[int, *HPAScalingPolicyDie] {
+	return func(yield func(int, *HPAScalingPolicyDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HPAScalingPolicyItemsMut is the handle of a list of HPAScalingPolicy elements of a mutable die: see
+// [diefields.ListMut].
+type HPAScalingPolicyItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HPAScalingPolicyItemsMut) DieValue(*[]HPAScalingPolicy) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HPAScalingPolicyItemsMut) Get() []HPAScalingPolicy {
+	return diefields.ListValue(&l.ListBase).([]HPAScalingPolicy)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *HPAScalingPolicyItemsMut) Lookup() ([]HPAScalingPolicy, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *HPAScalingPolicyItemsMut) At(i int) *HPAScalingPolicyDieMut {
+	d := new(HPAScalingPolicyDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *HPAScalingPolicyItemsMut) All() iter.Seq2[int, *HPAScalingPolicyDieMut] {
+	return func(yield func(int, *HPAScalingPolicyDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *HPAScalingPolicyItemsMut) DieReadOnly() *HPAScalingPolicyItems {
+	return &HPAScalingPolicyItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *HPAScalingPolicyItemsMut) Set(items ...diebase.LocatedAs[HPAScalingPolicy]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *HPAScalingPolicyItemsMut) SetValue(items ...HPAScalingPolicy) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *HPAScalingPolicyItemsMut) Append(items ...diebase.LocatedAs[HPAScalingPolicy]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *HPAScalingPolicyItemsMut) AppendValue(items ...HPAScalingPolicy) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *HPAScalingPolicyItemsMut) Replace(src diebase.LocatedAs[[]HPAScalingPolicy]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HorizontalPodAutoscalerConditionListMap is the list map of an immutable die's HorizontalPodAutoscalerCondition elements, keyed
+// by type: see [diefields.ListMap].
+type HorizontalPodAutoscalerConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerConditionListMap) DieValue(*[]HorizontalPodAutoscalerCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HorizontalPodAutoscalerConditionListMap) Get() []HorizontalPodAutoscalerCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]HorizontalPodAutoscalerCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *HorizontalPodAutoscalerConditionListMap) At(k HorizontalPodAutoscalerConditionType) *HorizontalPodAutoscalerConditionDie {
+	d := new(HorizontalPodAutoscalerConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *HorizontalPodAutoscalerConditionListMap) Has(k HorizontalPodAutoscalerConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *HorizontalPodAutoscalerConditionListMap) Lookup(k HorizontalPodAutoscalerConditionType) (*HorizontalPodAutoscalerConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *HorizontalPodAutoscalerConditionListMap) Keys() []HorizontalPodAutoscalerConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]HorizontalPodAutoscalerCondition)
+	keys := make([]HorizontalPodAutoscalerConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *HorizontalPodAutoscalerConditionListMap) All() iter.Seq2[HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDie] {
+	return func(yield func(HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HorizontalPodAutoscalerConditionListMapMut is the list map of a mutable die's HorizontalPodAutoscalerCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type HorizontalPodAutoscalerConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerConditionListMapMut) DieValue(*[]HorizontalPodAutoscalerCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Get() []HorizontalPodAutoscalerCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]HorizontalPodAutoscalerCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *HorizontalPodAutoscalerConditionListMapMut) At(k HorizontalPodAutoscalerConditionType) *HorizontalPodAutoscalerConditionDieMut {
+	d := new(HorizontalPodAutoscalerConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Has(k HorizontalPodAutoscalerConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Lookup(k HorizontalPodAutoscalerConditionType) (*HorizontalPodAutoscalerConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Keys() []HorizontalPodAutoscalerConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]HorizontalPodAutoscalerCondition)
+	keys := make([]HorizontalPodAutoscalerConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *HorizontalPodAutoscalerConditionListMapMut) All() iter.Seq2[HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDieMut] {
+	return func(yield func(HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *HorizontalPodAutoscalerConditionListMapMut) DieReadOnly() *HorizontalPodAutoscalerConditionListMap {
+	return &HorizontalPodAutoscalerConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Remove(k HorizontalPodAutoscalerConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Set(c HorizontalPodAutoscalerCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Replace(src diebase.LocatedAs[[]HorizontalPodAutoscalerCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *HorizontalPodAutoscalerConditionListMapMut) DieObserveEach(fn func(e *HorizontalPodAutoscalerConditionDieMut, c diebase.Change[*HorizontalPodAutoscalerConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(HorizontalPodAutoscalerConditionDieMut), new(HorizontalPodAutoscalerConditionDie), new(HorizontalPodAutoscalerConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*HorizontalPodAutoscalerConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricSpecItems is the handle of a list of MetricSpec elements of an immutable die: see
+// [diefields.List].
+type MetricSpecItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MetricSpecItems) DieValue(*[]MetricSpec) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MetricSpecItems) Get() []MetricSpec { return diefields.ListValue(&l.ListBase).([]MetricSpec) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *MetricSpecItems) Lookup() ([]MetricSpec, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *MetricSpecItems) At(i int) *MetricSpecDie {
+	d := new(MetricSpecDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *MetricSpecItems) All() iter.Seq2[int, *MetricSpecDie] {
+	return func(yield func(int, *MetricSpecDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricSpecItemsMut is the handle of a list of MetricSpec elements of a mutable die: see
+// [diefields.ListMut].
+type MetricSpecItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MetricSpecItemsMut) DieValue(*[]MetricSpec) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MetricSpecItemsMut) Get() []MetricSpec {
+	return diefields.ListValue(&l.ListBase).([]MetricSpec)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *MetricSpecItemsMut) Lookup() ([]MetricSpec, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *MetricSpecItemsMut) At(i int) *MetricSpecDieMut {
+	d := new(MetricSpecDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *MetricSpecItemsMut) All() iter.Seq2[int, *MetricSpecDieMut] {
+	return func(yield func(int, *MetricSpecDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *MetricSpecItemsMut) DieReadOnly() *MetricSpecItems {
+	return &MetricSpecItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *MetricSpecItemsMut) Set(items ...diebase.LocatedAs[MetricSpec]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *MetricSpecItemsMut) SetValue(items ...MetricSpec) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *MetricSpecItemsMut) Append(items ...diebase.LocatedAs[MetricSpec]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *MetricSpecItemsMut) AppendValue(items ...MetricSpec) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *MetricSpecItemsMut) Replace(src diebase.LocatedAs[[]MetricSpec]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricStatusItems is the handle of a list of MetricStatus elements of an immutable die: see
+// [diefields.List].
+type MetricStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MetricStatusItems) DieValue(*[]MetricStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MetricStatusItems) Get() []MetricStatus {
+	return diefields.ListValue(&l.ListBase).([]MetricStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *MetricStatusItems) Lookup() ([]MetricStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *MetricStatusItems) At(i int) *MetricStatusDie {
+	d := new(MetricStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *MetricStatusItems) All() iter.Seq2[int, *MetricStatusDie] {
+	return func(yield func(int, *MetricStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricStatusItemsMut is the handle of a list of MetricStatus elements of a mutable die: see
+// [diefields.ListMut].
+type MetricStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MetricStatusItemsMut) DieValue(*[]MetricStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MetricStatusItemsMut) Get() []MetricStatus {
+	return diefields.ListValue(&l.ListBase).([]MetricStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *MetricStatusItemsMut) Lookup() ([]MetricStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *MetricStatusItemsMut) At(i int) *MetricStatusDieMut {
+	d := new(MetricStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *MetricStatusItemsMut) All() iter.Seq2[int, *MetricStatusDieMut] {
+	return func(yield func(int, *MetricStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *MetricStatusItemsMut) DieReadOnly() *MetricStatusItems {
+	return &MetricStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *MetricStatusItemsMut) Set(items ...diebase.LocatedAs[MetricStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *MetricStatusItemsMut) SetValue(items ...MetricStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *MetricStatusItemsMut) Append(items ...diebase.LocatedAs[MetricStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *MetricStatusItemsMut) AppendValue(items ...MetricStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *MetricStatusItemsMut) Replace(src diebase.LocatedAs[[]MetricStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HPAScalingPolicyTypeValue is the handle of a leaf of type HPAScalingPolicyType of an immutable die: see
+// [diefields.Value].
+type HPAScalingPolicyTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HPAScalingPolicyTypeValue) DieValue(*HPAScalingPolicyType) {}
+
+// Get returns a copy of the current value.
+func (v *HPAScalingPolicyTypeValue) Get() HPAScalingPolicyType {
+	return diefields.ReadValue(&v.ValueBase).(HPAScalingPolicyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HPAScalingPolicyTypeValue) Lookup() (HPAScalingPolicyType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HPAScalingPolicyTypeValueMut is the handle of a leaf of type HPAScalingPolicyType of a mutable die: see
+// [diefields.ValueMut].
+type HPAScalingPolicyTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HPAScalingPolicyTypeValueMut) DieValue(*HPAScalingPolicyType) {}
+
+// Get returns a copy of the current value.
+func (v *HPAScalingPolicyTypeValueMut) Get() HPAScalingPolicyType {
+	return diefields.ReadValue(&v.ValueBase).(HPAScalingPolicyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HPAScalingPolicyTypeValueMut) Lookup() (HPAScalingPolicyType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *HPAScalingPolicyTypeValueMut) DieReadOnly() *HPAScalingPolicyTypeValue {
+	return &HPAScalingPolicyTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *HPAScalingPolicyTypeValueMut) Set(x HPAScalingPolicyType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *HPAScalingPolicyTypeValueMut) Replace(src diebase.LocatedAs[HPAScalingPolicyType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HorizontalPodAutoscalerConditionTypeValue is the handle of a leaf of type HorizontalPodAutoscalerConditionType of an immutable die: see
+// [diefields.Value].
+type HorizontalPodAutoscalerConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerConditionTypeValue) DieValue(*HorizontalPodAutoscalerConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *HorizontalPodAutoscalerConditionTypeValue) Get() HorizontalPodAutoscalerConditionType {
+	return diefields.ReadValue(&v.ValueBase).(HorizontalPodAutoscalerConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HorizontalPodAutoscalerConditionTypeValue) Lookup() (HorizontalPodAutoscalerConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HorizontalPodAutoscalerConditionTypeValueMut is the handle of a leaf of type HorizontalPodAutoscalerConditionType of a mutable die: see
+// [diefields.ValueMut].
+type HorizontalPodAutoscalerConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerConditionTypeValueMut) DieValue(*HorizontalPodAutoscalerConditionType) {
+}
+
+// Get returns a copy of the current value.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) Get() HorizontalPodAutoscalerConditionType {
+	return diefields.ReadValue(&v.ValueBase).(HorizontalPodAutoscalerConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) Lookup() (HorizontalPodAutoscalerConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) DieReadOnly() *HorizontalPodAutoscalerConditionTypeValue {
+	return &HorizontalPodAutoscalerConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) Set(x HorizontalPodAutoscalerConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) Replace(src diebase.LocatedAs[HorizontalPodAutoscalerConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricSourceTypeValue is the handle of a leaf of type MetricSourceType of an immutable die: see
+// [diefields.Value].
+type MetricSourceTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MetricSourceTypeValue) DieValue(*MetricSourceType) {}
+
+// Get returns a copy of the current value.
+func (v *MetricSourceTypeValue) Get() MetricSourceType {
+	return diefields.ReadValue(&v.ValueBase).(MetricSourceType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MetricSourceTypeValue) Lookup() (MetricSourceType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricSourceTypeValueMut is the handle of a leaf of type MetricSourceType of a mutable die: see
+// [diefields.ValueMut].
+type MetricSourceTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MetricSourceTypeValueMut) DieValue(*MetricSourceType) {}
+
+// Get returns a copy of the current value.
+func (v *MetricSourceTypeValueMut) Get() MetricSourceType {
+	return diefields.ReadValue(&v.ValueBase).(MetricSourceType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MetricSourceTypeValueMut) Lookup() (MetricSourceType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *MetricSourceTypeValueMut) DieReadOnly() *MetricSourceTypeValue {
+	return &MetricSourceTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *MetricSourceTypeValueMut) Set(x MetricSourceType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *MetricSourceTypeValueMut) Replace(src diebase.LocatedAs[MetricSourceType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricTargetTypeValue is the handle of a leaf of type MetricTargetType of an immutable die: see
+// [diefields.Value].
+type MetricTargetTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MetricTargetTypeValue) DieValue(*MetricTargetType) {}
+
+// Get returns a copy of the current value.
+func (v *MetricTargetTypeValue) Get() MetricTargetType {
+	return diefields.ReadValue(&v.ValueBase).(MetricTargetType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MetricTargetTypeValue) Lookup() (MetricTargetType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricTargetTypeValueMut is the handle of a leaf of type MetricTargetType of a mutable die: see
+// [diefields.ValueMut].
+type MetricTargetTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MetricTargetTypeValueMut) DieValue(*MetricTargetType) {}
+
+// Get returns a copy of the current value.
+func (v *MetricTargetTypeValueMut) Get() MetricTargetType {
+	return diefields.ReadValue(&v.ValueBase).(MetricTargetType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MetricTargetTypeValueMut) Lookup() (MetricTargetType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *MetricTargetTypeValueMut) DieReadOnly() *MetricTargetTypeValue {
+	return &MetricTargetTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *MetricTargetTypeValueMut) Set(x MetricTargetType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *MetricTargetTypeValueMut) Replace(src diebase.LocatedAs[MetricTargetType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ScalingPolicySelectOptional is the handle of a pointer leaf of type ScalingPolicySelect of an immutable die: see
+// [diefields.Optional].
+type ScalingPolicySelectOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ScalingPolicySelectOptional) DieValue(**ScalingPolicySelect) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ScalingPolicySelectOptional) Get() (x ScalingPolicySelect) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ScalingPolicySelectOptional) Ptr() *ScalingPolicySelect {
+	return diefields.ReadValue(&v.ValueBase).(*ScalingPolicySelect)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ScalingPolicySelectOptional) Lookup() (ScalingPolicySelect, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ScalingPolicySelectOptionalMut is the handle of a pointer leaf of type ScalingPolicySelect of a mutable die: see
+// [diefields.OptionalMut].
+type ScalingPolicySelectOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ScalingPolicySelectOptionalMut) DieValue(**ScalingPolicySelect) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ScalingPolicySelectOptionalMut) Get() (x ScalingPolicySelect) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ScalingPolicySelectOptionalMut) Ptr() *ScalingPolicySelect {
+	return diefields.ReadValue(&v.ValueBase).(*ScalingPolicySelect)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ScalingPolicySelectOptionalMut) Lookup() (ScalingPolicySelect, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ScalingPolicySelectOptionalMut) DieReadOnly() *ScalingPolicySelectOptional {
+	return &ScalingPolicySelectOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ScalingPolicySelectOptionalMut) Set(x ScalingPolicySelect) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ScalingPolicySelectOptionalMut) Replace(src diebase.LocatedAs[*ScalingPolicySelect]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -2312,28 +4276,28 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/autoscaling/v2",
 	},
 	Tables: func() {
-		containerResourceMetricSourceFields.Get()
-		containerResourceMetricStatusFields.Get()
-		crossVersionObjectReferenceFields.Get()
-		externalMetricSourceFields.Get()
-		externalMetricStatusFields.Get()
-		hPAScalingPolicyFields.Get()
-		hPAScalingRulesFields.Get()
-		horizontalPodAutoscalerFields.Get()
-		horizontalPodAutoscalerBehaviorFields.Get()
-		horizontalPodAutoscalerConditionFields.Get()
-		horizontalPodAutoscalerSpecFields.Get()
-		horizontalPodAutoscalerStatusFields.Get()
-		metricIdentifierFields.Get()
-		metricSpecFields.Get()
-		metricStatusFields.Get()
-		metricTargetFields.Get()
-		metricValueStatusFields.Get()
-		objectMetricSourceFields.Get()
-		objectMetricStatusFields.Get()
-		podsMetricSourceFields.Get()
-		podsMetricStatusFields.Get()
-		resourceMetricSourceFields.Get()
-		resourceMetricStatusFields.Get()
+		containerResourceMetricSourceFields.Build()
+		containerResourceMetricStatusFields.Build()
+		crossVersionObjectReferenceFields.Build()
+		externalMetricSourceFields.Build()
+		externalMetricStatusFields.Build()
+		hPAScalingPolicyFields.Build()
+		hPAScalingRulesFields.Build()
+		horizontalPodAutoscalerFields.Build()
+		horizontalPodAutoscalerBehaviorFields.Build()
+		horizontalPodAutoscalerConditionFields.Build()
+		horizontalPodAutoscalerSpecFields.Build()
+		horizontalPodAutoscalerStatusFields.Build()
+		metricIdentifierFields.Build()
+		metricSpecFields.Build()
+		metricStatusFields.Build()
+		metricTargetFields.Build()
+		metricValueStatusFields.Build()
+		objectMetricSourceFields.Build()
+		objectMetricStatusFields.Build()
+		podsMetricSourceFields.Build()
+		podsMetricStatusFields.Build()
+		resourceMetricSourceFields.Build()
+		resourceMetricStatusFields.Build()
 	},
 })

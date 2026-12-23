@@ -35,13 +35,13 @@ func TestMutableIdentity(t *testing.T) {
 	for name, m := range map[string]*diecorev1.PodDieMut{
 		"of an immutable die": diecorev1.PodBlank.DieMutable(),
 		"a zero value":        {},
-		"a copy":              diecorev1.PodBlank.DieMutable().DeepCopy(),
+		"a copy":              die.DeepCopy(diecorev1.PodBlank.DieMutable()),
 	} {
 		if got := m.DieStamp(stamp); got != m {
 			t.Errorf("%s: DieStamp returned another die", name)
 		}
-		if got, err := m.DieStampAtomic(func(m *diecorev1.PodDieMut) error { return nil }); err != nil || got != m {
-			t.Errorf("%s: DieStampAtomic returned another die, %v", name, err)
+		if got, err := die.StampMutAtomic(m, func(m *diecorev1.PodDieMut) error { return nil }); err != nil || got != m {
+			t.Errorf("%s: StampMutAtomic returned another die, %v", name, err)
 		}
 		if m.Metadata().Name().Get() != "web" {
 			t.Errorf("%s: name %q", name, m.Metadata().Name().Get())
@@ -73,7 +73,7 @@ func TestDecodingResetsIntent(t *testing.T) {
 		t.Errorf("intent after decoding: %s", intent)
 	}
 	if m.Metadata().Labels().Has("stamped") || m.Metadata().Name().Get() != "web" {
-		t.Errorf("decoded %s", m.DieRelease().ObjectMeta.String())
+		t.Errorf("decoded %s", die.Release(m).ObjectMeta.String())
 	}
 
 	u := dieunstructured.BlankFor("v1", "Pod").DieMutable().DieStamp(func(m *dieunstructured.ObjectMut) {

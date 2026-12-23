@@ -28,7 +28,7 @@ import (
 // members flattened into Volume.
 func TestVolumeSourceUnionOverride(t *testing.T) {
 	stamped := corev1.VolumeBlank.DieStamp(func(d *corev1.VolumeDieMut) {
-		dietesting.NoError(t, d.DieFeed(&corev1.Volume{
+		dietesting.NoError(t, die.Feed(d, &corev1.Volume{
 			Name:         "creds",
 			VolumeSource: corev1.VolumeSource{Secret: &corev1.SecretVolumeSource{SecretName: "creds"}},
 		}))
@@ -37,7 +37,7 @@ func TestVolumeSourceUnionOverride(t *testing.T) {
 		d.EmptyDir().Medium().Set(corev1.StorageMediumMemory)
 	})
 
-	got := *v.DieRelease()
+	got := *die.Release(v)
 	if got.Secret != nil {
 		t.Errorf("setting emptyDir should clear secret, got %+v", got.Secret)
 	}

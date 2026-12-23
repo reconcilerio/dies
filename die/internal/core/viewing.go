@@ -35,11 +35,11 @@ type Binding struct {
 
 // RootOf returns the type of the root die a location is within.
 func RootOf(l Located) (reflect.Type, error) {
-	r, ok := l.(Rooted)
+	t, ok := RootTypeOf(l)
 	if !ok {
 		return nil, Errorf("die: %s is not a location within a die", l.DiePath())
 	}
-	return r.DieRootType(), nil
+	return t, nil
 }
 
 // BindingErr returns why a binding couldn't be made, if it couldn't.

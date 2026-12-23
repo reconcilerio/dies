@@ -47,7 +47,7 @@ import (
 // status subresource.
 func reconcile(ctx context.Context, c client.Client, key client.ObjectKey) error {
 	// the client decodes into the die it's given
-	actual, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	actual, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key, d)
 	})
 	if err != nil {
@@ -68,7 +68,7 @@ func reconcile(ctx context.Context, c client.Client, key client.ObjectKey) error
 		return err
 	}
 	// and the server's response
-	applied, err := status.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	applied, err := die.StampE(status, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Status().Patch(ctx, d, client.RawPatch(types.ApplyPatchType, body), client.FieldOwner("litmus"), client.ForceOwnership)
 	})
 	if err != nil {
@@ -137,7 +137,7 @@ func testReconcileAppliesOnlyWhatItOwns(t *testing.T, newClient func(t *testing.
 		}
 	}
 
-	got, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	got, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key(), d)
 	})
 	if err != nil {
@@ -149,14 +149,14 @@ func testReconcileAppliesOnlyWhatItOwns(t *testing.T, newClient func(t *testing.
 	}
 	conditions := status.Conditions()
 	if conditions.At(dieappsv1.DeploymentAvailable).Reason().Get() != "Reconciled" {
-		t.Errorf("available %+v", *conditions.At(dieappsv1.DeploymentAvailable).DieRelease())
+		t.Errorf("available %+v", *die.Release(conditions.At(dieappsv1.DeploymentAvailable)))
 	}
 	// the other owner's condition, and the spec, are as they were
 	if conditions.At(dieappsv1.DeploymentProgressing).Status().Get() != diecorev1.ConditionTrue {
-		t.Errorf("progressing %+v", *conditions.At(dieappsv1.DeploymentProgressing).DieRelease())
+		t.Errorf("progressing %+v", *die.Release(conditions.At(dieappsv1.DeploymentProgressing)))
 	}
 	if got.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" {
-		t.Errorf("spec %+v", *got.Spec().DieRelease())
+		t.Errorf("spec %+v", *die.Release(got.Spec()))
 	}
 	// each controller applied as its own field owner (the fake client does not
 	// record the subresource an apply was made to)
@@ -233,7 +233,7 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 		d.Spec().Replicas().Set(2)
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	if err := c.Apply(ctx, applied.DieMustReleaseApplyConfiguration(), client.FieldOwner("litmus")); err != nil {
+	if err := c.Apply(ctx, die.MustReleaseApplyConfiguration(applied), client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}
 	// another manager changes something else
@@ -241,18 +241,18 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	live, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	live, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key(), d)
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	obj := *live.DieRelease()
+	obj := *die.Release(live)
 	owned, err := appsv1ac.ExtractDeployment(&obj, "litmus")
 	if err != nil {
 		t.Fatal(err)
 	}
-	mine := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, d.DieFeedApplyConfiguration(owned)) })
+	mine := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedApplyConfiguration(d, owned)) })
 	got, err := die.ReleaseApplyPatch(mine)
 	if err != nil {
 		t.Fatal(err)
@@ -269,8 +269,8 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 	if !reflect.DeepEqual(g, w) {
 		t.Errorf("owned\n got %s\nwant %s", got, want)
 	}
-	if !reflect.DeepEqual(mine.DieRelease().Spec, applied.DieRelease().Spec) || mine.GetLabels() != nil {
-		t.Errorf("owned spec %+v, labels %v", mine.DieRelease().Spec, mine.GetLabels())
+	if !reflect.DeepEqual(die.Release(mine).Spec, die.Release(applied).Spec) || mine.GetLabels() != nil {
+		t.Errorf("owned spec %+v, labels %v", die.Release(mine).Spec, mine.GetLabels())
 	}
 	if live.GetLabels()["team"] != "a" {
 		t.Errorf("labels %v", live.GetLabels())
@@ -297,7 +297,7 @@ func TestApplyingAnyDie(t *testing.T) {
 		d.Metadata().Name().Set("web")
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	ac := deploy.DieMustReleaseApplyConfiguration()
+	ac := die.MustReleaseApplyConfiguration(deploy)
 	if err := c.Apply(ctx, ac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}
@@ -309,7 +309,7 @@ func TestApplyingAnyDie(t *testing.T) {
 		t.Errorf("result %s, intent %s", ac.Result(), die.Intent(applied))
 	}
 	// and of a mutable die, a mutable die
-	mac := deploy.DieMutable().DieMustReleaseApplyConfiguration()
+	mac := die.MustReleaseApplyConfiguration(deploy.DieMutable())
 	if err := c.Apply(ctx, mac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}
@@ -324,7 +324,7 @@ func TestApplyingAnyDie(t *testing.T) {
 		d.SetName("web")
 		d.Node().Field("spec").Field("replicas").Set(2)
 	})
-	wac := workload.DieMustReleaseApplyConfiguration()
+	wac := die.MustReleaseApplyConfiguration(workload)
 	if err := c.Apply(ctx, wac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}

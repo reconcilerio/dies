@@ -25,6 +25,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -66,7 +67,7 @@ import (
 // CSIStorageCapacityDie is immutable: it reads.
 // [CSIStorageCapacityDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSIStorageCapacityDie struct {
-	diebase.DieObjectBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]
+	diebase.DieBase[*CSIStorageCapacity, *CSIStorageCapacityDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -74,43 +75,231 @@ type CSIStorageCapacityDie struct {
 
 // CSIStorageCapacityDieMut is the mutable die of [CSIStorageCapacity]: see [CSIStorageCapacityDie].
 type CSIStorageCapacityDieMut struct {
-	diebase.DieObjectMutBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]
+	diebase.DieMutBase[*CSIStorageCapacity, *CSIStorageCapacityDie]
 }
 
-func (*CSIStorageCapacityDie) DieFrom(b diebase.DieBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]) *CSIStorageCapacityDie {
-	return &CSIStorageCapacityDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CSIStorageCapacityDie) DieStamp(fn func(m *CSIStorageCapacityDieMut)) *CSIStorageCapacityDie {
+	m, out := new(CSIStorageCapacityDieMut), new(CSIStorageCapacityDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CSIStorageCapacityDieMut) DieFrom(b diebase.DieMutBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]) *CSIStorageCapacityDieMut {
-	return &CSIStorageCapacityDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *CSIStorageCapacityDie) DieMutable() *CSIStorageCapacityDieMut {
+	m := new(CSIStorageCapacityDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CSIStorageCapacityBlank = diebase.BlankOf[CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut](CSIStorageCapacity{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "CSIStorageCapacity"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *CSIStorageCapacityDie) Equal(o *CSIStorageCapacityDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSIStorageCapacityDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type cSIStorageCapacityFieldsTable struct {
-	Kind              diefields.Field[*CSIStorageCapacity, string]
-	APIVersion        diefields.Field[*CSIStorageCapacity, string]
-	Metadata          diefields.Struct[*CSIStorageCapacity, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	NodeTopology      diefields.Struct[*CSIStorageCapacity, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	StorageClassName  diefields.Field[*CSIStorageCapacity, string]
-	Capacity          diefields.Field[*CSIStorageCapacity, *resource.Quantity]
-	MaximumVolumeSize diefields.Field[*CSIStorageCapacity, *resource.Quantity]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CSIStorageCapacityDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CSIStorageCapacityDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *CSIStorageCapacityDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CSIStorageCapacityDie) GetObjectMeta() metav1.Object { return d }
+func (d *CSIStorageCapacityDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *CSIStorageCapacityDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CSIStorageCapacityDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *CSIStorageCapacityDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *CSIStorageCapacityDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *CSIStorageCapacityDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *CSIStorageCapacityDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *CSIStorageCapacityDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *CSIStorageCapacityDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *CSIStorageCapacityDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *CSIStorageCapacityDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *CSIStorageCapacityDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CSIStorageCapacityDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *CSIStorageCapacityDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CSIStorageCapacityDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CSIStorageCapacityDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CSIStorageCapacityDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CSIStorageCapacityDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CSIStorageCapacityDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CSIStorageCapacityDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CSIStorageCapacityDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *CSIStorageCapacityDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *CSIStorageCapacityDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CSIStorageCapacityDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *CSIStorageCapacityDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *CSIStorageCapacityDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *CSIStorageCapacityDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CSIStorageCapacityDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CSIStorageCapacityDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CSIStorageCapacityDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var cSIStorageCapacityFields = &diefields.Table[*cSIStorageCapacityFieldsTable]{Build: func() (f *cSIStorageCapacityFieldsTable) {
-	f = new(cSIStorageCapacityFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CSIStorageCapacity, string]("kind")
-	f.APIVersion = diefields.NewField[*CSIStorageCapacity, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*CSIStorageCapacity, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.NodeTopology = diefields.NewStruct[*CSIStorageCapacity, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("nodeTopology")
-	f.StorageClassName = diefields.NewField[*CSIStorageCapacity, string]("storageClassName")
-	f.Capacity = diefields.NewField[*CSIStorageCapacity, *resource.Quantity]("capacity")
-	f.MaximumVolumeSize = diefields.NewField[*CSIStorageCapacity, *resource.Quantity]("maximumVolumeSize")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSIStorageCapacityDie) DieValue(*CSIStorageCapacity) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CSIStorageCapacityDieMut) DieStamp(fn func(m *CSIStorageCapacityDieMut)) *CSIStorageCapacityDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CSIStorageCapacityDieMut) DieReadOnly() *CSIStorageCapacityDie {
+	out := new(CSIStorageCapacityDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CSIStorageCapacityDieMut) Equal(o *CSIStorageCapacityDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSIStorageCapacityDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CSIStorageCapacityDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CSIStorageCapacityDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *CSIStorageCapacityDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CSIStorageCapacityDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *CSIStorageCapacityDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *CSIStorageCapacityDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CSIStorageCapacityDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *CSIStorageCapacityDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *CSIStorageCapacityDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *CSIStorageCapacityDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *CSIStorageCapacityDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *CSIStorageCapacityDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *CSIStorageCapacityDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *CSIStorageCapacityDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *CSIStorageCapacityDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *CSIStorageCapacityDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CSIStorageCapacityDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *CSIStorageCapacityDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CSIStorageCapacityDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CSIStorageCapacityDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CSIStorageCapacityDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CSIStorageCapacityDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CSIStorageCapacityDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CSIStorageCapacityDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CSIStorageCapacityDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *CSIStorageCapacityDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *CSIStorageCapacityDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CSIStorageCapacityDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *CSIStorageCapacityDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *CSIStorageCapacityDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *CSIStorageCapacityDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CSIStorageCapacityDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CSIStorageCapacityDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CSIStorageCapacityDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSIStorageCapacityDieMut) DieValue(*CSIStorageCapacity) {}
+
+var CSIStorageCapacityBlank = diebase.BlankOf(new(CSIStorageCapacityDie), CSIStorageCapacity{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "CSIStorageCapacity"}})
+
+var cSIStorageCapacityFields = diefields.Table{Of: (*CSIStorageCapacity)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "nodeTopology", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "storageClassName", Type: (*string)(nil)},
+	{Wire: "capacity", Type: (**resource.Quantity)(nil)},
+	{Wire: "maximumVolumeSize", Type: (**resource.Quantity)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -118,16 +307,20 @@ var cSIStorageCapacityFields = &diefields.Table[*cSIStorageCapacityFieldsTable]{
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIStorageCapacityDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIStorageCapacityFields.Get().Kind)
+func (d *CSIStorageCapacityDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIStorageCapacityDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIStorageCapacityFields.Get().APIVersion)
+func (d *CSIStorageCapacityDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata. The name has no particular meaning. It must be
@@ -140,7 +333,7 @@ func (d *CSIStorageCapacityDie) APIVersion() diefields.Value[string] {
 //
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CSIStorageCapacityDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, cSIStorageCapacityFields.Get().Metadata)
+	return diefields.Child(d, &cSIStorageCapacityFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // nodeTopology defines which nodes have access to the storage
@@ -149,7 +342,7 @@ func (d *CSIStorageCapacityDie) Metadata() *diemetav1.ObjectMetaDie {
 // storage is accessible from all nodes. This field is
 // immutable.
 func (d *CSIStorageCapacityDie) NodeTopology() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, cSIStorageCapacityFields.Get().NodeTopology)
+	return diefields.Child(d, &cSIStorageCapacityFields, 3).(*diemetav1.LabelSelectorDie)
 }
 
 // storageClassName represents the name of the StorageClass that the reported capacity applies to.
@@ -158,8 +351,10 @@ func (d *CSIStorageCapacityDie) NodeTopology() *diemetav1.LabelSelectorDie {
 // the CSIStorageCapacity object is obsolete and should be removed by its
 // creator.
 // This field is immutable.
-func (d *CSIStorageCapacityDie) StorageClassName() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIStorageCapacityFields.Get().StorageClassName)
+func (d *CSIStorageCapacityDie) StorageClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 4)
+	return v
 }
 
 // capacity is the value reported by the CSI driver in its GetCapacityResponse
@@ -170,8 +365,10 @@ func (d *CSIStorageCapacityDie) StorageClassName() diefields.Value[string] {
 // The available capacity, in bytes, of the storage that can be used
 // to provision volumes. If not set, that information is currently
 // unavailable.
-func (d *CSIStorageCapacityDie) Capacity() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, cSIStorageCapacityFields.Get().Capacity)
+func (d *CSIStorageCapacityDie) Capacity() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 5)
+	return v
 }
 
 // maximumVolumeSize is the value reported by the CSI driver in its GetCapacityResponse
@@ -184,8 +381,10 @@ func (d *CSIStorageCapacityDie) Capacity() diefields.Optional[resource.Quantity]
 // create a volume with the same parameters as those in
 // GetCapacityRequest. The corresponding value in the Kubernetes
 // API is ResourceRequirements.Requests in a volume claim.
-func (d *CSIStorageCapacityDie) MaximumVolumeSize() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, cSIStorageCapacityFields.Get().MaximumVolumeSize)
+func (d *CSIStorageCapacityDie) MaximumVolumeSize() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 6)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -193,16 +392,20 @@ func (d *CSIStorageCapacityDie) MaximumVolumeSize() diefields.Optional[resource.
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIStorageCapacityDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIStorageCapacityFields.Get().Kind)
+func (d *CSIStorageCapacityDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIStorageCapacityDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIStorageCapacityFields.Get().APIVersion)
+func (d *CSIStorageCapacityDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata. The name has no particular meaning. It must be
@@ -215,7 +418,7 @@ func (d *CSIStorageCapacityDieMut) APIVersion() diefields.ValueMut[string] {
 //
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CSIStorageCapacityDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, cSIStorageCapacityFields.Get().Metadata)
+	return diefields.ChildMut(d, &cSIStorageCapacityFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // nodeTopology defines which nodes have access to the storage
@@ -224,7 +427,7 @@ func (d *CSIStorageCapacityDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // storage is accessible from all nodes. This field is
 // immutable.
 func (d *CSIStorageCapacityDieMut) NodeTopology() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, cSIStorageCapacityFields.Get().NodeTopology)
+	return diefields.ChildMut(d, &cSIStorageCapacityFields, 3).(*diemetav1.LabelSelectorDieMut)
 }
 
 // storageClassName represents the name of the StorageClass that the reported capacity applies to.
@@ -233,8 +436,10 @@ func (d *CSIStorageCapacityDieMut) NodeTopology() *diemetav1.LabelSelectorDieMut
 // the CSIStorageCapacity object is obsolete and should be removed by its
 // creator.
 // This field is immutable.
-func (d *CSIStorageCapacityDieMut) StorageClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIStorageCapacityFields.Get().StorageClassName)
+func (d *CSIStorageCapacityDieMut) StorageClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 4)
+	return v
 }
 
 // capacity is the value reported by the CSI driver in its GetCapacityResponse
@@ -245,8 +450,10 @@ func (d *CSIStorageCapacityDieMut) StorageClassName() diefields.ValueMut[string]
 // The available capacity, in bytes, of the storage that can be used
 // to provision volumes. If not set, that information is currently
 // unavailable.
-func (d *CSIStorageCapacityDieMut) Capacity() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, cSIStorageCapacityFields.Get().Capacity)
+func (d *CSIStorageCapacityDieMut) Capacity() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 5)
+	return v
 }
 
 // maximumVolumeSize is the value reported by the CSI driver in its GetCapacityResponse
@@ -259,8 +466,10 @@ func (d *CSIStorageCapacityDieMut) Capacity() diefields.OptionalMut[resource.Qua
 // create a volume with the same parameters as those in
 // GetCapacityRequest. The corresponding value in the Kubernetes
 // API is ResourceRequirements.Requests in a volume claim.
-func (d *CSIStorageCapacityDieMut) MaximumVolumeSize() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, cSIStorageCapacityFields.Get().MaximumVolumeSize)
+func (d *CSIStorageCapacityDieMut) MaximumVolumeSize() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 6)
+	return v
 }
 
 // CSIStorageCapacityList is a collection of CSIStorageCapacity objects.
@@ -296,7 +505,7 @@ func NewCSIStorageCapacityListMut(items ...*CSIStorageCapacityDieMut) *CSIStorag
 // VolumeAttachmentDie is immutable: it reads.
 // [VolumeAttachmentDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentDie struct {
-	diebase.DieObjectBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]
+	diebase.DieBase[*VolumeAttachment, *VolumeAttachmentDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -304,39 +513,217 @@ type VolumeAttachmentDie struct {
 
 // VolumeAttachmentDieMut is the mutable die of [VolumeAttachment]: see [VolumeAttachmentDie].
 type VolumeAttachmentDieMut struct {
-	diebase.DieObjectMutBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]
+	diebase.DieMutBase[*VolumeAttachment, *VolumeAttachmentDie]
 }
 
-func (*VolumeAttachmentDie) DieFrom(b diebase.DieBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]) *VolumeAttachmentDie {
-	return &VolumeAttachmentDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeAttachmentDie) DieStamp(fn func(m *VolumeAttachmentDieMut)) *VolumeAttachmentDie {
+	m, out := new(VolumeAttachmentDieMut), new(VolumeAttachmentDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeAttachmentDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]) *VolumeAttachmentDieMut {
-	return &VolumeAttachmentDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeAttachmentDie) DieMutable() *VolumeAttachmentDieMut {
+	m := new(VolumeAttachmentDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeAttachmentBlank = diebase.BlankOf[VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut](VolumeAttachment{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "VolumeAttachment"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentDie) Equal(o *VolumeAttachmentDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type volumeAttachmentFieldsTable struct {
-	Kind       diefields.Field[*VolumeAttachment, string]
-	APIVersion diefields.Field[*VolumeAttachment, string]
-	Metadata   diefields.Struct[*VolumeAttachment, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*VolumeAttachment, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
-	Status     diefields.Struct[*VolumeAttachment, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeAttachmentDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *VolumeAttachmentDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *VolumeAttachmentDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *VolumeAttachmentDie) GetObjectMeta() metav1.Object { return d }
+func (d *VolumeAttachmentDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *VolumeAttachmentDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *VolumeAttachmentDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *VolumeAttachmentDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *VolumeAttachmentDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *VolumeAttachmentDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *VolumeAttachmentDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *VolumeAttachmentDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *VolumeAttachmentDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *VolumeAttachmentDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *VolumeAttachmentDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *VolumeAttachmentDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *VolumeAttachmentDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *VolumeAttachmentDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *VolumeAttachmentDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *VolumeAttachmentDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *VolumeAttachmentDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *VolumeAttachmentDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *VolumeAttachmentDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *VolumeAttachmentDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *VolumeAttachmentDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *VolumeAttachmentDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *VolumeAttachmentDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *VolumeAttachmentDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *VolumeAttachmentDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *VolumeAttachmentDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *VolumeAttachmentDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *VolumeAttachmentDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *VolumeAttachmentDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *VolumeAttachmentDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var volumeAttachmentFields = &diefields.Table[*volumeAttachmentFieldsTable]{Build: func() (f *volumeAttachmentFieldsTable) {
-	f = new(volumeAttachmentFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*VolumeAttachment, string]("kind")
-	f.APIVersion = diefields.NewField[*VolumeAttachment, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*VolumeAttachment, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*VolumeAttachment, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*VolumeAttachment, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentDie) DieValue(*VolumeAttachment) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeAttachmentDieMut) DieStamp(fn func(m *VolumeAttachmentDieMut)) *VolumeAttachmentDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeAttachmentDieMut) DieReadOnly() *VolumeAttachmentDie {
+	out := new(VolumeAttachmentDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentDieMut) Equal(o *VolumeAttachmentDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeAttachmentDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *VolumeAttachmentDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *VolumeAttachmentDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *VolumeAttachmentDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *VolumeAttachmentDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *VolumeAttachmentDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *VolumeAttachmentDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *VolumeAttachmentDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *VolumeAttachmentDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *VolumeAttachmentDieMut) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *VolumeAttachmentDieMut) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *VolumeAttachmentDieMut) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *VolumeAttachmentDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *VolumeAttachmentDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *VolumeAttachmentDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *VolumeAttachmentDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *VolumeAttachmentDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *VolumeAttachmentDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *VolumeAttachmentDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *VolumeAttachmentDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *VolumeAttachmentDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *VolumeAttachmentDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *VolumeAttachmentDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *VolumeAttachmentDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *VolumeAttachmentDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *VolumeAttachmentDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *VolumeAttachmentDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *VolumeAttachmentDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *VolumeAttachmentDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *VolumeAttachmentDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *VolumeAttachmentDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *VolumeAttachmentDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *VolumeAttachmentDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *VolumeAttachmentDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentDieMut) DieValue(*VolumeAttachment) {}
+
+var VolumeAttachmentBlank = diebase.BlankOf(new(VolumeAttachmentDie), VolumeAttachment{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "VolumeAttachment"}})
+
+var volumeAttachmentFields = diefields.Table{Of: (*VolumeAttachment)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*VolumeAttachmentSpecDie)(nil), DieMut: (*VolumeAttachmentSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*VolumeAttachmentStatusDie)(nil), DieMut: (*VolumeAttachmentStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -344,35 +731,39 @@ var volumeAttachmentFields = &diefields.Table[*volumeAttachmentFieldsTable]{Buil
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttachmentDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentFields.Get().Kind)
+func (d *VolumeAttachmentDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttachmentDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentFields.Get().APIVersion)
+func (d *VolumeAttachmentDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttachmentDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, volumeAttachmentFields.Get().Metadata)
+	return diefields.Child(d, &volumeAttachmentFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec represents specification of the desired attach/detach volume behavior.
 // Populated by the Kubernetes system.
 func (d *VolumeAttachmentDie) Spec() *VolumeAttachmentSpecDie {
-	return diefields.Child(d, volumeAttachmentFields.Get().Spec)
+	return diefields.Child(d, &volumeAttachmentFields, 3).(*VolumeAttachmentSpecDie)
 }
 
 // status represents status of the VolumeAttachment request.
 // Populated by the entity completing the attach or detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentDie) Status() *VolumeAttachmentStatusDie {
-	return diefields.Child(d, volumeAttachmentFields.Get().Status)
+	return diefields.Child(d, &volumeAttachmentFields, 4).(*VolumeAttachmentStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -380,35 +771,39 @@ func (d *VolumeAttachmentDie) Status() *VolumeAttachmentStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttachmentDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentFields.Get().Kind)
+func (d *VolumeAttachmentDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttachmentDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentFields.Get().APIVersion)
+func (d *VolumeAttachmentDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttachmentDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, volumeAttachmentFields.Get().Metadata)
+	return diefields.ChildMut(d, &volumeAttachmentFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec represents specification of the desired attach/detach volume behavior.
 // Populated by the Kubernetes system.
 func (d *VolumeAttachmentDieMut) Spec() *VolumeAttachmentSpecDieMut {
-	return diefields.ChildMut(d, volumeAttachmentFields.Get().Spec)
+	return diefields.ChildMut(d, &volumeAttachmentFields, 3).(*VolumeAttachmentSpecDieMut)
 }
 
 // status represents status of the VolumeAttachment request.
 // Populated by the entity completing the attach or detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentDieMut) Status() *VolumeAttachmentStatusDieMut {
-	return diefields.ChildMut(d, volumeAttachmentFields.Get().Status)
+	return diefields.ChildMut(d, &volumeAttachmentFields, 4).(*VolumeAttachmentStatusDieMut)
 }
 
 // VolumeAttachmentList is a collection of VolumeAttachment objects.
@@ -444,7 +839,7 @@ func NewVolumeAttachmentListMut(items ...*VolumeAttachmentDieMut) *VolumeAttachm
 // VolumeAttachmentSourceDie is immutable: it reads.
 // [VolumeAttachmentSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentSourceDie struct {
-	diebase.DieBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
+	diebase.DieBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -452,38 +847,85 @@ type VolumeAttachmentSourceDie struct {
 
 // VolumeAttachmentSourceDieMut is the mutable die of [VolumeAttachmentSource]: see [VolumeAttachmentSourceDie].
 type VolumeAttachmentSourceDieMut struct {
-	diebase.DieMutBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
+	diebase.DieMutBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie]
 }
 
-func (*VolumeAttachmentSourceDie) DieFrom(b diebase.DieBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]) *VolumeAttachmentSourceDie {
-	return &VolumeAttachmentSourceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeAttachmentSourceDie) DieStamp(fn func(m *VolumeAttachmentSourceDieMut)) *VolumeAttachmentSourceDie {
+	m, out := new(VolumeAttachmentSourceDieMut), new(VolumeAttachmentSourceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeAttachmentSourceDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]) *VolumeAttachmentSourceDieMut {
-	return &VolumeAttachmentSourceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeAttachmentSourceDie) DieMutable() *VolumeAttachmentSourceDieMut {
+	m := new(VolumeAttachmentSourceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeAttachmentSourceBlank = diebase.Blank[VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttachmentSourceFieldsTable struct {
-	PersistentVolumeName diefields.Field[*VolumeAttachmentSource, *string]
-	InlineVolumeSpec     diefields.Struct[*VolumeAttachmentSource, *diecorev1.PersistentVolumeSpecDie, *diecorev1.PersistentVolumeSpecDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentSourceDie) Equal(o *VolumeAttachmentSourceDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var volumeAttachmentSourceFields = &diefields.Table[*volumeAttachmentSourceFieldsTable]{Build: func() (f *volumeAttachmentSourceFieldsTable) {
-	f = new(volumeAttachmentSourceFieldsTable)
-	_ = annotated
-	f.PersistentVolumeName = diefields.NewField[*VolumeAttachmentSource, *string]("persistentVolumeName")
-	f.InlineVolumeSpec = diefields.NewStruct[*VolumeAttachmentSource, *diecorev1.PersistentVolumeSpecDie, *diecorev1.PersistentVolumeSpecDieMut]("inlineVolumeSpec")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentSourceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeAttachmentSourceDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentSourceDie) DieValue(*VolumeAttachmentSource) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeAttachmentSourceDieMut) DieStamp(fn func(m *VolumeAttachmentSourceDieMut)) *VolumeAttachmentSourceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeAttachmentSourceDieMut) DieReadOnly() *VolumeAttachmentSourceDie {
+	out := new(VolumeAttachmentSourceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentSourceDieMut) Equal(o *VolumeAttachmentSourceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentSourceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeAttachmentSourceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentSourceDieMut) DieValue(*VolumeAttachmentSource) {}
+
+var VolumeAttachmentSourceBlank = diebase.BlankOf(new(VolumeAttachmentSourceDie), nil)
+
+var volumeAttachmentSourceFields = diefields.Table{Of: (*VolumeAttachmentSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "persistentVolumeName", Type: (**string)(nil)},
+	{Wire: "inlineVolumeSpec", Kind: diefields.Struct, Die: (*diecorev1.PersistentVolumeSpecDie)(nil), DieMut: (*diecorev1.PersistentVolumeSpecDieMut)(nil)},
 }}
 
 // persistentVolumeName represents the name of the persistent volume to attach.
-func (d *VolumeAttachmentSourceDie) PersistentVolumeName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, volumeAttachmentSourceFields.Get().PersistentVolumeName)
+func (d *VolumeAttachmentSourceDie) PersistentVolumeName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSourceFields, 0)
+	return v
 }
 
 // inlineVolumeSpec contains all the information necessary to attach
@@ -493,12 +935,14 @@ func (d *VolumeAttachmentSourceDie) PersistentVolumeName() diefields.Optional[st
 // PersistentVolumeSpec. This field is alpha-level and is only
 // honored by servers that enabled the CSIMigration feature.
 func (d *VolumeAttachmentSourceDie) InlineVolumeSpec() *diecorev1.PersistentVolumeSpecDie {
-	return diefields.Child(d, volumeAttachmentSourceFields.Get().InlineVolumeSpec)
+	return diefields.Child(d, &volumeAttachmentSourceFields, 1).(*diecorev1.PersistentVolumeSpecDie)
 }
 
 // persistentVolumeName represents the name of the persistent volume to attach.
-func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, volumeAttachmentSourceFields.Get().PersistentVolumeName)
+func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSourceFields, 0)
+	return v
 }
 
 // inlineVolumeSpec contains all the information necessary to attach
@@ -508,7 +952,7 @@ func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() diefields.Optional
 // PersistentVolumeSpec. This field is alpha-level and is only
 // honored by servers that enabled the CSIMigration feature.
 func (d *VolumeAttachmentSourceDieMut) InlineVolumeSpec() *diecorev1.PersistentVolumeSpecDieMut {
-	return diefields.ChildMut(d, volumeAttachmentSourceFields.Get().InlineVolumeSpec)
+	return diefields.ChildMut(d, &volumeAttachmentSourceFields, 1).(*diecorev1.PersistentVolumeSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -519,7 +963,7 @@ func (d *VolumeAttachmentSourceDieMut) InlineVolumeSpec() *diecorev1.PersistentV
 // VolumeAttachmentSpecDie is immutable: it reads.
 // [VolumeAttachmentSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentSpecDie struct {
-	diebase.DieBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
+	diebase.DieBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -527,67 +971,115 @@ type VolumeAttachmentSpecDie struct {
 
 // VolumeAttachmentSpecDieMut is the mutable die of [VolumeAttachmentSpec]: see [VolumeAttachmentSpecDie].
 type VolumeAttachmentSpecDieMut struct {
-	diebase.DieMutBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
+	diebase.DieMutBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie]
 }
 
-func (*VolumeAttachmentSpecDie) DieFrom(b diebase.DieBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]) *VolumeAttachmentSpecDie {
-	return &VolumeAttachmentSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeAttachmentSpecDie) DieStamp(fn func(m *VolumeAttachmentSpecDieMut)) *VolumeAttachmentSpecDie {
+	m, out := new(VolumeAttachmentSpecDieMut), new(VolumeAttachmentSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeAttachmentSpecDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]) *VolumeAttachmentSpecDieMut {
-	return &VolumeAttachmentSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeAttachmentSpecDie) DieMutable() *VolumeAttachmentSpecDieMut {
+	m := new(VolumeAttachmentSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeAttachmentSpecBlank = diebase.Blank[VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentSpecDie) Equal(o *VolumeAttachmentSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type volumeAttachmentSpecFieldsTable struct {
-	Attacher diefields.Field[*VolumeAttachmentSpec, string]
-	Source   diefields.Struct[*VolumeAttachmentSpec, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
-	NodeName diefields.Field[*VolumeAttachmentSpec, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeAttachmentSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentSpecDie) DieValue(*VolumeAttachmentSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeAttachmentSpecDieMut) DieStamp(fn func(m *VolumeAttachmentSpecDieMut)) *VolumeAttachmentSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var volumeAttachmentSpecFields = &diefields.Table[*volumeAttachmentSpecFieldsTable]{Build: func() (f *volumeAttachmentSpecFieldsTable) {
-	f = new(volumeAttachmentSpecFieldsTable)
-	_ = annotated
-	f.Attacher = diefields.NewField[*VolumeAttachmentSpec, string]("attacher")
-	f.Source = diefields.NewStruct[*VolumeAttachmentSpec, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]("source")
-	f.NodeName = diefields.NewField[*VolumeAttachmentSpec, string]("nodeName")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeAttachmentSpecDieMut) DieReadOnly() *VolumeAttachmentSpecDie {
+	out := new(VolumeAttachmentSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentSpecDieMut) Equal(o *VolumeAttachmentSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeAttachmentSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentSpecDieMut) DieValue(*VolumeAttachmentSpec) {}
+
+var VolumeAttachmentSpecBlank = diebase.BlankOf(new(VolumeAttachmentSpecDie), nil)
+
+var volumeAttachmentSpecFields = diefields.Table{Of: (*VolumeAttachmentSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "attacher", Type: (*string)(nil)},
+	{Wire: "source", Kind: diefields.Struct, Die: (*VolumeAttachmentSourceDie)(nil), DieMut: (*VolumeAttachmentSourceDieMut)(nil)},
+	{Wire: "nodeName", Type: (*string)(nil)},
 }}
 
 // attacher indicates the name of the volume driver that MUST handle this
 // request. This is the name returned by GetPluginName().
-func (d *VolumeAttachmentSpecDie) Attacher() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentSpecFields.Get().Attacher)
+func (d *VolumeAttachmentSpecDie) Attacher() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 0)
+	return v
 }
 
 // source represents the volume that should be attached.
 func (d *VolumeAttachmentSpecDie) Source() *VolumeAttachmentSourceDie {
-	return diefields.Child(d, volumeAttachmentSpecFields.Get().Source)
+	return diefields.Child(d, &volumeAttachmentSpecFields, 1).(*VolumeAttachmentSourceDie)
 }
 
 // nodeName represents the node that the volume should be attached to.
-func (d *VolumeAttachmentSpecDie) NodeName() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentSpecFields.Get().NodeName)
+func (d *VolumeAttachmentSpecDie) NodeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 2)
+	return v
 }
 
 // attacher indicates the name of the volume driver that MUST handle this
 // request. This is the name returned by GetPluginName().
-func (d *VolumeAttachmentSpecDieMut) Attacher() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentSpecFields.Get().Attacher)
+func (d *VolumeAttachmentSpecDieMut) Attacher() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 0)
+	return v
 }
 
 // source represents the volume that should be attached.
 func (d *VolumeAttachmentSpecDieMut) Source() *VolumeAttachmentSourceDieMut {
-	return diefields.ChildMut(d, volumeAttachmentSpecFields.Get().Source)
+	return diefields.ChildMut(d, &volumeAttachmentSpecFields, 1).(*VolumeAttachmentSourceDieMut)
 }
 
 // nodeName represents the node that the volume should be attached to.
-func (d *VolumeAttachmentSpecDieMut) NodeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentSpecFields.Get().NodeName)
+func (d *VolumeAttachmentSpecDieMut) NodeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -598,7 +1090,7 @@ func (d *VolumeAttachmentSpecDieMut) NodeName() diefields.ValueMut[string] {
 // VolumeAttachmentStatusDie is immutable: it reads.
 // [VolumeAttachmentStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentStatusDie struct {
-	diebase.DieBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
+	diebase.DieBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -606,44 +1098,89 @@ type VolumeAttachmentStatusDie struct {
 
 // VolumeAttachmentStatusDieMut is the mutable die of [VolumeAttachmentStatus]: see [VolumeAttachmentStatusDie].
 type VolumeAttachmentStatusDieMut struct {
-	diebase.DieMutBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
+	diebase.DieMutBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie]
 }
 
-func (*VolumeAttachmentStatusDie) DieFrom(b diebase.DieBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]) *VolumeAttachmentStatusDie {
-	return &VolumeAttachmentStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeAttachmentStatusDie) DieStamp(fn func(m *VolumeAttachmentStatusDieMut)) *VolumeAttachmentStatusDie {
+	m, out := new(VolumeAttachmentStatusDieMut), new(VolumeAttachmentStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeAttachmentStatusDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]) *VolumeAttachmentStatusDieMut {
-	return &VolumeAttachmentStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeAttachmentStatusDie) DieMutable() *VolumeAttachmentStatusDieMut {
+	m := new(VolumeAttachmentStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeAttachmentStatusBlank = diebase.Blank[VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttachmentStatusFieldsTable struct {
-	Attached           diefields.Field[*VolumeAttachmentStatus, bool]
-	AttachmentMetadata diefields.MapField[*VolumeAttachmentStatus, string, string]
-	AttachError        diefields.Struct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]
-	DetachError        diefields.Struct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentStatusDie) Equal(o *VolumeAttachmentStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var volumeAttachmentStatusFields = &diefields.Table[*volumeAttachmentStatusFieldsTable]{Build: func() (f *volumeAttachmentStatusFieldsTable) {
-	f = new(volumeAttachmentStatusFieldsTable)
-	_ = annotated
-	f.Attached = diefields.NewField[*VolumeAttachmentStatus, bool]("attached")
-	f.AttachmentMetadata = diefields.NewMap[*VolumeAttachmentStatus, string, string]("attachmentMetadata")
-	f.AttachError = diefields.NewStruct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]("attachError")
-	f.DetachError = diefields.NewStruct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]("detachError")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeAttachmentStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentStatusDie) DieValue(*VolumeAttachmentStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeAttachmentStatusDieMut) DieStamp(fn func(m *VolumeAttachmentStatusDieMut)) *VolumeAttachmentStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeAttachmentStatusDieMut) DieReadOnly() *VolumeAttachmentStatusDie {
+	out := new(VolumeAttachmentStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentStatusDieMut) Equal(o *VolumeAttachmentStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeAttachmentStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentStatusDieMut) DieValue(*VolumeAttachmentStatus) {}
+
+var VolumeAttachmentStatusBlank = diebase.BlankOf(new(VolumeAttachmentStatusDie), nil)
+
+var volumeAttachmentStatusFields = diefields.Table{Of: (*VolumeAttachmentStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "attached", Type: (*bool)(nil)},
+	{Wire: "attachmentMetadata", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "attachError", Kind: diefields.Struct, Die: (*VolumeErrorDie)(nil), DieMut: (*VolumeErrorDieMut)(nil)},
+	{Wire: "detachError", Kind: diefields.Struct, Die: (*VolumeErrorDie)(nil), DieMut: (*VolumeErrorDieMut)(nil)},
 }}
 
 // attached indicates the volume is successfully attached.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDie) Attached() diefields.Value[bool] {
-	return diefields.ValueOf(d, volumeAttachmentStatusFields.Get().Attached)
+func (d *VolumeAttachmentStatusDie) Attached() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentStatusFields, 0)
+	return v
 }
 
 // attachmentMetadata is populated with any
@@ -651,29 +1188,33 @@ func (d *VolumeAttachmentStatusDie) Attached() diefields.Value[bool] {
 // into subsequent WaitForAttach or Mount calls.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDie) AttachmentMetadata() *diefields.Map[string, string] {
-	return diefields.MapOf(d, volumeAttachmentStatusFields.Get().AttachmentMetadata)
+func (d *VolumeAttachmentStatusDie) AttachmentMetadata() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttachmentStatusFields, 1)
+	return m
 }
 
 // attachError represents the last error encountered during attach operation, if any.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDie) AttachError() *VolumeErrorDie {
-	return diefields.Child(d, volumeAttachmentStatusFields.Get().AttachError)
+	return diefields.Child(d, &volumeAttachmentStatusFields, 2).(*VolumeErrorDie)
 }
 
 // detachError represents the last error encountered during detach operation, if any.
 // This field must only be set by the entity completing the detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDie) DetachError() *VolumeErrorDie {
-	return diefields.Child(d, volumeAttachmentStatusFields.Get().DetachError)
+	return diefields.Child(d, &volumeAttachmentStatusFields, 3).(*VolumeErrorDie)
 }
 
 // attached indicates the volume is successfully attached.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDieMut) Attached() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, volumeAttachmentStatusFields.Get().Attached)
+func (d *VolumeAttachmentStatusDieMut) Attached() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentStatusFields, 0)
+	return v
 }
 
 // attachmentMetadata is populated with any
@@ -681,22 +1222,24 @@ func (d *VolumeAttachmentStatusDieMut) Attached() diefields.ValueMut[bool] {
 // into subsequent WaitForAttach or Mount calls.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDieMut) AttachmentMetadata() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, volumeAttachmentStatusFields.Get().AttachmentMetadata)
+func (d *VolumeAttachmentStatusDieMut) AttachmentMetadata() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttachmentStatusFields, 1)
+	return m
 }
 
 // attachError represents the last error encountered during attach operation, if any.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDieMut) AttachError() *VolumeErrorDieMut {
-	return diefields.ChildMut(d, volumeAttachmentStatusFields.Get().AttachError)
+	return diefields.ChildMut(d, &volumeAttachmentStatusFields, 2).(*VolumeErrorDieMut)
 }
 
 // detachError represents the last error encountered during detach operation, if any.
 // This field must only be set by the entity completing the detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDieMut) DetachError() *VolumeErrorDieMut {
-	return diefields.ChildMut(d, volumeAttachmentStatusFields.Get().DetachError)
+	return diefields.ChildMut(d, &volumeAttachmentStatusFields, 3).(*VolumeErrorDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -709,7 +1252,7 @@ func (d *VolumeAttachmentStatusDieMut) DetachError() *VolumeErrorDieMut {
 // VolumeAttributesClassDie is immutable: it reads.
 // [VolumeAttributesClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttributesClassDie struct {
-	diebase.DieObjectBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]
+	diebase.DieBase[*VolumeAttributesClass, *VolumeAttributesClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -717,39 +1260,247 @@ type VolumeAttributesClassDie struct {
 
 // VolumeAttributesClassDieMut is the mutable die of [VolumeAttributesClass]: see [VolumeAttributesClassDie].
 type VolumeAttributesClassDieMut struct {
-	diebase.DieObjectMutBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]
+	diebase.DieMutBase[*VolumeAttributesClass, *VolumeAttributesClassDie]
 }
 
-func (*VolumeAttributesClassDie) DieFrom(b diebase.DieBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]) *VolumeAttributesClassDie {
-	return &VolumeAttributesClassDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeAttributesClassDie) DieStamp(fn func(m *VolumeAttributesClassDieMut)) *VolumeAttributesClassDie {
+	m, out := new(VolumeAttributesClassDieMut), new(VolumeAttributesClassDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeAttributesClassDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]) *VolumeAttributesClassDieMut {
-	return &VolumeAttributesClassDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeAttributesClassDie) DieMutable() *VolumeAttributesClassDieMut {
+	m := new(VolumeAttributesClassDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeAttributesClassBlank = diebase.BlankOf[VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut](VolumeAttributesClass{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "VolumeAttributesClass"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttributesClassFieldsTable struct {
-	Kind       diefields.Field[*VolumeAttributesClass, string]
-	APIVersion diefields.Field[*VolumeAttributesClass, string]
-	Metadata   diefields.Struct[*VolumeAttributesClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	DriverName diefields.Field[*VolumeAttributesClass, string]
-	Parameters diefields.MapField[*VolumeAttributesClass, string, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttributesClassDie) Equal(o *VolumeAttributesClassDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var volumeAttributesClassFields = &diefields.Table[*volumeAttributesClassFieldsTable]{Build: func() (f *volumeAttributesClassFieldsTable) {
-	f = new(volumeAttributesClassFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*VolumeAttributesClass, string]("kind")
-	f.APIVersion = diefields.NewField[*VolumeAttributesClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*VolumeAttributesClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.DriverName = diefields.NewField[*VolumeAttributesClass, string]("driverName")
-	f.Parameters = diefields.NewMap[*VolumeAttributesClass, string, string]("parameters")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttributesClassDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeAttributesClassDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *VolumeAttributesClassDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *VolumeAttributesClassDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *VolumeAttributesClassDie) GetObjectMeta() metav1.Object { return d }
+func (d *VolumeAttributesClassDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *VolumeAttributesClassDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *VolumeAttributesClassDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *VolumeAttributesClassDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *VolumeAttributesClassDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *VolumeAttributesClassDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *VolumeAttributesClassDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *VolumeAttributesClassDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *VolumeAttributesClassDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *VolumeAttributesClassDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *VolumeAttributesClassDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *VolumeAttributesClassDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *VolumeAttributesClassDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *VolumeAttributesClassDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *VolumeAttributesClassDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *VolumeAttributesClassDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *VolumeAttributesClassDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *VolumeAttributesClassDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *VolumeAttributesClassDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *VolumeAttributesClassDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *VolumeAttributesClassDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *VolumeAttributesClassDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *VolumeAttributesClassDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *VolumeAttributesClassDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *VolumeAttributesClassDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *VolumeAttributesClassDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *VolumeAttributesClassDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *VolumeAttributesClassDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *VolumeAttributesClassDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *VolumeAttributesClassDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttributesClassDie) DieValue(*VolumeAttributesClass) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeAttributesClassDieMut) DieStamp(fn func(m *VolumeAttributesClassDieMut)) *VolumeAttributesClassDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeAttributesClassDieMut) DieReadOnly() *VolumeAttributesClassDie {
+	out := new(VolumeAttributesClassDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttributesClassDieMut) Equal(o *VolumeAttributesClassDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttributesClassDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeAttributesClassDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *VolumeAttributesClassDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *VolumeAttributesClassDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *VolumeAttributesClassDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *VolumeAttributesClassDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *VolumeAttributesClassDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *VolumeAttributesClassDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *VolumeAttributesClassDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *VolumeAttributesClassDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *VolumeAttributesClassDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *VolumeAttributesClassDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *VolumeAttributesClassDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *VolumeAttributesClassDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *VolumeAttributesClassDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *VolumeAttributesClassDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *VolumeAttributesClassDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *VolumeAttributesClassDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *VolumeAttributesClassDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *VolumeAttributesClassDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *VolumeAttributesClassDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *VolumeAttributesClassDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *VolumeAttributesClassDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *VolumeAttributesClassDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *VolumeAttributesClassDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *VolumeAttributesClassDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *VolumeAttributesClassDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *VolumeAttributesClassDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *VolumeAttributesClassDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *VolumeAttributesClassDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *VolumeAttributesClassDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *VolumeAttributesClassDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *VolumeAttributesClassDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *VolumeAttributesClassDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *VolumeAttributesClassDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttributesClassDieMut) DieValue(*VolumeAttributesClass) {}
+
+var VolumeAttributesClassBlank = diebase.BlankOf(new(VolumeAttributesClassDie), VolumeAttributesClass{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "VolumeAttributesClass"}})
+
+var volumeAttributesClassFields = diefields.Table{Of: (*VolumeAttributesClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "driverName", Type: (*string)(nil)},
+	{Wire: "parameters", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -757,28 +1508,34 @@ var volumeAttributesClassFields = &diefields.Table[*volumeAttributesClassFieldsT
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttributesClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttributesClassFields.Get().Kind)
+func (d *VolumeAttributesClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttributesClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttributesClassFields.Get().APIVersion)
+func (d *VolumeAttributesClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttributesClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, volumeAttributesClassFields.Get().Metadata)
+	return diefields.Child(d, &volumeAttributesClassFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // driverName is the name of the CSI driver
 // This field is immutable.
-func (d *VolumeAttributesClassDie) DriverName() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttributesClassFields.Get().DriverName)
+func (d *VolumeAttributesClassDie) DriverName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 3)
+	return v
 }
 
 // parameters hold volume attributes defined by the CSI driver. These values
@@ -794,8 +1551,10 @@ func (d *VolumeAttributesClassDie) DriverName() diefields.Value[string] {
 // a cumulative max size of 256K. If the CSI driver rejects invalid parameters,
 // the target PersistentVolumeClaim will be set to an "Infeasible" state in the
 // modifyVolumeStatus field.
-func (d *VolumeAttributesClassDie) Parameters() *diefields.Map[string, string] {
-	return diefields.MapOf(d, volumeAttributesClassFields.Get().Parameters)
+func (d *VolumeAttributesClassDie) Parameters() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttributesClassFields, 4)
+	return m
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -803,28 +1562,34 @@ func (d *VolumeAttributesClassDie) Parameters() *diefields.Map[string, string] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttributesClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttributesClassFields.Get().Kind)
+func (d *VolumeAttributesClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttributesClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttributesClassFields.Get().APIVersion)
+func (d *VolumeAttributesClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttributesClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, volumeAttributesClassFields.Get().Metadata)
+	return diefields.ChildMut(d, &volumeAttributesClassFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // driverName is the name of the CSI driver
 // This field is immutable.
-func (d *VolumeAttributesClassDieMut) DriverName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttributesClassFields.Get().DriverName)
+func (d *VolumeAttributesClassDieMut) DriverName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 3)
+	return v
 }
 
 // parameters hold volume attributes defined by the CSI driver. These values
@@ -840,8 +1605,10 @@ func (d *VolumeAttributesClassDieMut) DriverName() diefields.ValueMut[string] {
 // a cumulative max size of 256K. If the CSI driver rejects invalid parameters,
 // the target PersistentVolumeClaim will be set to an "Infeasible" state in the
 // modifyVolumeStatus field.
-func (d *VolumeAttributesClassDieMut) Parameters() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, volumeAttributesClassFields.Get().Parameters)
+func (d *VolumeAttributesClassDieMut) Parameters() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttributesClassFields, 4)
+	return m
 }
 
 // VolumeAttributesClassList is a collection of VolumeAttributesClass objects.
@@ -874,7 +1641,7 @@ func NewVolumeAttributesClassListMut(items ...*VolumeAttributesClassDieMut) *Vol
 // VolumeErrorDie is immutable: it reads.
 // [VolumeErrorDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeErrorDie struct {
-	diebase.DieBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]
+	diebase.DieBase[*VolumeError, *VolumeErrorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -882,73 +1649,121 @@ type VolumeErrorDie struct {
 
 // VolumeErrorDieMut is the mutable die of [VolumeError]: see [VolumeErrorDie].
 type VolumeErrorDieMut struct {
-	diebase.DieMutBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]
+	diebase.DieMutBase[*VolumeError, *VolumeErrorDie]
 }
 
-func (*VolumeErrorDie) DieFrom(b diebase.DieBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]) *VolumeErrorDie {
-	return &VolumeErrorDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeErrorDie) DieStamp(fn func(m *VolumeErrorDieMut)) *VolumeErrorDie {
+	m, out := new(VolumeErrorDieMut), new(VolumeErrorDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeErrorDieMut) DieFrom(b diebase.DieMutBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]) *VolumeErrorDieMut {
-	return &VolumeErrorDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeErrorDie) DieMutable() *VolumeErrorDieMut {
+	m := new(VolumeErrorDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeErrorBlank = diebase.Blank[VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeErrorDie) Equal(o *VolumeErrorDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeErrorDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type volumeErrorFieldsTable struct {
-	Time      diefields.Field[*VolumeError, diemetav1.Time]
-	Message   diefields.Field[*VolumeError, string]
-	ErrorCode diefields.Field[*VolumeError, *int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeErrorDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeErrorDie) DieValue(*VolumeError) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeErrorDieMut) DieStamp(fn func(m *VolumeErrorDieMut)) *VolumeErrorDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var volumeErrorFields = &diefields.Table[*volumeErrorFieldsTable]{Build: func() (f *volumeErrorFieldsTable) {
-	f = new(volumeErrorFieldsTable)
-	_ = annotated
-	f.Time = diefields.NewField[*VolumeError, diemetav1.Time]("time")
-	f.Message = diefields.NewField[*VolumeError, string]("message")
-	f.ErrorCode = diefields.NewField[*VolumeError, *int32]("errorCode")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeErrorDieMut) DieReadOnly() *VolumeErrorDie {
+	out := new(VolumeErrorDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeErrorDieMut) Equal(o *VolumeErrorDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeErrorDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeErrorDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeErrorDieMut) DieValue(*VolumeError) {}
+
+var VolumeErrorBlank = diebase.BlankOf(new(VolumeErrorDie), nil)
+
+var volumeErrorFields = diefields.Table{Of: (*VolumeError)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "time", Type: (*diemetav1.Time)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "errorCode", Type: (**int32)(nil)},
 }}
 
 // time represents the time the error was encountered.
-func (d *VolumeErrorDie) Time() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, volumeErrorFields.Get().Time)
+func (d *VolumeErrorDie) Time() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 0)
+	return v
 }
 
 // message represents the error encountered during Attach or Detach operation.
 // This string maybe logged, so it should not contain sensitive
 // information.
-func (d *VolumeErrorDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeErrorFields.Get().Message)
+func (d *VolumeErrorDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 1)
+	return v
 }
 
 // errorCode is a numeric gRPC code representing the error encountered during Attach or Detach operations.
 //
 // This is an optional, alpha field that requires the MutableCSINodeAllocatableCount feature gate being enabled to be set.
-func (d *VolumeErrorDie) ErrorCode() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, volumeErrorFields.Get().ErrorCode)
+func (d *VolumeErrorDie) ErrorCode() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 2)
+	return v
 }
 
 // time represents the time the error was encountered.
-func (d *VolumeErrorDieMut) Time() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, volumeErrorFields.Get().Time)
+func (d *VolumeErrorDieMut) Time() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 0)
+	return v
 }
 
 // message represents the error encountered during Attach or Detach operation.
 // This string maybe logged, so it should not contain sensitive
 // information.
-func (d *VolumeErrorDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeErrorFields.Get().Message)
+func (d *VolumeErrorDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 1)
+	return v
 }
 
 // errorCode is a numeric gRPC code representing the error encountered during Attach or Detach operations.
 //
 // This is an optional, alpha field that requires the MutableCSINodeAllocatableCount feature gate being enabled to be set.
-func (d *VolumeErrorDieMut) ErrorCode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, volumeErrorFields.Get().ErrorCode)
+func (d *VolumeErrorDieMut) ErrorCode() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 2)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1048,12 +1863,12 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/storage/v1alpha1",
 	},
 	Tables: func() {
-		cSIStorageCapacityFields.Get()
-		volumeAttachmentFields.Get()
-		volumeAttachmentSourceFields.Get()
-		volumeAttachmentSpecFields.Get()
-		volumeAttachmentStatusFields.Get()
-		volumeAttributesClassFields.Get()
-		volumeErrorFields.Get()
+		cSIStorageCapacityFields.Build()
+		volumeAttachmentFields.Build()
+		volumeAttachmentSourceFields.Build()
+		volumeAttachmentSpecFields.Build()
+		volumeAttachmentStatusFields.Build()
+		volumeAttributesClassFields.Build()
+		volumeErrorFields.Build()
 	},
 })

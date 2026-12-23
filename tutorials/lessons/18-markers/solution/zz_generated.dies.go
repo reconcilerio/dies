@@ -24,6 +24,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -40,7 +41,7 @@ import (
 // BookingDie is immutable: it reads.
 // [BookingDieMut], its mutable die, also writes, as DieStamp passes it.
 type BookingDie struct {
-	diebase.DieObjectBase[*Booking, *BookingDie, *BookingDieMut]
+	diebase.DieBase[*Booking, *BookingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,37 +49,198 @@ type BookingDie struct {
 
 // BookingDieMut is the mutable die of [Booking]: see [BookingDie].
 type BookingDieMut struct {
-	diebase.DieObjectMutBase[*Booking, *BookingDie, *BookingDieMut]
+	diebase.DieMutBase[*Booking, *BookingDie]
 }
 
-func (*BookingDie) DieFrom(b diebase.DieBase[*Booking, *BookingDie, *BookingDieMut]) *BookingDie {
-	return &BookingDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *BookingDie) DieStamp(fn func(m *BookingDieMut)) *BookingDie {
+	m, out := new(BookingDieMut), new(BookingDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*BookingDieMut) DieFrom(b diebase.DieMutBase[*Booking, *BookingDie, *BookingDieMut]) *BookingDieMut {
-	return &BookingDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *BookingDie) DieMutable() *BookingDieMut {
+	m := new(BookingDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var BookingBlank = diebase.BlankOf[Booking, *BookingDie, *BookingDieMut](Booking{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Booking"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *BookingDie) Equal(o *BookingDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *BookingDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type bookingFieldsTable struct {
-	Kind       diefields.Field[*Booking, string]
-	APIVersion diefields.Field[*Booking, string]
-	Metadata   diefields.Struct[*Booking, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Booking, *BookingSpecDie, *BookingSpecDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *BookingDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *BookingDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *BookingDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *BookingDie) GetObjectMeta() metav1.Object { return d }
+func (d *BookingDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *BookingDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *BookingDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *BookingDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *BookingDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *BookingDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *BookingDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *BookingDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *BookingDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *BookingDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *BookingDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *BookingDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *BookingDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *BookingDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *BookingDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *BookingDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *BookingDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *BookingDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *BookingDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *BookingDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *BookingDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *BookingDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *BookingDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *BookingDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *BookingDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *BookingDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *BookingDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *BookingDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *BookingDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *BookingDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var bookingFields = &diefields.Table[*bookingFieldsTable]{Build: func() (f *bookingFieldsTable) {
-	f = new(bookingFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Booking, string]("kind")
-	f.APIVersion = diefields.NewField[*Booking, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Booking, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Booking, *BookingSpecDie, *BookingSpecDieMut]("spec")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*BookingDie) DieValue(*Booking) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *BookingDieMut) DieStamp(fn func(m *BookingDieMut)) *BookingDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *BookingDieMut) DieReadOnly() *BookingDie {
+	out := new(BookingDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *BookingDieMut) Equal(o *BookingDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *BookingDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *BookingDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *BookingDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *BookingDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *BookingDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *BookingDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *BookingDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *BookingDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *BookingDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *BookingDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *BookingDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *BookingDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *BookingDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *BookingDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *BookingDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *BookingDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *BookingDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *BookingDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *BookingDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *BookingDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *BookingDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *BookingDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *BookingDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *BookingDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *BookingDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *BookingDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *BookingDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *BookingDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *BookingDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *BookingDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *BookingDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *BookingDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *BookingDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *BookingDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *BookingDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*BookingDieMut) DieValue(*Booking) {}
+
+var BookingBlank = diebase.BlankOf(new(BookingDie), Booking{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Booking"}})
+
+var bookingFields = diefields.Table{Of: (*Booking)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*BookingSpecDie)(nil), DieMut: (*BookingSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -86,47 +248,57 @@ var bookingFields = &diefields.Table[*bookingFieldsTable]{Build: func() (f *book
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *BookingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, bookingFields.Get().Kind)
+func (d *BookingDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bookingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *BookingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, bookingFields.Get().APIVersion)
+func (d *BookingDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bookingFields, 1)
+	return v
 }
 
 func (d *BookingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, bookingFields.Get().Metadata)
+	return diefields.Child(d, &bookingFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *BookingDie) Spec() *BookingSpecDie { return diefields.Child(d, bookingFields.Get().Spec) }
+func (d *BookingDie) Spec() *BookingSpecDie {
+	return diefields.Child(d, &bookingFields, 3).(*BookingSpecDie)
+}
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *BookingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, bookingFields.Get().Kind)
+func (d *BookingDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bookingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *BookingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, bookingFields.Get().APIVersion)
+func (d *BookingDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bookingFields, 1)
+	return v
 }
 
 func (d *BookingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, bookingFields.Get().Metadata)
+	return diefields.ChildMut(d, &bookingFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *BookingDieMut) Spec() *BookingSpecDieMut {
-	return diefields.ChildMut(d, bookingFields.Get().Spec)
+	return diefields.ChildMut(d, &bookingFields, 3).(*BookingSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -137,7 +309,7 @@ func (d *BookingDieMut) Spec() *BookingSpecDieMut {
 // BookingSpecDie is immutable: it reads.
 // [BookingSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type BookingSpecDie struct {
-	diebase.DieBase[*BookingSpec, *BookingSpecDie, *BookingSpecDieMut]
+	diebase.DieBase[*BookingSpec, *BookingSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -145,79 +317,126 @@ type BookingSpecDie struct {
 
 // BookingSpecDieMut is the mutable die of [BookingSpec]: see [BookingSpecDie].
 type BookingSpecDieMut struct {
-	diebase.DieMutBase[*BookingSpec, *BookingSpecDie, *BookingSpecDieMut]
+	diebase.DieMutBase[*BookingSpec, *BookingSpecDie]
 }
 
-func (*BookingSpecDie) DieFrom(b diebase.DieBase[*BookingSpec, *BookingSpecDie, *BookingSpecDieMut]) *BookingSpecDie {
-	return &BookingSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *BookingSpecDie) DieStamp(fn func(m *BookingSpecDieMut)) *BookingSpecDie {
+	m, out := new(BookingSpecDieMut), new(BookingSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*BookingSpecDieMut) DieFrom(b diebase.DieMutBase[*BookingSpec, *BookingSpecDie, *BookingSpecDieMut]) *BookingSpecDieMut {
-	return &BookingSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *BookingSpecDie) DieMutable() *BookingSpecDieMut {
+	m := new(BookingSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var BookingSpecBlank = diebase.Blank[BookingSpec, *BookingSpecDie, *BookingSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *BookingSpecDie) Equal(o *BookingSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *BookingSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type bookingSpecFieldsTable struct {
-	Guests   diefields.Field[*BookingSpec, int32]
-	Table    diefields.Field[*BookingSpec, string]
-	Seating  diefields.Field[*BookingSpec, string]
-	Requests diefields.ListField[*BookingSpec, string, diefields.Value[string], diefields.ValueMut[string]]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *BookingSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*BookingSpecDie) DieValue(*BookingSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *BookingSpecDieMut) DieStamp(fn func(m *BookingSpecDieMut)) *BookingSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var bookingSpecFields = &diefields.Table[*bookingSpecFieldsTable]{Build: func() (f *bookingSpecFieldsTable) {
-	f = new(bookingSpecFieldsTable)
-	_ = annotated
-	f.Guests = diefields.NewField[*BookingSpec, int32]("guests")
-	f.Table = diefields.NewField[*BookingSpec, string]("table")
-	f.Seating = diefields.NewField[*BookingSpec, string]("seating")
-	f.Requests = diefields.NewValueList[*BookingSpec, string]("requests")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *BookingSpecDieMut) DieReadOnly() *BookingSpecDie {
+	out := new(BookingSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *BookingSpecDieMut) Equal(o *BookingSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *BookingSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *BookingSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*BookingSpecDieMut) DieValue(*BookingSpec) {}
+
+var BookingSpecBlank = diebase.BlankOf(new(BookingSpecDie), nil)
+
+var bookingSpecFields = diefields.Table{Of: (*BookingSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "guests", Type: (*int32)(nil)},
+	{Wire: "table", Type: (*string)(nil)},
+	{Wire: "seating", Type: (*string)(nil)},
+	{Wire: "requests", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // Guests is how many are coming: at least 1, and at most 12.
-func (d *BookingSpecDie) Guests() diefields.Value[int32] {
-	return diefields.ValueOf(d, bookingSpecFields.Get().Guests)
+func (d *BookingSpecDie) Guests() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 0)
+	return v
 }
 
 // Table is the table's name, which must be set, and a short name, such
 // as window-2.
-func (d *BookingSpecDie) Table() diefields.Value[string] {
-	return diefields.ValueOf(d, bookingSpecFields.Get().Table)
+func (d *BookingSpecDie) Table() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 1)
+	return v
 }
 
 // Seating is indoor or outdoor.
-func (d *BookingSpecDie) Seating() diefields.Value[string] {
-	return diefields.ValueOf(d, bookingSpecFields.Get().Seating)
+func (d *BookingSpecDie) Seating() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 2)
+	return v
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
-func (d *BookingSpecDie) Requests() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, bookingSpecFields.Get().Requests)
+func (d *BookingSpecDie) Requests() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &bookingSpecFields, 3)}
 }
 
 // Guests is how many are coming: at least 1, and at most 12.
-func (d *BookingSpecDieMut) Guests() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, bookingSpecFields.Get().Guests)
+func (d *BookingSpecDieMut) Guests() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 0)
+	return v
 }
 
 // Table is the table's name, which must be set, and a short name, such
 // as window-2.
-func (d *BookingSpecDieMut) Table() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, bookingSpecFields.Get().Table)
+func (d *BookingSpecDieMut) Table() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 1)
+	return v
 }
 
 // Seating is indoor or outdoor.
-func (d *BookingSpecDieMut) Seating() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, bookingSpecFields.Get().Seating)
+func (d *BookingSpecDieMut) Seating() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 2)
+	return v
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
-func (d *BookingSpecDieMut) Requests() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, bookingSpecFields.Get().Requests)
+func (d *BookingSpecDieMut) Requests() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &bookingSpecFields, 3)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -280,7 +499,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/lessons/18-markers/solution",
 	},
 	Tables: func() {
-		bookingFields.Get()
-		bookingSpecFields.Get()
+		bookingFields.Build()
+		bookingSpecFields.Build()
 	},
 })

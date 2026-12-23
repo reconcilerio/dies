@@ -21,10 +21,12 @@ limitations under the License.
 package v1alpha1
 
 import (
+	iter "iter"
 	resource "k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -43,7 +45,7 @@ import (
 // OverheadDie is immutable: it reads.
 // [OverheadDieMut], its mutable die, also writes, as DieStamp passes it.
 type OverheadDie struct {
-	diebase.DieBase[*Overhead, *OverheadDie, *OverheadDieMut]
+	diebase.DieBase[*Overhead, *OverheadDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,41 +53,83 @@ type OverheadDie struct {
 
 // OverheadDieMut is the mutable die of [Overhead]: see [OverheadDie].
 type OverheadDieMut struct {
-	diebase.DieMutBase[*Overhead, *OverheadDie, *OverheadDieMut]
+	diebase.DieMutBase[*Overhead, *OverheadDie]
 }
 
-func (*OverheadDie) DieFrom(b diebase.DieBase[*Overhead, *OverheadDie, *OverheadDieMut]) *OverheadDie {
-	return &OverheadDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *OverheadDie) DieStamp(fn func(m *OverheadDieMut)) *OverheadDie {
+	m, out := new(OverheadDieMut), new(OverheadDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*OverheadDieMut) DieFrom(b diebase.DieMutBase[*Overhead, *OverheadDie, *OverheadDieMut]) *OverheadDieMut {
-	return &OverheadDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *OverheadDie) DieMutable() *OverheadDieMut {
+	m := new(OverheadDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var OverheadBlank = diebase.Blank[Overhead, *OverheadDie, *OverheadDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *OverheadDie) Equal(o *OverheadDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *OverheadDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type overheadFieldsTable struct {
-	PodFixed diefields.MapField[*Overhead, diecorev1.ResourceName, resource.Quantity]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *OverheadDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OverheadDie) DieValue(*Overhead) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *OverheadDieMut) DieStamp(fn func(m *OverheadDieMut)) *OverheadDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var overheadFields = &diefields.Table[*overheadFieldsTable]{Build: func() (f *overheadFieldsTable) {
-	f = new(overheadFieldsTable)
-	_ = annotated
-	f.PodFixed = diefields.NewMap[*Overhead, diecorev1.ResourceName, resource.Quantity]("podFixed")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *OverheadDieMut) DieReadOnly() *OverheadDie {
+	out := new(OverheadDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *OverheadDieMut) Equal(o *OverheadDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OverheadDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *OverheadDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OverheadDieMut) DieValue(*Overhead) {}
+
+var OverheadBlank = diebase.BlankOf(new(OverheadDie), nil)
+
+var overheadFields = diefields.Table{Of: (*Overhead)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "podFixed", Kind: diefields.Entries, Type: (*map[diecorev1.ResourceName]resource.Quantity)(nil)},
 }}
 
 // podFixed represents the fixed resource overhead associated with running a pod.
-func (d *OverheadDie) PodFixed() *diefields.Map[diecorev1.ResourceName, resource.Quantity] {
-	return diefields.MapOf(d, overheadFields.Get().PodFixed)
+func (d *OverheadDie) PodFixed() *diecorev1.QuantityMapByResourceName {
+	m := new(diecorev1.QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &overheadFields, 0)
+	return m
 }
 
 // podFixed represents the fixed resource overhead associated with running a pod.
-func (d *OverheadDieMut) PodFixed() *diefields.MapMut[diecorev1.ResourceName, resource.Quantity] {
-	return diefields.MapMutOf(d, overheadFields.Get().PodFixed)
+func (d *OverheadDieMut) PodFixed() *diecorev1.QuantityMapByResourceNameMut {
+	m := new(diecorev1.QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &overheadFields, 0)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -102,7 +146,7 @@ func (d *OverheadDieMut) PodFixed() *diefields.MapMut[diecorev1.ResourceName, re
 // RuntimeClassDie is immutable: it reads.
 // [RuntimeClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type RuntimeClassDie struct {
-	diebase.DieObjectBase[*RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]
+	diebase.DieBase[*RuntimeClass, *RuntimeClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -110,37 +154,206 @@ type RuntimeClassDie struct {
 
 // RuntimeClassDieMut is the mutable die of [RuntimeClass]: see [RuntimeClassDie].
 type RuntimeClassDieMut struct {
-	diebase.DieObjectMutBase[*RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]
+	diebase.DieMutBase[*RuntimeClass, *RuntimeClassDie]
 }
 
-func (*RuntimeClassDie) DieFrom(b diebase.DieBase[*RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]) *RuntimeClassDie {
-	return &RuntimeClassDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RuntimeClassDie) DieStamp(fn func(m *RuntimeClassDieMut)) *RuntimeClassDie {
+	m, out := new(RuntimeClassDieMut), new(RuntimeClassDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*RuntimeClassDieMut) DieFrom(b diebase.DieMutBase[*RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]) *RuntimeClassDieMut {
-	return &RuntimeClassDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *RuntimeClassDie) DieMutable() *RuntimeClassDieMut {
+	m := new(RuntimeClassDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var RuntimeClassBlank = diebase.BlankOf[RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut](RuntimeClass{TypeMeta: metav1.TypeMeta{APIVersion: "node.k8s.io/v1alpha1", Kind: "RuntimeClass"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *RuntimeClassDie) Equal(o *RuntimeClassDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *RuntimeClassDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type runtimeClassFieldsTable struct {
-	Kind       diefields.Field[*RuntimeClass, string]
-	APIVersion diefields.Field[*RuntimeClass, string]
-	Metadata   diefields.Struct[*RuntimeClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*RuntimeClass, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RuntimeClassDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *RuntimeClassDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *RuntimeClassDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *RuntimeClassDie) GetObjectMeta() metav1.Object { return d }
+func (d *RuntimeClassDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *RuntimeClassDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *RuntimeClassDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *RuntimeClassDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *RuntimeClassDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *RuntimeClassDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *RuntimeClassDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *RuntimeClassDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *RuntimeClassDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *RuntimeClassDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *RuntimeClassDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *RuntimeClassDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *RuntimeClassDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *RuntimeClassDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *RuntimeClassDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *RuntimeClassDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *RuntimeClassDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *RuntimeClassDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *RuntimeClassDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *RuntimeClassDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *RuntimeClassDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *RuntimeClassDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *RuntimeClassDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *RuntimeClassDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *RuntimeClassDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *RuntimeClassDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *RuntimeClassDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *RuntimeClassDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *RuntimeClassDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *RuntimeClassDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var runtimeClassFields = &diefields.Table[*runtimeClassFieldsTable]{Build: func() (f *runtimeClassFieldsTable) {
-	f = new(runtimeClassFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*RuntimeClass, string]("kind")
-	f.APIVersion = diefields.NewField[*RuntimeClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*RuntimeClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*RuntimeClass, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]("spec")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RuntimeClassDie) DieValue(*RuntimeClass) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RuntimeClassDieMut) DieStamp(fn func(m *RuntimeClassDieMut)) *RuntimeClassDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RuntimeClassDieMut) DieReadOnly() *RuntimeClassDie {
+	out := new(RuntimeClassDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RuntimeClassDieMut) Equal(o *RuntimeClassDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RuntimeClassDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RuntimeClassDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *RuntimeClassDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *RuntimeClassDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *RuntimeClassDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *RuntimeClassDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *RuntimeClassDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *RuntimeClassDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *RuntimeClassDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *RuntimeClassDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *RuntimeClassDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *RuntimeClassDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *RuntimeClassDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *RuntimeClassDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *RuntimeClassDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *RuntimeClassDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *RuntimeClassDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *RuntimeClassDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *RuntimeClassDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *RuntimeClassDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *RuntimeClassDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *RuntimeClassDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *RuntimeClassDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *RuntimeClassDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *RuntimeClassDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *RuntimeClassDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *RuntimeClassDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *RuntimeClassDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *RuntimeClassDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *RuntimeClassDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *RuntimeClassDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *RuntimeClassDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *RuntimeClassDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *RuntimeClassDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *RuntimeClassDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RuntimeClassDieMut) DieValue(*RuntimeClass) {}
+
+var RuntimeClassBlank = diebase.BlankOf(new(RuntimeClassDie), RuntimeClass{TypeMeta: metav1.TypeMeta{APIVersion: "node.k8s.io/v1alpha1", Kind: "RuntimeClass"}})
+
+var runtimeClassFields = diefields.Table{Of: (*RuntimeClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*RuntimeClassSpecDie)(nil), DieMut: (*RuntimeClassSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -148,28 +361,32 @@ var runtimeClassFields = &diefields.Table[*runtimeClassFieldsTable]{Build: func(
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RuntimeClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, runtimeClassFields.Get().Kind)
+func (d *RuntimeClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RuntimeClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, runtimeClassFields.Get().APIVersion)
+func (d *RuntimeClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *RuntimeClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, runtimeClassFields.Get().Metadata)
+	return diefields.Child(d, &runtimeClassFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec represents specification of the RuntimeClass
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *RuntimeClassDie) Spec() *RuntimeClassSpecDie {
-	return diefields.Child(d, runtimeClassFields.Get().Spec)
+	return diefields.Child(d, &runtimeClassFields, 3).(*RuntimeClassSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -177,28 +394,32 @@ func (d *RuntimeClassDie) Spec() *RuntimeClassSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RuntimeClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, runtimeClassFields.Get().Kind)
+func (d *RuntimeClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RuntimeClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, runtimeClassFields.Get().APIVersion)
+func (d *RuntimeClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *RuntimeClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, runtimeClassFields.Get().Metadata)
+	return diefields.ChildMut(d, &runtimeClassFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec represents specification of the RuntimeClass
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *RuntimeClassDieMut) Spec() *RuntimeClassSpecDieMut {
-	return diefields.ChildMut(d, runtimeClassFields.Get().Spec)
+	return diefields.ChildMut(d, &runtimeClassFields, 3).(*RuntimeClassSpecDieMut)
 }
 
 // RuntimeClassList is a list of RuntimeClass objects.
@@ -234,7 +455,7 @@ func NewRuntimeClassListMut(items ...*RuntimeClassDieMut) *RuntimeClassListDieMu
 // RuntimeClassSpecDie is immutable: it reads.
 // [RuntimeClassSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type RuntimeClassSpecDie struct {
-	diebase.DieBase[*RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]
+	diebase.DieBase[*RuntimeClassSpec, *RuntimeClassSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -242,35 +463,71 @@ type RuntimeClassSpecDie struct {
 
 // RuntimeClassSpecDieMut is the mutable die of [RuntimeClassSpec]: see [RuntimeClassSpecDie].
 type RuntimeClassSpecDieMut struct {
-	diebase.DieMutBase[*RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]
+	diebase.DieMutBase[*RuntimeClassSpec, *RuntimeClassSpecDie]
 }
 
-func (*RuntimeClassSpecDie) DieFrom(b diebase.DieBase[*RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]) *RuntimeClassSpecDie {
-	return &RuntimeClassSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RuntimeClassSpecDie) DieStamp(fn func(m *RuntimeClassSpecDieMut)) *RuntimeClassSpecDie {
+	m, out := new(RuntimeClassSpecDieMut), new(RuntimeClassSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*RuntimeClassSpecDieMut) DieFrom(b diebase.DieMutBase[*RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]) *RuntimeClassSpecDieMut {
-	return &RuntimeClassSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *RuntimeClassSpecDie) DieMutable() *RuntimeClassSpecDieMut {
+	m := new(RuntimeClassSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var RuntimeClassSpecBlank = diebase.Blank[RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *RuntimeClassSpecDie) Equal(o *RuntimeClassSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *RuntimeClassSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type runtimeClassSpecFieldsTable struct {
-	RuntimeHandler diefields.Field[*RuntimeClassSpec, string]
-	Overhead       diefields.Struct[*RuntimeClassSpec, *OverheadDie, *OverheadDieMut]
-	Scheduling     diefields.Struct[*RuntimeClassSpec, *SchedulingDie, *SchedulingDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RuntimeClassSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RuntimeClassSpecDie) DieValue(*RuntimeClassSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RuntimeClassSpecDieMut) DieStamp(fn func(m *RuntimeClassSpecDieMut)) *RuntimeClassSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var runtimeClassSpecFields = &diefields.Table[*runtimeClassSpecFieldsTable]{Build: func() (f *runtimeClassSpecFieldsTable) {
-	f = new(runtimeClassSpecFieldsTable)
-	_ = annotated
-	f.RuntimeHandler = diefields.NewField[*RuntimeClassSpec, string]("runtimeHandler")
-	f.Overhead = diefields.NewStruct[*RuntimeClassSpec, *OverheadDie, *OverheadDieMut]("overhead")
-	f.Scheduling = diefields.NewStruct[*RuntimeClassSpec, *SchedulingDie, *SchedulingDieMut]("scheduling")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RuntimeClassSpecDieMut) DieReadOnly() *RuntimeClassSpecDie {
+	out := new(RuntimeClassSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RuntimeClassSpecDieMut) Equal(o *RuntimeClassSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RuntimeClassSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RuntimeClassSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RuntimeClassSpecDieMut) DieValue(*RuntimeClassSpec) {}
+
+var RuntimeClassSpecBlank = diebase.BlankOf(new(RuntimeClassSpecDie), nil)
+
+var runtimeClassSpecFields = diefields.Table{Of: (*RuntimeClassSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "runtimeHandler", Type: (*string)(nil)},
+	{Wire: "overhead", Kind: diefields.Struct, Die: (*OverheadDie)(nil), DieMut: (*OverheadDieMut)(nil)},
+	{Wire: "scheduling", Kind: diefields.Struct, Die: (*SchedulingDie)(nil), DieMut: (*SchedulingDieMut)(nil)},
 }}
 
 // runtimeHandler specifies the underlying runtime and configuration that the
@@ -283,15 +540,17 @@ var runtimeClassSpecFields = &diefields.Table[*runtimeClassSpecFieldsTable]{Buil
 // in a pod.
 // The runtimeHandler must be lowercase, conform to the DNS Label (RFC 1123)
 // requirements, and is immutable.
-func (d *RuntimeClassSpecDie) RuntimeHandler() diefields.Value[string] {
-	return diefields.ValueOf(d, runtimeClassSpecFields.Get().RuntimeHandler)
+func (d *RuntimeClassSpecDie) RuntimeHandler() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassSpecFields, 0)
+	return v
 }
 
 // overhead represents the resource overhead associated with running a pod for a
 // given RuntimeClass. For more details, see
 // https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
 func (d *RuntimeClassSpecDie) Overhead() *OverheadDie {
-	return diefields.Child(d, runtimeClassSpecFields.Get().Overhead)
+	return diefields.Child(d, &runtimeClassSpecFields, 1).(*OverheadDie)
 }
 
 // scheduling holds the scheduling constraints to ensure that pods running
@@ -299,7 +558,7 @@ func (d *RuntimeClassSpecDie) Overhead() *OverheadDie {
 // If scheduling is nil, this RuntimeClass is assumed to be supported by all
 // nodes.
 func (d *RuntimeClassSpecDie) Scheduling() *SchedulingDie {
-	return diefields.Child(d, runtimeClassSpecFields.Get().Scheduling)
+	return diefields.Child(d, &runtimeClassSpecFields, 2).(*SchedulingDie)
 }
 
 // runtimeHandler specifies the underlying runtime and configuration that the
@@ -312,15 +571,17 @@ func (d *RuntimeClassSpecDie) Scheduling() *SchedulingDie {
 // in a pod.
 // The runtimeHandler must be lowercase, conform to the DNS Label (RFC 1123)
 // requirements, and is immutable.
-func (d *RuntimeClassSpecDieMut) RuntimeHandler() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, runtimeClassSpecFields.Get().RuntimeHandler)
+func (d *RuntimeClassSpecDieMut) RuntimeHandler() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassSpecFields, 0)
+	return v
 }
 
 // overhead represents the resource overhead associated with running a pod for a
 // given RuntimeClass. For more details, see
 // https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
 func (d *RuntimeClassSpecDieMut) Overhead() *OverheadDieMut {
-	return diefields.ChildMut(d, runtimeClassSpecFields.Get().Overhead)
+	return diefields.ChildMut(d, &runtimeClassSpecFields, 1).(*OverheadDieMut)
 }
 
 // scheduling holds the scheduling constraints to ensure that pods running
@@ -328,7 +589,7 @@ func (d *RuntimeClassSpecDieMut) Overhead() *OverheadDieMut {
 // If scheduling is nil, this RuntimeClass is assumed to be supported by all
 // nodes.
 func (d *RuntimeClassSpecDieMut) Scheduling() *SchedulingDieMut {
-	return diefields.ChildMut(d, runtimeClassSpecFields.Get().Scheduling)
+	return diefields.ChildMut(d, &runtimeClassSpecFields, 2).(*SchedulingDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -340,7 +601,7 @@ func (d *RuntimeClassSpecDieMut) Scheduling() *SchedulingDieMut {
 // SchedulingDie is immutable: it reads.
 // [SchedulingDieMut], its mutable die, also writes, as DieStamp passes it.
 type SchedulingDie struct {
-	diebase.DieBase[*Scheduling, *SchedulingDie, *SchedulingDieMut]
+	diebase.DieBase[*Scheduling, *SchedulingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -348,33 +609,70 @@ type SchedulingDie struct {
 
 // SchedulingDieMut is the mutable die of [Scheduling]: see [SchedulingDie].
 type SchedulingDieMut struct {
-	diebase.DieMutBase[*Scheduling, *SchedulingDie, *SchedulingDieMut]
+	diebase.DieMutBase[*Scheduling, *SchedulingDie]
 }
 
-func (*SchedulingDie) DieFrom(b diebase.DieBase[*Scheduling, *SchedulingDie, *SchedulingDieMut]) *SchedulingDie {
-	return &SchedulingDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SchedulingDie) DieStamp(fn func(m *SchedulingDieMut)) *SchedulingDie {
+	m, out := new(SchedulingDieMut), new(SchedulingDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SchedulingDieMut) DieFrom(b diebase.DieMutBase[*Scheduling, *SchedulingDie, *SchedulingDieMut]) *SchedulingDieMut {
-	return &SchedulingDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SchedulingDie) DieMutable() *SchedulingDieMut {
+	m := new(SchedulingDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SchedulingBlank = diebase.Blank[Scheduling, *SchedulingDie, *SchedulingDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *SchedulingDie) Equal(o *SchedulingDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *SchedulingDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type schedulingFieldsTable struct {
-	NodeSelector diefields.Field[*Scheduling, map[string]string]
-	Tolerations  diefields.ListField[*Scheduling, diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SchedulingDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SchedulingDie) DieValue(*Scheduling) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SchedulingDieMut) DieStamp(fn func(m *SchedulingDieMut)) *SchedulingDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var schedulingFields = &diefields.Table[*schedulingFieldsTable]{Build: func() (f *schedulingFieldsTable) {
-	f = new(schedulingFieldsTable)
-	_ = annotated
-	f.NodeSelector = diefields.NewField[*Scheduling, map[string]string]("nodeSelector")
-	f.Tolerations = diefields.NewList[*Scheduling, diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut]("tolerations")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SchedulingDieMut) DieReadOnly() *SchedulingDie {
+	out := new(SchedulingDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SchedulingDieMut) Equal(o *SchedulingDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SchedulingDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SchedulingDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SchedulingDieMut) DieValue(*Scheduling) {}
+
+var SchedulingBlank = diebase.BlankOf(new(SchedulingDie), nil)
+
+var schedulingFields = diefields.Table{Of: (*Scheduling)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "nodeSelector", Type: (*map[string]string)(nil)},
+	{Wire: "tolerations", Kind: diefields.Items, Type: (*diecorev1.Toleration)(nil), Die: (*diecorev1.TolerationDie)(nil), DieMut: (*diecorev1.TolerationDieMut)(nil)},
 }}
 
 // nodeSelector lists labels that must be present on nodes that support this
@@ -382,15 +680,17 @@ var schedulingFields = &diefields.Table[*schedulingFieldsTable]{Build: func() (f
 // node matched by this selector. The RuntimeClass nodeSelector is merged
 // with a pod's existing nodeSelector. Any conflicts will cause the pod to
 // be rejected in admission.
-func (d *SchedulingDie) NodeSelector() diefields.Value[map[string]string] {
-	return diefields.ValueOf(d, schedulingFields.Get().NodeSelector)
+func (d *SchedulingDie) NodeSelector() *diefields.StringMapValue {
+	v := new(diefields.StringMapValue)
+	diefields.LocateField(&v.ValueBase, d, &schedulingFields, 0)
+	return v
 }
 
 // tolerations are appended (excluding duplicates) to pods running with this
 // RuntimeClass during admission, effectively unioning the set of nodes
 // tolerated by the pod and the RuntimeClass.
-func (d *SchedulingDie) Tolerations() *diefields.List[diecorev1.Toleration, *diecorev1.TolerationDie] {
-	return diefields.ListOf(d, schedulingFields.Get().Tolerations)
+func (d *SchedulingDie) Tolerations() *TolerationItems {
+	return &TolerationItems{ListBase: diefields.ListOf(d, &schedulingFields, 1)}
 }
 
 // nodeSelector lists labels that must be present on nodes that support this
@@ -398,15 +698,17 @@ func (d *SchedulingDie) Tolerations() *diefields.List[diecorev1.Toleration, *die
 // node matched by this selector. The RuntimeClass nodeSelector is merged
 // with a pod's existing nodeSelector. Any conflicts will cause the pod to
 // be rejected in admission.
-func (d *SchedulingDieMut) NodeSelector() diefields.ValueMut[map[string]string] {
-	return diefields.ValueMutOf(d, schedulingFields.Get().NodeSelector)
+func (d *SchedulingDieMut) NodeSelector() *diefields.StringMapValueMut {
+	v := new(diefields.StringMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &schedulingFields, 0)
+	return v
 }
 
 // tolerations are appended (excluding duplicates) to pods running with this
 // RuntimeClass during admission, effectively unioning the set of nodes
 // tolerated by the pod and the RuntimeClass.
-func (d *SchedulingDieMut) Tolerations() *diefields.ListMut[diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut] {
-	return diefields.ListMutOf(d, schedulingFields.Get().Tolerations)
+func (d *SchedulingDieMut) Tolerations() *TolerationItemsMut {
+	return &TolerationItemsMut{ListMutBase: diefields.ListMutOf(d, &schedulingFields, 1)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -452,6 +754,109 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"RuntimeClass": {Plural: "runtimeclasses", Singular: "runtimeclass"},
 })
 
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TolerationItems is the handle of a list of diecorev1.Toleration elements of an immutable die: see
+// [diefields.List].
+type TolerationItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TolerationItems) DieValue(*[]diecorev1.Toleration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TolerationItems) Get() []diecorev1.Toleration {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.Toleration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TolerationItems) Lookup() ([]diecorev1.Toleration, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TolerationItems) At(i int) *diecorev1.TolerationDie {
+	d := new(diecorev1.TolerationDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TolerationItems) All() iter.Seq2[int, *diecorev1.TolerationDie] {
+	return func(yield func(int, *diecorev1.TolerationDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TolerationItemsMut is the handle of a list of diecorev1.Toleration elements of a mutable die: see
+// [diefields.ListMut].
+type TolerationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TolerationItemsMut) DieValue(*[]diecorev1.Toleration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TolerationItemsMut) Get() []diecorev1.Toleration {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.Toleration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TolerationItemsMut) Lookup() ([]diecorev1.Toleration, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TolerationItemsMut) At(i int) *diecorev1.TolerationDieMut {
+	d := new(diecorev1.TolerationDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TolerationItemsMut) All() iter.Seq2[int, *diecorev1.TolerationDieMut] {
+	return func(yield func(int, *diecorev1.TolerationDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *TolerationItemsMut) DieReadOnly() *TolerationItems {
+	return &TolerationItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *TolerationItemsMut) Set(items ...diebase.LocatedAs[diecorev1.Toleration]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *TolerationItemsMut) SetValue(items ...diecorev1.Toleration) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *TolerationItemsMut) Append(items ...diebase.LocatedAs[diecorev1.Toleration]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *TolerationItemsMut) AppendValue(items ...diecorev1.Toleration) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *TolerationItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.Toleration]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/node/v1alpha1",
@@ -477,9 +882,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/node/v1alpha1",
 	},
 	Tables: func() {
-		overheadFields.Get()
-		runtimeClassFields.Get()
-		runtimeClassSpecFields.Get()
-		schedulingFields.Get()
+		overheadFields.Build()
+		runtimeClassFields.Build()
+		runtimeClassSpecFields.Build()
+		schedulingFields.Build()
 	},
 })

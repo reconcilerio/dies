@@ -32,7 +32,7 @@ import (
 //
 // A method of an immutable die is shared with its mutable die: the mutable
 // die is generated a method of the same signature that calls it on the die's
-// [DieMutBase.DieReadOnly].
+// [DieMutOf.DieReadOnly].
 //
 //	// IsTrue reports whether the condition's status is True.
 //	//
@@ -41,7 +41,7 @@ import (
 //
 // A method of a mutable die, which writes it and returns it, is shared with
 // its immutable die: the immutable die is generated a method of the same
-// parameters that calls it on a mutable copy in [DieBase.DieStamp], and
+// parameters that calls it on a mutable copy in [DieOf.DieStamp], and
 // returns the immutable die of the copy in place of the mutable die, with the
 // method's other results.
 //
@@ -62,6 +62,7 @@ func (pg *pkgGen) sharedMethods() (map[string][]*types.Func, error) {
 	}
 	shared := map[string][]*types.Func{}
 	byHand := map[string]bool{}
+	pg.byHand = byHand
 	var errs []string
 	for _, f := range pg.p.Syntax {
 		switch filepath.Base(pg.p.Fset.File(f.Pos()).Name()) {
@@ -95,10 +96,7 @@ func (pg *pkgGen) sharedMethods() (map[string][]*types.Func, error) {
 		}
 	}
 	for recv, fns := range shared {
-		other := recv + "Mut"
-		if muts[recv] {
-			other = strings.TrimSuffix(recv, "Mut")
-		}
+		other := counterpart(recv)
 		for _, fn := range fns {
 			if byHand[other+"."+fn.Name()] {
 				errs = append(errs, fmt.Sprintf("%s: %s.%s is declared by hand, and is shared from %s.%s by +die:shared; remove one", pg.p.Fset.Position(fn.Pos()), other, fn.Name(), recv, fn.Name()))
@@ -109,7 +107,23 @@ func (pg *pkgGen) sharedMethods() (map[string][]*types.Func, error) {
 		slices.Sort(errs)
 		return nil, fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}
+	// a method shared from one written by hand takes the place of the die's
+	// own, as the one by hand does: see dieMethods
+	for recv, fns := range shared {
+		for _, fn := range fns {
+			byHand[counterpart(recv)+"."+fn.Name()] = true
+		}
+	}
 	return shared, nil
+}
+
+// counterpart returns the name of the mutable die of an immutable die, or of
+// the immutable die of a mutable one, by its name.
+func counterpart(name string) string {
+	if d, ok := strings.CutSuffix(name, "DieMut"); ok {
+		return d + "Die"
+	}
+	return name + "Mut"
 }
 
 // dieResults returns how many of a method's results are a pointer to the

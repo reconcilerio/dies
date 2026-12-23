@@ -18,6 +18,8 @@ package v1
 
 import (
 	"fmt"
+
+	"reconciler.io/dies/v2/die"
 )
 
 // A resource lists its conditions by type, so the list maps of conditions are
@@ -38,7 +40,7 @@ func (d *ConditionDie) IsStale() bool {
 	if observed == 0 {
 		return false
 	}
-	root, ok := d.DieRoot().(Object)
+	root, ok := die.Root(d).(Object)
 	if !ok {
 		// not rooted in an object, presume fresh
 		return false
@@ -98,7 +100,7 @@ func (d *ConditionDieMut) MarkUnknown(reason string, messageFormat string, messa
 func (d *ConditionDieMut) mark(status ConditionStatus, reason string, messageFormat string, messageA ...any) *ConditionDieMut {
 	// as one mutation, so observers see the status, reason and message
 	// together; it doesn't fail, as its writes don't
-	out, _ := d.DieStampAtomic(func(m *ConditionDieMut) error {
+	out, _ := die.StampMutAtomic(d, func(m *ConditionDieMut) error {
 		m.Status().Set(status)
 		m.Reason().Set(reason)
 		m.Message().Set(fmt.Sprintf(messageFormat, messageA...))

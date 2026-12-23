@@ -65,7 +65,7 @@ func TestJigAs(t *testing.T) {
 	]}}`)
 
 	// a jig's copy is detached, and keeps only the fields its type knows
-	copied := unstructured.JigAs[*diecorev1.ContainerDie](d.Node().Field("spec").Field("containers").Item("name", "app")).DeepCopy()
+	copied := die.DeepCopy(unstructured.JigAs[*diecorev1.ContainerDie](d.Node().Field("spec").Field("containers").Item("name", "app")))
 	if got := copied.Image().Get(); got != "app:2" {
 		t.Errorf("image %q", got)
 	}

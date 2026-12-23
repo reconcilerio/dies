@@ -24,6 +24,7 @@ import (
 
 	dieautoscalingv1 "reconciler.io/dies/apis/v2/autoscaling/v1"
 	"reconciler.io/dies/client/v2"
+	"reconciler.io/dies/v2/die"
 )
 
 var _ = register("StatusSubresource", func(t *testing.T, s *suite) {
@@ -63,7 +64,7 @@ var _ = register("ScaleSubresource", func(t *testing.T, s *suite) {
 	sc, err := scale.Get(ctx, s.key("web"))
 	s.noError(err)
 	if sc.Spec().Replicas().Get() != 2 || sc.Status().Selector().Get() != "app=web" {
-		t.Errorf("scale %s", sc.DieRelease())
+		t.Errorf("scale %s", die.Release(sc))
 	}
 	stamped := sc.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) { m.Spec().Replicas().Set(5) })
 	sc, err = scale.Update(ctx, s.key("web"), stamped)

@@ -69,8 +69,8 @@ func stampName[T any, D diemetav1.DieObjectOf[T, D, M], M diemetav1.DieObjectMut
 	return stamped
 }
 
-// An immutable die has DieMutable, and a mutable die DieImmutable, never
-// both, so the two are told apart by type: ImmutableDie and MutableDie.
+// A die is an ImmutableDie or a MutableDie, never both, so the two are told
+// apart by type, and only an immutable die has DieMutable.
 func TestMutabilityIsExclusive(t *testing.T) {
 	var d, m any = dieappsv1.DeploymentBlank, dieappsv1.DeploymentBlank.DieMutable()
 	if _, ok := d.(base.MutableDie); ok {
@@ -78,11 +78,6 @@ func TestMutabilityIsExclusive(t *testing.T) {
 	}
 	if _, ok := m.(base.ImmutableDie); ok {
 		t.Error("a mutable die is an ImmutableDie")
-	}
-	if _, ok := d.(interface {
-		DieImmutable() *dieappsv1.DeploymentDie
-	}); ok {
-		t.Error("an immutable die has DieImmutable")
 	}
 	if _, ok := m.(interface {
 		DieMutable() *dieappsv1.DeploymentDieMut

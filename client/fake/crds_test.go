@@ -32,6 +32,7 @@ import (
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/cache"
 	"reconciler.io/dies/client/v2/fake"
+	"reconciler.io/dies/v2/die"
 	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
@@ -108,7 +109,7 @@ func TestDefinedKinds(t *testing.T) {
 	s, err := client.SubResourceFor[*dieautoscalingv1.ScaleDie](gadgets.SubResource("scale")).Get(ctx, client.KeyOf(created))
 	dietesting.NoError(t, err)
 	if s.Spec().Replicas().Get() != 2 || s.Status().Replicas().Get() != 1 {
-		t.Errorf("scale %s", s.DieRelease())
+		t.Errorf("scale %s", die.Release(s))
 	}
 
 	// and it is informed of

@@ -193,12 +193,12 @@ func TestConditionSetObservesTheOldestGeneration(t *testing.T) {
 	})
 	happy := d.Status().Conditions().At("Ready")
 	if !happy.IsTrue() || happy.ObservedGeneration().Get() != 2 || !happy.IsStale() {
-		t.Errorf("Ready %+v, want True of generation 2, stale", *happy.DieRelease())
+		t.Errorf("Ready %+v, want True of generation 2, stale", *die.Release(happy))
 	}
 	// a missing dependent makes it Unknown
 	d = stamp(t, ready, mark("Configured", "True", "Done"))
 	if happy := d.Status().Conditions().At("Ready"); !happy.IsUnknown() || happy.Reason().Get() != "Initializing" {
-		t.Errorf("Ready %+v, want Unknown for Deployed", *happy.DieRelease())
+		t.Errorf("Ready %+v, want Unknown for Deployed", *die.Release(happy))
 	}
 }
 
@@ -207,7 +207,7 @@ func TestConditionSetKeepsTheHappyCondition(t *testing.T) {
 	d := stamp(t, widgetv1.WidgetBlank, observes(conditions.NewConditionSet("Ready", "Configured")))
 	d = stamp(t, d, mark("Configured", "False", "Invalid"), mark("Ready", "True", "Forced"))
 	if happy := d.Status().Conditions().At("Ready"); !happy.IsFalse() || happy.Reason().Get() != "Invalid" {
-		t.Errorf("Ready %+v, want False for Configured", *happy.DieRelease())
+		t.Errorf("Ready %+v, want False for Configured", *die.Release(happy))
 	}
 }
 
@@ -248,7 +248,7 @@ func TestLastTransitionTime(t *testing.T) {
 // it transitions once, and the conditions that aggregate it update once.
 func TestConditionsOfAnAtomicStamp(t *testing.T) {
 	ready := stamp(t, widgetv1.WidgetBlank, observes(conditions.NewConditionSet("Ready", "Configured")), eachTransitions(clock()))
-	d, err := ready.DieStampAtomic(func(d *widgetv1.WidgetDieMut) error {
+	d, err := die.StampAtomic(ready, func(d *widgetv1.WidgetDieMut) error {
 		c := d.Status().Conditions().At("Configured")
 		c.Status().Set(metav1.ConditionFalse)
 		c.Reason().Set("Invalid")

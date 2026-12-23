@@ -19,6 +19,8 @@ package ovens
 import (
 	"maps"
 	"slices"
+
+	"reconciler.io/dies/v2/die"
 )
 
 /*mentor:stub
@@ -59,8 +61,8 @@ func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, erro
 	// your functions above, then release it.
 	return nil, nil
 	*/
-	d, err := OvenBlank.DieStampE(func(m *OvenDieMut) error {
-		return m.DieFeed(oven)
+	d, err := die.StampE(OvenBlank, func(m *OvenDieMut) error {
+		return die.Feed(m, oven)
 	})
 	if err != nil {
 		return nil, err
@@ -69,6 +71,6 @@ func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, erro
 	for _, level := range slices.Sorted(maps.Keys(dishes)) {
 		o = Bake(o, level, dishes[level])
 	}
-	return o.DieRelease(), nil
+	return die.Release(o), nil
 	/*mentor:end*/
 }

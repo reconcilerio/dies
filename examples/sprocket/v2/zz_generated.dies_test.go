@@ -20,6 +20,7 @@ package v2_test
 
 import (
 	sprocketv2 "reconciler.io/dies/examples/sprocket/v2"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
@@ -41,6 +42,14 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[sprocketv2.Sprocket, *sprocketv2.SprocketDie, *sprocketv2.SprocketDieMut]    = (*sprocketv2.SprocketDie)(nil)
-	_ diefields.DieObjectMutOf[sprocketv2.Sprocket, *sprocketv2.SprocketDie, *sprocketv2.SprocketDieMut] = (*sprocketv2.SprocketDieMut)(nil)
+	_ diebase.DieOf[sprocketv2.Gear, *sprocketv2.GearDie, *sprocketv2.GearDieMut]                                  = (*sprocketv2.GearDie)(nil)
+	_ diebase.DieMutOf[sprocketv2.Gear, *sprocketv2.GearDie, *sprocketv2.GearDieMut]                               = (*sprocketv2.GearDieMut)(nil)
+	_ diefields.DieObjectOf[sprocketv2.Sprocket, *sprocketv2.SprocketDie, *sprocketv2.SprocketDieMut]              = (*sprocketv2.SprocketDie)(nil)
+	_ diefields.DieObjectMutOf[sprocketv2.Sprocket, *sprocketv2.SprocketDie, *sprocketv2.SprocketDieMut]           = (*sprocketv2.SprocketDieMut)(nil)
+	_ diebase.DieOf[sprocketv2.SprocketImage, *sprocketv2.SprocketImageDie, *sprocketv2.SprocketImageDieMut]       = (*sprocketv2.SprocketImageDie)(nil)
+	_ diebase.DieMutOf[sprocketv2.SprocketImage, *sprocketv2.SprocketImageDie, *sprocketv2.SprocketImageDieMut]    = (*sprocketv2.SprocketImageDieMut)(nil)
+	_ diebase.DieOf[sprocketv2.SprocketSpec, *sprocketv2.SprocketSpecDie, *sprocketv2.SprocketSpecDieMut]          = (*sprocketv2.SprocketSpecDie)(nil)
+	_ diebase.DieMutOf[sprocketv2.SprocketSpec, *sprocketv2.SprocketSpecDie, *sprocketv2.SprocketSpecDieMut]       = (*sprocketv2.SprocketSpecDieMut)(nil)
+	_ diebase.DieOf[sprocketv2.SprocketStatus, *sprocketv2.SprocketStatusDie, *sprocketv2.SprocketStatusDieMut]    = (*sprocketv2.SprocketStatusDie)(nil)
+	_ diebase.DieMutOf[sprocketv2.SprocketStatus, *sprocketv2.SprocketStatusDie, *sprocketv2.SprocketStatusDieMut] = (*sprocketv2.SprocketStatusDieMut)(nil)
 )

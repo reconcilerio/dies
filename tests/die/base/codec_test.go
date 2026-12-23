@@ -34,7 +34,7 @@ import (
 func TestCodecSetWhole(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Name().Set("web")
-		dietesting.NoError(t, d.Spec().Template().DieFeed(&upstreamcorev1.PodTemplateSpec{
+		dietesting.NoError(t, die.Feed(d.Spec().Template(), &upstreamcorev1.PodTemplateSpec{
 			Spec: upstreamcorev1.PodSpec{ServiceAccountName: "sa"},
 		}))
 	})
@@ -107,7 +107,7 @@ func TestCodecPresenceThroughWrites(t *testing.T) {
 	assertJSON(t, got, err, `{"spec": {"minReadySeconds": 0, "revisionHistoryLimit": 0}}`)
 
 	// a value fed from Go has the presence the Go rule gives it
-	fed := dieappsv1.DeploymentBlank.DieStamp(func(f *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, f.DieFeed(d.DieRelease())) })
+	fed := dieappsv1.DeploymentBlank.DieStamp(func(f *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.Feed(f, die.Release(d))) })
 	if fed.Spec().MinReadySeconds().Has() || !fed.Spec().RevisionHistoryLimit().Has() {
 		t.Errorf("fed: minReadySeconds %v, revisionHistoryLimit %v", fed.Spec().MinReadySeconds().Has(), fed.Spec().RevisionHistoryLimit().Has())
 	}
@@ -131,7 +131,7 @@ func TestCodecUnknownFieldsInLists(t *testing.T) {
 // Replacing a value from Go replaces its unknown fields too.
 func TestCodecReplacingDropsUnknownFields(t *testing.T) {
 	d := decoded(t, `{"spec": {"strategy": {"type": "Recreate", "futureStrategy": true}}}`)
-	dietesting.NoError(t, d.Spec().Strategy().DieFeed(&upstreamappsv1.DeploymentStrategy{Type: upstreamappsv1.RollingUpdateDeploymentStrategyType}))
+	dietesting.NoError(t, die.Feed(d.Spec().Strategy(), &upstreamappsv1.DeploymentStrategy{Type: upstreamappsv1.RollingUpdateDeploymentStrategyType}))
 	got, err := die.ReleaseMergePatch(d)
 	assertJSON(t, got, err, `{"spec": {"strategy": {"type": "RollingUpdate", "futureStrategy": null}}}`)
 }

@@ -21,9 +21,11 @@ limitations under the License.
 package v1beta1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	dieauthorizationv1 "reconciler.io/dies/apis/v2/authorization/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -43,7 +45,7 @@ import (
 // LocalSubjectAccessReviewDie is immutable: it reads.
 // [LocalSubjectAccessReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type LocalSubjectAccessReviewDie struct {
-	diebase.DieObjectBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut]
+	diebase.DieBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,39 +53,261 @@ type LocalSubjectAccessReviewDie struct {
 
 // LocalSubjectAccessReviewDieMut is the mutable die of [LocalSubjectAccessReview]: see [LocalSubjectAccessReviewDie].
 type LocalSubjectAccessReviewDieMut struct {
-	diebase.DieObjectMutBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut]
+	diebase.DieMutBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDie]
 }
 
-func (*LocalSubjectAccessReviewDie) DieFrom(b diebase.DieBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut]) *LocalSubjectAccessReviewDie {
-	return &LocalSubjectAccessReviewDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *LocalSubjectAccessReviewDie) DieStamp(fn func(m *LocalSubjectAccessReviewDieMut)) *LocalSubjectAccessReviewDie {
+	m, out := new(LocalSubjectAccessReviewDieMut), new(LocalSubjectAccessReviewDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*LocalSubjectAccessReviewDieMut) DieFrom(b diebase.DieMutBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut]) *LocalSubjectAccessReviewDieMut {
-	return &LocalSubjectAccessReviewDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *LocalSubjectAccessReviewDie) DieMutable() *LocalSubjectAccessReviewDieMut {
+	m := new(LocalSubjectAccessReviewDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var LocalSubjectAccessReviewBlank = diebase.BlankOf[LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut](LocalSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "LocalSubjectAccessReview"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type localSubjectAccessReviewFieldsTable struct {
-	Kind       diefields.Field[*LocalSubjectAccessReview, string]
-	APIVersion diefields.Field[*LocalSubjectAccessReview, string]
-	Metadata   diefields.Struct[*LocalSubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*LocalSubjectAccessReview, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]
-	Status     diefields.Struct[*LocalSubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *LocalSubjectAccessReviewDie) Equal(o *LocalSubjectAccessReviewDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var localSubjectAccessReviewFields = &diefields.Table[*localSubjectAccessReviewFieldsTable]{Build: func() (f *localSubjectAccessReviewFieldsTable) {
-	f = new(localSubjectAccessReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*LocalSubjectAccessReview, string]("kind")
-	f.APIVersion = diefields.NewField[*LocalSubjectAccessReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*LocalSubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*LocalSubjectAccessReview, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*LocalSubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]("status")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *LocalSubjectAccessReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *LocalSubjectAccessReviewDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *LocalSubjectAccessReviewDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *LocalSubjectAccessReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *LocalSubjectAccessReviewDie) GetObjectMeta() metav1.Object { return d }
+func (d *LocalSubjectAccessReviewDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *LocalSubjectAccessReviewDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *LocalSubjectAccessReviewDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *LocalSubjectAccessReviewDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *LocalSubjectAccessReviewDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *LocalSubjectAccessReviewDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *LocalSubjectAccessReviewDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *LocalSubjectAccessReviewDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *LocalSubjectAccessReviewDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *LocalSubjectAccessReviewDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *LocalSubjectAccessReviewDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *LocalSubjectAccessReviewDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *LocalSubjectAccessReviewDie) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *LocalSubjectAccessReviewDie) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *LocalSubjectAccessReviewDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *LocalSubjectAccessReviewDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *LocalSubjectAccessReviewDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *LocalSubjectAccessReviewDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *LocalSubjectAccessReviewDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *LocalSubjectAccessReviewDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *LocalSubjectAccessReviewDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *LocalSubjectAccessReviewDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *LocalSubjectAccessReviewDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *LocalSubjectAccessReviewDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *LocalSubjectAccessReviewDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *LocalSubjectAccessReviewDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *LocalSubjectAccessReviewDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *LocalSubjectAccessReviewDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *LocalSubjectAccessReviewDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *LocalSubjectAccessReviewDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LocalSubjectAccessReviewDie) DieValue(*LocalSubjectAccessReview) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *LocalSubjectAccessReviewDieMut) DieStamp(fn func(m *LocalSubjectAccessReviewDieMut)) *LocalSubjectAccessReviewDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *LocalSubjectAccessReviewDieMut) DieReadOnly() *LocalSubjectAccessReviewDie {
+	out := new(LocalSubjectAccessReviewDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *LocalSubjectAccessReviewDieMut) Equal(o *LocalSubjectAccessReviewDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LocalSubjectAccessReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *LocalSubjectAccessReviewDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *LocalSubjectAccessReviewDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *LocalSubjectAccessReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *LocalSubjectAccessReviewDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *LocalSubjectAccessReviewDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetName() string  { return diebase.MetadataOf(d).GetName() }
+func (d *LocalSubjectAccessReviewDieMut) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *LocalSubjectAccessReviewDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *LocalSubjectAccessReviewDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *LocalSubjectAccessReviewDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *LocalSubjectAccessReviewDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *LocalSubjectAccessReviewDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *LocalSubjectAccessReviewDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LocalSubjectAccessReviewDieMut) DieValue(*LocalSubjectAccessReview) {}
+
+var LocalSubjectAccessReviewBlank = diebase.BlankOf(new(LocalSubjectAccessReviewDie), LocalSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "LocalSubjectAccessReview"}})
+
+var localSubjectAccessReviewFields = diefields.Table{Of: (*LocalSubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*SubjectAccessReviewSpecDie)(nil), DieMut: (*SubjectAccessReviewSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SubjectAccessReviewStatusDie)(nil), DieMut: (*SubjectAccessReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -91,33 +315,37 @@ var localSubjectAccessReviewFields = &diefields.Table[*localSubjectAccessReviewF
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *LocalSubjectAccessReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, localSubjectAccessReviewFields.Get().Kind)
+func (d *LocalSubjectAccessReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &localSubjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *LocalSubjectAccessReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, localSubjectAccessReviewFields.Get().APIVersion)
+func (d *LocalSubjectAccessReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &localSubjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LocalSubjectAccessReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, localSubjectAccessReviewFields.Get().Metadata)
+	return diefields.Child(d, &localSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated.  spec.namespace must be equal to the namespace
 // you made the request against.  If empty, it is defaulted.
 func (d *LocalSubjectAccessReviewDie) Spec() *SubjectAccessReviewSpecDie {
-	return diefields.Child(d, localSubjectAccessReviewFields.Get().Spec)
+	return diefields.Child(d, &localSubjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *LocalSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
-	return diefields.Child(d, localSubjectAccessReviewFields.Get().Status)
+	return diefields.Child(d, &localSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -125,33 +353,37 @@ func (d *LocalSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *LocalSubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, localSubjectAccessReviewFields.Get().Kind)
+func (d *LocalSubjectAccessReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &localSubjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *LocalSubjectAccessReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, localSubjectAccessReviewFields.Get().APIVersion)
+func (d *LocalSubjectAccessReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &localSubjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LocalSubjectAccessReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, localSubjectAccessReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &localSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated.  spec.namespace must be equal to the namespace
 // you made the request against.  If empty, it is defaulted.
 func (d *LocalSubjectAccessReviewDieMut) Spec() *SubjectAccessReviewSpecDieMut {
-	return diefields.ChildMut(d, localSubjectAccessReviewFields.Get().Spec)
+	return diefields.ChildMut(d, &localSubjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *LocalSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
-	return diefields.ChildMut(d, localSubjectAccessReviewFields.Get().Status)
+	return diefields.ChildMut(d, &localSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -162,7 +394,7 @@ func (d *LocalSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieM
 // NonResourceAttributesDie is immutable: it reads.
 // [NonResourceAttributesDieMut], its mutable die, also writes, as DieStamp passes it.
 type NonResourceAttributesDie struct {
-	diebase.DieBase[*NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]
+	diebase.DieBase[*NonResourceAttributes, *NonResourceAttributesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -170,53 +402,106 @@ type NonResourceAttributesDie struct {
 
 // NonResourceAttributesDieMut is the mutable die of [NonResourceAttributes]: see [NonResourceAttributesDie].
 type NonResourceAttributesDieMut struct {
-	diebase.DieMutBase[*NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]
+	diebase.DieMutBase[*NonResourceAttributes, *NonResourceAttributesDie]
 }
 
-func (*NonResourceAttributesDie) DieFrom(b diebase.DieBase[*NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]) *NonResourceAttributesDie {
-	return &NonResourceAttributesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *NonResourceAttributesDie) DieStamp(fn func(m *NonResourceAttributesDieMut)) *NonResourceAttributesDie {
+	m, out := new(NonResourceAttributesDieMut), new(NonResourceAttributesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*NonResourceAttributesDieMut) DieFrom(b diebase.DieMutBase[*NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]) *NonResourceAttributesDieMut {
-	return &NonResourceAttributesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *NonResourceAttributesDie) DieMutable() *NonResourceAttributesDieMut {
+	m := new(NonResourceAttributesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var NonResourceAttributesBlank = diebase.Blank[NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nonResourceAttributesFieldsTable struct {
-	Path diefields.Field[*NonResourceAttributes, string]
-	Verb diefields.Field[*NonResourceAttributes, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *NonResourceAttributesDie) Equal(o *NonResourceAttributesDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var nonResourceAttributesFields = &diefields.Table[*nonResourceAttributesFieldsTable]{Build: func() (f *nonResourceAttributesFieldsTable) {
-	f = new(nonResourceAttributesFieldsTable)
-	_ = annotated
-	f.Path = diefields.NewField[*NonResourceAttributes, string]("path")
-	f.Verb = diefields.NewField[*NonResourceAttributes, string]("verb")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *NonResourceAttributesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *NonResourceAttributesDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NonResourceAttributesDie) DieValue(*NonResourceAttributes) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *NonResourceAttributesDieMut) DieStamp(fn func(m *NonResourceAttributesDieMut)) *NonResourceAttributesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *NonResourceAttributesDieMut) DieReadOnly() *NonResourceAttributesDie {
+	out := new(NonResourceAttributesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *NonResourceAttributesDieMut) Equal(o *NonResourceAttributesDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *NonResourceAttributesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *NonResourceAttributesDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NonResourceAttributesDieMut) DieValue(*NonResourceAttributes) {}
+
+var NonResourceAttributesBlank = diebase.BlankOf(new(NonResourceAttributesDie), nil)
+
+var nonResourceAttributesFields = diefields.Table{Of: (*NonResourceAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "path", Type: (*string)(nil)},
+	{Wire: "verb", Type: (*string)(nil)},
 }}
 
 // path is the URL path of the request
-func (d *NonResourceAttributesDie) Path() diefields.Value[string] {
-	return diefields.ValueOf(d, nonResourceAttributesFields.Get().Path)
+func (d *NonResourceAttributesDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nonResourceAttributesFields, 0)
+	return v
 }
 
 // verb is the standard HTTP verb
-func (d *NonResourceAttributesDie) Verb() diefields.Value[string] {
-	return diefields.ValueOf(d, nonResourceAttributesFields.Get().Verb)
+func (d *NonResourceAttributesDie) Verb() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nonResourceAttributesFields, 1)
+	return v
 }
 
 // path is the URL path of the request
-func (d *NonResourceAttributesDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, nonResourceAttributesFields.Get().Path)
+func (d *NonResourceAttributesDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nonResourceAttributesFields, 0)
+	return v
 }
 
 // verb is the standard HTTP verb
-func (d *NonResourceAttributesDieMut) Verb() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, nonResourceAttributesFields.Get().Verb)
+func (d *NonResourceAttributesDieMut) Verb() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nonResourceAttributesFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -227,7 +512,7 @@ func (d *NonResourceAttributesDieMut) Verb() diefields.ValueMut[string] {
 // NonResourceRuleDie is immutable: it reads.
 // [NonResourceRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type NonResourceRuleDie struct {
-	diebase.DieBase[*NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]
+	diebase.DieBase[*NonResourceRule, *NonResourceRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -235,55 +520,92 @@ type NonResourceRuleDie struct {
 
 // NonResourceRuleDieMut is the mutable die of [NonResourceRule]: see [NonResourceRuleDie].
 type NonResourceRuleDieMut struct {
-	diebase.DieMutBase[*NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]
+	diebase.DieMutBase[*NonResourceRule, *NonResourceRuleDie]
 }
 
-func (*NonResourceRuleDie) DieFrom(b diebase.DieBase[*NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]) *NonResourceRuleDie {
-	return &NonResourceRuleDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *NonResourceRuleDie) DieStamp(fn func(m *NonResourceRuleDieMut)) *NonResourceRuleDie {
+	m, out := new(NonResourceRuleDieMut), new(NonResourceRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*NonResourceRuleDieMut) DieFrom(b diebase.DieMutBase[*NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]) *NonResourceRuleDieMut {
-	return &NonResourceRuleDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *NonResourceRuleDie) DieMutable() *NonResourceRuleDieMut {
+	m := new(NonResourceRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var NonResourceRuleBlank = diebase.Blank[NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *NonResourceRuleDie) Equal(o *NonResourceRuleDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *NonResourceRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type nonResourceRuleFieldsTable struct {
-	Verbs           diefields.ListField[*NonResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	NonResourceURLs diefields.ListField[*NonResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *NonResourceRuleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NonResourceRuleDie) DieValue(*NonResourceRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *NonResourceRuleDieMut) DieStamp(fn func(m *NonResourceRuleDieMut)) *NonResourceRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var nonResourceRuleFields = &diefields.Table[*nonResourceRuleFieldsTable]{Build: func() (f *nonResourceRuleFieldsTable) {
-	f = new(nonResourceRuleFieldsTable)
-	_ = annotated
-	f.Verbs = diefields.NewValueList[*NonResourceRule, string]("verbs")
-	f.NonResourceURLs = diefields.NewValueList[*NonResourceRule, string]("nonResourceURLs")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *NonResourceRuleDieMut) DieReadOnly() *NonResourceRuleDie {
+	out := new(NonResourceRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *NonResourceRuleDieMut) Equal(o *NonResourceRuleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *NonResourceRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *NonResourceRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NonResourceRuleDieMut) DieValue(*NonResourceRule) {}
+
+var NonResourceRuleBlank = diebase.BlankOf(new(NonResourceRuleDie), nil)
+
+var nonResourceRuleFields = diefields.Table{Of: (*NonResourceRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "nonResourceURLs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // verbs is a list of kubernetes non-resource API verbs, like: get, post, put, delete, patch, head, options.  "*" means all.
-func (d *NonResourceRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, nonResourceRuleFields.Get().Verbs)
+func (d *NonResourceRuleDie) Verbs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &nonResourceRuleFields, 0)}
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full,
 // final step in the path.  "*" means all.
-func (d *NonResourceRuleDie) NonResourceURLs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, nonResourceRuleFields.Get().NonResourceURLs)
+func (d *NonResourceRuleDie) NonResourceURLs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &nonResourceRuleFields, 1)}
 }
 
 // verbs is a list of kubernetes non-resource API verbs, like: get, post, put, delete, patch, head, options.  "*" means all.
-func (d *NonResourceRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, nonResourceRuleFields.Get().Verbs)
+func (d *NonResourceRuleDieMut) Verbs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &nonResourceRuleFields, 0)}
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full,
 // final step in the path.  "*" means all.
-func (d *NonResourceRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, nonResourceRuleFields.Get().NonResourceURLs)
+func (d *NonResourceRuleDieMut) NonResourceURLs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &nonResourceRuleFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -294,7 +616,7 @@ func (d *NonResourceRuleDieMut) NonResourceURLs() *diefields.ListMut[string, die
 // ResourceAttributesDie is immutable: it reads.
 // [ResourceAttributesDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceAttributesDie struct {
-	diebase.DieBase[*ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]
+	diebase.DieBase[*ResourceAttributes, *ResourceAttributesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -302,143 +624,205 @@ type ResourceAttributesDie struct {
 
 // ResourceAttributesDieMut is the mutable die of [ResourceAttributes]: see [ResourceAttributesDie].
 type ResourceAttributesDieMut struct {
-	diebase.DieMutBase[*ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]
+	diebase.DieMutBase[*ResourceAttributes, *ResourceAttributesDie]
 }
 
-func (*ResourceAttributesDie) DieFrom(b diebase.DieBase[*ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]) *ResourceAttributesDie {
-	return &ResourceAttributesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourceAttributesDie) DieStamp(fn func(m *ResourceAttributesDieMut)) *ResourceAttributesDie {
+	m, out := new(ResourceAttributesDieMut), new(ResourceAttributesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourceAttributesDieMut) DieFrom(b diebase.DieMutBase[*ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]) *ResourceAttributesDieMut {
-	return &ResourceAttributesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourceAttributesDie) DieMutable() *ResourceAttributesDieMut {
+	m := new(ResourceAttributesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourceAttributesBlank = diebase.Blank[ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceAttributesDie) Equal(o *ResourceAttributesDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceAttributesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type resourceAttributesFieldsTable struct {
-	Namespace     diefields.Field[*ResourceAttributes, string]
-	Verb          diefields.Field[*ResourceAttributes, string]
-	Group         diefields.Field[*ResourceAttributes, string]
-	Version       diefields.Field[*ResourceAttributes, string]
-	Resource      diefields.Field[*ResourceAttributes, string]
-	Subresource   diefields.Field[*ResourceAttributes, string]
-	Name          diefields.Field[*ResourceAttributes, string]
-	FieldSelector diefields.Struct[*ResourceAttributes, *dieauthorizationv1.FieldSelectorAttributesDie, *dieauthorizationv1.FieldSelectorAttributesDieMut]
-	LabelSelector diefields.Struct[*ResourceAttributes, *dieauthorizationv1.LabelSelectorAttributesDie, *dieauthorizationv1.LabelSelectorAttributesDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourceAttributesDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceAttributesDie) DieValue(*ResourceAttributes) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourceAttributesDieMut) DieStamp(fn func(m *ResourceAttributesDieMut)) *ResourceAttributesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var resourceAttributesFields = &diefields.Table[*resourceAttributesFieldsTable]{Build: func() (f *resourceAttributesFieldsTable) {
-	f = new(resourceAttributesFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*ResourceAttributes, string]("namespace")
-	f.Verb = diefields.NewField[*ResourceAttributes, string]("verb")
-	f.Group = diefields.NewField[*ResourceAttributes, string]("group")
-	f.Version = diefields.NewField[*ResourceAttributes, string]("version")
-	f.Resource = diefields.NewField[*ResourceAttributes, string]("resource")
-	f.Subresource = diefields.NewField[*ResourceAttributes, string]("subresource")
-	f.Name = diefields.NewField[*ResourceAttributes, string]("name")
-	f.FieldSelector = diefields.NewStruct[*ResourceAttributes, *dieauthorizationv1.FieldSelectorAttributesDie, *dieauthorizationv1.FieldSelectorAttributesDieMut]("fieldSelector")
-	f.LabelSelector = diefields.NewStruct[*ResourceAttributes, *dieauthorizationv1.LabelSelectorAttributesDie, *dieauthorizationv1.LabelSelectorAttributesDieMut]("labelSelector")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourceAttributesDieMut) DieReadOnly() *ResourceAttributesDie {
+	out := new(ResourceAttributesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceAttributesDieMut) Equal(o *ResourceAttributesDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceAttributesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourceAttributesDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceAttributesDieMut) DieValue(*ResourceAttributes) {}
+
+var ResourceAttributesBlank = diebase.BlankOf(new(ResourceAttributesDie), nil)
+
+var resourceAttributesFields = diefields.Table{Of: (*ResourceAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "verb", Type: (*string)(nil)},
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "version", Type: (*string)(nil)},
+	{Wire: "resource", Type: (*string)(nil)},
+	{Wire: "subresource", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "fieldSelector", Kind: diefields.Struct, Die: (*dieauthorizationv1.FieldSelectorAttributesDie)(nil), DieMut: (*dieauthorizationv1.FieldSelectorAttributesDieMut)(nil)},
+	{Wire: "labelSelector", Kind: diefields.Struct, Die: (*dieauthorizationv1.LabelSelectorAttributesDie)(nil), DieMut: (*dieauthorizationv1.LabelSelectorAttributesDieMut)(nil)},
 }}
 
 // namespace is the namespace of the action being requested.  Currently, there is no distinction between no namespace and all namespaces
 // "" (empty) is defaulted for LocalSubjectAccessReviews
 // "" (empty) is empty for cluster-scoped resources
 // "" (empty) means "all" for namespace scoped resources from a SubjectAccessReview or SelfSubjectAccessReview
-func (d *ResourceAttributesDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Namespace)
+func (d *ResourceAttributesDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 0)
+	return v
 }
 
 // verb is a kubernetes resource API verb, like: get, list, watch, create, update, delete, proxy.  "*" means all.
-func (d *ResourceAttributesDie) Verb() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Verb)
+func (d *ResourceAttributesDie) Verb() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 1)
+	return v
 }
 
 // group is the API Group of the Resource.  "*" means all.
-func (d *ResourceAttributesDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Group)
+func (d *ResourceAttributesDie) Group() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 2)
+	return v
 }
 
 // version is the API Version of the Resource.  "*" means all.
-func (d *ResourceAttributesDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Version)
+func (d *ResourceAttributesDie) Version() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 3)
+	return v
 }
 
 // resource is one of the existing resource types.  "*" means all.
-func (d *ResourceAttributesDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Resource)
+func (d *ResourceAttributesDie) Resource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 4)
+	return v
 }
 
 // subresource is one of the existing resource types.  "" means none.
-func (d *ResourceAttributesDie) Subresource() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Subresource)
+func (d *ResourceAttributesDie) Subresource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 5)
+	return v
 }
 
 // name is the name of the resource being requested for a "get" or deleted for a "delete". "" (empty) means all.
-func (d *ResourceAttributesDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Name)
+func (d *ResourceAttributesDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 6)
+	return v
 }
 
 // fieldSelector describes the limitation on access based on field.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDie) FieldSelector() *dieauthorizationv1.FieldSelectorAttributesDie {
-	return diefields.Child(d, resourceAttributesFields.Get().FieldSelector)
+	return diefields.Child(d, &resourceAttributesFields, 7).(*dieauthorizationv1.FieldSelectorAttributesDie)
 }
 
 // labelSelector describes the limitation on access based on labels.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDie) LabelSelector() *dieauthorizationv1.LabelSelectorAttributesDie {
-	return diefields.Child(d, resourceAttributesFields.Get().LabelSelector)
+	return diefields.Child(d, &resourceAttributesFields, 8).(*dieauthorizationv1.LabelSelectorAttributesDie)
 }
 
 // namespace is the namespace of the action being requested.  Currently, there is no distinction between no namespace and all namespaces
 // "" (empty) is defaulted for LocalSubjectAccessReviews
 // "" (empty) is empty for cluster-scoped resources
 // "" (empty) means "all" for namespace scoped resources from a SubjectAccessReview or SelfSubjectAccessReview
-func (d *ResourceAttributesDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Namespace)
+func (d *ResourceAttributesDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 0)
+	return v
 }
 
 // verb is a kubernetes resource API verb, like: get, list, watch, create, update, delete, proxy.  "*" means all.
-func (d *ResourceAttributesDieMut) Verb() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Verb)
+func (d *ResourceAttributesDieMut) Verb() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 1)
+	return v
 }
 
 // group is the API Group of the Resource.  "*" means all.
-func (d *ResourceAttributesDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Group)
+func (d *ResourceAttributesDieMut) Group() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 2)
+	return v
 }
 
 // version is the API Version of the Resource.  "*" means all.
-func (d *ResourceAttributesDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Version)
+func (d *ResourceAttributesDieMut) Version() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 3)
+	return v
 }
 
 // resource is one of the existing resource types.  "*" means all.
-func (d *ResourceAttributesDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Resource)
+func (d *ResourceAttributesDieMut) Resource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 4)
+	return v
 }
 
 // subresource is one of the existing resource types.  "" means none.
-func (d *ResourceAttributesDieMut) Subresource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Subresource)
+func (d *ResourceAttributesDieMut) Subresource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 5)
+	return v
 }
 
 // name is the name of the resource being requested for a "get" or deleted for a "delete". "" (empty) means all.
-func (d *ResourceAttributesDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Name)
+func (d *ResourceAttributesDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 6)
+	return v
 }
 
 // fieldSelector describes the limitation on access based on field.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDieMut) FieldSelector() *dieauthorizationv1.FieldSelectorAttributesDieMut {
-	return diefields.ChildMut(d, resourceAttributesFields.Get().FieldSelector)
+	return diefields.ChildMut(d, &resourceAttributesFields, 7).(*dieauthorizationv1.FieldSelectorAttributesDieMut)
 }
 
 // labelSelector describes the limitation on access based on labels.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDieMut) LabelSelector() *dieauthorizationv1.LabelSelectorAttributesDieMut {
-	return diefields.ChildMut(d, resourceAttributesFields.Get().LabelSelector)
+	return diefields.ChildMut(d, &resourceAttributesFields, 8).(*dieauthorizationv1.LabelSelectorAttributesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -450,7 +834,7 @@ func (d *ResourceAttributesDieMut) LabelSelector() *dieauthorizationv1.LabelSele
 // ResourceRuleDie is immutable: it reads.
 // [ResourceRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceRuleDie struct {
-	diebase.DieBase[*ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]
+	diebase.DieBase[*ResourceRule, *ResourceRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -458,83 +842,118 @@ type ResourceRuleDie struct {
 
 // ResourceRuleDieMut is the mutable die of [ResourceRule]: see [ResourceRuleDie].
 type ResourceRuleDieMut struct {
-	diebase.DieMutBase[*ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]
+	diebase.DieMutBase[*ResourceRule, *ResourceRuleDie]
 }
 
-func (*ResourceRuleDie) DieFrom(b diebase.DieBase[*ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]) *ResourceRuleDie {
-	return &ResourceRuleDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourceRuleDie) DieStamp(fn func(m *ResourceRuleDieMut)) *ResourceRuleDie {
+	m, out := new(ResourceRuleDieMut), new(ResourceRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourceRuleDieMut) DieFrom(b diebase.DieMutBase[*ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]) *ResourceRuleDieMut {
-	return &ResourceRuleDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourceRuleDie) DieMutable() *ResourceRuleDieMut {
+	m := new(ResourceRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourceRuleBlank = diebase.Blank[ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceRuleDie) Equal(o *ResourceRuleDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type resourceRuleFieldsTable struct {
-	Verbs         diefields.ListField[*ResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIGroups     diefields.ListField[*ResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources     diefields.ListField[*ResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	ResourceNames diefields.ListField[*ResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourceRuleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceRuleDie) DieValue(*ResourceRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourceRuleDieMut) DieStamp(fn func(m *ResourceRuleDieMut)) *ResourceRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var resourceRuleFields = &diefields.Table[*resourceRuleFieldsTable]{Build: func() (f *resourceRuleFieldsTable) {
-	f = new(resourceRuleFieldsTable)
-	_ = annotated
-	f.Verbs = diefields.NewValueList[*ResourceRule, string]("verbs")
-	f.APIGroups = diefields.NewValueList[*ResourceRule, string]("apiGroups")
-	f.Resources = diefields.NewValueList[*ResourceRule, string]("resources")
-	f.ResourceNames = diefields.NewValueList[*ResourceRule, string]("resourceNames")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourceRuleDieMut) DieReadOnly() *ResourceRuleDie {
+	out := new(ResourceRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceRuleDieMut) Equal(o *ResourceRuleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourceRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceRuleDieMut) DieValue(*ResourceRule) {}
+
+var ResourceRuleBlank = diebase.BlankOf(new(ResourceRuleDie), nil)
+
+var resourceRuleFields = diefields.Table{Of: (*ResourceRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resourceNames", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // verbs is a list of kubernetes resource API verbs, like: get, list, watch, create, update, delete, proxy.  "*" means all.
-func (d *ResourceRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourceRuleFields.Get().Verbs)
+func (d *ResourceRuleDie) Verbs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourceRuleFields, 0)}
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed.  "*" means all.
-func (d *ResourceRuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourceRuleFields.Get().APIGroups)
+func (d *ResourceRuleDie) APIGroups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourceRuleFields, 1)}
 }
 
 // resources is a list of resources this rule applies to.  "*" means all in the specified apiGroups.
 //
 //	"*/foo" represents the subresource 'foo' for all resources in the specified apiGroups.
-func (d *ResourceRuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourceRuleFields.Get().Resources)
+func (d *ResourceRuleDie) Resources() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourceRuleFields, 2)}
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.  "*" means all.
-func (d *ResourceRuleDie) ResourceNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourceRuleFields.Get().ResourceNames)
+func (d *ResourceRuleDie) ResourceNames() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourceRuleFields, 3)}
 }
 
 // verbs is a list of kubernetes resource API verbs, like: get, list, watch, create, update, delete, proxy.  "*" means all.
-func (d *ResourceRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourceRuleFields.Get().Verbs)
+func (d *ResourceRuleDieMut) Verbs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceRuleFields, 0)}
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed.  "*" means all.
-func (d *ResourceRuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourceRuleFields.Get().APIGroups)
+func (d *ResourceRuleDieMut) APIGroups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceRuleFields, 1)}
 }
 
 // resources is a list of resources this rule applies to.  "*" means all in the specified apiGroups.
 //
 //	"*/foo" represents the subresource 'foo' for all resources in the specified apiGroups.
-func (d *ResourceRuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourceRuleFields.Get().Resources)
+func (d *ResourceRuleDieMut) Resources() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceRuleFields, 2)}
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.  "*" means all.
-func (d *ResourceRuleDieMut) ResourceNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourceRuleFields.Get().ResourceNames)
+func (d *ResourceRuleDieMut) ResourceNames() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceRuleFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -547,7 +966,7 @@ func (d *ResourceRuleDieMut) ResourceNames() *diefields.ListMut[string, diefield
 // SelfSubjectAccessReviewDie is immutable: it reads.
 // [SelfSubjectAccessReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectAccessReviewDie struct {
-	diebase.DieObjectBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut]
+	diebase.DieBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -555,39 +974,257 @@ type SelfSubjectAccessReviewDie struct {
 
 // SelfSubjectAccessReviewDieMut is the mutable die of [SelfSubjectAccessReview]: see [SelfSubjectAccessReviewDie].
 type SelfSubjectAccessReviewDieMut struct {
-	diebase.DieObjectMutBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut]
+	diebase.DieMutBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDie]
 }
 
-func (*SelfSubjectAccessReviewDie) DieFrom(b diebase.DieBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut]) *SelfSubjectAccessReviewDie {
-	return &SelfSubjectAccessReviewDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SelfSubjectAccessReviewDie) DieStamp(fn func(m *SelfSubjectAccessReviewDieMut)) *SelfSubjectAccessReviewDie {
+	m, out := new(SelfSubjectAccessReviewDieMut), new(SelfSubjectAccessReviewDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SelfSubjectAccessReviewDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut]) *SelfSubjectAccessReviewDieMut {
-	return &SelfSubjectAccessReviewDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *SelfSubjectAccessReviewDie) DieMutable() *SelfSubjectAccessReviewDieMut {
+	m := new(SelfSubjectAccessReviewDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SelfSubjectAccessReviewBlank = diebase.BlankOf[SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut](SelfSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SelfSubjectAccessReview"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectAccessReviewFieldsTable struct {
-	Kind       diefields.Field[*SelfSubjectAccessReview, string]
-	APIVersion diefields.Field[*SelfSubjectAccessReview, string]
-	Metadata   diefields.Struct[*SelfSubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*SelfSubjectAccessReview, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]
-	Status     diefields.Struct[*SelfSubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectAccessReviewDie) Equal(o *SelfSubjectAccessReviewDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var selfSubjectAccessReviewFields = &diefields.Table[*selfSubjectAccessReviewFieldsTable]{Build: func() (f *selfSubjectAccessReviewFieldsTable) {
-	f = new(selfSubjectAccessReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*SelfSubjectAccessReview, string]("kind")
-	f.APIVersion = diefields.NewField[*SelfSubjectAccessReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*SelfSubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*SelfSubjectAccessReview, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*SelfSubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]("status")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectAccessReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SelfSubjectAccessReviewDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SelfSubjectAccessReviewDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *SelfSubjectAccessReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SelfSubjectAccessReviewDie) GetObjectMeta() metav1.Object { return d }
+func (d *SelfSubjectAccessReviewDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *SelfSubjectAccessReviewDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SelfSubjectAccessReviewDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *SelfSubjectAccessReviewDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *SelfSubjectAccessReviewDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *SelfSubjectAccessReviewDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *SelfSubjectAccessReviewDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *SelfSubjectAccessReviewDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *SelfSubjectAccessReviewDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *SelfSubjectAccessReviewDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *SelfSubjectAccessReviewDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *SelfSubjectAccessReviewDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SelfSubjectAccessReviewDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *SelfSubjectAccessReviewDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SelfSubjectAccessReviewDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SelfSubjectAccessReviewDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SelfSubjectAccessReviewDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SelfSubjectAccessReviewDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SelfSubjectAccessReviewDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SelfSubjectAccessReviewDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SelfSubjectAccessReviewDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *SelfSubjectAccessReviewDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *SelfSubjectAccessReviewDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SelfSubjectAccessReviewDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *SelfSubjectAccessReviewDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *SelfSubjectAccessReviewDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *SelfSubjectAccessReviewDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SelfSubjectAccessReviewDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SelfSubjectAccessReviewDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SelfSubjectAccessReviewDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectAccessReviewDie) DieValue(*SelfSubjectAccessReview) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SelfSubjectAccessReviewDieMut) DieStamp(fn func(m *SelfSubjectAccessReviewDieMut)) *SelfSubjectAccessReviewDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SelfSubjectAccessReviewDieMut) DieReadOnly() *SelfSubjectAccessReviewDie {
+	out := new(SelfSubjectAccessReviewDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectAccessReviewDieMut) Equal(o *SelfSubjectAccessReviewDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectAccessReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SelfSubjectAccessReviewDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SelfSubjectAccessReviewDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *SelfSubjectAccessReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SelfSubjectAccessReviewDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *SelfSubjectAccessReviewDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SelfSubjectAccessReviewDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *SelfSubjectAccessReviewDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *SelfSubjectAccessReviewDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *SelfSubjectAccessReviewDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *SelfSubjectAccessReviewDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *SelfSubjectAccessReviewDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *SelfSubjectAccessReviewDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *SelfSubjectAccessReviewDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SelfSubjectAccessReviewDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SelfSubjectAccessReviewDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SelfSubjectAccessReviewDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SelfSubjectAccessReviewDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *SelfSubjectAccessReviewDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *SelfSubjectAccessReviewDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *SelfSubjectAccessReviewDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SelfSubjectAccessReviewDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SelfSubjectAccessReviewDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectAccessReviewDieMut) DieValue(*SelfSubjectAccessReview) {}
+
+var SelfSubjectAccessReviewBlank = diebase.BlankOf(new(SelfSubjectAccessReviewDie), SelfSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SelfSubjectAccessReview"}})
+
+var selfSubjectAccessReviewFields = diefields.Table{Of: (*SelfSubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*SelfSubjectAccessReviewSpecDie)(nil), DieMut: (*SelfSubjectAccessReviewSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SubjectAccessReviewStatusDie)(nil), DieMut: (*SubjectAccessReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -595,32 +1232,36 @@ var selfSubjectAccessReviewFields = &diefields.Table[*selfSubjectAccessReviewFie
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectAccessReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectAccessReviewFields.Get().Kind)
+func (d *SelfSubjectAccessReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectAccessReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectAccessReviewFields.Get().APIVersion)
+func (d *SelfSubjectAccessReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectAccessReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, selfSubjectAccessReviewFields.Get().Metadata)
+	return diefields.Child(d, &selfSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated.  user and groups must be empty
 func (d *SelfSubjectAccessReviewDie) Spec() *SelfSubjectAccessReviewSpecDie {
-	return diefields.Child(d, selfSubjectAccessReviewFields.Get().Spec)
+	return diefields.Child(d, &selfSubjectAccessReviewFields, 3).(*SelfSubjectAccessReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SelfSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
-	return diefields.Child(d, selfSubjectAccessReviewFields.Get().Status)
+	return diefields.Child(d, &selfSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -628,32 +1269,36 @@ func (d *SelfSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectAccessReviewFields.Get().Kind)
+func (d *SelfSubjectAccessReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectAccessReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectAccessReviewFields.Get().APIVersion)
+func (d *SelfSubjectAccessReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectAccessReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated.  user and groups must be empty
 func (d *SelfSubjectAccessReviewDieMut) Spec() *SelfSubjectAccessReviewSpecDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewFields.Get().Spec)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewFields, 3).(*SelfSubjectAccessReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SelfSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewFields.Get().Status)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -665,7 +1310,7 @@ func (d *SelfSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMu
 // SelfSubjectAccessReviewSpecDie is immutable: it reads.
 // [SelfSubjectAccessReviewSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectAccessReviewSpecDie struct {
-	diebase.DieBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]
+	diebase.DieBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -673,53 +1318,98 @@ type SelfSubjectAccessReviewSpecDie struct {
 
 // SelfSubjectAccessReviewSpecDieMut is the mutable die of [SelfSubjectAccessReviewSpec]: see [SelfSubjectAccessReviewSpecDie].
 type SelfSubjectAccessReviewSpecDieMut struct {
-	diebase.DieMutBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]
+	diebase.DieMutBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie]
 }
 
-func (*SelfSubjectAccessReviewSpecDie) DieFrom(b diebase.DieBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]) *SelfSubjectAccessReviewSpecDie {
-	return &SelfSubjectAccessReviewSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SelfSubjectAccessReviewSpecDie) DieStamp(fn func(m *SelfSubjectAccessReviewSpecDieMut)) *SelfSubjectAccessReviewSpecDie {
+	m, out := new(SelfSubjectAccessReviewSpecDieMut), new(SelfSubjectAccessReviewSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SelfSubjectAccessReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]) *SelfSubjectAccessReviewSpecDieMut {
-	return &SelfSubjectAccessReviewSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SelfSubjectAccessReviewSpecDie) DieMutable() *SelfSubjectAccessReviewSpecDieMut {
+	m := new(SelfSubjectAccessReviewSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SelfSubjectAccessReviewSpecBlank = diebase.Blank[SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectAccessReviewSpecFieldsTable struct {
-	ResourceAttributes    diefields.Struct[*SelfSubjectAccessReviewSpec, *ResourceAttributesDie, *ResourceAttributesDieMut]
-	NonResourceAttributes diefields.Struct[*SelfSubjectAccessReviewSpec, *NonResourceAttributesDie, *NonResourceAttributesDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectAccessReviewSpecDie) Equal(o *SelfSubjectAccessReviewSpecDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var selfSubjectAccessReviewSpecFields = &diefields.Table[*selfSubjectAccessReviewSpecFieldsTable]{Build: func() (f *selfSubjectAccessReviewSpecFieldsTable) {
-	f = new(selfSubjectAccessReviewSpecFieldsTable)
-	_ = annotated
-	f.ResourceAttributes = diefields.NewStruct[*SelfSubjectAccessReviewSpec, *ResourceAttributesDie, *ResourceAttributesDieMut]("resourceAttributes")
-	f.NonResourceAttributes = diefields.NewStruct[*SelfSubjectAccessReviewSpec, *NonResourceAttributesDie, *NonResourceAttributesDieMut]("nonResourceAttributes")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectAccessReviewSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SelfSubjectAccessReviewSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectAccessReviewSpecDie) DieValue(*SelfSubjectAccessReviewSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SelfSubjectAccessReviewSpecDieMut) DieStamp(fn func(m *SelfSubjectAccessReviewSpecDieMut)) *SelfSubjectAccessReviewSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SelfSubjectAccessReviewSpecDieMut) DieReadOnly() *SelfSubjectAccessReviewSpecDie {
+	out := new(SelfSubjectAccessReviewSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectAccessReviewSpecDieMut) Equal(o *SelfSubjectAccessReviewSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectAccessReviewSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SelfSubjectAccessReviewSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectAccessReviewSpecDieMut) DieValue(*SelfSubjectAccessReviewSpec) {}
+
+var SelfSubjectAccessReviewSpecBlank = diebase.BlankOf(new(SelfSubjectAccessReviewSpecDie), nil)
+
+var selfSubjectAccessReviewSpecFields = diefields.Table{Of: (*SelfSubjectAccessReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "resourceAttributes", Kind: diefields.Struct, Die: (*ResourceAttributesDie)(nil), DieMut: (*ResourceAttributesDieMut)(nil)},
+	{Wire: "nonResourceAttributes", Kind: diefields.Struct, Die: (*NonResourceAttributesDie)(nil), DieMut: (*NonResourceAttributesDieMut)(nil)},
 }}
 
 // resourceAttributes describes information for a resource access request
 func (d *SelfSubjectAccessReviewSpecDie) ResourceAttributes() *ResourceAttributesDie {
-	return diefields.Child(d, selfSubjectAccessReviewSpecFields.Get().ResourceAttributes)
+	return diefields.Child(d, &selfSubjectAccessReviewSpecFields, 0).(*ResourceAttributesDie)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SelfSubjectAccessReviewSpecDie) NonResourceAttributes() *NonResourceAttributesDie {
-	return diefields.Child(d, selfSubjectAccessReviewSpecFields.Get().NonResourceAttributes)
+	return diefields.Child(d, &selfSubjectAccessReviewSpecFields, 1).(*NonResourceAttributesDie)
 }
 
 // resourceAttributes describes information for a resource access request
 func (d *SelfSubjectAccessReviewSpecDieMut) ResourceAttributes() *ResourceAttributesDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewSpecFields.Get().ResourceAttributes)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewSpecFields, 0).(*ResourceAttributesDieMut)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SelfSubjectAccessReviewSpecDieMut) NonResourceAttributes() *NonResourceAttributesDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewSpecFields.Get().NonResourceAttributes)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewSpecFields, 1).(*NonResourceAttributesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -735,7 +1425,7 @@ func (d *SelfSubjectAccessReviewSpecDieMut) NonResourceAttributes() *NonResource
 // SelfSubjectRulesReviewDie is immutable: it reads.
 // [SelfSubjectRulesReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectRulesReviewDie struct {
-	diebase.DieObjectBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut]
+	diebase.DieBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -743,39 +1433,251 @@ type SelfSubjectRulesReviewDie struct {
 
 // SelfSubjectRulesReviewDieMut is the mutable die of [SelfSubjectRulesReview]: see [SelfSubjectRulesReviewDie].
 type SelfSubjectRulesReviewDieMut struct {
-	diebase.DieObjectMutBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut]
+	diebase.DieMutBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDie]
 }
 
-func (*SelfSubjectRulesReviewDie) DieFrom(b diebase.DieBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut]) *SelfSubjectRulesReviewDie {
-	return &SelfSubjectRulesReviewDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SelfSubjectRulesReviewDie) DieStamp(fn func(m *SelfSubjectRulesReviewDieMut)) *SelfSubjectRulesReviewDie {
+	m, out := new(SelfSubjectRulesReviewDieMut), new(SelfSubjectRulesReviewDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SelfSubjectRulesReviewDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut]) *SelfSubjectRulesReviewDieMut {
-	return &SelfSubjectRulesReviewDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *SelfSubjectRulesReviewDie) DieMutable() *SelfSubjectRulesReviewDieMut {
+	m := new(SelfSubjectRulesReviewDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SelfSubjectRulesReviewBlank = diebase.BlankOf[SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut](SelfSubjectRulesReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SelfSubjectRulesReview"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectRulesReviewFieldsTable struct {
-	Kind       diefields.Field[*SelfSubjectRulesReview, string]
-	APIVersion diefields.Field[*SelfSubjectRulesReview, string]
-	Metadata   diefields.Struct[*SelfSubjectRulesReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*SelfSubjectRulesReview, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]
-	Status     diefields.Struct[*SelfSubjectRulesReview, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectRulesReviewDie) Equal(o *SelfSubjectRulesReviewDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var selfSubjectRulesReviewFields = &diefields.Table[*selfSubjectRulesReviewFieldsTable]{Build: func() (f *selfSubjectRulesReviewFieldsTable) {
-	f = new(selfSubjectRulesReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*SelfSubjectRulesReview, string]("kind")
-	f.APIVersion = diefields.NewField[*SelfSubjectRulesReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*SelfSubjectRulesReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*SelfSubjectRulesReview, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*SelfSubjectRulesReview, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]("status")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectRulesReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SelfSubjectRulesReviewDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SelfSubjectRulesReviewDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *SelfSubjectRulesReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SelfSubjectRulesReviewDie) GetObjectMeta() metav1.Object { return d }
+func (d *SelfSubjectRulesReviewDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *SelfSubjectRulesReviewDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SelfSubjectRulesReviewDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *SelfSubjectRulesReviewDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *SelfSubjectRulesReviewDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *SelfSubjectRulesReviewDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *SelfSubjectRulesReviewDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *SelfSubjectRulesReviewDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *SelfSubjectRulesReviewDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *SelfSubjectRulesReviewDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *SelfSubjectRulesReviewDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *SelfSubjectRulesReviewDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SelfSubjectRulesReviewDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *SelfSubjectRulesReviewDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SelfSubjectRulesReviewDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SelfSubjectRulesReviewDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SelfSubjectRulesReviewDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SelfSubjectRulesReviewDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SelfSubjectRulesReviewDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SelfSubjectRulesReviewDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SelfSubjectRulesReviewDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *SelfSubjectRulesReviewDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *SelfSubjectRulesReviewDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SelfSubjectRulesReviewDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *SelfSubjectRulesReviewDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *SelfSubjectRulesReviewDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *SelfSubjectRulesReviewDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SelfSubjectRulesReviewDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SelfSubjectRulesReviewDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SelfSubjectRulesReviewDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectRulesReviewDie) DieValue(*SelfSubjectRulesReview) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SelfSubjectRulesReviewDieMut) DieStamp(fn func(m *SelfSubjectRulesReviewDieMut)) *SelfSubjectRulesReviewDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SelfSubjectRulesReviewDieMut) DieReadOnly() *SelfSubjectRulesReviewDie {
+	out := new(SelfSubjectRulesReviewDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectRulesReviewDieMut) Equal(o *SelfSubjectRulesReviewDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectRulesReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SelfSubjectRulesReviewDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SelfSubjectRulesReviewDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *SelfSubjectRulesReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SelfSubjectRulesReviewDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *SelfSubjectRulesReviewDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SelfSubjectRulesReviewDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *SelfSubjectRulesReviewDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *SelfSubjectRulesReviewDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *SelfSubjectRulesReviewDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *SelfSubjectRulesReviewDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *SelfSubjectRulesReviewDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *SelfSubjectRulesReviewDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SelfSubjectRulesReviewDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SelfSubjectRulesReviewDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SelfSubjectRulesReviewDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SelfSubjectRulesReviewDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SelfSubjectRulesReviewDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *SelfSubjectRulesReviewDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *SelfSubjectRulesReviewDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *SelfSubjectRulesReviewDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SelfSubjectRulesReviewDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SelfSubjectRulesReviewDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectRulesReviewDieMut) DieValue(*SelfSubjectRulesReview) {}
+
+var SelfSubjectRulesReviewBlank = diebase.BlankOf(new(SelfSubjectRulesReviewDie), SelfSubjectRulesReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SelfSubjectRulesReview"}})
+
+var selfSubjectRulesReviewFields = diefields.Table{Of: (*SelfSubjectRulesReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*SelfSubjectRulesReviewSpecDie)(nil), DieMut: (*SelfSubjectRulesReviewSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SubjectRulesReviewStatusDie)(nil), DieMut: (*SubjectRulesReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -783,32 +1685,36 @@ var selfSubjectRulesReviewFields = &diefields.Table[*selfSubjectRulesReviewField
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectRulesReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectRulesReviewFields.Get().Kind)
+func (d *SelfSubjectRulesReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectRulesReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectRulesReviewFields.Get().APIVersion)
+func (d *SelfSubjectRulesReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectRulesReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, selfSubjectRulesReviewFields.Get().Metadata)
+	return diefields.Child(d, &selfSubjectRulesReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated.
 func (d *SelfSubjectRulesReviewDie) Spec() *SelfSubjectRulesReviewSpecDie {
-	return diefields.Child(d, selfSubjectRulesReviewFields.Get().Spec)
+	return diefields.Child(d, &selfSubjectRulesReviewFields, 3).(*SelfSubjectRulesReviewSpecDie)
 }
 
 // status is filled in by the server and indicates the set of actions a user can perform.
 func (d *SelfSubjectRulesReviewDie) Status() *SubjectRulesReviewStatusDie {
-	return diefields.Child(d, selfSubjectRulesReviewFields.Get().Status)
+	return diefields.Child(d, &selfSubjectRulesReviewFields, 4).(*SubjectRulesReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -816,32 +1722,36 @@ func (d *SelfSubjectRulesReviewDie) Status() *SubjectRulesReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectRulesReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectRulesReviewFields.Get().Kind)
+func (d *SelfSubjectRulesReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectRulesReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectRulesReviewFields.Get().APIVersion)
+func (d *SelfSubjectRulesReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectRulesReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, selfSubjectRulesReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &selfSubjectRulesReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated.
 func (d *SelfSubjectRulesReviewDieMut) Spec() *SelfSubjectRulesReviewSpecDieMut {
-	return diefields.ChildMut(d, selfSubjectRulesReviewFields.Get().Spec)
+	return diefields.ChildMut(d, &selfSubjectRulesReviewFields, 3).(*SelfSubjectRulesReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates the set of actions a user can perform.
 func (d *SelfSubjectRulesReviewDieMut) Status() *SubjectRulesReviewStatusDieMut {
-	return diefields.ChildMut(d, selfSubjectRulesReviewFields.Get().Status)
+	return diefields.ChildMut(d, &selfSubjectRulesReviewFields, 4).(*SubjectRulesReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -852,7 +1762,7 @@ func (d *SelfSubjectRulesReviewDieMut) Status() *SubjectRulesReviewStatusDieMut 
 // SelfSubjectRulesReviewSpecDie is immutable: it reads.
 // [SelfSubjectRulesReviewSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectRulesReviewSpecDie struct {
-	diebase.DieBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]
+	diebase.DieBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -860,41 +1770,91 @@ type SelfSubjectRulesReviewSpecDie struct {
 
 // SelfSubjectRulesReviewSpecDieMut is the mutable die of [SelfSubjectRulesReviewSpec]: see [SelfSubjectRulesReviewSpecDie].
 type SelfSubjectRulesReviewSpecDieMut struct {
-	diebase.DieMutBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]
+	diebase.DieMutBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie]
 }
 
-func (*SelfSubjectRulesReviewSpecDie) DieFrom(b diebase.DieBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]) *SelfSubjectRulesReviewSpecDie {
-	return &SelfSubjectRulesReviewSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SelfSubjectRulesReviewSpecDie) DieStamp(fn func(m *SelfSubjectRulesReviewSpecDieMut)) *SelfSubjectRulesReviewSpecDie {
+	m, out := new(SelfSubjectRulesReviewSpecDieMut), new(SelfSubjectRulesReviewSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SelfSubjectRulesReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]) *SelfSubjectRulesReviewSpecDieMut {
-	return &SelfSubjectRulesReviewSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SelfSubjectRulesReviewSpecDie) DieMutable() *SelfSubjectRulesReviewSpecDieMut {
+	m := new(SelfSubjectRulesReviewSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SelfSubjectRulesReviewSpecBlank = diebase.Blank[SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectRulesReviewSpecFieldsTable struct {
-	Namespace diefields.Field[*SelfSubjectRulesReviewSpec, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectRulesReviewSpecDie) Equal(o *SelfSubjectRulesReviewSpecDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var selfSubjectRulesReviewSpecFields = &diefields.Table[*selfSubjectRulesReviewSpecFieldsTable]{Build: func() (f *selfSubjectRulesReviewSpecFieldsTable) {
-	f = new(selfSubjectRulesReviewSpecFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*SelfSubjectRulesReviewSpec, string]("namespace")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectRulesReviewSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SelfSubjectRulesReviewSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectRulesReviewSpecDie) DieValue(*SelfSubjectRulesReviewSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SelfSubjectRulesReviewSpecDieMut) DieStamp(fn func(m *SelfSubjectRulesReviewSpecDieMut)) *SelfSubjectRulesReviewSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SelfSubjectRulesReviewSpecDieMut) DieReadOnly() *SelfSubjectRulesReviewSpecDie {
+	out := new(SelfSubjectRulesReviewSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectRulesReviewSpecDieMut) Equal(o *SelfSubjectRulesReviewSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectRulesReviewSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SelfSubjectRulesReviewSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectRulesReviewSpecDieMut) DieValue(*SelfSubjectRulesReviewSpec) {}
+
+var SelfSubjectRulesReviewSpecBlank = diebase.BlankOf(new(SelfSubjectRulesReviewSpecDie), nil)
+
+var selfSubjectRulesReviewSpecFields = diefields.Table{Of: (*SelfSubjectRulesReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
 }}
 
 // namespace to evaluate rules for. Required.
-func (d *SelfSubjectRulesReviewSpecDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectRulesReviewSpecFields.Get().Namespace)
+func (d *SelfSubjectRulesReviewSpecDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewSpecFields, 0)
+	return v
 }
 
 // namespace to evaluate rules for. Required.
-func (d *SelfSubjectRulesReviewSpecDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectRulesReviewSpecFields.Get().Namespace)
+func (d *SelfSubjectRulesReviewSpecDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewSpecFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -905,7 +1865,7 @@ func (d *SelfSubjectRulesReviewSpecDieMut) Namespace() diefields.ValueMut[string
 // SubjectAccessReviewDie is immutable: it reads.
 // [SubjectAccessReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectAccessReviewDie struct {
-	diebase.DieObjectBase[*SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut]
+	diebase.DieBase[*SubjectAccessReview, *SubjectAccessReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -913,39 +1873,233 @@ type SubjectAccessReviewDie struct {
 
 // SubjectAccessReviewDieMut is the mutable die of [SubjectAccessReview]: see [SubjectAccessReviewDie].
 type SubjectAccessReviewDieMut struct {
-	diebase.DieObjectMutBase[*SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut]
+	diebase.DieMutBase[*SubjectAccessReview, *SubjectAccessReviewDie]
 }
 
-func (*SubjectAccessReviewDie) DieFrom(b diebase.DieBase[*SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut]) *SubjectAccessReviewDie {
-	return &SubjectAccessReviewDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SubjectAccessReviewDie) DieStamp(fn func(m *SubjectAccessReviewDieMut)) *SubjectAccessReviewDie {
+	m, out := new(SubjectAccessReviewDieMut), new(SubjectAccessReviewDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SubjectAccessReviewDieMut) DieFrom(b diebase.DieMutBase[*SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut]) *SubjectAccessReviewDieMut {
-	return &SubjectAccessReviewDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *SubjectAccessReviewDie) DieMutable() *SubjectAccessReviewDieMut {
+	m := new(SubjectAccessReviewDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SubjectAccessReviewBlank = diebase.BlankOf[SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut](SubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SubjectAccessReview"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewDie) Equal(o *SubjectAccessReviewDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type subjectAccessReviewFieldsTable struct {
-	Kind       diefields.Field[*SubjectAccessReview, string]
-	APIVersion diefields.Field[*SubjectAccessReview, string]
-	Metadata   diefields.Struct[*SubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*SubjectAccessReview, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]
-	Status     diefields.Struct[*SubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SubjectAccessReviewDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SubjectAccessReviewDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *SubjectAccessReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SubjectAccessReviewDie) GetObjectMeta() metav1.Object { return d }
+func (d *SubjectAccessReviewDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *SubjectAccessReviewDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SubjectAccessReviewDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *SubjectAccessReviewDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *SubjectAccessReviewDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *SubjectAccessReviewDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *SubjectAccessReviewDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *SubjectAccessReviewDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *SubjectAccessReviewDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *SubjectAccessReviewDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *SubjectAccessReviewDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *SubjectAccessReviewDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SubjectAccessReviewDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *SubjectAccessReviewDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SubjectAccessReviewDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SubjectAccessReviewDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SubjectAccessReviewDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SubjectAccessReviewDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SubjectAccessReviewDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SubjectAccessReviewDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SubjectAccessReviewDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *SubjectAccessReviewDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *SubjectAccessReviewDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SubjectAccessReviewDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *SubjectAccessReviewDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *SubjectAccessReviewDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *SubjectAccessReviewDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SubjectAccessReviewDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SubjectAccessReviewDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SubjectAccessReviewDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var subjectAccessReviewFields = &diefields.Table[*subjectAccessReviewFieldsTable]{Build: func() (f *subjectAccessReviewFieldsTable) {
-	f = new(subjectAccessReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*SubjectAccessReview, string]("kind")
-	f.APIVersion = diefields.NewField[*SubjectAccessReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*SubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*SubjectAccessReview, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*SubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewDie) DieValue(*SubjectAccessReview) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SubjectAccessReviewDieMut) DieStamp(fn func(m *SubjectAccessReviewDieMut)) *SubjectAccessReviewDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SubjectAccessReviewDieMut) DieReadOnly() *SubjectAccessReviewDie {
+	out := new(SubjectAccessReviewDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewDieMut) Equal(o *SubjectAccessReviewDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SubjectAccessReviewDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SubjectAccessReviewDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *SubjectAccessReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SubjectAccessReviewDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *SubjectAccessReviewDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *SubjectAccessReviewDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SubjectAccessReviewDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *SubjectAccessReviewDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *SubjectAccessReviewDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *SubjectAccessReviewDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *SubjectAccessReviewDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *SubjectAccessReviewDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *SubjectAccessReviewDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *SubjectAccessReviewDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *SubjectAccessReviewDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *SubjectAccessReviewDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SubjectAccessReviewDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *SubjectAccessReviewDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SubjectAccessReviewDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SubjectAccessReviewDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SubjectAccessReviewDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SubjectAccessReviewDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SubjectAccessReviewDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SubjectAccessReviewDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SubjectAccessReviewDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *SubjectAccessReviewDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *SubjectAccessReviewDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SubjectAccessReviewDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *SubjectAccessReviewDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *SubjectAccessReviewDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *SubjectAccessReviewDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SubjectAccessReviewDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SubjectAccessReviewDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SubjectAccessReviewDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewDieMut) DieValue(*SubjectAccessReview) {}
+
+var SubjectAccessReviewBlank = diebase.BlankOf(new(SubjectAccessReviewDie), SubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SubjectAccessReview"}})
+
+var subjectAccessReviewFields = diefields.Table{Of: (*SubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*SubjectAccessReviewSpecDie)(nil), DieMut: (*SubjectAccessReviewSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SubjectAccessReviewStatusDie)(nil), DieMut: (*SubjectAccessReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -953,32 +2107,36 @@ var subjectAccessReviewFields = &diefields.Table[*subjectAccessReviewFieldsTable
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SubjectAccessReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewFields.Get().Kind)
+func (d *SubjectAccessReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SubjectAccessReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewFields.Get().APIVersion)
+func (d *SubjectAccessReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SubjectAccessReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, subjectAccessReviewFields.Get().Metadata)
+	return diefields.Child(d, &subjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated
 func (d *SubjectAccessReviewDie) Spec() *SubjectAccessReviewSpecDie {
-	return diefields.Child(d, subjectAccessReviewFields.Get().Spec)
+	return diefields.Child(d, &subjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
-	return diefields.Child(d, subjectAccessReviewFields.Get().Status)
+	return diefields.Child(d, &subjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -986,32 +2144,36 @@ func (d *SubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewFields.Get().Kind)
+func (d *SubjectAccessReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SubjectAccessReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewFields.Get().APIVersion)
+func (d *SubjectAccessReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SubjectAccessReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &subjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated
 func (d *SubjectAccessReviewDieMut) Spec() *SubjectAccessReviewSpecDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewFields.Get().Spec)
+	return diefields.ChildMut(d, &subjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewFields.Get().Status)
+	return diefields.ChildMut(d, &subjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1023,7 +2185,7 @@ func (d *SubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
 // SubjectAccessReviewSpecDie is immutable: it reads.
 // [SubjectAccessReviewSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectAccessReviewSpecDie struct {
-	diebase.DieBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]
+	diebase.DieBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1031,105 +2193,158 @@ type SubjectAccessReviewSpecDie struct {
 
 // SubjectAccessReviewSpecDieMut is the mutable die of [SubjectAccessReviewSpec]: see [SubjectAccessReviewSpecDie].
 type SubjectAccessReviewSpecDieMut struct {
-	diebase.DieMutBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]
+	diebase.DieMutBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie]
 }
 
-func (*SubjectAccessReviewSpecDie) DieFrom(b diebase.DieBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]) *SubjectAccessReviewSpecDie {
-	return &SubjectAccessReviewSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SubjectAccessReviewSpecDie) DieStamp(fn func(m *SubjectAccessReviewSpecDieMut)) *SubjectAccessReviewSpecDie {
+	m, out := new(SubjectAccessReviewSpecDieMut), new(SubjectAccessReviewSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SubjectAccessReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]) *SubjectAccessReviewSpecDieMut {
-	return &SubjectAccessReviewSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SubjectAccessReviewSpecDie) DieMutable() *SubjectAccessReviewSpecDieMut {
+	m := new(SubjectAccessReviewSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SubjectAccessReviewSpecBlank = diebase.Blank[SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type subjectAccessReviewSpecFieldsTable struct {
-	ResourceAttributes    diefields.Struct[*SubjectAccessReviewSpec, *ResourceAttributesDie, *ResourceAttributesDieMut]
-	NonResourceAttributes diefields.Struct[*SubjectAccessReviewSpec, *NonResourceAttributesDie, *NonResourceAttributesDieMut]
-	User                  diefields.Field[*SubjectAccessReviewSpec, string]
-	Groups                diefields.ListField[*SubjectAccessReviewSpec, string, diefields.Value[string], diefields.ValueMut[string]]
-	Extra                 diefields.MapField[*SubjectAccessReviewSpec, string, ExtraValue]
-	UID                   diefields.Field[*SubjectAccessReviewSpec, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewSpecDie) Equal(o *SubjectAccessReviewSpecDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var subjectAccessReviewSpecFields = &diefields.Table[*subjectAccessReviewSpecFieldsTable]{Build: func() (f *subjectAccessReviewSpecFieldsTable) {
-	f = new(subjectAccessReviewSpecFieldsTable)
-	_ = annotated
-	f.ResourceAttributes = diefields.NewStruct[*SubjectAccessReviewSpec, *ResourceAttributesDie, *ResourceAttributesDieMut]("resourceAttributes")
-	f.NonResourceAttributes = diefields.NewStruct[*SubjectAccessReviewSpec, *NonResourceAttributesDie, *NonResourceAttributesDieMut]("nonResourceAttributes")
-	f.User = diefields.NewField[*SubjectAccessReviewSpec, string]("user")
-	f.Groups = diefields.NewValueList[*SubjectAccessReviewSpec, string]("group")
-	f.Extra = diefields.NewMap[*SubjectAccessReviewSpec, string, ExtraValue]("extra")
-	f.UID = diefields.NewField[*SubjectAccessReviewSpec, string]("uid")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SubjectAccessReviewSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewSpecDie) DieValue(*SubjectAccessReviewSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SubjectAccessReviewSpecDieMut) DieStamp(fn func(m *SubjectAccessReviewSpecDieMut)) *SubjectAccessReviewSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SubjectAccessReviewSpecDieMut) DieReadOnly() *SubjectAccessReviewSpecDie {
+	out := new(SubjectAccessReviewSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewSpecDieMut) Equal(o *SubjectAccessReviewSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SubjectAccessReviewSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewSpecDieMut) DieValue(*SubjectAccessReviewSpec) {}
+
+var SubjectAccessReviewSpecBlank = diebase.BlankOf(new(SubjectAccessReviewSpecDie), nil)
+
+var subjectAccessReviewSpecFields = diefields.Table{Of: (*SubjectAccessReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "resourceAttributes", Kind: diefields.Struct, Die: (*ResourceAttributesDie)(nil), DieMut: (*ResourceAttributesDieMut)(nil)},
+	{Wire: "nonResourceAttributes", Kind: diefields.Struct, Die: (*NonResourceAttributesDie)(nil), DieMut: (*NonResourceAttributesDieMut)(nil)},
+	{Wire: "user", Type: (*string)(nil)},
+	{Wire: "group", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "extra", Kind: diefields.Entries, Type: (*map[string]ExtraValue)(nil)},
+	{Wire: "uid", Type: (*string)(nil)},
 }}
 
 // resourceAttributes describes information for a resource access request
 func (d *SubjectAccessReviewSpecDie) ResourceAttributes() *ResourceAttributesDie {
-	return diefields.Child(d, subjectAccessReviewSpecFields.Get().ResourceAttributes)
+	return diefields.Child(d, &subjectAccessReviewSpecFields, 0).(*ResourceAttributesDie)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SubjectAccessReviewSpecDie) NonResourceAttributes() *NonResourceAttributesDie {
-	return diefields.Child(d, subjectAccessReviewSpecFields.Get().NonResourceAttributes)
+	return diefields.Child(d, &subjectAccessReviewSpecFields, 1).(*NonResourceAttributesDie)
 }
 
 // user is the user you're testing for.
 // If you specify "User" but not "Group", then is it interpreted as "What if User were not a member of any groups
-func (d *SubjectAccessReviewSpecDie) User() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewSpecFields.Get().User)
+func (d *SubjectAccessReviewSpecDie) User() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewSpecFields, 2)
+	return v
 }
 
 // group is the groups you're testing for.
-func (d *SubjectAccessReviewSpecDie) Groups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, subjectAccessReviewSpecFields.Get().Groups)
+func (d *SubjectAccessReviewSpecDie) Groups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &subjectAccessReviewSpecFields, 3)}
 }
 
 // extra corresponds to the user.Info.GetExtra() method from the authenticator.  Since that is input to the authorizer
 // it needs a reflection here.
-func (d *SubjectAccessReviewSpecDie) Extra() *diefields.Map[string, ExtraValue] {
-	return diefields.MapOf(d, subjectAccessReviewSpecFields.Get().Extra)
+func (d *SubjectAccessReviewSpecDie) Extra() *ExtraValueMap {
+	m := new(ExtraValueMap)
+	diefields.LocateMap(&m.MapBase, d, &subjectAccessReviewSpecFields, 4)
+	return m
 }
 
 // uid information about the requesting user.
-func (d *SubjectAccessReviewSpecDie) UID() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewSpecFields.Get().UID)
+func (d *SubjectAccessReviewSpecDie) UID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewSpecFields, 5)
+	return v
 }
 
 // resourceAttributes describes information for a resource access request
 func (d *SubjectAccessReviewSpecDieMut) ResourceAttributes() *ResourceAttributesDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewSpecFields.Get().ResourceAttributes)
+	return diefields.ChildMut(d, &subjectAccessReviewSpecFields, 0).(*ResourceAttributesDieMut)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SubjectAccessReviewSpecDieMut) NonResourceAttributes() *NonResourceAttributesDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewSpecFields.Get().NonResourceAttributes)
+	return diefields.ChildMut(d, &subjectAccessReviewSpecFields, 1).(*NonResourceAttributesDieMut)
 }
 
 // user is the user you're testing for.
 // If you specify "User" but not "Group", then is it interpreted as "What if User were not a member of any groups
-func (d *SubjectAccessReviewSpecDieMut) User() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewSpecFields.Get().User)
+func (d *SubjectAccessReviewSpecDieMut) User() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewSpecFields, 2)
+	return v
 }
 
 // group is the groups you're testing for.
-func (d *SubjectAccessReviewSpecDieMut) Groups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, subjectAccessReviewSpecFields.Get().Groups)
+func (d *SubjectAccessReviewSpecDieMut) Groups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &subjectAccessReviewSpecFields, 3)}
 }
 
 // extra corresponds to the user.Info.GetExtra() method from the authenticator.  Since that is input to the authorizer
 // it needs a reflection here.
-func (d *SubjectAccessReviewSpecDieMut) Extra() *diefields.MapMut[string, ExtraValue] {
-	return diefields.MapMutOf(d, subjectAccessReviewSpecFields.Get().Extra)
+func (d *SubjectAccessReviewSpecDieMut) Extra() *ExtraValueMapMut {
+	m := new(ExtraValueMapMut)
+	diefields.LocateMap(&m.MapBase, d, &subjectAccessReviewSpecFields, 4)
+	return m
 }
 
 // uid information about the requesting user.
-func (d *SubjectAccessReviewSpecDieMut) UID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewSpecFields.Get().UID)
+func (d *SubjectAccessReviewSpecDieMut) UID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewSpecFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1140,7 +2355,7 @@ func (d *SubjectAccessReviewSpecDieMut) UID() diefields.ValueMut[string] {
 // SubjectAccessReviewStatusDie is immutable: it reads.
 // [SubjectAccessReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectAccessReviewStatusDie struct {
-	diebase.DieBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]
+	diebase.DieBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1148,87 +2363,146 @@ type SubjectAccessReviewStatusDie struct {
 
 // SubjectAccessReviewStatusDieMut is the mutable die of [SubjectAccessReviewStatus]: see [SubjectAccessReviewStatusDie].
 type SubjectAccessReviewStatusDieMut struct {
-	diebase.DieMutBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]
+	diebase.DieMutBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie]
 }
 
-func (*SubjectAccessReviewStatusDie) DieFrom(b diebase.DieBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]) *SubjectAccessReviewStatusDie {
-	return &SubjectAccessReviewStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SubjectAccessReviewStatusDie) DieStamp(fn func(m *SubjectAccessReviewStatusDieMut)) *SubjectAccessReviewStatusDie {
+	m, out := new(SubjectAccessReviewStatusDieMut), new(SubjectAccessReviewStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SubjectAccessReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]) *SubjectAccessReviewStatusDieMut {
-	return &SubjectAccessReviewStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SubjectAccessReviewStatusDie) DieMutable() *SubjectAccessReviewStatusDieMut {
+	m := new(SubjectAccessReviewStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SubjectAccessReviewStatusBlank = diebase.Blank[SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type subjectAccessReviewStatusFieldsTable struct {
-	Allowed         diefields.Field[*SubjectAccessReviewStatus, bool]
-	Denied          diefields.Field[*SubjectAccessReviewStatus, bool]
-	Reason          diefields.Field[*SubjectAccessReviewStatus, string]
-	EvaluationError diefields.Field[*SubjectAccessReviewStatus, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewStatusDie) Equal(o *SubjectAccessReviewStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var subjectAccessReviewStatusFields = &diefields.Table[*subjectAccessReviewStatusFieldsTable]{Build: func() (f *subjectAccessReviewStatusFieldsTable) {
-	f = new(subjectAccessReviewStatusFieldsTable)
-	_ = annotated
-	f.Allowed = diefields.NewField[*SubjectAccessReviewStatus, bool]("allowed")
-	f.Denied = diefields.NewField[*SubjectAccessReviewStatus, bool]("denied")
-	f.Reason = diefields.NewField[*SubjectAccessReviewStatus, string]("reason")
-	f.EvaluationError = diefields.NewField[*SubjectAccessReviewStatus, string]("evaluationError")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SubjectAccessReviewStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewStatusDie) DieValue(*SubjectAccessReviewStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SubjectAccessReviewStatusDieMut) DieStamp(fn func(m *SubjectAccessReviewStatusDieMut)) *SubjectAccessReviewStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SubjectAccessReviewStatusDieMut) DieReadOnly() *SubjectAccessReviewStatusDie {
+	out := new(SubjectAccessReviewStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewStatusDieMut) Equal(o *SubjectAccessReviewStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SubjectAccessReviewStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewStatusDieMut) DieValue(*SubjectAccessReviewStatus) {}
+
+var SubjectAccessReviewStatusBlank = diebase.BlankOf(new(SubjectAccessReviewStatusDie), nil)
+
+var subjectAccessReviewStatusFields = diefields.Table{Of: (*SubjectAccessReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "allowed", Type: (*bool)(nil)},
+	{Wire: "denied", Type: (*bool)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "evaluationError", Type: (*string)(nil)},
 }}
 
 // allowed is set to true if the action is allowed, and should be set to false otherwise.
-func (d *SubjectAccessReviewStatusDie) Allowed() diefields.Value[bool] {
-	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().Allowed)
+func (d *SubjectAccessReviewStatusDie) Allowed() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 0)
+	return v
 }
 
 // denied is optional. True if the action would be denied, otherwise
 // false. If both allowed is false and denied is false, then the
 // authorizer has no opinion on whether to authorize the action. Denied
 // may not be true if Allowed is true.
-func (d *SubjectAccessReviewStatusDie) Denied() diefields.Value[bool] {
-	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().Denied)
+func (d *SubjectAccessReviewStatusDie) Denied() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 1)
+	return v
 }
 
 // reason is optional.  It indicates why a request was allowed or denied.
-func (d *SubjectAccessReviewStatusDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().Reason)
+func (d *SubjectAccessReviewStatusDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 2)
+	return v
 }
 
 // evaluationError is an indication that some error occurred during the authorization check.
 // It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
-func (d *SubjectAccessReviewStatusDie) EvaluationError() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().EvaluationError)
+func (d *SubjectAccessReviewStatusDie) EvaluationError() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 3)
+	return v
 }
 
 // allowed is set to true if the action is allowed, and should be set to false otherwise.
-func (d *SubjectAccessReviewStatusDieMut) Allowed() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().Allowed)
+func (d *SubjectAccessReviewStatusDieMut) Allowed() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 0)
+	return v
 }
 
 // denied is optional. True if the action would be denied, otherwise
 // false. If both allowed is false and denied is false, then the
 // authorizer has no opinion on whether to authorize the action. Denied
 // may not be true if Allowed is true.
-func (d *SubjectAccessReviewStatusDieMut) Denied() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().Denied)
+func (d *SubjectAccessReviewStatusDieMut) Denied() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 1)
+	return v
 }
 
 // reason is optional.  It indicates why a request was allowed or denied.
-func (d *SubjectAccessReviewStatusDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().Reason)
+func (d *SubjectAccessReviewStatusDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 2)
+	return v
 }
 
 // evaluationError is an indication that some error occurred during the authorization check.
 // It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
-func (d *SubjectAccessReviewStatusDieMut) EvaluationError() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().EvaluationError)
+func (d *SubjectAccessReviewStatusDieMut) EvaluationError() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1242,7 +2516,7 @@ func (d *SubjectAccessReviewStatusDieMut) EvaluationError() diefields.ValueMut[s
 // SubjectRulesReviewStatusDie is immutable: it reads.
 // [SubjectRulesReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectRulesReviewStatusDie struct {
-	diebase.DieBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]
+	diebase.DieBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1250,87 +2524,138 @@ type SubjectRulesReviewStatusDie struct {
 
 // SubjectRulesReviewStatusDieMut is the mutable die of [SubjectRulesReviewStatus]: see [SubjectRulesReviewStatusDie].
 type SubjectRulesReviewStatusDieMut struct {
-	diebase.DieMutBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]
+	diebase.DieMutBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie]
 }
 
-func (*SubjectRulesReviewStatusDie) DieFrom(b diebase.DieBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]) *SubjectRulesReviewStatusDie {
-	return &SubjectRulesReviewStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SubjectRulesReviewStatusDie) DieStamp(fn func(m *SubjectRulesReviewStatusDieMut)) *SubjectRulesReviewStatusDie {
+	m, out := new(SubjectRulesReviewStatusDieMut), new(SubjectRulesReviewStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SubjectRulesReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]) *SubjectRulesReviewStatusDieMut {
-	return &SubjectRulesReviewStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SubjectRulesReviewStatusDie) DieMutable() *SubjectRulesReviewStatusDieMut {
+	m := new(SubjectRulesReviewStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SubjectRulesReviewStatusBlank = diebase.Blank[SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type subjectRulesReviewStatusFieldsTable struct {
-	ResourceRules    diefields.ListField[*SubjectRulesReviewStatus, ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]
-	NonResourceRules diefields.ListField[*SubjectRulesReviewStatus, NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]
-	Incomplete       diefields.Field[*SubjectRulesReviewStatus, bool]
-	EvaluationError  diefields.Field[*SubjectRulesReviewStatus, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectRulesReviewStatusDie) Equal(o *SubjectRulesReviewStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var subjectRulesReviewStatusFields = &diefields.Table[*subjectRulesReviewStatusFieldsTable]{Build: func() (f *subjectRulesReviewStatusFieldsTable) {
-	f = new(subjectRulesReviewStatusFieldsTable)
-	_ = annotated
-	f.ResourceRules = diefields.NewList[*SubjectRulesReviewStatus, ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]("resourceRules")
-	f.NonResourceRules = diefields.NewList[*SubjectRulesReviewStatus, NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]("nonResourceRules")
-	f.Incomplete = diefields.NewField[*SubjectRulesReviewStatus, bool]("incomplete")
-	f.EvaluationError = diefields.NewField[*SubjectRulesReviewStatus, string]("evaluationError")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectRulesReviewStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SubjectRulesReviewStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectRulesReviewStatusDie) DieValue(*SubjectRulesReviewStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SubjectRulesReviewStatusDieMut) DieStamp(fn func(m *SubjectRulesReviewStatusDieMut)) *SubjectRulesReviewStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SubjectRulesReviewStatusDieMut) DieReadOnly() *SubjectRulesReviewStatusDie {
+	out := new(SubjectRulesReviewStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectRulesReviewStatusDieMut) Equal(o *SubjectRulesReviewStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectRulesReviewStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SubjectRulesReviewStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectRulesReviewStatusDieMut) DieValue(*SubjectRulesReviewStatus) {}
+
+var SubjectRulesReviewStatusBlank = diebase.BlankOf(new(SubjectRulesReviewStatusDie), nil)
+
+var subjectRulesReviewStatusFields = diefields.Table{Of: (*SubjectRulesReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "resourceRules", Kind: diefields.Items, Type: (*ResourceRule)(nil), Die: (*ResourceRuleDie)(nil), DieMut: (*ResourceRuleDieMut)(nil)},
+	{Wire: "nonResourceRules", Kind: diefields.Items, Type: (*NonResourceRule)(nil), Die: (*NonResourceRuleDie)(nil), DieMut: (*NonResourceRuleDieMut)(nil)},
+	{Wire: "incomplete", Type: (*bool)(nil)},
+	{Wire: "evaluationError", Type: (*string)(nil)},
 }}
 
 // resourceRules is the list of actions the subject is allowed to perform on resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDie) ResourceRules() *diefields.List[ResourceRule, *ResourceRuleDie] {
-	return diefields.ListOf(d, subjectRulesReviewStatusFields.Get().ResourceRules)
+func (d *SubjectRulesReviewStatusDie) ResourceRules() *ResourceRuleItems {
+	return &ResourceRuleItems{ListBase: diefields.ListOf(d, &subjectRulesReviewStatusFields, 0)}
 }
 
 // nonResourceRules is the list of actions the subject is allowed to perform on non-resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDie) NonResourceRules() *diefields.List[NonResourceRule, *NonResourceRuleDie] {
-	return diefields.ListOf(d, subjectRulesReviewStatusFields.Get().NonResourceRules)
+func (d *SubjectRulesReviewStatusDie) NonResourceRules() *NonResourceRuleItems {
+	return &NonResourceRuleItems{ListBase: diefields.ListOf(d, &subjectRulesReviewStatusFields, 1)}
 }
 
 // incomplete is true when the rules returned by this call are incomplete. This is most commonly
 // encountered when an authorizer, such as an external authorizer, doesn't support rules evaluation.
-func (d *SubjectRulesReviewStatusDie) Incomplete() diefields.Value[bool] {
-	return diefields.ValueOf(d, subjectRulesReviewStatusFields.Get().Incomplete)
+func (d *SubjectRulesReviewStatusDie) Incomplete() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectRulesReviewStatusFields, 2)
+	return v
 }
 
 // evaluationError can appear in combination with Rules. It indicates an error occurred during
 // rule evaluation, such as an authorizer that doesn't support rule evaluation, and that
 // ResourceRules and/or NonResourceRules may be incomplete.
-func (d *SubjectRulesReviewStatusDie) EvaluationError() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectRulesReviewStatusFields.Get().EvaluationError)
+func (d *SubjectRulesReviewStatusDie) EvaluationError() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectRulesReviewStatusFields, 3)
+	return v
 }
 
 // resourceRules is the list of actions the subject is allowed to perform on resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDieMut) ResourceRules() *diefields.ListMut[ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut] {
-	return diefields.ListMutOf(d, subjectRulesReviewStatusFields.Get().ResourceRules)
+func (d *SubjectRulesReviewStatusDieMut) ResourceRules() *ResourceRuleItemsMut {
+	return &ResourceRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &subjectRulesReviewStatusFields, 0)}
 }
 
 // nonResourceRules is the list of actions the subject is allowed to perform on non-resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDieMut) NonResourceRules() *diefields.ListMut[NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut] {
-	return diefields.ListMutOf(d, subjectRulesReviewStatusFields.Get().NonResourceRules)
+func (d *SubjectRulesReviewStatusDieMut) NonResourceRules() *NonResourceRuleItemsMut {
+	return &NonResourceRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &subjectRulesReviewStatusFields, 1)}
 }
 
 // incomplete is true when the rules returned by this call are incomplete. This is most commonly
 // encountered when an authorizer, such as an external authorizer, doesn't support rules evaluation.
-func (d *SubjectRulesReviewStatusDieMut) Incomplete() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, subjectRulesReviewStatusFields.Get().Incomplete)
+func (d *SubjectRulesReviewStatusDieMut) Incomplete() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectRulesReviewStatusFields, 2)
+	return v
 }
 
 // evaluationError can appear in combination with Rules. It indicates an error occurred during
 // rule evaluation, such as an authorizer that doesn't support rule evaluation, and that
 // ResourceRules and/or NonResourceRules may be incomplete.
-func (d *SubjectRulesReviewStatusDieMut) EvaluationError() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectRulesReviewStatusFields.Get().EvaluationError)
+func (d *SubjectRulesReviewStatusDieMut) EvaluationError() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectRulesReviewStatusFields, 3)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1385,6 +2710,372 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"SubjectAccessReview":      {Plural: "subjectaccessreviews", Singular: "subjectaccessreview", Subresources: []string{"status"}},
 })
 
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NonResourceRuleItems is the handle of a list of NonResourceRule elements of an immutable die: see
+// [diefields.List].
+type NonResourceRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NonResourceRuleItems) DieValue(*[]NonResourceRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NonResourceRuleItems) Get() []NonResourceRule {
+	return diefields.ListValue(&l.ListBase).([]NonResourceRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NonResourceRuleItems) Lookup() ([]NonResourceRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *NonResourceRuleItems) At(i int) *NonResourceRuleDie {
+	d := new(NonResourceRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NonResourceRuleItems) All() iter.Seq2[int, *NonResourceRuleDie] {
+	return func(yield func(int, *NonResourceRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NonResourceRuleItemsMut is the handle of a list of NonResourceRule elements of a mutable die: see
+// [diefields.ListMut].
+type NonResourceRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NonResourceRuleItemsMut) DieValue(*[]NonResourceRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NonResourceRuleItemsMut) Get() []NonResourceRule {
+	return diefields.ListValue(&l.ListBase).([]NonResourceRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NonResourceRuleItemsMut) Lookup() ([]NonResourceRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *NonResourceRuleItemsMut) At(i int) *NonResourceRuleDieMut {
+	d := new(NonResourceRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NonResourceRuleItemsMut) All() iter.Seq2[int, *NonResourceRuleDieMut] {
+	return func(yield func(int, *NonResourceRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *NonResourceRuleItemsMut) DieReadOnly() *NonResourceRuleItems {
+	return &NonResourceRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *NonResourceRuleItemsMut) Set(items ...diebase.LocatedAs[NonResourceRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *NonResourceRuleItemsMut) SetValue(items ...NonResourceRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *NonResourceRuleItemsMut) Append(items ...diebase.LocatedAs[NonResourceRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *NonResourceRuleItemsMut) AppendValue(items ...NonResourceRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *NonResourceRuleItemsMut) Replace(src diebase.LocatedAs[[]NonResourceRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceRuleItems is the handle of a list of ResourceRule elements of an immutable die: see
+// [diefields.List].
+type ResourceRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResourceRuleItems) DieValue(*[]ResourceRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResourceRuleItems) Get() []ResourceRule {
+	return diefields.ListValue(&l.ListBase).([]ResourceRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ResourceRuleItems) Lookup() ([]ResourceRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ResourceRuleItems) At(i int) *ResourceRuleDie {
+	d := new(ResourceRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ResourceRuleItems) All() iter.Seq2[int, *ResourceRuleDie] {
+	return func(yield func(int, *ResourceRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceRuleItemsMut is the handle of a list of ResourceRule elements of a mutable die: see
+// [diefields.ListMut].
+type ResourceRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResourceRuleItemsMut) DieValue(*[]ResourceRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResourceRuleItemsMut) Get() []ResourceRule {
+	return diefields.ListValue(&l.ListBase).([]ResourceRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ResourceRuleItemsMut) Lookup() ([]ResourceRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ResourceRuleItemsMut) At(i int) *ResourceRuleDieMut {
+	d := new(ResourceRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ResourceRuleItemsMut) All() iter.Seq2[int, *ResourceRuleDieMut] {
+	return func(yield func(int, *ResourceRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ResourceRuleItemsMut) DieReadOnly() *ResourceRuleItems {
+	return &ResourceRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ResourceRuleItemsMut) Set(items ...diebase.LocatedAs[ResourceRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ResourceRuleItemsMut) SetValue(items ...ResourceRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ResourceRuleItemsMut) Append(items ...diebase.LocatedAs[ResourceRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ResourceRuleItemsMut) AppendValue(items ...ResourceRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ResourceRuleItemsMut) Replace(src diebase.LocatedAs[[]ResourceRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueMap is the handle of a map of string to ExtraValue of an immutable die: see
+// [diefields.Map].
+type ExtraValueMap struct{ diefields.MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*ExtraValueMap) DieValue(*map[string]ExtraValue) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *ExtraValueMap) Get() (out map[string]ExtraValue) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *ExtraValueMap) At(k string) ExtraValue {
+	return diefields.ReadEntry(&m.MapBase, k).(ExtraValue)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *ExtraValueMap) Entry(k string) *ExtraValueValue {
+	v := new(ExtraValueValue)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *ExtraValueMap) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *ExtraValueMap) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *ExtraValueMap) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *ExtraValueMap) All() iter.Seq2[string, ExtraValue] {
+	return func(yield func(string, ExtraValue) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueMapMut is the handle of a map of string to ExtraValue of a mutable die: see
+// [diefields.MapMut].
+type ExtraValueMapMut struct{ diefields.MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*ExtraValueMapMut) DieValue(*map[string]ExtraValue) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *ExtraValueMapMut) Get() (out map[string]ExtraValue) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *ExtraValueMapMut) At(k string) ExtraValue {
+	return diefields.ReadEntry(&m.MapBase, k).(ExtraValue)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *ExtraValueMapMut) Entry(k string) *ExtraValueValueMut {
+	v := new(ExtraValueValueMut)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *ExtraValueMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *ExtraValueMapMut) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *ExtraValueMapMut) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *ExtraValueMapMut) All() iter.Seq2[string, ExtraValue] {
+	return func(yield func(string, ExtraValue) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *ExtraValueMapMut) DieReadOnly() *ExtraValueMap { return &ExtraValueMap{MapBase: m.MapBase} }
+
+// Set sets the value for key k.
+func (m *ExtraValueMapMut) Set(k string, v ExtraValue) { diefields.SetEntry(&m.MapMutBase, k, &v) }
+
+// Remove removes key k.
+func (m *ExtraValueMapMut) Remove(k string) { diefields.RemoveEntry(&m.MapMutBase, k) }
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *ExtraValueMapMut) Replace(src diebase.LocatedAs[map[string]ExtraValue]) {
+	diefields.ReplaceMap(&m.MapMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueValue is the handle of a leaf of type ExtraValue of an immutable die: see
+// [diefields.Value].
+type ExtraValueValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ExtraValueValue) DieValue(*ExtraValue) {}
+
+// Get returns a copy of the current value.
+func (v *ExtraValueValue) Get() ExtraValue { return diefields.ReadValue(&v.ValueBase).(ExtraValue) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ExtraValueValue) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueValueMut is the handle of a leaf of type ExtraValue of a mutable die: see
+// [diefields.ValueMut].
+type ExtraValueValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ExtraValueValueMut) DieValue(*ExtraValue) {}
+
+// Get returns a copy of the current value.
+func (v *ExtraValueValueMut) Get() ExtraValue { return diefields.ReadValue(&v.ValueBase).(ExtraValue) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ExtraValueValueMut) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ExtraValueValueMut) DieReadOnly() *ExtraValueValue {
+	return &ExtraValueValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ExtraValueValueMut) Set(x ExtraValue) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ExtraValueValueMut) Replace(src diebase.LocatedAs[ExtraValue]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/authorization/v1beta1",
@@ -1438,18 +3129,18 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authorization/v1beta1",
 	},
 	Tables: func() {
-		localSubjectAccessReviewFields.Get()
-		nonResourceAttributesFields.Get()
-		nonResourceRuleFields.Get()
-		resourceAttributesFields.Get()
-		resourceRuleFields.Get()
-		selfSubjectAccessReviewFields.Get()
-		selfSubjectAccessReviewSpecFields.Get()
-		selfSubjectRulesReviewFields.Get()
-		selfSubjectRulesReviewSpecFields.Get()
-		subjectAccessReviewFields.Get()
-		subjectAccessReviewSpecFields.Get()
-		subjectAccessReviewStatusFields.Get()
-		subjectRulesReviewStatusFields.Get()
+		localSubjectAccessReviewFields.Build()
+		nonResourceAttributesFields.Build()
+		nonResourceRuleFields.Build()
+		resourceAttributesFields.Build()
+		resourceRuleFields.Build()
+		selfSubjectAccessReviewFields.Build()
+		selfSubjectAccessReviewSpecFields.Build()
+		selfSubjectRulesReviewFields.Build()
+		selfSubjectRulesReviewSpecFields.Build()
+		subjectAccessReviewFields.Build()
+		subjectAccessReviewSpecFields.Build()
+		subjectAccessReviewStatusFields.Build()
+		subjectRulesReviewStatusFields.Build()
 	},
 })

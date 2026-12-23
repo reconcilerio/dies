@@ -38,6 +38,7 @@ import (
 	diepolicyv1 "reconciler.io/dies/apis/v2/policy/v1"
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/fake"
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/schemes"
 	dietesting "reconciler.io/dies/v2/die/testing"
 )
@@ -66,7 +67,7 @@ func TestScale(t *testing.T) {
 	s, err := scale.Get(ctx, client.KeyOf(deployment(t)))
 	dietesting.NoError(t, err)
 	if s.Spec().Replicas().Get() != 2 || s.Status().Selector().Get() != "app=web" || s.GetName() != "web" {
-		t.Errorf("scale %s", s.DieRelease())
+		t.Errorf("scale %s", die.Release(s))
 	}
 
 	stamped := s.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) {
@@ -128,7 +129,7 @@ func TestScaleOfCustomPaths(t *testing.T) {
 	s, err := scale.Get(ctx, client.KeyOf(fleet))
 	dietesting.NoError(t, err)
 	if s.Spec().Replicas().Get() != 3 || s.Status().Replicas().Get() != 2 || s.Status().Selector().Get() != "fleet=web" {
-		t.Errorf("scale %s", s.DieRelease())
+		t.Errorf("scale %s", die.Release(s))
 	}
 	stamped := s.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) {
 		m.Spec().Replicas().Set(4)
@@ -238,7 +239,7 @@ func TestSameTypeSubresources(t *testing.T) {
 		kept, err := namespaces.Update(ctx, stamped)
 		dietesting.NoError(t, err)
 		if kept.Spec().Finalizers().Len() != 1 || kept.GetLabels()["team"] != "a" {
-			t.Errorf("a main write: finalizers %v, labels %v", kept.DieRelease().Spec.Finalizers, kept.GetLabels())
+			t.Errorf("a main write: finalizers %v, labels %v", die.Release(kept).Spec.Finalizers, kept.GetLabels())
 		}
 		stamped2 := kept.DieStamp(func(m *diecorev1.NamespaceDieMut) {
 			m.Spec().Finalizers().Clear()
@@ -247,7 +248,7 @@ func TestSameTypeSubresources(t *testing.T) {
 		finalized, err := namespaces.SubResource("finalize").Update(ctx, stamped2)
 		dietesting.NoError(t, err)
 		if finalized.Spec().Finalizers().Len() != 0 || finalized.GetLabels()["team"] != "a" {
-			t.Errorf("a finalize write: finalizers %v, labels %v", finalized.DieRelease().Spec.Finalizers, finalized.GetLabels())
+			t.Errorf("a finalize write: finalizers %v, labels %v", die.Release(finalized).Spec.Finalizers, finalized.GetLabels())
 		}
 	})
 
@@ -266,7 +267,7 @@ func TestSameTypeSubresources(t *testing.T) {
 		approved, err := csrs.SubResource("approval").Update(ctx, stamped3)
 		dietesting.NoError(t, err)
 		if !approved.Status().Conditions().Has(certificatesv1.CertificateApproved) || approved.Spec().SignerName().Get() != "example.dev/signer" {
-			t.Errorf("an approval: %s", approved.DieRelease().Status.Conditions)
+			t.Errorf("an approval: %s", die.Release(approved).Status.Conditions)
 		}
 	})
 

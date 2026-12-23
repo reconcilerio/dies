@@ -31,7 +31,7 @@ func PauseAtZero(m *dieappsv1.DeploymentDieMut) {
 	/*mentor:stub
 	// TODO(1): observe the spec, setting paused from its replicas.
 	*/
-	m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+	die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		replicas := c.After.Replicas()
 		spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 	})
@@ -93,7 +93,7 @@ func Try(m *gizmov2.GizmoDieMut, fn func(m *gizmov2.GizmoDieMut) error) error {
 	// TODO(4): stamp atomically.
 	return nil
 	*/
-	_, err := m.DieStampAtomic(fn)
+	_, err := die.StampMutAtomic(m, fn)
 	return err
 	/*mentor:end*/
 }
@@ -103,11 +103,11 @@ func Try(m *gizmov2.GizmoDieMut, fn func(m *gizmov2.GizmoDieMut) error) error {
 // step's error when it fails.
 func Reconcile(g *gizmov2.GizmoDie, now func() metav1.Time, step func(m *gizmov2.GizmoDieMut) error) (*gizmov2.GizmoDie, error) {
 	/*mentor:stub
-	// TODO(5): in a DieStampE of the gizmo, register your observers, and
+	// TODO(5): in a die.StampE of the gizmo, register your observers, and
 	// run the step, all or nothing, with your functions above.
 	return nil, nil
 	*/
-	out, err := g.DieStampE(func(m *gizmov2.GizmoDieMut) error {
+	out, err := die.StampE(g, func(m *gizmov2.GizmoDieMut) error {
 		ReadyWhen(m)
 		TrackTransitions(m, now)
 		return Try(m, step)

@@ -33,7 +33,7 @@ import (
 // VersionSelectionDie is immutable: it reads.
 // [VersionSelectionDieMut], its mutable die, also writes, as DieStamp passes it.
 type VersionSelectionDie struct {
-	diebase.DieBase[*VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]
+	diebase.DieBase[*VersionSelection, *VersionSelectionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -41,38 +41,77 @@ type VersionSelectionDie struct {
 
 // VersionSelectionDieMut is the mutable die of [VersionSelection]: see [VersionSelectionDie].
 type VersionSelectionDieMut struct {
-	diebase.DieMutBase[*VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]
+	diebase.DieMutBase[*VersionSelection, *VersionSelectionDie]
 }
 
-func (*VersionSelectionDie) DieFrom(b diebase.DieBase[*VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]) *VersionSelectionDie {
-	return &VersionSelectionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VersionSelectionDie) DieStamp(fn func(m *VersionSelectionDieMut)) *VersionSelectionDie {
+	m, out := new(VersionSelectionDieMut), new(VersionSelectionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VersionSelectionDieMut) DieFrom(b diebase.DieMutBase[*VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]) *VersionSelectionDieMut {
-	return &VersionSelectionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VersionSelectionDie) DieMutable() *VersionSelectionDieMut {
+	m := new(VersionSelectionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VersionSelectionBlank = diebase.Blank[VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *VersionSelectionDie) Equal(o *VersionSelectionDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *VersionSelectionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type versionSelectionFieldsTable struct {
-	Semver diefields.Struct[*VersionSelection, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VersionSelectionDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VersionSelectionDie) DieValue(*VersionSelection) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VersionSelectionDieMut) DieStamp(fn func(m *VersionSelectionDieMut)) *VersionSelectionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var versionSelectionFields = &diefields.Table[*versionSelectionFieldsTable]{Build: func() (f *versionSelectionFieldsTable) {
-	f = new(versionSelectionFieldsTable)
-	f.Semver = diefields.NewStruct[*VersionSelection, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]("semver")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VersionSelectionDieMut) DieReadOnly() *VersionSelectionDie {
+	out := new(VersionSelectionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VersionSelectionDieMut) Equal(o *VersionSelectionDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VersionSelectionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VersionSelectionDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VersionSelectionDieMut) DieValue(*VersionSelection) {}
+
+var VersionSelectionBlank = diebase.BlankOf(new(VersionSelectionDie), nil)
+
+var versionSelectionFields = diefields.Table{Of: (*VersionSelection)(nil), Fields: []diefields.Decl{
+	{Wire: "semver", Kind: diefields.Struct, Die: (*VersionSelectionSemverDie)(nil), DieMut: (*VersionSelectionSemverDieMut)(nil)},
 }}
 
 func (d *VersionSelectionDie) Semver() *VersionSelectionSemverDie {
-	return diefields.Child(d, versionSelectionFields.Get().Semver)
+	return diefields.Child(d, &versionSelectionFields, 0).(*VersionSelectionSemverDie)
 }
 
 func (d *VersionSelectionDieMut) Semver() *VersionSelectionSemverDieMut {
-	return diefields.ChildMut(d, versionSelectionFields.Get().Semver)
+	return diefields.ChildMut(d, &versionSelectionFields, 0).(*VersionSelectionSemverDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -81,7 +120,7 @@ func (d *VersionSelectionDieMut) Semver() *VersionSelectionSemverDieMut {
 // VersionSelectionSemverDie is immutable: it reads.
 // [VersionSelectionSemverDieMut], its mutable die, also writes, as DieStamp passes it.
 type VersionSelectionSemverDie struct {
-	diebase.DieBase[*VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]
+	diebase.DieBase[*VersionSelectionSemver, *VersionSelectionSemverDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -89,48 +128,98 @@ type VersionSelectionSemverDie struct {
 
 // VersionSelectionSemverDieMut is the mutable die of [VersionSelectionSemver]: see [VersionSelectionSemverDie].
 type VersionSelectionSemverDieMut struct {
-	diebase.DieMutBase[*VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]
+	diebase.DieMutBase[*VersionSelectionSemver, *VersionSelectionSemverDie]
 }
 
-func (*VersionSelectionSemverDie) DieFrom(b diebase.DieBase[*VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]) *VersionSelectionSemverDie {
-	return &VersionSelectionSemverDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VersionSelectionSemverDie) DieStamp(fn func(m *VersionSelectionSemverDieMut)) *VersionSelectionSemverDie {
+	m, out := new(VersionSelectionSemverDieMut), new(VersionSelectionSemverDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VersionSelectionSemverDieMut) DieFrom(b diebase.DieMutBase[*VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]) *VersionSelectionSemverDieMut {
-	return &VersionSelectionSemverDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VersionSelectionSemverDie) DieMutable() *VersionSelectionSemverDieMut {
+	m := new(VersionSelectionSemverDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VersionSelectionSemverBlank = diebase.Blank[VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type versionSelectionSemverFieldsTable struct {
-	Constraints diefields.Field[*VersionSelectionSemver, string]
-	Prereleases diefields.Struct[*VersionSelectionSemver, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *VersionSelectionSemverDie) Equal(o *VersionSelectionSemverDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var versionSelectionSemverFields = &diefields.Table[*versionSelectionSemverFieldsTable]{Build: func() (f *versionSelectionSemverFieldsTable) {
-	f = new(versionSelectionSemverFieldsTable)
-	f.Constraints = diefields.NewField[*VersionSelectionSemver, string]("constraints")
-	f.Prereleases = diefields.NewStruct[*VersionSelectionSemver, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]("prereleases")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *VersionSelectionSemverDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VersionSelectionSemverDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VersionSelectionSemverDie) DieValue(*VersionSelectionSemver) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VersionSelectionSemverDieMut) DieStamp(fn func(m *VersionSelectionSemverDieMut)) *VersionSelectionSemverDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VersionSelectionSemverDieMut) DieReadOnly() *VersionSelectionSemverDie {
+	out := new(VersionSelectionSemverDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VersionSelectionSemverDieMut) Equal(o *VersionSelectionSemverDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VersionSelectionSemverDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VersionSelectionSemverDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VersionSelectionSemverDieMut) DieValue(*VersionSelectionSemver) {}
+
+var VersionSelectionSemverBlank = diebase.BlankOf(new(VersionSelectionSemverDie), nil)
+
+var versionSelectionSemverFields = diefields.Table{Of: (*VersionSelectionSemver)(nil), Fields: []diefields.Decl{
+	{Wire: "constraints", Type: (*string)(nil)},
+	{Wire: "prereleases", Kind: diefields.Struct, Die: (*VersionSelectionSemverPrereleasesDie)(nil), DieMut: (*VersionSelectionSemverPrereleasesDieMut)(nil)},
 }}
 
-func (d *VersionSelectionSemverDie) Constraints() diefields.Value[string] {
-	return diefields.ValueOf(d, versionSelectionSemverFields.Get().Constraints)
+func (d *VersionSelectionSemverDie) Constraints() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &versionSelectionSemverFields, 0)
+	return v
 }
 
 func (d *VersionSelectionSemverDie) Prereleases() *VersionSelectionSemverPrereleasesDie {
-	return diefields.Child(d, versionSelectionSemverFields.Get().Prereleases)
+	return diefields.Child(d, &versionSelectionSemverFields, 1).(*VersionSelectionSemverPrereleasesDie)
 }
 
-func (d *VersionSelectionSemverDieMut) Constraints() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, versionSelectionSemverFields.Get().Constraints)
+func (d *VersionSelectionSemverDieMut) Constraints() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &versionSelectionSemverFields, 0)
+	return v
 }
 
 func (d *VersionSelectionSemverDieMut) Prereleases() *VersionSelectionSemverPrereleasesDieMut {
-	return diefields.ChildMut(d, versionSelectionSemverFields.Get().Prereleases)
+	return diefields.ChildMut(d, &versionSelectionSemverFields, 1).(*VersionSelectionSemverPrereleasesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -139,7 +228,7 @@ func (d *VersionSelectionSemverDieMut) Prereleases() *VersionSelectionSemverPrer
 // VersionSelectionSemverPrereleasesDie is immutable: it reads.
 // [VersionSelectionSemverPrereleasesDieMut], its mutable die, also writes, as DieStamp passes it.
 type VersionSelectionSemverPrereleasesDie struct {
-	diebase.DieBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]
+	diebase.DieBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -147,38 +236,89 @@ type VersionSelectionSemverPrereleasesDie struct {
 
 // VersionSelectionSemverPrereleasesDieMut is the mutable die of [VersionSelectionSemverPrereleases]: see [VersionSelectionSemverPrereleasesDie].
 type VersionSelectionSemverPrereleasesDieMut struct {
-	diebase.DieMutBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]
+	diebase.DieMutBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie]
 }
 
-func (*VersionSelectionSemverPrereleasesDie) DieFrom(b diebase.DieBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]) *VersionSelectionSemverPrereleasesDie {
-	return &VersionSelectionSemverPrereleasesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VersionSelectionSemverPrereleasesDie) DieStamp(fn func(m *VersionSelectionSemverPrereleasesDieMut)) *VersionSelectionSemverPrereleasesDie {
+	m, out := new(VersionSelectionSemverPrereleasesDieMut), new(VersionSelectionSemverPrereleasesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VersionSelectionSemverPrereleasesDieMut) DieFrom(b diebase.DieMutBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]) *VersionSelectionSemverPrereleasesDieMut {
-	return &VersionSelectionSemverPrereleasesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VersionSelectionSemverPrereleasesDie) DieMutable() *VersionSelectionSemverPrereleasesDieMut {
+	m := new(VersionSelectionSemverPrereleasesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VersionSelectionSemverPrereleasesBlank = diebase.Blank[VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type versionSelectionSemverPrereleasesFieldsTable struct {
-	Identifiers diefields.ListField[*VersionSelectionSemverPrereleases, string, diefields.Value[string], diefields.ValueMut[string]]
+// Equal reports whether two dies have the same value and intent.
+func (d *VersionSelectionSemverPrereleasesDie) Equal(o *VersionSelectionSemverPrereleasesDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var versionSelectionSemverPrereleasesFields = &diefields.Table[*versionSelectionSemverPrereleasesFieldsTable]{Build: func() (f *versionSelectionSemverPrereleasesFieldsTable) {
-	f = new(versionSelectionSemverPrereleasesFieldsTable)
-	f.Identifiers = diefields.NewValueList[*VersionSelectionSemverPrereleases, string]("identifiers")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *VersionSelectionSemverPrereleasesDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VersionSelectionSemverPrereleasesDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VersionSelectionSemverPrereleasesDie) DieValue(*VersionSelectionSemverPrereleases) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VersionSelectionSemverPrereleasesDieMut) DieStamp(fn func(m *VersionSelectionSemverPrereleasesDieMut)) *VersionSelectionSemverPrereleasesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VersionSelectionSemverPrereleasesDieMut) DieReadOnly() *VersionSelectionSemverPrereleasesDie {
+	out := new(VersionSelectionSemverPrereleasesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VersionSelectionSemverPrereleasesDieMut) Equal(o *VersionSelectionSemverPrereleasesDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VersionSelectionSemverPrereleasesDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VersionSelectionSemverPrereleasesDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VersionSelectionSemverPrereleasesDieMut) DieValue(*VersionSelectionSemverPrereleases) {}
+
+var VersionSelectionSemverPrereleasesBlank = diebase.BlankOf(new(VersionSelectionSemverPrereleasesDie), nil)
+
+var versionSelectionSemverPrereleasesFields = diefields.Table{Of: (*VersionSelectionSemverPrereleases)(nil), Fields: []diefields.Decl{
+	{Wire: "identifiers", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
-func (d *VersionSelectionSemverPrereleasesDie) Identifiers() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, versionSelectionSemverPrereleasesFields.Get().Identifiers)
+func (d *VersionSelectionSemverPrereleasesDie) Identifiers() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &versionSelectionSemverPrereleasesFields, 0)}
 }
 
-func (d *VersionSelectionSemverPrereleasesDieMut) Identifiers() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, versionSelectionSemverPrereleasesFields.Get().Identifiers)
+func (d *VersionSelectionSemverPrereleasesDieMut) Identifiers() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &versionSelectionSemverPrereleasesFields, 0)}
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -194,8 +334,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/kapp/vendir/v1alpha1",
 	},
 	Tables: func() {
-		versionSelectionFields.Get()
-		versionSelectionSemverFields.Get()
-		versionSelectionSemverPrereleasesFields.Get()
+		versionSelectionFields.Build()
+		versionSelectionSemverFields.Build()
+		versionSelectionSemverPrereleasesFields.Build()
 	},
 })

@@ -21,6 +21,7 @@ limitations under the License.
 package v1alpha1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -64,7 +65,7 @@ import (
 // EvictionDie is immutable: it reads.
 // [EvictionDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionDie struct {
-	diebase.DieObjectBase[*Eviction, *EvictionDie, *EvictionDieMut]
+	diebase.DieBase[*Eviction, *EvictionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -72,39 +73,199 @@ type EvictionDie struct {
 
 // EvictionDieMut is the mutable die of [Eviction]: see [EvictionDie].
 type EvictionDieMut struct {
-	diebase.DieObjectMutBase[*Eviction, *EvictionDie, *EvictionDieMut]
+	diebase.DieMutBase[*Eviction, *EvictionDie]
 }
 
-func (*EvictionDie) DieFrom(b diebase.DieBase[*Eviction, *EvictionDie, *EvictionDieMut]) *EvictionDie {
-	return &EvictionDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EvictionDie) DieStamp(fn func(m *EvictionDieMut)) *EvictionDie {
+	m, out := new(EvictionDieMut), new(EvictionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EvictionDieMut) DieFrom(b diebase.DieMutBase[*Eviction, *EvictionDie, *EvictionDieMut]) *EvictionDieMut {
-	return &EvictionDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *EvictionDie) DieMutable() *EvictionDieMut {
+	m := new(EvictionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EvictionBlank = diebase.BlankOf[Eviction, *EvictionDie, *EvictionDieMut](Eviction{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "Eviction"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionDie) Equal(o *EvictionDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type evictionFieldsTable struct {
-	Kind       diefields.Field[*Eviction, string]
-	APIVersion diefields.Field[*Eviction, string]
-	Metadata   diefields.Struct[*Eviction, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Eviction, *EvictionSpecDie, *EvictionSpecDieMut]
-	Status     diefields.Struct[*Eviction, *EvictionStatusDie, *EvictionStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EvictionDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *EvictionDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *EvictionDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *EvictionDie) GetObjectMeta() metav1.Object { return d }
+func (d *EvictionDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *EvictionDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *EvictionDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *EvictionDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *EvictionDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *EvictionDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *EvictionDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *EvictionDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *EvictionDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *EvictionDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *EvictionDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *EvictionDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *EvictionDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *EvictionDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *EvictionDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *EvictionDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *EvictionDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *EvictionDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *EvictionDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *EvictionDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *EvictionDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *EvictionDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *EvictionDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *EvictionDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *EvictionDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *EvictionDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *EvictionDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *EvictionDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *EvictionDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *EvictionDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var evictionFields = &diefields.Table[*evictionFieldsTable]{Build: func() (f *evictionFieldsTable) {
-	f = new(evictionFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Eviction, string]("kind")
-	f.APIVersion = diefields.NewField[*Eviction, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Eviction, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Eviction, *EvictionSpecDie, *EvictionSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Eviction, *EvictionStatusDie, *EvictionStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionDie) DieValue(*Eviction) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EvictionDieMut) DieStamp(fn func(m *EvictionDieMut)) *EvictionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EvictionDieMut) DieReadOnly() *EvictionDie {
+	out := new(EvictionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionDieMut) Equal(o *EvictionDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EvictionDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *EvictionDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *EvictionDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *EvictionDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *EvictionDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *EvictionDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *EvictionDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *EvictionDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *EvictionDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *EvictionDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *EvictionDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *EvictionDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *EvictionDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *EvictionDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *EvictionDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *EvictionDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *EvictionDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *EvictionDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *EvictionDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *EvictionDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *EvictionDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *EvictionDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *EvictionDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *EvictionDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *EvictionDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *EvictionDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *EvictionDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *EvictionDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *EvictionDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *EvictionDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *EvictionDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *EvictionDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *EvictionDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *EvictionDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionDieMut) DieValue(*Eviction) {}
+
+var EvictionBlank = diebase.BlankOf(new(EvictionDie), Eviction{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "Eviction"}})
+
+var evictionFields = diefields.Table{Of: (*Eviction)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*EvictionSpecDie)(nil), DieMut: (*EvictionSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*EvictionStatusDie)(nil), DieMut: (*EvictionStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -112,16 +273,20 @@ var evictionFields = &diefields.Table[*evictionFieldsTable]{Build: func() (f *ev
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EvictionDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionFields.Get().Kind)
+func (d *EvictionDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EvictionDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionFields.Get().APIVersion)
+func (d *EvictionDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -136,18 +301,20 @@ func (d *EvictionDie) APIVersion() diefields.Value[string] {
 //
 // Please see EvictionParticipantRole for available role label values.
 func (d *EvictionDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, evictionFields.Get().Metadata)
+	return diefields.Child(d, &evictionFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the eviction specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
-func (d *EvictionDie) Spec() *EvictionSpecDie { return diefields.Child(d, evictionFields.Get().Spec) }
+func (d *EvictionDie) Spec() *EvictionSpecDie {
+	return diefields.Child(d, &evictionFields, 3).(*EvictionSpecDie)
+}
 
 // status represents the most recently observed status of the eviction.
 // Populated by responders and evictionrequest-controller.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionDie) Status() *EvictionStatusDie {
-	return diefields.Child(d, evictionFields.Get().Status)
+	return diefields.Child(d, &evictionFields, 4).(*EvictionStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -155,16 +322,20 @@ func (d *EvictionDie) Status() *EvictionStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EvictionDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionFields.Get().Kind)
+func (d *EvictionDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EvictionDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionFields.Get().APIVersion)
+func (d *EvictionDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -179,20 +350,20 @@ func (d *EvictionDieMut) APIVersion() diefields.ValueMut[string] {
 //
 // Please see EvictionParticipantRole for available role label values.
 func (d *EvictionDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, evictionFields.Get().Metadata)
+	return diefields.ChildMut(d, &evictionFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the eviction specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionDieMut) Spec() *EvictionSpecDieMut {
-	return diefields.ChildMut(d, evictionFields.Get().Spec)
+	return diefields.ChildMut(d, &evictionFields, 3).(*EvictionSpecDieMut)
 }
 
 // status represents the most recently observed status of the eviction.
 // Populated by responders and evictionrequest-controller.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionDieMut) Status() *EvictionStatusDieMut {
-	return diefields.ChildMut(d, evictionFields.Get().Status)
+	return diefields.ChildMut(d, &evictionFields, 4).(*EvictionStatusDieMut)
 }
 
 // EvictionList contains a list of Eviction resources.
@@ -226,7 +397,7 @@ func NewEvictionListMut(items ...*EvictionDieMut) *EvictionListDieMut {
 // EvictionPodReferenceDie is immutable: it reads.
 // [EvictionPodReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionPodReferenceDie struct {
-	diebase.DieBase[*EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]
+	diebase.DieBase[*EvictionPodReference, *EvictionPodReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -234,59 +405,108 @@ type EvictionPodReferenceDie struct {
 
 // EvictionPodReferenceDieMut is the mutable die of [EvictionPodReference]: see [EvictionPodReferenceDie].
 type EvictionPodReferenceDieMut struct {
-	diebase.DieMutBase[*EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]
+	diebase.DieMutBase[*EvictionPodReference, *EvictionPodReferenceDie]
 }
 
-func (*EvictionPodReferenceDie) DieFrom(b diebase.DieBase[*EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]) *EvictionPodReferenceDie {
-	return &EvictionPodReferenceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EvictionPodReferenceDie) DieStamp(fn func(m *EvictionPodReferenceDieMut)) *EvictionPodReferenceDie {
+	m, out := new(EvictionPodReferenceDieMut), new(EvictionPodReferenceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EvictionPodReferenceDieMut) DieFrom(b diebase.DieMutBase[*EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]) *EvictionPodReferenceDieMut {
-	return &EvictionPodReferenceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EvictionPodReferenceDie) DieMutable() *EvictionPodReferenceDieMut {
+	m := new(EvictionPodReferenceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EvictionPodReferenceBlank = diebase.Blank[EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionPodReferenceDie) Equal(o *EvictionPodReferenceDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionPodReferenceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type evictionPodReferenceFieldsTable struct {
-	Name diefields.Field[*EvictionPodReference, string]
-	UID  diefields.Field[*EvictionPodReference, types.UID]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EvictionPodReferenceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionPodReferenceDie) DieValue(*EvictionPodReference) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EvictionPodReferenceDieMut) DieStamp(fn func(m *EvictionPodReferenceDieMut)) *EvictionPodReferenceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var evictionPodReferenceFields = &diefields.Table[*evictionPodReferenceFieldsTable]{Build: func() (f *evictionPodReferenceFieldsTable) {
-	f = new(evictionPodReferenceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*EvictionPodReference, string]("name")
-	f.UID = diefields.NewField[*EvictionPodReference, types.UID]("uid")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EvictionPodReferenceDieMut) DieReadOnly() *EvictionPodReferenceDie {
+	out := new(EvictionPodReferenceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionPodReferenceDieMut) Equal(o *EvictionPodReferenceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionPodReferenceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EvictionPodReferenceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionPodReferenceDieMut) DieValue(*EvictionPodReference) {}
+
+var EvictionPodReferenceBlank = diebase.BlankOf(new(EvictionPodReferenceDie), nil)
+
+var evictionPodReferenceFields = diefields.Table{Of: (*EvictionPodReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*types.UID)(nil)},
 }}
 
 // name of the target.
 // This field is required.
-func (d *EvictionPodReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionPodReferenceFields.Get().Name)
+func (d *EvictionPodReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionPodReferenceFields, 0)
+	return v
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
-func (d *EvictionPodReferenceDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, evictionPodReferenceFields.Get().UID)
+func (d *EvictionPodReferenceDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionPodReferenceFields, 1)
+	return v
 }
 
 // name of the target.
 // This field is required.
-func (d *EvictionPodReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionPodReferenceFields.Get().Name)
+func (d *EvictionPodReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionPodReferenceFields, 0)
+	return v
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
-func (d *EvictionPodReferenceDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, evictionPodReferenceFields.Get().UID)
+func (d *EvictionPodReferenceDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionPodReferenceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -313,7 +533,7 @@ func (d *EvictionPodReferenceDieMut) UID() diefields.ValueMut[types.UID] {
 // EvictionRequestDie is immutable: it reads.
 // [EvictionRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionRequestDie struct {
-	diebase.DieObjectBase[*EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]
+	diebase.DieBase[*EvictionRequest, *EvictionRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -321,39 +541,215 @@ type EvictionRequestDie struct {
 
 // EvictionRequestDieMut is the mutable die of [EvictionRequest]: see [EvictionRequestDie].
 type EvictionRequestDieMut struct {
-	diebase.DieObjectMutBase[*EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]
+	diebase.DieMutBase[*EvictionRequest, *EvictionRequestDie]
 }
 
-func (*EvictionRequestDie) DieFrom(b diebase.DieBase[*EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]) *EvictionRequestDie {
-	return &EvictionRequestDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EvictionRequestDie) DieStamp(fn func(m *EvictionRequestDieMut)) *EvictionRequestDie {
+	m, out := new(EvictionRequestDieMut), new(EvictionRequestDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EvictionRequestDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]) *EvictionRequestDieMut {
-	return &EvictionRequestDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *EvictionRequestDie) DieMutable() *EvictionRequestDieMut {
+	m := new(EvictionRequestDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EvictionRequestBlank = diebase.BlankOf[EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut](EvictionRequest{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "EvictionRequest"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionRequestDie) Equal(o *EvictionRequestDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionRequestDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type evictionRequestFieldsTable struct {
-	Kind       diefields.Field[*EvictionRequest, string]
-	APIVersion diefields.Field[*EvictionRequest, string]
-	Metadata   diefields.Struct[*EvictionRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*EvictionRequest, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]
-	Status     diefields.Struct[*EvictionRequest, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EvictionRequestDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *EvictionRequestDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *EvictionRequestDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *EvictionRequestDie) GetObjectMeta() metav1.Object { return d }
+func (d *EvictionRequestDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *EvictionRequestDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *EvictionRequestDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *EvictionRequestDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *EvictionRequestDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *EvictionRequestDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *EvictionRequestDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *EvictionRequestDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *EvictionRequestDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *EvictionRequestDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *EvictionRequestDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *EvictionRequestDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *EvictionRequestDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *EvictionRequestDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *EvictionRequestDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *EvictionRequestDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *EvictionRequestDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *EvictionRequestDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *EvictionRequestDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *EvictionRequestDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *EvictionRequestDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *EvictionRequestDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *EvictionRequestDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *EvictionRequestDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *EvictionRequestDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *EvictionRequestDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *EvictionRequestDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *EvictionRequestDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *EvictionRequestDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *EvictionRequestDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var evictionRequestFields = &diefields.Table[*evictionRequestFieldsTable]{Build: func() (f *evictionRequestFieldsTable) {
-	f = new(evictionRequestFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*EvictionRequest, string]("kind")
-	f.APIVersion = diefields.NewField[*EvictionRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*EvictionRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*EvictionRequest, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*EvictionRequest, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionRequestDie) DieValue(*EvictionRequest) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EvictionRequestDieMut) DieStamp(fn func(m *EvictionRequestDieMut)) *EvictionRequestDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EvictionRequestDieMut) DieReadOnly() *EvictionRequestDie {
+	out := new(EvictionRequestDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionRequestDieMut) Equal(o *EvictionRequestDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionRequestDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EvictionRequestDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *EvictionRequestDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *EvictionRequestDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *EvictionRequestDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *EvictionRequestDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *EvictionRequestDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *EvictionRequestDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *EvictionRequestDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *EvictionRequestDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *EvictionRequestDieMut) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *EvictionRequestDieMut) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *EvictionRequestDieMut) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *EvictionRequestDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *EvictionRequestDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *EvictionRequestDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *EvictionRequestDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *EvictionRequestDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *EvictionRequestDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *EvictionRequestDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *EvictionRequestDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *EvictionRequestDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *EvictionRequestDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *EvictionRequestDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *EvictionRequestDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *EvictionRequestDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *EvictionRequestDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *EvictionRequestDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *EvictionRequestDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *EvictionRequestDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *EvictionRequestDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *EvictionRequestDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *EvictionRequestDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *EvictionRequestDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *EvictionRequestDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionRequestDieMut) DieValue(*EvictionRequest) {}
+
+var EvictionRequestBlank = diebase.BlankOf(new(EvictionRequestDie), EvictionRequest{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "EvictionRequest"}})
+
+var evictionRequestFields = diefields.Table{Of: (*EvictionRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*EvictionRequestSpecDie)(nil), DieMut: (*EvictionRequestSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*EvictionRequestStatusDie)(nil), DieMut: (*EvictionRequestStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -361,33 +757,37 @@ var evictionRequestFields = &diefields.Table[*evictionRequestFieldsTable]{Build:
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EvictionRequestDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionRequestFields.Get().Kind)
+func (d *EvictionRequestDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EvictionRequestDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionRequestFields.Get().APIVersion)
+func (d *EvictionRequestDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *EvictionRequestDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, evictionRequestFields.Get().Metadata)
+	return diefields.Child(d, &evictionRequestFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the eviction request specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDie) Spec() *EvictionRequestSpecDie {
-	return diefields.Child(d, evictionRequestFields.Get().Spec)
+	return diefields.Child(d, &evictionRequestFields, 3).(*EvictionRequestSpecDie)
 }
 
 // status represents the most recently observed status of the eviction request.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDie) Status() *EvictionRequestStatusDie {
-	return diefields.Child(d, evictionRequestFields.Get().Status)
+	return diefields.Child(d, &evictionRequestFields, 4).(*EvictionRequestStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -395,33 +795,37 @@ func (d *EvictionRequestDie) Status() *EvictionRequestStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EvictionRequestDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionRequestFields.Get().Kind)
+func (d *EvictionRequestDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EvictionRequestDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionRequestFields.Get().APIVersion)
+func (d *EvictionRequestDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *EvictionRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, evictionRequestFields.Get().Metadata)
+	return diefields.ChildMut(d, &evictionRequestFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the eviction request specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDieMut) Spec() *EvictionRequestSpecDieMut {
-	return diefields.ChildMut(d, evictionRequestFields.Get().Spec)
+	return diefields.ChildMut(d, &evictionRequestFields, 3).(*EvictionRequestSpecDieMut)
 }
 
 // status represents the most recently observed status of the eviction request.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDieMut) Status() *EvictionRequestStatusDieMut {
-	return diefields.ChildMut(d, evictionRequestFields.Get().Status)
+	return diefields.ChildMut(d, &evictionRequestFields, 4).(*EvictionRequestStatusDieMut)
 }
 
 // EvictionRequestList contains a list of EvictionRequests resources.
@@ -455,7 +859,7 @@ func NewEvictionRequestListMut(items ...*EvictionRequestDieMut) *EvictionRequest
 // EvictionRequestPodReferenceDie is immutable: it reads.
 // [EvictionRequestPodReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionRequestPodReferenceDie struct {
-	diebase.DieBase[*EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]
+	diebase.DieBase[*EvictionRequestPodReference, *EvictionRequestPodReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -463,59 +867,112 @@ type EvictionRequestPodReferenceDie struct {
 
 // EvictionRequestPodReferenceDieMut is the mutable die of [EvictionRequestPodReference]: see [EvictionRequestPodReferenceDie].
 type EvictionRequestPodReferenceDieMut struct {
-	diebase.DieMutBase[*EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]
+	diebase.DieMutBase[*EvictionRequestPodReference, *EvictionRequestPodReferenceDie]
 }
 
-func (*EvictionRequestPodReferenceDie) DieFrom(b diebase.DieBase[*EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]) *EvictionRequestPodReferenceDie {
-	return &EvictionRequestPodReferenceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EvictionRequestPodReferenceDie) DieStamp(fn func(m *EvictionRequestPodReferenceDieMut)) *EvictionRequestPodReferenceDie {
+	m, out := new(EvictionRequestPodReferenceDieMut), new(EvictionRequestPodReferenceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EvictionRequestPodReferenceDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]) *EvictionRequestPodReferenceDieMut {
-	return &EvictionRequestPodReferenceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EvictionRequestPodReferenceDie) DieMutable() *EvictionRequestPodReferenceDieMut {
+	m := new(EvictionRequestPodReferenceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EvictionRequestPodReferenceBlank = diebase.Blank[EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionRequestPodReferenceFieldsTable struct {
-	Name diefields.Field[*EvictionRequestPodReference, string]
-	UID  diefields.Field[*EvictionRequestPodReference, types.UID]
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionRequestPodReferenceDie) Equal(o *EvictionRequestPodReferenceDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var evictionRequestPodReferenceFields = &diefields.Table[*evictionRequestPodReferenceFieldsTable]{Build: func() (f *evictionRequestPodReferenceFieldsTable) {
-	f = new(evictionRequestPodReferenceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*EvictionRequestPodReference, string]("name")
-	f.UID = diefields.NewField[*EvictionRequestPodReference, types.UID]("uid")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionRequestPodReferenceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EvictionRequestPodReferenceDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionRequestPodReferenceDie) DieValue(*EvictionRequestPodReference) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EvictionRequestPodReferenceDieMut) DieStamp(fn func(m *EvictionRequestPodReferenceDieMut)) *EvictionRequestPodReferenceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EvictionRequestPodReferenceDieMut) DieReadOnly() *EvictionRequestPodReferenceDie {
+	out := new(EvictionRequestPodReferenceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionRequestPodReferenceDieMut) Equal(o *EvictionRequestPodReferenceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionRequestPodReferenceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EvictionRequestPodReferenceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionRequestPodReferenceDieMut) DieValue(*EvictionRequestPodReference) {}
+
+var EvictionRequestPodReferenceBlank = diebase.BlankOf(new(EvictionRequestPodReferenceDie), nil)
+
+var evictionRequestPodReferenceFields = diefields.Table{Of: (*EvictionRequestPodReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*types.UID)(nil)},
 }}
 
 // name of the target.
 // This field is required.
-func (d *EvictionRequestPodReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionRequestPodReferenceFields.Get().Name)
+func (d *EvictionRequestPodReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestPodReferenceFields, 0)
+	return v
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
-func (d *EvictionRequestPodReferenceDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, evictionRequestPodReferenceFields.Get().UID)
+func (d *EvictionRequestPodReferenceDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestPodReferenceFields, 1)
+	return v
 }
 
 // name of the target.
 // This field is required.
-func (d *EvictionRequestPodReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionRequestPodReferenceFields.Get().Name)
+func (d *EvictionRequestPodReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestPodReferenceFields, 0)
+	return v
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
-func (d *EvictionRequestPodReferenceDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, evictionRequestPodReferenceFields.Get().UID)
+func (d *EvictionRequestPodReferenceDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestPodReferenceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -526,7 +983,7 @@ func (d *EvictionRequestPodReferenceDieMut) UID() diefields.ValueMut[types.UID] 
 // EvictionRequestSpecDie is immutable: it reads.
 // [EvictionRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionRequestSpecDie struct {
-	diebase.DieBase[*EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]
+	diebase.DieBase[*EvictionRequestSpec, *EvictionRequestSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -534,41 +991,81 @@ type EvictionRequestSpecDie struct {
 
 // EvictionRequestSpecDieMut is the mutable die of [EvictionRequestSpec]: see [EvictionRequestSpecDie].
 type EvictionRequestSpecDieMut struct {
-	diebase.DieMutBase[*EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]
+	diebase.DieMutBase[*EvictionRequestSpec, *EvictionRequestSpecDie]
 }
 
-func (*EvictionRequestSpecDie) DieFrom(b diebase.DieBase[*EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]) *EvictionRequestSpecDie {
-	return &EvictionRequestSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EvictionRequestSpecDie) DieStamp(fn func(m *EvictionRequestSpecDieMut)) *EvictionRequestSpecDie {
+	m, out := new(EvictionRequestSpecDieMut), new(EvictionRequestSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EvictionRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]) *EvictionRequestSpecDieMut {
-	return &EvictionRequestSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EvictionRequestSpecDie) DieMutable() *EvictionRequestSpecDieMut {
+	m := new(EvictionRequestSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EvictionRequestSpecBlank = diebase.Blank[EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionRequestSpecDie) Equal(o *EvictionRequestSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionRequestSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type evictionRequestSpecFieldsTable struct {
-	Target    diefields.Struct[*EvictionRequestSpec, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]
-	Requester diefields.Field[*EvictionRequestSpec, string]
-	Intent    diefields.Field[*EvictionRequestSpec, EvictionRequestIntent]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EvictionRequestSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionRequestSpecDie) DieValue(*EvictionRequestSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EvictionRequestSpecDieMut) DieStamp(fn func(m *EvictionRequestSpecDieMut)) *EvictionRequestSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var evictionRequestSpecFields = &diefields.Table[*evictionRequestSpecFieldsTable]{Build: func() (f *evictionRequestSpecFieldsTable) {
-	f = new(evictionRequestSpecFieldsTable)
-	_ = annotated
-	f.Target = diefields.NewStruct[*EvictionRequestSpec, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]("target")
-	f.Requester = diefields.NewField[*EvictionRequestSpec, string]("requester")
-	f.Intent = diefields.NewField[*EvictionRequestSpec, EvictionRequestIntent]("intent")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EvictionRequestSpecDieMut) DieReadOnly() *EvictionRequestSpecDie {
+	out := new(EvictionRequestSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionRequestSpecDieMut) Equal(o *EvictionRequestSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionRequestSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EvictionRequestSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionRequestSpecDieMut) DieValue(*EvictionRequestSpec) {}
+
+var EvictionRequestSpecBlank = diebase.BlankOf(new(EvictionRequestSpecDie), nil)
+
+var evictionRequestSpecFields = diefields.Table{Of: (*EvictionRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "target", Kind: diefields.Struct, Die: (*EvictionRequestTargetDie)(nil), DieMut: (*EvictionRequestTargetDieMut)(nil)},
+	{Wire: "requester", Type: (*string)(nil)},
+	{Wire: "intent", Type: (*EvictionRequestIntent)(nil)},
 }}
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionRequestSpecDie) Target() *EvictionRequestTargetDie {
-	return diefields.Child(d, evictionRequestSpecFields.Get().Target)
+	return diefields.Child(d, &evictionRequestSpecFields, 0).(*EvictionRequestTargetDie)
 }
 
 // requester allows you to identify the entity, that requested the eviction of the target.
@@ -576,8 +1073,10 @@ func (d *EvictionRequestSpecDie) Target() *EvictionRequestTargetDie {
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // Domain names *.k8s.io and *.kubernetes.io are reserved.
 // This field is required and immutable.
-func (d *EvictionRequestSpecDie) Requester() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionRequestSpecFields.Get().Requester)
+func (d *EvictionRequestSpecDie) Requester() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestSpecFields, 1)
+	return v
 }
 
 // intent specifies the action that should be taken for the specified target.
@@ -589,14 +1088,16 @@ func (d *EvictionRequestSpecDie) Requester() diefields.Value[string] {
 //   - Inactive responders will never run.
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
-func (d *EvictionRequestSpecDie) Intent() diefields.Value[EvictionRequestIntent] {
-	return diefields.ValueOf(d, evictionRequestSpecFields.Get().Intent)
+func (d *EvictionRequestSpecDie) Intent() *EvictionRequestIntentValue {
+	v := new(EvictionRequestIntentValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestSpecFields, 2)
+	return v
 }
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionRequestSpecDieMut) Target() *EvictionRequestTargetDieMut {
-	return diefields.ChildMut(d, evictionRequestSpecFields.Get().Target)
+	return diefields.ChildMut(d, &evictionRequestSpecFields, 0).(*EvictionRequestTargetDieMut)
 }
 
 // requester allows you to identify the entity, that requested the eviction of the target.
@@ -604,8 +1105,10 @@ func (d *EvictionRequestSpecDieMut) Target() *EvictionRequestTargetDieMut {
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // Domain names *.k8s.io and *.kubernetes.io are reserved.
 // This field is required and immutable.
-func (d *EvictionRequestSpecDieMut) Requester() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionRequestSpecFields.Get().Requester)
+func (d *EvictionRequestSpecDieMut) Requester() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestSpecFields, 1)
+	return v
 }
 
 // intent specifies the action that should be taken for the specified target.
@@ -617,8 +1120,10 @@ func (d *EvictionRequestSpecDieMut) Requester() diefields.ValueMut[string] {
 //   - Inactive responders will never run.
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
-func (d *EvictionRequestSpecDieMut) Intent() diefields.ValueMut[EvictionRequestIntent] {
-	return diefields.ValueMutOf(d, evictionRequestSpecFields.Get().Intent)
+func (d *EvictionRequestSpecDieMut) Intent() *EvictionRequestIntentValueMut {
+	v := new(EvictionRequestIntentValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestSpecFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -629,7 +1134,7 @@ func (d *EvictionRequestSpecDieMut) Intent() diefields.ValueMut[EvictionRequestI
 // EvictionRequestStatusDie is immutable: it reads.
 // [EvictionRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionRequestStatusDie struct {
-	diebase.DieBase[*EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]
+	diebase.DieBase[*EvictionRequestStatus, *EvictionRequestStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -637,33 +1142,78 @@ type EvictionRequestStatusDie struct {
 
 // EvictionRequestStatusDieMut is the mutable die of [EvictionRequestStatus]: see [EvictionRequestStatusDie].
 type EvictionRequestStatusDieMut struct {
-	diebase.DieMutBase[*EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]
+	diebase.DieMutBase[*EvictionRequestStatus, *EvictionRequestStatusDie]
 }
 
-func (*EvictionRequestStatusDie) DieFrom(b diebase.DieBase[*EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]) *EvictionRequestStatusDie {
-	return &EvictionRequestStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EvictionRequestStatusDie) DieStamp(fn func(m *EvictionRequestStatusDieMut)) *EvictionRequestStatusDie {
+	m, out := new(EvictionRequestStatusDieMut), new(EvictionRequestStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EvictionRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]) *EvictionRequestStatusDieMut {
-	return &EvictionRequestStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EvictionRequestStatusDie) DieMutable() *EvictionRequestStatusDieMut {
+	m := new(EvictionRequestStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EvictionRequestStatusBlank = diebase.Blank[EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionRequestStatusFieldsTable struct {
-	Conditions         diefields.ListMapField[*EvictionRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	ObservedGeneration diefields.Field[*EvictionRequestStatus, *int64]
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionRequestStatusDie) Equal(o *EvictionRequestStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var evictionRequestStatusFields = &diefields.Table[*evictionRequestStatusFieldsTable]{Build: func() (f *evictionRequestStatusFieldsTable) {
-	f = new(evictionRequestStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*EvictionRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.ObservedGeneration = diefields.NewField[*EvictionRequestStatus, *int64]("observedGeneration")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionRequestStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EvictionRequestStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionRequestStatusDie) DieValue(*EvictionRequestStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EvictionRequestStatusDieMut) DieStamp(fn func(m *EvictionRequestStatusDieMut)) *EvictionRequestStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EvictionRequestStatusDieMut) DieReadOnly() *EvictionRequestStatusDie {
+	out := new(EvictionRequestStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionRequestStatusDieMut) Equal(o *EvictionRequestStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionRequestStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EvictionRequestStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionRequestStatusDieMut) DieValue(*EvictionRequestStatus) {}
+
+var EvictionRequestStatusBlank = diebase.BlankOf(new(EvictionRequestStatusDie), nil)
+
+var evictionRequestStatusFields = diefields.Table{Of: (*EvictionRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
+	{Wire: "observedGeneration", Type: (**int64)(nil)},
 }}
 
 // conditions contain information about the eviction request.
@@ -679,15 +1229,17 @@ var evictionRequestStatusFields = &diefields.Table[*evictionRequestStatusFieldsT
 //
 // The maximum length of the conditions list is 100.
 func (d *EvictionRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, evictionRequestStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &evictionRequestStatusFields, 0)}
 }
 
 // observedGeneration is EvictionRequest's .metadata.generation observed by the evictionrequest-controller.
 // The observed generation value cannot be negative and can only be incremented.
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
-func (d *EvictionRequestStatusDie) ObservedGeneration() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, evictionRequestStatusFields.Get().ObservedGeneration)
+func (d *EvictionRequestStatusDie) ObservedGeneration() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestStatusFields, 1)
+	return v
 }
 
 // conditions contain information about the eviction request.
@@ -703,15 +1255,17 @@ func (d *EvictionRequestStatusDie) ObservedGeneration() diefields.Optional[int64
 //
 // The maximum length of the conditions list is 100.
 func (d *EvictionRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, evictionRequestStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &evictionRequestStatusFields, 0)}
 }
 
 // observedGeneration is EvictionRequest's .metadata.generation observed by the evictionrequest-controller.
 // The observed generation value cannot be negative and can only be incremented.
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
-func (d *EvictionRequestStatusDieMut) ObservedGeneration() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, evictionRequestStatusFields.Get().ObservedGeneration)
+func (d *EvictionRequestStatusDieMut) ObservedGeneration() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionRequestStatusFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -722,7 +1276,7 @@ func (d *EvictionRequestStatusDieMut) ObservedGeneration() diefields.OptionalMut
 // EvictionRequestTargetDie is immutable: it reads.
 // [EvictionRequestTargetDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionRequestTargetDie struct {
-	diebase.DieBase[*EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]
+	diebase.DieBase[*EvictionRequestTarget, *EvictionRequestTargetDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -730,43 +1284,89 @@ type EvictionRequestTargetDie struct {
 
 // EvictionRequestTargetDieMut is the mutable die of [EvictionRequestTarget]: see [EvictionRequestTargetDie].
 type EvictionRequestTargetDieMut struct {
-	diebase.DieMutBase[*EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]
+	diebase.DieMutBase[*EvictionRequestTarget, *EvictionRequestTargetDie]
 }
 
-func (*EvictionRequestTargetDie) DieFrom(b diebase.DieBase[*EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]) *EvictionRequestTargetDie {
-	return &EvictionRequestTargetDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EvictionRequestTargetDie) DieStamp(fn func(m *EvictionRequestTargetDieMut)) *EvictionRequestTargetDie {
+	m, out := new(EvictionRequestTargetDieMut), new(EvictionRequestTargetDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EvictionRequestTargetDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]) *EvictionRequestTargetDieMut {
-	return &EvictionRequestTargetDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EvictionRequestTargetDie) DieMutable() *EvictionRequestTargetDieMut {
+	m := new(EvictionRequestTargetDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EvictionRequestTargetBlank = diebase.Blank[EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionRequestTargetFieldsTable struct {
-	Pod diefields.Struct[*EvictionRequestTarget, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionRequestTargetDie) Equal(o *EvictionRequestTargetDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var evictionRequestTargetFields = &diefields.Table[*evictionRequestTargetFieldsTable]{Build: func() (f *evictionRequestTargetFieldsTable) {
-	f = new(evictionRequestTargetFieldsTable)
-	_ = annotated
-	f.Pod = diefields.NewStruct[*EvictionRequestTarget, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]("pod")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionRequestTargetDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EvictionRequestTargetDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionRequestTargetDie) DieValue(*EvictionRequestTarget) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EvictionRequestTargetDieMut) DieStamp(fn func(m *EvictionRequestTargetDieMut)) *EvictionRequestTargetDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EvictionRequestTargetDieMut) DieReadOnly() *EvictionRequestTargetDie {
+	out := new(EvictionRequestTargetDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionRequestTargetDieMut) Equal(o *EvictionRequestTargetDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionRequestTargetDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EvictionRequestTargetDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionRequestTargetDieMut) DieValue(*EvictionRequestTarget) {}
+
+var EvictionRequestTargetBlank = diebase.BlankOf(new(EvictionRequestTargetDie), nil)
+
+var evictionRequestTargetFields = diefields.Table{Of: (*EvictionRequestTarget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "pod", Kind: diefields.Struct, Die: (*EvictionRequestPodReferenceDie)(nil), DieMut: (*EvictionRequestPodReferenceDieMut)(nil)},
 }}
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionRequestTargetDie) Pod() *EvictionRequestPodReferenceDie {
-	return diefields.Child(d, evictionRequestTargetFields.Get().Pod)
+	return diefields.Child(d, &evictionRequestTargetFields, 0).(*EvictionRequestPodReferenceDie)
 }
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionRequestTargetDieMut) Pod() *EvictionRequestPodReferenceDieMut {
-	return diefields.ChildMut(d, evictionRequestTargetFields.Get().Pod)
+	return diefields.ChildMut(d, &evictionRequestTargetFields, 0).(*EvictionRequestPodReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -777,7 +1377,7 @@ func (d *EvictionRequestTargetDieMut) Pod() *EvictionRequestPodReferenceDieMut {
 // EvictionSpecDie is immutable: it reads.
 // [EvictionSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionSpecDie struct {
-	diebase.DieBase[*EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]
+	diebase.DieBase[*EvictionSpec, *EvictionSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -785,43 +1385,81 @@ type EvictionSpecDie struct {
 
 // EvictionSpecDieMut is the mutable die of [EvictionSpec]: see [EvictionSpecDie].
 type EvictionSpecDieMut struct {
-	diebase.DieMutBase[*EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]
+	diebase.DieMutBase[*EvictionSpec, *EvictionSpecDie]
 }
 
-func (*EvictionSpecDie) DieFrom(b diebase.DieBase[*EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]) *EvictionSpecDie {
-	return &EvictionSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EvictionSpecDie) DieStamp(fn func(m *EvictionSpecDieMut)) *EvictionSpecDie {
+	m, out := new(EvictionSpecDieMut), new(EvictionSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EvictionSpecDieMut) DieFrom(b diebase.DieMutBase[*EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]) *EvictionSpecDieMut {
-	return &EvictionSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EvictionSpecDie) DieMutable() *EvictionSpecDieMut {
+	m := new(EvictionSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EvictionSpecBlank = diebase.Blank[EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionSpecDie) Equal(o *EvictionSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type evictionSpecFieldsTable struct {
-	Target diefields.Struct[*EvictionSpec, *EvictionTargetDie, *EvictionTargetDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EvictionSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionSpecDie) DieValue(*EvictionSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EvictionSpecDieMut) DieStamp(fn func(m *EvictionSpecDieMut)) *EvictionSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var evictionSpecFields = &diefields.Table[*evictionSpecFieldsTable]{Build: func() (f *evictionSpecFieldsTable) {
-	f = new(evictionSpecFieldsTable)
-	_ = annotated
-	f.Target = diefields.NewStruct[*EvictionSpec, *EvictionTargetDie, *EvictionTargetDieMut]("target")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EvictionSpecDieMut) DieReadOnly() *EvictionSpecDie {
+	out := new(EvictionSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionSpecDieMut) Equal(o *EvictionSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EvictionSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionSpecDieMut) DieValue(*EvictionSpec) {}
+
+var EvictionSpecBlank = diebase.BlankOf(new(EvictionSpecDie), nil)
+
+var evictionSpecFields = diefields.Table{Of: (*EvictionSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "target", Kind: diefields.Struct, Die: (*EvictionTargetDie)(nil), DieMut: (*EvictionTargetDieMut)(nil)},
 }}
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionSpecDie) Target() *EvictionTargetDie {
-	return diefields.Child(d, evictionSpecFields.Get().Target)
+	return diefields.Child(d, &evictionSpecFields, 0).(*EvictionTargetDie)
 }
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionSpecDieMut) Target() *EvictionTargetDieMut {
-	return diefields.ChildMut(d, evictionSpecFields.Get().Target)
+	return diefields.ChildMut(d, &evictionSpecFields, 0).(*EvictionTargetDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -832,7 +1470,7 @@ func (d *EvictionSpecDieMut) Target() *EvictionTargetDieMut {
 // EvictionStatusDie is immutable: it reads.
 // [EvictionStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionStatusDie struct {
-	diebase.DieBase[*EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]
+	diebase.DieBase[*EvictionStatus, *EvictionStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -840,39 +1478,73 @@ type EvictionStatusDie struct {
 
 // EvictionStatusDieMut is the mutable die of [EvictionStatus]: see [EvictionStatusDie].
 type EvictionStatusDieMut struct {
-	diebase.DieMutBase[*EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]
+	diebase.DieMutBase[*EvictionStatus, *EvictionStatusDie]
 }
 
-func (*EvictionStatusDie) DieFrom(b diebase.DieBase[*EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]) *EvictionStatusDie {
-	return &EvictionStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EvictionStatusDie) DieStamp(fn func(m *EvictionStatusDieMut)) *EvictionStatusDie {
+	m, out := new(EvictionStatusDieMut), new(EvictionStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EvictionStatusDieMut) DieFrom(b diebase.DieMutBase[*EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]) *EvictionStatusDieMut {
-	return &EvictionStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EvictionStatusDie) DieMutable() *EvictionStatusDieMut {
+	m := new(EvictionStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EvictionStatusBlank = diebase.Blank[EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionStatusDie) Equal(o *EvictionStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type evictionStatusFieldsTable struct {
-	Conditions         diefields.ListMapField[*EvictionStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	ObservedGeneration diefields.Field[*EvictionStatus, *int64]
-	Requesters         diefields.ListMapField[*EvictionStatus, Requester, *RequesterDie, *RequesterDieMut, string]
-	TargetResponders   diefields.ListMapField[*EvictionStatus, TargetResponder, *TargetResponderDie, *TargetResponderDieMut, string]
-	Responders         diefields.ListMapField[*EvictionStatus, ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EvictionStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionStatusDie) DieValue(*EvictionStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EvictionStatusDieMut) DieStamp(fn func(m *EvictionStatusDieMut)) *EvictionStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var evictionStatusFields = &diefields.Table[*evictionStatusFieldsTable]{Build: func() (f *evictionStatusFieldsTable) {
-	f = new(evictionStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*EvictionStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.ObservedGeneration = diefields.NewField[*EvictionStatus, *int64]("observedGeneration")
-	f.Requesters = diefields.NewListMap[*EvictionStatus, Requester, *RequesterDie, *RequesterDieMut]("requesters", func(k string) []any { return []any{k} }, func(e Requester) string { return e.Name })
-	f.TargetResponders = diefields.NewListMap[*EvictionStatus, TargetResponder, *TargetResponderDie, *TargetResponderDieMut]("targetResponders", func(k string) []any { return []any{k} }, func(e TargetResponder) string { return e.Name })
-	f.Responders = diefields.NewListMap[*EvictionStatus, ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]("responders", func(k string) []any { return []any{k} }, func(e ResponderStatus) string { return e.Name })
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EvictionStatusDieMut) DieReadOnly() *EvictionStatusDie {
+	out := new(EvictionStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionStatusDieMut) Equal(o *EvictionStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EvictionStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionStatusDieMut) DieValue(*EvictionStatus) {}
+
+var EvictionStatusBlank = diebase.BlankOf(new(EvictionStatusDie), nil)
+
+var evictionStatusFields = diefields.Table{Of: (*EvictionStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
+	{Wire: "observedGeneration", Type: (**int64)(nil)},
+	{Wire: "requesters", Kind: diefields.KeyedBy, Type: (*Requester)(nil), Die: (*RequesterDie)(nil), DieMut: (*RequesterDieMut)(nil)},
+	{Wire: "targetResponders", Kind: diefields.KeyedBy, Type: (*TargetResponder)(nil), Die: (*TargetResponderDie)(nil), DieMut: (*TargetResponderDieMut)(nil)},
+	{Wire: "responders", Kind: diefields.KeyedBy, Type: (*ResponderStatus)(nil), Die: (*ResponderStatusDie)(nil), DieMut: (*ResponderStatusDieMut)(nil)},
 }}
 
 // conditions contain information about the eviction request.
@@ -887,15 +1559,17 @@ var evictionStatusFields = &diefields.Table[*evictionStatusFieldsTable]{Build: f
 //
 //     The maximum length of the conditions list is 100.
 func (d *EvictionStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, evictionStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &evictionStatusFields, 0)}
 }
 
 // observedGeneration is Eviction's .metadata.generation observed by the evictionrequest-controller.
 // The observed generation value cannot be negative and can only be incremented.
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
-func (d *EvictionStatusDie) ObservedGeneration() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, evictionStatusFields.Get().ObservedGeneration)
+func (d *EvictionStatusDie) ObservedGeneration() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &evictionStatusFields, 1)
+	return v
 }
 
 // requesters allow you to identify the entities, that requested the eviction of the target.
@@ -904,7 +1578,7 @@ func (d *EvictionStatusDie) ObservedGeneration() diefields.Optional[int64] {
 // The maximum length of the requesters list is 100.
 // If this limit is exceeded, requesters with Withdrawn intent should be dropped first.
 func (d *EvictionStatusDie) Requesters() *RequesterListMap {
-	return diefields.ListMapOf(d, evictionStatusFields.Get().Requesters)
+	return &RequesterListMap{ListMapBase: diefields.ListMapOf(d, &evictionStatusFields, 2)}
 }
 
 // targetResponders reference responders that should eventually respond to this eviction
@@ -927,7 +1601,7 @@ func (d *EvictionStatusDie) Requesters() *RequesterListMap {
 // The length and keys of the list cannot change once set.
 // This field is managed by evictionrequest-controller.
 func (d *EvictionStatusDie) TargetResponders() *TargetResponderListMap {
-	return diefields.ListMapOf(d, evictionStatusFields.Get().TargetResponders)
+	return &TargetResponderListMap{ListMapBase: diefields.ListMapOf(d, &evictionStatusFields, 3)}
 }
 
 // responders represents the eviction process status of each declared responder.
@@ -940,7 +1614,7 @@ func (d *EvictionStatusDie) TargetResponders() *TargetResponderListMap {
 // Each ResponderStatus is initialized by evictionrequest-controller and then managed by
 // the designated responder.
 func (d *EvictionStatusDie) Responders() *ResponderStatusListMap {
-	return diefields.ListMapOf(d, evictionStatusFields.Get().Responders)
+	return &ResponderStatusListMap{ListMapBase: diefields.ListMapOf(d, &evictionStatusFields, 4)}
 }
 
 // conditions contain information about the eviction request.
@@ -955,15 +1629,17 @@ func (d *EvictionStatusDie) Responders() *ResponderStatusListMap {
 //
 //     The maximum length of the conditions list is 100.
 func (d *EvictionStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, evictionStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &evictionStatusFields, 0)}
 }
 
 // observedGeneration is Eviction's .metadata.generation observed by the evictionrequest-controller.
 // The observed generation value cannot be negative and can only be incremented.
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
-func (d *EvictionStatusDieMut) ObservedGeneration() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, evictionStatusFields.Get().ObservedGeneration)
+func (d *EvictionStatusDieMut) ObservedGeneration() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionStatusFields, 1)
+	return v
 }
 
 // requesters allow you to identify the entities, that requested the eviction of the target.
@@ -972,7 +1648,7 @@ func (d *EvictionStatusDieMut) ObservedGeneration() diefields.OptionalMut[int64]
 // The maximum length of the requesters list is 100.
 // If this limit is exceeded, requesters with Withdrawn intent should be dropped first.
 func (d *EvictionStatusDieMut) Requesters() *RequesterListMapMut {
-	return diefields.ListMapMutOf(d, evictionStatusFields.Get().Requesters)
+	return &RequesterListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &evictionStatusFields, 2)}
 }
 
 // targetResponders reference responders that should eventually respond to this eviction
@@ -995,7 +1671,7 @@ func (d *EvictionStatusDieMut) Requesters() *RequesterListMapMut {
 // The length and keys of the list cannot change once set.
 // This field is managed by evictionrequest-controller.
 func (d *EvictionStatusDieMut) TargetResponders() *TargetResponderListMapMut {
-	return diefields.ListMapMutOf(d, evictionStatusFields.Get().TargetResponders)
+	return &TargetResponderListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &evictionStatusFields, 3)}
 }
 
 // responders represents the eviction process status of each declared responder.
@@ -1008,7 +1684,7 @@ func (d *EvictionStatusDieMut) TargetResponders() *TargetResponderListMapMut {
 // Each ResponderStatus is initialized by evictionrequest-controller and then managed by
 // the designated responder.
 func (d *EvictionStatusDieMut) Responders() *ResponderStatusListMapMut {
-	return diefields.ListMapMutOf(d, evictionStatusFields.Get().Responders)
+	return &ResponderStatusListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &evictionStatusFields, 4)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1019,7 +1695,7 @@ func (d *EvictionStatusDieMut) Responders() *ResponderStatusListMapMut {
 // EvictionTargetDie is immutable: it reads.
 // [EvictionTargetDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionTargetDie struct {
-	diebase.DieBase[*EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]
+	diebase.DieBase[*EvictionTarget, *EvictionTargetDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1027,43 +1703,81 @@ type EvictionTargetDie struct {
 
 // EvictionTargetDieMut is the mutable die of [EvictionTarget]: see [EvictionTargetDie].
 type EvictionTargetDieMut struct {
-	diebase.DieMutBase[*EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]
+	diebase.DieMutBase[*EvictionTarget, *EvictionTargetDie]
 }
 
-func (*EvictionTargetDie) DieFrom(b diebase.DieBase[*EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]) *EvictionTargetDie {
-	return &EvictionTargetDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EvictionTargetDie) DieStamp(fn func(m *EvictionTargetDieMut)) *EvictionTargetDie {
+	m, out := new(EvictionTargetDieMut), new(EvictionTargetDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EvictionTargetDieMut) DieFrom(b diebase.DieMutBase[*EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]) *EvictionTargetDieMut {
-	return &EvictionTargetDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EvictionTargetDie) DieMutable() *EvictionTargetDieMut {
+	m := new(EvictionTargetDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EvictionTargetBlank = diebase.Blank[EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionTargetDie) Equal(o *EvictionTargetDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionTargetDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type evictionTargetFieldsTable struct {
-	Pod diefields.Struct[*EvictionTarget, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EvictionTargetDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionTargetDie) DieValue(*EvictionTarget) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EvictionTargetDieMut) DieStamp(fn func(m *EvictionTargetDieMut)) *EvictionTargetDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var evictionTargetFields = &diefields.Table[*evictionTargetFieldsTable]{Build: func() (f *evictionTargetFieldsTable) {
-	f = new(evictionTargetFieldsTable)
-	_ = annotated
-	f.Pod = diefields.NewStruct[*EvictionTarget, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]("pod")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EvictionTargetDieMut) DieReadOnly() *EvictionTargetDie {
+	out := new(EvictionTargetDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EvictionTargetDieMut) Equal(o *EvictionTargetDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EvictionTargetDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EvictionTargetDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EvictionTargetDieMut) DieValue(*EvictionTarget) {}
+
+var EvictionTargetBlank = diebase.BlankOf(new(EvictionTargetDie), nil)
+
+var evictionTargetFields = diefields.Table{Of: (*EvictionTarget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "pod", Kind: diefields.Struct, Die: (*EvictionPodReferenceDie)(nil), DieMut: (*EvictionPodReferenceDieMut)(nil)},
 }}
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionTargetDie) Pod() *EvictionPodReferenceDie {
-	return diefields.Child(d, evictionTargetFields.Get().Pod)
+	return diefields.Child(d, &evictionTargetFields, 0).(*EvictionPodReferenceDie)
 }
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionTargetDieMut) Pod() *EvictionPodReferenceDieMut {
-	return diefields.ChildMut(d, evictionTargetFields.Get().Pod)
+	return diefields.ChildMut(d, &evictionTargetFields, 0).(*EvictionPodReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1074,7 +1788,7 @@ func (d *EvictionTargetDieMut) Pod() *EvictionPodReferenceDieMut {
 // RequesterDie is immutable: it reads.
 // [RequesterDieMut], its mutable die, also writes, as DieStamp passes it.
 type RequesterDie struct {
-	diebase.DieBase[*Requester, *RequesterDie, *RequesterDieMut]
+	diebase.DieBase[*Requester, *RequesterDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1082,33 +1796,70 @@ type RequesterDie struct {
 
 // RequesterDieMut is the mutable die of [Requester]: see [RequesterDie].
 type RequesterDieMut struct {
-	diebase.DieMutBase[*Requester, *RequesterDie, *RequesterDieMut]
+	diebase.DieMutBase[*Requester, *RequesterDie]
 }
 
-func (*RequesterDie) DieFrom(b diebase.DieBase[*Requester, *RequesterDie, *RequesterDieMut]) *RequesterDie {
-	return &RequesterDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RequesterDie) DieStamp(fn func(m *RequesterDieMut)) *RequesterDie {
+	m, out := new(RequesterDieMut), new(RequesterDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*RequesterDieMut) DieFrom(b diebase.DieMutBase[*Requester, *RequesterDie, *RequesterDieMut]) *RequesterDieMut {
-	return &RequesterDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *RequesterDie) DieMutable() *RequesterDieMut {
+	m := new(RequesterDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var RequesterBlank = diebase.Blank[Requester, *RequesterDie, *RequesterDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *RequesterDie) Equal(o *RequesterDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *RequesterDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type requesterFieldsTable struct {
-	Name   diefields.Field[*Requester, string]
-	Intent diefields.Field[*Requester, RequesterIntent]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RequesterDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RequesterDie) DieValue(*Requester) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RequesterDieMut) DieStamp(fn func(m *RequesterDieMut)) *RequesterDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var requesterFields = &diefields.Table[*requesterFieldsTable]{Build: func() (f *requesterFieldsTable) {
-	f = new(requesterFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*Requester, string]("name")
-	f.Intent = diefields.NewField[*Requester, RequesterIntent]("intent")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RequesterDieMut) DieReadOnly() *RequesterDie {
+	out := new(RequesterDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RequesterDieMut) Equal(o *RequesterDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RequesterDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RequesterDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RequesterDieMut) DieValue(*Requester) {}
+
+var RequesterBlank = diebase.BlankOf(new(RequesterDie), nil)
+
+var requesterFields = diefields.Table{Of: (*Requester)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "intent", Type: (*RequesterIntent)(nil)},
 }}
 
 // name allows you to identify the entity, that requested the eviction of the target.
@@ -1116,8 +1867,10 @@ var requesterFields = &diefields.Table[*requesterFieldsTable]{Build: func() (f *
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field must be unique for each requester.
 // This field is required.
-func (d *RequesterDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, requesterFields.Get().Name)
+func (d *RequesterDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &requesterFields, 0)
+	return v
 }
 
 // intent specifies the action that should be taken for the specified target.
@@ -1129,8 +1882,10 @@ func (d *RequesterDie) Name() diefields.Value[string] {
 //   - Inactive responders will never run.
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
-func (d *RequesterDie) Intent() diefields.Value[RequesterIntent] {
-	return diefields.ValueOf(d, requesterFields.Get().Intent)
+func (d *RequesterDie) Intent() *RequesterIntentValue {
+	v := new(RequesterIntentValue)
+	diefields.LocateField(&v.ValueBase, d, &requesterFields, 1)
+	return v
 }
 
 // name allows you to identify the entity, that requested the eviction of the target.
@@ -1138,8 +1893,10 @@ func (d *RequesterDie) Intent() diefields.Value[RequesterIntent] {
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field must be unique for each requester.
 // This field is required.
-func (d *RequesterDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, requesterFields.Get().Name)
+func (d *RequesterDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &requesterFields, 0)
+	return v
 }
 
 // intent specifies the action that should be taken for the specified target.
@@ -1151,8 +1908,10 @@ func (d *RequesterDieMut) Name() diefields.ValueMut[string] {
 //   - Inactive responders will never run.
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
-func (d *RequesterDieMut) Intent() diefields.ValueMut[RequesterIntent] {
-	return diefields.ValueMutOf(d, requesterFields.Get().Intent)
+func (d *RequesterDieMut) Intent() *RequesterIntentValueMut {
+	v := new(RequesterIntentValueMut)
+	diefields.LocateField(&v.ValueBase, d, &requesterFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1164,7 +1923,7 @@ func (d *RequesterDieMut) Intent() diefields.ValueMut[RequesterIntent] {
 // ResponderStatusDie is immutable: it reads.
 // [ResponderStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResponderStatusDie struct {
-	diebase.DieBase[*ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]
+	diebase.DieBase[*ResponderStatus, *ResponderStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1172,41 +1931,74 @@ type ResponderStatusDie struct {
 
 // ResponderStatusDieMut is the mutable die of [ResponderStatus]: see [ResponderStatusDie].
 type ResponderStatusDieMut struct {
-	diebase.DieMutBase[*ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]
+	diebase.DieMutBase[*ResponderStatus, *ResponderStatusDie]
 }
 
-func (*ResponderStatusDie) DieFrom(b diebase.DieBase[*ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]) *ResponderStatusDie {
-	return &ResponderStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResponderStatusDie) DieStamp(fn func(m *ResponderStatusDieMut)) *ResponderStatusDie {
+	m, out := new(ResponderStatusDieMut), new(ResponderStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResponderStatusDieMut) DieFrom(b diebase.DieMutBase[*ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]) *ResponderStatusDieMut {
-	return &ResponderStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResponderStatusDie) DieMutable() *ResponderStatusDieMut {
+	m := new(ResponderStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResponderStatusBlank = diebase.Blank[ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ResponderStatusDie) Equal(o *ResponderStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResponderStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type responderStatusFieldsTable struct {
-	Name                   diefields.Field[*ResponderStatus, string]
-	StartTime              diefields.Field[*ResponderStatus, *diemetav1.Time]
-	HeartbeatTime          diefields.Field[*ResponderStatus, *diemetav1.Time]
-	ExpectedCompletionTime diefields.Field[*ResponderStatus, *diemetav1.Time]
-	CompletionTime         diefields.Field[*ResponderStatus, *diemetav1.Time]
-	Message                diefields.Field[*ResponderStatus, *string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResponderStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResponderStatusDie) DieValue(*ResponderStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResponderStatusDieMut) DieStamp(fn func(m *ResponderStatusDieMut)) *ResponderStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var responderStatusFields = &diefields.Table[*responderStatusFieldsTable]{Build: func() (f *responderStatusFieldsTable) {
-	f = new(responderStatusFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ResponderStatus, string]("name")
-	f.StartTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("startTime")
-	f.HeartbeatTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("heartbeatTime")
-	f.ExpectedCompletionTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("expectedCompletionTime")
-	f.CompletionTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("completionTime")
-	f.Message = diefields.NewField[*ResponderStatus, *string]("message")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResponderStatusDieMut) DieReadOnly() *ResponderStatusDie {
+	out := new(ResponderStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResponderStatusDieMut) Equal(o *ResponderStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResponderStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResponderStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResponderStatusDieMut) DieValue(*ResponderStatus) {}
+
+var ResponderStatusBlank = diebase.BlankOf(new(ResponderStatusDie), nil)
+
+var responderStatusFields = diefields.Table{Of: (*ResponderStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "startTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "heartbeatTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "expectedCompletionTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "completionTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "message", Type: (**string)(nil)},
 }}
 
 // name allows you to identify the responder reacting to the Eviction.
@@ -1214,8 +2006,10 @@ var responderStatusFields = &diefields.Table[*responderStatusFieldsTable]{Build:
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field is initialized by Kubernetes and must be unique for each responder.
 // This field is required.
-func (d *ResponderStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, responderStatusFields.Get().Name)
+func (d *ResponderStatusDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 0)
+	return v
 }
 
 // startTime tracks the time at which this responder was designated as active and should start
@@ -1223,8 +2017,10 @@ func (d *ResponderStatusDie) Name() diefields.Value[string] {
 // It should reflect the present time when set.
 // This field is initialized by Kubernetes when this responder becomes active.
 // This field becomes immutable once set.
-func (d *ResponderStatusDie) StartTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, responderStatusFields.Get().StartTime)
+func (d *ResponderStatusDie) StartTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 1)
+	return v
 }
 
 // heartbeatTime is the last time at which the eviction process was reported to be in progress
@@ -1232,16 +2028,20 @@ func (d *ResponderStatusDie) StartTime() diefields.Optional[diemetav1.Time] {
 // It should reflect the present time when set.
 // Responders should avoid heartbeats more frequent than 20 seconds to avoid overloading the
 // control-plane.
-func (d *ResponderStatusDie) HeartbeatTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, responderStatusFields.Get().HeartbeatTime)
+func (d *ResponderStatusDie) HeartbeatTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 2)
+	return v
 }
 
 // expectedCompletionTime is the time at which the eviction process step is expected to end for the
 // responder.
 // The time cannot be set to the past.
 // May be omitted if no estimate can be made.
-func (d *ResponderStatusDie) ExpectedCompletionTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, responderStatusFields.Get().ExpectedCompletionTime)
+func (d *ResponderStatusDie) ExpectedCompletionTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 3)
+	return v
 }
 
 // completionTime tracks the time at which the Responder stopped processing the eviction request.
@@ -1249,15 +2049,19 @@ func (d *ResponderStatusDie) ExpectedCompletionTime() diefields.Optional[diemeta
 // eviction process, which may have resulted in target eviction (e.g. pod termination).
 // It should reflect the present time when set.
 // This field becomes immutable once set.
-func (d *ResponderStatusDie) CompletionTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, responderStatusFields.Get().CompletionTime)
+func (d *ResponderStatusDie) CompletionTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 4)
+	return v
 }
 
 // message provides human-readable details about the state of the responder and the eviction
 // process.
 // Maximum length is 4000 characters.
-func (d *ResponderStatusDie) Message() diefields.Optional[string] {
-	return diefields.OptionalOf(d, responderStatusFields.Get().Message)
+func (d *ResponderStatusDie) Message() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 5)
+	return v
 }
 
 // name allows you to identify the responder reacting to the Eviction.
@@ -1265,8 +2069,10 @@ func (d *ResponderStatusDie) Message() diefields.Optional[string] {
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field is initialized by Kubernetes and must be unique for each responder.
 // This field is required.
-func (d *ResponderStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, responderStatusFields.Get().Name)
+func (d *ResponderStatusDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 0)
+	return v
 }
 
 // startTime tracks the time at which this responder was designated as active and should start
@@ -1274,8 +2080,10 @@ func (d *ResponderStatusDieMut) Name() diefields.ValueMut[string] {
 // It should reflect the present time when set.
 // This field is initialized by Kubernetes when this responder becomes active.
 // This field becomes immutable once set.
-func (d *ResponderStatusDieMut) StartTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, responderStatusFields.Get().StartTime)
+func (d *ResponderStatusDieMut) StartTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 1)
+	return v
 }
 
 // heartbeatTime is the last time at which the eviction process was reported to be in progress
@@ -1283,16 +2091,20 @@ func (d *ResponderStatusDieMut) StartTime() diefields.OptionalMut[diemetav1.Time
 // It should reflect the present time when set.
 // Responders should avoid heartbeats more frequent than 20 seconds to avoid overloading the
 // control-plane.
-func (d *ResponderStatusDieMut) HeartbeatTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, responderStatusFields.Get().HeartbeatTime)
+func (d *ResponderStatusDieMut) HeartbeatTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 2)
+	return v
 }
 
 // expectedCompletionTime is the time at which the eviction process step is expected to end for the
 // responder.
 // The time cannot be set to the past.
 // May be omitted if no estimate can be made.
-func (d *ResponderStatusDieMut) ExpectedCompletionTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, responderStatusFields.Get().ExpectedCompletionTime)
+func (d *ResponderStatusDieMut) ExpectedCompletionTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 3)
+	return v
 }
 
 // completionTime tracks the time at which the Responder stopped processing the eviction request.
@@ -1300,15 +2112,19 @@ func (d *ResponderStatusDieMut) ExpectedCompletionTime() diefields.OptionalMut[d
 // eviction process, which may have resulted in target eviction (e.g. pod termination).
 // It should reflect the present time when set.
 // This field becomes immutable once set.
-func (d *ResponderStatusDieMut) CompletionTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, responderStatusFields.Get().CompletionTime)
+func (d *ResponderStatusDieMut) CompletionTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 4)
+	return v
 }
 
 // message provides human-readable details about the state of the responder and the eviction
 // process.
 // Maximum length is 4000 characters.
-func (d *ResponderStatusDieMut) Message() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, responderStatusFields.Get().Message)
+func (d *ResponderStatusDieMut) Message() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1321,7 +2137,7 @@ func (d *ResponderStatusDieMut) Message() diefields.OptionalMut[string] {
 // TargetResponderDie is immutable: it reads.
 // [TargetResponderDieMut], its mutable die, also writes, as DieStamp passes it.
 type TargetResponderDie struct {
-	diebase.DieBase[*TargetResponder, *TargetResponderDie, *TargetResponderDieMut]
+	diebase.DieBase[*TargetResponder, *TargetResponderDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1329,35 +2145,71 @@ type TargetResponderDie struct {
 
 // TargetResponderDieMut is the mutable die of [TargetResponder]: see [TargetResponderDie].
 type TargetResponderDieMut struct {
-	diebase.DieMutBase[*TargetResponder, *TargetResponderDie, *TargetResponderDieMut]
+	diebase.DieMutBase[*TargetResponder, *TargetResponderDie]
 }
 
-func (*TargetResponderDie) DieFrom(b diebase.DieBase[*TargetResponder, *TargetResponderDie, *TargetResponderDieMut]) *TargetResponderDie {
-	return &TargetResponderDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *TargetResponderDie) DieStamp(fn func(m *TargetResponderDieMut)) *TargetResponderDie {
+	m, out := new(TargetResponderDieMut), new(TargetResponderDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*TargetResponderDieMut) DieFrom(b diebase.DieMutBase[*TargetResponder, *TargetResponderDie, *TargetResponderDieMut]) *TargetResponderDieMut {
-	return &TargetResponderDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *TargetResponderDie) DieMutable() *TargetResponderDieMut {
+	m := new(TargetResponderDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var TargetResponderBlank = diebase.Blank[TargetResponder, *TargetResponderDie, *TargetResponderDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *TargetResponderDie) Equal(o *TargetResponderDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *TargetResponderDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type targetResponderFieldsTable struct {
-	Name     diefields.Field[*TargetResponder, string]
-	Priority diefields.Field[*TargetResponder, *int32]
-	State    diefields.Field[*TargetResponder, ResponderStateType]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *TargetResponderDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*TargetResponderDie) DieValue(*TargetResponder) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *TargetResponderDieMut) DieStamp(fn func(m *TargetResponderDieMut)) *TargetResponderDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var targetResponderFields = &diefields.Table[*targetResponderFieldsTable]{Build: func() (f *targetResponderFieldsTable) {
-	f = new(targetResponderFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*TargetResponder, string]("name")
-	f.Priority = diefields.NewField[*TargetResponder, *int32]("priority")
-	f.State = diefields.NewField[*TargetResponder, ResponderStateType]("state")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *TargetResponderDieMut) DieReadOnly() *TargetResponderDie {
+	out := new(TargetResponderDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *TargetResponderDieMut) Equal(o *TargetResponderDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *TargetResponderDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *TargetResponderDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*TargetResponderDieMut) DieValue(*TargetResponder) {}
+
+var TargetResponderBlank = diebase.BlankOf(new(TargetResponderDie), nil)
+
+var targetResponderFields = diefields.Table{Of: (*TargetResponder)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "priority", Type: (**int32)(nil)},
+	{Wire: "state", Type: (*ResponderStateType)(nil)},
 }}
 
 // name allows you to identify the responder reacting to the Eviction.
@@ -1365,8 +2217,10 @@ var targetResponderFields = &diefields.Table[*targetResponderFieldsTable]{Build:
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field must be unique for each responder.
 // This field is required.
-func (d *TargetResponderDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, targetResponderFields.Get().Name)
+func (d *TargetResponderDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 0)
+	return v
 }
 
 // priority for this responder. Higher priorities are selected first by the evictionrequest-controller.
@@ -1381,8 +2235,10 @@ func (d *TargetResponderDie) Name() diefields.Value[string] {
 // The minimum value is 0 and the maximum value is 100000.
 // The interval 0-999 is reserved for responders with *.k8s.io suffix.
 // This field is required and immutable.
-func (d *TargetResponderDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, targetResponderFields.Get().Priority)
+func (d *TargetResponderDie) Priority() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 1)
+	return v
 }
 
 // state specifies a state that is assigned by the evictionrequest-controller. Responders should observe
@@ -1410,8 +2266,10 @@ func (d *TargetResponderDie) Priority() diefields.Optional[int32] {
 //     in ResponderStatus.
 //
 // Please refer to the ResponderStatus in .status.responders for more details on each responder.
-func (d *TargetResponderDie) State() diefields.Value[ResponderStateType] {
-	return diefields.ValueOf(d, targetResponderFields.Get().State)
+func (d *TargetResponderDie) State() *ResponderStateTypeValue {
+	v := new(ResponderStateTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 2)
+	return v
 }
 
 // name allows you to identify the responder reacting to the Eviction.
@@ -1419,8 +2277,10 @@ func (d *TargetResponderDie) State() diefields.Value[ResponderStateType] {
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field must be unique for each responder.
 // This field is required.
-func (d *TargetResponderDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, targetResponderFields.Get().Name)
+func (d *TargetResponderDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 0)
+	return v
 }
 
 // priority for this responder. Higher priorities are selected first by the evictionrequest-controller.
@@ -1435,8 +2295,10 @@ func (d *TargetResponderDieMut) Name() diefields.ValueMut[string] {
 // The minimum value is 0 and the maximum value is 100000.
 // The interval 0-999 is reserved for responders with *.k8s.io suffix.
 // This field is required and immutable.
-func (d *TargetResponderDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, targetResponderFields.Get().Priority)
+func (d *TargetResponderDieMut) Priority() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 1)
+	return v
 }
 
 // state specifies a state that is assigned by the evictionrequest-controller. Responders should observe
@@ -1464,8 +2326,10 @@ func (d *TargetResponderDieMut) Priority() diefields.OptionalMut[int32] {
 //     in ResponderStatus.
 //
 // Please refer to the ResponderStatus in .status.responders for more details on each responder.
-func (d *TargetResponderDieMut) State() diefields.ValueMut[ResponderStateType] {
-	return diefields.ValueMutOf(d, targetResponderFields.Get().State)
+func (d *TargetResponderDieMut) State() *ResponderStateTypeValueMut {
+	v := new(ResponderStateTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 2)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1518,23 +2382,541 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"EvictionRequest": {Plural: "evictionrequests", Singular: "evictionrequest", Namespaced: true, Subresources: []string{"status"}},
 })
 
-// RequesterListMap is the list map of an immutable die's Requester elements, keyed by name.
-type RequesterListMap = diefields.ListMap[Requester, *RequesterDie, string]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// RequesterListMapMut is the list map of a mutable die's Requester elements, keyed by name.
-type RequesterListMapMut = diefields.ListMapMut[Requester, *RequesterDie, *RequesterDieMut, string]
+// RequesterListMap is the list map of an immutable die's Requester elements, keyed
+// by name: see [diefields.ListMap].
+type RequesterListMap struct{ diefields.ListMapBase }
 
-// ResponderStatusListMap is the list map of an immutable die's ResponderStatus elements, keyed by name.
-type ResponderStatusListMap = diefields.ListMap[ResponderStatus, *ResponderStatusDie, string]
+// DieValue marks the list as a location of its value. It does nothing.
+func (*RequesterListMap) DieValue(*[]Requester) {}
 
-// ResponderStatusListMapMut is the list map of a mutable die's ResponderStatus elements, keyed by name.
-type ResponderStatusListMapMut = diefields.ListMapMut[ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut, string]
+// Get returns a copy of the list, or nil when it is absent.
+func (l *RequesterListMap) Get() []Requester {
+	return diefields.ListMapValue(&l.ListMapBase).([]Requester)
+}
 
-// TargetResponderListMap is the list map of an immutable die's TargetResponder elements, keyed by name.
-type TargetResponderListMap = diefields.ListMap[TargetResponder, *TargetResponderDie, string]
+// At returns the element with key k, which its die's first write creates.
+func (l *RequesterListMap) At(k string) *RequesterDie {
+	d := new(RequesterDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
 
-// TargetResponderListMapMut is the list map of a mutable die's TargetResponder elements, keyed by name.
-type TargetResponderListMapMut = diefields.ListMapMut[TargetResponder, *TargetResponderDie, *TargetResponderDieMut, string]
+// Has reports whether an element with key k exists.
+func (l *RequesterListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *RequesterListMap) Lookup(k string) (*RequesterDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *RequesterListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Requester)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *RequesterListMap) All() iter.Seq2[string, *RequesterDie] {
+	return func(yield func(string, *RequesterDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RequesterListMapMut is the list map of a mutable die's Requester elements, keyed
+// by name: see [diefields.ListMapMut].
+type RequesterListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*RequesterListMapMut) DieValue(*[]Requester) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *RequesterListMapMut) Get() []Requester {
+	return diefields.ListMapValue(&l.ListMapBase).([]Requester)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *RequesterListMapMut) At(k string) *RequesterDieMut {
+	d := new(RequesterDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *RequesterListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *RequesterListMapMut) Lookup(k string) (*RequesterDieMut, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *RequesterListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Requester)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *RequesterListMapMut) All() iter.Seq2[string, *RequesterDieMut] {
+	return func(yield func(string, *RequesterDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *RequesterListMapMut) DieReadOnly() *RequesterListMap {
+	return &RequesterListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *RequesterListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *RequesterListMapMut) Set(c Requester) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *RequesterListMapMut) Replace(src diebase.LocatedAs[[]Requester]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *RequesterListMapMut) DieObserveEach(fn func(e *RequesterDieMut, c diebase.Change[*RequesterDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(RequesterDieMut), new(RequesterDie), new(RequesterDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*RequesterDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResponderStatusListMap is the list map of an immutable die's ResponderStatus elements, keyed
+// by name: see [diefields.ListMap].
+type ResponderStatusListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResponderStatusListMap) DieValue(*[]ResponderStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResponderStatusListMap) Get() []ResponderStatus {
+	return diefields.ListMapValue(&l.ListMapBase).([]ResponderStatus)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ResponderStatusListMap) At(k string) *ResponderStatusDie {
+	d := new(ResponderStatusDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ResponderStatusListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ResponderStatusListMap) Lookup(k string) (*ResponderStatusDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ResponderStatusListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ResponderStatus)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ResponderStatusListMap) All() iter.Seq2[string, *ResponderStatusDie] {
+	return func(yield func(string, *ResponderStatusDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResponderStatusListMapMut is the list map of a mutable die's ResponderStatus elements, keyed
+// by name: see [diefields.ListMapMut].
+type ResponderStatusListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResponderStatusListMapMut) DieValue(*[]ResponderStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResponderStatusListMapMut) Get() []ResponderStatus {
+	return diefields.ListMapValue(&l.ListMapBase).([]ResponderStatus)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ResponderStatusListMapMut) At(k string) *ResponderStatusDieMut {
+	d := new(ResponderStatusDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ResponderStatusListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ResponderStatusListMapMut) Lookup(k string) (*ResponderStatusDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ResponderStatusListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ResponderStatus)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ResponderStatusListMapMut) All() iter.Seq2[string, *ResponderStatusDieMut] {
+	return func(yield func(string, *ResponderStatusDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *ResponderStatusListMapMut) DieReadOnly() *ResponderStatusListMap {
+	return &ResponderStatusListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *ResponderStatusListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *ResponderStatusListMapMut) Set(c ResponderStatus) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ResponderStatusListMapMut) Replace(src diebase.LocatedAs[[]ResponderStatus]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *ResponderStatusListMapMut) DieObserveEach(fn func(e *ResponderStatusDieMut, c diebase.Change[*ResponderStatusDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(ResponderStatusDieMut), new(ResponderStatusDie), new(ResponderStatusDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*ResponderStatusDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TargetResponderListMap is the list map of an immutable die's TargetResponder elements, keyed
+// by name: see [diefields.ListMap].
+type TargetResponderListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TargetResponderListMap) DieValue(*[]TargetResponder) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TargetResponderListMap) Get() []TargetResponder {
+	return diefields.ListMapValue(&l.ListMapBase).([]TargetResponder)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *TargetResponderListMap) At(k string) *TargetResponderDie {
+	d := new(TargetResponderDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *TargetResponderListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *TargetResponderListMap) Lookup(k string) (*TargetResponderDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *TargetResponderListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]TargetResponder)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *TargetResponderListMap) All() iter.Seq2[string, *TargetResponderDie] {
+	return func(yield func(string, *TargetResponderDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TargetResponderListMapMut is the list map of a mutable die's TargetResponder elements, keyed
+// by name: see [diefields.ListMapMut].
+type TargetResponderListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TargetResponderListMapMut) DieValue(*[]TargetResponder) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TargetResponderListMapMut) Get() []TargetResponder {
+	return diefields.ListMapValue(&l.ListMapBase).([]TargetResponder)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *TargetResponderListMapMut) At(k string) *TargetResponderDieMut {
+	d := new(TargetResponderDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *TargetResponderListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *TargetResponderListMapMut) Lookup(k string) (*TargetResponderDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *TargetResponderListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]TargetResponder)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *TargetResponderListMapMut) All() iter.Seq2[string, *TargetResponderDieMut] {
+	return func(yield func(string, *TargetResponderDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *TargetResponderListMapMut) DieReadOnly() *TargetResponderListMap {
+	return &TargetResponderListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *TargetResponderListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *TargetResponderListMapMut) Set(c TargetResponder) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *TargetResponderListMapMut) Replace(src diebase.LocatedAs[[]TargetResponder]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *TargetResponderListMapMut) DieObserveEach(fn func(e *TargetResponderDieMut, c diebase.Change[*TargetResponderDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(TargetResponderDieMut), new(TargetResponderDie), new(TargetResponderDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*TargetResponderDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// EvictionRequestIntentValue is the handle of a leaf of type EvictionRequestIntent of an immutable die: see
+// [diefields.Value].
+type EvictionRequestIntentValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*EvictionRequestIntentValue) DieValue(*EvictionRequestIntent) {}
+
+// Get returns a copy of the current value.
+func (v *EvictionRequestIntentValue) Get() EvictionRequestIntent {
+	return diefields.ReadValue(&v.ValueBase).(EvictionRequestIntent)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *EvictionRequestIntentValue) Lookup() (EvictionRequestIntent, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// EvictionRequestIntentValueMut is the handle of a leaf of type EvictionRequestIntent of a mutable die: see
+// [diefields.ValueMut].
+type EvictionRequestIntentValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*EvictionRequestIntentValueMut) DieValue(*EvictionRequestIntent) {}
+
+// Get returns a copy of the current value.
+func (v *EvictionRequestIntentValueMut) Get() EvictionRequestIntent {
+	return diefields.ReadValue(&v.ValueBase).(EvictionRequestIntent)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *EvictionRequestIntentValueMut) Lookup() (EvictionRequestIntent, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *EvictionRequestIntentValueMut) DieReadOnly() *EvictionRequestIntentValue {
+	return &EvictionRequestIntentValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *EvictionRequestIntentValueMut) Set(x EvictionRequestIntent) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *EvictionRequestIntentValueMut) Replace(src diebase.LocatedAs[EvictionRequestIntent]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RequesterIntentValue is the handle of a leaf of type RequesterIntent of an immutable die: see
+// [diefields.Value].
+type RequesterIntentValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*RequesterIntentValue) DieValue(*RequesterIntent) {}
+
+// Get returns a copy of the current value.
+func (v *RequesterIntentValue) Get() RequesterIntent {
+	return diefields.ReadValue(&v.ValueBase).(RequesterIntent)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *RequesterIntentValue) Lookup() (RequesterIntent, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RequesterIntentValueMut is the handle of a leaf of type RequesterIntent of a mutable die: see
+// [diefields.ValueMut].
+type RequesterIntentValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*RequesterIntentValueMut) DieValue(*RequesterIntent) {}
+
+// Get returns a copy of the current value.
+func (v *RequesterIntentValueMut) Get() RequesterIntent {
+	return diefields.ReadValue(&v.ValueBase).(RequesterIntent)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *RequesterIntentValueMut) Lookup() (RequesterIntent, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *RequesterIntentValueMut) DieReadOnly() *RequesterIntentValue {
+	return &RequesterIntentValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *RequesterIntentValueMut) Set(x RequesterIntent) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *RequesterIntentValueMut) Replace(src diebase.LocatedAs[RequesterIntent]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResponderStateTypeValue is the handle of a leaf of type ResponderStateType of an immutable die: see
+// [diefields.Value].
+type ResponderStateTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResponderStateTypeValue) DieValue(*ResponderStateType) {}
+
+// Get returns a copy of the current value.
+func (v *ResponderStateTypeValue) Get() ResponderStateType {
+	return diefields.ReadValue(&v.ValueBase).(ResponderStateType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResponderStateTypeValue) Lookup() (ResponderStateType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResponderStateTypeValueMut is the handle of a leaf of type ResponderStateType of a mutable die: see
+// [diefields.ValueMut].
+type ResponderStateTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResponderStateTypeValueMut) DieValue(*ResponderStateType) {}
+
+// Get returns a copy of the current value.
+func (v *ResponderStateTypeValueMut) Get() ResponderStateType {
+	return diefields.ReadValue(&v.ValueBase).(ResponderStateType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResponderStateTypeValueMut) Lookup() (ResponderStateType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ResponderStateTypeValueMut) DieReadOnly() *ResponderStateTypeValue {
+	return &ResponderStateTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ResponderStateTypeValueMut) Set(x ResponderStateType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ResponderStateTypeValueMut) Replace(src diebase.LocatedAs[ResponderStateType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -1609,18 +2991,18 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/lifecycle/v1alpha1",
 	},
 	Tables: func() {
-		evictionFields.Get()
-		evictionPodReferenceFields.Get()
-		evictionRequestFields.Get()
-		evictionRequestPodReferenceFields.Get()
-		evictionRequestSpecFields.Get()
-		evictionRequestStatusFields.Get()
-		evictionRequestTargetFields.Get()
-		evictionSpecFields.Get()
-		evictionStatusFields.Get()
-		evictionTargetFields.Get()
-		requesterFields.Get()
-		responderStatusFields.Get()
-		targetResponderFields.Get()
+		evictionFields.Build()
+		evictionPodReferenceFields.Build()
+		evictionRequestFields.Build()
+		evictionRequestPodReferenceFields.Build()
+		evictionRequestSpecFields.Build()
+		evictionRequestStatusFields.Build()
+		evictionRequestTargetFields.Build()
+		evictionSpecFields.Build()
+		evictionStatusFields.Build()
+		evictionTargetFields.Build()
+		requesterFields.Build()
+		responderStatusFields.Build()
+		targetResponderFields.Build()
 	},
 })

@@ -452,8 +452,8 @@ func Keep(h *core.Holder, at []core.Located, only bool) (*core.Holder, error) {
 func pathsOf(root reflect.Type, at []core.Located) []core.Path {
 	paths := make([]core.Path, len(at))
 	for i, l := range at {
-		if r, ok := l.(core.Rooted); ok && r.DieRootType() != root {
-			panic(core.Errorf("die: location %s is within %s, not %s", l.DiePath(), r.DieRootType(), root))
+		if t, ok := core.RootTypeOf(l); ok && t != root {
+			panic(core.Errorf("die: location %s is within %s, not %s", l.DiePath(), t, root))
 		}
 		paths[i] = l.DiePath()
 	}

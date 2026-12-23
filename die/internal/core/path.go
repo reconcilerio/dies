@@ -129,6 +129,9 @@ func KeyStep(elem reflect.Type, keys []string, vals []any) Step {
 	return Step{kind: stepKey, keys: keys, vals: conv, elem: elem}
 }
 
+// StepID identifies a step among those of the same location.
+func StepID(s Step) string { return s.id() }
+
 func (s Step) id() string {
 	switch s.kind {
 	case stepKey:

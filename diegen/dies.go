@@ -35,7 +35,7 @@ import (
 const diesFile = "zz_generated.dies.go"
 
 // reserved method names that a field accessor cannot use.
-var reserved = []string{"DeepCopy", "Equal", "MarshalJSON", "UnmarshalJSON", "GetObjectKind", "DeepCopyObject"}
+var reserved = []string{"Equal", "MarshalJSON", "UnmarshalJSON", "GetObjectKind", "DeepCopyObject"}
 
 // pkgGen generates the dies of one package.
 type pkgGen struct {
@@ -46,12 +46,21 @@ type pkgGen struct {
 	specs map[*types.Named]*typeSpec
 	// dies is the other die packages the generated dies refer to
 	dies map[string]bool
-	// checks are the interfaces beyond DieOf and DieMutOf that typed and
-	// object dies are checked to satisfy, by the generated test
+	// checks are the interfaces the dies are checked to satisfy, by the
+	// generated test
 	checks []dieCheck
+	// byHand is the methods the package declares by hand, and those shared
+	// from them, as Type.Method: see sharedMethods
+	byHand map[string]bool
 	// aliases are the list maps the package names, by element die name
 	aliases map[string]*listMapAlias
-	err     error
+	// lists are the list handle types the package declares, by name
+	lists map[string]*listType
+	// leaves are the leaf handle types the package declares, by name
+	leaves map[string]*leafType
+	// maps are the map handle types the package declares, by name
+	maps map[string]*mapType
+	err  error
 }
 
 // dieCheck is a die's pair of interfaces to satisfy.
@@ -524,7 +533,7 @@ func (pg *pkgGen) emit() error {
 	if err != nil {
 		return err
 	}
-	pg.aliases = pg.listMapAliases()
+	pg.aliases, pg.lists, pg.leaves, pg.maps = pg.listMapAliases(), map[string]*listType{}, map[string]*leafType{}, map[string]*mapType{}
 	for _, tg := range pg.targets {
 		if items, ok := pg.listItemType(tg); ok {
 			if err := pg.emitList(tg, items); err != nil {
@@ -539,12 +548,7 @@ func (pg *pkgGen) emit() error {
 			return err
 		}
 
-		ob := pg.objectBase(tg, name, dname)
-		// the bases are of the pointer type of the value, so that their
-		// methods are compiled once for every die: see die/base's bases
-		params := fmt.Sprintf("*%s, *%s, *%s", name, dname, mname)
-		// the blanks, as DieOf and DieMutOf, are of the value type
-		blankParams := fmt.Sprintf("%s, *%s, *%s", name, dname, mname)
+		kind := pg.objectKind(tg)
 		f.noDeepCopy()
 		if doc := docText(tg.doc); len(doc) > 0 {
 			f.doc(doc)
@@ -553,32 +557,26 @@ func (pg *pkgGen) emit() error {
 		f.p("// %s is immutable: it reads.", dname)
 		f.p("// [%s], its mutable die, also writes, as DieStamp passes it.", mname)
 		f.p("type %s struct {", dname)
-		f.p("\tdie.%s[%s]", ob.base, params)
+		f.p("\tdie.DieBase[*%s, *%s]", name, mname)
 		f.p("}")
 		f.p("")
 		f.noDeepCopy()
 		f.p("// %s is the mutable die of [%s]: see [%s].", mname, name, dname)
 		f.p("type %s struct {", mname)
-		f.p("\tdie.%s[%s]", ob.mutBase, params)
+		f.p("\tdie.DieMutBase[*%s, *%s]", name, dname)
 		f.p("}")
 		f.p("")
-		f.p("func (*%s) DieFrom(b die.DieBase[%s]) *%s { return &%s{%s} }", dname, params, dname, dname, ob.wrap)
-		f.p("")
-		f.p("func (*%s) DieFrom(b die.DieMutBase[%s]) *%s { return &%s{%s} }", mname, params, mname, mname, ob.mutWrap)
-		f.p("")
-		// the blank's type arguments check the die is a DieOf and its
-		// mutable die a DieMutOf. Checks of more, which would compile method
-		// wrappers for each die here, are made by the generated test.
-		if ob.check != "die.DieOf" {
-			pg.checks = append(pg.checks, dieCheck{name: name, check: ob.check, mutCheck: ob.mutCheck})
-		}
-		blank := fmt.Sprintf("die.Blank[%s]()", blankParams)
+		pg.dieMethods(name, dname, mname, kind)
+		// the generated test checks the die is a DieOf and its mutable die a
+		// DieMutOf, which would compile method tables for each die here
+		pg.checks = append(pg.checks, dieCheck{name: name, check: kind.check, mutCheck: kind.mutCheck})
+		blank := fmt.Sprintf("die.BlankOf(new(%s), nil)", dname)
 		if m, ok := findDieMarker(tg.doc, "die:object"); ok {
 			if typeMeta(tg.st) {
 				// a literal, so that a blank costs no field table at init
-				blank = fmt.Sprintf("die.BlankOf[%s](%s{TypeMeta: %s.TypeMeta{APIVersion: %q, Kind: %q}})", blankParams, name, f.use("k8s.io/apimachinery/pkg/apis/meta/v1"), m.arg("apiVersion"), m.arg("kind"))
+				blank = fmt.Sprintf("die.BlankOf(new(%s), %s{TypeMeta: %s.TypeMeta{APIVersion: %q, Kind: %q}})", dname, name, f.use("k8s.io/apimachinery/pkg/apis/meta/v1"), m.arg("apiVersion"), m.arg("kind"))
 			} else {
-				blank = fmt.Sprintf("die.TypedBlank[%s](%q, %q)", blankParams, m.arg("apiVersion"), m.arg("kind"))
+				blank = fmt.Sprintf("die.TypedBlank(new(%s), %q, %q)", dname, m.arg("apiVersion"), m.arg("kind"))
 			}
 		}
 		f.p("var %sBlank = %s", name, blank)
@@ -587,37 +585,18 @@ func (pg *pkgGen) emit() error {
 		// the field table is laid out statically and built on first use
 		table := lowerFirst(name) + "Fields"
 		tables = append(tables, table)
-		f.noDeepCopy()
-		f.p("type %sTable struct {", table)
-		var inits []string
+		f.p("var %s = die.Table{Of: (*%s)(nil), %sFields: []die.Decl{", table, name, map[bool]string{true: "Annotated: &annotated, "}[len(annotations) > 0])
 		for _, wf := range fields {
-			decl, init := pg.fieldRef(tg, wf)
-			f.p("\t%s %s", wf.accessor, decl)
-			inits = append(inits, fmt.Sprintf("\tf.%s = %s", wf.accessor, init))
+			f.p("\t%s,", pg.fieldDecl(wf))
 		}
-		f.p("}")
-		f.p("")
-		// of a pointer to the table, so that its methods are compiled once
-		// for every die: see die/fields' Table
-		f.p("var %s = &die.Table[*%sTable]{Build: func() (f *%sTable) {", table, table, table)
-		f.p("\tf = new(%sTable)", table)
-		if len(annotations) > 0 {
-			// so that the package is annotated before any of its code that
-			// runs at init uses a table
-			f.p("\t_ = annotated")
-		}
-		for _, l := range inits {
-			f.p("%s", l)
-		}
-		f.p("\treturn")
 		f.p("}}")
 		f.p("")
 
-		for _, wf := range fields {
-			pg.accessor(dname, table, wf)
+		for i, wf := range fields {
+			pg.accessor(dname, fmt.Sprintf("&%s, %d", table, i), wf)
 		}
-		for _, wf := range fields {
-			pg.accessorMut(mname, table, wf)
+		for i, wf := range fields {
+			pg.accessorMut(mname, fmt.Sprintf("&%s, %d", table, i), wf)
 		}
 		for _, fn := range shared[dname] {
 			pg.emitShared(dname, mname, fn)
@@ -630,7 +609,10 @@ func (pg *pkgGen) emit() error {
 	if err := pg.emitRegister(); err != nil {
 		return err
 	}
-	pg.emitListMapAliases()
+	pg.nameListMaps()
+	pg.emitLists()
+	pg.emitMaps()
+	pg.emitLeaves()
 
 	names := slices.Sorted(func(yield func(string) bool) {
 		for k := range pg.keys {
@@ -701,7 +683,7 @@ func (pg *pkgGen) emitRegister() error {
 		kinds = append(kinds, k)
 		// an object with object metadata is a resource, served in
 		// namespaces or of the cluster, with its subresources
-		if _, list := pg.listItem(tg); !list && pg.objectBase(tg, tg.name(), tg.name()+"Die").base == "DieObjectBase" {
+		if _, list := pg.listItem(tg); !list && pg.objectKind(tg).object {
 			resources = append(resources, resource{kind: k.kind, spec: tg.spec})
 		}
 	}
@@ -894,22 +876,20 @@ func typeMeta(st *types.Struct) bool {
 	return false
 }
 
-// dieBase is what a die and its mutable die embed, how DieFrom wraps their
-// state in it, and the interfaces of their kind they're checked against.
-type dieBase struct {
-	base, mutBase   string
-	wrap, mutWrap   string
+// dieKind is whether a die has type metadata, and object metadata, and the
+// interfaces of its kind it and its mutable die are checked against.
+type dieKind struct {
+	typed, object   bool
 	check, mutCheck string
 }
 
-// objectBase is the base a die embeds, and the interface of its kind it's
-// checked against: an object die implements runtime.Object, metav1.Object
-// by its metadata, and DieObjectOf; a typed die runtime.Object and
-// DieTypedOf; and any other die DieOf. The mutable die has the mutable
-// counterparts.
-func (pg *pkgGen) objectBase(tg *target, name, dname string) dieBase {
+// objectKind returns the kind of a die: an object die implements
+// runtime.Object, metav1.Object by its metadata, and DieObjectOf; a typed die
+// runtime.Object and DieTypedOf; and any other die DieOf. The mutable die has
+// the mutable counterparts.
+func (pg *pkgGen) objectKind(tg *target) dieKind {
 	if _, ok := findDieMarker(tg.doc, "die:object"); !ok {
-		return dieBase{"DieBase", "DieMutBase", "b", "b", "die.DieOf", "die.DieMutOf"}
+		return dieKind{false, false, "die.DieOf", "die.DieMutOf"}
 	}
 	for _, wf := range pg.g.directFields(tg.st) {
 		n, ok := types.Unalias(wf.v.Type()).(*types.Named)
@@ -917,10 +897,105 @@ func (pg *pkgGen) objectBase(tg *target, name, dname string) dieBase {
 			continue
 		}
 		if n.Obj().Name() == "ObjectMeta" {
-			return dieBase{"DieObjectBase", "DieObjectMutBase", "die.AsObject(b)", "die.AsObjectMut(b)", "die.DieObjectOf", "die.DieObjectMutOf"}
+			return dieKind{true, true, "die.DieObjectOf", "die.DieObjectMutOf"}
 		}
 	}
-	return dieBase{"DieTypedBase", "DieTypedMutBase", "die.AsTyped(b)", "die.AsTypedMut(b)", "die.DieTypedOf", "die.DieTypedMutOf"}
+	return dieKind{true, false, "die.DieTypedOf", "die.DieTypedMutOf"}
+}
+
+// dieMethods writes the methods of a die and its mutable die that name their
+// types, over functions that take any die. The bases don't have them, as a
+// method of a generic base is compiled twice for each die. A method the
+// package declares by hand is the die's instead.
+func (pg *pkgGen) dieMethods(name, dname, mname string, kind dieKind) {
+	f := pg.f
+	method := func(on, sig, doc string, body ...string) {
+		if pg.byHand[on+"."+sig[:strings.Index(sig, "(")]] {
+			return
+		}
+		f.p("// %s", doc)
+		if len(body) == 1 {
+			f.p("func (d *%s) %s { %s }", on, sig, body[0])
+		} else {
+			f.p("func (d *%s) %s {", on, sig)
+			for _, l := range body {
+				f.p("\t%s", l)
+			}
+			f.p("}")
+		}
+		f.p("")
+	}
+	common := func(on, unmarshal string) {
+		method(on, "Equal(o *"+on+") bool", "Equal reports whether two dies have the same value and intent.",
+			"return die.Equal(d, o)")
+		method(on, "MarshalJSON() ([]byte, error)", "MarshalJSON encodes the current value as its presence says.",
+			"return die.Marshal(d)")
+		method(on, "UnmarshalJSON(data []byte) error", "UnmarshalJSON "+unmarshal,
+			"return die.Unmarshal(d, data)")
+		if kind.typed {
+			method(on, "GetObjectKind() "+f.use("k8s.io/apimachinery/pkg/runtime/schema")+".ObjectKind", "GetObjectKind returns the die's apiVersion and kind.",
+				"return die.ObjectKindOf(d)")
+			method(on, "DeepCopyObject() "+f.use("k8s.io/apimachinery/pkg/runtime")+".Object", "DeepCopyObject returns a copy of the die.",
+				"return die.DeepCopy(d)")
+		}
+		if kind.object {
+			pg.objectMethods(on)
+		}
+		f.p("// DieValue marks the die as a location of its value. It does nothing.")
+		f.p("func (*%s) DieValue(*%s) {}", on, name)
+		f.p("")
+	}
+	method(dname, fmt.Sprintf("DieStamp(fn func(m *%s)) *%s", mname, dname), "DieStamp passes a mutable copy of the die to fn, and returns an immutable\n// die of the copy, as fn left it.",
+		fmt.Sprintf("m, out := new(%s), new(%s)", mname, dname), "s := die.Stamp(d, m)", "fn(m)", "s.To(out)", "return out")
+	method(dname, "DieMutable() *"+mname, "DieMutable returns a mutable copy of the die.",
+		fmt.Sprintf("m := new(%s)", mname), "die.CopyTo(d, m)", "return m")
+	common(dname, "fails with ErrImmutable: decode into the mutable die.")
+	method(mname, fmt.Sprintf("DieStamp(fn func(m *%s)) *%s", mname, mname), "DieStamp passes the die itself to fn, and returns it, as fn left it.",
+		"s := die.StampMut(d)", "fn(d)", "s.Done()", "return d")
+	method(mname, "DieReadOnly() *"+dname, "DieReadOnly returns an immutable die that shares this die's state.",
+		fmt.Sprintf("out := new(%s)", dname), "die.ShareTo(d, out)", "return out")
+	common(mname, "replaces the value, discarding the intent.")
+}
+
+// metadataFields are the fields of object metadata that metav1.Object has
+// methods to get and set, and their types.
+var metadataFields = []struct{ name, typ string }{
+	{"Namespace", "string"},
+	{"Name", "string"},
+	{"GenerateName", "string"},
+	{"UID", "types.UID"},
+	{"ResourceVersion", "string"},
+	{"Generation", "int64"},
+	{"SelfLink", "string"},
+	{"CreationTimestamp", "metav1.Time"},
+	{"DeletionTimestamp", "*metav1.Time"},
+	{"DeletionGracePeriodSeconds", "*int64"},
+	{"Labels", "map[string]string"},
+	{"Annotations", "map[string]string"},
+	{"Finalizers", "[]string"},
+	{"OwnerReferences", "[]metav1.OwnerReference"},
+	{"ManagedFields", "[]metav1.ManagedFieldsEntry"},
+}
+
+// objectMethods writes the methods of a die as a metav1.Object.
+func (pg *pkgGen) objectMethods(on string) {
+	f := pg.f
+	metav1 := f.use("k8s.io/apimachinery/pkg/apis/meta/v1")
+	qualify := strings.NewReplacer("metav1.", metav1+".", "types.", f.use("k8s.io/apimachinery/pkg/types")+".")
+	f.p("// The methods of [%s.Object], of the die's metadata.", metav1)
+	f.p("")
+	method := func(name, sig, body string) {
+		if !pg.byHand[on+"."+name] {
+			f.p("func (d *%s) %s%s { %s }", on, name, sig, body)
+		}
+	}
+	method("GetObjectMeta", "() "+metav1+".Object", "return d")
+	for _, m := range metadataFields {
+		typ := qualify.Replace(m.typ)
+		method("Get"+m.name, "() "+typ, "return die.MetadataOf(d).Get"+m.name+"()")
+		method("Set"+m.name, "(v "+typ+")", "die.MetadataOf(d).Set"+m.name+"(v)")
+	}
+	f.p("")
 }
 
 // emitPackage registers the package with the runtime: the packages declaring
@@ -968,7 +1043,7 @@ func (pg *pkgGen) emitPackage(tables, annotations []string) {
 		types()
 		f.p("\tTables: func() {")
 		for _, t := range tables {
-			f.p("\t\t%s.Get()", t)
+			f.p("\t\t%s.Build()", t)
 		}
 		f.p("\t},")
 		f.p("})")
@@ -1007,9 +1082,10 @@ func (pg *pkgGen) annotations() []string {
 	return lines
 }
 
-// objectMethods are the methods of metav1.Object and metav1.ListInterface,
+// reservedObject are the methods of metav1.Object and metav1.ListInterface,
 // which an object or list die's accessors cannot use.
-var objectMethods = []string{
+var reservedObject = []string{
+	"GetObjectMeta",
 	"GetNamespace", "SetNamespace", "GetName", "SetName", "GetGenerateName", "SetGenerateName",
 	"GetUID", "SetUID", "GetResourceVersion", "SetResourceVersion", "GetGeneration", "SetGeneration",
 	"GetSelfLink", "SetSelfLink", "GetCreationTimestamp", "SetCreationTimestamp",
@@ -1022,7 +1098,7 @@ var objectMethods = []string{
 // checkAccessors rejects accessor names that collide, saying how to rename
 // them.
 func (pg *pkgGen) checkAccessors(tg *target, fields []wfield) error {
-	base := pg.objectBase(tg, tg.name(), tg.name()+"Die").base
+	typed := pg.objectKind(tg).typed
 	rename := func(wf wfield, why string) error {
 		how := "on the type"
 		if tg.obj.IsAlias() {
@@ -1038,7 +1114,7 @@ func (pg *pkgGen) checkAccessors(tg *target, fields []wfield) error {
 			return rename(wf, fmt.Sprintf("is %q, which is not an exported Go name", a))
 		case strings.HasPrefix(a, "Die") || slices.Contains(reserved, a):
 			return rename(wf, fmt.Sprintf("is %s, which collides with a die method", a))
-		case base != "DieBase" && slices.Contains(objectMethods, a):
+		case typed && slices.Contains(reservedObject, a):
 			return rename(wf, fmt.Sprintf("is %s, which collides with a metav1 object method", a))
 		case seen[a]:
 			return rename(wf, fmt.Sprintf("is %s, which another field's accessor already is", a))
@@ -1048,68 +1124,49 @@ func (pg *pkgGen) checkAccessors(tg *target, fields []wfield) error {
 	return nil
 }
 
-// fieldRef returns the declaration and initializer of a field table entry.
-func (pg *pkgGen) fieldRef(tg *target, wf wfield) (string, string) {
-	// of the pointer type of the value, and a struct field of its dies, so
-	// that the generic code of field tables is compiled once for every die:
-	// see die/fields
-	t := "*" + tg.name()
+// fieldDecl returns the declaration of a field in its die's field table, of
+// constants.
+func (pg *pkgGen) fieldDecl(wf wfield) string {
 	ft := types.Unalias(wf.v.Type())
+	null := func(t string) string {
+		if strings.HasPrefix(t, "*") {
+			return "(" + t + ")(nil)"
+		}
+		return "(*" + t + ")(nil)"
+	}
+	dies := func(t types.Type) string {
+		return fmt.Sprintf("Die: %s, DieMut: %s", null(pg.dieExpr(t)), null(pg.dieMutExpr(t)))
+	}
 	if wf.inline {
-		cd, cdm := pg.dieExpr(deref(ft)), pg.dieMutExpr(deref(ft))
-		return fmt.Sprintf("die.Struct[%s, %s, %s]", t, cd, cdm),
-			fmt.Sprintf("die.NewInlineStruct[%s, %s, %s]()", t, cd, cdm)
+		return fmt.Sprintf("{Kind: die.Inline, %s}", dies(deref(ft)))
 	}
 	switch pg.kind(wf) {
 	case fChild:
-		cd, cdm := pg.dieExpr(deref(ft)), pg.dieMutExpr(deref(ft))
-		return fmt.Sprintf("die.Struct[%s, %s, %s]", t, cd, cdm),
-			fmt.Sprintf("die.NewStruct[%s, %s, %s](%q)", t, cd, cdm, wf.wire)
+		return fmt.Sprintf("{Wire: %q, Kind: die.Struct, %s}", wf.wire, dies(deref(ft)))
 	case fListMap:
 		elem := ft.Underlying().(*types.Slice).Elem()
-		c, cd, cdm := pg.typeExpr(elem), pg.dieExpr(elem), pg.dieMutExpr(elem)
-		k, keyFn, keyOf := pg.listMapKey(elem, wf.spec.listMapKey)
-		return fmt.Sprintf("die.ListMapField[%s, %s, %s, %s, %s]", t, c, cd, cdm, k),
-			fmt.Sprintf("die.NewListMap[%s, %s, %s, %s](%q, %s, %s)", t, c, cd, cdm, wf.wire, keyFn, keyOf)
+		return fmt.Sprintf("{Wire: %q, Kind: die.KeyedBy, Type: (*%s)(nil), %s}", wf.wire, pg.typeExpr(elem), dies(elem))
 	case fMap:
 		m := ft.Underlying().(*types.Map)
-		k, v := pg.typeExpr(m.Key()), pg.typeExpr(m.Elem())
-		return fmt.Sprintf("die.MapField[%s, %s, %s]", t, k, v),
-			fmt.Sprintf("die.NewMap[%s, %s, %s](%q)", t, k, v, wf.wire)
+		return fmt.Sprintf("{Wire: %q, Kind: die.Entries, Type: (*map[%s]%s)(nil)}", wf.wire, pg.typeExpr(m.Key()), pg.typeExpr(m.Elem()))
 	case fList:
-		e, ed, edm := pg.listElem(ft)
 		elem := ft.Underlying().(*types.Slice).Elem()
 		if pg.hasDie(elem) {
-			// fields.NewList, as lists.NewList is die.NewList
-			return fmt.Sprintf("die.ListField[%s, %s, %s, %s]", t, e, ed, edm),
-				fmt.Sprintf("%s.NewList[%s, %s, %s, %s](%q)", pg.f.use(fieldsPackage), t, e, ed, edm, wf.wire)
+			return fmt.Sprintf("{Wire: %q, Kind: die.Items, Type: (*%s)(nil), %s}", wf.wire, pg.typeExpr(elem), dies(elem))
 		}
-		return fmt.Sprintf("die.ListField[%s, %s, %s, %s]", t, e, ed, edm),
-			fmt.Sprintf("die.NewValueList[%s, %s](%q)", t, e, wf.wire)
+		return fmt.Sprintf("{Wire: %q, Kind: die.Items, Type: (*%s)(nil)}", wf.wire, pg.typeExpr(elem))
 	}
-	v := pg.typeExpr(ft)
-	return fmt.Sprintf("die.Field[%s, %s]", t, v),
-		fmt.Sprintf("die.NewField[%s, %s](%q)", t, v, wf.wire)
+	return fmt.Sprintf("{Wire: %q, Type: (*%s)(nil)}", wf.wire, pg.typeExpr(ft))
 }
 
 // fieldsPackage is the die API's package of handles.
 const fieldsPackage = "reconciler.io/dies/v2/die/fields"
 
-// listElem returns a list's element type and the types of its elements'
-// handles: their dies, or Value and ValueMut.
-func (pg *pkgGen) listElem(ft types.Type) (e, ed, edm string) {
-	elem := ft.Underlying().(*types.Slice).Elem()
-	e = pg.typeExpr(elem)
-	if pg.hasDie(elem) {
-		return e, pg.dieExpr(elem), pg.dieMutExpr(elem)
-	}
-	return e, "die.Value[" + e + "]", "die.ValueMut[" + e + "]"
-}
-
-// listMapKey returns the key type of a list map with its key functions. A
+// listMapKey returns the key type of a list map, the arguments that are the
+// values of its key fields, of a key k, and the key of elems[i], an element. A
 // single key uses the key field's type; several keys use a key struct,
 // generated in this package.
-func (pg *pkgGen) listMapKey(elem types.Type, keys []string) (string, string, string) {
+func (pg *pkgGen) listMapKey(elem types.Type, keys []string) (key, vals, keyOf string) {
 	en, est, _ := structOf(elem)
 	fields := pg.flatten(en, est)
 	var kfs []wfield
@@ -1120,24 +1177,18 @@ func (pg *pkgGen) listMapKey(elem types.Type, keys []string) (string, string, st
 		}
 		kfs = append(kfs, fields[i])
 	}
-	c := pg.typeExpr(elem)
 	if len(kfs) == 1 {
-		k := pg.typeExpr(kfs[0].v.Type())
-		return k,
-			fmt.Sprintf("func(k %s) []any { return []any{k} }", k),
-			fmt.Sprintf("func(e %s) %s { return e.%s }", c, k, kfs[0].v.Name())
+		return pg.typeExpr(kfs[0].v.Type()), "k", "elems[i]." + kfs[0].v.Name()
 	}
 	_, name, _ := pg.dieOf(elem)
-	k := name + "Key"
-	pg.keys[k] = kfs
-	var vals, inits []string
+	key = name + "Key"
+	pg.keys[key] = kfs
+	var args, inits []string
 	for _, kf := range kfs {
-		vals = append(vals, "k."+kf.v.Name())
-		inits = append(inits, fmt.Sprintf("%s: e.%s", kf.v.Name(), kf.v.Name()))
+		args = append(args, "k."+kf.v.Name())
+		inits = append(inits, fmt.Sprintf("%s: elems[i].%s", kf.v.Name(), kf.v.Name()))
 	}
-	return k,
-		fmt.Sprintf("func(k %s) []any { return []any{%s} }", k, strings.Join(vals, ", ")),
-		fmt.Sprintf("func(e %s) %s { return %s{%s} }", c, k, k, strings.Join(inits, ", "))
+	return key, strings.Join(args, ", "), fmt.Sprintf("%s{%s}", key, strings.Join(inits, ", "))
 }
 
 func (pg *pkgGen) accessor(dname, table string, wf wfield) {
@@ -1146,26 +1197,23 @@ func (pg *pkgGen) accessor(dname, table string, wf wfield) {
 	f.doc(wf.doc)
 	switch pg.kind(wf) {
 	case fChild:
-		f.p("func (d *%s) %s() %s { return die.Child(d, %s.Get().%s) }", dname, wf.accessor, pg.dieExpr(deref(ft)), table, wf.accessor)
+		f.p("func (d *%s) %s() %s { return die.Child(d, %s).(%s) }", dname, wf.accessor, pg.dieExpr(deref(ft)), table, pg.dieExpr(deref(ft)))
 	case fListMap:
-		elem := ft.Underlying().(*types.Slice).Elem()
-		k, _, _ := pg.listMapKey(elem, wf.spec.listMapKey)
-		if alias, ok := pg.listMapAlias(elem, wf.spec.listMapKey); ok {
-			f.p("func (d *%s) %s() *%s { return die.ListMapOf(d, %s.Get().%s) }", dname, wf.accessor, alias, table, wf.accessor)
-			break
-		}
-		f.p("func (d *%s) %s() *die.ListMap[%s, %s, %s] { return die.ListMapOf(d, %s.Get().%s) }", dname, wf.accessor, pg.typeExpr(elem), pg.dieExpr(elem), k, table, wf.accessor)
+		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), wf.spec.listMapKey)
+		f.p("func (d *%s) %s() *%s { return &%s{ListMapBase: die.ListMapOf(d, %s)} }", dname, wf.accessor, l, l, table)
 	case fMap:
 		m := ft.Underlying().(*types.Map)
-		f.p("func (d *%s) %s() *die.Map[%s, %s] { return die.MapOf(d, %s.Get().%s) }", dname, wf.accessor, pg.typeExpr(m.Key()), pg.typeExpr(m.Elem()), table, wf.accessor)
+		l := pg.mapType(m.Key(), m.Elem())
+		f.p("func (d *%s) %s() *%s {\n\tm := new(%s)\n\tdie.LocateMap(&m.MapBase, d, %s)\n\treturn m\n}", dname, wf.accessor, l, l, table)
 	case fList:
-		e, ed, _ := pg.listElem(ft)
-		// fields.List, as lists.List is die.List
-		f.p("func (d *%s) %s() *%s.List[%s, %s] { return die.ListOf(d, %s.Get().%s) }", dname, wf.accessor, f.use(fieldsPackage), e, ed, table, wf.accessor)
+		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), nil)
+		f.p("func (d *%s) %s() *%s { return &%s{ListBase: die.ListOf(d, %s)} }", dname, wf.accessor, l, l, table)
 	case fOptional:
-		f.p("func (d *%s) %s() die.Optional[%s] { return die.OptionalOf(d, %s.Get().%s) }", dname, wf.accessor, pg.typeExpr(deref(ft)), table, wf.accessor)
+		l := pg.leafType(deref(ft), true)
+		f.p("func (d *%s) %s() *%s {\n\tv := new(%s)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", dname, wf.accessor, l, l, table)
 	default:
-		f.p("func (d *%s) %s() die.Value[%s] { return die.ValueOf(d, %s.Get().%s) }", dname, wf.accessor, pg.typeExpr(ft), table, wf.accessor)
+		l := pg.leafType(ft, false)
+		f.p("func (d *%s) %s() *%s {\n\tv := new(%s)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", dname, wf.accessor, l, l, table)
 	}
 	f.p("")
 }
@@ -1177,25 +1225,23 @@ func (pg *pkgGen) accessorMut(mname, table string, wf wfield) {
 	f.doc(wf.doc)
 	switch pg.kind(wf) {
 	case fChild:
-		f.p("func (d *%s) %s() %s { return die.ChildMut(d, %s.Get().%s) }", mname, wf.accessor, pg.dieMutExpr(deref(ft)), table, wf.accessor)
+		f.p("func (d *%s) %s() %s { return die.ChildMut(d, %s).(%s) }", mname, wf.accessor, pg.dieMutExpr(deref(ft)), table, pg.dieMutExpr(deref(ft)))
 	case fListMap:
-		elem := ft.Underlying().(*types.Slice).Elem()
-		k, _, _ := pg.listMapKey(elem, wf.spec.listMapKey)
-		if alias, ok := pg.listMapAlias(elem, wf.spec.listMapKey); ok {
-			f.p("func (d *%s) %s() *%sMut { return die.ListMapMutOf(d, %s.Get().%s) }", mname, wf.accessor, alias, table, wf.accessor)
-			break
-		}
-		f.p("func (d *%s) %s() *die.ListMapMut[%s, %s, %s, %s] { return die.ListMapMutOf(d, %s.Get().%s) }", mname, wf.accessor, pg.typeExpr(elem), pg.dieExpr(elem), pg.dieMutExpr(elem), k, table, wf.accessor)
+		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), wf.spec.listMapKey)
+		f.p("func (d *%s) %s() *%sMut { return &%sMut{ListMapMutBase: die.ListMapMutOf(d, %s)} }", mname, wf.accessor, l, l, table)
 	case fMap:
 		m := ft.Underlying().(*types.Map)
-		f.p("func (d *%s) %s() *die.MapMut[%s, %s] { return die.MapMutOf(d, %s.Get().%s) }", mname, wf.accessor, pg.typeExpr(m.Key()), pg.typeExpr(m.Elem()), table, wf.accessor)
+		l := pg.mapType(m.Key(), m.Elem())
+		f.p("func (d *%s) %s() *%sMut {\n\tm := new(%sMut)\n\tdie.LocateMap(&m.MapBase, d, %s)\n\treturn m\n}", mname, wf.accessor, l, l, table)
 	case fList:
-		e, ed, edm := pg.listElem(ft)
-		f.p("func (d *%s) %s() *die.ListMut[%s, %s, %s] { return die.ListMutOf(d, %s.Get().%s) }", mname, wf.accessor, e, ed, edm, table, wf.accessor)
+		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), nil)
+		f.p("func (d *%s) %s() *%sMut { return &%sMut{ListMutBase: die.ListMutOf(d, %s)} }", mname, wf.accessor, l, l, table)
 	case fOptional:
-		f.p("func (d *%s) %s() die.OptionalMut[%s] { return die.OptionalMutOf(d, %s.Get().%s) }", mname, wf.accessor, pg.typeExpr(deref(ft)), table, wf.accessor)
+		l := pg.leafType(deref(ft), true)
+		f.p("func (d *%s) %s() *%sMut {\n\tv := new(%sMut)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", mname, wf.accessor, l, l, table)
 	default:
-		f.p("func (d *%s) %s() die.ValueMut[%s] { return die.ValueMutOf(d, %s.Get().%s) }", mname, wf.accessor, pg.typeExpr(ft), table, wf.accessor)
+		l := pg.leafType(ft, false)
+		f.p("func (d *%s) %s() *%sMut {\n\tv := new(%sMut)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", mname, wf.accessor, l, l, table)
 	}
 	f.p("")
 }

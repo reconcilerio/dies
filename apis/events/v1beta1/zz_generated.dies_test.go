@@ -21,6 +21,7 @@ package v1beta1_test
 import (
 	eventsv1beta1 "k8s.io/api/events/v1beta1"
 	dieeventsv1beta1 "reconciler.io/dies/apis/v2/events/v1beta1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -41,10 +42,12 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dieeventsv1beta1.Event, *dieeventsv1beta1.EventDie, *dieeventsv1beta1.EventDieMut]    = (*dieeventsv1beta1.EventDie)(nil)
-	_ diefields.DieObjectMutOf[dieeventsv1beta1.Event, *dieeventsv1beta1.EventDie, *dieeventsv1beta1.EventDieMut] = (*dieeventsv1beta1.EventDieMut)(nil)
-	_ dielists.DieListOf[*dieeventsv1beta1.EventDie]                                                              = (*dieeventsv1beta1.EventListDie)(nil)
-	_ dielists.DieListOf[*dieeventsv1beta1.EventDieMut]                                                           = (*dieeventsv1beta1.EventListDieMut)(nil)
+	_ diefields.DieObjectOf[dieeventsv1beta1.Event, *dieeventsv1beta1.EventDie, *dieeventsv1beta1.EventDieMut]              = (*dieeventsv1beta1.EventDie)(nil)
+	_ diefields.DieObjectMutOf[dieeventsv1beta1.Event, *dieeventsv1beta1.EventDie, *dieeventsv1beta1.EventDieMut]           = (*dieeventsv1beta1.EventDieMut)(nil)
+	_ diebase.DieOf[dieeventsv1beta1.EventSeries, *dieeventsv1beta1.EventSeriesDie, *dieeventsv1beta1.EventSeriesDieMut]    = (*dieeventsv1beta1.EventSeriesDie)(nil)
+	_ diebase.DieMutOf[dieeventsv1beta1.EventSeries, *dieeventsv1beta1.EventSeriesDie, *dieeventsv1beta1.EventSeriesDieMut] = (*dieeventsv1beta1.EventSeriesDieMut)(nil)
+	_ dielists.DieListOf[*dieeventsv1beta1.EventDie]                                                                        = (*dieeventsv1beta1.EventListDie)(nil)
+	_ dielists.DieListOf[*dieeventsv1beta1.EventDieMut]                                                                     = (*dieeventsv1beta1.EventListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

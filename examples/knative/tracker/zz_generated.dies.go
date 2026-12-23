@@ -39,7 +39,7 @@ import (
 // ReferenceDie is immutable: it reads.
 // [ReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ReferenceDie struct {
-	diebase.DieBase[*Reference, *ReferenceDie, *ReferenceDieMut]
+	diebase.DieBase[*Reference, *ReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -47,93 +47,143 @@ type ReferenceDie struct {
 
 // ReferenceDieMut is the mutable die of [Reference]: see [ReferenceDie].
 type ReferenceDieMut struct {
-	diebase.DieMutBase[*Reference, *ReferenceDie, *ReferenceDieMut]
+	diebase.DieMutBase[*Reference, *ReferenceDie]
 }
 
-func (*ReferenceDie) DieFrom(b diebase.DieBase[*Reference, *ReferenceDie, *ReferenceDieMut]) *ReferenceDie {
-	return &ReferenceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ReferenceDie) DieStamp(fn func(m *ReferenceDieMut)) *ReferenceDie {
+	m, out := new(ReferenceDieMut), new(ReferenceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ReferenceDieMut) DieFrom(b diebase.DieMutBase[*Reference, *ReferenceDie, *ReferenceDieMut]) *ReferenceDieMut {
-	return &ReferenceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ReferenceDie) DieMutable() *ReferenceDieMut {
+	m := new(ReferenceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ReferenceBlank = diebase.Blank[Reference, *ReferenceDie, *ReferenceDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ReferenceDie) Equal(o *ReferenceDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ReferenceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type referenceFieldsTable struct {
-	APIVersion diefields.Field[*Reference, string]
-	Kind       diefields.Field[*Reference, string]
-	Namespace  diefields.Field[*Reference, string]
-	Name       diefields.Field[*Reference, string]
-	Selector   diefields.Struct[*Reference, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ReferenceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ReferenceDie) DieValue(*Reference) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ReferenceDieMut) DieStamp(fn func(m *ReferenceDieMut)) *ReferenceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var referenceFields = &diefields.Table[*referenceFieldsTable]{Build: func() (f *referenceFieldsTable) {
-	f = new(referenceFieldsTable)
-	_ = annotated
-	f.APIVersion = diefields.NewField[*Reference, string]("apiVersion")
-	f.Kind = diefields.NewField[*Reference, string]("kind")
-	f.Namespace = diefields.NewField[*Reference, string]("namespace")
-	f.Name = diefields.NewField[*Reference, string]("name")
-	f.Selector = diefields.NewStruct[*Reference, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ReferenceDieMut) DieReadOnly() *ReferenceDie {
+	out := new(ReferenceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ReferenceDieMut) Equal(o *ReferenceDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ReferenceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ReferenceDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ReferenceDieMut) DieValue(*Reference) {}
+
+var ReferenceBlank = diebase.BlankOf(new(ReferenceDie), nil)
+
+var referenceFields = diefields.Table{Of: (*Reference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "selector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
 }}
 
 // API version of the referent.
-func (d *ReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, referenceFields.Get().APIVersion)
+func (d *ReferenceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 0)
+	return v
 }
 
 // Kind of the referent.
-func (d *ReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, referenceFields.Get().Kind)
+func (d *ReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 1)
+	return v
 }
 
 // Namespace of the referent.
-func (d *ReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, referenceFields.Get().Namespace)
+func (d *ReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 2)
+	return v
 }
 
 // Name of the referent.
 // Mutually exclusive with Selector.
-func (d *ReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, referenceFields.Get().Name)
+func (d *ReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 3)
+	return v
 }
 
 // Selector of the referents.
 // Mutually exclusive with Name.
 func (d *ReferenceDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, referenceFields.Get().Selector)
+	return diefields.Child(d, &referenceFields, 4).(*diemetav1.LabelSelectorDie)
 }
 
 // API version of the referent.
-func (d *ReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, referenceFields.Get().APIVersion)
+func (d *ReferenceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 0)
+	return v
 }
 
 // Kind of the referent.
-func (d *ReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, referenceFields.Get().Kind)
+func (d *ReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 1)
+	return v
 }
 
 // Namespace of the referent.
-func (d *ReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, referenceFields.Get().Namespace)
+func (d *ReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 2)
+	return v
 }
 
 // Name of the referent.
 // Mutually exclusive with Selector.
-func (d *ReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, referenceFields.Get().Name)
+func (d *ReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 3)
+	return v
 }
 
 // Selector of the referents.
 // Mutually exclusive with Name.
 func (d *ReferenceDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, referenceFields.Get().Selector)
+	return diefields.ChildMut(d, &referenceFields, 4).(*diemetav1.LabelSelectorDieMut)
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -160,6 +210,6 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/knative/tracker",
 	},
 	Tables: func() {
-		referenceFields.Get()
+		referenceFields.Build()
 	},
 })

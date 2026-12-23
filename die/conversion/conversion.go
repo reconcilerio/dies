@@ -128,7 +128,7 @@ func (s *spoke) copy(from, to base.Die) error {
 			// a list map bound to the elements of sources is written
 			// element by element, each by its keys, through the jig of the
 			// elements, which binds what of each the other version has
-			if err := writeElements(th, tat, p, v, to.DieRootType()); err != nil {
+			if err := writeElements(th, tat, p, v, base.RootType(to)); err != nil {
 				return fmt.Errorf("conversion: writing %s: %w", p, err)
 			}
 			continue
@@ -370,8 +370,8 @@ func convert(obj map[string]any, blank func() base.MutableDie, there, back func(
 	if err != nil {
 		return nil, err
 	}
-	fill(converted.DieRootType(), out, stashed)
-	if dropped := drops(d.DieRootType(), obj, again); len(dropped) > 0 {
+	fill(base.RootType(converted), out, stashed)
+	if dropped := drops(base.RootType(d), obj, again); len(dropped) > 0 {
 		if err := stash(out, key, dropped); err != nil {
 			return nil, err
 		}

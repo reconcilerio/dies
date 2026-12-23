@@ -21,9 +21,11 @@ limitations under the License.
 package v1alpha1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -41,7 +43,7 @@ import (
 // AggregationRuleDie is immutable: it reads.
 // [AggregationRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type AggregationRuleDie struct {
-	diebase.DieBase[*AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]
+	diebase.DieBase[*AggregationRule, *AggregationRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -49,43 +51,81 @@ type AggregationRuleDie struct {
 
 // AggregationRuleDieMut is the mutable die of [AggregationRule]: see [AggregationRuleDie].
 type AggregationRuleDieMut struct {
-	diebase.DieMutBase[*AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]
+	diebase.DieMutBase[*AggregationRule, *AggregationRuleDie]
 }
 
-func (*AggregationRuleDie) DieFrom(b diebase.DieBase[*AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]) *AggregationRuleDie {
-	return &AggregationRuleDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *AggregationRuleDie) DieStamp(fn func(m *AggregationRuleDieMut)) *AggregationRuleDie {
+	m, out := new(AggregationRuleDieMut), new(AggregationRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*AggregationRuleDieMut) DieFrom(b diebase.DieMutBase[*AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]) *AggregationRuleDieMut {
-	return &AggregationRuleDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *AggregationRuleDie) DieMutable() *AggregationRuleDieMut {
+	m := new(AggregationRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var AggregationRuleBlank = diebase.Blank[AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *AggregationRuleDie) Equal(o *AggregationRuleDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *AggregationRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type aggregationRuleFieldsTable struct {
-	ClusterRoleSelectors diefields.ListField[*AggregationRule, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *AggregationRuleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*AggregationRuleDie) DieValue(*AggregationRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *AggregationRuleDieMut) DieStamp(fn func(m *AggregationRuleDieMut)) *AggregationRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var aggregationRuleFields = &diefields.Table[*aggregationRuleFieldsTable]{Build: func() (f *aggregationRuleFieldsTable) {
-	f = new(aggregationRuleFieldsTable)
-	_ = annotated
-	f.ClusterRoleSelectors = diefields.NewList[*AggregationRule, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("clusterRoleSelectors")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *AggregationRuleDieMut) DieReadOnly() *AggregationRuleDie {
+	out := new(AggregationRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *AggregationRuleDieMut) Equal(o *AggregationRuleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *AggregationRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *AggregationRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*AggregationRuleDieMut) DieValue(*AggregationRule) {}
+
+var AggregationRuleBlank = diebase.BlankOf(new(AggregationRuleDie), nil)
+
+var aggregationRuleFields = diefields.Table{Of: (*AggregationRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "clusterRoleSelectors", Kind: diefields.Items, Type: (*diemetav1.LabelSelector)(nil), Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
 }}
 
 // clusterRoleSelectors holds a list of selectors which will be used to find ClusterRoles and create the rules.
 // If any of the selectors match, then the ClusterRole's permissions will be added
-func (d *AggregationRuleDie) ClusterRoleSelectors() *diefields.List[diemetav1.LabelSelector, *diemetav1.LabelSelectorDie] {
-	return diefields.ListOf(d, aggregationRuleFields.Get().ClusterRoleSelectors)
+func (d *AggregationRuleDie) ClusterRoleSelectors() *LabelSelectorItems {
+	return &LabelSelectorItems{ListBase: diefields.ListOf(d, &aggregationRuleFields, 0)}
 }
 
 // clusterRoleSelectors holds a list of selectors which will be used to find ClusterRoles and create the rules.
 // If any of the selectors match, then the ClusterRole's permissions will be added
-func (d *AggregationRuleDieMut) ClusterRoleSelectors() *diefields.ListMut[diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut] {
-	return diefields.ListMutOf(d, aggregationRuleFields.Get().ClusterRoleSelectors)
+func (d *AggregationRuleDieMut) ClusterRoleSelectors() *LabelSelectorItemsMut {
+	return &LabelSelectorItemsMut{ListMutBase: diefields.ListMutOf(d, &aggregationRuleFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -96,7 +136,7 @@ func (d *AggregationRuleDieMut) ClusterRoleSelectors() *diefields.ListMut[diemet
 // ClusterRoleDie is immutable: it reads.
 // [ClusterRoleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterRoleDie struct {
-	diebase.DieObjectBase[*ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]
+	diebase.DieBase[*ClusterRole, *ClusterRoleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -104,39 +144,203 @@ type ClusterRoleDie struct {
 
 // ClusterRoleDieMut is the mutable die of [ClusterRole]: see [ClusterRoleDie].
 type ClusterRoleDieMut struct {
-	diebase.DieObjectMutBase[*ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]
+	diebase.DieMutBase[*ClusterRole, *ClusterRoleDie]
 }
 
-func (*ClusterRoleDie) DieFrom(b diebase.DieBase[*ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]) *ClusterRoleDie {
-	return &ClusterRoleDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ClusterRoleDie) DieStamp(fn func(m *ClusterRoleDieMut)) *ClusterRoleDie {
+	m, out := new(ClusterRoleDieMut), new(ClusterRoleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ClusterRoleDieMut) DieFrom(b diebase.DieMutBase[*ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]) *ClusterRoleDieMut {
-	return &ClusterRoleDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *ClusterRoleDie) DieMutable() *ClusterRoleDieMut {
+	m := new(ClusterRoleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ClusterRoleBlank = diebase.BlankOf[ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut](ClusterRole{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1alpha1", Kind: "ClusterRole"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterRoleDie) Equal(o *ClusterRoleDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterRoleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type clusterRoleFieldsTable struct {
-	Kind            diefields.Field[*ClusterRole, string]
-	APIVersion      diefields.Field[*ClusterRole, string]
-	Metadata        diefields.Struct[*ClusterRole, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Rules           diefields.ListField[*ClusterRole, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
-	AggregationRule diefields.Struct[*ClusterRole, *AggregationRuleDie, *AggregationRuleDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ClusterRoleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ClusterRoleDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ClusterRoleDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ClusterRoleDie) GetObjectMeta() metav1.Object { return d }
+func (d *ClusterRoleDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ClusterRoleDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ClusterRoleDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ClusterRoleDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ClusterRoleDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *ClusterRoleDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *ClusterRoleDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *ClusterRoleDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *ClusterRoleDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ClusterRoleDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *ClusterRoleDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *ClusterRoleDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ClusterRoleDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ClusterRoleDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ClusterRoleDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ClusterRoleDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ClusterRoleDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ClusterRoleDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ClusterRoleDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ClusterRoleDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ClusterRoleDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *ClusterRoleDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ClusterRoleDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ClusterRoleDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *ClusterRoleDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *ClusterRoleDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ClusterRoleDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ClusterRoleDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ClusterRoleDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ClusterRoleDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var clusterRoleFields = &diefields.Table[*clusterRoleFieldsTable]{Build: func() (f *clusterRoleFieldsTable) {
-	f = new(clusterRoleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ClusterRole, string]("kind")
-	f.APIVersion = diefields.NewField[*ClusterRole, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ClusterRole, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Rules = diefields.NewList[*ClusterRole, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]("rules")
-	f.AggregationRule = diefields.NewStruct[*ClusterRole, *AggregationRuleDie, *AggregationRuleDieMut]("aggregationRule")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterRoleDie) DieValue(*ClusterRole) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ClusterRoleDieMut) DieStamp(fn func(m *ClusterRoleDieMut)) *ClusterRoleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ClusterRoleDieMut) DieReadOnly() *ClusterRoleDie {
+	out := new(ClusterRoleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterRoleDieMut) Equal(o *ClusterRoleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterRoleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ClusterRoleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ClusterRoleDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ClusterRoleDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ClusterRoleDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *ClusterRoleDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ClusterRoleDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ClusterRoleDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ClusterRoleDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ClusterRoleDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *ClusterRoleDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *ClusterRoleDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *ClusterRoleDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *ClusterRoleDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ClusterRoleDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *ClusterRoleDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *ClusterRoleDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ClusterRoleDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ClusterRoleDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ClusterRoleDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ClusterRoleDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ClusterRoleDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ClusterRoleDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ClusterRoleDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ClusterRoleDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ClusterRoleDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *ClusterRoleDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ClusterRoleDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ClusterRoleDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ClusterRoleDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *ClusterRoleDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ClusterRoleDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ClusterRoleDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ClusterRoleDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ClusterRoleDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterRoleDieMut) DieValue(*ClusterRole) {}
+
+var ClusterRoleBlank = diebase.BlankOf(new(ClusterRoleDie), ClusterRole{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1alpha1", Kind: "ClusterRole"}})
+
+var clusterRoleFields = diefields.Table{Of: (*ClusterRole)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "rules", Kind: diefields.Items, Type: (*PolicyRule)(nil), Die: (*PolicyRuleDie)(nil), DieMut: (*PolicyRuleDieMut)(nil)},
+	{Wire: "aggregationRule", Kind: diefields.Struct, Die: (*AggregationRuleDie)(nil), DieMut: (*AggregationRuleDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -144,33 +348,37 @@ var clusterRoleFields = &diefields.Table[*clusterRoleFieldsTable]{Build: func() 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterRoleFields.Get().Kind)
+func (d *ClusterRoleDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterRoleFields.Get().APIVersion)
+func (d *ClusterRoleDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 func (d *ClusterRoleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, clusterRoleFields.Get().Metadata)
+	return diefields.Child(d, &clusterRoleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // rules holds all the PolicyRules for this ClusterRole
-func (d *ClusterRoleDie) Rules() *diefields.List[PolicyRule, *PolicyRuleDie] {
-	return diefields.ListOf(d, clusterRoleFields.Get().Rules)
+func (d *ClusterRoleDie) Rules() *PolicyRuleItems {
+	return &PolicyRuleItems{ListBase: diefields.ListOf(d, &clusterRoleFields, 3)}
 }
 
 // aggregationRule is an optional field that describes how to build the Rules for this ClusterRole.
 // If AggregationRule is set, then the Rules are controller managed and direct changes to Rules will be
 // stomped by the controller.
 func (d *ClusterRoleDie) AggregationRule() *AggregationRuleDie {
-	return diefields.Child(d, clusterRoleFields.Get().AggregationRule)
+	return diefields.Child(d, &clusterRoleFields, 4).(*AggregationRuleDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -178,33 +386,37 @@ func (d *ClusterRoleDie) AggregationRule() *AggregationRuleDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterRoleFields.Get().Kind)
+func (d *ClusterRoleDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterRoleFields.Get().APIVersion)
+func (d *ClusterRoleDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 func (d *ClusterRoleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, clusterRoleFields.Get().Metadata)
+	return diefields.ChildMut(d, &clusterRoleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // rules holds all the PolicyRules for this ClusterRole
-func (d *ClusterRoleDieMut) Rules() *diefields.ListMut[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut] {
-	return diefields.ListMutOf(d, clusterRoleFields.Get().Rules)
+func (d *ClusterRoleDieMut) Rules() *PolicyRuleItemsMut {
+	return &PolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &clusterRoleFields, 3)}
 }
 
 // aggregationRule is an optional field that describes how to build the Rules for this ClusterRole.
 // If AggregationRule is set, then the Rules are controller managed and direct changes to Rules will be
 // stomped by the controller.
 func (d *ClusterRoleDieMut) AggregationRule() *AggregationRuleDieMut {
-	return diefields.ChildMut(d, clusterRoleFields.Get().AggregationRule)
+	return diefields.ChildMut(d, &clusterRoleFields, 4).(*AggregationRuleDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -216,7 +428,7 @@ func (d *ClusterRoleDieMut) AggregationRule() *AggregationRuleDieMut {
 // ClusterRoleBindingDie is immutable: it reads.
 // [ClusterRoleBindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterRoleBindingDie struct {
-	diebase.DieObjectBase[*ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]
+	diebase.DieBase[*ClusterRoleBinding, *ClusterRoleBindingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -224,39 +436,229 @@ type ClusterRoleBindingDie struct {
 
 // ClusterRoleBindingDieMut is the mutable die of [ClusterRoleBinding]: see [ClusterRoleBindingDie].
 type ClusterRoleBindingDieMut struct {
-	diebase.DieObjectMutBase[*ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]
+	diebase.DieMutBase[*ClusterRoleBinding, *ClusterRoleBindingDie]
 }
 
-func (*ClusterRoleBindingDie) DieFrom(b diebase.DieBase[*ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]) *ClusterRoleBindingDie {
-	return &ClusterRoleBindingDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ClusterRoleBindingDie) DieStamp(fn func(m *ClusterRoleBindingDieMut)) *ClusterRoleBindingDie {
+	m, out := new(ClusterRoleBindingDieMut), new(ClusterRoleBindingDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ClusterRoleBindingDieMut) DieFrom(b diebase.DieMutBase[*ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]) *ClusterRoleBindingDieMut {
-	return &ClusterRoleBindingDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *ClusterRoleBindingDie) DieMutable() *ClusterRoleBindingDieMut {
+	m := new(ClusterRoleBindingDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ClusterRoleBindingBlank = diebase.BlankOf[ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut](ClusterRoleBinding{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1alpha1", Kind: "ClusterRoleBinding"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterRoleBindingDie) Equal(o *ClusterRoleBindingDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterRoleBindingDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type clusterRoleBindingFieldsTable struct {
-	Kind       diefields.Field[*ClusterRoleBinding, string]
-	APIVersion diefields.Field[*ClusterRoleBinding, string]
-	Metadata   diefields.Struct[*ClusterRoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Subjects   diefields.ListField[*ClusterRoleBinding, Subject, *SubjectDie, *SubjectDieMut]
-	RoleRef    diefields.Struct[*ClusterRoleBinding, *RoleRefDie, *RoleRefDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ClusterRoleBindingDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ClusterRoleBindingDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ClusterRoleBindingDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ClusterRoleBindingDie) GetObjectMeta() metav1.Object { return d }
+func (d *ClusterRoleBindingDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ClusterRoleBindingDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ClusterRoleBindingDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ClusterRoleBindingDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ClusterRoleBindingDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *ClusterRoleBindingDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *ClusterRoleBindingDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *ClusterRoleBindingDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *ClusterRoleBindingDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ClusterRoleBindingDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *ClusterRoleBindingDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *ClusterRoleBindingDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ClusterRoleBindingDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ClusterRoleBindingDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ClusterRoleBindingDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ClusterRoleBindingDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ClusterRoleBindingDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ClusterRoleBindingDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ClusterRoleBindingDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ClusterRoleBindingDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ClusterRoleBindingDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *ClusterRoleBindingDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ClusterRoleBindingDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ClusterRoleBindingDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ClusterRoleBindingDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *ClusterRoleBindingDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ClusterRoleBindingDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ClusterRoleBindingDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ClusterRoleBindingDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ClusterRoleBindingDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var clusterRoleBindingFields = &diefields.Table[*clusterRoleBindingFieldsTable]{Build: func() (f *clusterRoleBindingFieldsTable) {
-	f = new(clusterRoleBindingFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ClusterRoleBinding, string]("kind")
-	f.APIVersion = diefields.NewField[*ClusterRoleBinding, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ClusterRoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Subjects = diefields.NewList[*ClusterRoleBinding, Subject, *SubjectDie, *SubjectDieMut]("subjects")
-	f.RoleRef = diefields.NewStruct[*ClusterRoleBinding, *RoleRefDie, *RoleRefDieMut]("roleRef")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterRoleBindingDie) DieValue(*ClusterRoleBinding) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ClusterRoleBindingDieMut) DieStamp(fn func(m *ClusterRoleBindingDieMut)) *ClusterRoleBindingDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ClusterRoleBindingDieMut) DieReadOnly() *ClusterRoleBindingDie {
+	out := new(ClusterRoleBindingDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterRoleBindingDieMut) Equal(o *ClusterRoleBindingDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterRoleBindingDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ClusterRoleBindingDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ClusterRoleBindingDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ClusterRoleBindingDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ClusterRoleBindingDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *ClusterRoleBindingDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ClusterRoleBindingDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ClusterRoleBindingDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ClusterRoleBindingDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ClusterRoleBindingDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *ClusterRoleBindingDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *ClusterRoleBindingDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *ClusterRoleBindingDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *ClusterRoleBindingDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ClusterRoleBindingDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *ClusterRoleBindingDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *ClusterRoleBindingDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ClusterRoleBindingDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ClusterRoleBindingDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ClusterRoleBindingDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ClusterRoleBindingDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ClusterRoleBindingDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ClusterRoleBindingDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ClusterRoleBindingDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ClusterRoleBindingDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ClusterRoleBindingDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *ClusterRoleBindingDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ClusterRoleBindingDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ClusterRoleBindingDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ClusterRoleBindingDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *ClusterRoleBindingDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ClusterRoleBindingDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ClusterRoleBindingDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ClusterRoleBindingDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ClusterRoleBindingDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterRoleBindingDieMut) DieValue(*ClusterRoleBinding) {}
+
+var ClusterRoleBindingBlank = diebase.BlankOf(new(ClusterRoleBindingDie), ClusterRoleBinding{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1alpha1", Kind: "ClusterRoleBinding"}})
+
+var clusterRoleBindingFields = diefields.Table{Of: (*ClusterRoleBinding)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "subjects", Kind: diefields.Items, Type: (*Subject)(nil), Die: (*SubjectDie)(nil), DieMut: (*SubjectDieMut)(nil)},
+	{Wire: "roleRef", Kind: diefields.Struct, Die: (*RoleRefDie)(nil), DieMut: (*RoleRefDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -264,32 +666,36 @@ var clusterRoleBindingFields = &diefields.Table[*clusterRoleBindingFieldsTable]{
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleBindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterRoleBindingFields.Get().Kind)
+func (d *ClusterRoleBindingDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleBindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterRoleBindingFields.Get().APIVersion)
+func (d *ClusterRoleBindingDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 func (d *ClusterRoleBindingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, clusterRoleBindingFields.Get().Metadata)
+	return diefields.Child(d, &clusterRoleBindingFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // subjects holds references to the objects the role applies to.
-func (d *ClusterRoleBindingDie) Subjects() *diefields.List[Subject, *SubjectDie] {
-	return diefields.ListOf(d, clusterRoleBindingFields.Get().Subjects)
+func (d *ClusterRoleBindingDie) Subjects() *SubjectItems {
+	return &SubjectItems{ListBase: diefields.ListOf(d, &clusterRoleBindingFields, 3)}
 }
 
 // roleRef can only reference a ClusterRole in the global namespace.
 // If the RoleRef cannot be resolved, the Authorizer must return an error.
 func (d *ClusterRoleBindingDie) RoleRef() *RoleRefDie {
-	return diefields.Child(d, clusterRoleBindingFields.Get().RoleRef)
+	return diefields.Child(d, &clusterRoleBindingFields, 4).(*RoleRefDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -297,32 +703,36 @@ func (d *ClusterRoleBindingDie) RoleRef() *RoleRefDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleBindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterRoleBindingFields.Get().Kind)
+func (d *ClusterRoleBindingDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleBindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterRoleBindingFields.Get().APIVersion)
+func (d *ClusterRoleBindingDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 func (d *ClusterRoleBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, clusterRoleBindingFields.Get().Metadata)
+	return diefields.ChildMut(d, &clusterRoleBindingFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // subjects holds references to the objects the role applies to.
-func (d *ClusterRoleBindingDieMut) Subjects() *diefields.ListMut[Subject, *SubjectDie, *SubjectDieMut] {
-	return diefields.ListMutOf(d, clusterRoleBindingFields.Get().Subjects)
+func (d *ClusterRoleBindingDieMut) Subjects() *SubjectItemsMut {
+	return &SubjectItemsMut{ListMutBase: diefields.ListMutOf(d, &clusterRoleBindingFields, 3)}
 }
 
 // roleRef can only reference a ClusterRole in the global namespace.
 // If the RoleRef cannot be resolved, the Authorizer must return an error.
 func (d *ClusterRoleBindingDieMut) RoleRef() *RoleRefDieMut {
-	return diefields.ChildMut(d, clusterRoleBindingFields.Get().RoleRef)
+	return diefields.ChildMut(d, &clusterRoleBindingFields, 4).(*RoleRefDieMut)
 }
 
 // ClusterRoleBindingList is a collection of ClusterRoleBindings.
@@ -378,7 +788,7 @@ func NewClusterRoleListMut(items ...*ClusterRoleDieMut) *ClusterRoleListDieMut {
 // PolicyRuleDie is immutable: it reads.
 // [PolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type PolicyRuleDie struct {
-	diebase.DieBase[*PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
+	diebase.DieBase[*PolicyRule, *PolicyRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -386,95 +796,129 @@ type PolicyRuleDie struct {
 
 // PolicyRuleDieMut is the mutable die of [PolicyRule]: see [PolicyRuleDie].
 type PolicyRuleDieMut struct {
-	diebase.DieMutBase[*PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
+	diebase.DieMutBase[*PolicyRule, *PolicyRuleDie]
 }
 
-func (*PolicyRuleDie) DieFrom(b diebase.DieBase[*PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]) *PolicyRuleDie {
-	return &PolicyRuleDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PolicyRuleDie) DieStamp(fn func(m *PolicyRuleDieMut)) *PolicyRuleDie {
+	m, out := new(PolicyRuleDieMut), new(PolicyRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]) *PolicyRuleDieMut {
-	return &PolicyRuleDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PolicyRuleDie) DieMutable() *PolicyRuleDieMut {
+	m := new(PolicyRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PolicyRuleBlank = diebase.Blank[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PolicyRuleDie) Equal(o *PolicyRuleDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *PolicyRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type policyRuleFieldsTable struct {
-	Verbs           diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIGroups       diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources       diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	ResourceNames   diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	NonResourceURLs diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PolicyRuleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PolicyRuleDie) DieValue(*PolicyRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PolicyRuleDieMut) DieStamp(fn func(m *PolicyRuleDieMut)) *PolicyRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var policyRuleFields = &diefields.Table[*policyRuleFieldsTable]{Build: func() (f *policyRuleFieldsTable) {
-	f = new(policyRuleFieldsTable)
-	_ = annotated
-	f.Verbs = diefields.NewValueList[*PolicyRule, string]("verbs")
-	f.APIGroups = diefields.NewValueList[*PolicyRule, string]("apiGroups")
-	f.Resources = diefields.NewValueList[*PolicyRule, string]("resources")
-	f.ResourceNames = diefields.NewValueList[*PolicyRule, string]("resourceNames")
-	f.NonResourceURLs = diefields.NewValueList[*PolicyRule, string]("nonResourceURLs")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PolicyRuleDieMut) DieReadOnly() *PolicyRuleDie {
+	out := new(PolicyRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PolicyRuleDieMut) Equal(o *PolicyRuleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PolicyRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PolicyRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PolicyRuleDieMut) DieValue(*PolicyRule) {}
+
+var PolicyRuleBlank = diebase.BlankOf(new(PolicyRuleDie), nil)
+
+var policyRuleFields = diefields.Table{Of: (*PolicyRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resourceNames", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "nonResourceURLs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // verbs is a list of Verbs that apply to ALL the ResourceKinds contained in this rule. '*' represents all verbs.
-func (d *PolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, policyRuleFields.Get().Verbs)
+func (d *PolicyRuleDie) Verbs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 0)}
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed. "" represents the core API group and "*" represents all API groups.
-func (d *PolicyRuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, policyRuleFields.Get().APIGroups)
+func (d *PolicyRuleDie) APIGroups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 1)}
 }
 
 // resources is a list of resources this rule applies to. '*' represents all resources.
-func (d *PolicyRuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, policyRuleFields.Get().Resources)
+func (d *PolicyRuleDie) Resources() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 2)}
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
-func (d *PolicyRuleDie) ResourceNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, policyRuleFields.Get().ResourceNames)
+func (d *PolicyRuleDie) ResourceNames() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 3)}
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full, final step in the path
 // Since non-resource URLs are not namespaced, this field is only applicable for ClusterRoles referenced from a ClusterRoleBinding.
 // Rules can either apply to API resources (such as "pods" or "secrets") or non-resource URL paths (such as "/api"),  but not both.
-func (d *PolicyRuleDie) NonResourceURLs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, policyRuleFields.Get().NonResourceURLs)
+func (d *PolicyRuleDie) NonResourceURLs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 4)}
 }
 
 // verbs is a list of Verbs that apply to ALL the ResourceKinds contained in this rule. '*' represents all verbs.
-func (d *PolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, policyRuleFields.Get().Verbs)
+func (d *PolicyRuleDieMut) Verbs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 0)}
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed. "" represents the core API group and "*" represents all API groups.
-func (d *PolicyRuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, policyRuleFields.Get().APIGroups)
+func (d *PolicyRuleDieMut) APIGroups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 1)}
 }
 
 // resources is a list of resources this rule applies to. '*' represents all resources.
-func (d *PolicyRuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, policyRuleFields.Get().Resources)
+func (d *PolicyRuleDieMut) Resources() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 2)}
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
-func (d *PolicyRuleDieMut) ResourceNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, policyRuleFields.Get().ResourceNames)
+func (d *PolicyRuleDieMut) ResourceNames() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 3)}
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full, final step in the path
 // Since non-resource URLs are not namespaced, this field is only applicable for ClusterRoles referenced from a ClusterRoleBinding.
 // Rules can either apply to API resources (such as "pods" or "secrets") or non-resource URL paths (such as "/api"),  but not both.
-func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, policyRuleFields.Get().NonResourceURLs)
+func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 4)}
 }
 
 // +kubebuilder:object:generate=false
@@ -485,7 +929,7 @@ func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefield
 // RoleDie is immutable: it reads.
 // [RoleDieMut], its mutable die, also writes, as DieStamp passes it.
 type RoleDie struct {
-	diebase.DieObjectBase[*Role, *RoleDie, *RoleDieMut]
+	diebase.DieBase[*Role, *RoleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -493,37 +937,190 @@ type RoleDie struct {
 
 // RoleDieMut is the mutable die of [Role]: see [RoleDie].
 type RoleDieMut struct {
-	diebase.DieObjectMutBase[*Role, *RoleDie, *RoleDieMut]
+	diebase.DieMutBase[*Role, *RoleDie]
 }
 
-func (*RoleDie) DieFrom(b diebase.DieBase[*Role, *RoleDie, *RoleDieMut]) *RoleDie {
-	return &RoleDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RoleDie) DieStamp(fn func(m *RoleDieMut)) *RoleDie {
+	m, out := new(RoleDieMut), new(RoleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*RoleDieMut) DieFrom(b diebase.DieMutBase[*Role, *RoleDie, *RoleDieMut]) *RoleDieMut {
-	return &RoleDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *RoleDie) DieMutable() *RoleDieMut {
+	m := new(RoleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var RoleBlank = diebase.BlankOf[Role, *RoleDie, *RoleDieMut](Role{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1alpha1", Kind: "Role"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *RoleDie) Equal(o *RoleDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *RoleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type roleFieldsTable struct {
-	Kind       diefields.Field[*Role, string]
-	APIVersion diefields.Field[*Role, string]
-	Metadata   diefields.Struct[*Role, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Rules      diefields.ListField[*Role, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RoleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *RoleDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *RoleDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *RoleDie) GetObjectMeta() metav1.Object { return d }
+func (d *RoleDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *RoleDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *RoleDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *RoleDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *RoleDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *RoleDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *RoleDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *RoleDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *RoleDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *RoleDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *RoleDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *RoleDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *RoleDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *RoleDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *RoleDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *RoleDie) SetCreationTimestamp(v metav1.Time) { diebase.MetadataOf(d).SetCreationTimestamp(v) }
+func (d *RoleDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *RoleDie) SetDeletionTimestamp(v *metav1.Time) { diebase.MetadataOf(d).SetDeletionTimestamp(v) }
+func (d *RoleDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *RoleDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *RoleDie) GetLabels() map[string]string       { return diebase.MetadataOf(d).GetLabels() }
+func (d *RoleDie) SetLabels(v map[string]string)      { diebase.MetadataOf(d).SetLabels(v) }
+func (d *RoleDie) GetAnnotations() map[string]string  { return diebase.MetadataOf(d).GetAnnotations() }
+func (d *RoleDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *RoleDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *RoleDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *RoleDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *RoleDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *RoleDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *RoleDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var roleFields = &diefields.Table[*roleFieldsTable]{Build: func() (f *roleFieldsTable) {
-	f = new(roleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Role, string]("kind")
-	f.APIVersion = diefields.NewField[*Role, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Role, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Rules = diefields.NewList[*Role, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]("rules")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RoleDie) DieValue(*Role) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RoleDieMut) DieStamp(fn func(m *RoleDieMut)) *RoleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RoleDieMut) DieReadOnly() *RoleDie {
+	out := new(RoleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RoleDieMut) Equal(o *RoleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RoleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RoleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *RoleDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *RoleDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *RoleDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *RoleDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *RoleDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *RoleDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *RoleDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *RoleDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *RoleDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *RoleDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *RoleDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *RoleDieMut) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *RoleDieMut) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *RoleDieMut) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *RoleDieMut) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *RoleDieMut) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *RoleDieMut) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *RoleDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *RoleDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *RoleDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *RoleDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *RoleDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *RoleDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *RoleDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *RoleDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *RoleDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *RoleDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *RoleDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *RoleDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *RoleDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *RoleDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *RoleDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *RoleDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RoleDieMut) DieValue(*Role) {}
+
+var RoleBlank = diebase.BlankOf(new(RoleDie), Role{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1alpha1", Kind: "Role"}})
+
+var roleFields = diefields.Table{Of: (*Role)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "rules", Kind: diefields.Items, Type: (*PolicyRule)(nil), Die: (*PolicyRuleDie)(nil), DieMut: (*PolicyRuleDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -531,24 +1128,30 @@ var roleFields = &diefields.Table[*roleFieldsTable]{Build: func() (f *roleFields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleDie) Kind() diefields.Value[string] { return diefields.ValueOf(d, roleFields.Get().Kind) }
+func (d *RoleDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleFields, 0)
+	return v
+}
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, roleFields.Get().APIVersion)
+func (d *RoleDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 func (d *RoleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, roleFields.Get().Metadata)
+	return diefields.Child(d, &roleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // rules holds all the PolicyRules for this Role
-func (d *RoleDie) Rules() *diefields.List[PolicyRule, *PolicyRuleDie] {
-	return diefields.ListOf(d, roleFields.Get().Rules)
+func (d *RoleDie) Rules() *PolicyRuleItems {
+	return &PolicyRuleItems{ListBase: diefields.ListOf(d, &roleFields, 3)}
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -556,26 +1159,30 @@ func (d *RoleDie) Rules() *diefields.List[PolicyRule, *PolicyRuleDie] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleFields.Get().Kind)
+func (d *RoleDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleFields.Get().APIVersion)
+func (d *RoleDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 func (d *RoleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, roleFields.Get().Metadata)
+	return diefields.ChildMut(d, &roleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // rules holds all the PolicyRules for this Role
-func (d *RoleDieMut) Rules() *diefields.ListMut[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut] {
-	return diefields.ListMutOf(d, roleFields.Get().Rules)
+func (d *RoleDieMut) Rules() *PolicyRuleItemsMut {
+	return &PolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &roleFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -588,7 +1195,7 @@ func (d *RoleDieMut) Rules() *diefields.ListMut[PolicyRule, *PolicyRuleDie, *Pol
 // RoleBindingDie is immutable: it reads.
 // [RoleBindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type RoleBindingDie struct {
-	diebase.DieObjectBase[*RoleBinding, *RoleBindingDie, *RoleBindingDieMut]
+	diebase.DieBase[*RoleBinding, *RoleBindingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -596,39 +1203,203 @@ type RoleBindingDie struct {
 
 // RoleBindingDieMut is the mutable die of [RoleBinding]: see [RoleBindingDie].
 type RoleBindingDieMut struct {
-	diebase.DieObjectMutBase[*RoleBinding, *RoleBindingDie, *RoleBindingDieMut]
+	diebase.DieMutBase[*RoleBinding, *RoleBindingDie]
 }
 
-func (*RoleBindingDie) DieFrom(b diebase.DieBase[*RoleBinding, *RoleBindingDie, *RoleBindingDieMut]) *RoleBindingDie {
-	return &RoleBindingDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RoleBindingDie) DieStamp(fn func(m *RoleBindingDieMut)) *RoleBindingDie {
+	m, out := new(RoleBindingDieMut), new(RoleBindingDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*RoleBindingDieMut) DieFrom(b diebase.DieMutBase[*RoleBinding, *RoleBindingDie, *RoleBindingDieMut]) *RoleBindingDieMut {
-	return &RoleBindingDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *RoleBindingDie) DieMutable() *RoleBindingDieMut {
+	m := new(RoleBindingDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var RoleBindingBlank = diebase.BlankOf[RoleBinding, *RoleBindingDie, *RoleBindingDieMut](RoleBinding{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1alpha1", Kind: "RoleBinding"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *RoleBindingDie) Equal(o *RoleBindingDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *RoleBindingDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type roleBindingFieldsTable struct {
-	Kind       diefields.Field[*RoleBinding, string]
-	APIVersion diefields.Field[*RoleBinding, string]
-	Metadata   diefields.Struct[*RoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Subjects   diefields.ListField[*RoleBinding, Subject, *SubjectDie, *SubjectDieMut]
-	RoleRef    diefields.Struct[*RoleBinding, *RoleRefDie, *RoleRefDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RoleBindingDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *RoleBindingDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *RoleBindingDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *RoleBindingDie) GetObjectMeta() metav1.Object { return d }
+func (d *RoleBindingDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *RoleBindingDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *RoleBindingDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *RoleBindingDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *RoleBindingDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *RoleBindingDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *RoleBindingDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *RoleBindingDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *RoleBindingDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *RoleBindingDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *RoleBindingDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *RoleBindingDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *RoleBindingDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *RoleBindingDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *RoleBindingDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *RoleBindingDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *RoleBindingDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *RoleBindingDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *RoleBindingDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *RoleBindingDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *RoleBindingDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *RoleBindingDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *RoleBindingDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *RoleBindingDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *RoleBindingDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *RoleBindingDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *RoleBindingDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *RoleBindingDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *RoleBindingDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *RoleBindingDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var roleBindingFields = &diefields.Table[*roleBindingFieldsTable]{Build: func() (f *roleBindingFieldsTable) {
-	f = new(roleBindingFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*RoleBinding, string]("kind")
-	f.APIVersion = diefields.NewField[*RoleBinding, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*RoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Subjects = diefields.NewList[*RoleBinding, Subject, *SubjectDie, *SubjectDieMut]("subjects")
-	f.RoleRef = diefields.NewStruct[*RoleBinding, *RoleRefDie, *RoleRefDieMut]("roleRef")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RoleBindingDie) DieValue(*RoleBinding) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RoleBindingDieMut) DieStamp(fn func(m *RoleBindingDieMut)) *RoleBindingDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RoleBindingDieMut) DieReadOnly() *RoleBindingDie {
+	out := new(RoleBindingDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RoleBindingDieMut) Equal(o *RoleBindingDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RoleBindingDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RoleBindingDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *RoleBindingDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *RoleBindingDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *RoleBindingDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *RoleBindingDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *RoleBindingDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *RoleBindingDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *RoleBindingDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *RoleBindingDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *RoleBindingDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *RoleBindingDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *RoleBindingDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *RoleBindingDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *RoleBindingDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *RoleBindingDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *RoleBindingDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *RoleBindingDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *RoleBindingDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *RoleBindingDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *RoleBindingDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *RoleBindingDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *RoleBindingDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *RoleBindingDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *RoleBindingDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *RoleBindingDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *RoleBindingDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *RoleBindingDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *RoleBindingDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *RoleBindingDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *RoleBindingDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *RoleBindingDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *RoleBindingDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *RoleBindingDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *RoleBindingDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RoleBindingDieMut) DieValue(*RoleBinding) {}
+
+var RoleBindingBlank = diebase.BlankOf(new(RoleBindingDie), RoleBinding{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1alpha1", Kind: "RoleBinding"}})
+
+var roleBindingFields = diefields.Table{Of: (*RoleBinding)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "subjects", Kind: diefields.Items, Type: (*Subject)(nil), Die: (*SubjectDie)(nil), DieMut: (*SubjectDieMut)(nil)},
+	{Wire: "roleRef", Kind: diefields.Struct, Die: (*RoleRefDie)(nil), DieMut: (*RoleRefDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -636,32 +1407,36 @@ var roleBindingFields = &diefields.Table[*roleBindingFieldsTable]{Build: func() 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleBindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, roleBindingFields.Get().Kind)
+func (d *RoleBindingDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleBindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, roleBindingFields.Get().APIVersion)
+func (d *RoleBindingDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 func (d *RoleBindingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, roleBindingFields.Get().Metadata)
+	return diefields.Child(d, &roleBindingFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // subjects holds references to the objects the role applies to.
-func (d *RoleBindingDie) Subjects() *diefields.List[Subject, *SubjectDie] {
-	return diefields.ListOf(d, roleBindingFields.Get().Subjects)
+func (d *RoleBindingDie) Subjects() *SubjectItems {
+	return &SubjectItems{ListBase: diefields.ListOf(d, &roleBindingFields, 3)}
 }
 
 // roleRef can reference a Role in the current namespace or a ClusterRole in the global namespace.
 // If the RoleRef cannot be resolved, the Authorizer must return an error.
 func (d *RoleBindingDie) RoleRef() *RoleRefDie {
-	return diefields.Child(d, roleBindingFields.Get().RoleRef)
+	return diefields.Child(d, &roleBindingFields, 4).(*RoleRefDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -669,32 +1444,36 @@ func (d *RoleBindingDie) RoleRef() *RoleRefDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleBindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleBindingFields.Get().Kind)
+func (d *RoleBindingDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleBindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleBindingFields.Get().APIVersion)
+func (d *RoleBindingDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
 func (d *RoleBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, roleBindingFields.Get().Metadata)
+	return diefields.ChildMut(d, &roleBindingFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // subjects holds references to the objects the role applies to.
-func (d *RoleBindingDieMut) Subjects() *diefields.ListMut[Subject, *SubjectDie, *SubjectDieMut] {
-	return diefields.ListMutOf(d, roleBindingFields.Get().Subjects)
+func (d *RoleBindingDieMut) Subjects() *SubjectItemsMut {
+	return &SubjectItemsMut{ListMutBase: diefields.ListMutOf(d, &roleBindingFields, 3)}
 }
 
 // roleRef can reference a Role in the current namespace or a ClusterRole in the global namespace.
 // If the RoleRef cannot be resolved, the Authorizer must return an error.
 func (d *RoleBindingDieMut) RoleRef() *RoleRefDieMut {
-	return diefields.ChildMut(d, roleBindingFields.Get().RoleRef)
+	return diefields.ChildMut(d, &roleBindingFields, 4).(*RoleRefDieMut)
 }
 
 // RoleBindingList is a collection of RoleBindings
@@ -749,7 +1528,7 @@ func NewRoleListMut(items ...*RoleDieMut) *RoleListDieMut {
 // RoleRefDie is immutable: it reads.
 // [RoleRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type RoleRefDie struct {
-	diebase.DieBase[*RoleRef, *RoleRefDie, *RoleRefDieMut]
+	diebase.DieBase[*RoleRef, *RoleRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -757,65 +1536,113 @@ type RoleRefDie struct {
 
 // RoleRefDieMut is the mutable die of [RoleRef]: see [RoleRefDie].
 type RoleRefDieMut struct {
-	diebase.DieMutBase[*RoleRef, *RoleRefDie, *RoleRefDieMut]
+	diebase.DieMutBase[*RoleRef, *RoleRefDie]
 }
 
-func (*RoleRefDie) DieFrom(b diebase.DieBase[*RoleRef, *RoleRefDie, *RoleRefDieMut]) *RoleRefDie {
-	return &RoleRefDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RoleRefDie) DieStamp(fn func(m *RoleRefDieMut)) *RoleRefDie {
+	m, out := new(RoleRefDieMut), new(RoleRefDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*RoleRefDieMut) DieFrom(b diebase.DieMutBase[*RoleRef, *RoleRefDie, *RoleRefDieMut]) *RoleRefDieMut {
-	return &RoleRefDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *RoleRefDie) DieMutable() *RoleRefDieMut {
+	m := new(RoleRefDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var RoleRefBlank = diebase.Blank[RoleRef, *RoleRefDie, *RoleRefDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *RoleRefDie) Equal(o *RoleRefDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *RoleRefDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type roleRefFieldsTable struct {
-	APIGroup diefields.Field[*RoleRef, string]
-	Kind     diefields.Field[*RoleRef, string]
-	Name     diefields.Field[*RoleRef, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RoleRefDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RoleRefDie) DieValue(*RoleRef) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RoleRefDieMut) DieStamp(fn func(m *RoleRefDieMut)) *RoleRefDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var roleRefFields = &diefields.Table[*roleRefFieldsTable]{Build: func() (f *roleRefFieldsTable) {
-	f = new(roleRefFieldsTable)
-	_ = annotated
-	f.APIGroup = diefields.NewField[*RoleRef, string]("apiGroup")
-	f.Kind = diefields.NewField[*RoleRef, string]("kind")
-	f.Name = diefields.NewField[*RoleRef, string]("name")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RoleRefDieMut) DieReadOnly() *RoleRefDie {
+	out := new(RoleRefDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RoleRefDieMut) Equal(o *RoleRefDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RoleRefDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RoleRefDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RoleRefDieMut) DieValue(*RoleRef) {}
+
+var RoleRefBlank = diebase.BlankOf(new(RoleRefDie), nil)
+
+var roleRefFields = diefields.Table{Of: (*RoleRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiGroup", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // apiGroup is the group for the resource being referenced
-func (d *RoleRefDie) APIGroup() diefields.Value[string] {
-	return diefields.ValueOf(d, roleRefFields.Get().APIGroup)
+func (d *RoleRefDie) APIGroup() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced
-func (d *RoleRefDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, roleRefFields.Get().Kind)
+func (d *RoleRefDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced
-func (d *RoleRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, roleRefFields.Get().Name)
+func (d *RoleRefDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 2)
+	return v
 }
 
 // apiGroup is the group for the resource being referenced
-func (d *RoleRefDieMut) APIGroup() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleRefFields.Get().APIGroup)
+func (d *RoleRefDieMut) APIGroup() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced
-func (d *RoleRefDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleRefFields.Get().Kind)
+func (d *RoleRefDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced
-func (d *RoleRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleRefFields.Get().Name)
+func (d *RoleRefDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -827,7 +1654,7 @@ func (d *RoleRefDieMut) Name() diefields.ValueMut[string] {
 // SubjectDie is immutable: it reads.
 // [SubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectDie struct {
-	diebase.DieBase[*Subject, *SubjectDie, *SubjectDieMut]
+	diebase.DieBase[*Subject, *SubjectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -835,85 +1662,136 @@ type SubjectDie struct {
 
 // SubjectDieMut is the mutable die of [Subject]: see [SubjectDie].
 type SubjectDieMut struct {
-	diebase.DieMutBase[*Subject, *SubjectDie, *SubjectDieMut]
+	diebase.DieMutBase[*Subject, *SubjectDie]
 }
 
-func (*SubjectDie) DieFrom(b diebase.DieBase[*Subject, *SubjectDie, *SubjectDieMut]) *SubjectDie {
-	return &SubjectDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SubjectDie) DieStamp(fn func(m *SubjectDieMut)) *SubjectDie {
+	m, out := new(SubjectDieMut), new(SubjectDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SubjectDieMut) DieFrom(b diebase.DieMutBase[*Subject, *SubjectDie, *SubjectDieMut]) *SubjectDieMut {
-	return &SubjectDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SubjectDie) DieMutable() *SubjectDieMut {
+	m := new(SubjectDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SubjectBlank = diebase.Blank[Subject, *SubjectDie, *SubjectDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectDie) Equal(o *SubjectDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type subjectFieldsTable struct {
-	Kind       diefields.Field[*Subject, string]
-	APIVersion diefields.Field[*Subject, string]
-	Name       diefields.Field[*Subject, string]
-	Namespace  diefields.Field[*Subject, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SubjectDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectDie) DieValue(*Subject) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SubjectDieMut) DieStamp(fn func(m *SubjectDieMut)) *SubjectDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var subjectFields = &diefields.Table[*subjectFieldsTable]{Build: func() (f *subjectFieldsTable) {
-	f = new(subjectFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Subject, string]("kind")
-	f.APIVersion = diefields.NewField[*Subject, string]("apiVersion")
-	f.Name = diefields.NewField[*Subject, string]("name")
-	f.Namespace = diefields.NewField[*Subject, string]("namespace")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SubjectDieMut) DieReadOnly() *SubjectDie {
+	out := new(SubjectDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectDieMut) Equal(o *SubjectDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SubjectDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectDieMut) DieValue(*Subject) {}
+
+var SubjectBlank = diebase.BlankOf(new(SubjectDie), nil)
+
+var subjectFields = diefields.Table{Of: (*Subject)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
 }}
 
 // kind of object being referenced. Values defined by this API group are "User", "Group", and "ServiceAccount".
 // If the Authorizer does not recognized the kind value, the Authorizer should report an error.
-func (d *SubjectDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectFields.Get().Kind)
+func (d *SubjectDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 0)
+	return v
 }
 
 // apiVersion holds the API group and version of the referenced subject.
 // Defaults to "v1" for ServiceAccount subjects.
 // Defaults to "rbac.authorization.k8s.io/v1alpha1" for User and Group subjects.
-func (d *SubjectDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectFields.Get().APIVersion)
+func (d *SubjectDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 1)
+	return v
 }
 
 // name of the object being referenced.
-func (d *SubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectFields.Get().Name)
+func (d *SubjectDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 2)
+	return v
 }
 
 // namespace of the referenced object.  If the object kind is non-namespace, such as "User" or "Group", and this value is not empty
 // the Authorizer should report an error.
-func (d *SubjectDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectFields.Get().Namespace)
+func (d *SubjectDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 3)
+	return v
 }
 
 // kind of object being referenced. Values defined by this API group are "User", "Group", and "ServiceAccount".
 // If the Authorizer does not recognized the kind value, the Authorizer should report an error.
-func (d *SubjectDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectFields.Get().Kind)
+func (d *SubjectDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 0)
+	return v
 }
 
 // apiVersion holds the API group and version of the referenced subject.
 // Defaults to "v1" for ServiceAccount subjects.
 // Defaults to "rbac.authorization.k8s.io/v1alpha1" for User and Group subjects.
-func (d *SubjectDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectFields.Get().APIVersion)
+func (d *SubjectDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 1)
+	return v
 }
 
 // name of the object being referenced.
-func (d *SubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectFields.Get().Name)
+func (d *SubjectDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 2)
+	return v
 }
 
 // namespace of the referenced object.  If the object kind is non-namespace, such as "User" or "Group", and this value is not empty
 // the Authorizer should report an error.
-func (d *SubjectDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectFields.Get().Namespace)
+func (d *SubjectDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 3)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -980,6 +1858,305 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"RoleBinding":        {Plural: "rolebindings", Singular: "rolebinding", Namespaced: true},
 })
 
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LabelSelectorItems is the handle of a list of diemetav1.LabelSelector elements of an immutable die: see
+// [diefields.List].
+type LabelSelectorItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*LabelSelectorItems) DieValue(*[]diemetav1.LabelSelector) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *LabelSelectorItems) Get() []diemetav1.LabelSelector {
+	return diefields.ListValue(&l.ListBase).([]diemetav1.LabelSelector)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *LabelSelectorItems) Lookup() ([]diemetav1.LabelSelector, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *LabelSelectorItems) At(i int) *diemetav1.LabelSelectorDie {
+	d := new(diemetav1.LabelSelectorDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *LabelSelectorItems) All() iter.Seq2[int, *diemetav1.LabelSelectorDie] {
+	return func(yield func(int, *diemetav1.LabelSelectorDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LabelSelectorItemsMut is the handle of a list of diemetav1.LabelSelector elements of a mutable die: see
+// [diefields.ListMut].
+type LabelSelectorItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*LabelSelectorItemsMut) DieValue(*[]diemetav1.LabelSelector) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *LabelSelectorItemsMut) Get() []diemetav1.LabelSelector {
+	return diefields.ListValue(&l.ListBase).([]diemetav1.LabelSelector)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *LabelSelectorItemsMut) Lookup() ([]diemetav1.LabelSelector, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *LabelSelectorItemsMut) At(i int) *diemetav1.LabelSelectorDieMut {
+	d := new(diemetav1.LabelSelectorDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *LabelSelectorItemsMut) All() iter.Seq2[int, *diemetav1.LabelSelectorDieMut] {
+	return func(yield func(int, *diemetav1.LabelSelectorDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *LabelSelectorItemsMut) DieReadOnly() *LabelSelectorItems {
+	return &LabelSelectorItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *LabelSelectorItemsMut) Set(items ...diebase.LocatedAs[diemetav1.LabelSelector]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *LabelSelectorItemsMut) SetValue(items ...diemetav1.LabelSelector) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *LabelSelectorItemsMut) Append(items ...diebase.LocatedAs[diemetav1.LabelSelector]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *LabelSelectorItemsMut) AppendValue(items ...diemetav1.LabelSelector) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *LabelSelectorItemsMut) Replace(src diebase.LocatedAs[[]diemetav1.LabelSelector]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyRuleItems is the handle of a list of PolicyRule elements of an immutable die: see
+// [diefields.List].
+type PolicyRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PolicyRuleItems) DieValue(*[]PolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PolicyRuleItems) Get() []PolicyRule { return diefields.ListValue(&l.ListBase).([]PolicyRule) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PolicyRuleItems) Lookup() ([]PolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PolicyRuleItems) At(i int) *PolicyRuleDie {
+	d := new(PolicyRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PolicyRuleItems) All() iter.Seq2[int, *PolicyRuleDie] {
+	return func(yield func(int, *PolicyRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyRuleItemsMut is the handle of a list of PolicyRule elements of a mutable die: see
+// [diefields.ListMut].
+type PolicyRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PolicyRuleItemsMut) DieValue(*[]PolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PolicyRuleItemsMut) Get() []PolicyRule {
+	return diefields.ListValue(&l.ListBase).([]PolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PolicyRuleItemsMut) Lookup() ([]PolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PolicyRuleItemsMut) At(i int) *PolicyRuleDieMut {
+	d := new(PolicyRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PolicyRuleItemsMut) All() iter.Seq2[int, *PolicyRuleDieMut] {
+	return func(yield func(int, *PolicyRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PolicyRuleItemsMut) DieReadOnly() *PolicyRuleItems {
+	return &PolicyRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PolicyRuleItemsMut) Set(items ...diebase.LocatedAs[PolicyRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PolicyRuleItemsMut) SetValue(items ...PolicyRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PolicyRuleItemsMut) Append(items ...diebase.LocatedAs[PolicyRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PolicyRuleItemsMut) AppendValue(items ...PolicyRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]PolicyRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectItems is the handle of a list of Subject elements of an immutable die: see
+// [diefields.List].
+type SubjectItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SubjectItems) DieValue(*[]Subject) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SubjectItems) Get() []Subject { return diefields.ListValue(&l.ListBase).([]Subject) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SubjectItems) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SubjectItems) At(i int) *SubjectDie {
+	d := new(SubjectDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SubjectItems) All() iter.Seq2[int, *SubjectDie] {
+	return func(yield func(int, *SubjectDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectItemsMut is the handle of a list of Subject elements of a mutable die: see
+// [diefields.ListMut].
+type SubjectItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SubjectItemsMut) DieValue(*[]Subject) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SubjectItemsMut) Get() []Subject { return diefields.ListValue(&l.ListBase).([]Subject) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SubjectItemsMut) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SubjectItemsMut) At(i int) *SubjectDieMut {
+	d := new(SubjectDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SubjectItemsMut) All() iter.Seq2[int, *SubjectDieMut] {
+	return func(yield func(int, *SubjectDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *SubjectItemsMut) DieReadOnly() *SubjectItems { return &SubjectItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *SubjectItemsMut) Set(items ...diebase.LocatedAs[Subject]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *SubjectItemsMut) SetValue(items ...Subject) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *SubjectItemsMut) Append(items ...diebase.LocatedAs[Subject]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *SubjectItemsMut) AppendValue(items ...Subject) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *SubjectItemsMut) Replace(src diebase.LocatedAs[[]Subject]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/rbac/v1alpha1",
@@ -1033,13 +2210,13 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/rbac/v1alpha1",
 	},
 	Tables: func() {
-		aggregationRuleFields.Get()
-		clusterRoleFields.Get()
-		clusterRoleBindingFields.Get()
-		policyRuleFields.Get()
-		roleFields.Get()
-		roleBindingFields.Get()
-		roleRefFields.Get()
-		subjectFields.Get()
+		aggregationRuleFields.Build()
+		clusterRoleFields.Build()
+		clusterRoleBindingFields.Build()
+		policyRuleFields.Build()
+		roleFields.Build()
+		roleBindingFields.Build()
+		roleRefFields.Build()
+		subjectFields.Build()
 	},
 })

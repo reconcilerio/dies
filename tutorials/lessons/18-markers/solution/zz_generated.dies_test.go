@@ -20,6 +20,7 @@ package bookings_test
 
 import (
 	solution "reconciler.io/dies/tutorials/lessons/18-markers/solution"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
@@ -38,6 +39,8 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[solution.Booking, *solution.BookingDie, *solution.BookingDieMut]    = (*solution.BookingDie)(nil)
-	_ diefields.DieObjectMutOf[solution.Booking, *solution.BookingDie, *solution.BookingDieMut] = (*solution.BookingDieMut)(nil)
+	_ diefields.DieObjectOf[solution.Booking, *solution.BookingDie, *solution.BookingDieMut]        = (*solution.BookingDie)(nil)
+	_ diefields.DieObjectMutOf[solution.Booking, *solution.BookingDie, *solution.BookingDieMut]     = (*solution.BookingDieMut)(nil)
+	_ diebase.DieOf[solution.BookingSpec, *solution.BookingSpecDie, *solution.BookingSpecDieMut]    = (*solution.BookingSpecDie)(nil)
+	_ diebase.DieMutOf[solution.BookingSpec, *solution.BookingSpecDie, *solution.BookingSpecDieMut] = (*solution.BookingSpecDieMut)(nil)
 )

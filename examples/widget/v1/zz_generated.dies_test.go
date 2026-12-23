@@ -20,6 +20,7 @@ package v1_test
 
 import (
 	widgetv1 "reconciler.io/dies/examples/widget/v1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
@@ -44,8 +45,20 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[widgetv1.Templated, *widgetv1.TemplatedDie, *widgetv1.TemplatedDieMut]    = (*widgetv1.TemplatedDie)(nil)
-	_ diefields.DieObjectMutOf[widgetv1.Templated, *widgetv1.TemplatedDie, *widgetv1.TemplatedDieMut] = (*widgetv1.TemplatedDieMut)(nil)
-	_ diefields.DieObjectOf[widgetv1.Widget, *widgetv1.WidgetDie, *widgetv1.WidgetDieMut]             = (*widgetv1.WidgetDie)(nil)
-	_ diefields.DieObjectMutOf[widgetv1.Widget, *widgetv1.WidgetDie, *widgetv1.WidgetDieMut]          = (*widgetv1.WidgetDieMut)(nil)
+	_ diefields.DieObjectOf[widgetv1.Templated, *widgetv1.TemplatedDie, *widgetv1.TemplatedDieMut]        = (*widgetv1.TemplatedDie)(nil)
+	_ diefields.DieObjectMutOf[widgetv1.Templated, *widgetv1.TemplatedDie, *widgetv1.TemplatedDieMut]     = (*widgetv1.TemplatedDieMut)(nil)
+	_ diebase.DieOf[widgetv1.TemplatedSpec, *widgetv1.TemplatedSpecDie, *widgetv1.TemplatedSpecDieMut]    = (*widgetv1.TemplatedSpecDie)(nil)
+	_ diebase.DieMutOf[widgetv1.TemplatedSpec, *widgetv1.TemplatedSpecDie, *widgetv1.TemplatedSpecDieMut] = (*widgetv1.TemplatedSpecDieMut)(nil)
+	_ diefields.DieObjectOf[widgetv1.Widget, *widgetv1.WidgetDie, *widgetv1.WidgetDieMut]                 = (*widgetv1.WidgetDie)(nil)
+	_ diefields.DieObjectMutOf[widgetv1.Widget, *widgetv1.WidgetDie, *widgetv1.WidgetDieMut]              = (*widgetv1.WidgetDieMut)(nil)
+	_ diebase.DieOf[widgetv1.WidgetGadget, *widgetv1.WidgetGadgetDie, *widgetv1.WidgetGadgetDieMut]       = (*widgetv1.WidgetGadgetDie)(nil)
+	_ diebase.DieMutOf[widgetv1.WidgetGadget, *widgetv1.WidgetGadgetDie, *widgetv1.WidgetGadgetDieMut]    = (*widgetv1.WidgetGadgetDieMut)(nil)
+	_ diebase.DieOf[widgetv1.WidgetMatch, *widgetv1.WidgetMatchDie, *widgetv1.WidgetMatchDieMut]          = (*widgetv1.WidgetMatchDie)(nil)
+	_ diebase.DieMutOf[widgetv1.WidgetMatch, *widgetv1.WidgetMatchDie, *widgetv1.WidgetMatchDieMut]       = (*widgetv1.WidgetMatchDieMut)(nil)
+	_ diebase.DieOf[widgetv1.WidgetPort, *widgetv1.WidgetPortDie, *widgetv1.WidgetPortDieMut]             = (*widgetv1.WidgetPortDie)(nil)
+	_ diebase.DieMutOf[widgetv1.WidgetPort, *widgetv1.WidgetPortDie, *widgetv1.WidgetPortDieMut]          = (*widgetv1.WidgetPortDieMut)(nil)
+	_ diebase.DieOf[widgetv1.WidgetSpec, *widgetv1.WidgetSpecDie, *widgetv1.WidgetSpecDieMut]             = (*widgetv1.WidgetSpecDie)(nil)
+	_ diebase.DieMutOf[widgetv1.WidgetSpec, *widgetv1.WidgetSpecDie, *widgetv1.WidgetSpecDieMut]          = (*widgetv1.WidgetSpecDieMut)(nil)
+	_ diebase.DieOf[widgetv1.WidgetStatus, *widgetv1.WidgetStatusDie, *widgetv1.WidgetStatusDieMut]       = (*widgetv1.WidgetStatusDie)(nil)
+	_ diebase.DieMutOf[widgetv1.WidgetStatus, *widgetv1.WidgetStatusDie, *widgetv1.WidgetStatusDieMut]    = (*widgetv1.WidgetStatusDieMut)(nil)
 )

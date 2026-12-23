@@ -71,10 +71,10 @@ func TestFeeding(t *testing.T) {
 		v := check.Call(t, func() *appsv1.Deployment { return feeding.Value(web) })
 		check.Todo(t, 3, v != nil)
 		check.Equal(t, "The Deployment Value returns should be named \"web\".", v.Name, "web",
-			"d.DieRelease() returns a copy of the die's value.")
+			"die.Release(d) returns a copy of the die's value.")
 		v.Name = "changed"
 		check.Equal(t, "Changing the Deployment Value returns should leave the die as it was.", web.Metadata().Name().Get(), "web",
-			"DieRelease returns a copy, so nothing you do to it changes the die.")
+			"die.Release returns a copy, so nothing you do to it changes the die.")
 	})
 
 	t.Run("task 4: releasing JSON", func(t *testing.T) {

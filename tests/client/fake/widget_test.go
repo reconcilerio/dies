@@ -46,7 +46,7 @@ func TestApplyCustomKind(t *testing.T) {
 		m.Spec().Ports().At("http").Port().Set(8080)
 		m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	cfg := widget.DieMustReleaseApplyConfiguration()
+	cfg := die.MustReleaseApplyConfiguration(widget)
 	_ = (*die.ApplyConfigurationOf[*examplewidgetv1.WidgetDie])(cfg) // of the type it is
 	got, err := widgets.Apply(ctx, cfg, client.FieldOwner("a"))
 	dietesting.NoError(t, err)
@@ -57,7 +57,7 @@ func TestApplyCustomKind(t *testing.T) {
 		t.Errorf("managers %v", managers(got))
 	}
 	// and of a client of its mutable die
-	mut, err := client.For[*examplewidgetv1.WidgetDieMut](widgets).Apply(ctx, widget.DieMutable().DieMustReleaseApplyConfiguration(), client.FieldOwner("a"))
+	mut, err := client.For[*examplewidgetv1.WidgetDieMut](widgets).Apply(ctx, die.MustReleaseApplyConfiguration(widget.DieMutable()), client.FieldOwner("a"))
 	dietesting.NoError(t, err)
 	if port := mut.Spec().Ports().At("http").Port().Get(); port != 8080 {
 		t.Errorf("port %d", port)

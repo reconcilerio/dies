@@ -107,7 +107,7 @@ func goTypeOf(obj Object) (any, error) {
 	case *unstructured.Unstructured:
 		return nil, fmt.Errorf("client: an unstructured %s has no Go type to make a strategic merge patch by: make a merge patch", o.GroupVersionKind())
 	case die.Die:
-		return reflect.New(o.DieRootType()).Interface(), nil
+		return reflect.New(die.RootType(o)).Interface(), nil
 	}
 	return obj, nil
 }

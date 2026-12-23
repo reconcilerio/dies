@@ -30,8 +30,15 @@ import (
 // prefix.
 //
 // An immutable die's handles read. A mutable die's handles, ValueMut,
-// OptionalMut, ListMapMut and MapMut, embed them and also write, in place,
-// returning nothing: a write the die can't hold panics.
+// OptionalMut, ListMapMut and MapMut, also write, in place, returning nothing:
+// a write the die can't hold panics.
+//
+// The handles of leaves are types declared for each type of leaf, as those of
+// lists are, and for the same reason: see [ListBase]. This package declares
+// those of common types, such as [StringValue], and generated dies declare
+// others, such as PullPolicyValue, over [ValueBase] and the functions here.
+// [Value], [ValueMut], [Optional] and [OptionalMut] are interfaces of them, for
+// generic code.
 
 // leaf is the state shared by leaf handles: the die's location, and the
 // leaf's within it, usually a field of the die.
@@ -42,11 +49,6 @@ type leaf struct {
 }
 
 func (l leaf) path() base.Path { return core.JoinPath(l.at, l.rel) }
-
-func leafOf[P, V any](d base.LocatedAsPtr[P], f Field[P, V]) leaf {
-	h, at := dies.MustStateOf(d)
-	return leaf{h: h, at: at, rel: base.Path{core.FieldStep(f.fd.Wire)}}
-}
 
 // write writes through a leaf.
 func write(l leaf, o core.Op, v reflect.Value, union bool) error {
@@ -71,52 +73,174 @@ type stated interface {
 }
 
 // Value is a handle to a leaf field of type V, of an immutable die, which
-// reads it.
-type Value[V any] struct{ l leaf }
+// reads it, for generic code.
+type Value[V any] interface {
+	base.LocatedAs[V]
+	// Get returns a copy of the current value.
+	Get() V
+	// Has reports whether the field is present.
+	Has() bool
+	// Lookup returns what Get and Has do together: the current value, and
+	// whether the field is present, as a map lookup's comma-ok does.
+	//
+	//	if replicas, ok := d.Spec().Replicas().Lookup(); ok { … }
+	Lookup() (V, bool)
+}
 
 // ValueMut is a handle to a leaf field of type V of a mutable die, which
-// writes it.
-type ValueMut[V any] struct{ Value[V] }
+// writes it, for generic code.
+type ValueMut[V any] interface {
+	Value[V]
+	// Set records the value as intent, even when it is the zero value.
+	Set(x V)
+	// Clear records that the field is absent: null in patches.
+	Clear()
+	// Empty records that a list or map field is present and empty.
+	Empty()
+	// Replace records src's value, of a die or handle of any root, as Set
+	// does, or that the field is absent, as Clear does, when src is absent. It
+	// writes nothing when the values are the same. The value is a copy, so
+	// later writes to src aren't seen here.
+	//
+	//	current.Spec().Replicas().Replace(desired.Spec().Replicas())
+	Replace(src base.LocatedAs[V])
+}
 
-// DieReadOnly returns the immutable handle of the same field, sharing this
-// one's state: it reads what is written through this one.
-func (v ValueMut[V]) DieReadOnly() Value[V] { return v.Value }
+// Optional is a handle to a pointer leaf field of type *V of an immutable
+// die, which reads V, with presence reported separately, for generic code.
+type Optional[V any] interface {
+	base.LocatedAs[*V]
+	// Get returns the current value, or the zero value when absent.
+	Get() V
+	// Ptr returns a copy of the current value, or nil when absent.
+	Ptr() *V
+	// Has reports whether the field is present.
+	Has() bool
+	// Lookup returns what Get and Has do together: the current value, or the
+	// zero value when absent, and whether the field is present, as a map
+	// lookup's comma-ok does.
+	Lookup() (V, bool)
+}
 
-// DieValue marks a handle as a location of a V, for [base.LocatedAs]. It does
-// nothing.
-func (Value[V]) DieValue(*V) {}
+// OptionalMut is a handle to a pointer leaf field of type *V of a mutable
+// die, which writes V, for generic code.
+type OptionalMut[V any] interface {
+	Optional[V]
+	// Set records the value as intent.
+	Set(x V)
+	// Clear records that the field is absent: null in patches.
+	Clear()
+	// Replace records src's value, of a die or handle of any root, as Set
+	// does, or that the field is absent, as Clear does, when src is absent. It
+	// writes nothing when the values are the same. The value is a copy, so
+	// later writes to src aren't seen here.
+	Replace(src base.LocatedAs[*V])
+}
+
+// ValueBase is the base of a [Value] or [Optional].
+type ValueBase struct{ l leaf }
+
+// ValueMutBase is the base of a [ValueMut].
+type ValueMutBase struct{ OptionalMutBase }
+
+// OptionalMutBase is the base of an [OptionalMut].
+type OptionalMutBase struct{ ValueBase }
+
+// LocateField makes v, of a new handle, the location of a leaf field of a die.
+func LocateField(v *ValueBase, d any, t *Table, i int) {
+	f := t.at(i)
+	h, at := dies.MustStateOf(d)
+	v.l = leaf{h: h, at: at, rel: base.Path{f.step}}
+}
+
+// Has reports whether the field is present.
+func (v *ValueBase) Has() bool { return core.Must(v.l.h.Has(v.l.path())) }
+
+// DiePath returns the location of the field within its root.
+func (v *ValueBase) DiePath() base.Path { return v.l.path() }
+
+func (v *ValueBase) handleState() (*core.Holder, base.Path) { return v.l.h, v.l.path() }
+
+// DieRoot returns the root die this is within: see [base.Root].
+func (v *ValueBase) DieRoot() base.Die { return base.RootOf(v.l.h) }
+
+// DieRootType returns the type of the root value this is within.
+func (v *ValueBase) DieRootType() reflect.Type { return v.l.h.Base.Type() }
+
+// Clear records that the field is absent: null in patches.
+func (v *OptionalMutBase) Clear() { core.Check(write(v.l, core.OpClear, reflect.Value{}, false)) }
+
+// Empty records that a list or map field is present and empty.
+func (v *ValueMutBase) Empty() { core.Check(write(v.l, core.OpEmpty, reflect.Value{}, true)) }
+
+// ReadValue returns a copy of a leaf's value, of its field's type.
+func ReadValue(v *ValueBase) any { return core.Must(v.l.h.ValueAt(v.l.path())).Interface() }
+
+// SetValue sets a leaf to a copy of what x points to.
+func SetValue(v *ValueMutBase, x any) {
+	core.Check(write(v.l, core.OpSet, core.DeepCopy(reflect.ValueOf(x).Elem()), true))
+}
+
+// SetOptional sets a pointer leaf to x, a pointer to a value nothing else
+// holds.
+func SetOptional(v *OptionalMutBase, x any) {
+	core.Check(write(v.l, core.OpSet, reflect.ValueOf(x), true))
+}
+
+// ReplaceValue replaces a leaf's value with a copy of src's.
+func ReplaceValue(v *OptionalMutBase, src base.Located) {
+	core.Check(core.ReplaceAt(v.l.h, v.l.at, v.l.rel, src))
+}
+
+// AnyValue is the handle of a value of type V that isn't a field with an
+// accessor, of an immutable die, such as one found by its path, or a map's
+// entry in generic code. It is a [Value].
+type AnyValue[V any] struct{ ValueBase }
+
+// AnyValueMut is [AnyValue], of a mutable die. It is a [ValueMut].
+type AnyValueMut[V any] struct{ ValueMutBase }
 
 // LocateValueAt returns the handle for the value of type V at a path within d's
 // root, such as one a JSONPath expression found. It returns an error if the
 // value at the path isn't a V.
-func LocateValueAt[V any](d base.Die, p base.Path) (Value[V], error) {
-	l, err := leafAt[V](d, p)
-	return Value[V]{l}, err
+func LocateValueAt[V any](d base.Die, p base.Path) (*AnyValue[V], error) {
+	l, err := leafAt(d, p, reflect.TypeFor[V]())
+	if err != nil {
+		return nil, err
+	}
+	return &AnyValue[V]{ValueBase{l}}, nil
 }
 
 // MustLocateValueAt is [LocateValueAt], panicking rather than returning an error.
-func MustLocateValueAt[V any](d base.Die, p base.Path) Value[V] {
+func MustLocateValueAt[V any](d base.Die, p base.Path) *AnyValue[V] {
 	return core.Must(LocateValueAt[V](d, p))
 }
 
 // LocateValueMutAt returns the handle for the value of type V at a path within a
 // mutable die's root. The path may be outside d itself, such as the namespace
-// of the object a subject is part of. It panics if the value at the path isn't
-// a V.
-func LocateValueMutAt[V any](d base.MutableDie, p base.Path) (ValueMut[V], error) {
-	l, err := leafAt[V](d, p)
-	return ValueMut[V]{Value[V]{l}}, err
+// of the object a subject is part of. It returns an error if the value at the
+// path isn't a V.
+func LocateValueMutAt[V any](d base.MutableDie, p base.Path) (*AnyValueMut[V], error) {
+	l, err := leafAt(d, p, reflect.TypeFor[V]())
+	if err != nil {
+		return nil, err
+	}
+	return anyValueMut[V](l), nil
 }
 
 // MustLocateValueMutAt is [LocateValueMutAt], panicking rather than returning an error.
-func MustLocateValueMutAt[V any](d base.MutableDie, p base.Path) ValueMut[V] {
+func MustLocateValueMutAt[V any](d base.MutableDie, p base.Path) *AnyValueMut[V] {
 	return core.Must(LocateValueMutAt[V](d, p))
 }
 
-func leafAt[V any](d base.Die, p base.Path) (leaf, error) {
+func anyValueMut[V any](l leaf) *AnyValueMut[V] {
+	return &AnyValueMut[V]{ValueMutBase{OptionalMutBase{ValueBase{l}}}}
+}
+
+func leafAt(d base.Die, p base.Path, want reflect.Type) (leaf, error) {
 	h, at := dies.MustStateOf(d)
-	if t := core.TypeAt(h.Base.Type(), p); t != reflect.TypeFor[V]() {
-		return leaf{}, core.Errorf("die: the value at %s is a %s, not a %s", p, t, reflect.TypeFor[V]())
+	if t := core.TypeAt(h.Base.Type(), p); t != want {
+		return leaf{}, core.Errorf("die: the value at %s is a %s, not a %s", p, t, want)
 	}
 	if len(p) >= len(at) && p[:len(at)].String() == at.String() {
 		return leaf{h: h, at: at, rel: append(base.Path{}, p[len(at):]...)}, nil
@@ -125,147 +249,30 @@ func leafAt[V any](d base.Die, p base.Path) (leaf, error) {
 	return leaf{h: h, rel: append(base.Path{}, p...)}, nil
 }
 
-// ValueOf returns the handle for a leaf field of an immutable die.
-func ValueOf[P, V any](d base.LocatedAsPtr[P], f Field[P, V]) Value[V] {
-	return Value[V]{leafOf(d, f)}
-}
-
-// ValueMutOf returns the handle for a leaf field of a mutable die.
-func ValueMutOf[P, V any](d base.LocatedAsPtr[P], f Field[P, V]) ValueMut[V] {
-	return ValueMut[V]{Value[V]{leafOf(d, f)}}
-}
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AnyValue[V]) DieValue(*V) {}
 
 // Get returns a copy of the current value.
-func (v Value[V]) Get() V {
-	val := core.Must(v.l.h.ValueAt(v.l.path()))
-	return val.Interface().(V)
-}
+func (v *AnyValue[V]) Get() V { return ReadValue(&v.ValueBase).(V) }
 
-// Has reports whether the field is present.
-func (v Value[V]) Has() bool {
-	return core.Must(v.l.h.Has(v.l.path()))
-}
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AnyValue[V]) Lookup() (V, bool) { return v.Get(), v.Has() }
 
-// Lookup returns what Get and Has do together: the current value, and
-// whether the field is present, as a map lookup's comma-ok does.
-//
-//	if replicas, ok := d.Spec().Replicas().Lookup(); ok { … }
-func (v Value[V]) Lookup() (V, bool) {
-	return v.Get(), v.Has()
-}
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AnyValueMut[V]) DieValue(*V) {}
 
-func (v Value[V]) DiePath() base.Path { return v.l.path() }
+// Get returns a copy of the current value.
+func (v *AnyValueMut[V]) Get() V { return ReadValue(&v.ValueBase).(V) }
 
-func (v Value[V]) handleState() (*core.Holder, base.Path) { return v.l.h, v.l.path() }
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AnyValueMut[V]) Lookup() (V, bool) { return v.Get(), v.Has() }
 
-// DieRoot returns the root die this is within: see [base.DieBase.DieRoot].
-func (v Value[V]) DieRoot() base.Die { return base.RootOf(v.l.h) }
-
-// DieRootType returns the type of the root value this is within.
-func (v Value[V]) DieRootType() reflect.Type { return v.l.h.Base.Type() }
+// DieReadOnly returns the immutable handle of the leaf, sharing this one's
+// state.
+func (v *AnyValueMut[V]) DieReadOnly() *AnyValue[V] { return &AnyValue[V]{ValueBase: v.ValueBase} }
 
 // Set records the value as intent, even when it is the zero value.
-func (v ValueMut[V]) Set(x V) {
-	core.Check(write(v.l, core.OpSet, core.DeepCopy(reflect.ValueOf(&x).Elem()), true))
-}
+func (v *AnyValueMut[V]) Set(x V) { SetValue(&v.ValueMutBase, &x) }
 
-// Clear records that the field is absent: null in patches.
-func (v ValueMut[V]) Clear() {
-	core.Check(write(v.l, core.OpClear, reflect.Value{}, false))
-}
-
-// Empty records that a list or map field is present and empty.
-func (v ValueMut[V]) Empty() {
-	core.Check(write(v.l, core.OpEmpty, reflect.Value{}, true))
-}
-
-// Replace records src's value, of a die or handle of any root, as Set
-// does, or that the field is absent, as Clear does, when src is absent. It
-// writes nothing when the values are the same. The value is a copy, so
-// later writes to src aren't seen here.
-//
-//	current.Spec().Replicas().Replace(desired.Spec().Replicas())
-func (v ValueMut[V]) Replace(src base.LocatedAs[V]) {
-	core.Check(core.ReplaceAt(v.l.h, v.l.at, v.l.rel, src))
-}
-
-// Optional is a handle to a pointer leaf field of type *V of an immutable
-// die, which reads V, with presence reported separately.
-type Optional[V any] struct{ l leaf }
-
-// OptionalMut is a handle to a pointer leaf field of type *V of a mutable
-// die, which writes V.
-type OptionalMut[V any] struct{ Optional[V] }
-
-// DieReadOnly returns the immutable handle of the same field, sharing this
-// one's state: it reads what is written through this one.
-func (v OptionalMut[V]) DieReadOnly() Optional[V] { return v.Optional }
-
-// DieValue marks a handle as a location of a *V, for [base.LocatedAs], as
-// the field is. It does nothing.
-func (Optional[V]) DieValue(**V) {}
-
-// OptionalOf returns the handle for a pointer leaf field of an immutable die.
-func OptionalOf[P, V any](d base.LocatedAsPtr[P], f Field[P, *V]) Optional[V] {
-	return Optional[V]{leafOf(d, f)}
-}
-
-// OptionalMutOf returns the handle for a pointer leaf field of a mutable die.
-func OptionalMutOf[P, V any](d base.LocatedAsPtr[P], f Field[P, *V]) OptionalMut[V] {
-	return OptionalMut[V]{Optional[V]{leafOf(d, f)}}
-}
-
-// Get returns the current value, or the zero value when absent.
-func (o Optional[V]) Get() V {
-	if p := o.Ptr(); p != nil {
-		return *p
-	}
-	var zero V
-	return zero
-}
-
-// Ptr returns a copy of the current value, or nil when absent.
-func (o Optional[V]) Ptr() *V {
-	val := core.Must(o.l.h.ValueAt(o.l.path()))
-	return val.Interface().(*V)
-}
-
-// Has reports whether the field is present.
-func (o Optional[V]) Has() bool {
-	return core.Must(o.l.h.Has(o.l.path()))
-}
-
-// Lookup returns what Get and Has do together: the current value, or the
-// zero value when absent, and whether the field is present, as a map
-// lookup's comma-ok does.
-func (o Optional[V]) Lookup() (V, bool) {
-	return o.Get(), o.Has()
-}
-
-func (o Optional[V]) DiePath() base.Path { return o.l.path() }
-
-func (o Optional[V]) handleState() (*core.Holder, base.Path) { return o.l.h, o.l.path() }
-
-// DieRoot returns the root die this is within: see [base.DieBase.DieRoot].
-func (o Optional[V]) DieRoot() base.Die { return base.RootOf(o.l.h) }
-
-// DieRootType returns the type of the root value this is within.
-func (o Optional[V]) DieRootType() reflect.Type { return o.l.h.Base.Type() }
-
-// Set records the value as intent.
-func (o OptionalMut[V]) Set(x V) {
-	core.Check(write(o.l, core.OpSet, reflect.ValueOf(&x), true))
-}
-
-// Clear records that the field is absent: null in patches.
-func (o OptionalMut[V]) Clear() {
-	core.Check(write(o.l, core.OpClear, reflect.Value{}, false))
-}
-
-// Replace records src's value, of a die or handle of any root, as Set
-// does, or that the field is absent, as Clear does, when src is absent. It
-// writes nothing when the values are the same. The value is a copy, so
-// later writes to src aren't seen here.
-func (o OptionalMut[V]) Replace(src base.LocatedAs[*V]) {
-	core.Check(core.ReplaceAt(o.l.h, o.l.at, o.l.rel, src))
-}
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *AnyValueMut[V]) Replace(src base.LocatedAs[V]) { ReplaceValue(&v.OptionalMutBase, src) }

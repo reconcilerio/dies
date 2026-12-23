@@ -21,6 +21,7 @@ package v1alpha2_test
 import (
 	coordinationv1alpha2 "k8s.io/api/coordination/v1alpha2"
 	diecoordinationv1alpha2 "reconciler.io/dies/apis/v2/coordination/v1alpha2"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -41,10 +42,12 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[diecoordinationv1alpha2.LeaseCandidate, *diecoordinationv1alpha2.LeaseCandidateDie, *diecoordinationv1alpha2.LeaseCandidateDieMut]    = (*diecoordinationv1alpha2.LeaseCandidateDie)(nil)
-	_ diefields.DieObjectMutOf[diecoordinationv1alpha2.LeaseCandidate, *diecoordinationv1alpha2.LeaseCandidateDie, *diecoordinationv1alpha2.LeaseCandidateDieMut] = (*diecoordinationv1alpha2.LeaseCandidateDieMut)(nil)
-	_ dielists.DieListOf[*diecoordinationv1alpha2.LeaseCandidateDie]                                                                                              = (*diecoordinationv1alpha2.LeaseCandidateListDie)(nil)
-	_ dielists.DieListOf[*diecoordinationv1alpha2.LeaseCandidateDieMut]                                                                                           = (*diecoordinationv1alpha2.LeaseCandidateListDieMut)(nil)
+	_ diefields.DieObjectOf[diecoordinationv1alpha2.LeaseCandidate, *diecoordinationv1alpha2.LeaseCandidateDie, *diecoordinationv1alpha2.LeaseCandidateDieMut]        = (*diecoordinationv1alpha2.LeaseCandidateDie)(nil)
+	_ diefields.DieObjectMutOf[diecoordinationv1alpha2.LeaseCandidate, *diecoordinationv1alpha2.LeaseCandidateDie, *diecoordinationv1alpha2.LeaseCandidateDieMut]     = (*diecoordinationv1alpha2.LeaseCandidateDieMut)(nil)
+	_ diebase.DieOf[diecoordinationv1alpha2.LeaseCandidateSpec, *diecoordinationv1alpha2.LeaseCandidateSpecDie, *diecoordinationv1alpha2.LeaseCandidateSpecDieMut]    = (*diecoordinationv1alpha2.LeaseCandidateSpecDie)(nil)
+	_ diebase.DieMutOf[diecoordinationv1alpha2.LeaseCandidateSpec, *diecoordinationv1alpha2.LeaseCandidateSpecDie, *diecoordinationv1alpha2.LeaseCandidateSpecDieMut] = (*diecoordinationv1alpha2.LeaseCandidateSpecDieMut)(nil)
+	_ dielists.DieListOf[*diecoordinationv1alpha2.LeaseCandidateDie]                                                                                                  = (*diecoordinationv1alpha2.LeaseCandidateListDie)(nil)
+	_ dielists.DieListOf[*diecoordinationv1alpha2.LeaseCandidateDieMut]                                                                                               = (*diecoordinationv1alpha2.LeaseCandidateListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

@@ -21,9 +21,11 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -38,7 +40,7 @@ import (
 // GearDie is immutable: it reads.
 // [GearDieMut], its mutable die, also writes, as DieStamp passes it.
 type GearDie struct {
-	diebase.DieBase[*Gear, *GearDie, *GearDieMut]
+	diebase.DieBase[*Gear, *GearDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -46,55 +48,109 @@ type GearDie struct {
 
 // GearDieMut is the mutable die of [Gear]: see [GearDie].
 type GearDieMut struct {
-	diebase.DieMutBase[*Gear, *GearDie, *GearDieMut]
+	diebase.DieMutBase[*Gear, *GearDie]
 }
 
-func (*GearDie) DieFrom(b diebase.DieBase[*Gear, *GearDie, *GearDieMut]) *GearDie { return &GearDie{b} }
-
-func (*GearDieMut) DieFrom(b diebase.DieMutBase[*Gear, *GearDie, *GearDieMut]) *GearDieMut {
-	return &GearDieMut{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *GearDie) DieStamp(fn func(m *GearDieMut)) *GearDie {
+	m, out := new(GearDieMut), new(GearDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-var GearBlank = diebase.Blank[Gear, *GearDie, *GearDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type gearFieldsTable struct {
-	Name  diefields.Field[*Gear, string]
-	Teeth diefields.Field[*Gear, int32]
-	Ratio diefields.Field[*Gear, string]
+// DieMutable returns a mutable copy of the die.
+func (d *GearDie) DieMutable() *GearDieMut {
+	m := new(GearDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var gearFields = &diefields.Table[*gearFieldsTable]{Build: func() (f *gearFieldsTable) {
-	f = new(gearFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*Gear, string]("name")
-	f.Teeth = diefields.NewField[*Gear, int32]("teeth")
-	f.Ratio = diefields.NewField[*Gear, string]("ratio")
-	return
+// Equal reports whether two dies have the same value and intent.
+func (d *GearDie) Equal(o *GearDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GearDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *GearDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GearDie) DieValue(*Gear) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *GearDieMut) DieStamp(fn func(m *GearDieMut)) *GearDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *GearDieMut) DieReadOnly() *GearDie {
+	out := new(GearDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *GearDieMut) Equal(o *GearDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GearDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *GearDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GearDieMut) DieValue(*Gear) {}
+
+var GearBlank = diebase.BlankOf(new(GearDie), nil)
+
+var gearFields = diefields.Table{Of: (*Gear)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "teeth", Type: (*int32)(nil)},
+	{Wire: "ratio", Type: (*string)(nil)},
 }}
 
-func (d *GearDie) Name() diefields.Value[string] { return diefields.ValueOf(d, gearFields.Get().Name) }
-
-func (d *GearDie) Teeth() diefields.Value[int32] { return diefields.ValueOf(d, gearFields.Get().Teeth) }
-
-// Ratio has no place in v2.
-func (d *GearDie) Ratio() diefields.Value[string] {
-	return diefields.ValueOf(d, gearFields.Get().Ratio)
+func (d *GearDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 0)
+	return v
 }
 
-func (d *GearDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gearFields.Get().Name)
-}
-
-func (d *GearDieMut) Teeth() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, gearFields.Get().Teeth)
+func (d *GearDie) Teeth() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 1)
+	return v
 }
 
 // Ratio has no place in v2.
-func (d *GearDieMut) Ratio() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gearFields.Get().Ratio)
+func (d *GearDie) Ratio() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 2)
+	return v
+}
+
+func (d *GearDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 0)
+	return v
+}
+
+func (d *GearDieMut) Teeth() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 1)
+	return v
+}
+
+// Ratio has no place in v2.
+func (d *GearDieMut) Ratio() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -105,7 +161,7 @@ func (d *GearDieMut) Ratio() diefields.ValueMut[string] {
 // SprocketDie is immutable: it reads.
 // [SprocketDieMut], its mutable die, also writes, as DieStamp passes it.
 type SprocketDie struct {
-	diebase.DieObjectBase[*Sprocket, *SprocketDie, *SprocketDieMut]
+	diebase.DieBase[*Sprocket, *SprocketDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -113,39 +169,199 @@ type SprocketDie struct {
 
 // SprocketDieMut is the mutable die of [Sprocket]: see [SprocketDie].
 type SprocketDieMut struct {
-	diebase.DieObjectMutBase[*Sprocket, *SprocketDie, *SprocketDieMut]
+	diebase.DieMutBase[*Sprocket, *SprocketDie]
 }
 
-func (*SprocketDie) DieFrom(b diebase.DieBase[*Sprocket, *SprocketDie, *SprocketDieMut]) *SprocketDie {
-	return &SprocketDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SprocketDie) DieStamp(fn func(m *SprocketDieMut)) *SprocketDie {
+	m, out := new(SprocketDieMut), new(SprocketDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SprocketDieMut) DieFrom(b diebase.DieMutBase[*Sprocket, *SprocketDie, *SprocketDieMut]) *SprocketDieMut {
-	return &SprocketDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *SprocketDie) DieMutable() *SprocketDieMut {
+	m := new(SprocketDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SprocketBlank = diebase.BlankOf[Sprocket, *SprocketDie, *SprocketDieMut](Sprocket{TypeMeta: metav1.TypeMeta{APIVersion: "example.dev/v1", Kind: "Sprocket"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *SprocketDie) Equal(o *SprocketDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *SprocketDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type sprocketFieldsTable struct {
-	Kind       diefields.Field[*Sprocket, string]
-	APIVersion diefields.Field[*Sprocket, string]
-	Metadata   diefields.Struct[*Sprocket, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Sprocket, *SprocketSpecDie, *SprocketSpecDieMut]
-	Status     diefields.Struct[*Sprocket, *SprocketStatusDie, *SprocketStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SprocketDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SprocketDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *SprocketDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SprocketDie) GetObjectMeta() metav1.Object { return d }
+func (d *SprocketDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *SprocketDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SprocketDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *SprocketDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *SprocketDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *SprocketDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *SprocketDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *SprocketDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *SprocketDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *SprocketDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *SprocketDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *SprocketDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SprocketDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *SprocketDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SprocketDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SprocketDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SprocketDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SprocketDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SprocketDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SprocketDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SprocketDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *SprocketDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *SprocketDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SprocketDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *SprocketDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *SprocketDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *SprocketDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SprocketDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SprocketDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SprocketDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var sprocketFields = &diefields.Table[*sprocketFieldsTable]{Build: func() (f *sprocketFieldsTable) {
-	f = new(sprocketFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Sprocket, string]("kind")
-	f.APIVersion = diefields.NewField[*Sprocket, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Sprocket, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Sprocket, *SprocketSpecDie, *SprocketSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Sprocket, *SprocketStatusDie, *SprocketStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SprocketDie) DieValue(*Sprocket) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SprocketDieMut) DieStamp(fn func(m *SprocketDieMut)) *SprocketDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SprocketDieMut) DieReadOnly() *SprocketDie {
+	out := new(SprocketDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SprocketDieMut) Equal(o *SprocketDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SprocketDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SprocketDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SprocketDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *SprocketDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SprocketDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *SprocketDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *SprocketDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SprocketDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *SprocketDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *SprocketDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *SprocketDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *SprocketDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *SprocketDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *SprocketDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *SprocketDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *SprocketDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *SprocketDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SprocketDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *SprocketDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SprocketDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SprocketDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SprocketDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SprocketDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SprocketDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SprocketDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SprocketDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *SprocketDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *SprocketDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SprocketDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *SprocketDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *SprocketDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *SprocketDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SprocketDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SprocketDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SprocketDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SprocketDieMut) DieValue(*Sprocket) {}
+
+var SprocketBlank = diebase.BlankOf(new(SprocketDie), Sprocket{TypeMeta: metav1.TypeMeta{APIVersion: "example.dev/v1", Kind: "Sprocket"}})
+
+var sprocketFields = diefields.Table{Of: (*Sprocket)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*SprocketSpecDie)(nil), DieMut: (*SprocketSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SprocketStatusDie)(nil), DieMut: (*SprocketStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -153,26 +369,32 @@ var sprocketFields = &diefields.Table[*sprocketFieldsTable]{Build: func() (f *sp
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SprocketDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, sprocketFields.Get().Kind)
+func (d *SprocketDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sprocketFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SprocketDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, sprocketFields.Get().APIVersion)
+func (d *SprocketDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sprocketFields, 1)
+	return v
 }
 
 func (d *SprocketDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, sprocketFields.Get().Metadata)
+	return diefields.Child(d, &sprocketFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *SprocketDie) Spec() *SprocketSpecDie { return diefields.Child(d, sprocketFields.Get().Spec) }
+func (d *SprocketDie) Spec() *SprocketSpecDie {
+	return diefields.Child(d, &sprocketFields, 3).(*SprocketSpecDie)
+}
 
 func (d *SprocketDie) Status() *SprocketStatusDie {
-	return diefields.Child(d, sprocketFields.Get().Status)
+	return diefields.Child(d, &sprocketFields, 4).(*SprocketStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -180,28 +402,32 @@ func (d *SprocketDie) Status() *SprocketStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SprocketDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, sprocketFields.Get().Kind)
+func (d *SprocketDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SprocketDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, sprocketFields.Get().APIVersion)
+func (d *SprocketDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketFields, 1)
+	return v
 }
 
 func (d *SprocketDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, sprocketFields.Get().Metadata)
+	return diefields.ChildMut(d, &sprocketFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *SprocketDieMut) Spec() *SprocketSpecDieMut {
-	return diefields.ChildMut(d, sprocketFields.Get().Spec)
+	return diefields.ChildMut(d, &sprocketFields, 3).(*SprocketSpecDieMut)
 }
 
 func (d *SprocketDieMut) Status() *SprocketStatusDieMut {
-	return diefields.ChildMut(d, sprocketFields.Get().Status)
+	return diefields.ChildMut(d, &sprocketFields, 4).(*SprocketStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -210,7 +436,7 @@ func (d *SprocketDieMut) Status() *SprocketStatusDieMut {
 // SprocketSpecDie is immutable: it reads.
 // [SprocketSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type SprocketSpecDie struct {
-	diebase.DieBase[*SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]
+	diebase.DieBase[*SprocketSpec, *SprocketSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -218,77 +444,124 @@ type SprocketSpecDie struct {
 
 // SprocketSpecDieMut is the mutable die of [SprocketSpec]: see [SprocketSpecDie].
 type SprocketSpecDieMut struct {
-	diebase.DieMutBase[*SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]
+	diebase.DieMutBase[*SprocketSpec, *SprocketSpecDie]
 }
 
-func (*SprocketSpecDie) DieFrom(b diebase.DieBase[*SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]) *SprocketSpecDie {
-	return &SprocketSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SprocketSpecDie) DieStamp(fn func(m *SprocketSpecDieMut)) *SprocketSpecDie {
+	m, out := new(SprocketSpecDieMut), new(SprocketSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SprocketSpecDieMut) DieFrom(b diebase.DieMutBase[*SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]) *SprocketSpecDieMut {
-	return &SprocketSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SprocketSpecDie) DieMutable() *SprocketSpecDieMut {
+	m := new(SprocketSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SprocketSpecBlank = diebase.Blank[SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *SprocketSpecDie) Equal(o *SprocketSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *SprocketSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type sprocketSpecFieldsTable struct {
-	Size      diefields.Field[*SprocketSpec, int32]
-	Image     diefields.Field[*SprocketSpec, string]
-	Lubricant diefields.Field[*SprocketSpec, string]
-	Gears     diefields.ListMapField[*SprocketSpec, Gear, *GearDie, *GearDieMut, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SprocketSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SprocketSpecDie) DieValue(*SprocketSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SprocketSpecDieMut) DieStamp(fn func(m *SprocketSpecDieMut)) *SprocketSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var sprocketSpecFields = &diefields.Table[*sprocketSpecFieldsTable]{Build: func() (f *sprocketSpecFieldsTable) {
-	f = new(sprocketSpecFieldsTable)
-	_ = annotated
-	f.Size = diefields.NewField[*SprocketSpec, int32]("size")
-	f.Image = diefields.NewField[*SprocketSpec, string]("image")
-	f.Lubricant = diefields.NewField[*SprocketSpec, string]("lubricant")
-	f.Gears = diefields.NewListMap[*SprocketSpec, Gear, *GearDie, *GearDieMut]("gears", func(k string) []any { return []any{k} }, func(e Gear) string { return e.Name })
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SprocketSpecDieMut) DieReadOnly() *SprocketSpecDie {
+	out := new(SprocketSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SprocketSpecDieMut) Equal(o *SprocketSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SprocketSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SprocketSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SprocketSpecDieMut) DieValue(*SprocketSpec) {}
+
+var SprocketSpecBlank = diebase.BlankOf(new(SprocketSpecDie), nil)
+
+var sprocketSpecFields = diefields.Table{Of: (*SprocketSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "size", Type: (*int32)(nil)},
+	{Wire: "image", Type: (*string)(nil)},
+	{Wire: "lubricant", Type: (*string)(nil)},
+	{Wire: "gears", Kind: diefields.KeyedBy, Type: (*Gear)(nil), Die: (*GearDie)(nil), DieMut: (*GearDieMut)(nil)},
 }}
 
 // Size is the number of teeth: v2 calls it teeth.
-func (d *SprocketSpecDie) Size() diefields.Value[int32] {
-	return diefields.ValueOf(d, sprocketSpecFields.Get().Size)
+func (d *SprocketSpecDie) Size() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 0)
+	return v
 }
 
 // Image is a reference, repository:tag: v2 splits it.
-func (d *SprocketSpecDie) Image() diefields.Value[string] {
-	return diefields.ValueOf(d, sprocketSpecFields.Get().Image)
+func (d *SprocketSpecDie) Image() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 1)
+	return v
 }
 
 // Lubricant has no place in v2.
-func (d *SprocketSpecDie) Lubricant() diefields.Value[string] {
-	return diefields.ValueOf(d, sprocketSpecFields.Get().Lubricant)
+func (d *SprocketSpecDie) Lubricant() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 2)
+	return v
 }
 
 // Gears are a list map, whose elements' ratio has no place in v2.
 func (d *SprocketSpecDie) Gears() *GearListMap {
-	return diefields.ListMapOf(d, sprocketSpecFields.Get().Gears)
+	return &GearListMap{ListMapBase: diefields.ListMapOf(d, &sprocketSpecFields, 3)}
 }
 
 // Size is the number of teeth: v2 calls it teeth.
-func (d *SprocketSpecDieMut) Size() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, sprocketSpecFields.Get().Size)
+func (d *SprocketSpecDieMut) Size() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 0)
+	return v
 }
 
 // Image is a reference, repository:tag: v2 splits it.
-func (d *SprocketSpecDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, sprocketSpecFields.Get().Image)
+func (d *SprocketSpecDieMut) Image() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 1)
+	return v
 }
 
 // Lubricant has no place in v2.
-func (d *SprocketSpecDieMut) Lubricant() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, sprocketSpecFields.Get().Lubricant)
+func (d *SprocketSpecDieMut) Lubricant() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 2)
+	return v
 }
 
 // Gears are a list map, whose elements' ratio has no place in v2.
 func (d *SprocketSpecDieMut) Gears() *GearListMapMut {
-	return diefields.ListMapMutOf(d, sprocketSpecFields.Get().Gears)
+	return &GearListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &sprocketSpecFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -297,7 +570,7 @@ func (d *SprocketSpecDieMut) Gears() *GearListMapMut {
 // SprocketStatusDie is immutable: it reads.
 // [SprocketStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SprocketStatusDie struct {
-	diebase.DieBase[*SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]
+	diebase.DieBase[*SprocketStatus, *SprocketStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -305,39 +578,81 @@ type SprocketStatusDie struct {
 
 // SprocketStatusDieMut is the mutable die of [SprocketStatus]: see [SprocketStatusDie].
 type SprocketStatusDieMut struct {
-	diebase.DieMutBase[*SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]
+	diebase.DieMutBase[*SprocketStatus, *SprocketStatusDie]
 }
 
-func (*SprocketStatusDie) DieFrom(b diebase.DieBase[*SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]) *SprocketStatusDie {
-	return &SprocketStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SprocketStatusDie) DieStamp(fn func(m *SprocketStatusDieMut)) *SprocketStatusDie {
+	m, out := new(SprocketStatusDieMut), new(SprocketStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SprocketStatusDieMut) DieFrom(b diebase.DieMutBase[*SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]) *SprocketStatusDieMut {
-	return &SprocketStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SprocketStatusDie) DieMutable() *SprocketStatusDieMut {
+	m := new(SprocketStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SprocketStatusBlank = diebase.Blank[SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *SprocketStatusDie) Equal(o *SprocketStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *SprocketStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type sprocketStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[*SprocketStatus, int64]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SprocketStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SprocketStatusDie) DieValue(*SprocketStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SprocketStatusDieMut) DieStamp(fn func(m *SprocketStatusDieMut)) *SprocketStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var sprocketStatusFields = &diefields.Table[*sprocketStatusFieldsTable]{Build: func() (f *sprocketStatusFieldsTable) {
-	f = new(sprocketStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*SprocketStatus, int64]("observedGeneration")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SprocketStatusDieMut) DieReadOnly() *SprocketStatusDie {
+	out := new(SprocketStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SprocketStatusDieMut) Equal(o *SprocketStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SprocketStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SprocketStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SprocketStatusDieMut) DieValue(*SprocketStatus) {}
+
+var SprocketStatusBlank = diebase.BlankOf(new(SprocketStatusDie), nil)
+
+var sprocketStatusFields = diefields.Table{Of: (*SprocketStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
 }}
 
-func (d *SprocketStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, sprocketStatusFields.Get().ObservedGeneration)
+func (d *SprocketStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &sprocketStatusFields, 0)
+	return v
 }
 
-func (d *SprocketStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, sprocketStatusFields.Get().ObservedGeneration)
+func (d *SprocketStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketStatusFields, 0)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -379,11 +694,124 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Sprocket": {Plural: "sprockets", Singular: "sprocket", Namespaced: true, Subresources: []string{"status"}},
 })
 
-// GearListMap is the list map of an immutable die's Gear elements, keyed by name.
-type GearListMap = diefields.ListMap[Gear, *GearDie, string]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// GearListMapMut is the list map of a mutable die's Gear elements, keyed by name.
-type GearListMapMut = diefields.ListMapMut[Gear, *GearDie, *GearDieMut, string]
+// GearListMap is the list map of an immutable die's Gear elements, keyed
+// by name: see [diefields.ListMap].
+type GearListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*GearListMap) DieValue(*[]Gear) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *GearListMap) Get() []Gear { return diefields.ListMapValue(&l.ListMapBase).([]Gear) }
+
+// At returns the element with key k, which its die's first write creates.
+func (l *GearListMap) At(k string) *GearDie {
+	d := new(GearDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *GearListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *GearListMap) Lookup(k string) (*GearDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *GearListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Gear)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *GearListMap) All() iter.Seq2[string, *GearDie] {
+	return func(yield func(string, *GearDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GearListMapMut is the list map of a mutable die's Gear elements, keyed
+// by name: see [diefields.ListMapMut].
+type GearListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*GearListMapMut) DieValue(*[]Gear) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *GearListMapMut) Get() []Gear { return diefields.ListMapValue(&l.ListMapBase).([]Gear) }
+
+// At returns the element with key k, which its die's first write creates.
+func (l *GearListMapMut) At(k string) *GearDieMut {
+	d := new(GearDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *GearListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *GearListMapMut) Lookup(k string) (*GearDieMut, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *GearListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Gear)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *GearListMapMut) All() iter.Seq2[string, *GearDieMut] {
+	return func(yield func(string, *GearDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *GearListMapMut) DieReadOnly() *GearListMap { return &GearListMap{ListMapBase: l.ListMapBase} }
+
+// Remove removes the element with key k.
+func (l *GearListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *GearListMapMut) Set(c Gear) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *GearListMapMut) Replace(src diebase.LocatedAs[[]Gear]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *GearListMapMut) DieObserveEach(fn func(e *GearDieMut, c diebase.Change[*GearDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(GearDieMut), new(GearDie), new(GearDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*GearDie]{Before: before, After: after})
+	})
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -408,9 +836,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/sprocket/v1",
 	},
 	Tables: func() {
-		gearFields.Get()
-		sprocketFields.Get()
-		sprocketSpecFields.Get()
-		sprocketStatusFields.Get()
+		gearFields.Build()
+		sprocketFields.Build()
+		sprocketSpecFields.Build()
+		sprocketStatusFields.Build()
 	},
 })

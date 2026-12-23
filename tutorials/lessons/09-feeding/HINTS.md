@@ -1,10 +1,10 @@
 ## Task 1: Feeds can fail
 
-Feeds are functions of the `die` package, which take a mutable die. A feed can fail, so it goes in a `DieStampE` of the blank, whose function passes you a mutable die and returns an error.
+Feeds are functions of the `die` package, which take a mutable die. A feed can fail, so it goes in a `die.StampE` of the blank, whose function passes you a mutable die and returns an error.
 
 ## Task 1: Feed from inside the stamp
 
-`return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { return die.FeedYAML(m, data) })`. Import `reconciler.io/dies/v2/die`.
+`return die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error { return die.FeedYAML(m, data) })`. Import `reconciler.io/dies/v2/die`.
 
 ## Task 2: Files feed copies
 
@@ -20,7 +20,7 @@ Taking a value out of a die is releasing it, and a die has a method that does.
 
 ## Task 3: One method out
 
-`return d.DieRelease()`.
+`return die.Release(d)`.
 
 ## Task 4: Formats release too
 
@@ -36,4 +36,4 @@ A die keeps fields it doesn't know, so a die fed the JSON and released again kee
 
 ## Task 5: Feed, set, release
 
-In a `DieStampE` of the blank, return the error of `die.FeedJSON(m, data)`, then `m.Spec().Replicas().Set(replicas)`. Check the stamp's error, and `return ToJSON(d)`, of task 4.
+In a `die.StampE` of the blank, return the error of `die.FeedJSON(m, data)`, then `m.Spec().Replicas().Set(replicas)`. Check the stamp's error, and `return ToJSON(d)`, of task 4.

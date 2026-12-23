@@ -43,7 +43,7 @@ import (
 // AuthorizationConditionsRequestDie is immutable: it reads.
 // [AuthorizationConditionsRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type AuthorizationConditionsRequestDie struct {
-	diebase.DieBase[*AuthorizationConditionsRequest, *AuthorizationConditionsRequestDie, *AuthorizationConditionsRequestDieMut]
+	diebase.DieBase[*AuthorizationConditionsRequest, *AuthorizationConditionsRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,57 +51,104 @@ type AuthorizationConditionsRequestDie struct {
 
 // AuthorizationConditionsRequestDieMut is the mutable die of [AuthorizationConditionsRequest]: see [AuthorizationConditionsRequestDie].
 type AuthorizationConditionsRequestDieMut struct {
-	diebase.DieMutBase[*AuthorizationConditionsRequest, *AuthorizationConditionsRequestDie, *AuthorizationConditionsRequestDieMut]
+	diebase.DieMutBase[*AuthorizationConditionsRequest, *AuthorizationConditionsRequestDie]
 }
 
-func (*AuthorizationConditionsRequestDie) DieFrom(b diebase.DieBase[*AuthorizationConditionsRequest, *AuthorizationConditionsRequestDie, *AuthorizationConditionsRequestDieMut]) *AuthorizationConditionsRequestDie {
-	return &AuthorizationConditionsRequestDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *AuthorizationConditionsRequestDie) DieStamp(fn func(m *AuthorizationConditionsRequestDieMut)) *AuthorizationConditionsRequestDie {
+	m, out := new(AuthorizationConditionsRequestDieMut), new(AuthorizationConditionsRequestDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*AuthorizationConditionsRequestDieMut) DieFrom(b diebase.DieMutBase[*AuthorizationConditionsRequest, *AuthorizationConditionsRequestDie, *AuthorizationConditionsRequestDieMut]) *AuthorizationConditionsRequestDieMut {
-	return &AuthorizationConditionsRequestDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *AuthorizationConditionsRequestDie) DieMutable() *AuthorizationConditionsRequestDieMut {
+	m := new(AuthorizationConditionsRequestDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var AuthorizationConditionsRequestBlank = diebase.Blank[AuthorizationConditionsRequest, *AuthorizationConditionsRequestDie, *AuthorizationConditionsRequestDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type authorizationConditionsRequestFieldsTable struct {
-	Decision         diefields.Struct[*AuthorizationConditionsRequest, *dieauthorizationv1.ConditionsAwareDecisionDie, *dieauthorizationv1.ConditionsAwareDecisionDieMut]
-	AdmissionRequest diefields.Struct[*AuthorizationConditionsRequest, *dieadmissionv1.AdmissionRequestDie, *dieadmissionv1.AdmissionRequestDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *AuthorizationConditionsRequestDie) Equal(o *AuthorizationConditionsRequestDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var authorizationConditionsRequestFields = &diefields.Table[*authorizationConditionsRequestFieldsTable]{Build: func() (f *authorizationConditionsRequestFieldsTable) {
-	f = new(authorizationConditionsRequestFieldsTable)
-	_ = annotated
-	f.Decision = diefields.NewStruct[*AuthorizationConditionsRequest, *dieauthorizationv1.ConditionsAwareDecisionDie, *dieauthorizationv1.ConditionsAwareDecisionDieMut]("decision")
-	f.AdmissionRequest = diefields.NewStruct[*AuthorizationConditionsRequest, *dieadmissionv1.AdmissionRequestDie, *dieadmissionv1.AdmissionRequestDieMut]("admissionRequest")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *AuthorizationConditionsRequestDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *AuthorizationConditionsRequestDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*AuthorizationConditionsRequestDie) DieValue(*AuthorizationConditionsRequest) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *AuthorizationConditionsRequestDieMut) DieStamp(fn func(m *AuthorizationConditionsRequestDieMut)) *AuthorizationConditionsRequestDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *AuthorizationConditionsRequestDieMut) DieReadOnly() *AuthorizationConditionsRequestDie {
+	out := new(AuthorizationConditionsRequestDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *AuthorizationConditionsRequestDieMut) Equal(o *AuthorizationConditionsRequestDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *AuthorizationConditionsRequestDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *AuthorizationConditionsRequestDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*AuthorizationConditionsRequestDieMut) DieValue(*AuthorizationConditionsRequest) {}
+
+var AuthorizationConditionsRequestBlank = diebase.BlankOf(new(AuthorizationConditionsRequestDie), nil)
+
+var authorizationConditionsRequestFields = diefields.Table{Of: (*AuthorizationConditionsRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "decision", Kind: diefields.Struct, Die: (*dieauthorizationv1.ConditionsAwareDecisionDie)(nil), DieMut: (*dieauthorizationv1.ConditionsAwareDecisionDieMut)(nil)},
+	{Wire: "admissionRequest", Kind: diefields.Struct, Die: (*dieadmissionv1.AdmissionRequestDie)(nil), DieMut: (*dieadmissionv1.AdmissionRequestDieMut)(nil)},
 }}
 
 // decision contains the conditional decision the authorizer authored at authorization time.
 // The API server may refine the decision before sending it, by evaluating some of the conditions in-process,
 // e.g. removing conditions that evaluated to false.
 func (d *AuthorizationConditionsRequestDie) Decision() *dieauthorizationv1.ConditionsAwareDecisionDie {
-	return diefields.Child(d, authorizationConditionsRequestFields.Get().Decision)
+	return diefields.Child(d, &authorizationConditionsRequestFields, 0).(*dieauthorizationv1.ConditionsAwareDecisionDie)
 }
 
 // admissionRequest may contain additional information for evaluating the conditions.
 func (d *AuthorizationConditionsRequestDie) AdmissionRequest() *dieadmissionv1.AdmissionRequestDie {
-	return diefields.Child(d, authorizationConditionsRequestFields.Get().AdmissionRequest)
+	return diefields.Child(d, &authorizationConditionsRequestFields, 1).(*dieadmissionv1.AdmissionRequestDie)
 }
 
 // decision contains the conditional decision the authorizer authored at authorization time.
 // The API server may refine the decision before sending it, by evaluating some of the conditions in-process,
 // e.g. removing conditions that evaluated to false.
 func (d *AuthorizationConditionsRequestDieMut) Decision() *dieauthorizationv1.ConditionsAwareDecisionDieMut {
-	return diefields.ChildMut(d, authorizationConditionsRequestFields.Get().Decision)
+	return diefields.ChildMut(d, &authorizationConditionsRequestFields, 0).(*dieauthorizationv1.ConditionsAwareDecisionDieMut)
 }
 
 // admissionRequest may contain additional information for evaluating the conditions.
 func (d *AuthorizationConditionsRequestDieMut) AdmissionRequest() *dieadmissionv1.AdmissionRequestDieMut {
-	return diefields.ChildMut(d, authorizationConditionsRequestFields.Get().AdmissionRequest)
+	return diefields.ChildMut(d, &authorizationConditionsRequestFields, 1).(*dieadmissionv1.AdmissionRequestDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -112,7 +159,7 @@ func (d *AuthorizationConditionsRequestDieMut) AdmissionRequest() *dieadmissionv
 // AuthorizationConditionsResponseDie is immutable: it reads.
 // [AuthorizationConditionsResponseDieMut], its mutable die, also writes, as DieStamp passes it.
 type AuthorizationConditionsResponseDie struct {
-	diebase.DieBase[*AuthorizationConditionsResponse, *AuthorizationConditionsResponseDie, *AuthorizationConditionsResponseDieMut]
+	diebase.DieBase[*AuthorizationConditionsResponse, *AuthorizationConditionsResponseDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -120,33 +167,80 @@ type AuthorizationConditionsResponseDie struct {
 
 // AuthorizationConditionsResponseDieMut is the mutable die of [AuthorizationConditionsResponse]: see [AuthorizationConditionsResponseDie].
 type AuthorizationConditionsResponseDieMut struct {
-	diebase.DieMutBase[*AuthorizationConditionsResponse, *AuthorizationConditionsResponseDie, *AuthorizationConditionsResponseDieMut]
+	diebase.DieMutBase[*AuthorizationConditionsResponse, *AuthorizationConditionsResponseDie]
 }
 
-func (*AuthorizationConditionsResponseDie) DieFrom(b diebase.DieBase[*AuthorizationConditionsResponse, *AuthorizationConditionsResponseDie, *AuthorizationConditionsResponseDieMut]) *AuthorizationConditionsResponseDie {
-	return &AuthorizationConditionsResponseDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *AuthorizationConditionsResponseDie) DieStamp(fn func(m *AuthorizationConditionsResponseDieMut)) *AuthorizationConditionsResponseDie {
+	m, out := new(AuthorizationConditionsResponseDieMut), new(AuthorizationConditionsResponseDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*AuthorizationConditionsResponseDieMut) DieFrom(b diebase.DieMutBase[*AuthorizationConditionsResponse, *AuthorizationConditionsResponseDie, *AuthorizationConditionsResponseDieMut]) *AuthorizationConditionsResponseDieMut {
-	return &AuthorizationConditionsResponseDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *AuthorizationConditionsResponseDie) DieMutable() *AuthorizationConditionsResponseDieMut {
+	m := new(AuthorizationConditionsResponseDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var AuthorizationConditionsResponseBlank = diebase.Blank[AuthorizationConditionsResponse, *AuthorizationConditionsResponseDie, *AuthorizationConditionsResponseDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type authorizationConditionsResponseFieldsTable struct {
-	UID      diefields.Field[*AuthorizationConditionsResponse, types.UID]
-	Decision diefields.Struct[*AuthorizationConditionsResponse, *dieauthorizationv1.ConditionsAwareDecisionDie, *dieauthorizationv1.ConditionsAwareDecisionDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *AuthorizationConditionsResponseDie) Equal(o *AuthorizationConditionsResponseDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var authorizationConditionsResponseFields = &diefields.Table[*authorizationConditionsResponseFieldsTable]{Build: func() (f *authorizationConditionsResponseFieldsTable) {
-	f = new(authorizationConditionsResponseFieldsTable)
-	_ = annotated
-	f.UID = diefields.NewField[*AuthorizationConditionsResponse, types.UID]("uid")
-	f.Decision = diefields.NewStruct[*AuthorizationConditionsResponse, *dieauthorizationv1.ConditionsAwareDecisionDie, *dieauthorizationv1.ConditionsAwareDecisionDieMut]("decision")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *AuthorizationConditionsResponseDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *AuthorizationConditionsResponseDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*AuthorizationConditionsResponseDie) DieValue(*AuthorizationConditionsResponse) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *AuthorizationConditionsResponseDieMut) DieStamp(fn func(m *AuthorizationConditionsResponseDieMut)) *AuthorizationConditionsResponseDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *AuthorizationConditionsResponseDieMut) DieReadOnly() *AuthorizationConditionsResponseDie {
+	out := new(AuthorizationConditionsResponseDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *AuthorizationConditionsResponseDieMut) Equal(o *AuthorizationConditionsResponseDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *AuthorizationConditionsResponseDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *AuthorizationConditionsResponseDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*AuthorizationConditionsResponseDieMut) DieValue(*AuthorizationConditionsResponse) {}
+
+var AuthorizationConditionsResponseBlank = diebase.BlankOf(new(AuthorizationConditionsResponseDie), nil)
+
+var authorizationConditionsResponseFields = diefields.Table{Of: (*AuthorizationConditionsResponse)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "uid", Type: (*types.UID)(nil)},
+	{Wire: "decision", Kind: diefields.Struct, Die: (*dieauthorizationv1.ConditionsAwareDecisionDie)(nil), DieMut: (*dieauthorizationv1.ConditionsAwareDecisionDieMut)(nil)},
 }}
 
 // uid is an identifier for the individual request/response.
@@ -154,14 +248,16 @@ var authorizationConditionsResponseFields = &diefields.Table[*authorizationCondi
 // AuthorizationConditionsReview.
 // It is possible that the same request content (except uid) is sent to the
 // authorizer multiple times.
-func (d *AuthorizationConditionsResponseDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, authorizationConditionsResponseFields.Get().UID)
+func (d *AuthorizationConditionsResponseDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsResponseFields, 0)
+	return v
 }
 
 // decision contains the authorizer's decision after seeing the data.
 // Currently, this must return an unconditional decision, that is, one of {Allow, Deny, NoOpinion}.
 func (d *AuthorizationConditionsResponseDie) Decision() *dieauthorizationv1.ConditionsAwareDecisionDie {
-	return diefields.Child(d, authorizationConditionsResponseFields.Get().Decision)
+	return diefields.Child(d, &authorizationConditionsResponseFields, 1).(*dieauthorizationv1.ConditionsAwareDecisionDie)
 }
 
 // uid is an identifier for the individual request/response.
@@ -169,14 +265,16 @@ func (d *AuthorizationConditionsResponseDie) Decision() *dieauthorizationv1.Cond
 // AuthorizationConditionsReview.
 // It is possible that the same request content (except uid) is sent to the
 // authorizer multiple times.
-func (d *AuthorizationConditionsResponseDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, authorizationConditionsResponseFields.Get().UID)
+func (d *AuthorizationConditionsResponseDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsResponseFields, 0)
+	return v
 }
 
 // decision contains the authorizer's decision after seeing the data.
 // Currently, this must return an unconditional decision, that is, one of {Allow, Deny, NoOpinion}.
 func (d *AuthorizationConditionsResponseDieMut) Decision() *dieauthorizationv1.ConditionsAwareDecisionDieMut {
-	return diefields.ChildMut(d, authorizationConditionsResponseFields.Get().Decision)
+	return diefields.ChildMut(d, &authorizationConditionsResponseFields, 1).(*dieauthorizationv1.ConditionsAwareDecisionDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -187,7 +285,7 @@ func (d *AuthorizationConditionsResponseDieMut) Decision() *dieauthorizationv1.C
 // AuthorizationConditionsReviewDie is immutable: it reads.
 // [AuthorizationConditionsReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type AuthorizationConditionsReviewDie struct {
-	diebase.DieObjectBase[*AuthorizationConditionsReview, *AuthorizationConditionsReviewDie, *AuthorizationConditionsReviewDieMut]
+	diebase.DieBase[*AuthorizationConditionsReview, *AuthorizationConditionsReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -195,39 +293,279 @@ type AuthorizationConditionsReviewDie struct {
 
 // AuthorizationConditionsReviewDieMut is the mutable die of [AuthorizationConditionsReview]: see [AuthorizationConditionsReviewDie].
 type AuthorizationConditionsReviewDieMut struct {
-	diebase.DieObjectMutBase[*AuthorizationConditionsReview, *AuthorizationConditionsReviewDie, *AuthorizationConditionsReviewDieMut]
+	diebase.DieMutBase[*AuthorizationConditionsReview, *AuthorizationConditionsReviewDie]
 }
 
-func (*AuthorizationConditionsReviewDie) DieFrom(b diebase.DieBase[*AuthorizationConditionsReview, *AuthorizationConditionsReviewDie, *AuthorizationConditionsReviewDieMut]) *AuthorizationConditionsReviewDie {
-	return &AuthorizationConditionsReviewDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *AuthorizationConditionsReviewDie) DieStamp(fn func(m *AuthorizationConditionsReviewDieMut)) *AuthorizationConditionsReviewDie {
+	m, out := new(AuthorizationConditionsReviewDieMut), new(AuthorizationConditionsReviewDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*AuthorizationConditionsReviewDieMut) DieFrom(b diebase.DieMutBase[*AuthorizationConditionsReview, *AuthorizationConditionsReviewDie, *AuthorizationConditionsReviewDieMut]) *AuthorizationConditionsReviewDieMut {
-	return &AuthorizationConditionsReviewDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *AuthorizationConditionsReviewDie) DieMutable() *AuthorizationConditionsReviewDieMut {
+	m := new(AuthorizationConditionsReviewDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var AuthorizationConditionsReviewBlank = diebase.BlankOf[AuthorizationConditionsReview, *AuthorizationConditionsReviewDie, *AuthorizationConditionsReviewDieMut](AuthorizationConditionsReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1alpha1", Kind: "AuthorizationConditionsReview"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type authorizationConditionsReviewFieldsTable struct {
-	Kind       diefields.Field[*AuthorizationConditionsReview, string]
-	APIVersion diefields.Field[*AuthorizationConditionsReview, string]
-	Metadata   diefields.Struct[*AuthorizationConditionsReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Request    diefields.Struct[*AuthorizationConditionsReview, *AuthorizationConditionsRequestDie, *AuthorizationConditionsRequestDieMut]
-	Response   diefields.Struct[*AuthorizationConditionsReview, *AuthorizationConditionsResponseDie, *AuthorizationConditionsResponseDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *AuthorizationConditionsReviewDie) Equal(o *AuthorizationConditionsReviewDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var authorizationConditionsReviewFields = &diefields.Table[*authorizationConditionsReviewFieldsTable]{Build: func() (f *authorizationConditionsReviewFieldsTable) {
-	f = new(authorizationConditionsReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*AuthorizationConditionsReview, string]("kind")
-	f.APIVersion = diefields.NewField[*AuthorizationConditionsReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*AuthorizationConditionsReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Request = diefields.NewStruct[*AuthorizationConditionsReview, *AuthorizationConditionsRequestDie, *AuthorizationConditionsRequestDieMut]("request")
-	f.Response = diefields.NewStruct[*AuthorizationConditionsReview, *AuthorizationConditionsResponseDie, *AuthorizationConditionsResponseDieMut]("response")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *AuthorizationConditionsReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *AuthorizationConditionsReviewDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *AuthorizationConditionsReviewDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *AuthorizationConditionsReviewDie) DeepCopyObject() runtime.Object {
+	return diebase.DeepCopy(d)
+}
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *AuthorizationConditionsReviewDie) GetObjectMeta() metav1.Object { return d }
+func (d *AuthorizationConditionsReviewDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *AuthorizationConditionsReviewDie) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetName() string  { return diebase.MetadataOf(d).GetName() }
+func (d *AuthorizationConditionsReviewDie) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *AuthorizationConditionsReviewDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *AuthorizationConditionsReviewDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *AuthorizationConditionsReviewDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *AuthorizationConditionsReviewDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *AuthorizationConditionsReviewDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *AuthorizationConditionsReviewDie) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *AuthorizationConditionsReviewDie) SetSelfLink(v string) {
+	diebase.MetadataOf(d).SetSelfLink(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *AuthorizationConditionsReviewDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *AuthorizationConditionsReviewDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *AuthorizationConditionsReviewDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *AuthorizationConditionsReviewDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *AuthorizationConditionsReviewDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *AuthorizationConditionsReviewDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *AuthorizationConditionsReviewDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *AuthorizationConditionsReviewDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*AuthorizationConditionsReviewDie) DieValue(*AuthorizationConditionsReview) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *AuthorizationConditionsReviewDieMut) DieStamp(fn func(m *AuthorizationConditionsReviewDieMut)) *AuthorizationConditionsReviewDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *AuthorizationConditionsReviewDieMut) DieReadOnly() *AuthorizationConditionsReviewDie {
+	out := new(AuthorizationConditionsReviewDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *AuthorizationConditionsReviewDieMut) Equal(o *AuthorizationConditionsReviewDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *AuthorizationConditionsReviewDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *AuthorizationConditionsReviewDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *AuthorizationConditionsReviewDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *AuthorizationConditionsReviewDieMut) DeepCopyObject() runtime.Object {
+	return diebase.DeepCopy(d)
+}
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *AuthorizationConditionsReviewDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *AuthorizationConditionsReviewDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetName() string {
+	return diebase.MetadataOf(d).GetName()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *AuthorizationConditionsReviewDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetUID() types.UID {
+	return diebase.MetadataOf(d).GetUID()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *AuthorizationConditionsReviewDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetSelfLink(v string) {
+	diebase.MetadataOf(d).SetSelfLink(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*AuthorizationConditionsReviewDieMut) DieValue(*AuthorizationConditionsReview) {}
+
+var AuthorizationConditionsReviewBlank = diebase.BlankOf(new(AuthorizationConditionsReviewDie), AuthorizationConditionsReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1alpha1", Kind: "AuthorizationConditionsReview"}})
+
+var authorizationConditionsReviewFields = diefields.Table{Of: (*AuthorizationConditionsReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "request", Kind: diefields.Struct, Die: (*AuthorizationConditionsRequestDie)(nil), DieMut: (*AuthorizationConditionsRequestDieMut)(nil)},
+	{Wire: "response", Kind: diefields.Struct, Die: (*AuthorizationConditionsResponseDie)(nil), DieMut: (*AuthorizationConditionsResponseDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -235,33 +573,37 @@ var authorizationConditionsReviewFields = &diefields.Table[*authorizationConditi
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AuthorizationConditionsReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, authorizationConditionsReviewFields.Get().Kind)
+func (d *AuthorizationConditionsReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AuthorizationConditionsReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, authorizationConditionsReviewFields.Get().APIVersion)
+func (d *AuthorizationConditionsReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
 // In AuthorizationConditionsReview, it must be an empty struct.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *AuthorizationConditionsReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, authorizationConditionsReviewFields.Get().Metadata)
+	return diefields.Child(d, &authorizationConditionsReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // request describes the attributes for the authorization conditions request.
 func (d *AuthorizationConditionsReviewDie) Request() *AuthorizationConditionsRequestDie {
-	return diefields.Child(d, authorizationConditionsReviewFields.Get().Request)
+	return diefields.Child(d, &authorizationConditionsReviewFields, 3).(*AuthorizationConditionsRequestDie)
 }
 
 // response describes the attributes for the authorization conditions response.
 func (d *AuthorizationConditionsReviewDie) Response() *AuthorizationConditionsResponseDie {
-	return diefields.Child(d, authorizationConditionsReviewFields.Get().Response)
+	return diefields.Child(d, &authorizationConditionsReviewFields, 4).(*AuthorizationConditionsResponseDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -269,33 +611,37 @@ func (d *AuthorizationConditionsReviewDie) Response() *AuthorizationConditionsRe
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AuthorizationConditionsReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, authorizationConditionsReviewFields.Get().Kind)
+func (d *AuthorizationConditionsReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AuthorizationConditionsReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, authorizationConditionsReviewFields.Get().APIVersion)
+func (d *AuthorizationConditionsReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
 // In AuthorizationConditionsReview, it must be an empty struct.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *AuthorizationConditionsReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, authorizationConditionsReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &authorizationConditionsReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // request describes the attributes for the authorization conditions request.
 func (d *AuthorizationConditionsReviewDieMut) Request() *AuthorizationConditionsRequestDieMut {
-	return diefields.ChildMut(d, authorizationConditionsReviewFields.Get().Request)
+	return diefields.ChildMut(d, &authorizationConditionsReviewFields, 3).(*AuthorizationConditionsRequestDieMut)
 }
 
 // response describes the attributes for the authorization conditions response.
 func (d *AuthorizationConditionsReviewDieMut) Response() *AuthorizationConditionsResponseDieMut {
-	return diefields.ChildMut(d, authorizationConditionsReviewFields.Get().Response)
+	return diefields.ChildMut(d, &authorizationConditionsReviewFields, 4).(*AuthorizationConditionsResponseDieMut)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -360,8 +706,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authorization/v1alpha1",
 	},
 	Tables: func() {
-		authorizationConditionsRequestFields.Get()
-		authorizationConditionsResponseFields.Get()
-		authorizationConditionsReviewFields.Get()
+		authorizationConditionsRequestFields.Build()
+		authorizationConditionsResponseFields.Build()
+		authorizationConditionsReviewFields.Build()
 	},
 })

@@ -200,11 +200,10 @@ func newTransform[S, V any](t Transform[S, V]) *core.Transform {
 // source checks first. Reading a location it doesn't bind reads as absent.
 // Every location of a die that isn't a jig is bound.
 func IsBound(l base.Located) bool {
-	r, ok := l.(interface{ DieRoot() base.Die })
-	if !ok {
-		return false
+	h, _, ok := core.StateOf(l)
+	if r, handle := l.(interface{ DieRoot() base.Die }); handle {
+		h, _, ok = core.StateOf(r.DieRoot())
 	}
-	h, _, ok := core.StateOf(r.DieRoot())
 	return ok && h.Bound(l.DiePath())
 }
 

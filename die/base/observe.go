@@ -20,17 +20,18 @@ import (
 	"reflect"
 
 	"reconciler.io/dies/v2/die/internal/core"
+	"reconciler.io/dies/v2/die/internal/dies"
 	"reconciler.io/dies/v2/die/internal/refs"
 )
 
-// Observers: a die can be observed, with DieObserve, at a location within
-// it, its target, with die.ObserveAt, or a list map's elements, with its
-// DieObserveEach. The observer is called after each mutation that changes
-// the target, with a mutable handle to the target, within the die as the
-// mutation left it, and the change, a [Change]: immutable forms of the
-// target as the observer last saw it, and now. The handle's DieRoot is the
-// mutated die, so the observer may write anywhere in it, as well as at its
-// target.
+// Observers: a die can be observed, with Observe and ObserveMut, at a
+// location within it, its target, with die.ObserveAt, or a list map's
+// elements, with its DieObserveEach. The observer is called after each
+// mutation that changes the target, with a mutable handle to the target,
+// within the die as the mutation left it, and the change, a [Change]:
+// immutable forms of the target as the observer last saw it, and now. The
+// handle's DieRoot is the mutated die, so the observer may write anywhere in
+// it, as well as at its target.
 //
 // What an observer writes notifies the die's other observers, so observers
 // cascade: an observer of A writing B calls the observers of B, and so on.
@@ -42,14 +43,14 @@ import (
 //
 // Observers are notified as each write is made, so they see a change written
 // in parts, such as a condition's status and then its reason, part by part.
-// Within [DieMutBase.DieStampAtomic] they are notified as each of its
-// functions returns, of what it wrote.
+// Within [StampMutAtomic] they are notified as each of its functions returns,
+// of what it wrote.
 //
 // An observer can't fail, as a write can't: a write it makes that the die
 // can't hold panics, as any write does, through the write that called it.
 // What was written before is kept: nothing is rolled back implicitly. To
 // make writes and what they cause commit or roll back together, write them
-// within DieStampAtomic, whose fns draw the boundary: a fn that returns nil
+// within an atomic stamp, whose fns draw the boundary: a fn that returns nil
 // commits, and one that returns an error, or panics, rolls back the stamp.
 //
 // Observers are kept by the die and every die derived from it: its stamps,
@@ -92,29 +93,40 @@ func Observers(d Die) []ObserverInfo {
 	return out
 }
 
-// DieObserve returns a copy of the die observed, as [DieMutBase.DieObserve]
+// Observe returns a copy of an immutable root die, observed as [ObserveMut]
 // observes a mutable die. An immutable die doesn't change, so its observers
 // are called within the dies derived from it that do, such as within
-// [DieBase.DieStamp].
+// [DieOf.DieStamp].
 //
 // It panics on a die within another, or a jig, whose copy would be detached
 // from what it is within: observe a part of an immutable root within a stamp
-// of the root, root.DieStamp(func(m M) { m.Status().DieObserve(fn) }).
-func (b *DieBase[P, D, M]) DieObserve(fn func(m M, c Change[D])) D {
-	return observeCopy[P, D, M](b, "DieObserve", func(h *core.Holder) { observeSelf[P, D, M](h, nil, fn) })
+// of the root, root.DieStamp(func(m M) { ObserveMut(m.Status(), fn) }).
+func Observe[D stampable[M], M MutableDie](d D, fn func(m M, c Change[D])) D {
+	r := mustRef(d)
+	switch {
+	case len(r.At) > 0:
+		panic(core.Errorf("die: Observe on an immutable die at %s would observe a detached copy; observe it within a stamp of its root, as a mutable die", r.At))
+	case r.H.View != nil:
+		panic(core.Errorf("die: Observe on an immutable jig would observe a detached copy; observe the jig's source, or a mutable jig"))
+	}
+	h := core.Must(r.CopyOf(false))
+	observed := dies.Wrap[D](h, nil)
+	observe[D, M](r.T, h, nil, fn)
+	return observed
 }
 
-// DieObserve observes the die: fn is called after each mutation that changes
-// its value, with the die, mutable, as the mutation left it, and the change,
-// as immutable dies. It is called on this die and the dies derived from it.
-// A die within another, such as m.Status(), shares its root's state, so it
-// observes that part of the root.
-func (b *DieMutBase[P, D, M]) DieObserve(fn func(m M, c Change[D])) {
-	observeSelf[P, D, M](hold[P](&b.state), b.at, fn)
+// ObserveMut observes a mutable die: fn is called after each mutation that
+// changes its value, with the die, mutable, as the mutation left it, and the
+// change, as immutable dies. It is called on this die and the dies derived
+// from it. A die within another, such as m.Status(), shares its root's state,
+// so it observes that part of the root.
+func ObserveMut[M readable[D], D ImmutableDie](m M, fn func(m M, c Change[D])) {
+	r := mustRef(m)
+	observe[D, M](r.T, r.H, r.At, fn)
 }
 
-func observeSelf[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at Path, fn func(m M, c Change[D])) {
-	t := elem[P]()
+// observe registers an observer of the die at a location on its holder.
+func observe[D ImmutableDie, M MutableDie](t reflect.Type, h *core.Holder, at Path, fn func(m M, c Change[D])) {
 	core.Check(h.Observe(&core.Observer{
 		At:     at,
 		Target: at,
@@ -122,25 +134,10 @@ func observeSelf[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at 
 			return refs.Ref{H: h, At: at, T: t}.Value()
 		},
 		Fn: func(h *core.Holder, at Path, d core.Delta) error {
-			fn(wrapMut[P, D, M](h, at), Change[D]{Before: wrap[P, D, M](d.Was, at), After: wrap[P, D, M](d.Now, at)})
+			fn(dies.Wrap[M](h, at), Change[D]{Before: dies.Wrap[D](d.Was, at), After: dies.Wrap[D](d.Now, at)})
 			return nil
 		},
 	}))
-}
-
-// observeCopy returns a copy of an immutable root, observed by register.
-func observeCopy[P any, D dieP[P, D, M], M dieMutP[P, D, M]](b *DieBase[P, D, M], method string, register func(h *core.Holder)) D {
-	r := ref[P](&b.state)
-	switch {
-	case len(r.At) > 0:
-		panic(core.Errorf("die: %s on an immutable die at %s would observe a detached copy; observe it within a stamp of its root, as a mutable die", method, r.At))
-	case r.H.View != nil:
-		panic(core.Errorf("die: %s on an immutable jig would observe a detached copy; observe the jig's source, or a mutable jig", method))
-	}
-	h := core.Must(r.CopyOf(false))
-	d := wrap[P, D, M](h, nil)
-	register(h)
-	return d
 }
 
 func init() {
@@ -148,7 +145,9 @@ func init() {
 	// frozen state an observer's change holds
 	core.ReadOnly = func(d any) any {
 		if m, ok := d.(MutableDie); ok {
-			return m.dieImmutableAny(true)
+			r := mustRef(m)
+			_, _, t := m.dieImmutableState()
+			return dies.New(t, r.H, r.At)
 		}
 		return d
 	}

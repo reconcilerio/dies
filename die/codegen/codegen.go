@@ -235,16 +235,24 @@ func Object(t reflect.Type, apiVersion, kind string) {
 	core.SetIdentity(t, apiVersion, kind)
 }
 
-// TypedBlank returns a blank with its type metadata tared into its base,
-// for the dies of object types whose type metadata isn't an inline TypeMeta,
-// which a literal can't set. It panics if the metadata can't be written, as
-// a broken die definition does.
-func TypedBlank[T any, D base.DieOf[T, D, M], M fields.DieTypedMutOf[T, D, M]](apiVersion, kind string) D {
-	return base.Blank[T, D, M]().DieStamp(func(m M) {
-		m.APIVersion().Set(apiVersion)
-		m.Kind().Set(kind)
-		base.Tare(m)
+// TypedBlank makes d, a new die, a blank with its type metadata tared into
+// its base, and returns it, for the dies of object types whose type metadata
+// isn't an inline TypeMeta, which a literal can't set. It panics if the
+// metadata can't be written, as a broken die definition does.
+func TypedBlank[D base.ImmutableDie](d D, apiVersion, kind string) D {
+	typedBlank(d, apiVersion, kind)
+	return d
+}
+
+func typedBlank(d base.ImmutableDie, apiVersion, kind string) {
+	m := base.MutableOf(base.BlankOf(d, nil))
+	typed := m.(interface {
+		APIVersion() *fields.StringValueMut
+		Kind() *fields.StringValueMut
 	})
+	typed.APIVersion().Set(apiVersion)
+	typed.Kind().Set(kind)
+	base.CopyTo(base.Tare(m), d)
 }
 
 // Annotate supplies die tags, keyed by Go field name, for a type whose

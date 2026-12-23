@@ -125,10 +125,9 @@ type TypedClient[O Object] interface {
 	// Apply applies an apply configuration by server-side apply, with the
 	// field owner given by [FieldOwner], and returns the object as applied,
 	// as a new O, of the mold of the die the configuration is of, if it is
-	// an O. The configuration is any, such as a die's intent, from its
-	// DieReleaseApplyConfiguration or die.ReleaseApplyConfiguration. Its
-	// kind, namespace and name are of the object it applies, and its kind
-	// must be the request's.
+	// an O. The configuration is any, such as a die's intent, from
+	// die.ReleaseApplyConfiguration. Its kind, namespace and name are of the
+	// object it applies, and its kind must be the request's.
 	Apply(ctx context.Context, ac runtime.ApplyConfiguration, opts ...PatchOption) (O, error)
 	// Delete deletes the object of a key. [Preconditions] or
 	// [PreconditionsOf] make it conditional on its uid or resourceVersion.

@@ -75,8 +75,8 @@ func TestDieFeedApplyPatchRoundTrips(t *testing.T) {
 		t.Fatal(err)
 	}
 	sameJSON(t, got, want)
-	if !reflect.DeepEqual(*fed.DieRelease(), *applied(t).DieRelease()) {
-		t.Errorf("fed value %+v", *fed.DieRelease())
+	if !reflect.DeepEqual(*die.Release(fed), *die.Release(applied(t))) {
+		t.Errorf("fed value %+v", *die.Release(fed))
 	}
 }
 
@@ -96,7 +96,7 @@ func TestDieFeedApplyPatchOverAValue(t *testing.T) {
 		"spec": {"replicas": 5, "minReadySeconds": null, "futureField": "ignored"}
 	}`)))
 	if fed.Spec().Replicas().Get() != 5 || fed.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" {
-		t.Errorf("fed %+v", fed.DieRelease().Spec)
+		t.Errorf("fed %+v", die.Release(fed).Spec)
 	}
 	intent := die.Intent(fed)
 	if strings.Contains(intent, "paused") || !strings.Contains(intent, "set .spec.replicas = 5") || !strings.Contains(intent, "clear .spec.minReadySeconds") {
@@ -139,8 +139,8 @@ func TestDieFeedMergePatchRoundTrips(t *testing.T) {
 		t.Fatal(err)
 	}
 	sameJSON(t, got, want)
-	if !reflect.DeepEqual(*fed.DieRelease(), *update.DieRelease()) {
-		t.Errorf("fed:\n%+v\nupdate:\n%+v", *fed.DieRelease(), *update.DieRelease())
+	if !reflect.DeepEqual(*die.Release(fed), *die.Release(update)) {
+		t.Errorf("fed:\n%+v\nupdate:\n%+v", *die.Release(fed), *die.Release(update))
 	}
 }
 

@@ -21,6 +21,7 @@ package v1_test
 import (
 	autoscalingv1 "k8s.io/api/autoscaling/v1"
 	dieautoscalingv1 "reconciler.io/dies/apis/v2/autoscaling/v1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -59,12 +60,48 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dieautoscalingv1.HorizontalPodAutoscaler, *dieautoscalingv1.HorizontalPodAutoscalerDie, *dieautoscalingv1.HorizontalPodAutoscalerDieMut]    = (*dieautoscalingv1.HorizontalPodAutoscalerDie)(nil)
-	_ diefields.DieObjectMutOf[dieautoscalingv1.HorizontalPodAutoscaler, *dieautoscalingv1.HorizontalPodAutoscalerDie, *dieautoscalingv1.HorizontalPodAutoscalerDieMut] = (*dieautoscalingv1.HorizontalPodAutoscalerDieMut)(nil)
-	_ diefields.DieObjectOf[dieautoscalingv1.Scale, *dieautoscalingv1.ScaleDie, *dieautoscalingv1.ScaleDieMut]                                                          = (*dieautoscalingv1.ScaleDie)(nil)
-	_ diefields.DieObjectMutOf[dieautoscalingv1.Scale, *dieautoscalingv1.ScaleDie, *dieautoscalingv1.ScaleDieMut]                                                       = (*dieautoscalingv1.ScaleDieMut)(nil)
-	_ dielists.DieListOf[*dieautoscalingv1.HorizontalPodAutoscalerDie]                                                                                                  = (*dieautoscalingv1.HorizontalPodAutoscalerListDie)(nil)
-	_ dielists.DieListOf[*dieautoscalingv1.HorizontalPodAutoscalerDieMut]                                                                                               = (*dieautoscalingv1.HorizontalPodAutoscalerListDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.ContainerResourceMetricSource, *dieautoscalingv1.ContainerResourceMetricSourceDie, *dieautoscalingv1.ContainerResourceMetricSourceDieMut]             = (*dieautoscalingv1.ContainerResourceMetricSourceDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.ContainerResourceMetricSource, *dieautoscalingv1.ContainerResourceMetricSourceDie, *dieautoscalingv1.ContainerResourceMetricSourceDieMut]          = (*dieautoscalingv1.ContainerResourceMetricSourceDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.ContainerResourceMetricStatus, *dieautoscalingv1.ContainerResourceMetricStatusDie, *dieautoscalingv1.ContainerResourceMetricStatusDieMut]             = (*dieautoscalingv1.ContainerResourceMetricStatusDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.ContainerResourceMetricStatus, *dieautoscalingv1.ContainerResourceMetricStatusDie, *dieautoscalingv1.ContainerResourceMetricStatusDieMut]          = (*dieautoscalingv1.ContainerResourceMetricStatusDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.CrossVersionObjectReference, *dieautoscalingv1.CrossVersionObjectReferenceDie, *dieautoscalingv1.CrossVersionObjectReferenceDieMut]                   = (*dieautoscalingv1.CrossVersionObjectReferenceDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.CrossVersionObjectReference, *dieautoscalingv1.CrossVersionObjectReferenceDie, *dieautoscalingv1.CrossVersionObjectReferenceDieMut]                = (*dieautoscalingv1.CrossVersionObjectReferenceDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.ExternalMetricSource, *dieautoscalingv1.ExternalMetricSourceDie, *dieautoscalingv1.ExternalMetricSourceDieMut]                                        = (*dieautoscalingv1.ExternalMetricSourceDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.ExternalMetricSource, *dieautoscalingv1.ExternalMetricSourceDie, *dieautoscalingv1.ExternalMetricSourceDieMut]                                     = (*dieautoscalingv1.ExternalMetricSourceDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.ExternalMetricStatus, *dieautoscalingv1.ExternalMetricStatusDie, *dieautoscalingv1.ExternalMetricStatusDieMut]                                        = (*dieautoscalingv1.ExternalMetricStatusDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.ExternalMetricStatus, *dieautoscalingv1.ExternalMetricStatusDie, *dieautoscalingv1.ExternalMetricStatusDieMut]                                     = (*dieautoscalingv1.ExternalMetricStatusDieMut)(nil)
+	_ diefields.DieObjectOf[dieautoscalingv1.HorizontalPodAutoscaler, *dieautoscalingv1.HorizontalPodAutoscalerDie, *dieautoscalingv1.HorizontalPodAutoscalerDieMut]                       = (*dieautoscalingv1.HorizontalPodAutoscalerDie)(nil)
+	_ diefields.DieObjectMutOf[dieautoscalingv1.HorizontalPodAutoscaler, *dieautoscalingv1.HorizontalPodAutoscalerDie, *dieautoscalingv1.HorizontalPodAutoscalerDieMut]                    = (*dieautoscalingv1.HorizontalPodAutoscalerDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.HorizontalPodAutoscalerCondition, *dieautoscalingv1.HorizontalPodAutoscalerConditionDie, *dieautoscalingv1.HorizontalPodAutoscalerConditionDieMut]    = (*dieautoscalingv1.HorizontalPodAutoscalerConditionDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.HorizontalPodAutoscalerCondition, *dieautoscalingv1.HorizontalPodAutoscalerConditionDie, *dieautoscalingv1.HorizontalPodAutoscalerConditionDieMut] = (*dieautoscalingv1.HorizontalPodAutoscalerConditionDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.HorizontalPodAutoscalerSpec, *dieautoscalingv1.HorizontalPodAutoscalerSpecDie, *dieautoscalingv1.HorizontalPodAutoscalerSpecDieMut]                   = (*dieautoscalingv1.HorizontalPodAutoscalerSpecDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.HorizontalPodAutoscalerSpec, *dieautoscalingv1.HorizontalPodAutoscalerSpecDie, *dieautoscalingv1.HorizontalPodAutoscalerSpecDieMut]                = (*dieautoscalingv1.HorizontalPodAutoscalerSpecDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.HorizontalPodAutoscalerStatus, *dieautoscalingv1.HorizontalPodAutoscalerStatusDie, *dieautoscalingv1.HorizontalPodAutoscalerStatusDieMut]             = (*dieautoscalingv1.HorizontalPodAutoscalerStatusDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.HorizontalPodAutoscalerStatus, *dieautoscalingv1.HorizontalPodAutoscalerStatusDie, *dieautoscalingv1.HorizontalPodAutoscalerStatusDieMut]          = (*dieautoscalingv1.HorizontalPodAutoscalerStatusDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.MetricSpec, *dieautoscalingv1.MetricSpecDie, *dieautoscalingv1.MetricSpecDieMut]                                                                      = (*dieautoscalingv1.MetricSpecDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.MetricSpec, *dieautoscalingv1.MetricSpecDie, *dieautoscalingv1.MetricSpecDieMut]                                                                   = (*dieautoscalingv1.MetricSpecDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.MetricStatus, *dieautoscalingv1.MetricStatusDie, *dieautoscalingv1.MetricStatusDieMut]                                                                = (*dieautoscalingv1.MetricStatusDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.MetricStatus, *dieautoscalingv1.MetricStatusDie, *dieautoscalingv1.MetricStatusDieMut]                                                             = (*dieautoscalingv1.MetricStatusDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.ObjectMetricSource, *dieautoscalingv1.ObjectMetricSourceDie, *dieautoscalingv1.ObjectMetricSourceDieMut]                                              = (*dieautoscalingv1.ObjectMetricSourceDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.ObjectMetricSource, *dieautoscalingv1.ObjectMetricSourceDie, *dieautoscalingv1.ObjectMetricSourceDieMut]                                           = (*dieautoscalingv1.ObjectMetricSourceDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.ObjectMetricStatus, *dieautoscalingv1.ObjectMetricStatusDie, *dieautoscalingv1.ObjectMetricStatusDieMut]                                              = (*dieautoscalingv1.ObjectMetricStatusDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.ObjectMetricStatus, *dieautoscalingv1.ObjectMetricStatusDie, *dieautoscalingv1.ObjectMetricStatusDieMut]                                           = (*dieautoscalingv1.ObjectMetricStatusDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.PodsMetricSource, *dieautoscalingv1.PodsMetricSourceDie, *dieautoscalingv1.PodsMetricSourceDieMut]                                                    = (*dieautoscalingv1.PodsMetricSourceDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.PodsMetricSource, *dieautoscalingv1.PodsMetricSourceDie, *dieautoscalingv1.PodsMetricSourceDieMut]                                                 = (*dieautoscalingv1.PodsMetricSourceDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.PodsMetricStatus, *dieautoscalingv1.PodsMetricStatusDie, *dieautoscalingv1.PodsMetricStatusDieMut]                                                    = (*dieautoscalingv1.PodsMetricStatusDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.PodsMetricStatus, *dieautoscalingv1.PodsMetricStatusDie, *dieautoscalingv1.PodsMetricStatusDieMut]                                                 = (*dieautoscalingv1.PodsMetricStatusDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.ResourceMetricSource, *dieautoscalingv1.ResourceMetricSourceDie, *dieautoscalingv1.ResourceMetricSourceDieMut]                                        = (*dieautoscalingv1.ResourceMetricSourceDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.ResourceMetricSource, *dieautoscalingv1.ResourceMetricSourceDie, *dieautoscalingv1.ResourceMetricSourceDieMut]                                     = (*dieautoscalingv1.ResourceMetricSourceDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.ResourceMetricStatus, *dieautoscalingv1.ResourceMetricStatusDie, *dieautoscalingv1.ResourceMetricStatusDieMut]                                        = (*dieautoscalingv1.ResourceMetricStatusDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.ResourceMetricStatus, *dieautoscalingv1.ResourceMetricStatusDie, *dieautoscalingv1.ResourceMetricStatusDieMut]                                     = (*dieautoscalingv1.ResourceMetricStatusDieMut)(nil)
+	_ diefields.DieObjectOf[dieautoscalingv1.Scale, *dieautoscalingv1.ScaleDie, *dieautoscalingv1.ScaleDieMut]                                                                             = (*dieautoscalingv1.ScaleDie)(nil)
+	_ diefields.DieObjectMutOf[dieautoscalingv1.Scale, *dieautoscalingv1.ScaleDie, *dieautoscalingv1.ScaleDieMut]                                                                          = (*dieautoscalingv1.ScaleDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.ScaleSpec, *dieautoscalingv1.ScaleSpecDie, *dieautoscalingv1.ScaleSpecDieMut]                                                                         = (*dieautoscalingv1.ScaleSpecDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.ScaleSpec, *dieautoscalingv1.ScaleSpecDie, *dieautoscalingv1.ScaleSpecDieMut]                                                                      = (*dieautoscalingv1.ScaleSpecDieMut)(nil)
+	_ diebase.DieOf[dieautoscalingv1.ScaleStatus, *dieautoscalingv1.ScaleStatusDie, *dieautoscalingv1.ScaleStatusDieMut]                                                                   = (*dieautoscalingv1.ScaleStatusDie)(nil)
+	_ diebase.DieMutOf[dieautoscalingv1.ScaleStatus, *dieautoscalingv1.ScaleStatusDie, *dieautoscalingv1.ScaleStatusDieMut]                                                                = (*dieautoscalingv1.ScaleStatusDieMut)(nil)
+	_ dielists.DieListOf[*dieautoscalingv1.HorizontalPodAutoscalerDie]                                                                                                                     = (*dieautoscalingv1.HorizontalPodAutoscalerListDie)(nil)
+	_ dielists.DieListOf[*dieautoscalingv1.HorizontalPodAutoscalerDieMut]                                                                                                                  = (*dieautoscalingv1.HorizontalPodAutoscalerListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

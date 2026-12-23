@@ -27,8 +27,8 @@ import (
 // ApplyConfiguration is a die's intent as an apply configuration, for clients
 // that take one, such as controller-runtime's client.Apply: what
 // [ReleaseApplyPatch] sends, the object's identity included. Every root
-// object die releases one, as an [ApplyConfigurationOf] its type, from its
-// DieReleaseApplyConfiguration.
+// object die releases one, as an [ApplyConfigurationOf] its type, from
+// [ReleaseApplyConfiguration].
 //
 // It is the intent when it was made, not after. A client decodes what the
 // server returns into it; its Result has that, and an ApplyConfigurationOf's
@@ -38,7 +38,7 @@ type ApplyConfiguration = base.ApplyConfiguration
 // ApplyConfigurationOf is the apply configuration of a die of type D, whose
 // result, once a client has decoded it, is a D, from its Applied:
 //
-//	ac := d.DieMustReleaseApplyConfiguration()
+//	ac := die.MustReleaseApplyConfiguration(d)
 //	if err := c.Apply(ctx, ac, client.FieldOwner("me")); err != nil { ... }
 //	d = ac.MustApplied()
 //
@@ -49,8 +49,10 @@ type ApplyConfiguration = base.ApplyConfiguration
 type ApplyConfigurationOf[D Die] = base.ApplyConfigurationOf[D]
 
 // ReleaseApplyConfiguration returns a root die's intent as an apply
-// configuration, or the part of it scopes keep, as [ReleaseApplyPatch] does,
-// as an object die's DieReleaseApplyConfiguration does. It returns an error
+// configuration, what an apply sends, the object's identity included, or the
+// part of it scopes keep, such as die.Subresource("status"), as
+// [ReleaseApplyPatch] does. Once a client has applied it, its Applied is the
+// object the server returned, as a D, mutable if d is. It returns an error
 // for a die within another.
 func ReleaseApplyConfiguration[D Die](d D, scopes ...Scope) (*ApplyConfigurationOf[D], error) {
 	return base.ReleaseApplyConfiguration(d, scopes...)
@@ -66,8 +68,7 @@ func MustReleaseApplyConfiguration[D Die](d D, scopes ...Scope) *ApplyConfigurat
 // configuration's, of any type, such as the fields a manager owns that
 // client-go's Extract functions return: each value it sets becomes intent,
 // over the die's value. A nil apply configuration clears the intent. The die
-// is mutable, and changed in place, as a mutable object die's
-// DieFeedApplyConfiguration does.
+// is mutable, and changed in place.
 func FeedApplyConfiguration(d MutableDie, ac any) error { return base.FeedApplyConfiguration(d, ac) }
 
 // ReleaseApplyConfigurationAs returns a root die's intent as an apply

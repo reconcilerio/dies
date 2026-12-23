@@ -116,12 +116,11 @@ func TestDiesConformToServerSchema(t *testing.T) {
 	objects := 0
 	for _, gvk := range sortedKinds(scheme) {
 		dieType := scheme.AllKnownTypes()[gvk]
-		release, ok := reflect.PointerTo(dieType).MethodByName("DieRelease")
+		d, ok := reflect.New(dieType).Interface().(base.Die)
 		if !ok || strings.HasSuffix(gvk.Kind, "List") {
 			continue
 		}
-		// DieRelease returns a pointer to a copy of the value
-		goType := release.Type.Out(0).Elem()
+		goType := base.RootType(d)
 		def := defs[definitionName(goType)]
 		if def == nil {
 			// not served, such as AdmissionReview, which is only a request

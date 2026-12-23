@@ -21,9 +21,11 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -42,7 +44,7 @@ import (
 // EndpointDie is immutable: it reads.
 // [EndpointDieMut], its mutable die, also writes, as DieStamp passes it.
 type EndpointDie struct {
-	diebase.DieBase[*Endpoint, *EndpointDie, *EndpointDieMut]
+	diebase.DieBase[*Endpoint, *EndpointDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,45 +52,76 @@ type EndpointDie struct {
 
 // EndpointDieMut is the mutable die of [Endpoint]: see [EndpointDie].
 type EndpointDieMut struct {
-	diebase.DieMutBase[*Endpoint, *EndpointDie, *EndpointDieMut]
+	diebase.DieMutBase[*Endpoint, *EndpointDie]
 }
 
-func (*EndpointDie) DieFrom(b diebase.DieBase[*Endpoint, *EndpointDie, *EndpointDieMut]) *EndpointDie {
-	return &EndpointDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EndpointDie) DieStamp(fn func(m *EndpointDieMut)) *EndpointDie {
+	m, out := new(EndpointDieMut), new(EndpointDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EndpointDieMut) DieFrom(b diebase.DieMutBase[*Endpoint, *EndpointDie, *EndpointDieMut]) *EndpointDieMut {
-	return &EndpointDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EndpointDie) DieMutable() *EndpointDieMut {
+	m := new(EndpointDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EndpointBlank = diebase.Blank[Endpoint, *EndpointDie, *EndpointDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EndpointDie) Equal(o *EndpointDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EndpointDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type endpointFieldsTable struct {
-	Addresses          diefields.ListField[*Endpoint, string, diefields.Value[string], diefields.ValueMut[string]]
-	Conditions         diefields.Struct[*Endpoint, *EndpointConditionsDie, *EndpointConditionsDieMut]
-	Hostname           diefields.Field[*Endpoint, *string]
-	TargetRef          diefields.Struct[*Endpoint, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	DeprecatedTopology diefields.MapField[*Endpoint, string, string]
-	NodeName           diefields.Field[*Endpoint, *string]
-	Zone               diefields.Field[*Endpoint, *string]
-	Hints              diefields.Struct[*Endpoint, *EndpointHintsDie, *EndpointHintsDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EndpointDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EndpointDie) DieValue(*Endpoint) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EndpointDieMut) DieStamp(fn func(m *EndpointDieMut)) *EndpointDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var endpointFields = &diefields.Table[*endpointFieldsTable]{Build: func() (f *endpointFieldsTable) {
-	f = new(endpointFieldsTable)
-	_ = annotated
-	f.Addresses = diefields.NewValueList[*Endpoint, string]("addresses")
-	f.Conditions = diefields.NewStruct[*Endpoint, *EndpointConditionsDie, *EndpointConditionsDieMut]("conditions")
-	f.Hostname = diefields.NewField[*Endpoint, *string]("hostname")
-	f.TargetRef = diefields.NewStruct[*Endpoint, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("targetRef")
-	f.DeprecatedTopology = diefields.NewMap[*Endpoint, string, string]("deprecatedTopology")
-	f.NodeName = diefields.NewField[*Endpoint, *string]("nodeName")
-	f.Zone = diefields.NewField[*Endpoint, *string]("zone")
-	f.Hints = diefields.NewStruct[*Endpoint, *EndpointHintsDie, *EndpointHintsDieMut]("hints")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EndpointDieMut) DieReadOnly() *EndpointDie {
+	out := new(EndpointDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EndpointDieMut) Equal(o *EndpointDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EndpointDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EndpointDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EndpointDieMut) DieValue(*Endpoint) {}
+
+var EndpointBlank = diebase.BlankOf(new(EndpointDie), nil)
+
+var endpointFields = diefields.Table{Of: (*Endpoint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "addresses", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "conditions", Kind: diefields.Struct, Die: (*EndpointConditionsDie)(nil), DieMut: (*EndpointConditionsDieMut)(nil)},
+	{Wire: "hostname", Type: (**string)(nil)},
+	{Wire: "targetRef", Kind: diefields.Struct, Die: (*diecorev1.ObjectReferenceDie)(nil), DieMut: (*diecorev1.ObjectReferenceDieMut)(nil)},
+	{Wire: "deprecatedTopology", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "nodeName", Type: (**string)(nil)},
+	{Wire: "zone", Type: (**string)(nil)},
+	{Wire: "hints", Kind: diefields.Struct, Die: (*EndpointHintsDie)(nil), DieMut: (*EndpointHintsDieMut)(nil)},
 }}
 
 // addresses of this endpoint. For EndpointSlices of addressType "IPv4" or "IPv6",
@@ -97,13 +130,13 @@ var endpointFields = &diefields.Table[*endpointFieldsTable]{Build: func() (f *en
 // address but no more than 100. EndpointSlices generated by the EndpointSlice
 // controller will always have exactly 1 address. No semantics are defined for
 // additional addresses beyond the first, and kube-proxy does not look at them.
-func (d *EndpointDie) Addresses() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, endpointFields.Get().Addresses)
+func (d *EndpointDie) Addresses() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &endpointFields, 0)}
 }
 
 // conditions contains information about the current status of the endpoint.
 func (d *EndpointDie) Conditions() *EndpointConditionsDie {
-	return diefields.Child(d, endpointFields.Get().Conditions)
+	return diefields.Child(d, &endpointFields, 1).(*EndpointConditionsDie)
 }
 
 // hostname of this endpoint. This field may be used by consumers of
@@ -111,14 +144,16 @@ func (d *EndpointDie) Conditions() *EndpointConditionsDie {
 // Multiple endpoints which use the same hostname should be considered
 // fungible (e.g. multiple A values in DNS). Must be lowercase and pass DNS
 // Label (RFC 1123) validation.
-func (d *EndpointDie) Hostname() diefields.Optional[string] {
-	return diefields.OptionalOf(d, endpointFields.Get().Hostname)
+func (d *EndpointDie) Hostname() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 2)
+	return v
 }
 
 // targetRef is a reference to a Kubernetes object that represents this
 // endpoint.
 func (d *EndpointDie) TargetRef() *diecorev1.ObjectReferenceDie {
-	return diefields.Child(d, endpointFields.Get().TargetRef)
+	return diefields.Child(d, &endpointFields, 3).(*diecorev1.ObjectReferenceDie)
 }
 
 // deprecatedTopology contains topology information part of the v1beta1
@@ -127,25 +162,31 @@ func (d *EndpointDie) TargetRef() *diecorev1.ObjectReferenceDie {
 // hold values, it is not writable through the v1 API, and any attempts to
 // write to it will be silently ignored. Topology information can be found
 // in the zone and nodeName fields instead.
-func (d *EndpointDie) DeprecatedTopology() *diefields.Map[string, string] {
-	return diefields.MapOf(d, endpointFields.Get().DeprecatedTopology)
+func (d *EndpointDie) DeprecatedTopology() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &endpointFields, 4)
+	return m
 }
 
 // nodeName represents the name of the Node hosting this endpoint. This can
 // be used to determine endpoints local to a Node.
-func (d *EndpointDie) NodeName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, endpointFields.Get().NodeName)
+func (d *EndpointDie) NodeName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 5)
+	return v
 }
 
 // zone is the name of the Zone this endpoint exists in.
-func (d *EndpointDie) Zone() diefields.Optional[string] {
-	return diefields.OptionalOf(d, endpointFields.Get().Zone)
+func (d *EndpointDie) Zone() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 6)
+	return v
 }
 
 // hints contains information associated with how an endpoint should be
 // consumed.
 func (d *EndpointDie) Hints() *EndpointHintsDie {
-	return diefields.Child(d, endpointFields.Get().Hints)
+	return diefields.Child(d, &endpointFields, 7).(*EndpointHintsDie)
 }
 
 // addresses of this endpoint. For EndpointSlices of addressType "IPv4" or "IPv6",
@@ -154,13 +195,13 @@ func (d *EndpointDie) Hints() *EndpointHintsDie {
 // address but no more than 100. EndpointSlices generated by the EndpointSlice
 // controller will always have exactly 1 address. No semantics are defined for
 // additional addresses beyond the first, and kube-proxy does not look at them.
-func (d *EndpointDieMut) Addresses() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, endpointFields.Get().Addresses)
+func (d *EndpointDieMut) Addresses() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &endpointFields, 0)}
 }
 
 // conditions contains information about the current status of the endpoint.
 func (d *EndpointDieMut) Conditions() *EndpointConditionsDieMut {
-	return diefields.ChildMut(d, endpointFields.Get().Conditions)
+	return diefields.ChildMut(d, &endpointFields, 1).(*EndpointConditionsDieMut)
 }
 
 // hostname of this endpoint. This field may be used by consumers of
@@ -168,14 +209,16 @@ func (d *EndpointDieMut) Conditions() *EndpointConditionsDieMut {
 // Multiple endpoints which use the same hostname should be considered
 // fungible (e.g. multiple A values in DNS). Must be lowercase and pass DNS
 // Label (RFC 1123) validation.
-func (d *EndpointDieMut) Hostname() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, endpointFields.Get().Hostname)
+func (d *EndpointDieMut) Hostname() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 2)
+	return v
 }
 
 // targetRef is a reference to a Kubernetes object that represents this
 // endpoint.
 func (d *EndpointDieMut) TargetRef() *diecorev1.ObjectReferenceDieMut {
-	return diefields.ChildMut(d, endpointFields.Get().TargetRef)
+	return diefields.ChildMut(d, &endpointFields, 3).(*diecorev1.ObjectReferenceDieMut)
 }
 
 // deprecatedTopology contains topology information part of the v1beta1
@@ -184,25 +227,31 @@ func (d *EndpointDieMut) TargetRef() *diecorev1.ObjectReferenceDieMut {
 // hold values, it is not writable through the v1 API, and any attempts to
 // write to it will be silently ignored. Topology information can be found
 // in the zone and nodeName fields instead.
-func (d *EndpointDieMut) DeprecatedTopology() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, endpointFields.Get().DeprecatedTopology)
+func (d *EndpointDieMut) DeprecatedTopology() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &endpointFields, 4)
+	return m
 }
 
 // nodeName represents the name of the Node hosting this endpoint. This can
 // be used to determine endpoints local to a Node.
-func (d *EndpointDieMut) NodeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, endpointFields.Get().NodeName)
+func (d *EndpointDieMut) NodeName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 5)
+	return v
 }
 
 // zone is the name of the Zone this endpoint exists in.
-func (d *EndpointDieMut) Zone() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, endpointFields.Get().Zone)
+func (d *EndpointDieMut) Zone() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 6)
+	return v
 }
 
 // hints contains information associated with how an endpoint should be
 // consumed.
 func (d *EndpointDieMut) Hints() *EndpointHintsDieMut {
-	return diefields.ChildMut(d, endpointFields.Get().Hints)
+	return diefields.ChildMut(d, &endpointFields, 7).(*EndpointHintsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -213,7 +262,7 @@ func (d *EndpointDieMut) Hints() *EndpointHintsDieMut {
 // EndpointConditionsDie is immutable: it reads.
 // [EndpointConditionsDieMut], its mutable die, also writes, as DieStamp passes it.
 type EndpointConditionsDie struct {
-	diebase.DieBase[*EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]
+	diebase.DieBase[*EndpointConditions, *EndpointConditionsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -221,35 +270,75 @@ type EndpointConditionsDie struct {
 
 // EndpointConditionsDieMut is the mutable die of [EndpointConditions]: see [EndpointConditionsDie].
 type EndpointConditionsDieMut struct {
-	diebase.DieMutBase[*EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]
+	diebase.DieMutBase[*EndpointConditions, *EndpointConditionsDie]
 }
 
-func (*EndpointConditionsDie) DieFrom(b diebase.DieBase[*EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]) *EndpointConditionsDie {
-	return &EndpointConditionsDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EndpointConditionsDie) DieStamp(fn func(m *EndpointConditionsDieMut)) *EndpointConditionsDie {
+	m, out := new(EndpointConditionsDieMut), new(EndpointConditionsDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EndpointConditionsDieMut) DieFrom(b diebase.DieMutBase[*EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]) *EndpointConditionsDieMut {
-	return &EndpointConditionsDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EndpointConditionsDie) DieMutable() *EndpointConditionsDieMut {
+	m := new(EndpointConditionsDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EndpointConditionsBlank = diebase.Blank[EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EndpointConditionsDie) Equal(o *EndpointConditionsDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EndpointConditionsDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type endpointConditionsFieldsTable struct {
-	Ready       diefields.Field[*EndpointConditions, *bool]
-	Serving     diefields.Field[*EndpointConditions, *bool]
-	Terminating diefields.Field[*EndpointConditions, *bool]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EndpointConditionsDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EndpointConditionsDie) DieValue(*EndpointConditions) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EndpointConditionsDieMut) DieStamp(fn func(m *EndpointConditionsDieMut)) *EndpointConditionsDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var endpointConditionsFields = &diefields.Table[*endpointConditionsFieldsTable]{Build: func() (f *endpointConditionsFieldsTable) {
-	f = new(endpointConditionsFieldsTable)
-	_ = annotated
-	f.Ready = diefields.NewField[*EndpointConditions, *bool]("ready")
-	f.Serving = diefields.NewField[*EndpointConditions, *bool]("serving")
-	f.Terminating = diefields.NewField[*EndpointConditions, *bool]("terminating")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EndpointConditionsDieMut) DieReadOnly() *EndpointConditionsDie {
+	out := new(EndpointConditionsDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EndpointConditionsDieMut) Equal(o *EndpointConditionsDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EndpointConditionsDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EndpointConditionsDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EndpointConditionsDieMut) DieValue(*EndpointConditions) {}
+
+var EndpointConditionsBlank = diebase.BlankOf(new(EndpointConditionsDie), nil)
+
+var endpointConditionsFields = diefields.Table{Of: (*EndpointConditions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ready", Type: (**bool)(nil)},
+	{Wire: "serving", Type: (**bool)(nil)},
+	{Wire: "terminating", Type: (**bool)(nil)},
 }}
 
 // ready indicates that this endpoint is ready to receive traffic,
@@ -258,8 +347,10 @@ var endpointConditionsFields = &diefields.Table[*endpointConditionsFieldsTable]{
 // marked ready if it is serving and not terminating, though this can
 // be overridden in some cases, such as when the associated Service has
 // set the publishNotReadyAddresses flag.
-func (d *EndpointConditionsDie) Ready() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, endpointConditionsFields.Get().Ready)
+func (d *EndpointConditionsDie) Ready() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 0)
+	return v
 }
 
 // serving indicates that this endpoint is able to receive traffic,
@@ -267,14 +358,18 @@ func (d *EndpointConditionsDie) Ready() diefields.Optional[bool] {
 // backed by pods, the EndpointSlice controller will mark the endpoint
 // as serving if the pod's Ready condition is True. A nil value should be
 // interpreted as "true".
-func (d *EndpointConditionsDie) Serving() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, endpointConditionsFields.Get().Serving)
+func (d *EndpointConditionsDie) Serving() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 1)
+	return v
 }
 
 // terminating indicates that this endpoint is terminating. A nil value
 // should be interpreted as "false".
-func (d *EndpointConditionsDie) Terminating() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, endpointConditionsFields.Get().Terminating)
+func (d *EndpointConditionsDie) Terminating() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 2)
+	return v
 }
 
 // ready indicates that this endpoint is ready to receive traffic,
@@ -283,8 +378,10 @@ func (d *EndpointConditionsDie) Terminating() diefields.Optional[bool] {
 // marked ready if it is serving and not terminating, though this can
 // be overridden in some cases, such as when the associated Service has
 // set the publishNotReadyAddresses flag.
-func (d *EndpointConditionsDieMut) Ready() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, endpointConditionsFields.Get().Ready)
+func (d *EndpointConditionsDieMut) Ready() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 0)
+	return v
 }
 
 // serving indicates that this endpoint is able to receive traffic,
@@ -292,14 +389,18 @@ func (d *EndpointConditionsDieMut) Ready() diefields.OptionalMut[bool] {
 // backed by pods, the EndpointSlice controller will mark the endpoint
 // as serving if the pod's Ready condition is True. A nil value should be
 // interpreted as "true".
-func (d *EndpointConditionsDieMut) Serving() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, endpointConditionsFields.Get().Serving)
+func (d *EndpointConditionsDieMut) Serving() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 1)
+	return v
 }
 
 // terminating indicates that this endpoint is terminating. A nil value
 // should be interpreted as "false".
-func (d *EndpointConditionsDieMut) Terminating() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, endpointConditionsFields.Get().Terminating)
+func (d *EndpointConditionsDieMut) Terminating() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -310,7 +411,7 @@ func (d *EndpointConditionsDieMut) Terminating() diefields.OptionalMut[bool] {
 // EndpointHintsDie is immutable: it reads.
 // [EndpointHintsDieMut], its mutable die, also writes, as DieStamp passes it.
 type EndpointHintsDie struct {
-	diebase.DieBase[*EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]
+	diebase.DieBase[*EndpointHints, *EndpointHintsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -318,57 +419,94 @@ type EndpointHintsDie struct {
 
 // EndpointHintsDieMut is the mutable die of [EndpointHints]: see [EndpointHintsDie].
 type EndpointHintsDieMut struct {
-	diebase.DieMutBase[*EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]
+	diebase.DieMutBase[*EndpointHints, *EndpointHintsDie]
 }
 
-func (*EndpointHintsDie) DieFrom(b diebase.DieBase[*EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]) *EndpointHintsDie {
-	return &EndpointHintsDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EndpointHintsDie) DieStamp(fn func(m *EndpointHintsDieMut)) *EndpointHintsDie {
+	m, out := new(EndpointHintsDieMut), new(EndpointHintsDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EndpointHintsDieMut) DieFrom(b diebase.DieMutBase[*EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]) *EndpointHintsDieMut {
-	return &EndpointHintsDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EndpointHintsDie) DieMutable() *EndpointHintsDieMut {
+	m := new(EndpointHintsDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EndpointHintsBlank = diebase.Blank[EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EndpointHintsDie) Equal(o *EndpointHintsDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EndpointHintsDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type endpointHintsFieldsTable struct {
-	ForZones diefields.ListField[*EndpointHints, ForZone, *ForZoneDie, *ForZoneDieMut]
-	ForNodes diefields.ListField[*EndpointHints, ForNode, *ForNodeDie, *ForNodeDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EndpointHintsDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EndpointHintsDie) DieValue(*EndpointHints) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EndpointHintsDieMut) DieStamp(fn func(m *EndpointHintsDieMut)) *EndpointHintsDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var endpointHintsFields = &diefields.Table[*endpointHintsFieldsTable]{Build: func() (f *endpointHintsFieldsTable) {
-	f = new(endpointHintsFieldsTable)
-	_ = annotated
-	f.ForZones = diefields.NewList[*EndpointHints, ForZone, *ForZoneDie, *ForZoneDieMut]("forZones")
-	f.ForNodes = diefields.NewList[*EndpointHints, ForNode, *ForNodeDie, *ForNodeDieMut]("forNodes")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EndpointHintsDieMut) DieReadOnly() *EndpointHintsDie {
+	out := new(EndpointHintsDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EndpointHintsDieMut) Equal(o *EndpointHintsDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EndpointHintsDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EndpointHintsDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EndpointHintsDieMut) DieValue(*EndpointHints) {}
+
+var EndpointHintsBlank = diebase.BlankOf(new(EndpointHintsDie), nil)
+
+var endpointHintsFields = diefields.Table{Of: (*EndpointHints)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "forZones", Kind: diefields.Items, Type: (*ForZone)(nil), Die: (*ForZoneDie)(nil), DieMut: (*ForZoneDieMut)(nil)},
+	{Wire: "forNodes", Kind: diefields.Items, Type: (*ForNode)(nil), Die: (*ForNodeDie)(nil), DieMut: (*ForNodeDieMut)(nil)},
 }}
 
 // forZones indicates the zone(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDie) ForZones() *diefields.List[ForZone, *ForZoneDie] {
-	return diefields.ListOf(d, endpointHintsFields.Get().ForZones)
+func (d *EndpointHintsDie) ForZones() *ForZoneItems {
+	return &ForZoneItems{ListBase: diefields.ListOf(d, &endpointHintsFields, 0)}
 }
 
 // forNodes indicates the node(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDie) ForNodes() *diefields.List[ForNode, *ForNodeDie] {
-	return diefields.ListOf(d, endpointHintsFields.Get().ForNodes)
+func (d *EndpointHintsDie) ForNodes() *ForNodeItems {
+	return &ForNodeItems{ListBase: diefields.ListOf(d, &endpointHintsFields, 1)}
 }
 
 // forZones indicates the zone(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDieMut) ForZones() *diefields.ListMut[ForZone, *ForZoneDie, *ForZoneDieMut] {
-	return diefields.ListMutOf(d, endpointHintsFields.Get().ForZones)
+func (d *EndpointHintsDieMut) ForZones() *ForZoneItemsMut {
+	return &ForZoneItemsMut{ListMutBase: diefields.ListMutOf(d, &endpointHintsFields, 0)}
 }
 
 // forNodes indicates the node(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDieMut) ForNodes() *diefields.ListMut[ForNode, *ForNodeDie, *ForNodeDieMut] {
-	return diefields.ListMutOf(d, endpointHintsFields.Get().ForNodes)
+func (d *EndpointHintsDieMut) ForNodes() *ForNodeItemsMut {
+	return &ForNodeItemsMut{ListMutBase: diefields.ListMutOf(d, &endpointHintsFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -379,7 +517,7 @@ func (d *EndpointHintsDieMut) ForNodes() *diefields.ListMut[ForNode, *ForNodeDie
 // EndpointPortDie is immutable: it reads.
 // [EndpointPortDieMut], its mutable die, also writes, as DieStamp passes it.
 type EndpointPortDie struct {
-	diebase.DieBase[*EndpointPort, *EndpointPortDie, *EndpointPortDieMut]
+	diebase.DieBase[*EndpointPort, *EndpointPortDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -387,37 +525,72 @@ type EndpointPortDie struct {
 
 // EndpointPortDieMut is the mutable die of [EndpointPort]: see [EndpointPortDie].
 type EndpointPortDieMut struct {
-	diebase.DieMutBase[*EndpointPort, *EndpointPortDie, *EndpointPortDieMut]
+	diebase.DieMutBase[*EndpointPort, *EndpointPortDie]
 }
 
-func (*EndpointPortDie) DieFrom(b diebase.DieBase[*EndpointPort, *EndpointPortDie, *EndpointPortDieMut]) *EndpointPortDie {
-	return &EndpointPortDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EndpointPortDie) DieStamp(fn func(m *EndpointPortDieMut)) *EndpointPortDie {
+	m, out := new(EndpointPortDieMut), new(EndpointPortDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EndpointPortDieMut) DieFrom(b diebase.DieMutBase[*EndpointPort, *EndpointPortDie, *EndpointPortDieMut]) *EndpointPortDieMut {
-	return &EndpointPortDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EndpointPortDie) DieMutable() *EndpointPortDieMut {
+	m := new(EndpointPortDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EndpointPortBlank = diebase.Blank[EndpointPort, *EndpointPortDie, *EndpointPortDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EndpointPortDie) Equal(o *EndpointPortDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EndpointPortDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type endpointPortFieldsTable struct {
-	Name        diefields.Field[*EndpointPort, *string]
-	Protocol    diefields.Field[*EndpointPort, *diecorev1.Protocol]
-	Port        diefields.Field[*EndpointPort, *int32]
-	AppProtocol diefields.Field[*EndpointPort, *string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EndpointPortDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EndpointPortDie) DieValue(*EndpointPort) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EndpointPortDieMut) DieStamp(fn func(m *EndpointPortDieMut)) *EndpointPortDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var endpointPortFields = &diefields.Table[*endpointPortFieldsTable]{Build: func() (f *endpointPortFieldsTable) {
-	f = new(endpointPortFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*EndpointPort, *string]("name")
-	f.Protocol = diefields.NewField[*EndpointPort, *diecorev1.Protocol]("protocol")
-	f.Port = diefields.NewField[*EndpointPort, *int32]("port")
-	f.AppProtocol = diefields.NewField[*EndpointPort, *string]("appProtocol")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EndpointPortDieMut) DieReadOnly() *EndpointPortDie {
+	out := new(EndpointPortDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EndpointPortDieMut) Equal(o *EndpointPortDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EndpointPortDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EndpointPortDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EndpointPortDieMut) DieValue(*EndpointPort) {}
+
+var EndpointPortBlank = diebase.BlankOf(new(EndpointPortDie), nil)
+
+var endpointPortFields = diefields.Table{Of: (*EndpointPort)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (**string)(nil)},
+	{Wire: "protocol", Type: (**diecorev1.Protocol)(nil)},
+	{Wire: "port", Type: (**int32)(nil)},
+	{Wire: "appProtocol", Type: (**string)(nil)},
 }}
 
 // name represents the name of this port. All ports in an EndpointSlice must have a unique name.
@@ -427,23 +600,29 @@ var endpointPortFields = &diefields.Table[*endpointPortFieldsTable]{Build: func(
 // * must consist of lower case alphanumeric characters or '-'.
 // * must start and end with an alphanumeric character.
 // Default is empty string.
-func (d *EndpointPortDie) Name() diefields.Optional[string] {
-	return diefields.OptionalOf(d, endpointPortFields.Get().Name)
+func (d *EndpointPortDie) Name() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 0)
+	return v
 }
 
 // protocol represents the IP protocol for this port.
 // Must be UDP, TCP, or SCTP.
 // Default is TCP.
-func (d *EndpointPortDie) Protocol() diefields.Optional[diecorev1.Protocol] {
-	return diefields.OptionalOf(d, endpointPortFields.Get().Protocol)
+func (d *EndpointPortDie) Protocol() *ProtocolOptional {
+	v := new(ProtocolOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 1)
+	return v
 }
 
 // port represents the port number of the endpoint.
 // If the EndpointSlice is derived from a Kubernetes service, this must be set
 // to the service's target port. EndpointSlices used for other purposes may have
 // a nil port.
-func (d *EndpointPortDie) Port() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, endpointPortFields.Get().Port)
+func (d *EndpointPortDie) Port() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 2)
+	return v
 }
 
 // The application protocol for this port.
@@ -461,8 +640,10 @@ func (d *EndpointPortDie) Port() diefields.Optional[int32] {
 //
 // * Other protocols should use implementation-defined prefixed names such as
 // mycompany.com/my-custom-protocol.
-func (d *EndpointPortDie) AppProtocol() diefields.Optional[string] {
-	return diefields.OptionalOf(d, endpointPortFields.Get().AppProtocol)
+func (d *EndpointPortDie) AppProtocol() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 3)
+	return v
 }
 
 // name represents the name of this port. All ports in an EndpointSlice must have a unique name.
@@ -472,23 +653,29 @@ func (d *EndpointPortDie) AppProtocol() diefields.Optional[string] {
 // * must consist of lower case alphanumeric characters or '-'.
 // * must start and end with an alphanumeric character.
 // Default is empty string.
-func (d *EndpointPortDieMut) Name() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, endpointPortFields.Get().Name)
+func (d *EndpointPortDieMut) Name() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 0)
+	return v
 }
 
 // protocol represents the IP protocol for this port.
 // Must be UDP, TCP, or SCTP.
 // Default is TCP.
-func (d *EndpointPortDieMut) Protocol() diefields.OptionalMut[diecorev1.Protocol] {
-	return diefields.OptionalMutOf(d, endpointPortFields.Get().Protocol)
+func (d *EndpointPortDieMut) Protocol() *ProtocolOptionalMut {
+	v := new(ProtocolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 1)
+	return v
 }
 
 // port represents the port number of the endpoint.
 // If the EndpointSlice is derived from a Kubernetes service, this must be set
 // to the service's target port. EndpointSlices used for other purposes may have
 // a nil port.
-func (d *EndpointPortDieMut) Port() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, endpointPortFields.Get().Port)
+func (d *EndpointPortDieMut) Port() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 2)
+	return v
 }
 
 // The application protocol for this port.
@@ -506,8 +693,10 @@ func (d *EndpointPortDieMut) Port() diefields.OptionalMut[int32] {
 //
 // * Other protocols should use implementation-defined prefixed names such as
 // mycompany.com/my-custom-protocol.
-func (d *EndpointPortDieMut) AppProtocol() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, endpointPortFields.Get().AppProtocol)
+func (d *EndpointPortDieMut) AppProtocol() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -523,7 +712,7 @@ func (d *EndpointPortDieMut) AppProtocol() diefields.OptionalMut[string] {
 // EndpointSliceDie is immutable: it reads.
 // [EndpointSliceDieMut], its mutable die, also writes, as DieStamp passes it.
 type EndpointSliceDie struct {
-	diebase.DieObjectBase[*EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]
+	diebase.DieBase[*EndpointSlice, *EndpointSliceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -531,41 +720,210 @@ type EndpointSliceDie struct {
 
 // EndpointSliceDieMut is the mutable die of [EndpointSlice]: see [EndpointSliceDie].
 type EndpointSliceDieMut struct {
-	diebase.DieObjectMutBase[*EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]
+	diebase.DieMutBase[*EndpointSlice, *EndpointSliceDie]
 }
 
-func (*EndpointSliceDie) DieFrom(b diebase.DieBase[*EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]) *EndpointSliceDie {
-	return &EndpointSliceDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EndpointSliceDie) DieStamp(fn func(m *EndpointSliceDieMut)) *EndpointSliceDie {
+	m, out := new(EndpointSliceDieMut), new(EndpointSliceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EndpointSliceDieMut) DieFrom(b diebase.DieMutBase[*EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]) *EndpointSliceDieMut {
-	return &EndpointSliceDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *EndpointSliceDie) DieMutable() *EndpointSliceDieMut {
+	m := new(EndpointSliceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EndpointSliceBlank = diebase.BlankOf[EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut](EndpointSlice{TypeMeta: metav1.TypeMeta{APIVersion: "discovery.k8s.io/v1", Kind: "EndpointSlice"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *EndpointSliceDie) Equal(o *EndpointSliceDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *EndpointSliceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type endpointSliceFieldsTable struct {
-	Kind        diefields.Field[*EndpointSlice, string]
-	APIVersion  diefields.Field[*EndpointSlice, string]
-	Metadata    diefields.Struct[*EndpointSlice, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	AddressType diefields.Field[*EndpointSlice, AddressType]
-	Endpoints   diefields.ListField[*EndpointSlice, Endpoint, *EndpointDie, *EndpointDieMut]
-	Ports       diefields.ListField[*EndpointSlice, EndpointPort, *EndpointPortDie, *EndpointPortDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EndpointSliceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *EndpointSliceDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *EndpointSliceDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *EndpointSliceDie) GetObjectMeta() metav1.Object { return d }
+func (d *EndpointSliceDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *EndpointSliceDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *EndpointSliceDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *EndpointSliceDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *EndpointSliceDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *EndpointSliceDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *EndpointSliceDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *EndpointSliceDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *EndpointSliceDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *EndpointSliceDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *EndpointSliceDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *EndpointSliceDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *EndpointSliceDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *EndpointSliceDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *EndpointSliceDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *EndpointSliceDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *EndpointSliceDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *EndpointSliceDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *EndpointSliceDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *EndpointSliceDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *EndpointSliceDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *EndpointSliceDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *EndpointSliceDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *EndpointSliceDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *EndpointSliceDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *EndpointSliceDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *EndpointSliceDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *EndpointSliceDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *EndpointSliceDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *EndpointSliceDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var endpointSliceFields = &diefields.Table[*endpointSliceFieldsTable]{Build: func() (f *endpointSliceFieldsTable) {
-	f = new(endpointSliceFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*EndpointSlice, string]("kind")
-	f.APIVersion = diefields.NewField[*EndpointSlice, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*EndpointSlice, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.AddressType = diefields.NewField[*EndpointSlice, AddressType]("addressType")
-	f.Endpoints = diefields.NewList[*EndpointSlice, Endpoint, *EndpointDie, *EndpointDieMut]("endpoints")
-	f.Ports = diefields.NewList[*EndpointSlice, EndpointPort, *EndpointPortDie, *EndpointPortDieMut]("ports")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EndpointSliceDie) DieValue(*EndpointSlice) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EndpointSliceDieMut) DieStamp(fn func(m *EndpointSliceDieMut)) *EndpointSliceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EndpointSliceDieMut) DieReadOnly() *EndpointSliceDie {
+	out := new(EndpointSliceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EndpointSliceDieMut) Equal(o *EndpointSliceDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EndpointSliceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EndpointSliceDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *EndpointSliceDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *EndpointSliceDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *EndpointSliceDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *EndpointSliceDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *EndpointSliceDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *EndpointSliceDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *EndpointSliceDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *EndpointSliceDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *EndpointSliceDieMut) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *EndpointSliceDieMut) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *EndpointSliceDieMut) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *EndpointSliceDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *EndpointSliceDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *EndpointSliceDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *EndpointSliceDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *EndpointSliceDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *EndpointSliceDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *EndpointSliceDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *EndpointSliceDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *EndpointSliceDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *EndpointSliceDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *EndpointSliceDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *EndpointSliceDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *EndpointSliceDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *EndpointSliceDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *EndpointSliceDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *EndpointSliceDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *EndpointSliceDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *EndpointSliceDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *EndpointSliceDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *EndpointSliceDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *EndpointSliceDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *EndpointSliceDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EndpointSliceDieMut) DieValue(*EndpointSlice) {}
+
+var EndpointSliceBlank = diebase.BlankOf(new(EndpointSliceDie), EndpointSlice{TypeMeta: metav1.TypeMeta{APIVersion: "discovery.k8s.io/v1", Kind: "EndpointSlice"}})
+
+var endpointSliceFields = diefields.Table{Of: (*EndpointSlice)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "addressType", Type: (*AddressType)(nil)},
+	{Wire: "endpoints", Kind: diefields.Items, Type: (*Endpoint)(nil), Die: (*EndpointDie)(nil), DieMut: (*EndpointDieMut)(nil)},
+	{Wire: "ports", Kind: diefields.Items, Type: (*EndpointPort)(nil), Die: (*EndpointPortDie)(nil), DieMut: (*EndpointPortDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -573,21 +931,25 @@ var endpointSliceFields = &diefields.Table[*endpointSliceFieldsTable]{Build: fun
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EndpointSliceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, endpointSliceFields.Get().Kind)
+func (d *EndpointSliceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EndpointSliceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, endpointSliceFields.Get().APIVersion)
+func (d *EndpointSliceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 1)
+	return v
 }
 
 // Standard object's metadata.
 func (d *EndpointSliceDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, endpointSliceFields.Get().Metadata)
+	return diefields.Child(d, &endpointSliceFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // addressType specifies the type of address carried by this EndpointSlice.
@@ -600,14 +962,16 @@ func (d *EndpointSliceDie) Metadata() *diemetav1.ObjectMetaDie {
 // The EndpointSlice controller only generates, and kube-proxy only processes,
 // slices of addressType "IPv4" and "IPv6". No semantics are defined for
 // the "FQDN" type.
-func (d *EndpointSliceDie) AddressType() diefields.Value[AddressType] {
-	return diefields.ValueOf(d, endpointSliceFields.Get().AddressType)
+func (d *EndpointSliceDie) AddressType() *AddressTypeValue {
+	v := new(AddressTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 3)
+	return v
 }
 
 // endpoints is a list of unique endpoints in this slice. Each slice may
 // include a maximum of 1000 endpoints.
-func (d *EndpointSliceDie) Endpoints() *diefields.List[Endpoint, *EndpointDie] {
-	return diefields.ListOf(d, endpointSliceFields.Get().Endpoints)
+func (d *EndpointSliceDie) Endpoints() *EndpointItems {
+	return &EndpointItems{ListBase: diefields.ListOf(d, &endpointSliceFields, 4)}
 }
 
 // ports specifies the list of network ports exposed by each endpoint in
@@ -616,8 +980,8 @@ func (d *EndpointSliceDie) Endpoints() *diefields.List[Endpoint, *EndpointDie] {
 // Services always have at least 1 port, so EndpointSlices generated by the
 // EndpointSlice controller will likewise always have at least 1 port.
 // EndpointSlices used for other purposes may have an empty ports list.
-func (d *EndpointSliceDie) Ports() *diefields.List[EndpointPort, *EndpointPortDie] {
-	return diefields.ListOf(d, endpointSliceFields.Get().Ports)
+func (d *EndpointSliceDie) Ports() *EndpointPortItems {
+	return &EndpointPortItems{ListBase: diefields.ListOf(d, &endpointSliceFields, 5)}
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -625,21 +989,25 @@ func (d *EndpointSliceDie) Ports() *diefields.List[EndpointPort, *EndpointPortDi
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EndpointSliceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, endpointSliceFields.Get().Kind)
+func (d *EndpointSliceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EndpointSliceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, endpointSliceFields.Get().APIVersion)
+func (d *EndpointSliceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 1)
+	return v
 }
 
 // Standard object's metadata.
 func (d *EndpointSliceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, endpointSliceFields.Get().Metadata)
+	return diefields.ChildMut(d, &endpointSliceFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // addressType specifies the type of address carried by this EndpointSlice.
@@ -652,14 +1020,16 @@ func (d *EndpointSliceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // The EndpointSlice controller only generates, and kube-proxy only processes,
 // slices of addressType "IPv4" and "IPv6". No semantics are defined for
 // the "FQDN" type.
-func (d *EndpointSliceDieMut) AddressType() diefields.ValueMut[AddressType] {
-	return diefields.ValueMutOf(d, endpointSliceFields.Get().AddressType)
+func (d *EndpointSliceDieMut) AddressType() *AddressTypeValueMut {
+	v := new(AddressTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 3)
+	return v
 }
 
 // endpoints is a list of unique endpoints in this slice. Each slice may
 // include a maximum of 1000 endpoints.
-func (d *EndpointSliceDieMut) Endpoints() *diefields.ListMut[Endpoint, *EndpointDie, *EndpointDieMut] {
-	return diefields.ListMutOf(d, endpointSliceFields.Get().Endpoints)
+func (d *EndpointSliceDieMut) Endpoints() *EndpointItemsMut {
+	return &EndpointItemsMut{ListMutBase: diefields.ListMutOf(d, &endpointSliceFields, 4)}
 }
 
 // ports specifies the list of network ports exposed by each endpoint in
@@ -668,8 +1038,8 @@ func (d *EndpointSliceDieMut) Endpoints() *diefields.ListMut[Endpoint, *Endpoint
 // Services always have at least 1 port, so EndpointSlices generated by the
 // EndpointSlice controller will likewise always have at least 1 port.
 // EndpointSlices used for other purposes may have an empty ports list.
-func (d *EndpointSliceDieMut) Ports() *diefields.ListMut[EndpointPort, *EndpointPortDie, *EndpointPortDieMut] {
-	return diefields.ListMutOf(d, endpointSliceFields.Get().Ports)
+func (d *EndpointSliceDieMut) Ports() *EndpointPortItemsMut {
+	return &EndpointPortItemsMut{ListMutBase: diefields.ListMutOf(d, &endpointSliceFields, 5)}
 }
 
 // EndpointSliceList represents a list of endpoint slices
@@ -702,7 +1072,7 @@ func NewEndpointSliceListMut(items ...*EndpointSliceDieMut) *EndpointSliceListDi
 // ForNodeDie is immutable: it reads.
 // [ForNodeDieMut], its mutable die, also writes, as DieStamp passes it.
 type ForNodeDie struct {
-	diebase.DieBase[*ForNode, *ForNodeDie, *ForNodeDieMut]
+	diebase.DieBase[*ForNode, *ForNodeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -710,41 +1080,83 @@ type ForNodeDie struct {
 
 // ForNodeDieMut is the mutable die of [ForNode]: see [ForNodeDie].
 type ForNodeDieMut struct {
-	diebase.DieMutBase[*ForNode, *ForNodeDie, *ForNodeDieMut]
+	diebase.DieMutBase[*ForNode, *ForNodeDie]
 }
 
-func (*ForNodeDie) DieFrom(b diebase.DieBase[*ForNode, *ForNodeDie, *ForNodeDieMut]) *ForNodeDie {
-	return &ForNodeDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ForNodeDie) DieStamp(fn func(m *ForNodeDieMut)) *ForNodeDie {
+	m, out := new(ForNodeDieMut), new(ForNodeDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ForNodeDieMut) DieFrom(b diebase.DieMutBase[*ForNode, *ForNodeDie, *ForNodeDieMut]) *ForNodeDieMut {
-	return &ForNodeDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ForNodeDie) DieMutable() *ForNodeDieMut {
+	m := new(ForNodeDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ForNodeBlank = diebase.Blank[ForNode, *ForNodeDie, *ForNodeDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ForNodeDie) Equal(o *ForNodeDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ForNodeDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type forNodeFieldsTable struct {
-	Name diefields.Field[*ForNode, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ForNodeDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ForNodeDie) DieValue(*ForNode) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ForNodeDieMut) DieStamp(fn func(m *ForNodeDieMut)) *ForNodeDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var forNodeFields = &diefields.Table[*forNodeFieldsTable]{Build: func() (f *forNodeFieldsTable) {
-	f = new(forNodeFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ForNode, string]("name")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ForNodeDieMut) DieReadOnly() *ForNodeDie {
+	out := new(ForNodeDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ForNodeDieMut) Equal(o *ForNodeDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ForNodeDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ForNodeDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ForNodeDieMut) DieValue(*ForNode) {}
+
+var ForNodeBlank = diebase.BlankOf(new(ForNodeDie), nil)
+
+var forNodeFields = diefields.Table{Of: (*ForNode)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name represents the name of the node.
-func (d *ForNodeDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, forNodeFields.Get().Name)
+func (d *ForNodeDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &forNodeFields, 0)
+	return v
 }
 
 // name represents the name of the node.
-func (d *ForNodeDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, forNodeFields.Get().Name)
+func (d *ForNodeDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &forNodeFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -755,7 +1167,7 @@ func (d *ForNodeDieMut) Name() diefields.ValueMut[string] {
 // ForZoneDie is immutable: it reads.
 // [ForZoneDieMut], its mutable die, also writes, as DieStamp passes it.
 type ForZoneDie struct {
-	diebase.DieBase[*ForZone, *ForZoneDie, *ForZoneDieMut]
+	diebase.DieBase[*ForZone, *ForZoneDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -763,41 +1175,83 @@ type ForZoneDie struct {
 
 // ForZoneDieMut is the mutable die of [ForZone]: see [ForZoneDie].
 type ForZoneDieMut struct {
-	diebase.DieMutBase[*ForZone, *ForZoneDie, *ForZoneDieMut]
+	diebase.DieMutBase[*ForZone, *ForZoneDie]
 }
 
-func (*ForZoneDie) DieFrom(b diebase.DieBase[*ForZone, *ForZoneDie, *ForZoneDieMut]) *ForZoneDie {
-	return &ForZoneDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ForZoneDie) DieStamp(fn func(m *ForZoneDieMut)) *ForZoneDie {
+	m, out := new(ForZoneDieMut), new(ForZoneDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ForZoneDieMut) DieFrom(b diebase.DieMutBase[*ForZone, *ForZoneDie, *ForZoneDieMut]) *ForZoneDieMut {
-	return &ForZoneDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ForZoneDie) DieMutable() *ForZoneDieMut {
+	m := new(ForZoneDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ForZoneBlank = diebase.Blank[ForZone, *ForZoneDie, *ForZoneDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ForZoneDie) Equal(o *ForZoneDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *ForZoneDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type forZoneFieldsTable struct {
-	Name diefields.Field[*ForZone, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ForZoneDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ForZoneDie) DieValue(*ForZone) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ForZoneDieMut) DieStamp(fn func(m *ForZoneDieMut)) *ForZoneDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var forZoneFields = &diefields.Table[*forZoneFieldsTable]{Build: func() (f *forZoneFieldsTable) {
-	f = new(forZoneFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ForZone, string]("name")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ForZoneDieMut) DieReadOnly() *ForZoneDie {
+	out := new(ForZoneDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ForZoneDieMut) Equal(o *ForZoneDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ForZoneDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ForZoneDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ForZoneDieMut) DieValue(*ForZone) {}
+
+var ForZoneBlank = diebase.BlankOf(new(ForZoneDie), nil)
+
+var forZoneFields = diefields.Table{Of: (*ForZone)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name represents the name of the zone.
-func (d *ForZoneDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, forZoneFields.Get().Name)
+func (d *ForZoneDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &forZoneFields, 0)
+	return v
 }
 
 // name represents the name of the zone.
-func (d *ForZoneDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, forZoneFields.Get().Name)
+func (d *ForZoneDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &forZoneFields, 0)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -843,6 +1297,510 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"EndpointSlice": {Plural: "endpointslices", Singular: "endpointslice", Namespaced: true},
 })
 
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// EndpointItems is the handle of a list of Endpoint elements of an immutable die: see
+// [diefields.List].
+type EndpointItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*EndpointItems) DieValue(*[]Endpoint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *EndpointItems) Get() []Endpoint { return diefields.ListValue(&l.ListBase).([]Endpoint) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *EndpointItems) Lookup() ([]Endpoint, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *EndpointItems) At(i int) *EndpointDie {
+	d := new(EndpointDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *EndpointItems) All() iter.Seq2[int, *EndpointDie] {
+	return func(yield func(int, *EndpointDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// EndpointItemsMut is the handle of a list of Endpoint elements of a mutable die: see
+// [diefields.ListMut].
+type EndpointItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*EndpointItemsMut) DieValue(*[]Endpoint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *EndpointItemsMut) Get() []Endpoint { return diefields.ListValue(&l.ListBase).([]Endpoint) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *EndpointItemsMut) Lookup() ([]Endpoint, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *EndpointItemsMut) At(i int) *EndpointDieMut {
+	d := new(EndpointDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *EndpointItemsMut) All() iter.Seq2[int, *EndpointDieMut] {
+	return func(yield func(int, *EndpointDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *EndpointItemsMut) DieReadOnly() *EndpointItems { return &EndpointItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *EndpointItemsMut) Set(items ...diebase.LocatedAs[Endpoint]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *EndpointItemsMut) SetValue(items ...Endpoint) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *EndpointItemsMut) Append(items ...diebase.LocatedAs[Endpoint]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *EndpointItemsMut) AppendValue(items ...Endpoint) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *EndpointItemsMut) Replace(src diebase.LocatedAs[[]Endpoint]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// EndpointPortItems is the handle of a list of EndpointPort elements of an immutable die: see
+// [diefields.List].
+type EndpointPortItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*EndpointPortItems) DieValue(*[]EndpointPort) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *EndpointPortItems) Get() []EndpointPort {
+	return diefields.ListValue(&l.ListBase).([]EndpointPort)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *EndpointPortItems) Lookup() ([]EndpointPort, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *EndpointPortItems) At(i int) *EndpointPortDie {
+	d := new(EndpointPortDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *EndpointPortItems) All() iter.Seq2[int, *EndpointPortDie] {
+	return func(yield func(int, *EndpointPortDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// EndpointPortItemsMut is the handle of a list of EndpointPort elements of a mutable die: see
+// [diefields.ListMut].
+type EndpointPortItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*EndpointPortItemsMut) DieValue(*[]EndpointPort) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *EndpointPortItemsMut) Get() []EndpointPort {
+	return diefields.ListValue(&l.ListBase).([]EndpointPort)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *EndpointPortItemsMut) Lookup() ([]EndpointPort, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *EndpointPortItemsMut) At(i int) *EndpointPortDieMut {
+	d := new(EndpointPortDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *EndpointPortItemsMut) All() iter.Seq2[int, *EndpointPortDieMut] {
+	return func(yield func(int, *EndpointPortDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *EndpointPortItemsMut) DieReadOnly() *EndpointPortItems {
+	return &EndpointPortItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *EndpointPortItemsMut) Set(items ...diebase.LocatedAs[EndpointPort]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *EndpointPortItemsMut) SetValue(items ...EndpointPort) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *EndpointPortItemsMut) Append(items ...diebase.LocatedAs[EndpointPort]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *EndpointPortItemsMut) AppendValue(items ...EndpointPort) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *EndpointPortItemsMut) Replace(src diebase.LocatedAs[[]EndpointPort]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ForNodeItems is the handle of a list of ForNode elements of an immutable die: see
+// [diefields.List].
+type ForNodeItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ForNodeItems) DieValue(*[]ForNode) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ForNodeItems) Get() []ForNode { return diefields.ListValue(&l.ListBase).([]ForNode) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ForNodeItems) Lookup() ([]ForNode, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ForNodeItems) At(i int) *ForNodeDie {
+	d := new(ForNodeDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ForNodeItems) All() iter.Seq2[int, *ForNodeDie] {
+	return func(yield func(int, *ForNodeDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ForNodeItemsMut is the handle of a list of ForNode elements of a mutable die: see
+// [diefields.ListMut].
+type ForNodeItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ForNodeItemsMut) DieValue(*[]ForNode) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ForNodeItemsMut) Get() []ForNode { return diefields.ListValue(&l.ListBase).([]ForNode) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ForNodeItemsMut) Lookup() ([]ForNode, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ForNodeItemsMut) At(i int) *ForNodeDieMut {
+	d := new(ForNodeDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ForNodeItemsMut) All() iter.Seq2[int, *ForNodeDieMut] {
+	return func(yield func(int, *ForNodeDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ForNodeItemsMut) DieReadOnly() *ForNodeItems { return &ForNodeItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ForNodeItemsMut) Set(items ...diebase.LocatedAs[ForNode]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ForNodeItemsMut) SetValue(items ...ForNode) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ForNodeItemsMut) Append(items ...diebase.LocatedAs[ForNode]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ForNodeItemsMut) AppendValue(items ...ForNode) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ForNodeItemsMut) Replace(src diebase.LocatedAs[[]ForNode]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ForZoneItems is the handle of a list of ForZone elements of an immutable die: see
+// [diefields.List].
+type ForZoneItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ForZoneItems) DieValue(*[]ForZone) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ForZoneItems) Get() []ForZone { return diefields.ListValue(&l.ListBase).([]ForZone) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ForZoneItems) Lookup() ([]ForZone, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ForZoneItems) At(i int) *ForZoneDie {
+	d := new(ForZoneDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ForZoneItems) All() iter.Seq2[int, *ForZoneDie] {
+	return func(yield func(int, *ForZoneDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ForZoneItemsMut is the handle of a list of ForZone elements of a mutable die: see
+// [diefields.ListMut].
+type ForZoneItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ForZoneItemsMut) DieValue(*[]ForZone) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ForZoneItemsMut) Get() []ForZone { return diefields.ListValue(&l.ListBase).([]ForZone) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ForZoneItemsMut) Lookup() ([]ForZone, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ForZoneItemsMut) At(i int) *ForZoneDieMut {
+	d := new(ForZoneDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ForZoneItemsMut) All() iter.Seq2[int, *ForZoneDieMut] {
+	return func(yield func(int, *ForZoneDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ForZoneItemsMut) DieReadOnly() *ForZoneItems { return &ForZoneItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ForZoneItemsMut) Set(items ...diebase.LocatedAs[ForZone]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ForZoneItemsMut) SetValue(items ...ForZone) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ForZoneItemsMut) Append(items ...diebase.LocatedAs[ForZone]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ForZoneItemsMut) AppendValue(items ...ForZone) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ForZoneItemsMut) Replace(src diebase.LocatedAs[[]ForZone]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AddressTypeValue is the handle of a leaf of type AddressType of an immutable die: see
+// [diefields.Value].
+type AddressTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AddressTypeValue) DieValue(*AddressType) {}
+
+// Get returns a copy of the current value.
+func (v *AddressTypeValue) Get() AddressType { return diefields.ReadValue(&v.ValueBase).(AddressType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AddressTypeValue) Lookup() (AddressType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AddressTypeValueMut is the handle of a leaf of type AddressType of a mutable die: see
+// [diefields.ValueMut].
+type AddressTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AddressTypeValueMut) DieValue(*AddressType) {}
+
+// Get returns a copy of the current value.
+func (v *AddressTypeValueMut) Get() AddressType {
+	return diefields.ReadValue(&v.ValueBase).(AddressType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AddressTypeValueMut) Lookup() (AddressType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *AddressTypeValueMut) DieReadOnly() *AddressTypeValue {
+	return &AddressTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *AddressTypeValueMut) Set(x AddressType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *AddressTypeValueMut) Replace(src diebase.LocatedAs[AddressType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ProtocolOptional is the handle of a pointer leaf of type diecorev1.Protocol of an immutable die: see
+// [diefields.Optional].
+type ProtocolOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ProtocolOptional) DieValue(**diecorev1.Protocol) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ProtocolOptional) Get() (x diecorev1.Protocol) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ProtocolOptional) Ptr() *diecorev1.Protocol {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.Protocol)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ProtocolOptional) Lookup() (diecorev1.Protocol, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ProtocolOptionalMut is the handle of a pointer leaf of type diecorev1.Protocol of a mutable die: see
+// [diefields.OptionalMut].
+type ProtocolOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ProtocolOptionalMut) DieValue(**diecorev1.Protocol) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ProtocolOptionalMut) Get() (x diecorev1.Protocol) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ProtocolOptionalMut) Ptr() *diecorev1.Protocol {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.Protocol)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ProtocolOptionalMut) Lookup() (diecorev1.Protocol, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ProtocolOptionalMut) DieReadOnly() *ProtocolOptional {
+	return &ProtocolOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ProtocolOptionalMut) Set(x diecorev1.Protocol) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ProtocolOptionalMut) Replace(src diebase.LocatedAs[*diecorev1.Protocol]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/discovery/v1",
@@ -880,12 +1838,12 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/discovery/v1",
 	},
 	Tables: func() {
-		endpointFields.Get()
-		endpointConditionsFields.Get()
-		endpointHintsFields.Get()
-		endpointPortFields.Get()
-		endpointSliceFields.Get()
-		forNodeFields.Get()
-		forZoneFields.Get()
+		endpointFields.Build()
+		endpointConditionsFields.Build()
+		endpointHintsFields.Build()
+		endpointPortFields.Build()
+		endpointSliceFields.Build()
+		forNodeFields.Build()
+		forZoneFields.Build()
 	},
 })

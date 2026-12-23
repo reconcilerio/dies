@@ -27,6 +27,7 @@ import (
 	appsv1 "k8s.io/api/apps/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	"reconciler.io/dies/v2/die"
 	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
@@ -78,7 +79,7 @@ func TestPatches(t *testing.T) {
 	// an update of the server's Deployment, as lesson 10 made: 3 replicas,
 	// without the canary label, and 3 replicas ready in its status
 	update := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.DieFeed(server))
+		dietesting.NoError(t, die.Feed(m, server))
 		m.Spec().Replicas().Set(3)
 		m.Metadata().Labels().Remove("canary")
 		m.Status().ReadyReplicas().Set(3)

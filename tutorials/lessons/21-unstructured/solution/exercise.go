@@ -18,6 +18,7 @@ package nodes
 
 import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	"reconciler.io/dies/v2/die"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
 
@@ -67,10 +68,10 @@ func WithPort(d *dieunstructured.Object, name string, port int64) *dieunstructur
 func Rescaled(d *dieunstructured.Object, replicas int64) (*dieunstructured.Object, error) {
 	/*mentor:stub
 	// TODO(4): check .spec.replicas is writable, then set it, in a
-	// DieStampE of d.
+	// die.StampE of d.
 	return nil, nil
 	*/
-	out, err := d.DieStampE(func(m *dieunstructured.ObjectMut) error {
+	out, err := die.StampE(d, func(m *dieunstructured.ObjectMut) error {
 		n := m.Node().Field("spec").Field("replicas")
 		if err := n.Writable(); err != nil {
 			return err

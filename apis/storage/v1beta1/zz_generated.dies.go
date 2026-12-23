@@ -21,10 +21,12 @@ limitations under the License.
 package v1beta1
 
 import (
+	iter "iter"
 	resource "k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -50,7 +52,7 @@ import (
 // CSIDriverDie is immutable: it reads.
 // [CSIDriverDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSIDriverDie struct {
-	diebase.DieObjectBase[*CSIDriver, *CSIDriverDie, *CSIDriverDieMut]
+	diebase.DieBase[*CSIDriver, *CSIDriverDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -58,37 +60,200 @@ type CSIDriverDie struct {
 
 // CSIDriverDieMut is the mutable die of [CSIDriver]: see [CSIDriverDie].
 type CSIDriverDieMut struct {
-	diebase.DieObjectMutBase[*CSIDriver, *CSIDriverDie, *CSIDriverDieMut]
+	diebase.DieMutBase[*CSIDriver, *CSIDriverDie]
 }
 
-func (*CSIDriverDie) DieFrom(b diebase.DieBase[*CSIDriver, *CSIDriverDie, *CSIDriverDieMut]) *CSIDriverDie {
-	return &CSIDriverDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CSIDriverDie) DieStamp(fn func(m *CSIDriverDieMut)) *CSIDriverDie {
+	m, out := new(CSIDriverDieMut), new(CSIDriverDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CSIDriverDieMut) DieFrom(b diebase.DieMutBase[*CSIDriver, *CSIDriverDie, *CSIDriverDieMut]) *CSIDriverDieMut {
-	return &CSIDriverDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *CSIDriverDie) DieMutable() *CSIDriverDieMut {
+	m := new(CSIDriverDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CSIDriverBlank = diebase.BlankOf[CSIDriver, *CSIDriverDie, *CSIDriverDieMut](CSIDriver{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "CSIDriver"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *CSIDriverDie) Equal(o *CSIDriverDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSIDriverDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type cSIDriverFieldsTable struct {
-	Kind       diefields.Field[*CSIDriver, string]
-	APIVersion diefields.Field[*CSIDriver, string]
-	Metadata   diefields.Struct[*CSIDriver, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*CSIDriver, *CSIDriverSpecDie, *CSIDriverSpecDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CSIDriverDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CSIDriverDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *CSIDriverDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CSIDriverDie) GetObjectMeta() metav1.Object { return d }
+func (d *CSIDriverDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *CSIDriverDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CSIDriverDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *CSIDriverDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *CSIDriverDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *CSIDriverDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *CSIDriverDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *CSIDriverDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *CSIDriverDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *CSIDriverDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *CSIDriverDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *CSIDriverDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CSIDriverDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *CSIDriverDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CSIDriverDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CSIDriverDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CSIDriverDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CSIDriverDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CSIDriverDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CSIDriverDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CSIDriverDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *CSIDriverDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *CSIDriverDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CSIDriverDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *CSIDriverDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *CSIDriverDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *CSIDriverDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CSIDriverDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CSIDriverDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CSIDriverDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var cSIDriverFields = &diefields.Table[*cSIDriverFieldsTable]{Build: func() (f *cSIDriverFieldsTable) {
-	f = new(cSIDriverFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CSIDriver, string]("kind")
-	f.APIVersion = diefields.NewField[*CSIDriver, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*CSIDriver, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*CSIDriver, *CSIDriverSpecDie, *CSIDriverSpecDieMut]("spec")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSIDriverDie) DieValue(*CSIDriver) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CSIDriverDieMut) DieStamp(fn func(m *CSIDriverDieMut)) *CSIDriverDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CSIDriverDieMut) DieReadOnly() *CSIDriverDie {
+	out := new(CSIDriverDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CSIDriverDieMut) Equal(o *CSIDriverDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSIDriverDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CSIDriverDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CSIDriverDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *CSIDriverDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CSIDriverDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *CSIDriverDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *CSIDriverDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CSIDriverDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *CSIDriverDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *CSIDriverDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *CSIDriverDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *CSIDriverDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *CSIDriverDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *CSIDriverDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *CSIDriverDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *CSIDriverDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *CSIDriverDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CSIDriverDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *CSIDriverDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CSIDriverDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CSIDriverDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CSIDriverDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CSIDriverDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CSIDriverDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CSIDriverDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CSIDriverDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *CSIDriverDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *CSIDriverDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CSIDriverDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *CSIDriverDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *CSIDriverDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *CSIDriverDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CSIDriverDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CSIDriverDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CSIDriverDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSIDriverDieMut) DieValue(*CSIDriver) {}
+
+var CSIDriverBlank = diebase.BlankOf(new(CSIDriverDie), CSIDriver{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "CSIDriver"}})
+
+var cSIDriverFields = diefields.Table{Of: (*CSIDriver)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*CSIDriverSpecDie)(nil), DieMut: (*CSIDriverSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -96,16 +261,20 @@ var cSIDriverFields = &diefields.Table[*cSIDriverFieldsTable]{Build: func() (f *
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIDriverDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIDriverFields.Get().Kind)
+func (d *CSIDriverDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIDriverDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIDriverFields.Get().APIVersion)
+func (d *CSIDriverDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -117,12 +286,12 @@ func (d *CSIDriverDie) APIVersion() diefields.Value[string] {
 // alphanumerics between.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CSIDriverDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, cSIDriverFields.Get().Metadata)
+	return diefields.Child(d, &cSIDriverFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec represents the specification of the CSI Driver.
 func (d *CSIDriverDie) Spec() *CSIDriverSpecDie {
-	return diefields.Child(d, cSIDriverFields.Get().Spec)
+	return diefields.Child(d, &cSIDriverFields, 3).(*CSIDriverSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -130,16 +299,20 @@ func (d *CSIDriverDie) Spec() *CSIDriverSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIDriverDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIDriverFields.Get().Kind)
+func (d *CSIDriverDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIDriverDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIDriverFields.Get().APIVersion)
+func (d *CSIDriverDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -151,12 +324,12 @@ func (d *CSIDriverDieMut) APIVersion() diefields.ValueMut[string] {
 // alphanumerics between.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CSIDriverDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, cSIDriverFields.Get().Metadata)
+	return diefields.ChildMut(d, &cSIDriverFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec represents the specification of the CSI Driver.
 func (d *CSIDriverDieMut) Spec() *CSIDriverSpecDieMut {
-	return diefields.ChildMut(d, cSIDriverFields.Get().Spec)
+	return diefields.ChildMut(d, &cSIDriverFields, 3).(*CSIDriverSpecDieMut)
 }
 
 // CSIDriverList is a collection of CSIDriver objects.
@@ -189,7 +362,7 @@ func NewCSIDriverListMut(items ...*CSIDriverDieMut) *CSIDriverListDieMut {
 // CSIDriverSpecDie is immutable: it reads.
 // [CSIDriverSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSIDriverSpecDie struct {
-	diebase.DieBase[*CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]
+	diebase.DieBase[*CSIDriverSpec, *CSIDriverSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -197,51 +370,79 @@ type CSIDriverSpecDie struct {
 
 // CSIDriverSpecDieMut is the mutable die of [CSIDriverSpec]: see [CSIDriverSpecDie].
 type CSIDriverSpecDieMut struct {
-	diebase.DieMutBase[*CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]
+	diebase.DieMutBase[*CSIDriverSpec, *CSIDriverSpecDie]
 }
 
-func (*CSIDriverSpecDie) DieFrom(b diebase.DieBase[*CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]) *CSIDriverSpecDie {
-	return &CSIDriverSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CSIDriverSpecDie) DieStamp(fn func(m *CSIDriverSpecDieMut)) *CSIDriverSpecDie {
+	m, out := new(CSIDriverSpecDieMut), new(CSIDriverSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CSIDriverSpecDieMut) DieFrom(b diebase.DieMutBase[*CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]) *CSIDriverSpecDieMut {
-	return &CSIDriverSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CSIDriverSpecDie) DieMutable() *CSIDriverSpecDieMut {
+	m := new(CSIDriverSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CSIDriverSpecBlank = diebase.Blank[CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CSIDriverSpecDie) Equal(o *CSIDriverSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSIDriverSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type cSIDriverSpecFieldsTable struct {
-	AttachRequired                     diefields.Field[*CSIDriverSpec, *bool]
-	PodInfoOnMount                     diefields.Field[*CSIDriverSpec, *bool]
-	VolumeLifecycleModes               diefields.ListField[*CSIDriverSpec, VolumeLifecycleMode, diefields.Value[VolumeLifecycleMode], diefields.ValueMut[VolumeLifecycleMode]]
-	StorageCapacity                    diefields.Field[*CSIDriverSpec, *bool]
-	FSGroupPolicy                      diefields.Field[*CSIDriverSpec, *FSGroupPolicy]
-	TokenRequests                      diefields.ListField[*CSIDriverSpec, TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
-	RequiresRepublish                  diefields.Field[*CSIDriverSpec, *bool]
-	SELinuxMount                       diefields.Field[*CSIDriverSpec, *bool]
-	NodeAllocatableUpdatePeriodSeconds diefields.Field[*CSIDriverSpec, *int64]
-	ServiceAccountTokenInSecrets       diefields.Field[*CSIDriverSpec, *bool]
-	PreventPodSchedulingIfMissing      diefields.Field[*CSIDriverSpec, *bool]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CSIDriverSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSIDriverSpecDie) DieValue(*CSIDriverSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CSIDriverSpecDieMut) DieStamp(fn func(m *CSIDriverSpecDieMut)) *CSIDriverSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var cSIDriverSpecFields = &diefields.Table[*cSIDriverSpecFieldsTable]{Build: func() (f *cSIDriverSpecFieldsTable) {
-	f = new(cSIDriverSpecFieldsTable)
-	_ = annotated
-	f.AttachRequired = diefields.NewField[*CSIDriverSpec, *bool]("attachRequired")
-	f.PodInfoOnMount = diefields.NewField[*CSIDriverSpec, *bool]("podInfoOnMount")
-	f.VolumeLifecycleModes = diefields.NewValueList[*CSIDriverSpec, VolumeLifecycleMode]("volumeLifecycleModes")
-	f.StorageCapacity = diefields.NewField[*CSIDriverSpec, *bool]("storageCapacity")
-	f.FSGroupPolicy = diefields.NewField[*CSIDriverSpec, *FSGroupPolicy]("fsGroupPolicy")
-	f.TokenRequests = diefields.NewList[*CSIDriverSpec, TokenRequest, *TokenRequestDie, *TokenRequestDieMut]("tokenRequests")
-	f.RequiresRepublish = diefields.NewField[*CSIDriverSpec, *bool]("requiresRepublish")
-	f.SELinuxMount = diefields.NewField[*CSIDriverSpec, *bool]("seLinuxMount")
-	f.NodeAllocatableUpdatePeriodSeconds = diefields.NewField[*CSIDriverSpec, *int64]("nodeAllocatableUpdatePeriodSeconds")
-	f.ServiceAccountTokenInSecrets = diefields.NewField[*CSIDriverSpec, *bool]("serviceAccountTokenInSecrets")
-	f.PreventPodSchedulingIfMissing = diefields.NewField[*CSIDriverSpec, *bool]("preventPodSchedulingIfMissing")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CSIDriverSpecDieMut) DieReadOnly() *CSIDriverSpecDie {
+	out := new(CSIDriverSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CSIDriverSpecDieMut) Equal(o *CSIDriverSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSIDriverSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CSIDriverSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSIDriverSpecDieMut) DieValue(*CSIDriverSpec) {}
+
+var CSIDriverSpecBlank = diebase.BlankOf(new(CSIDriverSpecDie), nil)
+
+var cSIDriverSpecFields = diefields.Table{Of: (*CSIDriverSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "attachRequired", Type: (**bool)(nil)},
+	{Wire: "podInfoOnMount", Type: (**bool)(nil)},
+	{Wire: "volumeLifecycleModes", Kind: diefields.Items, Type: (*VolumeLifecycleMode)(nil)},
+	{Wire: "storageCapacity", Type: (**bool)(nil)},
+	{Wire: "fsGroupPolicy", Type: (**FSGroupPolicy)(nil)},
+	{Wire: "tokenRequests", Kind: diefields.Items, Type: (*TokenRequest)(nil), Die: (*TokenRequestDie)(nil), DieMut: (*TokenRequestDieMut)(nil)},
+	{Wire: "requiresRepublish", Type: (**bool)(nil)},
+	{Wire: "seLinuxMount", Type: (**bool)(nil)},
+	{Wire: "nodeAllocatableUpdatePeriodSeconds", Type: (**int64)(nil)},
+	{Wire: "serviceAccountTokenInSecrets", Type: (**bool)(nil)},
+	{Wire: "preventPodSchedulingIfMissing", Type: (**bool)(nil)},
 }}
 
 // attachRequired indicates this CSI volume driver requires an attach
@@ -255,8 +456,10 @@ var cSIDriverSpecFields = &diefields.Table[*cSIDriverSpecFieldsTable]{Build: fun
 // Otherwise the attach operation will be called.
 //
 // This field is immutable.
-func (d *CSIDriverSpecDie) AttachRequired() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, cSIDriverSpecFields.Get().AttachRequired)
+func (d *CSIDriverSpecDie) AttachRequired() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 0)
+	return v
 }
 
 // podInfoOnMount indicates this CSI volume driver requires additional pod information (like podName, podUID, etc.)
@@ -285,8 +488,10 @@ func (d *CSIDriverSpecDie) AttachRequired() diefields.Optional[bool] {
 // via a command line parameter of the driver.
 //
 // This field is immutable.
-func (d *CSIDriverSpecDie) PodInfoOnMount() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, cSIDriverSpecFields.Get().PodInfoOnMount)
+func (d *CSIDriverSpecDie) PodInfoOnMount() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 1)
+	return v
 }
 
 // volumeLifecycleModes defines what kind of volumes this CSI volume driver supports.
@@ -303,8 +508,8 @@ func (d *CSIDriverSpecDie) PodInfoOnMount() diefields.Optional[bool] {
 // more modes may be added in the future.
 //
 // This field is immutable.
-func (d *CSIDriverSpecDie) VolumeLifecycleModes() *diefields.List[VolumeLifecycleMode, diefields.Value[VolumeLifecycleMode]] {
-	return diefields.ListOf(d, cSIDriverSpecFields.Get().VolumeLifecycleModes)
+func (d *CSIDriverSpecDie) VolumeLifecycleModes() *VolumeLifecycleModeItems {
+	return &VolumeLifecycleModeItems{ListBase: diefields.ListOf(d, &cSIDriverSpecFields, 2)}
 }
 
 // storageCapacity indicates that the CSI volume driver wants pod scheduling to consider the storage
@@ -321,8 +526,10 @@ func (d *CSIDriverSpecDie) VolumeLifecycleModes() *diefields.List[VolumeLifecycl
 // capacity information has been published.
 //
 // This field was immutable in Kubernetes <= 1.22 and now is mutable.
-func (d *CSIDriverSpecDie) StorageCapacity() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, cSIDriverSpecFields.Get().StorageCapacity)
+func (d *CSIDriverSpecDie) StorageCapacity() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 3)
+	return v
 }
 
 // fsGroupPolicy defines if the underlying volume supports changing ownership and
@@ -335,8 +542,10 @@ func (d *CSIDriverSpecDie) StorageCapacity() diefields.Optional[bool] {
 // to determine if Kubernetes should modify ownership and permissions of the volume.
 // With the default policy the defined fsGroup will only be applied
 // if a fstype is defined and the volume's access mode contains ReadWriteOnce.
-func (d *CSIDriverSpecDie) FSGroupPolicy() diefields.Optional[FSGroupPolicy] {
-	return diefields.OptionalOf(d, cSIDriverSpecFields.Get().FSGroupPolicy)
+func (d *CSIDriverSpecDie) FSGroupPolicy() *FSGroupPolicyOptional {
+	v := new(FSGroupPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 4)
+	return v
 }
 
 // tokenRequests indicates the CSI driver needs pods' service account
@@ -355,8 +564,8 @@ func (d *CSIDriverSpecDie) FSGroupPolicy() diefields.Optional[FSGroupPolicy] {
 // Note: Audience in each TokenRequest should be different and at
 // most one token is empty string. To receive a new token after expiry,
 // RequiresRepublish can be used to trigger NodePublishVolume periodically.
-func (d *CSIDriverSpecDie) TokenRequests() *diefields.List[TokenRequest, *TokenRequestDie] {
-	return diefields.ListOf(d, cSIDriverSpecFields.Get().TokenRequests)
+func (d *CSIDriverSpecDie) TokenRequests() *TokenRequestItems {
+	return &TokenRequestItems{ListBase: diefields.ListOf(d, &cSIDriverSpecFields, 5)}
 }
 
 // requiresRepublish indicates the CSI driver wants `NodePublishVolume`
@@ -366,8 +575,10 @@ func (d *CSIDriverSpecDie) TokenRequests() *diefields.List[TokenRequest, *TokenR
 // Note: After a successful initial NodePublishVolume call, subsequent calls
 // to NodePublishVolume should only update the contents of the volume. New
 // mount points will not be seen by a running container.
-func (d *CSIDriverSpecDie) RequiresRepublish() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, cSIDriverSpecFields.Get().RequiresRepublish)
+func (d *CSIDriverSpecDie) RequiresRepublish() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 6)
+	return v
 }
 
 // seLinuxMount specifies if the CSI driver supports "-o context"
@@ -387,8 +598,10 @@ func (d *CSIDriverSpecDie) RequiresRepublish() diefields.Optional[bool] {
 // This is typical for volumes that represent subdirectories of a bigger shared filesystem.
 //
 // Default is "false".
-func (d *CSIDriverSpecDie) SELinuxMount() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, cSIDriverSpecFields.Get().SELinuxMount)
+func (d *CSIDriverSpecDie) SELinuxMount() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 7)
+	return v
 }
 
 // nodeAllocatableUpdatePeriodSeconds specifies the interval between periodic updates of
@@ -400,8 +613,10 @@ func (d *CSIDriverSpecDie) SELinuxMount() diefields.Optional[bool] {
 // This is a beta feature and requires the MutableCSINodeAllocatableCount feature gate to be enabled.
 //
 // This field is mutable.
-func (d *CSIDriverSpecDie) NodeAllocatableUpdatePeriodSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, cSIDriverSpecFields.Get().NodeAllocatableUpdatePeriodSeconds)
+func (d *CSIDriverSpecDie) NodeAllocatableUpdatePeriodSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 8)
+	return v
 }
 
 // serviceAccountTokenInSecrets is an opt-in for CSI drivers to indicate that
@@ -423,8 +638,10 @@ func (d *CSIDriverSpecDie) NodeAllocatableUpdatePeriodSeconds() diefields.Option
 // CSIDriver specs that set this field without TokenRequests.
 //
 // Default behavior if unset is to pass tokens in the VolumeContext field.
-func (d *CSIDriverSpecDie) ServiceAccountTokenInSecrets() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, cSIDriverSpecFields.Get().ServiceAccountTokenInSecrets)
+func (d *CSIDriverSpecDie) ServiceAccountTokenInSecrets() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 9)
+	return v
 }
 
 // preventPodSchedulingIfMissing indicates that the CSI driver wants to prevent pod
@@ -444,8 +661,10 @@ func (d *CSIDriverSpecDie) ServiceAccountTokenInSecrets() diefields.Optional[boo
 //
 // This is a beta feature and requires the VolumeLimitScaling feature gate to be enabled.
 // Default is "false".
-func (d *CSIDriverSpecDie) PreventPodSchedulingIfMissing() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, cSIDriverSpecFields.Get().PreventPodSchedulingIfMissing)
+func (d *CSIDriverSpecDie) PreventPodSchedulingIfMissing() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 10)
+	return v
 }
 
 // attachRequired indicates this CSI volume driver requires an attach
@@ -459,8 +678,10 @@ func (d *CSIDriverSpecDie) PreventPodSchedulingIfMissing() diefields.Optional[bo
 // Otherwise the attach operation will be called.
 //
 // This field is immutable.
-func (d *CSIDriverSpecDieMut) AttachRequired() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, cSIDriverSpecFields.Get().AttachRequired)
+func (d *CSIDriverSpecDieMut) AttachRequired() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 0)
+	return v
 }
 
 // podInfoOnMount indicates this CSI volume driver requires additional pod information (like podName, podUID, etc.)
@@ -489,8 +710,10 @@ func (d *CSIDriverSpecDieMut) AttachRequired() diefields.OptionalMut[bool] {
 // via a command line parameter of the driver.
 //
 // This field is immutable.
-func (d *CSIDriverSpecDieMut) PodInfoOnMount() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, cSIDriverSpecFields.Get().PodInfoOnMount)
+func (d *CSIDriverSpecDieMut) PodInfoOnMount() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 1)
+	return v
 }
 
 // volumeLifecycleModes defines what kind of volumes this CSI volume driver supports.
@@ -507,8 +730,8 @@ func (d *CSIDriverSpecDieMut) PodInfoOnMount() diefields.OptionalMut[bool] {
 // more modes may be added in the future.
 //
 // This field is immutable.
-func (d *CSIDriverSpecDieMut) VolumeLifecycleModes() *diefields.ListMut[VolumeLifecycleMode, diefields.Value[VolumeLifecycleMode], diefields.ValueMut[VolumeLifecycleMode]] {
-	return diefields.ListMutOf(d, cSIDriverSpecFields.Get().VolumeLifecycleModes)
+func (d *CSIDriverSpecDieMut) VolumeLifecycleModes() *VolumeLifecycleModeItemsMut {
+	return &VolumeLifecycleModeItemsMut{ListMutBase: diefields.ListMutOf(d, &cSIDriverSpecFields, 2)}
 }
 
 // storageCapacity indicates that the CSI volume driver wants pod scheduling to consider the storage
@@ -525,8 +748,10 @@ func (d *CSIDriverSpecDieMut) VolumeLifecycleModes() *diefields.ListMut[VolumeLi
 // capacity information has been published.
 //
 // This field was immutable in Kubernetes <= 1.22 and now is mutable.
-func (d *CSIDriverSpecDieMut) StorageCapacity() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, cSIDriverSpecFields.Get().StorageCapacity)
+func (d *CSIDriverSpecDieMut) StorageCapacity() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 3)
+	return v
 }
 
 // fsGroupPolicy defines if the underlying volume supports changing ownership and
@@ -539,8 +764,10 @@ func (d *CSIDriverSpecDieMut) StorageCapacity() diefields.OptionalMut[bool] {
 // to determine if Kubernetes should modify ownership and permissions of the volume.
 // With the default policy the defined fsGroup will only be applied
 // if a fstype is defined and the volume's access mode contains ReadWriteOnce.
-func (d *CSIDriverSpecDieMut) FSGroupPolicy() diefields.OptionalMut[FSGroupPolicy] {
-	return diefields.OptionalMutOf(d, cSIDriverSpecFields.Get().FSGroupPolicy)
+func (d *CSIDriverSpecDieMut) FSGroupPolicy() *FSGroupPolicyOptionalMut {
+	v := new(FSGroupPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 4)
+	return v
 }
 
 // tokenRequests indicates the CSI driver needs pods' service account
@@ -559,8 +786,8 @@ func (d *CSIDriverSpecDieMut) FSGroupPolicy() diefields.OptionalMut[FSGroupPolic
 // Note: Audience in each TokenRequest should be different and at
 // most one token is empty string. To receive a new token after expiry,
 // RequiresRepublish can be used to trigger NodePublishVolume periodically.
-func (d *CSIDriverSpecDieMut) TokenRequests() *diefields.ListMut[TokenRequest, *TokenRequestDie, *TokenRequestDieMut] {
-	return diefields.ListMutOf(d, cSIDriverSpecFields.Get().TokenRequests)
+func (d *CSIDriverSpecDieMut) TokenRequests() *TokenRequestItemsMut {
+	return &TokenRequestItemsMut{ListMutBase: diefields.ListMutOf(d, &cSIDriverSpecFields, 5)}
 }
 
 // requiresRepublish indicates the CSI driver wants `NodePublishVolume`
@@ -570,8 +797,10 @@ func (d *CSIDriverSpecDieMut) TokenRequests() *diefields.ListMut[TokenRequest, *
 // Note: After a successful initial NodePublishVolume call, subsequent calls
 // to NodePublishVolume should only update the contents of the volume. New
 // mount points will not be seen by a running container.
-func (d *CSIDriverSpecDieMut) RequiresRepublish() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, cSIDriverSpecFields.Get().RequiresRepublish)
+func (d *CSIDriverSpecDieMut) RequiresRepublish() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 6)
+	return v
 }
 
 // seLinuxMount specifies if the CSI driver supports "-o context"
@@ -591,8 +820,10 @@ func (d *CSIDriverSpecDieMut) RequiresRepublish() diefields.OptionalMut[bool] {
 // This is typical for volumes that represent subdirectories of a bigger shared filesystem.
 //
 // Default is "false".
-func (d *CSIDriverSpecDieMut) SELinuxMount() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, cSIDriverSpecFields.Get().SELinuxMount)
+func (d *CSIDriverSpecDieMut) SELinuxMount() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 7)
+	return v
 }
 
 // nodeAllocatableUpdatePeriodSeconds specifies the interval between periodic updates of
@@ -604,8 +835,10 @@ func (d *CSIDriverSpecDieMut) SELinuxMount() diefields.OptionalMut[bool] {
 // This is a beta feature and requires the MutableCSINodeAllocatableCount feature gate to be enabled.
 //
 // This field is mutable.
-func (d *CSIDriverSpecDieMut) NodeAllocatableUpdatePeriodSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, cSIDriverSpecFields.Get().NodeAllocatableUpdatePeriodSeconds)
+func (d *CSIDriverSpecDieMut) NodeAllocatableUpdatePeriodSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 8)
+	return v
 }
 
 // serviceAccountTokenInSecrets is an opt-in for CSI drivers to indicate that
@@ -627,8 +860,10 @@ func (d *CSIDriverSpecDieMut) NodeAllocatableUpdatePeriodSeconds() diefields.Opt
 // CSIDriver specs that set this field without TokenRequests.
 //
 // Default behavior if unset is to pass tokens in the VolumeContext field.
-func (d *CSIDriverSpecDieMut) ServiceAccountTokenInSecrets() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, cSIDriverSpecFields.Get().ServiceAccountTokenInSecrets)
+func (d *CSIDriverSpecDieMut) ServiceAccountTokenInSecrets() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 9)
+	return v
 }
 
 // preventPodSchedulingIfMissing indicates that the CSI driver wants to prevent pod
@@ -648,8 +883,10 @@ func (d *CSIDriverSpecDieMut) ServiceAccountTokenInSecrets() diefields.OptionalM
 //
 // This is a beta feature and requires the VolumeLimitScaling feature gate to be enabled.
 // Default is "false".
-func (d *CSIDriverSpecDieMut) PreventPodSchedulingIfMissing() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, cSIDriverSpecFields.Get().PreventPodSchedulingIfMissing)
+func (d *CSIDriverSpecDieMut) PreventPodSchedulingIfMissing() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 10)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -672,7 +909,7 @@ func (d *CSIDriverSpecDieMut) PreventPodSchedulingIfMissing() diefields.Optional
 // CSINodeDie is immutable: it reads.
 // [CSINodeDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSINodeDie struct {
-	diebase.DieObjectBase[*CSINode, *CSINodeDie, *CSINodeDieMut]
+	diebase.DieBase[*CSINode, *CSINodeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -680,39 +917,199 @@ type CSINodeDie struct {
 
 // CSINodeDieMut is the mutable die of [CSINode]: see [CSINodeDie].
 type CSINodeDieMut struct {
-	diebase.DieObjectMutBase[*CSINode, *CSINodeDie, *CSINodeDieMut]
+	diebase.DieMutBase[*CSINode, *CSINodeDie]
 }
 
-func (*CSINodeDie) DieFrom(b diebase.DieBase[*CSINode, *CSINodeDie, *CSINodeDieMut]) *CSINodeDie {
-	return &CSINodeDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CSINodeDie) DieStamp(fn func(m *CSINodeDieMut)) *CSINodeDie {
+	m, out := new(CSINodeDieMut), new(CSINodeDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CSINodeDieMut) DieFrom(b diebase.DieMutBase[*CSINode, *CSINodeDie, *CSINodeDieMut]) *CSINodeDieMut {
-	return &CSINodeDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *CSINodeDie) DieMutable() *CSINodeDieMut {
+	m := new(CSINodeDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CSINodeBlank = diebase.BlankOf[CSINode, *CSINodeDie, *CSINodeDieMut](CSINode{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "CSINode"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *CSINodeDie) Equal(o *CSINodeDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSINodeDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type cSINodeFieldsTable struct {
-	Kind       diefields.Field[*CSINode, string]
-	APIVersion diefields.Field[*CSINode, string]
-	Metadata   diefields.Struct[*CSINode, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*CSINode, *CSINodeSpecDie, *CSINodeSpecDieMut]
-	Status     diefields.Struct[*CSINode, *CSINodeStatusDie, *CSINodeStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CSINodeDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CSINodeDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *CSINodeDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CSINodeDie) GetObjectMeta() metav1.Object { return d }
+func (d *CSINodeDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *CSINodeDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CSINodeDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *CSINodeDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *CSINodeDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *CSINodeDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *CSINodeDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *CSINodeDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *CSINodeDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *CSINodeDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *CSINodeDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *CSINodeDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CSINodeDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *CSINodeDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CSINodeDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CSINodeDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CSINodeDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CSINodeDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CSINodeDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CSINodeDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CSINodeDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *CSINodeDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *CSINodeDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CSINodeDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *CSINodeDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *CSINodeDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *CSINodeDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CSINodeDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CSINodeDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CSINodeDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var cSINodeFields = &diefields.Table[*cSINodeFieldsTable]{Build: func() (f *cSINodeFieldsTable) {
-	f = new(cSINodeFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CSINode, string]("kind")
-	f.APIVersion = diefields.NewField[*CSINode, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*CSINode, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*CSINode, *CSINodeSpecDie, *CSINodeSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*CSINode, *CSINodeStatusDie, *CSINodeStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSINodeDie) DieValue(*CSINode) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CSINodeDieMut) DieStamp(fn func(m *CSINodeDieMut)) *CSINodeDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CSINodeDieMut) DieReadOnly() *CSINodeDie {
+	out := new(CSINodeDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CSINodeDieMut) Equal(o *CSINodeDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSINodeDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CSINodeDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CSINodeDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *CSINodeDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CSINodeDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *CSINodeDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *CSINodeDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CSINodeDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *CSINodeDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *CSINodeDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *CSINodeDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *CSINodeDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *CSINodeDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *CSINodeDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *CSINodeDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *CSINodeDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *CSINodeDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CSINodeDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *CSINodeDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CSINodeDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CSINodeDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CSINodeDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CSINodeDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CSINodeDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CSINodeDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CSINodeDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *CSINodeDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *CSINodeDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CSINodeDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *CSINodeDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *CSINodeDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *CSINodeDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CSINodeDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CSINodeDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CSINodeDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSINodeDieMut) DieValue(*CSINode) {}
+
+var CSINodeBlank = diebase.BlankOf(new(CSINodeDie), CSINode{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "CSINode"}})
+
+var cSINodeFields = diefields.Table{Of: (*CSINode)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*CSINodeSpecDie)(nil), DieMut: (*CSINodeSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*CSINodeStatusDie)(nil), DieMut: (*CSINodeStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -720,30 +1117,36 @@ var cSINodeFields = &diefields.Table[*cSINodeFieldsTable]{Build: func() (f *cSIN
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSINodeDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, cSINodeFields.Get().Kind)
+func (d *CSINodeDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSINodeDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, cSINodeFields.Get().APIVersion)
+func (d *CSINodeDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // metadata.name must be the Kubernetes node name.
 func (d *CSINodeDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, cSINodeFields.Get().Metadata)
+	return diefields.Child(d, &cSINodeFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of CSINode
-func (d *CSINodeDie) Spec() *CSINodeSpecDie { return diefields.Child(d, cSINodeFields.Get().Spec) }
+func (d *CSINodeDie) Spec() *CSINodeSpecDie {
+	return diefields.Child(d, &cSINodeFields, 3).(*CSINodeSpecDie)
+}
 
 // status contains health and status information for the node's storage.
 func (d *CSINodeDie) Status() *CSINodeStatusDie {
-	return diefields.Child(d, cSINodeFields.Get().Status)
+	return diefields.Child(d, &cSINodeFields, 4).(*CSINodeStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -751,32 +1154,36 @@ func (d *CSINodeDie) Status() *CSINodeStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSINodeDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSINodeFields.Get().Kind)
+func (d *CSINodeDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSINodeDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSINodeFields.Get().APIVersion)
+func (d *CSINodeDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // metadata.name must be the Kubernetes node name.
 func (d *CSINodeDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, cSINodeFields.Get().Metadata)
+	return diefields.ChildMut(d, &cSINodeFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of CSINode
 func (d *CSINodeDieMut) Spec() *CSINodeSpecDieMut {
-	return diefields.ChildMut(d, cSINodeFields.Get().Spec)
+	return diefields.ChildMut(d, &cSINodeFields, 3).(*CSINodeSpecDieMut)
 }
 
 // status contains health and status information for the node's storage.
 func (d *CSINodeDieMut) Status() *CSINodeStatusDieMut {
-	return diefields.ChildMut(d, cSINodeFields.Get().Status)
+	return diefields.ChildMut(d, &cSINodeFields, 4).(*CSINodeStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -787,7 +1194,7 @@ func (d *CSINodeDieMut) Status() *CSINodeStatusDieMut {
 // CSINodeDriverDie is immutable: it reads.
 // [CSINodeDriverDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSINodeDriverDie struct {
-	diebase.DieBase[*CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]
+	diebase.DieBase[*CSINodeDriver, *CSINodeDriverDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -795,44 +1202,81 @@ type CSINodeDriverDie struct {
 
 // CSINodeDriverDieMut is the mutable die of [CSINodeDriver]: see [CSINodeDriverDie].
 type CSINodeDriverDieMut struct {
-	diebase.DieMutBase[*CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]
+	diebase.DieMutBase[*CSINodeDriver, *CSINodeDriverDie]
 }
 
-func (*CSINodeDriverDie) DieFrom(b diebase.DieBase[*CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]) *CSINodeDriverDie {
-	return &CSINodeDriverDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CSINodeDriverDie) DieStamp(fn func(m *CSINodeDriverDieMut)) *CSINodeDriverDie {
+	m, out := new(CSINodeDriverDieMut), new(CSINodeDriverDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CSINodeDriverDieMut) DieFrom(b diebase.DieMutBase[*CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]) *CSINodeDriverDieMut {
-	return &CSINodeDriverDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CSINodeDriverDie) DieMutable() *CSINodeDriverDieMut {
+	m := new(CSINodeDriverDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CSINodeDriverBlank = diebase.Blank[CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CSINodeDriverDie) Equal(o *CSINodeDriverDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSINodeDriverDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type cSINodeDriverFieldsTable struct {
-	Name         diefields.Field[*CSINodeDriver, string]
-	NodeID       diefields.Field[*CSINodeDriver, string]
-	TopologyKeys diefields.ListField[*CSINodeDriver, string, diefields.Value[string], diefields.ValueMut[string]]
-	Allocatable  diefields.Struct[*CSINodeDriver, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CSINodeDriverDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSINodeDriverDie) DieValue(*CSINodeDriver) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CSINodeDriverDieMut) DieStamp(fn func(m *CSINodeDriverDieMut)) *CSINodeDriverDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var cSINodeDriverFields = &diefields.Table[*cSINodeDriverFieldsTable]{Build: func() (f *cSINodeDriverFieldsTable) {
-	f = new(cSINodeDriverFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*CSINodeDriver, string]("name")
-	f.NodeID = diefields.NewField[*CSINodeDriver, string]("nodeID")
-	f.TopologyKeys = diefields.NewValueList[*CSINodeDriver, string]("topologyKeys")
-	f.Allocatable = diefields.NewStruct[*CSINodeDriver, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]("allocatable")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CSINodeDriverDieMut) DieReadOnly() *CSINodeDriverDie {
+	out := new(CSINodeDriverDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CSINodeDriverDieMut) Equal(o *CSINodeDriverDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSINodeDriverDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CSINodeDriverDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSINodeDriverDieMut) DieValue(*CSINodeDriver) {}
+
+var CSINodeDriverBlank = diebase.BlankOf(new(CSINodeDriverDie), nil)
+
+var cSINodeDriverFields = diefields.Table{Of: (*CSINodeDriver)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "nodeID", Type: (*string)(nil)},
+	{Wire: "topologyKeys", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "allocatable", Kind: diefields.Struct, Die: (*VolumeNodeResourcesDie)(nil), DieMut: (*VolumeNodeResourcesDieMut)(nil)},
 }}
 
 // name represents the name of the CSI driver that this object refers to.
 // This MUST be the same name returned by the CSI GetPluginName() call for
 // that driver.
-func (d *CSINodeDriverDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, cSINodeDriverFields.Get().Name)
+func (d *CSINodeDriverDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverFields, 0)
+	return v
 }
 
 // nodeID of the node from the driver point of view.
@@ -843,8 +1287,10 @@ func (d *CSINodeDriverDie) Name() diefields.Value[string] {
 // system to attach a volume to a specific node, it can use this field to
 // refer to the node name using the ID that the storage system will
 // understand, e.g. "nodeA" instead of "node1". This field is required.
-func (d *CSINodeDriverDie) NodeID() diefields.Value[string] {
-	return diefields.ValueOf(d, cSINodeDriverFields.Get().NodeID)
+func (d *CSINodeDriverDie) NodeID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverFields, 1)
+	return v
 }
 
 // topologyKeys is the list of keys supported by the driver.
@@ -860,20 +1306,22 @@ func (d *CSINodeDriverDie) NodeID() diefields.Value[string] {
 // back to the driver.
 // It is possible for different nodes to use different topology keys.
 // This can be empty if driver does not support topology.
-func (d *CSINodeDriverDie) TopologyKeys() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, cSINodeDriverFields.Get().TopologyKeys)
+func (d *CSINodeDriverDie) TopologyKeys() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &cSINodeDriverFields, 2)}
 }
 
 // allocatable represents the volume resources of a node that are available for scheduling.
 func (d *CSINodeDriverDie) Allocatable() *VolumeNodeResourcesDie {
-	return diefields.Child(d, cSINodeDriverFields.Get().Allocatable)
+	return diefields.Child(d, &cSINodeDriverFields, 3).(*VolumeNodeResourcesDie)
 }
 
 // name represents the name of the CSI driver that this object refers to.
 // This MUST be the same name returned by the CSI GetPluginName() call for
 // that driver.
-func (d *CSINodeDriverDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSINodeDriverFields.Get().Name)
+func (d *CSINodeDriverDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverFields, 0)
+	return v
 }
 
 // nodeID of the node from the driver point of view.
@@ -884,8 +1332,10 @@ func (d *CSINodeDriverDieMut) Name() diefields.ValueMut[string] {
 // system to attach a volume to a specific node, it can use this field to
 // refer to the node name using the ID that the storage system will
 // understand, e.g. "nodeA" instead of "node1". This field is required.
-func (d *CSINodeDriverDieMut) NodeID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSINodeDriverFields.Get().NodeID)
+func (d *CSINodeDriverDieMut) NodeID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverFields, 1)
+	return v
 }
 
 // topologyKeys is the list of keys supported by the driver.
@@ -901,13 +1351,13 @@ func (d *CSINodeDriverDieMut) NodeID() diefields.ValueMut[string] {
 // back to the driver.
 // It is possible for different nodes to use different topology keys.
 // This can be empty if driver does not support topology.
-func (d *CSINodeDriverDieMut) TopologyKeys() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, cSINodeDriverFields.Get().TopologyKeys)
+func (d *CSINodeDriverDieMut) TopologyKeys() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &cSINodeDriverFields, 2)}
 }
 
 // allocatable represents the volume resources of a node that are available for scheduling.
 func (d *CSINodeDriverDieMut) Allocatable() *VolumeNodeResourcesDieMut {
-	return diefields.ChildMut(d, cSINodeDriverFields.Get().Allocatable)
+	return diefields.ChildMut(d, &cSINodeDriverFields, 3).(*VolumeNodeResourcesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -919,7 +1369,7 @@ func (d *CSINodeDriverDieMut) Allocatable() *VolumeNodeResourcesDieMut {
 // CSINodeDriverRegistrationDie is immutable: it reads.
 // [CSINodeDriverRegistrationDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSINodeDriverRegistrationDie struct {
-	diebase.DieBase[*CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]
+	diebase.DieBase[*CSINodeDriverRegistration, *CSINodeDriverRegistrationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -927,57 +1377,110 @@ type CSINodeDriverRegistrationDie struct {
 
 // CSINodeDriverRegistrationDieMut is the mutable die of [CSINodeDriverRegistration]: see [CSINodeDriverRegistrationDie].
 type CSINodeDriverRegistrationDieMut struct {
-	diebase.DieMutBase[*CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]
+	diebase.DieMutBase[*CSINodeDriverRegistration, *CSINodeDriverRegistrationDie]
 }
 
-func (*CSINodeDriverRegistrationDie) DieFrom(b diebase.DieBase[*CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]) *CSINodeDriverRegistrationDie {
-	return &CSINodeDriverRegistrationDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CSINodeDriverRegistrationDie) DieStamp(fn func(m *CSINodeDriverRegistrationDieMut)) *CSINodeDriverRegistrationDie {
+	m, out := new(CSINodeDriverRegistrationDieMut), new(CSINodeDriverRegistrationDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CSINodeDriverRegistrationDieMut) DieFrom(b diebase.DieMutBase[*CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]) *CSINodeDriverRegistrationDieMut {
-	return &CSINodeDriverRegistrationDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CSINodeDriverRegistrationDie) DieMutable() *CSINodeDriverRegistrationDieMut {
+	m := new(CSINodeDriverRegistrationDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CSINodeDriverRegistrationBlank = diebase.Blank[CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type cSINodeDriverRegistrationFieldsTable struct {
-	Name   diefields.Field[*CSINodeDriverRegistration, string]
-	NodeID diefields.Field[*CSINodeDriverRegistration, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *CSINodeDriverRegistrationDie) Equal(o *CSINodeDriverRegistrationDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var cSINodeDriverRegistrationFields = &diefields.Table[*cSINodeDriverRegistrationFieldsTable]{Build: func() (f *cSINodeDriverRegistrationFieldsTable) {
-	f = new(cSINodeDriverRegistrationFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*CSINodeDriverRegistration, string]("name")
-	f.NodeID = diefields.NewField[*CSINodeDriverRegistration, string]("nodeID")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSINodeDriverRegistrationDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CSINodeDriverRegistrationDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSINodeDriverRegistrationDie) DieValue(*CSINodeDriverRegistration) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CSINodeDriverRegistrationDieMut) DieStamp(fn func(m *CSINodeDriverRegistrationDieMut)) *CSINodeDriverRegistrationDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CSINodeDriverRegistrationDieMut) DieReadOnly() *CSINodeDriverRegistrationDie {
+	out := new(CSINodeDriverRegistrationDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CSINodeDriverRegistrationDieMut) Equal(o *CSINodeDriverRegistrationDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSINodeDriverRegistrationDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CSINodeDriverRegistrationDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSINodeDriverRegistrationDieMut) DieValue(*CSINodeDriverRegistration) {}
+
+var CSINodeDriverRegistrationBlank = diebase.BlankOf(new(CSINodeDriverRegistrationDie), nil)
+
+var cSINodeDriverRegistrationFields = diefields.Table{Of: (*CSINodeDriverRegistration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "nodeID", Type: (*string)(nil)},
 }}
 
 // name is the name of the CSI driver. This MUST be the same name returned by
 // the CSI GetPluginInfo() call for that driver. This field is required.
-func (d *CSINodeDriverRegistrationDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, cSINodeDriverRegistrationFields.Get().Name)
+func (d *CSINodeDriverRegistrationDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverRegistrationFields, 0)
+	return v
 }
 
 // nodeID is the ID of the node from the driver's point of view, as returned
 // by the driver's NodeGetInfo call. This field is required.
-func (d *CSINodeDriverRegistrationDie) NodeID() diefields.Value[string] {
-	return diefields.ValueOf(d, cSINodeDriverRegistrationFields.Get().NodeID)
+func (d *CSINodeDriverRegistrationDie) NodeID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverRegistrationFields, 1)
+	return v
 }
 
 // name is the name of the CSI driver. This MUST be the same name returned by
 // the CSI GetPluginInfo() call for that driver. This field is required.
-func (d *CSINodeDriverRegistrationDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSINodeDriverRegistrationFields.Get().Name)
+func (d *CSINodeDriverRegistrationDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverRegistrationFields, 0)
+	return v
 }
 
 // nodeID is the ID of the node from the driver's point of view, as returned
 // by the driver's NodeGetInfo call. This field is required.
-func (d *CSINodeDriverRegistrationDieMut) NodeID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSINodeDriverRegistrationFields.Get().NodeID)
+func (d *CSINodeDriverRegistrationDieMut) NodeID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverRegistrationFields, 1)
+	return v
 }
 
 // CSINodeList is a collection of CSINode objects.
@@ -1010,7 +1513,7 @@ func NewCSINodeListMut(items ...*CSINodeDieMut) *CSINodeListDieMut {
 // CSINodeSpecDie is immutable: it reads.
 // [CSINodeSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSINodeSpecDie struct {
-	diebase.DieBase[*CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]
+	diebase.DieBase[*CSINodeSpec, *CSINodeSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1018,33 +1521,70 @@ type CSINodeSpecDie struct {
 
 // CSINodeSpecDieMut is the mutable die of [CSINodeSpec]: see [CSINodeSpecDie].
 type CSINodeSpecDieMut struct {
-	diebase.DieMutBase[*CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]
+	diebase.DieMutBase[*CSINodeSpec, *CSINodeSpecDie]
 }
 
-func (*CSINodeSpecDie) DieFrom(b diebase.DieBase[*CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]) *CSINodeSpecDie {
-	return &CSINodeSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CSINodeSpecDie) DieStamp(fn func(m *CSINodeSpecDieMut)) *CSINodeSpecDie {
+	m, out := new(CSINodeSpecDieMut), new(CSINodeSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CSINodeSpecDieMut) DieFrom(b diebase.DieMutBase[*CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]) *CSINodeSpecDieMut {
-	return &CSINodeSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CSINodeSpecDie) DieMutable() *CSINodeSpecDieMut {
+	m := new(CSINodeSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CSINodeSpecBlank = diebase.Blank[CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CSINodeSpecDie) Equal(o *CSINodeSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSINodeSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type cSINodeSpecFieldsTable struct {
-	Drivers             diefields.ListMapField[*CSINodeSpec, CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut, string]
-	DriverRegistrations diefields.ListMapField[*CSINodeSpec, CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CSINodeSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSINodeSpecDie) DieValue(*CSINodeSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CSINodeSpecDieMut) DieStamp(fn func(m *CSINodeSpecDieMut)) *CSINodeSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var cSINodeSpecFields = &diefields.Table[*cSINodeSpecFieldsTable]{Build: func() (f *cSINodeSpecFieldsTable) {
-	f = new(cSINodeSpecFieldsTable)
-	_ = annotated
-	f.Drivers = diefields.NewListMap[*CSINodeSpec, CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]("drivers", func(k string) []any { return []any{k} }, func(e CSINodeDriver) string { return e.Name })
-	f.DriverRegistrations = diefields.NewListMap[*CSINodeSpec, CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]("driverRegistrations", func(k string) []any { return []any{k} }, func(e CSINodeDriverRegistration) string { return e.Name })
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CSINodeSpecDieMut) DieReadOnly() *CSINodeSpecDie {
+	out := new(CSINodeSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CSINodeSpecDieMut) Equal(o *CSINodeSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSINodeSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CSINodeSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSINodeSpecDieMut) DieValue(*CSINodeSpec) {}
+
+var CSINodeSpecBlank = diebase.BlankOf(new(CSINodeSpecDie), nil)
+
+var cSINodeSpecFields = diefields.Table{Of: (*CSINodeSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "drivers", Kind: diefields.KeyedBy, Type: (*CSINodeDriver)(nil), Die: (*CSINodeDriverDie)(nil), DieMut: (*CSINodeDriverDieMut)(nil)},
+	{Wire: "driverRegistrations", Kind: diefields.KeyedBy, Type: (*CSINodeDriverRegistration)(nil), Die: (*CSINodeDriverRegistrationDie)(nil), DieMut: (*CSINodeDriverRegistrationDieMut)(nil)},
 }}
 
 // drivers is a list of information of all CSI Drivers existing on a node.
@@ -1052,7 +1592,7 @@ var cSINodeSpecFields = &diefields.Table[*cSINodeSpecFieldsTable]{Build: func() 
 // A driver in driverRegistrations may be missing from this list until
 // external-attacher adds it.
 func (d *CSINodeSpecDie) Drivers() *CSINodeDriverListMap {
-	return diefields.ListMapOf(d, cSINodeSpecFields.Get().Drivers)
+	return &CSINodeDriverListMap{ListMapBase: diefields.ListMapOf(d, &cSINodeSpecFields, 0)}
 }
 
 // driverRegistrations lists CSI drivers on this node whose topology and volume
@@ -1063,7 +1603,7 @@ func (d *CSINodeSpecDie) Drivers() *CSINodeDriverListMap {
 // if one exists.
 // This is an alpha field and requires enabling the CSIControllerGetNodeInfo feature gate.
 func (d *CSINodeSpecDie) DriverRegistrations() *CSINodeDriverRegistrationListMap {
-	return diefields.ListMapOf(d, cSINodeSpecFields.Get().DriverRegistrations)
+	return &CSINodeDriverRegistrationListMap{ListMapBase: diefields.ListMapOf(d, &cSINodeSpecFields, 1)}
 }
 
 // drivers is a list of information of all CSI Drivers existing on a node.
@@ -1071,7 +1611,7 @@ func (d *CSINodeSpecDie) DriverRegistrations() *CSINodeDriverRegistrationListMap
 // A driver in driverRegistrations may be missing from this list until
 // external-attacher adds it.
 func (d *CSINodeSpecDieMut) Drivers() *CSINodeDriverListMapMut {
-	return diefields.ListMapMutOf(d, cSINodeSpecFields.Get().Drivers)
+	return &CSINodeDriverListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &cSINodeSpecFields, 0)}
 }
 
 // driverRegistrations lists CSI drivers on this node whose topology and volume
@@ -1082,7 +1622,7 @@ func (d *CSINodeSpecDieMut) Drivers() *CSINodeDriverListMapMut {
 // if one exists.
 // This is an alpha field and requires enabling the CSIControllerGetNodeInfo feature gate.
 func (d *CSINodeSpecDieMut) DriverRegistrations() *CSINodeDriverRegistrationListMapMut {
-	return diefields.ListMapMutOf(d, cSINodeSpecFields.Get().DriverRegistrations)
+	return &CSINodeDriverRegistrationListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &cSINodeSpecFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1093,7 +1633,7 @@ func (d *CSINodeSpecDieMut) DriverRegistrations() *CSINodeDriverRegistrationList
 // CSINodeStatusDie is immutable: it reads.
 // [CSINodeStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSINodeStatusDie struct {
-	diebase.DieBase[*CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]
+	diebase.DieBase[*CSINodeStatus, *CSINodeStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1101,43 +1641,81 @@ type CSINodeStatusDie struct {
 
 // CSINodeStatusDieMut is the mutable die of [CSINodeStatus]: see [CSINodeStatusDie].
 type CSINodeStatusDieMut struct {
-	diebase.DieMutBase[*CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]
+	diebase.DieMutBase[*CSINodeStatus, *CSINodeStatusDie]
 }
 
-func (*CSINodeStatusDie) DieFrom(b diebase.DieBase[*CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]) *CSINodeStatusDie {
-	return &CSINodeStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CSINodeStatusDie) DieStamp(fn func(m *CSINodeStatusDieMut)) *CSINodeStatusDie {
+	m, out := new(CSINodeStatusDieMut), new(CSINodeStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CSINodeStatusDieMut) DieFrom(b diebase.DieMutBase[*CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]) *CSINodeStatusDieMut {
-	return &CSINodeStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CSINodeStatusDie) DieMutable() *CSINodeStatusDieMut {
+	m := new(CSINodeStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CSINodeStatusBlank = diebase.Blank[CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CSINodeStatusDie) Equal(o *CSINodeStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSINodeStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type cSINodeStatusFieldsTable struct {
-	StorageHealth diefields.ListMapField[*CSINodeStatus, StorageHealth, *StorageHealthDie, *StorageHealthDieMut, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CSINodeStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSINodeStatusDie) DieValue(*CSINodeStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CSINodeStatusDieMut) DieStamp(fn func(m *CSINodeStatusDieMut)) *CSINodeStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var cSINodeStatusFields = &diefields.Table[*cSINodeStatusFieldsTable]{Build: func() (f *cSINodeStatusFieldsTable) {
-	f = new(cSINodeStatusFieldsTable)
-	_ = annotated
-	f.StorageHealth = diefields.NewListMap[*CSINodeStatus, StorageHealth, *StorageHealthDie, *StorageHealthDieMut]("storageHealth", func(k string) []any { return []any{k} }, func(e StorageHealth) string { return e.Name })
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CSINodeStatusDieMut) DieReadOnly() *CSINodeStatusDie {
+	out := new(CSINodeStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CSINodeStatusDieMut) Equal(o *CSINodeStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSINodeStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CSINodeStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSINodeStatusDieMut) DieValue(*CSINodeStatus) {}
+
+var CSINodeStatusBlank = diebase.BlankOf(new(CSINodeStatusDie), nil)
+
+var cSINodeStatusFields = diefields.Table{Of: (*CSINodeStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "storageHealth", Kind: diefields.KeyedBy, Type: (*StorageHealth)(nil), Die: (*StorageHealthDie)(nil), DieMut: (*StorageHealthDieMut)(nil)},
 }}
 
 // storageHealth contains backend health reports for CSI drivers registered on the node.
 // This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 func (d *CSINodeStatusDie) StorageHealth() *StorageHealthListMap {
-	return diefields.ListMapOf(d, cSINodeStatusFields.Get().StorageHealth)
+	return &StorageHealthListMap{ListMapBase: diefields.ListMapOf(d, &cSINodeStatusFields, 0)}
 }
 
 // storageHealth contains backend health reports for CSI drivers registered on the node.
 // This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 func (d *CSINodeStatusDieMut) StorageHealth() *StorageHealthListMapMut {
-	return diefields.ListMapMutOf(d, cSINodeStatusFields.Get().StorageHealth)
+	return &StorageHealthListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &cSINodeStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1171,7 +1749,7 @@ func (d *CSINodeStatusDieMut) StorageHealth() *StorageHealthListMapMut {
 // CSIStorageCapacityDie is immutable: it reads.
 // [CSIStorageCapacityDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSIStorageCapacityDie struct {
-	diebase.DieObjectBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]
+	diebase.DieBase[*CSIStorageCapacity, *CSIStorageCapacityDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1179,43 +1757,231 @@ type CSIStorageCapacityDie struct {
 
 // CSIStorageCapacityDieMut is the mutable die of [CSIStorageCapacity]: see [CSIStorageCapacityDie].
 type CSIStorageCapacityDieMut struct {
-	diebase.DieObjectMutBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]
+	diebase.DieMutBase[*CSIStorageCapacity, *CSIStorageCapacityDie]
 }
 
-func (*CSIStorageCapacityDie) DieFrom(b diebase.DieBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]) *CSIStorageCapacityDie {
-	return &CSIStorageCapacityDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CSIStorageCapacityDie) DieStamp(fn func(m *CSIStorageCapacityDieMut)) *CSIStorageCapacityDie {
+	m, out := new(CSIStorageCapacityDieMut), new(CSIStorageCapacityDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CSIStorageCapacityDieMut) DieFrom(b diebase.DieMutBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]) *CSIStorageCapacityDieMut {
-	return &CSIStorageCapacityDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *CSIStorageCapacityDie) DieMutable() *CSIStorageCapacityDieMut {
+	m := new(CSIStorageCapacityDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CSIStorageCapacityBlank = diebase.BlankOf[CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut](CSIStorageCapacity{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "CSIStorageCapacity"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *CSIStorageCapacityDie) Equal(o *CSIStorageCapacityDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSIStorageCapacityDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type cSIStorageCapacityFieldsTable struct {
-	Kind              diefields.Field[*CSIStorageCapacity, string]
-	APIVersion        diefields.Field[*CSIStorageCapacity, string]
-	Metadata          diefields.Struct[*CSIStorageCapacity, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	NodeTopology      diefields.Struct[*CSIStorageCapacity, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	StorageClassName  diefields.Field[*CSIStorageCapacity, string]
-	Capacity          diefields.Field[*CSIStorageCapacity, *resource.Quantity]
-	MaximumVolumeSize diefields.Field[*CSIStorageCapacity, *resource.Quantity]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CSIStorageCapacityDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CSIStorageCapacityDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *CSIStorageCapacityDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CSIStorageCapacityDie) GetObjectMeta() metav1.Object { return d }
+func (d *CSIStorageCapacityDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *CSIStorageCapacityDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CSIStorageCapacityDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *CSIStorageCapacityDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *CSIStorageCapacityDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *CSIStorageCapacityDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *CSIStorageCapacityDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *CSIStorageCapacityDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *CSIStorageCapacityDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *CSIStorageCapacityDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *CSIStorageCapacityDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *CSIStorageCapacityDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CSIStorageCapacityDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *CSIStorageCapacityDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CSIStorageCapacityDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CSIStorageCapacityDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CSIStorageCapacityDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CSIStorageCapacityDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CSIStorageCapacityDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CSIStorageCapacityDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CSIStorageCapacityDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *CSIStorageCapacityDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *CSIStorageCapacityDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CSIStorageCapacityDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *CSIStorageCapacityDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *CSIStorageCapacityDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *CSIStorageCapacityDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CSIStorageCapacityDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CSIStorageCapacityDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CSIStorageCapacityDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var cSIStorageCapacityFields = &diefields.Table[*cSIStorageCapacityFieldsTable]{Build: func() (f *cSIStorageCapacityFieldsTable) {
-	f = new(cSIStorageCapacityFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CSIStorageCapacity, string]("kind")
-	f.APIVersion = diefields.NewField[*CSIStorageCapacity, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*CSIStorageCapacity, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.NodeTopology = diefields.NewStruct[*CSIStorageCapacity, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("nodeTopology")
-	f.StorageClassName = diefields.NewField[*CSIStorageCapacity, string]("storageClassName")
-	f.Capacity = diefields.NewField[*CSIStorageCapacity, *resource.Quantity]("capacity")
-	f.MaximumVolumeSize = diefields.NewField[*CSIStorageCapacity, *resource.Quantity]("maximumVolumeSize")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSIStorageCapacityDie) DieValue(*CSIStorageCapacity) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CSIStorageCapacityDieMut) DieStamp(fn func(m *CSIStorageCapacityDieMut)) *CSIStorageCapacityDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CSIStorageCapacityDieMut) DieReadOnly() *CSIStorageCapacityDie {
+	out := new(CSIStorageCapacityDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CSIStorageCapacityDieMut) Equal(o *CSIStorageCapacityDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CSIStorageCapacityDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CSIStorageCapacityDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CSIStorageCapacityDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *CSIStorageCapacityDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CSIStorageCapacityDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *CSIStorageCapacityDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *CSIStorageCapacityDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CSIStorageCapacityDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *CSIStorageCapacityDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *CSIStorageCapacityDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *CSIStorageCapacityDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *CSIStorageCapacityDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *CSIStorageCapacityDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *CSIStorageCapacityDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *CSIStorageCapacityDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *CSIStorageCapacityDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *CSIStorageCapacityDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CSIStorageCapacityDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *CSIStorageCapacityDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CSIStorageCapacityDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CSIStorageCapacityDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CSIStorageCapacityDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CSIStorageCapacityDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CSIStorageCapacityDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CSIStorageCapacityDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CSIStorageCapacityDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *CSIStorageCapacityDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *CSIStorageCapacityDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CSIStorageCapacityDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *CSIStorageCapacityDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *CSIStorageCapacityDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *CSIStorageCapacityDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CSIStorageCapacityDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CSIStorageCapacityDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CSIStorageCapacityDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CSIStorageCapacityDieMut) DieValue(*CSIStorageCapacity) {}
+
+var CSIStorageCapacityBlank = diebase.BlankOf(new(CSIStorageCapacityDie), CSIStorageCapacity{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "CSIStorageCapacity"}})
+
+var cSIStorageCapacityFields = diefields.Table{Of: (*CSIStorageCapacity)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "nodeTopology", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "storageClassName", Type: (*string)(nil)},
+	{Wire: "capacity", Type: (**resource.Quantity)(nil)},
+	{Wire: "maximumVolumeSize", Type: (**resource.Quantity)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1223,16 +1989,20 @@ var cSIStorageCapacityFields = &diefields.Table[*cSIStorageCapacityFieldsTable]{
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIStorageCapacityDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIStorageCapacityFields.Get().Kind)
+func (d *CSIStorageCapacityDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIStorageCapacityDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIStorageCapacityFields.Get().APIVersion)
+func (d *CSIStorageCapacityDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata. The name has no particular meaning. It must be
@@ -1245,7 +2015,7 @@ func (d *CSIStorageCapacityDie) APIVersion() diefields.Value[string] {
 //
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CSIStorageCapacityDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, cSIStorageCapacityFields.Get().Metadata)
+	return diefields.Child(d, &cSIStorageCapacityFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // nodeTopology defines which nodes have access to the storage
@@ -1254,7 +2024,7 @@ func (d *CSIStorageCapacityDie) Metadata() *diemetav1.ObjectMetaDie {
 // storage is accessible from all nodes. This field is
 // immutable.
 func (d *CSIStorageCapacityDie) NodeTopology() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, cSIStorageCapacityFields.Get().NodeTopology)
+	return diefields.Child(d, &cSIStorageCapacityFields, 3).(*diemetav1.LabelSelectorDie)
 }
 
 // storageClassName represents the name of the StorageClass that the reported capacity applies to.
@@ -1263,8 +2033,10 @@ func (d *CSIStorageCapacityDie) NodeTopology() *diemetav1.LabelSelectorDie {
 // the CSIStorageCapacity object is obsolete and should be removed by its
 // creator.
 // This field is immutable.
-func (d *CSIStorageCapacityDie) StorageClassName() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIStorageCapacityFields.Get().StorageClassName)
+func (d *CSIStorageCapacityDie) StorageClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 4)
+	return v
 }
 
 // capacity is the value reported by the CSI driver in its GetCapacityResponse
@@ -1275,8 +2047,10 @@ func (d *CSIStorageCapacityDie) StorageClassName() diefields.Value[string] {
 // The available capacity, in bytes, of the storage that can be used
 // to provision volumes. If not set, that information is currently
 // unavailable.
-func (d *CSIStorageCapacityDie) Capacity() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, cSIStorageCapacityFields.Get().Capacity)
+func (d *CSIStorageCapacityDie) Capacity() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 5)
+	return v
 }
 
 // maximumVolumeSize is the value reported by the CSI driver in its GetCapacityResponse
@@ -1289,8 +2063,10 @@ func (d *CSIStorageCapacityDie) Capacity() diefields.Optional[resource.Quantity]
 // create a volume with the same parameters as those in
 // GetCapacityRequest. The corresponding value in the Kubernetes
 // API is ResourceRequirements.Requests in a volume claim.
-func (d *CSIStorageCapacityDie) MaximumVolumeSize() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, cSIStorageCapacityFields.Get().MaximumVolumeSize)
+func (d *CSIStorageCapacityDie) MaximumVolumeSize() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 6)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1298,16 +2074,20 @@ func (d *CSIStorageCapacityDie) MaximumVolumeSize() diefields.Optional[resource.
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIStorageCapacityDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIStorageCapacityFields.Get().Kind)
+func (d *CSIStorageCapacityDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIStorageCapacityDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIStorageCapacityFields.Get().APIVersion)
+func (d *CSIStorageCapacityDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata. The name has no particular meaning. It must be
@@ -1320,7 +2100,7 @@ func (d *CSIStorageCapacityDieMut) APIVersion() diefields.ValueMut[string] {
 //
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CSIStorageCapacityDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, cSIStorageCapacityFields.Get().Metadata)
+	return diefields.ChildMut(d, &cSIStorageCapacityFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // nodeTopology defines which nodes have access to the storage
@@ -1329,7 +2109,7 @@ func (d *CSIStorageCapacityDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // storage is accessible from all nodes. This field is
 // immutable.
 func (d *CSIStorageCapacityDieMut) NodeTopology() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, cSIStorageCapacityFields.Get().NodeTopology)
+	return diefields.ChildMut(d, &cSIStorageCapacityFields, 3).(*diemetav1.LabelSelectorDieMut)
 }
 
 // storageClassName represents the name of the StorageClass that the reported capacity applies to.
@@ -1338,8 +2118,10 @@ func (d *CSIStorageCapacityDieMut) NodeTopology() *diemetav1.LabelSelectorDieMut
 // the CSIStorageCapacity object is obsolete and should be removed by its
 // creator.
 // This field is immutable.
-func (d *CSIStorageCapacityDieMut) StorageClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIStorageCapacityFields.Get().StorageClassName)
+func (d *CSIStorageCapacityDieMut) StorageClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 4)
+	return v
 }
 
 // capacity is the value reported by the CSI driver in its GetCapacityResponse
@@ -1350,8 +2132,10 @@ func (d *CSIStorageCapacityDieMut) StorageClassName() diefields.ValueMut[string]
 // The available capacity, in bytes, of the storage that can be used
 // to provision volumes. If not set, that information is currently
 // unavailable.
-func (d *CSIStorageCapacityDieMut) Capacity() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, cSIStorageCapacityFields.Get().Capacity)
+func (d *CSIStorageCapacityDieMut) Capacity() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 5)
+	return v
 }
 
 // maximumVolumeSize is the value reported by the CSI driver in its GetCapacityResponse
@@ -1364,8 +2148,10 @@ func (d *CSIStorageCapacityDieMut) Capacity() diefields.OptionalMut[resource.Qua
 // create a volume with the same parameters as those in
 // GetCapacityRequest. The corresponding value in the Kubernetes
 // API is ResourceRequirements.Requests in a volume claim.
-func (d *CSIStorageCapacityDieMut) MaximumVolumeSize() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, cSIStorageCapacityFields.Get().MaximumVolumeSize)
+func (d *CSIStorageCapacityDieMut) MaximumVolumeSize() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 6)
+	return v
 }
 
 // CSIStorageCapacityList is a collection of CSIStorageCapacity objects.
@@ -1402,7 +2188,7 @@ func NewCSIStorageCapacityListMut(items ...*CSIStorageCapacityDieMut) *CSIStorag
 // StorageClassDie is immutable: it reads.
 // [StorageClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageClassDie struct {
-	diebase.DieObjectBase[*StorageClass, *StorageClassDie, *StorageClassDieMut]
+	diebase.DieBase[*StorageClass, *StorageClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1410,49 +2196,212 @@ type StorageClassDie struct {
 
 // StorageClassDieMut is the mutable die of [StorageClass]: see [StorageClassDie].
 type StorageClassDieMut struct {
-	diebase.DieObjectMutBase[*StorageClass, *StorageClassDie, *StorageClassDieMut]
+	diebase.DieMutBase[*StorageClass, *StorageClassDie]
 }
 
-func (*StorageClassDie) DieFrom(b diebase.DieBase[*StorageClass, *StorageClassDie, *StorageClassDieMut]) *StorageClassDie {
-	return &StorageClassDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *StorageClassDie) DieStamp(fn func(m *StorageClassDieMut)) *StorageClassDie {
+	m, out := new(StorageClassDieMut), new(StorageClassDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*StorageClassDieMut) DieFrom(b diebase.DieMutBase[*StorageClass, *StorageClassDie, *StorageClassDieMut]) *StorageClassDieMut {
-	return &StorageClassDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *StorageClassDie) DieMutable() *StorageClassDieMut {
+	m := new(StorageClassDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var StorageClassBlank = diebase.BlankOf[StorageClass, *StorageClassDie, *StorageClassDieMut](StorageClass{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "StorageClass"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageClassDie) Equal(o *StorageClassDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageClassDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type storageClassFieldsTable struct {
-	Kind                 diefields.Field[*StorageClass, string]
-	APIVersion           diefields.Field[*StorageClass, string]
-	Metadata             diefields.Struct[*StorageClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Provisioner          diefields.Field[*StorageClass, string]
-	Parameters           diefields.MapField[*StorageClass, string, string]
-	ReclaimPolicy        diefields.Field[*StorageClass, *diecorev1.PersistentVolumeReclaimPolicy]
-	MountOptions         diefields.ListField[*StorageClass, string, diefields.Value[string], diefields.ValueMut[string]]
-	AllowVolumeExpansion diefields.Field[*StorageClass, *bool]
-	VolumeBindingMode    diefields.Field[*StorageClass, *VolumeBindingMode]
-	AllowedTopologies    diefields.ListField[*StorageClass, diecorev1.TopologySelectorTerm, *diecorev1.TopologySelectorTermDie, *diecorev1.TopologySelectorTermDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *StorageClassDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *StorageClassDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *StorageClassDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *StorageClassDie) GetObjectMeta() metav1.Object { return d }
+func (d *StorageClassDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *StorageClassDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *StorageClassDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *StorageClassDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *StorageClassDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *StorageClassDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *StorageClassDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *StorageClassDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *StorageClassDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *StorageClassDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *StorageClassDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *StorageClassDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *StorageClassDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *StorageClassDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *StorageClassDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *StorageClassDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *StorageClassDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *StorageClassDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *StorageClassDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *StorageClassDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *StorageClassDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *StorageClassDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *StorageClassDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *StorageClassDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *StorageClassDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *StorageClassDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *StorageClassDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *StorageClassDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *StorageClassDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *StorageClassDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var storageClassFields = &diefields.Table[*storageClassFieldsTable]{Build: func() (f *storageClassFieldsTable) {
-	f = new(storageClassFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*StorageClass, string]("kind")
-	f.APIVersion = diefields.NewField[*StorageClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*StorageClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Provisioner = diefields.NewField[*StorageClass, string]("provisioner")
-	f.Parameters = diefields.NewMap[*StorageClass, string, string]("parameters")
-	f.ReclaimPolicy = diefields.NewField[*StorageClass, *diecorev1.PersistentVolumeReclaimPolicy]("reclaimPolicy")
-	f.MountOptions = diefields.NewValueList[*StorageClass, string]("mountOptions")
-	f.AllowVolumeExpansion = diefields.NewField[*StorageClass, *bool]("allowVolumeExpansion")
-	f.VolumeBindingMode = diefields.NewField[*StorageClass, *VolumeBindingMode]("volumeBindingMode")
-	f.AllowedTopologies = diefields.NewList[*StorageClass, diecorev1.TopologySelectorTerm, *diecorev1.TopologySelectorTermDie, *diecorev1.TopologySelectorTermDieMut]("allowedTopologies")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageClassDie) DieValue(*StorageClass) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *StorageClassDieMut) DieStamp(fn func(m *StorageClassDieMut)) *StorageClassDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *StorageClassDieMut) DieReadOnly() *StorageClassDie {
+	out := new(StorageClassDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageClassDieMut) Equal(o *StorageClassDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageClassDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *StorageClassDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *StorageClassDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *StorageClassDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *StorageClassDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *StorageClassDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *StorageClassDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *StorageClassDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *StorageClassDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *StorageClassDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *StorageClassDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *StorageClassDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *StorageClassDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *StorageClassDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *StorageClassDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *StorageClassDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *StorageClassDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *StorageClassDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *StorageClassDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *StorageClassDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *StorageClassDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *StorageClassDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *StorageClassDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *StorageClassDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *StorageClassDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *StorageClassDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *StorageClassDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *StorageClassDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *StorageClassDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *StorageClassDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *StorageClassDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *StorageClassDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *StorageClassDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *StorageClassDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *StorageClassDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageClassDieMut) DieValue(*StorageClass) {}
+
+var StorageClassBlank = diebase.BlankOf(new(StorageClassDie), StorageClass{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "StorageClass"}})
+
+var storageClassFields = diefields.Table{Of: (*StorageClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "provisioner", Type: (*string)(nil)},
+	{Wire: "parameters", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "reclaimPolicy", Type: (**diecorev1.PersistentVolumeReclaimPolicy)(nil)},
+	{Wire: "mountOptions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "allowVolumeExpansion", Type: (**bool)(nil)},
+	{Wire: "volumeBindingMode", Type: (**VolumeBindingMode)(nil)},
+	{Wire: "allowedTopologies", Kind: diefields.Items, Type: (*diecorev1.TopologySelectorTerm)(nil), Die: (*diecorev1.TopologySelectorTermDie)(nil), DieMut: (*diecorev1.TopologySelectorTermDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1460,66 +2409,80 @@ var storageClassFields = &diefields.Table[*storageClassFieldsTable]{Build: func(
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, storageClassFields.Get().Kind)
+func (d *StorageClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, storageClassFields.Get().APIVersion)
+func (d *StorageClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *StorageClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, storageClassFields.Get().Metadata)
+	return diefields.Child(d, &storageClassFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // provisioner indicates the type of the provisioner.
-func (d *StorageClassDie) Provisioner() diefields.Value[string] {
-	return diefields.ValueOf(d, storageClassFields.Get().Provisioner)
+func (d *StorageClassDie) Provisioner() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 3)
+	return v
 }
 
 // parameters holds the parameters for the provisioner that should
 // create volumes of this storage class.
-func (d *StorageClassDie) Parameters() *diefields.Map[string, string] {
-	return diefields.MapOf(d, storageClassFields.Get().Parameters)
+func (d *StorageClassDie) Parameters() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &storageClassFields, 4)
+	return m
 }
 
 // reclaimPolicy controls the reclaimPolicy for dynamically provisioned PersistentVolumes of this storage class.
 // Defaults to Delete.
-func (d *StorageClassDie) ReclaimPolicy() diefields.Optional[diecorev1.PersistentVolumeReclaimPolicy] {
-	return diefields.OptionalOf(d, storageClassFields.Get().ReclaimPolicy)
+func (d *StorageClassDie) ReclaimPolicy() *PersistentVolumeReclaimPolicyOptional {
+	v := new(PersistentVolumeReclaimPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 5)
+	return v
 }
 
 // mountOptions controls the mountOptions for dynamically provisioned PersistentVolumes of this storage class.
 // e.g. ["ro", "soft"]. Not validated -
 // mount of the PVs will simply fail if one is invalid.
-func (d *StorageClassDie) MountOptions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, storageClassFields.Get().MountOptions)
+func (d *StorageClassDie) MountOptions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &storageClassFields, 6)}
 }
 
 // allowVolumeExpansion shows whether the storage class allow volume expand
-func (d *StorageClassDie) AllowVolumeExpansion() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, storageClassFields.Get().AllowVolumeExpansion)
+func (d *StorageClassDie) AllowVolumeExpansion() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 7)
+	return v
 }
 
 // volumeBindingMode indicates how PersistentVolumeClaims should be
 // provisioned and bound.  When unset, VolumeBindingImmediate is used.
 // This field is only honored by servers that enable the VolumeScheduling feature.
-func (d *StorageClassDie) VolumeBindingMode() diefields.Optional[VolumeBindingMode] {
-	return diefields.OptionalOf(d, storageClassFields.Get().VolumeBindingMode)
+func (d *StorageClassDie) VolumeBindingMode() *VolumeBindingModeOptional {
+	v := new(VolumeBindingModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 8)
+	return v
 }
 
 // allowedTopologies restrict the node topologies where volumes can be dynamically provisioned.
 // Each volume plugin defines its own supported topology specifications.
 // An empty TopologySelectorTerm list means there is no topology restriction.
 // This field is only honored by servers that enable the VolumeScheduling feature.
-func (d *StorageClassDie) AllowedTopologies() *diefields.List[diecorev1.TopologySelectorTerm, *diecorev1.TopologySelectorTermDie] {
-	return diefields.ListOf(d, storageClassFields.Get().AllowedTopologies)
+func (d *StorageClassDie) AllowedTopologies() *TopologySelectorTermItems {
+	return &TopologySelectorTermItems{ListBase: diefields.ListOf(d, &storageClassFields, 9)}
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1527,66 +2490,80 @@ func (d *StorageClassDie) AllowedTopologies() *diefields.List[diecorev1.Topology
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageClassFields.Get().Kind)
+func (d *StorageClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageClassFields.Get().APIVersion)
+func (d *StorageClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *StorageClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, storageClassFields.Get().Metadata)
+	return diefields.ChildMut(d, &storageClassFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // provisioner indicates the type of the provisioner.
-func (d *StorageClassDieMut) Provisioner() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageClassFields.Get().Provisioner)
+func (d *StorageClassDieMut) Provisioner() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 3)
+	return v
 }
 
 // parameters holds the parameters for the provisioner that should
 // create volumes of this storage class.
-func (d *StorageClassDieMut) Parameters() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, storageClassFields.Get().Parameters)
+func (d *StorageClassDieMut) Parameters() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &storageClassFields, 4)
+	return m
 }
 
 // reclaimPolicy controls the reclaimPolicy for dynamically provisioned PersistentVolumes of this storage class.
 // Defaults to Delete.
-func (d *StorageClassDieMut) ReclaimPolicy() diefields.OptionalMut[diecorev1.PersistentVolumeReclaimPolicy] {
-	return diefields.OptionalMutOf(d, storageClassFields.Get().ReclaimPolicy)
+func (d *StorageClassDieMut) ReclaimPolicy() *PersistentVolumeReclaimPolicyOptionalMut {
+	v := new(PersistentVolumeReclaimPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 5)
+	return v
 }
 
 // mountOptions controls the mountOptions for dynamically provisioned PersistentVolumes of this storage class.
 // e.g. ["ro", "soft"]. Not validated -
 // mount of the PVs will simply fail if one is invalid.
-func (d *StorageClassDieMut) MountOptions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, storageClassFields.Get().MountOptions)
+func (d *StorageClassDieMut) MountOptions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &storageClassFields, 6)}
 }
 
 // allowVolumeExpansion shows whether the storage class allow volume expand
-func (d *StorageClassDieMut) AllowVolumeExpansion() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, storageClassFields.Get().AllowVolumeExpansion)
+func (d *StorageClassDieMut) AllowVolumeExpansion() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 7)
+	return v
 }
 
 // volumeBindingMode indicates how PersistentVolumeClaims should be
 // provisioned and bound.  When unset, VolumeBindingImmediate is used.
 // This field is only honored by servers that enable the VolumeScheduling feature.
-func (d *StorageClassDieMut) VolumeBindingMode() diefields.OptionalMut[VolumeBindingMode] {
-	return diefields.OptionalMutOf(d, storageClassFields.Get().VolumeBindingMode)
+func (d *StorageClassDieMut) VolumeBindingMode() *VolumeBindingModeOptionalMut {
+	v := new(VolumeBindingModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 8)
+	return v
 }
 
 // allowedTopologies restrict the node topologies where volumes can be dynamically provisioned.
 // Each volume plugin defines its own supported topology specifications.
 // An empty TopologySelectorTerm list means there is no topology restriction.
 // This field is only honored by servers that enable the VolumeScheduling feature.
-func (d *StorageClassDieMut) AllowedTopologies() *diefields.ListMut[diecorev1.TopologySelectorTerm, *diecorev1.TopologySelectorTermDie, *diecorev1.TopologySelectorTermDieMut] {
-	return diefields.ListMutOf(d, storageClassFields.Get().AllowedTopologies)
+func (d *StorageClassDieMut) AllowedTopologies() *TopologySelectorTermItemsMut {
+	return &TopologySelectorTermItemsMut{ListMutBase: diefields.ListMutOf(d, &storageClassFields, 9)}
 }
 
 // StorageClassList is a collection of storage classes.
@@ -1619,7 +2596,7 @@ func NewStorageClassListMut(items ...*StorageClassDieMut) *StorageClassListDieMu
 // StorageHealthDie is immutable: it reads.
 // [StorageHealthDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageHealthDie struct {
-	diebase.DieBase[*StorageHealth, *StorageHealthDie, *StorageHealthDieMut]
+	diebase.DieBase[*StorageHealth, *StorageHealthDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1627,38 +2604,77 @@ type StorageHealthDie struct {
 
 // StorageHealthDieMut is the mutable die of [StorageHealth]: see [StorageHealthDie].
 type StorageHealthDieMut struct {
-	diebase.DieMutBase[*StorageHealth, *StorageHealthDie, *StorageHealthDieMut]
+	diebase.DieMutBase[*StorageHealth, *StorageHealthDie]
 }
 
-func (*StorageHealthDie) DieFrom(b diebase.DieBase[*StorageHealth, *StorageHealthDie, *StorageHealthDieMut]) *StorageHealthDie {
-	return &StorageHealthDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *StorageHealthDie) DieStamp(fn func(m *StorageHealthDieMut)) *StorageHealthDie {
+	m, out := new(StorageHealthDieMut), new(StorageHealthDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*StorageHealthDieMut) DieFrom(b diebase.DieMutBase[*StorageHealth, *StorageHealthDie, *StorageHealthDieMut]) *StorageHealthDieMut {
-	return &StorageHealthDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *StorageHealthDie) DieMutable() *StorageHealthDieMut {
+	m := new(StorageHealthDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var StorageHealthBlank = diebase.Blank[StorageHealth, *StorageHealthDie, *StorageHealthDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageHealthDie) Equal(o *StorageHealthDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageHealthDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type storageHealthFieldsTable struct {
-	Name             diefields.Field[*StorageHealth, string]
-	HealthConditions diefields.ListField[*StorageHealth, StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *StorageHealthDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageHealthDie) DieValue(*StorageHealth) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *StorageHealthDieMut) DieStamp(fn func(m *StorageHealthDieMut)) *StorageHealthDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var storageHealthFields = &diefields.Table[*storageHealthFieldsTable]{Build: func() (f *storageHealthFieldsTable) {
-	f = new(storageHealthFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*StorageHealth, string]("name")
-	f.HealthConditions = diefields.NewList[*StorageHealth, StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]("healthConditions")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *StorageHealthDieMut) DieReadOnly() *StorageHealthDie {
+	out := new(StorageHealthDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageHealthDieMut) Equal(o *StorageHealthDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageHealthDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *StorageHealthDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageHealthDieMut) DieValue(*StorageHealth) {}
+
+var StorageHealthBlank = diebase.BlankOf(new(StorageHealthDie), nil)
+
+var storageHealthFields = diefields.Table{Of: (*StorageHealth)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "healthConditions", Kind: diefields.Items, Type: (*StorageHealthCondition)(nil), Die: (*StorageHealthConditionDie)(nil), DieMut: (*StorageHealthConditionDieMut)(nil)},
 }}
 
 // name is the CSI driver name, matching CSINodeDriver.name.
-func (d *StorageHealthDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, storageHealthFields.Get().Name)
+func (d *StorageHealthDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthFields, 0)
+	return v
 }
 
 // healthConditions are the storage backend conditions reported by the CSI driver.
@@ -1666,13 +2682,15 @@ func (d *StorageHealthDie) Name() diefields.Value[string] {
 // An empty list means the CSI driver either does not support storage health
 // or has not reported it yet. If the driver supports storage health and its
 // storage backend is healthy, the kubelet reports a StorageHealthy condition.
-func (d *StorageHealthDie) HealthConditions() *diefields.List[StorageHealthCondition, *StorageHealthConditionDie] {
-	return diefields.ListOf(d, storageHealthFields.Get().HealthConditions)
+func (d *StorageHealthDie) HealthConditions() *StorageHealthConditionItems {
+	return &StorageHealthConditionItems{ListBase: diefields.ListOf(d, &storageHealthFields, 1)}
 }
 
 // name is the CSI driver name, matching CSINodeDriver.name.
-func (d *StorageHealthDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageHealthFields.Get().Name)
+func (d *StorageHealthDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthFields, 0)
+	return v
 }
 
 // healthConditions are the storage backend conditions reported by the CSI driver.
@@ -1680,8 +2698,8 @@ func (d *StorageHealthDieMut) Name() diefields.ValueMut[string] {
 // An empty list means the CSI driver either does not support storage health
 // or has not reported it yet. If the driver supports storage health and its
 // storage backend is healthy, the kubelet reports a StorageHealthy condition.
-func (d *StorageHealthDieMut) HealthConditions() *diefields.ListMut[StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut] {
-	return diefields.ListMutOf(d, storageHealthFields.Get().HealthConditions)
+func (d *StorageHealthDieMut) HealthConditions() *StorageHealthConditionItemsMut {
+	return &StorageHealthConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &storageHealthFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1693,7 +2711,7 @@ func (d *StorageHealthDieMut) HealthConditions() *diefields.ListMut[StorageHealt
 // StorageHealthConditionDie is immutable: it reads.
 // [StorageHealthConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageHealthConditionDie struct {
-	diebase.DieBase[*StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]
+	diebase.DieBase[*StorageHealthCondition, *StorageHealthConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1701,41 +2719,82 @@ type StorageHealthConditionDie struct {
 
 // StorageHealthConditionDieMut is the mutable die of [StorageHealthCondition]: see [StorageHealthConditionDie].
 type StorageHealthConditionDieMut struct {
-	diebase.DieMutBase[*StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]
+	diebase.DieMutBase[*StorageHealthCondition, *StorageHealthConditionDie]
 }
 
-func (*StorageHealthConditionDie) DieFrom(b diebase.DieBase[*StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]) *StorageHealthConditionDie {
-	return &StorageHealthConditionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *StorageHealthConditionDie) DieStamp(fn func(m *StorageHealthConditionDieMut)) *StorageHealthConditionDie {
+	m, out := new(StorageHealthConditionDieMut), new(StorageHealthConditionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*StorageHealthConditionDieMut) DieFrom(b diebase.DieMutBase[*StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]) *StorageHealthConditionDieMut {
-	return &StorageHealthConditionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *StorageHealthConditionDie) DieMutable() *StorageHealthConditionDieMut {
+	m := new(StorageHealthConditionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var StorageHealthConditionBlank = diebase.Blank[StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type storageHealthConditionFieldsTable struct {
-	Status             diefields.Field[*StorageHealthCondition, StorageHealthStatusType]
-	Reason             diefields.Field[*StorageHealthCondition, string]
-	Message            diefields.Field[*StorageHealthCondition, string]
-	AccessMode         diefields.Field[*StorageHealthCondition, *diecorev1.PersistentVolumeAccessMode]
-	VolumeMode         diefields.Field[*StorageHealthCondition, *diecorev1.PersistentVolumeMode]
-	LastTransitionTime diefields.Field[*StorageHealthCondition, diemetav1.Time]
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageHealthConditionDie) Equal(o *StorageHealthConditionDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var storageHealthConditionFields = &diefields.Table[*storageHealthConditionFieldsTable]{Build: func() (f *storageHealthConditionFieldsTable) {
-	f = new(storageHealthConditionFieldsTable)
-	_ = annotated
-	f.Status = diefields.NewField[*StorageHealthCondition, StorageHealthStatusType]("status")
-	f.Reason = diefields.NewField[*StorageHealthCondition, string]("reason")
-	f.Message = diefields.NewField[*StorageHealthCondition, string]("message")
-	f.AccessMode = diefields.NewField[*StorageHealthCondition, *diecorev1.PersistentVolumeAccessMode]("accessMode")
-	f.VolumeMode = diefields.NewField[*StorageHealthCondition, *diecorev1.PersistentVolumeMode]("volumeMode")
-	f.LastTransitionTime = diefields.NewField[*StorageHealthCondition, diemetav1.Time]("lastTransitionTime")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageHealthConditionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *StorageHealthConditionDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageHealthConditionDie) DieValue(*StorageHealthCondition) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *StorageHealthConditionDieMut) DieStamp(fn func(m *StorageHealthConditionDieMut)) *StorageHealthConditionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *StorageHealthConditionDieMut) DieReadOnly() *StorageHealthConditionDie {
+	out := new(StorageHealthConditionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageHealthConditionDieMut) Equal(o *StorageHealthConditionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageHealthConditionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *StorageHealthConditionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageHealthConditionDieMut) DieValue(*StorageHealthCondition) {}
+
+var StorageHealthConditionBlank = diebase.BlankOf(new(StorageHealthConditionDie), nil)
+
+var storageHealthConditionFields = diefields.Table{Of: (*StorageHealthCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "status", Type: (*StorageHealthStatusType)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "accessMode", Type: (**diecorev1.PersistentVolumeAccessMode)(nil)},
+	{Wire: "volumeMode", Type: (**diecorev1.PersistentVolumeMode)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
 }}
 
 // status is the health status category.
@@ -1749,36 +2808,48 @@ var storageHealthConditionFields = &diefields.Table[*storageHealthConditionField
 // Writers that do not recognize a status may classify it as StorageHealthUnknown.
 // Readers that do not recognize a status must use it only for health reporting
 // and observability.
-func (d *StorageHealthConditionDie) Status() diefields.Value[StorageHealthStatusType] {
-	return diefields.ValueOf(d, storageHealthConditionFields.Get().Status)
+func (d *StorageHealthConditionDie) Status() *StorageHealthStatusTypeValue {
+	v := new(StorageHealthStatusTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 0)
+	return v
 }
 
 // reason is a brief CamelCase machine-parseable reason.
 // Maximum permitted length of a reason is 256 bytes.
-func (d *StorageHealthConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, storageHealthConditionFields.Get().Reason)
+func (d *StorageHealthConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 1)
+	return v
 }
 
 // message is a human-readable description.
 // Maximum permitted length of a message is 1024 bytes.
-func (d *StorageHealthConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, storageHealthConditionFields.Get().Message)
+func (d *StorageHealthConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 2)
+	return v
 }
 
 // accessMode is the access mode affected. Nil means all access modes are affected.
-func (d *StorageHealthConditionDie) AccessMode() diefields.Optional[diecorev1.PersistentVolumeAccessMode] {
-	return diefields.OptionalOf(d, storageHealthConditionFields.Get().AccessMode)
+func (d *StorageHealthConditionDie) AccessMode() *PersistentVolumeAccessModeOptional {
+	v := new(PersistentVolumeAccessModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 3)
+	return v
 }
 
 // volumeMode is the volume mode affected. Nil means both are affected.
-func (d *StorageHealthConditionDie) VolumeMode() diefields.Optional[diecorev1.PersistentVolumeMode] {
-	return diefields.OptionalOf(d, storageHealthConditionFields.Get().VolumeMode)
+func (d *StorageHealthConditionDie) VolumeMode() *diecorev1.PersistentVolumeModeOptional {
+	v := new(diecorev1.PersistentVolumeModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 4)
+	return v
 }
 
 // lastTransitionTime is when this condition first appeared at its current state.
 // lastTransitionTime remains unchanged when only the message changes.
-func (d *StorageHealthConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, storageHealthConditionFields.Get().LastTransitionTime)
+func (d *StorageHealthConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 5)
+	return v
 }
 
 // status is the health status category.
@@ -1792,36 +2863,48 @@ func (d *StorageHealthConditionDie) LastTransitionTime() diefields.Value[diemeta
 // Writers that do not recognize a status may classify it as StorageHealthUnknown.
 // Readers that do not recognize a status must use it only for health reporting
 // and observability.
-func (d *StorageHealthConditionDieMut) Status() diefields.ValueMut[StorageHealthStatusType] {
-	return diefields.ValueMutOf(d, storageHealthConditionFields.Get().Status)
+func (d *StorageHealthConditionDieMut) Status() *StorageHealthStatusTypeValueMut {
+	v := new(StorageHealthStatusTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 0)
+	return v
 }
 
 // reason is a brief CamelCase machine-parseable reason.
 // Maximum permitted length of a reason is 256 bytes.
-func (d *StorageHealthConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageHealthConditionFields.Get().Reason)
+func (d *StorageHealthConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 1)
+	return v
 }
 
 // message is a human-readable description.
 // Maximum permitted length of a message is 1024 bytes.
-func (d *StorageHealthConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageHealthConditionFields.Get().Message)
+func (d *StorageHealthConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 2)
+	return v
 }
 
 // accessMode is the access mode affected. Nil means all access modes are affected.
-func (d *StorageHealthConditionDieMut) AccessMode() diefields.OptionalMut[diecorev1.PersistentVolumeAccessMode] {
-	return diefields.OptionalMutOf(d, storageHealthConditionFields.Get().AccessMode)
+func (d *StorageHealthConditionDieMut) AccessMode() *PersistentVolumeAccessModeOptionalMut {
+	v := new(PersistentVolumeAccessModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 3)
+	return v
 }
 
 // volumeMode is the volume mode affected. Nil means both are affected.
-func (d *StorageHealthConditionDieMut) VolumeMode() diefields.OptionalMut[diecorev1.PersistentVolumeMode] {
-	return diefields.OptionalMutOf(d, storageHealthConditionFields.Get().VolumeMode)
+func (d *StorageHealthConditionDieMut) VolumeMode() *diecorev1.PersistentVolumeModeOptionalMut {
+	v := new(diecorev1.PersistentVolumeModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 4)
+	return v
 }
 
 // lastTransitionTime is when this condition first appeared at its current state.
 // lastTransitionTime remains unchanged when only the message changes.
-func (d *StorageHealthConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, storageHealthConditionFields.Get().LastTransitionTime)
+func (d *StorageHealthConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1832,7 +2915,7 @@ func (d *StorageHealthConditionDieMut) LastTransitionTime() diefields.ValueMut[d
 // TokenRequestDie is immutable: it reads.
 // [TokenRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type TokenRequestDie struct {
-	diebase.DieBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
+	diebase.DieBase[*TokenRequest, *TokenRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1840,57 +2923,102 @@ type TokenRequestDie struct {
 
 // TokenRequestDieMut is the mutable die of [TokenRequest]: see [TokenRequestDie].
 type TokenRequestDieMut struct {
-	diebase.DieMutBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
+	diebase.DieMutBase[*TokenRequest, *TokenRequestDie]
 }
 
-func (*TokenRequestDie) DieFrom(b diebase.DieBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]) *TokenRequestDie {
-	return &TokenRequestDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *TokenRequestDie) DieStamp(fn func(m *TokenRequestDieMut)) *TokenRequestDie {
+	m, out := new(TokenRequestDieMut), new(TokenRequestDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*TokenRequestDieMut) DieFrom(b diebase.DieMutBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]) *TokenRequestDieMut {
-	return &TokenRequestDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *TokenRequestDie) DieMutable() *TokenRequestDieMut {
+	m := new(TokenRequestDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var TokenRequestBlank = diebase.Blank[TokenRequest, *TokenRequestDie, *TokenRequestDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *TokenRequestDie) Equal(o *TokenRequestDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *TokenRequestDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type tokenRequestFieldsTable struct {
-	Audience          diefields.Field[*TokenRequest, string]
-	ExpirationSeconds diefields.Field[*TokenRequest, *int64]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *TokenRequestDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*TokenRequestDie) DieValue(*TokenRequest) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *TokenRequestDieMut) DieStamp(fn func(m *TokenRequestDieMut)) *TokenRequestDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var tokenRequestFields = &diefields.Table[*tokenRequestFieldsTable]{Build: func() (f *tokenRequestFieldsTable) {
-	f = new(tokenRequestFieldsTable)
-	_ = annotated
-	f.Audience = diefields.NewField[*TokenRequest, string]("audience")
-	f.ExpirationSeconds = diefields.NewField[*TokenRequest, *int64]("expirationSeconds")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *TokenRequestDieMut) DieReadOnly() *TokenRequestDie {
+	out := new(TokenRequestDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *TokenRequestDieMut) Equal(o *TokenRequestDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *TokenRequestDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *TokenRequestDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*TokenRequestDieMut) DieValue(*TokenRequest) {}
+
+var TokenRequestBlank = diebase.BlankOf(new(TokenRequestDie), nil)
+
+var tokenRequestFields = diefields.Table{Of: (*TokenRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "audience", Type: (*string)(nil)},
+	{Wire: "expirationSeconds", Type: (**int64)(nil)},
 }}
 
 // audience is the intended audience of the token in "TokenRequestSpec".
 // It will default to the audiences of kube apiserver.
-func (d *TokenRequestDie) Audience() diefields.Value[string] {
-	return diefields.ValueOf(d, tokenRequestFields.Get().Audience)
+func (d *TokenRequestDie) Audience() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &tokenRequestFields, 0)
+	return v
 }
 
 // expirationSeconds is the duration of validity of the token in "TokenRequestSpec".
 // It has the same default value of "ExpirationSeconds" in "TokenRequestSpec"
-func (d *TokenRequestDie) ExpirationSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, tokenRequestFields.Get().ExpirationSeconds)
+func (d *TokenRequestDie) ExpirationSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &tokenRequestFields, 1)
+	return v
 }
 
 // audience is the intended audience of the token in "TokenRequestSpec".
 // It will default to the audiences of kube apiserver.
-func (d *TokenRequestDieMut) Audience() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tokenRequestFields.Get().Audience)
+func (d *TokenRequestDieMut) Audience() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tokenRequestFields, 0)
+	return v
 }
 
 // expirationSeconds is the duration of validity of the token in "TokenRequestSpec".
 // It has the same default value of "ExpirationSeconds" in "TokenRequestSpec"
-func (d *TokenRequestDieMut) ExpirationSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, tokenRequestFields.Get().ExpirationSeconds)
+func (d *TokenRequestDieMut) ExpirationSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &tokenRequestFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1904,7 +3032,7 @@ func (d *TokenRequestDieMut) ExpirationSeconds() diefields.OptionalMut[int64] {
 // VolumeAttachmentDie is immutable: it reads.
 // [VolumeAttachmentDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentDie struct {
-	diebase.DieObjectBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]
+	diebase.DieBase[*VolumeAttachment, *VolumeAttachmentDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1912,39 +3040,217 @@ type VolumeAttachmentDie struct {
 
 // VolumeAttachmentDieMut is the mutable die of [VolumeAttachment]: see [VolumeAttachmentDie].
 type VolumeAttachmentDieMut struct {
-	diebase.DieObjectMutBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]
+	diebase.DieMutBase[*VolumeAttachment, *VolumeAttachmentDie]
 }
 
-func (*VolumeAttachmentDie) DieFrom(b diebase.DieBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]) *VolumeAttachmentDie {
-	return &VolumeAttachmentDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeAttachmentDie) DieStamp(fn func(m *VolumeAttachmentDieMut)) *VolumeAttachmentDie {
+	m, out := new(VolumeAttachmentDieMut), new(VolumeAttachmentDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeAttachmentDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]) *VolumeAttachmentDieMut {
-	return &VolumeAttachmentDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeAttachmentDie) DieMutable() *VolumeAttachmentDieMut {
+	m := new(VolumeAttachmentDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeAttachmentBlank = diebase.BlankOf[VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut](VolumeAttachment{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "VolumeAttachment"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentDie) Equal(o *VolumeAttachmentDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type volumeAttachmentFieldsTable struct {
-	Kind       diefields.Field[*VolumeAttachment, string]
-	APIVersion diefields.Field[*VolumeAttachment, string]
-	Metadata   diefields.Struct[*VolumeAttachment, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*VolumeAttachment, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
-	Status     diefields.Struct[*VolumeAttachment, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeAttachmentDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *VolumeAttachmentDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *VolumeAttachmentDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *VolumeAttachmentDie) GetObjectMeta() metav1.Object { return d }
+func (d *VolumeAttachmentDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *VolumeAttachmentDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *VolumeAttachmentDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *VolumeAttachmentDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *VolumeAttachmentDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *VolumeAttachmentDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *VolumeAttachmentDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *VolumeAttachmentDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *VolumeAttachmentDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *VolumeAttachmentDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *VolumeAttachmentDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *VolumeAttachmentDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *VolumeAttachmentDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *VolumeAttachmentDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *VolumeAttachmentDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *VolumeAttachmentDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *VolumeAttachmentDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *VolumeAttachmentDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *VolumeAttachmentDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *VolumeAttachmentDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *VolumeAttachmentDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *VolumeAttachmentDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *VolumeAttachmentDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *VolumeAttachmentDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *VolumeAttachmentDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *VolumeAttachmentDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *VolumeAttachmentDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *VolumeAttachmentDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *VolumeAttachmentDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *VolumeAttachmentDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var volumeAttachmentFields = &diefields.Table[*volumeAttachmentFieldsTable]{Build: func() (f *volumeAttachmentFieldsTable) {
-	f = new(volumeAttachmentFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*VolumeAttachment, string]("kind")
-	f.APIVersion = diefields.NewField[*VolumeAttachment, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*VolumeAttachment, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*VolumeAttachment, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*VolumeAttachment, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentDie) DieValue(*VolumeAttachment) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeAttachmentDieMut) DieStamp(fn func(m *VolumeAttachmentDieMut)) *VolumeAttachmentDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeAttachmentDieMut) DieReadOnly() *VolumeAttachmentDie {
+	out := new(VolumeAttachmentDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentDieMut) Equal(o *VolumeAttachmentDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeAttachmentDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *VolumeAttachmentDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *VolumeAttachmentDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *VolumeAttachmentDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *VolumeAttachmentDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *VolumeAttachmentDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *VolumeAttachmentDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *VolumeAttachmentDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *VolumeAttachmentDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *VolumeAttachmentDieMut) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *VolumeAttachmentDieMut) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *VolumeAttachmentDieMut) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *VolumeAttachmentDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *VolumeAttachmentDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *VolumeAttachmentDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *VolumeAttachmentDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *VolumeAttachmentDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *VolumeAttachmentDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *VolumeAttachmentDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *VolumeAttachmentDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *VolumeAttachmentDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *VolumeAttachmentDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *VolumeAttachmentDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *VolumeAttachmentDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *VolumeAttachmentDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *VolumeAttachmentDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *VolumeAttachmentDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *VolumeAttachmentDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *VolumeAttachmentDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *VolumeAttachmentDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *VolumeAttachmentDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *VolumeAttachmentDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *VolumeAttachmentDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *VolumeAttachmentDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentDieMut) DieValue(*VolumeAttachment) {}
+
+var VolumeAttachmentBlank = diebase.BlankOf(new(VolumeAttachmentDie), VolumeAttachment{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "VolumeAttachment"}})
+
+var volumeAttachmentFields = diefields.Table{Of: (*VolumeAttachment)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*VolumeAttachmentSpecDie)(nil), DieMut: (*VolumeAttachmentSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*VolumeAttachmentStatusDie)(nil), DieMut: (*VolumeAttachmentStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1952,35 +3258,39 @@ var volumeAttachmentFields = &diefields.Table[*volumeAttachmentFieldsTable]{Buil
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttachmentDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentFields.Get().Kind)
+func (d *VolumeAttachmentDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttachmentDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentFields.Get().APIVersion)
+func (d *VolumeAttachmentDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttachmentDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, volumeAttachmentFields.Get().Metadata)
+	return diefields.Child(d, &volumeAttachmentFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec represents specification of the desired attach/detach volume behavior.
 // Populated by the Kubernetes system.
 func (d *VolumeAttachmentDie) Spec() *VolumeAttachmentSpecDie {
-	return diefields.Child(d, volumeAttachmentFields.Get().Spec)
+	return diefields.Child(d, &volumeAttachmentFields, 3).(*VolumeAttachmentSpecDie)
 }
 
 // status represents status of the VolumeAttachment request.
 // Populated by the entity completing the attach or detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentDie) Status() *VolumeAttachmentStatusDie {
-	return diefields.Child(d, volumeAttachmentFields.Get().Status)
+	return diefields.Child(d, &volumeAttachmentFields, 4).(*VolumeAttachmentStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1988,35 +3298,39 @@ func (d *VolumeAttachmentDie) Status() *VolumeAttachmentStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttachmentDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentFields.Get().Kind)
+func (d *VolumeAttachmentDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttachmentDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentFields.Get().APIVersion)
+func (d *VolumeAttachmentDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttachmentDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, volumeAttachmentFields.Get().Metadata)
+	return diefields.ChildMut(d, &volumeAttachmentFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec represents specification of the desired attach/detach volume behavior.
 // Populated by the Kubernetes system.
 func (d *VolumeAttachmentDieMut) Spec() *VolumeAttachmentSpecDieMut {
-	return diefields.ChildMut(d, volumeAttachmentFields.Get().Spec)
+	return diefields.ChildMut(d, &volumeAttachmentFields, 3).(*VolumeAttachmentSpecDieMut)
 }
 
 // status represents status of the VolumeAttachment request.
 // Populated by the entity completing the attach or detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentDieMut) Status() *VolumeAttachmentStatusDieMut {
-	return diefields.ChildMut(d, volumeAttachmentFields.Get().Status)
+	return diefields.ChildMut(d, &volumeAttachmentFields, 4).(*VolumeAttachmentStatusDieMut)
 }
 
 // VolumeAttachmentList is a collection of VolumeAttachment objects.
@@ -2052,7 +3366,7 @@ func NewVolumeAttachmentListMut(items ...*VolumeAttachmentDieMut) *VolumeAttachm
 // VolumeAttachmentSourceDie is immutable: it reads.
 // [VolumeAttachmentSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentSourceDie struct {
-	diebase.DieBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
+	diebase.DieBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2060,38 +3374,85 @@ type VolumeAttachmentSourceDie struct {
 
 // VolumeAttachmentSourceDieMut is the mutable die of [VolumeAttachmentSource]: see [VolumeAttachmentSourceDie].
 type VolumeAttachmentSourceDieMut struct {
-	diebase.DieMutBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
+	diebase.DieMutBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie]
 }
 
-func (*VolumeAttachmentSourceDie) DieFrom(b diebase.DieBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]) *VolumeAttachmentSourceDie {
-	return &VolumeAttachmentSourceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeAttachmentSourceDie) DieStamp(fn func(m *VolumeAttachmentSourceDieMut)) *VolumeAttachmentSourceDie {
+	m, out := new(VolumeAttachmentSourceDieMut), new(VolumeAttachmentSourceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeAttachmentSourceDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]) *VolumeAttachmentSourceDieMut {
-	return &VolumeAttachmentSourceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeAttachmentSourceDie) DieMutable() *VolumeAttachmentSourceDieMut {
+	m := new(VolumeAttachmentSourceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeAttachmentSourceBlank = diebase.Blank[VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttachmentSourceFieldsTable struct {
-	PersistentVolumeName diefields.Field[*VolumeAttachmentSource, *string]
-	InlineVolumeSpec     diefields.Struct[*VolumeAttachmentSource, *diecorev1.PersistentVolumeSpecDie, *diecorev1.PersistentVolumeSpecDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentSourceDie) Equal(o *VolumeAttachmentSourceDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var volumeAttachmentSourceFields = &diefields.Table[*volumeAttachmentSourceFieldsTable]{Build: func() (f *volumeAttachmentSourceFieldsTable) {
-	f = new(volumeAttachmentSourceFieldsTable)
-	_ = annotated
-	f.PersistentVolumeName = diefields.NewField[*VolumeAttachmentSource, *string]("persistentVolumeName")
-	f.InlineVolumeSpec = diefields.NewStruct[*VolumeAttachmentSource, *diecorev1.PersistentVolumeSpecDie, *diecorev1.PersistentVolumeSpecDieMut]("inlineVolumeSpec")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentSourceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeAttachmentSourceDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentSourceDie) DieValue(*VolumeAttachmentSource) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeAttachmentSourceDieMut) DieStamp(fn func(m *VolumeAttachmentSourceDieMut)) *VolumeAttachmentSourceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeAttachmentSourceDieMut) DieReadOnly() *VolumeAttachmentSourceDie {
+	out := new(VolumeAttachmentSourceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentSourceDieMut) Equal(o *VolumeAttachmentSourceDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentSourceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeAttachmentSourceDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentSourceDieMut) DieValue(*VolumeAttachmentSource) {}
+
+var VolumeAttachmentSourceBlank = diebase.BlankOf(new(VolumeAttachmentSourceDie), nil)
+
+var volumeAttachmentSourceFields = diefields.Table{Of: (*VolumeAttachmentSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "persistentVolumeName", Type: (**string)(nil)},
+	{Wire: "inlineVolumeSpec", Kind: diefields.Struct, Die: (*diecorev1.PersistentVolumeSpecDie)(nil), DieMut: (*diecorev1.PersistentVolumeSpecDieMut)(nil)},
 }}
 
 // persistentVolumeName represents the name of the persistent volume to attach.
-func (d *VolumeAttachmentSourceDie) PersistentVolumeName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, volumeAttachmentSourceFields.Get().PersistentVolumeName)
+func (d *VolumeAttachmentSourceDie) PersistentVolumeName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSourceFields, 0)
+	return v
 }
 
 // inlineVolumeSpec contains all the information necessary to attach
@@ -2101,12 +3462,14 @@ func (d *VolumeAttachmentSourceDie) PersistentVolumeName() diefields.Optional[st
 // PersistentVolumeSpec. This field is beta-level and is only
 // honored by servers that enabled the CSIMigration feature.
 func (d *VolumeAttachmentSourceDie) InlineVolumeSpec() *diecorev1.PersistentVolumeSpecDie {
-	return diefields.Child(d, volumeAttachmentSourceFields.Get().InlineVolumeSpec)
+	return diefields.Child(d, &volumeAttachmentSourceFields, 1).(*diecorev1.PersistentVolumeSpecDie)
 }
 
 // persistentVolumeName represents the name of the persistent volume to attach.
-func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, volumeAttachmentSourceFields.Get().PersistentVolumeName)
+func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSourceFields, 0)
+	return v
 }
 
 // inlineVolumeSpec contains all the information necessary to attach
@@ -2116,7 +3479,7 @@ func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() diefields.Optional
 // PersistentVolumeSpec. This field is beta-level and is only
 // honored by servers that enabled the CSIMigration feature.
 func (d *VolumeAttachmentSourceDieMut) InlineVolumeSpec() *diecorev1.PersistentVolumeSpecDieMut {
-	return diefields.ChildMut(d, volumeAttachmentSourceFields.Get().InlineVolumeSpec)
+	return diefields.ChildMut(d, &volumeAttachmentSourceFields, 1).(*diecorev1.PersistentVolumeSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2127,7 +3490,7 @@ func (d *VolumeAttachmentSourceDieMut) InlineVolumeSpec() *diecorev1.PersistentV
 // VolumeAttachmentSpecDie is immutable: it reads.
 // [VolumeAttachmentSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentSpecDie struct {
-	diebase.DieBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
+	diebase.DieBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2135,67 +3498,115 @@ type VolumeAttachmentSpecDie struct {
 
 // VolumeAttachmentSpecDieMut is the mutable die of [VolumeAttachmentSpec]: see [VolumeAttachmentSpecDie].
 type VolumeAttachmentSpecDieMut struct {
-	diebase.DieMutBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
+	diebase.DieMutBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie]
 }
 
-func (*VolumeAttachmentSpecDie) DieFrom(b diebase.DieBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]) *VolumeAttachmentSpecDie {
-	return &VolumeAttachmentSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeAttachmentSpecDie) DieStamp(fn func(m *VolumeAttachmentSpecDieMut)) *VolumeAttachmentSpecDie {
+	m, out := new(VolumeAttachmentSpecDieMut), new(VolumeAttachmentSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeAttachmentSpecDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]) *VolumeAttachmentSpecDieMut {
-	return &VolumeAttachmentSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeAttachmentSpecDie) DieMutable() *VolumeAttachmentSpecDieMut {
+	m := new(VolumeAttachmentSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeAttachmentSpecBlank = diebase.Blank[VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentSpecDie) Equal(o *VolumeAttachmentSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type volumeAttachmentSpecFieldsTable struct {
-	Attacher diefields.Field[*VolumeAttachmentSpec, string]
-	Source   diefields.Struct[*VolumeAttachmentSpec, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
-	NodeName diefields.Field[*VolumeAttachmentSpec, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeAttachmentSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentSpecDie) DieValue(*VolumeAttachmentSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeAttachmentSpecDieMut) DieStamp(fn func(m *VolumeAttachmentSpecDieMut)) *VolumeAttachmentSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var volumeAttachmentSpecFields = &diefields.Table[*volumeAttachmentSpecFieldsTable]{Build: func() (f *volumeAttachmentSpecFieldsTable) {
-	f = new(volumeAttachmentSpecFieldsTable)
-	_ = annotated
-	f.Attacher = diefields.NewField[*VolumeAttachmentSpec, string]("attacher")
-	f.Source = diefields.NewStruct[*VolumeAttachmentSpec, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]("source")
-	f.NodeName = diefields.NewField[*VolumeAttachmentSpec, string]("nodeName")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeAttachmentSpecDieMut) DieReadOnly() *VolumeAttachmentSpecDie {
+	out := new(VolumeAttachmentSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentSpecDieMut) Equal(o *VolumeAttachmentSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeAttachmentSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentSpecDieMut) DieValue(*VolumeAttachmentSpec) {}
+
+var VolumeAttachmentSpecBlank = diebase.BlankOf(new(VolumeAttachmentSpecDie), nil)
+
+var volumeAttachmentSpecFields = diefields.Table{Of: (*VolumeAttachmentSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "attacher", Type: (*string)(nil)},
+	{Wire: "source", Kind: diefields.Struct, Die: (*VolumeAttachmentSourceDie)(nil), DieMut: (*VolumeAttachmentSourceDieMut)(nil)},
+	{Wire: "nodeName", Type: (*string)(nil)},
 }}
 
 // attacher indicates the name of the volume driver that MUST handle this
 // request. This is the name returned by GetPluginName().
-func (d *VolumeAttachmentSpecDie) Attacher() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentSpecFields.Get().Attacher)
+func (d *VolumeAttachmentSpecDie) Attacher() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 0)
+	return v
 }
 
 // source represents the volume that should be attached.
 func (d *VolumeAttachmentSpecDie) Source() *VolumeAttachmentSourceDie {
-	return diefields.Child(d, volumeAttachmentSpecFields.Get().Source)
+	return diefields.Child(d, &volumeAttachmentSpecFields, 1).(*VolumeAttachmentSourceDie)
 }
 
 // nodeName represents the node that the volume should be attached to.
-func (d *VolumeAttachmentSpecDie) NodeName() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentSpecFields.Get().NodeName)
+func (d *VolumeAttachmentSpecDie) NodeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 2)
+	return v
 }
 
 // attacher indicates the name of the volume driver that MUST handle this
 // request. This is the name returned by GetPluginName().
-func (d *VolumeAttachmentSpecDieMut) Attacher() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentSpecFields.Get().Attacher)
+func (d *VolumeAttachmentSpecDieMut) Attacher() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 0)
+	return v
 }
 
 // source represents the volume that should be attached.
 func (d *VolumeAttachmentSpecDieMut) Source() *VolumeAttachmentSourceDieMut {
-	return diefields.ChildMut(d, volumeAttachmentSpecFields.Get().Source)
+	return diefields.ChildMut(d, &volumeAttachmentSpecFields, 1).(*VolumeAttachmentSourceDieMut)
 }
 
 // nodeName represents the node that the volume should be attached to.
-func (d *VolumeAttachmentSpecDieMut) NodeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentSpecFields.Get().NodeName)
+func (d *VolumeAttachmentSpecDieMut) NodeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2206,7 +3617,7 @@ func (d *VolumeAttachmentSpecDieMut) NodeName() diefields.ValueMut[string] {
 // VolumeAttachmentStatusDie is immutable: it reads.
 // [VolumeAttachmentStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentStatusDie struct {
-	diebase.DieBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
+	diebase.DieBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2214,44 +3625,89 @@ type VolumeAttachmentStatusDie struct {
 
 // VolumeAttachmentStatusDieMut is the mutable die of [VolumeAttachmentStatus]: see [VolumeAttachmentStatusDie].
 type VolumeAttachmentStatusDieMut struct {
-	diebase.DieMutBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
+	diebase.DieMutBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie]
 }
 
-func (*VolumeAttachmentStatusDie) DieFrom(b diebase.DieBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]) *VolumeAttachmentStatusDie {
-	return &VolumeAttachmentStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeAttachmentStatusDie) DieStamp(fn func(m *VolumeAttachmentStatusDieMut)) *VolumeAttachmentStatusDie {
+	m, out := new(VolumeAttachmentStatusDieMut), new(VolumeAttachmentStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeAttachmentStatusDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]) *VolumeAttachmentStatusDieMut {
-	return &VolumeAttachmentStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeAttachmentStatusDie) DieMutable() *VolumeAttachmentStatusDieMut {
+	m := new(VolumeAttachmentStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeAttachmentStatusBlank = diebase.Blank[VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttachmentStatusFieldsTable struct {
-	Attached           diefields.Field[*VolumeAttachmentStatus, bool]
-	AttachmentMetadata diefields.MapField[*VolumeAttachmentStatus, string, string]
-	AttachError        diefields.Struct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]
-	DetachError        diefields.Struct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentStatusDie) Equal(o *VolumeAttachmentStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var volumeAttachmentStatusFields = &diefields.Table[*volumeAttachmentStatusFieldsTable]{Build: func() (f *volumeAttachmentStatusFieldsTable) {
-	f = new(volumeAttachmentStatusFieldsTable)
-	_ = annotated
-	f.Attached = diefields.NewField[*VolumeAttachmentStatus, bool]("attached")
-	f.AttachmentMetadata = diefields.NewMap[*VolumeAttachmentStatus, string, string]("attachmentMetadata")
-	f.AttachError = diefields.NewStruct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]("attachError")
-	f.DetachError = diefields.NewStruct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]("detachError")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeAttachmentStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentStatusDie) DieValue(*VolumeAttachmentStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeAttachmentStatusDieMut) DieStamp(fn func(m *VolumeAttachmentStatusDieMut)) *VolumeAttachmentStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeAttachmentStatusDieMut) DieReadOnly() *VolumeAttachmentStatusDie {
+	out := new(VolumeAttachmentStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttachmentStatusDieMut) Equal(o *VolumeAttachmentStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttachmentStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeAttachmentStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttachmentStatusDieMut) DieValue(*VolumeAttachmentStatus) {}
+
+var VolumeAttachmentStatusBlank = diebase.BlankOf(new(VolumeAttachmentStatusDie), nil)
+
+var volumeAttachmentStatusFields = diefields.Table{Of: (*VolumeAttachmentStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "attached", Type: (*bool)(nil)},
+	{Wire: "attachmentMetadata", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "attachError", Kind: diefields.Struct, Die: (*VolumeErrorDie)(nil), DieMut: (*VolumeErrorDieMut)(nil)},
+	{Wire: "detachError", Kind: diefields.Struct, Die: (*VolumeErrorDie)(nil), DieMut: (*VolumeErrorDieMut)(nil)},
 }}
 
 // attached indicates the volume is successfully attached.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDie) Attached() diefields.Value[bool] {
-	return diefields.ValueOf(d, volumeAttachmentStatusFields.Get().Attached)
+func (d *VolumeAttachmentStatusDie) Attached() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentStatusFields, 0)
+	return v
 }
 
 // attachmentMetadata is populated with any
@@ -2259,29 +3715,33 @@ func (d *VolumeAttachmentStatusDie) Attached() diefields.Value[bool] {
 // into subsequent WaitForAttach or Mount calls.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDie) AttachmentMetadata() *diefields.Map[string, string] {
-	return diefields.MapOf(d, volumeAttachmentStatusFields.Get().AttachmentMetadata)
+func (d *VolumeAttachmentStatusDie) AttachmentMetadata() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttachmentStatusFields, 1)
+	return m
 }
 
 // attachError represents the last error encountered during attach operation, if any.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDie) AttachError() *VolumeErrorDie {
-	return diefields.Child(d, volumeAttachmentStatusFields.Get().AttachError)
+	return diefields.Child(d, &volumeAttachmentStatusFields, 2).(*VolumeErrorDie)
 }
 
 // detachError represents the last error encountered during detach operation, if any.
 // This field must only be set by the entity completing the detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDie) DetachError() *VolumeErrorDie {
-	return diefields.Child(d, volumeAttachmentStatusFields.Get().DetachError)
+	return diefields.Child(d, &volumeAttachmentStatusFields, 3).(*VolumeErrorDie)
 }
 
 // attached indicates the volume is successfully attached.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDieMut) Attached() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, volumeAttachmentStatusFields.Get().Attached)
+func (d *VolumeAttachmentStatusDieMut) Attached() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentStatusFields, 0)
+	return v
 }
 
 // attachmentMetadata is populated with any
@@ -2289,22 +3749,24 @@ func (d *VolumeAttachmentStatusDieMut) Attached() diefields.ValueMut[bool] {
 // into subsequent WaitForAttach or Mount calls.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDieMut) AttachmentMetadata() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, volumeAttachmentStatusFields.Get().AttachmentMetadata)
+func (d *VolumeAttachmentStatusDieMut) AttachmentMetadata() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttachmentStatusFields, 1)
+	return m
 }
 
 // attachError represents the last error encountered during attach operation, if any.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDieMut) AttachError() *VolumeErrorDieMut {
-	return diefields.ChildMut(d, volumeAttachmentStatusFields.Get().AttachError)
+	return diefields.ChildMut(d, &volumeAttachmentStatusFields, 2).(*VolumeErrorDieMut)
 }
 
 // detachError represents the last error encountered during detach operation, if any.
 // This field must only be set by the entity completing the detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDieMut) DetachError() *VolumeErrorDieMut {
-	return diefields.ChildMut(d, volumeAttachmentStatusFields.Get().DetachError)
+	return diefields.ChildMut(d, &volumeAttachmentStatusFields, 3).(*VolumeErrorDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2317,7 +3779,7 @@ func (d *VolumeAttachmentStatusDieMut) DetachError() *VolumeErrorDieMut {
 // VolumeAttributesClassDie is immutable: it reads.
 // [VolumeAttributesClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttributesClassDie struct {
-	diebase.DieObjectBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]
+	diebase.DieBase[*VolumeAttributesClass, *VolumeAttributesClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2325,39 +3787,247 @@ type VolumeAttributesClassDie struct {
 
 // VolumeAttributesClassDieMut is the mutable die of [VolumeAttributesClass]: see [VolumeAttributesClassDie].
 type VolumeAttributesClassDieMut struct {
-	diebase.DieObjectMutBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]
+	diebase.DieMutBase[*VolumeAttributesClass, *VolumeAttributesClassDie]
 }
 
-func (*VolumeAttributesClassDie) DieFrom(b diebase.DieBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]) *VolumeAttributesClassDie {
-	return &VolumeAttributesClassDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeAttributesClassDie) DieStamp(fn func(m *VolumeAttributesClassDieMut)) *VolumeAttributesClassDie {
+	m, out := new(VolumeAttributesClassDieMut), new(VolumeAttributesClassDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeAttributesClassDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]) *VolumeAttributesClassDieMut {
-	return &VolumeAttributesClassDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeAttributesClassDie) DieMutable() *VolumeAttributesClassDieMut {
+	m := new(VolumeAttributesClassDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeAttributesClassBlank = diebase.BlankOf[VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut](VolumeAttributesClass{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "VolumeAttributesClass"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttributesClassFieldsTable struct {
-	Kind       diefields.Field[*VolumeAttributesClass, string]
-	APIVersion diefields.Field[*VolumeAttributesClass, string]
-	Metadata   diefields.Struct[*VolumeAttributesClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	DriverName diefields.Field[*VolumeAttributesClass, string]
-	Parameters diefields.MapField[*VolumeAttributesClass, string, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttributesClassDie) Equal(o *VolumeAttributesClassDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var volumeAttributesClassFields = &diefields.Table[*volumeAttributesClassFieldsTable]{Build: func() (f *volumeAttributesClassFieldsTable) {
-	f = new(volumeAttributesClassFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*VolumeAttributesClass, string]("kind")
-	f.APIVersion = diefields.NewField[*VolumeAttributesClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*VolumeAttributesClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.DriverName = diefields.NewField[*VolumeAttributesClass, string]("driverName")
-	f.Parameters = diefields.NewMap[*VolumeAttributesClass, string, string]("parameters")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttributesClassDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeAttributesClassDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *VolumeAttributesClassDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *VolumeAttributesClassDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *VolumeAttributesClassDie) GetObjectMeta() metav1.Object { return d }
+func (d *VolumeAttributesClassDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *VolumeAttributesClassDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *VolumeAttributesClassDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *VolumeAttributesClassDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *VolumeAttributesClassDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *VolumeAttributesClassDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *VolumeAttributesClassDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *VolumeAttributesClassDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *VolumeAttributesClassDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *VolumeAttributesClassDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *VolumeAttributesClassDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *VolumeAttributesClassDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *VolumeAttributesClassDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *VolumeAttributesClassDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *VolumeAttributesClassDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *VolumeAttributesClassDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *VolumeAttributesClassDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *VolumeAttributesClassDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *VolumeAttributesClassDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *VolumeAttributesClassDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *VolumeAttributesClassDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *VolumeAttributesClassDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *VolumeAttributesClassDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *VolumeAttributesClassDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *VolumeAttributesClassDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *VolumeAttributesClassDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *VolumeAttributesClassDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *VolumeAttributesClassDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *VolumeAttributesClassDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *VolumeAttributesClassDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttributesClassDie) DieValue(*VolumeAttributesClass) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeAttributesClassDieMut) DieStamp(fn func(m *VolumeAttributesClassDieMut)) *VolumeAttributesClassDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeAttributesClassDieMut) DieReadOnly() *VolumeAttributesClassDie {
+	out := new(VolumeAttributesClassDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeAttributesClassDieMut) Equal(o *VolumeAttributesClassDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeAttributesClassDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeAttributesClassDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *VolumeAttributesClassDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *VolumeAttributesClassDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *VolumeAttributesClassDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *VolumeAttributesClassDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *VolumeAttributesClassDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *VolumeAttributesClassDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *VolumeAttributesClassDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *VolumeAttributesClassDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *VolumeAttributesClassDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *VolumeAttributesClassDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *VolumeAttributesClassDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *VolumeAttributesClassDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *VolumeAttributesClassDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *VolumeAttributesClassDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *VolumeAttributesClassDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *VolumeAttributesClassDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *VolumeAttributesClassDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *VolumeAttributesClassDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *VolumeAttributesClassDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *VolumeAttributesClassDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *VolumeAttributesClassDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *VolumeAttributesClassDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *VolumeAttributesClassDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *VolumeAttributesClassDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *VolumeAttributesClassDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *VolumeAttributesClassDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *VolumeAttributesClassDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *VolumeAttributesClassDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *VolumeAttributesClassDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *VolumeAttributesClassDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *VolumeAttributesClassDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *VolumeAttributesClassDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *VolumeAttributesClassDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeAttributesClassDieMut) DieValue(*VolumeAttributesClass) {}
+
+var VolumeAttributesClassBlank = diebase.BlankOf(new(VolumeAttributesClassDie), VolumeAttributesClass{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1beta1", Kind: "VolumeAttributesClass"}})
+
+var volumeAttributesClassFields = diefields.Table{Of: (*VolumeAttributesClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "driverName", Type: (*string)(nil)},
+	{Wire: "parameters", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2365,28 +4035,34 @@ var volumeAttributesClassFields = &diefields.Table[*volumeAttributesClassFieldsT
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttributesClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttributesClassFields.Get().Kind)
+func (d *VolumeAttributesClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttributesClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttributesClassFields.Get().APIVersion)
+func (d *VolumeAttributesClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttributesClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, volumeAttributesClassFields.Get().Metadata)
+	return diefields.Child(d, &volumeAttributesClassFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // driverName is the name of the CSI driver
 // This field is immutable.
-func (d *VolumeAttributesClassDie) DriverName() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttributesClassFields.Get().DriverName)
+func (d *VolumeAttributesClassDie) DriverName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 3)
+	return v
 }
 
 // parameters hold volume attributes defined by the CSI driver. These values
@@ -2402,8 +4078,10 @@ func (d *VolumeAttributesClassDie) DriverName() diefields.Value[string] {
 // a cumulative max size of 256K. If the CSI driver rejects invalid parameters,
 // the target PersistentVolumeClaim will be set to an "Infeasible" state in the
 // modifyVolumeStatus field.
-func (d *VolumeAttributesClassDie) Parameters() *diefields.Map[string, string] {
-	return diefields.MapOf(d, volumeAttributesClassFields.Get().Parameters)
+func (d *VolumeAttributesClassDie) Parameters() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttributesClassFields, 4)
+	return m
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2411,28 +4089,34 @@ func (d *VolumeAttributesClassDie) Parameters() *diefields.Map[string, string] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttributesClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttributesClassFields.Get().Kind)
+func (d *VolumeAttributesClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttributesClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttributesClassFields.Get().APIVersion)
+func (d *VolumeAttributesClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttributesClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, volumeAttributesClassFields.Get().Metadata)
+	return diefields.ChildMut(d, &volumeAttributesClassFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // driverName is the name of the CSI driver
 // This field is immutable.
-func (d *VolumeAttributesClassDieMut) DriverName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttributesClassFields.Get().DriverName)
+func (d *VolumeAttributesClassDieMut) DriverName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 3)
+	return v
 }
 
 // parameters hold volume attributes defined by the CSI driver. These values
@@ -2448,8 +4132,10 @@ func (d *VolumeAttributesClassDieMut) DriverName() diefields.ValueMut[string] {
 // a cumulative max size of 256K. If the CSI driver rejects invalid parameters,
 // the target PersistentVolumeClaim will be set to an "Infeasible" state in the
 // modifyVolumeStatus field.
-func (d *VolumeAttributesClassDieMut) Parameters() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, volumeAttributesClassFields.Get().Parameters)
+func (d *VolumeAttributesClassDieMut) Parameters() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttributesClassFields, 4)
+	return m
 }
 
 // VolumeAttributesClassList is a collection of VolumeAttributesClass objects.
@@ -2482,7 +4168,7 @@ func NewVolumeAttributesClassListMut(items ...*VolumeAttributesClassDieMut) *Vol
 // VolumeErrorDie is immutable: it reads.
 // [VolumeErrorDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeErrorDie struct {
-	diebase.DieBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]
+	diebase.DieBase[*VolumeError, *VolumeErrorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2490,73 +4176,121 @@ type VolumeErrorDie struct {
 
 // VolumeErrorDieMut is the mutable die of [VolumeError]: see [VolumeErrorDie].
 type VolumeErrorDieMut struct {
-	diebase.DieMutBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]
+	diebase.DieMutBase[*VolumeError, *VolumeErrorDie]
 }
 
-func (*VolumeErrorDie) DieFrom(b diebase.DieBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]) *VolumeErrorDie {
-	return &VolumeErrorDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeErrorDie) DieStamp(fn func(m *VolumeErrorDieMut)) *VolumeErrorDie {
+	m, out := new(VolumeErrorDieMut), new(VolumeErrorDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeErrorDieMut) DieFrom(b diebase.DieMutBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]) *VolumeErrorDieMut {
-	return &VolumeErrorDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeErrorDie) DieMutable() *VolumeErrorDieMut {
+	m := new(VolumeErrorDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeErrorBlank = diebase.Blank[VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeErrorDie) Equal(o *VolumeErrorDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeErrorDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type volumeErrorFieldsTable struct {
-	Time      diefields.Field[*VolumeError, diemetav1.Time]
-	Message   diefields.Field[*VolumeError, string]
-	ErrorCode diefields.Field[*VolumeError, *int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeErrorDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeErrorDie) DieValue(*VolumeError) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeErrorDieMut) DieStamp(fn func(m *VolumeErrorDieMut)) *VolumeErrorDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var volumeErrorFields = &diefields.Table[*volumeErrorFieldsTable]{Build: func() (f *volumeErrorFieldsTable) {
-	f = new(volumeErrorFieldsTable)
-	_ = annotated
-	f.Time = diefields.NewField[*VolumeError, diemetav1.Time]("time")
-	f.Message = diefields.NewField[*VolumeError, string]("message")
-	f.ErrorCode = diefields.NewField[*VolumeError, *int32]("errorCode")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeErrorDieMut) DieReadOnly() *VolumeErrorDie {
+	out := new(VolumeErrorDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeErrorDieMut) Equal(o *VolumeErrorDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeErrorDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeErrorDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeErrorDieMut) DieValue(*VolumeError) {}
+
+var VolumeErrorBlank = diebase.BlankOf(new(VolumeErrorDie), nil)
+
+var volumeErrorFields = diefields.Table{Of: (*VolumeError)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "time", Type: (*diemetav1.Time)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "errorCode", Type: (**int32)(nil)},
 }}
 
 // time represents the time the error was encountered.
-func (d *VolumeErrorDie) Time() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, volumeErrorFields.Get().Time)
+func (d *VolumeErrorDie) Time() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 0)
+	return v
 }
 
 // message represents the error encountered during Attach or Detach operation.
 // This string may be logged, so it should not contain sensitive
 // information.
-func (d *VolumeErrorDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeErrorFields.Get().Message)
+func (d *VolumeErrorDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 1)
+	return v
 }
 
 // errorCode is a numeric gRPC code representing the error encountered during Attach or Detach operations.
 //
 // This is an optional, beta field that requires the MutableCSINodeAllocatableCount feature gate being enabled to be set.
-func (d *VolumeErrorDie) ErrorCode() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, volumeErrorFields.Get().ErrorCode)
+func (d *VolumeErrorDie) ErrorCode() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 2)
+	return v
 }
 
 // time represents the time the error was encountered.
-func (d *VolumeErrorDieMut) Time() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, volumeErrorFields.Get().Time)
+func (d *VolumeErrorDieMut) Time() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 0)
+	return v
 }
 
 // message represents the error encountered during Attach or Detach operation.
 // This string may be logged, so it should not contain sensitive
 // information.
-func (d *VolumeErrorDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeErrorFields.Get().Message)
+func (d *VolumeErrorDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 1)
+	return v
 }
 
 // errorCode is a numeric gRPC code representing the error encountered during Attach or Detach operations.
 //
 // This is an optional, beta field that requires the MutableCSINodeAllocatableCount feature gate being enabled to be set.
-func (d *VolumeErrorDieMut) ErrorCode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, volumeErrorFields.Get().ErrorCode)
+func (d *VolumeErrorDieMut) ErrorCode() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2567,7 +4301,7 @@ func (d *VolumeErrorDieMut) ErrorCode() diefields.OptionalMut[int32] {
 // VolumeNodeResourcesDie is immutable: it reads.
 // [VolumeNodeResourcesDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeNodeResourcesDie struct {
-	diebase.DieBase[*VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]
+	diebase.DieBase[*VolumeNodeResources, *VolumeNodeResourcesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2575,47 +4309,93 @@ type VolumeNodeResourcesDie struct {
 
 // VolumeNodeResourcesDieMut is the mutable die of [VolumeNodeResources]: see [VolumeNodeResourcesDie].
 type VolumeNodeResourcesDieMut struct {
-	diebase.DieMutBase[*VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]
+	diebase.DieMutBase[*VolumeNodeResources, *VolumeNodeResourcesDie]
 }
 
-func (*VolumeNodeResourcesDie) DieFrom(b diebase.DieBase[*VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]) *VolumeNodeResourcesDie {
-	return &VolumeNodeResourcesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *VolumeNodeResourcesDie) DieStamp(fn func(m *VolumeNodeResourcesDieMut)) *VolumeNodeResourcesDie {
+	m, out := new(VolumeNodeResourcesDieMut), new(VolumeNodeResourcesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*VolumeNodeResourcesDieMut) DieFrom(b diebase.DieMutBase[*VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]) *VolumeNodeResourcesDieMut {
-	return &VolumeNodeResourcesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *VolumeNodeResourcesDie) DieMutable() *VolumeNodeResourcesDieMut {
+	m := new(VolumeNodeResourcesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var VolumeNodeResourcesBlank = diebase.Blank[VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeNodeResourcesDie) Equal(o *VolumeNodeResourcesDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeNodeResourcesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type volumeNodeResourcesFieldsTable struct {
-	Count diefields.Field[*VolumeNodeResources, *int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *VolumeNodeResourcesDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeNodeResourcesDie) DieValue(*VolumeNodeResources) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *VolumeNodeResourcesDieMut) DieStamp(fn func(m *VolumeNodeResourcesDieMut)) *VolumeNodeResourcesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var volumeNodeResourcesFields = &diefields.Table[*volumeNodeResourcesFieldsTable]{Build: func() (f *volumeNodeResourcesFieldsTable) {
-	f = new(volumeNodeResourcesFieldsTable)
-	_ = annotated
-	f.Count = diefields.NewField[*VolumeNodeResources, *int32]("count")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *VolumeNodeResourcesDieMut) DieReadOnly() *VolumeNodeResourcesDie {
+	out := new(VolumeNodeResourcesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *VolumeNodeResourcesDieMut) Equal(o *VolumeNodeResourcesDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *VolumeNodeResourcesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *VolumeNodeResourcesDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*VolumeNodeResourcesDieMut) DieValue(*VolumeNodeResources) {}
+
+var VolumeNodeResourcesBlank = diebase.BlankOf(new(VolumeNodeResourcesDie), nil)
+
+var volumeNodeResourcesFields = diefields.Table{Of: (*VolumeNodeResources)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "count", Type: (**int32)(nil)},
 }}
 
 // count indicates the maximum number of unique volumes managed by the CSI driver that can be used on a node.
 // A volume that is both attached and mounted on a node is considered to be used once, not twice.
 // The same rule applies for a unique volume that is shared among multiple pods on the same node.
 // If this field is nil, then the supported number of volumes on this node is unbounded.
-func (d *VolumeNodeResourcesDie) Count() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, volumeNodeResourcesFields.Get().Count)
+func (d *VolumeNodeResourcesDie) Count() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &volumeNodeResourcesFields, 0)
+	return v
 }
 
 // count indicates the maximum number of unique volumes managed by the CSI driver that can be used on a node.
 // A volume that is both attached and mounted on a node is considered to be used once, not twice.
 // The same rule applies for a unique volume that is shared among multiple pods on the same node.
 // If this field is nil, then the supported number of volumes on this node is unbounded.
-func (d *VolumeNodeResourcesDieMut) Count() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, volumeNodeResourcesFields.Get().Count)
+func (d *VolumeNodeResourcesDieMut) Count() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeNodeResourcesFields, 0)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2696,23 +4476,1195 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"VolumeAttributesClass": {Plural: "volumeattributesclasses", Singular: "volumeattributesclass"},
 })
 
-// CSINodeDriverListMap is the list map of an immutable die's CSINodeDriver elements, keyed by name.
-type CSINodeDriverListMap = diefields.ListMap[CSINodeDriver, *CSINodeDriverDie, string]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// CSINodeDriverListMapMut is the list map of a mutable die's CSINodeDriver elements, keyed by name.
-type CSINodeDriverListMapMut = diefields.ListMapMut[CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut, string]
+// CSINodeDriverListMap is the list map of an immutable die's CSINodeDriver elements, keyed
+// by name: see [diefields.ListMap].
+type CSINodeDriverListMap struct{ diefields.ListMapBase }
 
-// CSINodeDriverRegistrationListMap is the list map of an immutable die's CSINodeDriverRegistration elements, keyed by name.
-type CSINodeDriverRegistrationListMap = diefields.ListMap[CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, string]
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CSINodeDriverListMap) DieValue(*[]CSINodeDriver) {}
 
-// CSINodeDriverRegistrationListMapMut is the list map of a mutable die's CSINodeDriverRegistration elements, keyed by name.
-type CSINodeDriverRegistrationListMapMut = diefields.ListMapMut[CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut, string]
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CSINodeDriverListMap) Get() []CSINodeDriver {
+	return diefields.ListMapValue(&l.ListMapBase).([]CSINodeDriver)
+}
 
-// StorageHealthListMap is the list map of an immutable die's StorageHealth elements, keyed by name.
-type StorageHealthListMap = diefields.ListMap[StorageHealth, *StorageHealthDie, string]
+// At returns the element with key k, which its die's first write creates.
+func (l *CSINodeDriverListMap) At(k string) *CSINodeDriverDie {
+	d := new(CSINodeDriverDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
 
-// StorageHealthListMapMut is the list map of a mutable die's StorageHealth elements, keyed by name.
-type StorageHealthListMapMut = diefields.ListMapMut[StorageHealth, *StorageHealthDie, *StorageHealthDieMut, string]
+// Has reports whether an element with key k exists.
+func (l *CSINodeDriverListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CSINodeDriverListMap) Lookup(k string) (*CSINodeDriverDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *CSINodeDriverListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CSINodeDriver)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CSINodeDriverListMap) All() iter.Seq2[string, *CSINodeDriverDie] {
+	return func(yield func(string, *CSINodeDriverDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CSINodeDriverListMapMut is the list map of a mutable die's CSINodeDriver elements, keyed
+// by name: see [diefields.ListMapMut].
+type CSINodeDriverListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CSINodeDriverListMapMut) DieValue(*[]CSINodeDriver) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CSINodeDriverListMapMut) Get() []CSINodeDriver {
+	return diefields.ListMapValue(&l.ListMapBase).([]CSINodeDriver)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CSINodeDriverListMapMut) At(k string) *CSINodeDriverDieMut {
+	d := new(CSINodeDriverDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CSINodeDriverListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CSINodeDriverListMapMut) Lookup(k string) (*CSINodeDriverDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CSINodeDriverListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CSINodeDriver)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CSINodeDriverListMapMut) All() iter.Seq2[string, *CSINodeDriverDieMut] {
+	return func(yield func(string, *CSINodeDriverDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *CSINodeDriverListMapMut) DieReadOnly() *CSINodeDriverListMap {
+	return &CSINodeDriverListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *CSINodeDriverListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *CSINodeDriverListMapMut) Set(c CSINodeDriver) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CSINodeDriverListMapMut) Replace(src diebase.LocatedAs[[]CSINodeDriver]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *CSINodeDriverListMapMut) DieObserveEach(fn func(e *CSINodeDriverDieMut, c diebase.Change[*CSINodeDriverDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(CSINodeDriverDieMut), new(CSINodeDriverDie), new(CSINodeDriverDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*CSINodeDriverDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CSINodeDriverRegistrationListMap is the list map of an immutable die's CSINodeDriverRegistration elements, keyed
+// by name: see [diefields.ListMap].
+type CSINodeDriverRegistrationListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CSINodeDriverRegistrationListMap) DieValue(*[]CSINodeDriverRegistration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CSINodeDriverRegistrationListMap) Get() []CSINodeDriverRegistration {
+	return diefields.ListMapValue(&l.ListMapBase).([]CSINodeDriverRegistration)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CSINodeDriverRegistrationListMap) At(k string) *CSINodeDriverRegistrationDie {
+	d := new(CSINodeDriverRegistrationDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CSINodeDriverRegistrationListMap) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CSINodeDriverRegistrationListMap) Lookup(k string) (*CSINodeDriverRegistrationDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CSINodeDriverRegistrationListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CSINodeDriverRegistration)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CSINodeDriverRegistrationListMap) All() iter.Seq2[string, *CSINodeDriverRegistrationDie] {
+	return func(yield func(string, *CSINodeDriverRegistrationDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CSINodeDriverRegistrationListMapMut is the list map of a mutable die's CSINodeDriverRegistration elements, keyed
+// by name: see [diefields.ListMapMut].
+type CSINodeDriverRegistrationListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CSINodeDriverRegistrationListMapMut) DieValue(*[]CSINodeDriverRegistration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CSINodeDriverRegistrationListMapMut) Get() []CSINodeDriverRegistration {
+	return diefields.ListMapValue(&l.ListMapBase).([]CSINodeDriverRegistration)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CSINodeDriverRegistrationListMapMut) At(k string) *CSINodeDriverRegistrationDieMut {
+	d := new(CSINodeDriverRegistrationDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CSINodeDriverRegistrationListMapMut) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CSINodeDriverRegistrationListMapMut) Lookup(k string) (*CSINodeDriverRegistrationDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CSINodeDriverRegistrationListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CSINodeDriverRegistration)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CSINodeDriverRegistrationListMapMut) All() iter.Seq2[string, *CSINodeDriverRegistrationDieMut] {
+	return func(yield func(string, *CSINodeDriverRegistrationDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *CSINodeDriverRegistrationListMapMut) DieReadOnly() *CSINodeDriverRegistrationListMap {
+	return &CSINodeDriverRegistrationListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *CSINodeDriverRegistrationListMapMut) Remove(k string) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *CSINodeDriverRegistrationListMapMut) Set(c CSINodeDriverRegistration) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CSINodeDriverRegistrationListMapMut) Replace(src diebase.LocatedAs[[]CSINodeDriverRegistration]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *CSINodeDriverRegistrationListMapMut) DieObserveEach(fn func(e *CSINodeDriverRegistrationDieMut, c diebase.Change[*CSINodeDriverRegistrationDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(CSINodeDriverRegistrationDieMut), new(CSINodeDriverRegistrationDie), new(CSINodeDriverRegistrationDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*CSINodeDriverRegistrationDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageHealthConditionItems is the handle of a list of StorageHealthCondition elements of an immutable die: see
+// [diefields.List].
+type StorageHealthConditionItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*StorageHealthConditionItems) DieValue(*[]StorageHealthCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *StorageHealthConditionItems) Get() []StorageHealthCondition {
+	return diefields.ListValue(&l.ListBase).([]StorageHealthCondition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *StorageHealthConditionItems) Lookup() ([]StorageHealthCondition, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *StorageHealthConditionItems) At(i int) *StorageHealthConditionDie {
+	d := new(StorageHealthConditionDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *StorageHealthConditionItems) All() iter.Seq2[int, *StorageHealthConditionDie] {
+	return func(yield func(int, *StorageHealthConditionDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageHealthConditionItemsMut is the handle of a list of StorageHealthCondition elements of a mutable die: see
+// [diefields.ListMut].
+type StorageHealthConditionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*StorageHealthConditionItemsMut) DieValue(*[]StorageHealthCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *StorageHealthConditionItemsMut) Get() []StorageHealthCondition {
+	return diefields.ListValue(&l.ListBase).([]StorageHealthCondition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *StorageHealthConditionItemsMut) Lookup() ([]StorageHealthCondition, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *StorageHealthConditionItemsMut) At(i int) *StorageHealthConditionDieMut {
+	d := new(StorageHealthConditionDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *StorageHealthConditionItemsMut) All() iter.Seq2[int, *StorageHealthConditionDieMut] {
+	return func(yield func(int, *StorageHealthConditionDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *StorageHealthConditionItemsMut) DieReadOnly() *StorageHealthConditionItems {
+	return &StorageHealthConditionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *StorageHealthConditionItemsMut) Set(items ...diebase.LocatedAs[StorageHealthCondition]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *StorageHealthConditionItemsMut) SetValue(items ...StorageHealthCondition) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *StorageHealthConditionItemsMut) Append(items ...diebase.LocatedAs[StorageHealthCondition]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *StorageHealthConditionItemsMut) AppendValue(items ...StorageHealthCondition) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *StorageHealthConditionItemsMut) Replace(src diebase.LocatedAs[[]StorageHealthCondition]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageHealthListMap is the list map of an immutable die's StorageHealth elements, keyed
+// by name: see [diefields.ListMap].
+type StorageHealthListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*StorageHealthListMap) DieValue(*[]StorageHealth) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *StorageHealthListMap) Get() []StorageHealth {
+	return diefields.ListMapValue(&l.ListMapBase).([]StorageHealth)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *StorageHealthListMap) At(k string) *StorageHealthDie {
+	d := new(StorageHealthDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *StorageHealthListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *StorageHealthListMap) Lookup(k string) (*StorageHealthDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *StorageHealthListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]StorageHealth)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *StorageHealthListMap) All() iter.Seq2[string, *StorageHealthDie] {
+	return func(yield func(string, *StorageHealthDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageHealthListMapMut is the list map of a mutable die's StorageHealth elements, keyed
+// by name: see [diefields.ListMapMut].
+type StorageHealthListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*StorageHealthListMapMut) DieValue(*[]StorageHealth) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *StorageHealthListMapMut) Get() []StorageHealth {
+	return diefields.ListMapValue(&l.ListMapBase).([]StorageHealth)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *StorageHealthListMapMut) At(k string) *StorageHealthDieMut {
+	d := new(StorageHealthDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *StorageHealthListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *StorageHealthListMapMut) Lookup(k string) (*StorageHealthDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *StorageHealthListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]StorageHealth)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *StorageHealthListMapMut) All() iter.Seq2[string, *StorageHealthDieMut] {
+	return func(yield func(string, *StorageHealthDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *StorageHealthListMapMut) DieReadOnly() *StorageHealthListMap {
+	return &StorageHealthListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *StorageHealthListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *StorageHealthListMapMut) Set(c StorageHealth) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *StorageHealthListMapMut) Replace(src diebase.LocatedAs[[]StorageHealth]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *StorageHealthListMapMut) DieObserveEach(fn func(e *StorageHealthDieMut, c diebase.Change[*StorageHealthDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(StorageHealthDieMut), new(StorageHealthDie), new(StorageHealthDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*StorageHealthDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TokenRequestItems is the handle of a list of TokenRequest elements of an immutable die: see
+// [diefields.List].
+type TokenRequestItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TokenRequestItems) DieValue(*[]TokenRequest) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TokenRequestItems) Get() []TokenRequest {
+	return diefields.ListValue(&l.ListBase).([]TokenRequest)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TokenRequestItems) Lookup() ([]TokenRequest, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TokenRequestItems) At(i int) *TokenRequestDie {
+	d := new(TokenRequestDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TokenRequestItems) All() iter.Seq2[int, *TokenRequestDie] {
+	return func(yield func(int, *TokenRequestDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TokenRequestItemsMut is the handle of a list of TokenRequest elements of a mutable die: see
+// [diefields.ListMut].
+type TokenRequestItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TokenRequestItemsMut) DieValue(*[]TokenRequest) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TokenRequestItemsMut) Get() []TokenRequest {
+	return diefields.ListValue(&l.ListBase).([]TokenRequest)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TokenRequestItemsMut) Lookup() ([]TokenRequest, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TokenRequestItemsMut) At(i int) *TokenRequestDieMut {
+	d := new(TokenRequestDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TokenRequestItemsMut) All() iter.Seq2[int, *TokenRequestDieMut] {
+	return func(yield func(int, *TokenRequestDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *TokenRequestItemsMut) DieReadOnly() *TokenRequestItems {
+	return &TokenRequestItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *TokenRequestItemsMut) Set(items ...diebase.LocatedAs[TokenRequest]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *TokenRequestItemsMut) SetValue(items ...TokenRequest) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *TokenRequestItemsMut) Append(items ...diebase.LocatedAs[TokenRequest]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *TokenRequestItemsMut) AppendValue(items ...TokenRequest) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *TokenRequestItemsMut) Replace(src diebase.LocatedAs[[]TokenRequest]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TopologySelectorTermItems is the handle of a list of diecorev1.TopologySelectorTerm elements of an immutable die: see
+// [diefields.List].
+type TopologySelectorTermItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TopologySelectorTermItems) DieValue(*[]diecorev1.TopologySelectorTerm) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TopologySelectorTermItems) Get() []diecorev1.TopologySelectorTerm {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.TopologySelectorTerm)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TopologySelectorTermItems) Lookup() ([]diecorev1.TopologySelectorTerm, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *TopologySelectorTermItems) At(i int) *diecorev1.TopologySelectorTermDie {
+	d := new(diecorev1.TopologySelectorTermDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TopologySelectorTermItems) All() iter.Seq2[int, *diecorev1.TopologySelectorTermDie] {
+	return func(yield func(int, *diecorev1.TopologySelectorTermDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TopologySelectorTermItemsMut is the handle of a list of diecorev1.TopologySelectorTerm elements of a mutable die: see
+// [diefields.ListMut].
+type TopologySelectorTermItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TopologySelectorTermItemsMut) DieValue(*[]diecorev1.TopologySelectorTerm) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TopologySelectorTermItemsMut) Get() []diecorev1.TopologySelectorTerm {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.TopologySelectorTerm)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TopologySelectorTermItemsMut) Lookup() ([]diecorev1.TopologySelectorTerm, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *TopologySelectorTermItemsMut) At(i int) *diecorev1.TopologySelectorTermDieMut {
+	d := new(diecorev1.TopologySelectorTermDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TopologySelectorTermItemsMut) All() iter.Seq2[int, *diecorev1.TopologySelectorTermDieMut] {
+	return func(yield func(int, *diecorev1.TopologySelectorTermDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *TopologySelectorTermItemsMut) DieReadOnly() *TopologySelectorTermItems {
+	return &TopologySelectorTermItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *TopologySelectorTermItemsMut) Set(items ...diebase.LocatedAs[diecorev1.TopologySelectorTerm]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *TopologySelectorTermItemsMut) SetValue(items ...diecorev1.TopologySelectorTerm) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *TopologySelectorTermItemsMut) Append(items ...diebase.LocatedAs[diecorev1.TopologySelectorTerm]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *TopologySelectorTermItemsMut) AppendValue(items ...diecorev1.TopologySelectorTerm) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *TopologySelectorTermItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.TopologySelectorTerm]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeLifecycleModeItems is the handle of a list of VolumeLifecycleMode elements of an immutable die: see
+// [diefields.List].
+type VolumeLifecycleModeItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*VolumeLifecycleModeItems) DieValue(*[]VolumeLifecycleMode) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *VolumeLifecycleModeItems) Get() []VolumeLifecycleMode {
+	return diefields.ListValue(&l.ListBase).([]VolumeLifecycleMode)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *VolumeLifecycleModeItems) Lookup() ([]VolumeLifecycleMode, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *VolumeLifecycleModeItems) At(i int) *VolumeLifecycleModeValue {
+	return &VolumeLifecycleModeValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
+}
+
+// All returns the index and handle of each element, in order.
+func (l *VolumeLifecycleModeItems) All() iter.Seq2[int, *VolumeLifecycleModeValue] {
+	return func(yield func(int, *VolumeLifecycleModeValue) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeLifecycleModeItemsMut is the handle of a list of VolumeLifecycleMode elements of a mutable die: see
+// [diefields.ListMut].
+type VolumeLifecycleModeItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*VolumeLifecycleModeItemsMut) DieValue(*[]VolumeLifecycleMode) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *VolumeLifecycleModeItemsMut) Get() []VolumeLifecycleMode {
+	return diefields.ListValue(&l.ListBase).([]VolumeLifecycleMode)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *VolumeLifecycleModeItemsMut) Lookup() ([]VolumeLifecycleMode, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *VolumeLifecycleModeItemsMut) At(i int) *VolumeLifecycleModeValueMut {
+	return &VolumeLifecycleModeValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
+}
+
+// All returns the index and handle of each element, in order.
+func (l *VolumeLifecycleModeItemsMut) All() iter.Seq2[int, *VolumeLifecycleModeValueMut] {
+	return func(yield func(int, *VolumeLifecycleModeValueMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *VolumeLifecycleModeItemsMut) DieReadOnly() *VolumeLifecycleModeItems {
+	return &VolumeLifecycleModeItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *VolumeLifecycleModeItemsMut) Set(items ...diebase.LocatedAs[VolumeLifecycleMode]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *VolumeLifecycleModeItemsMut) SetValue(items ...VolumeLifecycleMode) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *VolumeLifecycleModeItemsMut) Append(items ...diebase.LocatedAs[VolumeLifecycleMode]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *VolumeLifecycleModeItemsMut) AppendValue(items ...VolumeLifecycleMode) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *VolumeLifecycleModeItemsMut) Replace(src diebase.LocatedAs[[]VolumeLifecycleMode]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FSGroupPolicyOptional is the handle of a pointer leaf of type FSGroupPolicy of an immutable die: see
+// [diefields.Optional].
+type FSGroupPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FSGroupPolicyOptional) DieValue(**FSGroupPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *FSGroupPolicyOptional) Get() (x FSGroupPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *FSGroupPolicyOptional) Ptr() *FSGroupPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*FSGroupPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FSGroupPolicyOptional) Lookup() (FSGroupPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FSGroupPolicyOptionalMut is the handle of a pointer leaf of type FSGroupPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type FSGroupPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FSGroupPolicyOptionalMut) DieValue(**FSGroupPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *FSGroupPolicyOptionalMut) Get() (x FSGroupPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *FSGroupPolicyOptionalMut) Ptr() *FSGroupPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*FSGroupPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FSGroupPolicyOptionalMut) Lookup() (FSGroupPolicy, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FSGroupPolicyOptionalMut) DieReadOnly() *FSGroupPolicyOptional {
+	return &FSGroupPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FSGroupPolicyOptionalMut) Set(x FSGroupPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FSGroupPolicyOptionalMut) Replace(src diebase.LocatedAs[*FSGroupPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeAccessModeOptional is the handle of a pointer leaf of type diecorev1.PersistentVolumeAccessMode of an immutable die: see
+// [diefields.Optional].
+type PersistentVolumeAccessModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeAccessModeOptional) DieValue(**diecorev1.PersistentVolumeAccessMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PersistentVolumeAccessModeOptional) Get() (x diecorev1.PersistentVolumeAccessMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PersistentVolumeAccessModeOptional) Ptr() *diecorev1.PersistentVolumeAccessMode {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.PersistentVolumeAccessMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeAccessModeOptional) Lookup() (diecorev1.PersistentVolumeAccessMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeAccessModeOptionalMut is the handle of a pointer leaf of type diecorev1.PersistentVolumeAccessMode of a mutable die: see
+// [diefields.OptionalMut].
+type PersistentVolumeAccessModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeAccessModeOptionalMut) DieValue(**diecorev1.PersistentVolumeAccessMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PersistentVolumeAccessModeOptionalMut) Get() (x diecorev1.PersistentVolumeAccessMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PersistentVolumeAccessModeOptionalMut) Ptr() *diecorev1.PersistentVolumeAccessMode {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.PersistentVolumeAccessMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeAccessModeOptionalMut) Lookup() (diecorev1.PersistentVolumeAccessMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumeAccessModeOptionalMut) DieReadOnly() *PersistentVolumeAccessModeOptional {
+	return &PersistentVolumeAccessModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumeAccessModeOptionalMut) Set(x diecorev1.PersistentVolumeAccessMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumeAccessModeOptionalMut) Replace(src diebase.LocatedAs[*diecorev1.PersistentVolumeAccessMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeReclaimPolicyOptional is the handle of a pointer leaf of type diecorev1.PersistentVolumeReclaimPolicy of an immutable die: see
+// [diefields.Optional].
+type PersistentVolumeReclaimPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeReclaimPolicyOptional) DieValue(**diecorev1.PersistentVolumeReclaimPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PersistentVolumeReclaimPolicyOptional) Get() (x diecorev1.PersistentVolumeReclaimPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PersistentVolumeReclaimPolicyOptional) Ptr() *diecorev1.PersistentVolumeReclaimPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.PersistentVolumeReclaimPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeReclaimPolicyOptional) Lookup() (diecorev1.PersistentVolumeReclaimPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeReclaimPolicyOptionalMut is the handle of a pointer leaf of type diecorev1.PersistentVolumeReclaimPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type PersistentVolumeReclaimPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeReclaimPolicyOptionalMut) DieValue(**diecorev1.PersistentVolumeReclaimPolicy) {
+}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) Get() (x diecorev1.PersistentVolumeReclaimPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) Ptr() *diecorev1.PersistentVolumeReclaimPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.PersistentVolumeReclaimPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) Lookup() (diecorev1.PersistentVolumeReclaimPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) DieReadOnly() *PersistentVolumeReclaimPolicyOptional {
+	return &PersistentVolumeReclaimPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) Set(x diecorev1.PersistentVolumeReclaimPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) Replace(src diebase.LocatedAs[*diecorev1.PersistentVolumeReclaimPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageHealthStatusTypeValue is the handle of a leaf of type StorageHealthStatusType of an immutable die: see
+// [diefields.Value].
+type StorageHealthStatusTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StorageHealthStatusTypeValue) DieValue(*StorageHealthStatusType) {}
+
+// Get returns a copy of the current value.
+func (v *StorageHealthStatusTypeValue) Get() StorageHealthStatusType {
+	return diefields.ReadValue(&v.ValueBase).(StorageHealthStatusType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StorageHealthStatusTypeValue) Lookup() (StorageHealthStatusType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageHealthStatusTypeValueMut is the handle of a leaf of type StorageHealthStatusType of a mutable die: see
+// [diefields.ValueMut].
+type StorageHealthStatusTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StorageHealthStatusTypeValueMut) DieValue(*StorageHealthStatusType) {}
+
+// Get returns a copy of the current value.
+func (v *StorageHealthStatusTypeValueMut) Get() StorageHealthStatusType {
+	return diefields.ReadValue(&v.ValueBase).(StorageHealthStatusType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StorageHealthStatusTypeValueMut) Lookup() (StorageHealthStatusType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *StorageHealthStatusTypeValueMut) DieReadOnly() *StorageHealthStatusTypeValue {
+	return &StorageHealthStatusTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *StorageHealthStatusTypeValueMut) Set(x StorageHealthStatusType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *StorageHealthStatusTypeValueMut) Replace(src diebase.LocatedAs[StorageHealthStatusType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeBindingModeOptional is the handle of a pointer leaf of type VolumeBindingMode of an immutable die: see
+// [diefields.Optional].
+type VolumeBindingModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*VolumeBindingModeOptional) DieValue(**VolumeBindingMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *VolumeBindingModeOptional) Get() (x VolumeBindingMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *VolumeBindingModeOptional) Ptr() *VolumeBindingMode {
+	return diefields.ReadValue(&v.ValueBase).(*VolumeBindingMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *VolumeBindingModeOptional) Lookup() (VolumeBindingMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeBindingModeOptionalMut is the handle of a pointer leaf of type VolumeBindingMode of a mutable die: see
+// [diefields.OptionalMut].
+type VolumeBindingModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*VolumeBindingModeOptionalMut) DieValue(**VolumeBindingMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *VolumeBindingModeOptionalMut) Get() (x VolumeBindingMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *VolumeBindingModeOptionalMut) Ptr() *VolumeBindingMode {
+	return diefields.ReadValue(&v.ValueBase).(*VolumeBindingMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *VolumeBindingModeOptionalMut) Lookup() (VolumeBindingMode, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *VolumeBindingModeOptionalMut) DieReadOnly() *VolumeBindingModeOptional {
+	return &VolumeBindingModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *VolumeBindingModeOptionalMut) Set(x VolumeBindingMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *VolumeBindingModeOptionalMut) Replace(src diebase.LocatedAs[*VolumeBindingMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeLifecycleModeValue is the handle of a leaf of type VolumeLifecycleMode of an immutable die: see
+// [diefields.Value].
+type VolumeLifecycleModeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*VolumeLifecycleModeValue) DieValue(*VolumeLifecycleMode) {}
+
+// Get returns a copy of the current value.
+func (v *VolumeLifecycleModeValue) Get() VolumeLifecycleMode {
+	return diefields.ReadValue(&v.ValueBase).(VolumeLifecycleMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *VolumeLifecycleModeValue) Lookup() (VolumeLifecycleMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeLifecycleModeValueMut is the handle of a leaf of type VolumeLifecycleMode of a mutable die: see
+// [diefields.ValueMut].
+type VolumeLifecycleModeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*VolumeLifecycleModeValueMut) DieValue(*VolumeLifecycleMode) {}
+
+// Get returns a copy of the current value.
+func (v *VolumeLifecycleModeValueMut) Get() VolumeLifecycleMode {
+	return diefields.ReadValue(&v.ValueBase).(VolumeLifecycleMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *VolumeLifecycleModeValueMut) Lookup() (VolumeLifecycleMode, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *VolumeLifecycleModeValueMut) DieReadOnly() *VolumeLifecycleModeValue {
+	return &VolumeLifecycleModeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *VolumeLifecycleModeValueMut) Set(x VolumeLifecycleMode) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *VolumeLifecycleModeValueMut) Replace(src diebase.LocatedAs[VolumeLifecycleMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -2802,24 +5754,24 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/storage/v1beta1",
 	},
 	Tables: func() {
-		cSIDriverFields.Get()
-		cSIDriverSpecFields.Get()
-		cSINodeFields.Get()
-		cSINodeDriverFields.Get()
-		cSINodeDriverRegistrationFields.Get()
-		cSINodeSpecFields.Get()
-		cSINodeStatusFields.Get()
-		cSIStorageCapacityFields.Get()
-		storageClassFields.Get()
-		storageHealthFields.Get()
-		storageHealthConditionFields.Get()
-		tokenRequestFields.Get()
-		volumeAttachmentFields.Get()
-		volumeAttachmentSourceFields.Get()
-		volumeAttachmentSpecFields.Get()
-		volumeAttachmentStatusFields.Get()
-		volumeAttributesClassFields.Get()
-		volumeErrorFields.Get()
-		volumeNodeResourcesFields.Get()
+		cSIDriverFields.Build()
+		cSIDriverSpecFields.Build()
+		cSINodeFields.Build()
+		cSINodeDriverFields.Build()
+		cSINodeDriverRegistrationFields.Build()
+		cSINodeSpecFields.Build()
+		cSINodeStatusFields.Build()
+		cSIStorageCapacityFields.Build()
+		storageClassFields.Build()
+		storageHealthFields.Build()
+		storageHealthConditionFields.Build()
+		tokenRequestFields.Build()
+		volumeAttachmentFields.Build()
+		volumeAttachmentSourceFields.Build()
+		volumeAttachmentSpecFields.Build()
+		volumeAttachmentStatusFields.Build()
+		volumeAttributesClassFields.Build()
+		volumeErrorFields.Build()
+		volumeNodeResourcesFields.Build()
 	},
 })

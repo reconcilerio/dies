@@ -158,7 +158,7 @@ func changed(c ConditionsChange, t string) bool {
 	if c.Before.Has(t) != c.After.Has(t) {
 		return true
 	}
-	before, after := *c.Before.At(t).DieRelease(), *c.After.At(t).DieRelease()
+	before, after := *die.Release(c.Before.At(t)), *die.Release(c.After.At(t))
 	before.LastTransitionTime, after.LastTransitionTime = metav1.Time{}, metav1.Time{}
 	return before != after
 }

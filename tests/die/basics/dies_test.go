@@ -97,11 +97,11 @@ func TestGetChainCreatesOnWrite(t *testing.T) {
 	})
 
 	want := []corev1.Container{{Name: "app", Image: "busybox"}}
-	if got := d.DieRelease().Spec.Template.Spec.Containers; !reflect.DeepEqual(got, want) {
+	if got := die.Release(d).Spec.Template.Spec.Containers; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 	assertIntent(t, die.Intent(d), `set .spec.template.spec.containers[name=app].image = "busybox"`)
-	if got := *d.Spec().Template().Spec().DieRelease(); !reflect.DeepEqual(got.Containers, want) {
+	if got := *die.Release(d.Spec().Template().Spec()); !reflect.DeepEqual(got.Containers, want) {
 		t.Errorf("child release got %+v", got)
 	}
 }
@@ -121,10 +121,10 @@ func TestImmutability(t *testing.T) {
 	c.Name().Set("app")
 	c.Image().Set("busybox")
 	if corev1.ContainerBlank.Name().Get() != "" || c.Name().Get() != "app" || c.Image().Get() != "busybox" {
-		t.Errorf("unexpected container %+v", *c.DieRelease())
+		t.Errorf("unexpected container %+v", *die.Release(c))
 	}
 	// nor does an immutable copy of it see its later writes
-	frozen := c.DieImmutable()
+	frozen := die.Immutable(c)
 	c.Image().Set("nginx")
 	if frozen.Image().Get() != "busybox" {
 		t.Errorf("an immutable copy saw a later write: %q", frozen.Image().Get())
@@ -170,7 +170,7 @@ func TestApplyPatchFromBlank(t *testing.T) {
 }
 
 func TestPatchesFromServerState(t *testing.T) {
-	stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.DieFeed(new(serverDeployment()))) })
+	stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, die.Feed(d, new(serverDeployment()))) })
 	d := stamped.DieStamp(func(d *DeploymentDieMut) {
 		d.Spec().Template().Spec().Containers().At("app").Env().At("FOO").Value().Set("bar")
 		d.Metadata().Labels().Remove("team")
@@ -203,7 +203,7 @@ func TestPatchesFromServerState(t *testing.T) {
 }
 
 func TestUnionOverInlinedStruct(t *testing.T) {
-	stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.DieFeed(new(serverDeployment()))) })
+	stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, die.Feed(d, new(serverDeployment()))) })
 	d := stamped.DieStamp(func(d *DeploymentDieMut) {
 		v := d.Spec().Template().Spec().Volumes().At("creds")
 		if !die.Has(v.Secret()) {
@@ -221,7 +221,7 @@ func TestUnionOverInlinedStruct(t *testing.T) {
 		`set .spec.template.spec.volumes[name=creds].emptyDir.medium = "Memory"`,
 	)
 	want := []corev1.Volume{{Name: "creds", VolumeSource: corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{Medium: "Memory"}}}}
-	if got := d.DieRelease().Spec.Template.Spec.Volumes; !reflect.DeepEqual(got, want) {
+	if got := die.Release(d).Spec.Template.Spec.Volumes; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 	got, err := die.ReleaseApplyPatch(d)
@@ -240,7 +240,7 @@ func TestMultiKeyListMap(t *testing.T) {
 		c.Ports().At(corev1.ContainerPortKey{ContainerPort: 80, Protocol: "TCP"}).Name().Set("http")
 	})
 	want := []corev1.ContainerPort{{Name: "http", ContainerPort: 80, Protocol: "TCP"}}
-	if got := c.DieRelease().Ports; !reflect.DeepEqual(got, want) {
+	if got := die.Release(c).Ports; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 	assertIntent(t, die.Intent(c), `set .ports[containerPort=80,protocol=TCP].name = "http"`)
@@ -252,7 +252,7 @@ func TestMultiKeyListMap(t *testing.T) {
 func TestDefaultedListMapKey(t *testing.T) {
 	// as created by a client, before the server defaults the protocol
 	c := corev1.ContainerBlank.DieStamp(func(d *corev1.ContainerDieMut) {
-		dietesting.NoError(t, d.DieFeed(&corev1.Container{
+		dietesting.NoError(t, die.Feed(d, &corev1.Container{
 			Name:  "app",
 			Ports: []corev1.ContainerPort{{ContainerPort: 80}},
 		}))
@@ -281,7 +281,7 @@ func TestDefaultedListMapKey(t *testing.T) {
 		{Name: "http", ContainerPort: 80},
 		{Name: "alt", ContainerPort: 8080, Protocol: "TCP"},
 	}
-	if got := c.DieRelease().Ports; !reflect.DeepEqual(got, want) {
+	if got := die.Release(c).Ports; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 	assertIntent(t, die.Intent(c),
@@ -311,7 +311,7 @@ func TestDefaultedListMapKey(t *testing.T) {
 
 func TestStampRecordsIntent(t *testing.T) {
 	stamped := corev1.ContainerBlank.DieStamp(func(d *corev1.ContainerDieMut) {
-		dietesting.NoError(t, d.DieFeed(&corev1.Container{
+		dietesting.NoError(t, die.Feed(d, &corev1.Container{
 			Name:  "app",
 			Image: "busybox:1",
 			Env:   []corev1.EnvVar{{Name: "A", Value: "1"}, {Name: "B", Value: "2"}},
@@ -333,7 +333,7 @@ func TestStampEReturnsError(t *testing.T) {
 
 	// the copy is returned as fn left it, with fn's error, and the original
 	// is unchanged
-	got, err := corev1.ContainerBlank.DieStampE(func(d *corev1.ContainerDieMut) error {
+	got, err := die.StampE(corev1.ContainerBlank, func(d *corev1.ContainerDieMut) error {
 		d.Name().Set("app")
 		return boom
 	})
@@ -349,8 +349,8 @@ func TestStampEReturnsError(t *testing.T) {
 
 	// on a mutable die, fn writes the die itself
 	m := corev1.ContainerBlank.DieMutable()
-	out, err := m.DieStampE(func(d *corev1.ContainerDieMut) error {
-		return d.DieFeed(&corev1.Container{Name: "app", Image: "busybox:1"})
+	out, err := die.StampMutE(m, func(d *corev1.ContainerDieMut) error {
+		return die.Feed(d, &corev1.Container{Name: "app", Image: "busybox:1"})
 	})
 	dietesting.NoError(t, err)
 	if out != m {
@@ -361,9 +361,36 @@ func TestStampEReturnsError(t *testing.T) {
 	}
 }
 
+// Stamping a mutable die that fails keeps what fn wrote, whether the die is a
+// root or within another, and a die a client zeroed as it decoded into it is
+// still the die it was.
+func TestStampMutE(t *testing.T) {
+	boom := errors.New("boom")
+	d := DeploymentBlank.DieMutable()
+	spec, err := die.StampMutE(d.Spec(), func(m *DeploymentSpecDieMut) error {
+		m.Replicas().Set(3)
+		return boom
+	})
+	if !errors.Is(err, boom) {
+		t.Errorf("expected %v, got %v", boom, err)
+	}
+	if spec.Replicas().Get() != 3 || d.Spec().Replicas().Get() != 3 {
+		t.Errorf("replicas %d, and %d within the root, want 3", spec.Replicas().Get(), d.Spec().Replicas().Get())
+	}
+
+	out, err := die.StampMutE(d, func(m *DeploymentDieMut) error {
+		*m = DeploymentDieMut{}
+		return json.Unmarshal([]byte(`{"spec":{"replicas":5}}`), m)
+	})
+	dietesting.NoError(t, err)
+	if out != d || d.Spec().Replicas().Get() != 5 {
+		t.Errorf("replicas %d, want 5, of the die itself: %t", d.Spec().Replicas().Get(), out == d)
+	}
+}
+
 func TestRebaseKeepsIntent(t *testing.T) {
 	d := DeploymentBlank.DieMutable()
-	dietesting.NoError(t, d.DieFeed(new(serverDeployment())))
+	dietesting.NoError(t, die.Feed(d, new(serverDeployment())))
 	d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox:2")
 
 	// someone else scaled the deployment; rebasing the die onto the latest
@@ -482,7 +509,7 @@ func TestPresenceOfOptionalScalars(t *testing.T) {
 // no diff.
 func TestEqualComparesIntent(t *testing.T) {
 	fed := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
-		dietesting.NoError(t, d.DieFeed(&Deployment{
+		dietesting.NoError(t, die.Feed(d, &Deployment{
 			APIVersion: "apps/v1",
 			Kind:       "Deployment",
 			Name:       "x",
@@ -492,7 +519,7 @@ func TestEqualComparesIntent(t *testing.T) {
 	if fed.Equal(stamped) {
 		t.Errorf("equal values with different intent should not be equal")
 	}
-	if !reflect.DeepEqual(*fed.DieRelease(), *stamped.DieRelease()) {
+	if !reflect.DeepEqual(*die.Release(fed), *die.Release(stamped)) {
 		t.Errorf("expected equal values")
 	}
 	if die.Intent(fed) == die.Intent(stamped) {
@@ -502,7 +529,7 @@ func TestEqualComparesIntent(t *testing.T) {
 
 func TestDeepCopyIsIndependent(t *testing.T) {
 	m := DeploymentBlank.DieMutable()
-	c := m.DeepCopy()
+	c := die.DeepCopy(m)
 	c.Metadata().Name().Set("c")
 	c.Metadata().Labels().Set("k", "v")
 	if m.Metadata().Name().Get() != "" || m.Metadata().Labels().Len() != 0 {
@@ -516,7 +543,7 @@ func TestDeepCopyIsIndependent(t *testing.T) {
 func TestBase(t *testing.T) {
 	server := serverDeployment()
 	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
-		dietesting.NoError(t, d.DieFeed(&server))
+		dietesting.NoError(t, die.Feed(d, &server))
 		d.Spec().Replicas().Set(5)
 		d.Metadata().Labels().Remove("team")
 	})

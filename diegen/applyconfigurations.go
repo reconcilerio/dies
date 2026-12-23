@@ -22,20 +22,19 @@ import (
 
 // Apply configurations. Every object die releases its intent as an apply
 // configuration of its own type, a die.ApplyConfigurationOf, whose result,
-// once a client has applied it, is a die of the same type, by methods of the
-// object bases, base.DieObjectBase and base.DieObjectMutBase, which it
-// embeds, so that the generator emits none:
+// once a client has applied it, is a die of the same type, by a function of
+// the die package, so that the generator emits nothing:
 //
-//	ac := d.DieMustReleaseApplyConfiguration()
+//	ac := die.MustReleaseApplyConfiguration(d)
 //	err := c.Apply(ctx, ac, client.FieldOwner("me"))
 //	d = ac.MustApplied()
 //
-// Its mutable die feeds an apply configuration of any type, such as the
-// fields a manager owns that client-go's Extract functions return, with
-// DieFeedApplyConfiguration. The apply configuration types of the dies'
-// types, such as client-go's, aren't aliased: a die is a better editor of
-// intent, and die.ReleaseApplyConfigurationAs releases one for code that
-// needs its type, such as a typed clientset.
+// die.FeedApplyConfiguration feeds a mutable die one of any type, such as the
+// fields a manager owns that client-go's Extract functions return. The apply
+// configuration types of the dies' types, such as client-go's, aren't
+// aliased: a die is a better editor of intent, and
+// die.ReleaseApplyConfigurationAs releases one for code that needs its type,
+// such as a typed clientset.
 
 // acFile is the file of the aliases of apply configuration types, which dies
 // generated before had; it is removed.

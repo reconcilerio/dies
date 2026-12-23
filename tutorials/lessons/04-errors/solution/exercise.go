@@ -29,12 +29,12 @@ import (
 // it.
 func Load(deployment *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
 	/*mentor:stub
-	// TODO(1): feed the Deployment to the blank in a DieStampE, and return
+	// TODO(1): feed the Deployment to the blank in a die.StampE, and return
 	// its error.
 	return nil, nil
 	*/
-	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.DieFeed(deployment)
+	d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
+		return die.Feed(m, deployment)
 	})
 	if err != nil {
 		return nil, err

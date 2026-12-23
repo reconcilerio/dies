@@ -49,7 +49,7 @@ func TestNesting(t *testing.T) {
 		got := check.Call(t, func() *dieappsv1.DeploymentDie { return nesting.Owner(web.Spec().Template().Spec()) })
 		check.Todo(t, 2, got != nil)
 		check.Equal(t, "Owner of a Deployment's pod spec should return the Deployment, named \"web\".", got.Metadata().Name().Get(), "web",
-			"DieRoot() returns the die at the top, the Deployment, as a die.Die: assert its type with .(*dieappsv1.DeploymentDie).")
+			"die.Root(spec) returns the die at the top, the Deployment, as a die.Die: assert its type with .(*dieappsv1.DeploymentDie).")
 	})
 
 	t.Run("task 3: stamping a child", func(t *testing.T) {
@@ -87,7 +87,7 @@ func TestNesting(t *testing.T) {
 
 	t.Run("task 6: securing a Deployment", func(t *testing.T) {
 		d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t, m.DieFeed(&appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
+			dietesting.NoError(t, die.Feed(m, &appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
 				Containers: []corev1.Container{{Name: "app", LivenessProbe: &corev1.Probe{ProbeHandler: corev1.ProbeHandler{
 					Exec: &corev1.ExecAction{Command: []string{"check"}},
 				}}}},

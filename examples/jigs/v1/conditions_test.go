@@ -64,7 +64,7 @@ func TestHarmonizedConditionsKeepWhatTheJigDoesNotShow(t *testing.T) {
 
 	got := deploy.Status().Conditions().At(appsv1.DeploymentAvailable)
 	if got.Status().Get() != corev1.ConditionTrue || got.Reason().Get() != "MinimumReplicasAvailable" {
-		t.Errorf("condition %+v", *got.DieRelease())
+		t.Errorf("condition %+v", *die.Release(got))
 	}
 	// lastUpdateTime isn't in the jig, and is kept
 	if lut := got.LastUpdateTime().Get(); !lut.Equal(&updated) {

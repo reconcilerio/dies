@@ -109,7 +109,7 @@ func TestWidgetStatusConditions(t *testing.T) {
 	}
 	conditions := got.Status().Conditions()
 	if conditions.Len() != 2 || conditions.At("Ready").Reason().Get() != "Checked" || conditions.At("Healthy").Status().Get() != diemetav1.ConditionTrue {
-		t.Errorf("conditions %+v", got.Status().DieRelease().Conditions)
+		t.Errorf("conditions %+v", die.Release(got.Status()).Conditions)
 	}
 }
 
@@ -134,7 +134,7 @@ func TestUnstructuredWidget(t *testing.T) {
 	if err := dies.Get(ctx, keyOf(ns, "web"), read); err != nil {
 		t.Fatal(err)
 	}
-	more := read.DieImmutable().DieStamp(func(d *dieunstructured.ObjectMut) {
+	more := die.Immutable(read).DieStamp(func(d *dieunstructured.ObjectMut) {
 		d.Node().Field("spec").Field("ports").Item("name", "metrics").Field("port").Set(int64(9090))
 	})
 	body, err = die.ReleaseApplyPatch(more)

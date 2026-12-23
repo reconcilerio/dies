@@ -12,6 +12,8 @@ set -o pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source hack/lib.sh
 
+# the die API's handle types, which every die uses
+go generate ./die/fields
 (cd apis && go generate ./...)
 (cd examples && go generate ./...)
 # the course's dies and each lesson's solution's, then each lesson's tests,

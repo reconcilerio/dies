@@ -56,7 +56,7 @@ func TestDuplicateKeysAreRefusedWhereTheyEnter(t *testing.T) {
 	dup := &corev1.PodSpec{Containers: []corev1.Container{{Name: "app", Image: "a"}, {Name: "app", Image: "b"}}}
 
 	pod := diecorev1.PodSpecBlank.DieMutable()
-	assertDuplicate(t, "feeding a root", pod.DieFeed(dup))
+	assertDuplicate(t, "feeding a root", die.Feed(pod, dup))
 	assertDuplicate(t, "feeding JSON", die.FeedJSON(pod, []byte(`{"containers": [{"name": "a"}, {"name": "a"}]}`)))
 	assertDuplicate(t, "decoding", json.Unmarshal([]byte(`{"containers": [{"name": "a"}, {"name": "a"}]}`), pod))
 	assertDuplicatePanics(t, "stamping the value", func() {
@@ -65,11 +65,11 @@ func TestDuplicateKeysAreRefusedWhereTheyEnter(t *testing.T) {
 		})
 	})
 	if pod.Containers().Len() != 0 {
-		t.Errorf("a refused feed changed the die: %+v", pod.DieRelease())
+		t.Errorf("a refused feed changed the die: %+v", die.Release(pod))
 	}
 
 	d := dieappsv1.DeploymentBlank.DieMutable()
-	assertDuplicate(t, "feeding a die within another", d.Spec().Template().Spec().DieFeed(dup))
+	assertDuplicate(t, "feeding a die within another", die.Feed(d.Spec().Template().Spec(), dup))
 
 	// an element renamed to another's key, whole or by its key field
 	d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
@@ -77,19 +77,19 @@ func TestDuplicateKeysAreRefusedWhereTheyEnter(t *testing.T) {
 	assertDuplicatePanics(t, "renaming by the key field", func() {
 		d.Spec().Template().Spec().Containers().At("sidecar").Name().Set("app")
 	})
-	assertDuplicate(t, "feeding an element", d.Spec().Template().Spec().Containers().At("sidecar").DieFeed(&corev1.Container{Name: "app"}))
+	assertDuplicate(t, "feeding an element", die.Feed(d.Spec().Template().Spec().Containers().At("sidecar"), &corev1.Container{Name: "app"}))
 	if got := d.Spec().Template().Spec().Containers().Keys(); len(got) != 2 || got[0] != "app" || got[1] != "sidecar" {
 		t.Errorf("a refused write changed the die: %v", got)
 	}
 
 	// a key left to its default and the default set are the same key
 	c := diecorev1.ContainerBlank.DieMutable()
-	assertDuplicate(t, "a defaulted key", c.DieFeed(&corev1.Container{Ports: []corev1.ContainerPort{
+	assertDuplicate(t, "a defaulted key", die.Feed(c, &corev1.Container{Ports: []corev1.ContainerPort{
 		{ContainerPort: 80}, {ContainerPort: 80, Protocol: corev1.ProtocolTCP},
 	}}))
 
 	// distinct keys are fine, and reads of a die can't fail
-	dietesting.NoError(t, pod.DieFeed(&corev1.PodSpec{Containers: []corev1.Container{{Name: "app"}, {Name: "sidecar"}}}))
+	dietesting.NoError(t, die.Feed(pod, &corev1.PodSpec{Containers: []corev1.Container{{Name: "app"}, {Name: "sidecar"}}}))
 	if !pod.Containers().Has("app") || pod.Containers().At("sidecar").Image().Get() != "" {
 		t.Errorf("containers %v", pod.Containers().Keys())
 	}

@@ -24,7 +24,7 @@ import (
 // Load returns a die of a Deployment, or an error when the die can't hold
 // it.
 func Load(deployment *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
-	// TODO(1): feed the Deployment to the blank in a DieStampE, and return
+	// TODO(1): feed the Deployment to the blank in a die.StampE, and return
 	// its error.
 	return nil, nil
 }

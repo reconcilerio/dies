@@ -20,17 +20,15 @@ import (
 	"go/types"
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"golang.org/x/tools/go/packages"
 )
 
-// A die package names the list maps of its element types, so that code
-// that takes one, such as an observer of a resource's conditions, names it
-// by its element:
+// A die package declares the list maps of its element types, named by the
+// element, for its own dies and those of other packages that list it:
 //
-//	type ConditionListMap = die.ListMap[Condition, *ConditionDie, string]
-//	type ConditionListMapMut = die.ListMapMut[Condition, *ConditionDie, *ConditionDieMut, string]
+//	type ConditionListMap struct{ fields.ListMapBase }
+//	type ConditionListMapMut struct{ fields.ListMapMutBase }
 //
 // The names depend on the keys a list is keyed by, which are the list
 // field's, not the element type's. They are given for an element type that
@@ -40,8 +38,9 @@ import (
 //	// +die:listMap:keys=type
 //	type _ = Condition
 //
-// An element type listed by more than one set of keys has no names, as
-// which keys a name means would be ambiguous. A list-map field of an element
+// The list maps of an element type listed by more than one set of keys are
+// named by their keys too, see listType, as which keys the element's name
+// means would be ambiguous. A list-map field of an element
 // type of another package uses that package's names when the list is keyed
 // by one field; a list keyed by several has a key struct of its own
 // package's, so it doesn't.
@@ -138,27 +137,12 @@ func declared(p *packages.Package, name string) bool {
 	return obj != nil && filepath.Base(p.Fset.File(obj.Pos()).Name()) != diesFile
 }
 
-// emitListMapAliases writes the names of the package's list maps.
-func (pg *pkgGen) emitListMapAliases() {
-	names := make([]string, 0, len(pg.aliases))
-	for name := range pg.aliases {
-		names = append(names, name)
-	}
-	slices.Sort(names)
-	f := pg.f
-	for _, name := range names {
-		a := pg.aliases[name]
-		alias, ok := pg.listMapAlias(a.elem, a.keys)
-		if !ok {
-			continue
+// nameListMaps declares the list maps the package names, those of element
+// types listed only elsewhere included.
+func (pg *pkgGen) nameListMaps() {
+	for _, a := range pg.aliases {
+		if _, ok := pg.listMapAlias(a.elem, a.keys); ok {
+			pg.listType(a.elem, a.keys)
 		}
-		k, _, _ := pg.listMapKey(a.elem, a.keys)
-		elem, keys := pg.typeExpr(a.elem), strings.Join(a.keys, ", ")
-		f.p("// %s is the list map of an immutable die's %s elements, keyed by %s.", alias, elem, keys)
-		f.p("type %s = die.ListMap[%s, %s, %s]", alias, elem, pg.dieExpr(a.elem), k)
-		f.p("")
-		f.p("// %sMut is the list map of a mutable die's %s elements, keyed by %s.", alias, elem, keys)
-		f.p("type %sMut = die.ListMapMut[%s, %s, %s, %s]", alias, elem, pg.dieExpr(a.elem), pg.dieMutExpr(a.elem), k)
-		f.p("")
 	}
 }

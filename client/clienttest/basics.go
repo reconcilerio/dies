@@ -33,6 +33,7 @@ import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	"reconciler.io/dies/client/v2"
+	"reconciler.io/dies/v2/die"
 )
 
 func (s *suite) configMap(name string, lbls map[string]string, data map[string]string) *corev1.ConfigMap {
@@ -105,17 +106,17 @@ var _ = register("Dies", func(t *testing.T, s *suite) {
 	patched, err := cms.Patch(ctx, client.KeyOf(changed), client.Intent(changed))
 	s.noError(err)
 	if patched.Data().At("a") != "1" || patched.Data().At("b") != "2" {
-		t.Errorf("patched %v", patched.DieRelease().Data)
+		t.Errorf("patched %v", die.Release(patched).Data)
 	}
 	stamped := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().Namespace().Set(s.namespace())
 		m.Metadata().Name().Set("web")
 		m.Data().Set("c", "3")
 	})
-	applied, err := cms.Apply(ctx, stamped.DieMustReleaseApplyConfiguration(), client.FieldOwner("suite"))
+	applied, err := cms.Apply(ctx, die.MustReleaseApplyConfiguration(stamped), client.FieldOwner("suite"))
 	s.noError(err)
 	if applied.Data().At("c") != "3" || applied.Data().At("a") != "1" {
-		t.Errorf("applied %v", applied.DieRelease().Data)
+		t.Errorf("applied %v", die.Release(applied).Data)
 	}
 })
 
@@ -208,7 +209,7 @@ var _ = register("OptimisticLock", func(t *testing.T, s *suite) {
 		m.Metadata().Name().Set("web")
 		m.Data().Set("w", "1")
 	})
-	ac := stamped2.DieMustReleaseApplyConfiguration()
+	ac := die.MustReleaseApplyConfiguration(stamped2)
 	if _, err := cms.Apply(ctx, ac, client.FieldOwner("suite"), client.OptimisticLockOf(read)); !apierrors.IsConflict(err) {
 		t.Errorf("a stale apply: %v", err)
 	}

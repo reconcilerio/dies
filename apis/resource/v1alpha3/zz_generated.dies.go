@@ -21,10 +21,12 @@ limitations under the License.
 package v1alpha3
 
 import (
+	iter "iter"
 	resource "k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -42,7 +44,7 @@ import (
 // CELDeviceSelectorDie is immutable: it reads.
 // [CELDeviceSelectorDieMut], its mutable die, also writes, as DieStamp passes it.
 type CELDeviceSelectorDie struct {
-	diebase.DieBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
+	diebase.DieBase[*CELDeviceSelector, *CELDeviceSelectorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,31 +52,69 @@ type CELDeviceSelectorDie struct {
 
 // CELDeviceSelectorDieMut is the mutable die of [CELDeviceSelector]: see [CELDeviceSelectorDie].
 type CELDeviceSelectorDieMut struct {
-	diebase.DieMutBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
+	diebase.DieMutBase[*CELDeviceSelector, *CELDeviceSelectorDie]
 }
 
-func (*CELDeviceSelectorDie) DieFrom(b diebase.DieBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]) *CELDeviceSelectorDie {
-	return &CELDeviceSelectorDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CELDeviceSelectorDie) DieStamp(fn func(m *CELDeviceSelectorDieMut)) *CELDeviceSelectorDie {
+	m, out := new(CELDeviceSelectorDieMut), new(CELDeviceSelectorDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CELDeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]) *CELDeviceSelectorDieMut {
-	return &CELDeviceSelectorDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CELDeviceSelectorDie) DieMutable() *CELDeviceSelectorDieMut {
+	m := new(CELDeviceSelectorDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CELDeviceSelectorBlank = diebase.Blank[CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CELDeviceSelectorDie) Equal(o *CELDeviceSelectorDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *CELDeviceSelectorDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type cELDeviceSelectorFieldsTable struct {
-	Expression diefields.Field[*CELDeviceSelector, string]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CELDeviceSelectorDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CELDeviceSelectorDie) DieValue(*CELDeviceSelector) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CELDeviceSelectorDieMut) DieStamp(fn func(m *CELDeviceSelectorDieMut)) *CELDeviceSelectorDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var cELDeviceSelectorFields = &diefields.Table[*cELDeviceSelectorFieldsTable]{Build: func() (f *cELDeviceSelectorFieldsTable) {
-	f = new(cELDeviceSelectorFieldsTable)
-	_ = annotated
-	f.Expression = diefields.NewField[*CELDeviceSelector, string]("expression")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CELDeviceSelectorDieMut) DieReadOnly() *CELDeviceSelectorDie {
+	out := new(CELDeviceSelectorDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CELDeviceSelectorDieMut) Equal(o *CELDeviceSelectorDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CELDeviceSelectorDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CELDeviceSelectorDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CELDeviceSelectorDieMut) DieValue(*CELDeviceSelector) {}
+
+var CELDeviceSelectorBlank = diebase.BlankOf(new(CELDeviceSelectorDie), nil)
+
+var cELDeviceSelectorFields = diefields.Table{Of: (*CELDeviceSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "expression", Type: (*string)(nil)},
 }}
 
 // expression is a CEL expression which evaluates a single device. It
@@ -136,8 +176,10 @@ var cELDeviceSelectorFields = &diefields.Table[*cELDeviceSelectorFieldsTable]{Bu
 // The length of the expression must be smaller or equal to 10 Ki. The
 // cost of evaluating it is also limited based on the estimated number
 // of logical steps.
-func (d *CELDeviceSelectorDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf(d, cELDeviceSelectorFields.Get().Expression)
+func (d *CELDeviceSelectorDie) Expression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cELDeviceSelectorFields, 0)
+	return v
 }
 
 // expression is a CEL expression which evaluates a single device. It
@@ -199,8 +241,10 @@ func (d *CELDeviceSelectorDie) Expression() diefields.Value[string] {
 // The length of the expression must be smaller or equal to 10 Ki. The
 // cost of evaluating it is also limited based on the estimated number
 // of logical steps.
-func (d *CELDeviceSelectorDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cELDeviceSelectorFields.Get().Expression)
+func (d *CELDeviceSelectorDieMut) Expression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cELDeviceSelectorFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -211,7 +255,7 @@ func (d *CELDeviceSelectorDieMut) Expression() diefields.ValueMut[string] {
 // DeviceSelectorDie is immutable: it reads.
 // [DeviceSelectorDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceSelectorDie struct {
-	diebase.DieBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
+	diebase.DieBase[*DeviceSelector, *DeviceSelectorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -219,41 +263,79 @@ type DeviceSelectorDie struct {
 
 // DeviceSelectorDieMut is the mutable die of [DeviceSelector]: see [DeviceSelectorDie].
 type DeviceSelectorDieMut struct {
-	diebase.DieMutBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
+	diebase.DieMutBase[*DeviceSelector, *DeviceSelectorDie]
 }
 
-func (*DeviceSelectorDie) DieFrom(b diebase.DieBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]) *DeviceSelectorDie {
-	return &DeviceSelectorDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceSelectorDie) DieStamp(fn func(m *DeviceSelectorDieMut)) *DeviceSelectorDie {
+	m, out := new(DeviceSelectorDieMut), new(DeviceSelectorDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]) *DeviceSelectorDieMut {
-	return &DeviceSelectorDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceSelectorDie) DieMutable() *DeviceSelectorDieMut {
+	m := new(DeviceSelectorDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceSelectorBlank = diebase.Blank[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceSelectorDie) Equal(o *DeviceSelectorDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceSelectorDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type deviceSelectorFieldsTable struct {
-	CEL diefields.Struct[*DeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceSelectorDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceSelectorDie) DieValue(*DeviceSelector) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceSelectorDieMut) DieStamp(fn func(m *DeviceSelectorDieMut)) *DeviceSelectorDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var deviceSelectorFields = &diefields.Table[*deviceSelectorFieldsTable]{Build: func() (f *deviceSelectorFieldsTable) {
-	f = new(deviceSelectorFieldsTable)
-	_ = annotated
-	f.CEL = diefields.NewStruct[*DeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]("cel")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceSelectorDieMut) DieReadOnly() *DeviceSelectorDie {
+	out := new(DeviceSelectorDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceSelectorDieMut) Equal(o *DeviceSelectorDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceSelectorDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceSelectorDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceSelectorDieMut) DieValue(*DeviceSelector) {}
+
+var DeviceSelectorBlank = diebase.BlankOf(new(DeviceSelectorDie), nil)
+
+var deviceSelectorFields = diefields.Table{Of: (*DeviceSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "cel", Kind: diefields.Struct, Die: (*CELDeviceSelectorDie)(nil), DieMut: (*CELDeviceSelectorDieMut)(nil)},
 }}
 
 // cel contains a CEL expression for selecting a device.
 func (d *DeviceSelectorDie) CEL() *CELDeviceSelectorDie {
-	return diefields.Child(d, deviceSelectorFields.Get().CEL)
+	return diefields.Child(d, &deviceSelectorFields, 0).(*CELDeviceSelectorDie)
 }
 
 // cel contains a CEL expression for selecting a device.
 func (d *DeviceSelectorDieMut) CEL() *CELDeviceSelectorDieMut {
-	return diefields.ChildMut(d, deviceSelectorFields.Get().CEL)
+	return diefields.ChildMut(d, &deviceSelectorFields, 0).(*CELDeviceSelectorDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -266,7 +348,7 @@ func (d *DeviceSelectorDieMut) CEL() *CELDeviceSelectorDieMut {
 // DeviceTaintDie is immutable: it reads.
 // [DeviceTaintDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintDie struct {
-	diebase.DieBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
+	diebase.DieBase[*DeviceTaint, *DeviceTaintDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -274,49 +356,88 @@ type DeviceTaintDie struct {
 
 // DeviceTaintDieMut is the mutable die of [DeviceTaint]: see [DeviceTaintDie].
 type DeviceTaintDieMut struct {
-	diebase.DieMutBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
+	diebase.DieMutBase[*DeviceTaint, *DeviceTaintDie]
 }
 
-func (*DeviceTaintDie) DieFrom(b diebase.DieBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]) *DeviceTaintDie {
-	return &DeviceTaintDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceTaintDie) DieStamp(fn func(m *DeviceTaintDieMut)) *DeviceTaintDie {
+	m, out := new(DeviceTaintDieMut), new(DeviceTaintDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceTaintDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]) *DeviceTaintDieMut {
-	return &DeviceTaintDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceTaintDie) DieMutable() *DeviceTaintDieMut {
+	m := new(DeviceTaintDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceTaintBlank = diebase.Blank[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintDie) Equal(o *DeviceTaintDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type deviceTaintFieldsTable struct {
-	Key       diefields.Field[*DeviceTaint, string]
-	Value     diefields.Field[*DeviceTaint, string]
-	Effect    diefields.Field[*DeviceTaint, DeviceTaintEffect]
-	TimeAdded diefields.Field[*DeviceTaint, *diemetav1.Time]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceTaintDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintDie) DieValue(*DeviceTaint) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceTaintDieMut) DieStamp(fn func(m *DeviceTaintDieMut)) *DeviceTaintDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var deviceTaintFields = &diefields.Table[*deviceTaintFieldsTable]{Build: func() (f *deviceTaintFieldsTable) {
-	f = new(deviceTaintFieldsTable)
-	_ = annotated
-	f.Key = diefields.NewField[*DeviceTaint, string]("key")
-	f.Value = diefields.NewField[*DeviceTaint, string]("value")
-	f.Effect = diefields.NewField[*DeviceTaint, DeviceTaintEffect]("effect")
-	f.TimeAdded = diefields.NewField[*DeviceTaint, *diemetav1.Time]("timeAdded")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceTaintDieMut) DieReadOnly() *DeviceTaintDie {
+	out := new(DeviceTaintDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintDieMut) Equal(o *DeviceTaintDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceTaintDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintDieMut) DieValue(*DeviceTaint) {}
+
+var DeviceTaintBlank = diebase.BlankOf(new(DeviceTaintDie), nil)
+
+var deviceTaintFields = diefields.Table{Of: (*DeviceTaint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "key", Type: (*string)(nil)},
+	{Wire: "value", Type: (*string)(nil)},
+	{Wire: "effect", Type: (*DeviceTaintEffect)(nil)},
+	{Wire: "timeAdded", Type: (**diemetav1.Time)(nil)},
 }}
 
 // key is the taint key to be applied to a device.
 // Must be a label name.
-func (d *DeviceTaintDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintFields.Get().Key)
+func (d *DeviceTaintDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 0)
+	return v
 }
 
 // value is the taint value corresponding to the taint key.
 // Must be a label value.
-func (d *DeviceTaintDie) Value() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintFields.Get().Value)
+func (d *DeviceTaintDie) Value() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 1)
+	return v
 }
 
 // effect is the effect of the taint on claims that do not tolerate the taint
@@ -325,8 +446,10 @@ func (d *DeviceTaintDie) Value() diefields.Value[string] {
 // Valid effects are None, NoSchedule and NoExecute. PreferNoSchedule as used for
 // nodes is not valid here. More effects may get added in the future.
 // Consumers must treat unknown effects like None.
-func (d *DeviceTaintDie) Effect() diefields.Value[DeviceTaintEffect] {
-	return diefields.ValueOf(d, deviceTaintFields.Get().Effect)
+func (d *DeviceTaintDie) Effect() *DeviceTaintEffectValue {
+	v := new(DeviceTaintEffectValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 2)
+	return v
 }
 
 // timeAdded represents the time at which the taint was added or
@@ -340,20 +463,26 @@ func (d *DeviceTaintDie) Effect() diefields.Value[DeviceTaintEffect] {
 // is possible and does not update the time stamp because the eviction
 // which uses it is either already started (NoExecute) or
 // not started yet (NoEffect, NoSchedule).
-func (d *DeviceTaintDie) TimeAdded() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, deviceTaintFields.Get().TimeAdded)
+func (d *DeviceTaintDie) TimeAdded() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 3)
+	return v
 }
 
 // key is the taint key to be applied to a device.
 // Must be a label name.
-func (d *DeviceTaintDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintFields.Get().Key)
+func (d *DeviceTaintDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 0)
+	return v
 }
 
 // value is the taint value corresponding to the taint key.
 // Must be a label value.
-func (d *DeviceTaintDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintFields.Get().Value)
+func (d *DeviceTaintDieMut) Value() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 1)
+	return v
 }
 
 // effect is the effect of the taint on claims that do not tolerate the taint
@@ -362,8 +491,10 @@ func (d *DeviceTaintDieMut) Value() diefields.ValueMut[string] {
 // Valid effects are None, NoSchedule and NoExecute. PreferNoSchedule as used for
 // nodes is not valid here. More effects may get added in the future.
 // Consumers must treat unknown effects like None.
-func (d *DeviceTaintDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
-	return diefields.ValueMutOf(d, deviceTaintFields.Get().Effect)
+func (d *DeviceTaintDieMut) Effect() *DeviceTaintEffectValueMut {
+	v := new(DeviceTaintEffectValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 2)
+	return v
 }
 
 // timeAdded represents the time at which the taint was added or
@@ -377,8 +508,10 @@ func (d *DeviceTaintDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
 // is possible and does not update the time stamp because the eviction
 // which uses it is either already started (NoExecute) or
 // not started yet (NoEffect, NoSchedule).
-func (d *DeviceTaintDieMut) TimeAdded() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, deviceTaintFields.Get().TimeAdded)
+func (d *DeviceTaintDieMut) TimeAdded() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -391,7 +524,7 @@ func (d *DeviceTaintDieMut) TimeAdded() diefields.OptionalMut[diemetav1.Time] {
 // DeviceTaintRuleDie is immutable: it reads.
 // [DeviceTaintRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintRuleDie struct {
-	diebase.DieObjectBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]
+	diebase.DieBase[*DeviceTaintRule, *DeviceTaintRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -399,39 +532,215 @@ type DeviceTaintRuleDie struct {
 
 // DeviceTaintRuleDieMut is the mutable die of [DeviceTaintRule]: see [DeviceTaintRuleDie].
 type DeviceTaintRuleDieMut struct {
-	diebase.DieObjectMutBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]
+	diebase.DieMutBase[*DeviceTaintRule, *DeviceTaintRuleDie]
 }
 
-func (*DeviceTaintRuleDie) DieFrom(b diebase.DieBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]) *DeviceTaintRuleDie {
-	return &DeviceTaintRuleDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceTaintRuleDie) DieStamp(fn func(m *DeviceTaintRuleDieMut)) *DeviceTaintRuleDie {
+	m, out := new(DeviceTaintRuleDieMut), new(DeviceTaintRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceTaintRuleDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]) *DeviceTaintRuleDieMut {
-	return &DeviceTaintRuleDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceTaintRuleDie) DieMutable() *DeviceTaintRuleDieMut {
+	m := new(DeviceTaintRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceTaintRuleBlank = diebase.BlankOf[DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut](DeviceTaintRule{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1alpha3", Kind: "DeviceTaintRule"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleDie) Equal(o *DeviceTaintRuleDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type deviceTaintRuleFieldsTable struct {
-	Kind       diefields.Field[*DeviceTaintRule, string]
-	APIVersion diefields.Field[*DeviceTaintRule, string]
-	Metadata   diefields.Struct[*DeviceTaintRule, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*DeviceTaintRule, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
-	Status     diefields.Struct[*DeviceTaintRule, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceTaintRuleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *DeviceTaintRuleDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *DeviceTaintRuleDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *DeviceTaintRuleDie) GetObjectMeta() metav1.Object { return d }
+func (d *DeviceTaintRuleDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *DeviceTaintRuleDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *DeviceTaintRuleDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *DeviceTaintRuleDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *DeviceTaintRuleDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *DeviceTaintRuleDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *DeviceTaintRuleDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *DeviceTaintRuleDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *DeviceTaintRuleDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *DeviceTaintRuleDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *DeviceTaintRuleDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *DeviceTaintRuleDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *DeviceTaintRuleDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *DeviceTaintRuleDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *DeviceTaintRuleDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *DeviceTaintRuleDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *DeviceTaintRuleDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *DeviceTaintRuleDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *DeviceTaintRuleDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *DeviceTaintRuleDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *DeviceTaintRuleDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *DeviceTaintRuleDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *DeviceTaintRuleDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *DeviceTaintRuleDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *DeviceTaintRuleDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *DeviceTaintRuleDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *DeviceTaintRuleDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *DeviceTaintRuleDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *DeviceTaintRuleDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *DeviceTaintRuleDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var deviceTaintRuleFields = &diefields.Table[*deviceTaintRuleFieldsTable]{Build: func() (f *deviceTaintRuleFieldsTable) {
-	f = new(deviceTaintRuleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*DeviceTaintRule, string]("kind")
-	f.APIVersion = diefields.NewField[*DeviceTaintRule, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*DeviceTaintRule, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*DeviceTaintRule, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*DeviceTaintRule, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]("status")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleDie) DieValue(*DeviceTaintRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceTaintRuleDieMut) DieStamp(fn func(m *DeviceTaintRuleDieMut)) *DeviceTaintRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceTaintRuleDieMut) DieReadOnly() *DeviceTaintRuleDie {
+	out := new(DeviceTaintRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleDieMut) Equal(o *DeviceTaintRuleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceTaintRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *DeviceTaintRuleDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *DeviceTaintRuleDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *DeviceTaintRuleDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *DeviceTaintRuleDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *DeviceTaintRuleDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *DeviceTaintRuleDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *DeviceTaintRuleDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *DeviceTaintRuleDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *DeviceTaintRuleDieMut) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *DeviceTaintRuleDieMut) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *DeviceTaintRuleDieMut) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *DeviceTaintRuleDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *DeviceTaintRuleDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *DeviceTaintRuleDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *DeviceTaintRuleDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *DeviceTaintRuleDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *DeviceTaintRuleDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *DeviceTaintRuleDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *DeviceTaintRuleDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *DeviceTaintRuleDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *DeviceTaintRuleDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *DeviceTaintRuleDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *DeviceTaintRuleDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *DeviceTaintRuleDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *DeviceTaintRuleDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *DeviceTaintRuleDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *DeviceTaintRuleDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *DeviceTaintRuleDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *DeviceTaintRuleDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *DeviceTaintRuleDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *DeviceTaintRuleDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *DeviceTaintRuleDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *DeviceTaintRuleDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleDieMut) DieValue(*DeviceTaintRule) {}
+
+var DeviceTaintRuleBlank = diebase.BlankOf(new(DeviceTaintRuleDie), DeviceTaintRule{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1alpha3", Kind: "DeviceTaintRule"}})
+
+var deviceTaintRuleFields = diefields.Table{Of: (*DeviceTaintRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*DeviceTaintRuleSpecDie)(nil), DieMut: (*DeviceTaintRuleSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*DeviceTaintRuleStatusDie)(nil), DieMut: (*DeviceTaintRuleStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -439,33 +748,37 @@ var deviceTaintRuleFields = &diefields.Table[*deviceTaintRuleFieldsTable]{Build:
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *DeviceTaintRuleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintRuleFields.Get().Kind)
+func (d *DeviceTaintRuleDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintRuleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *DeviceTaintRuleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintRuleFields.Get().APIVersion)
+func (d *DeviceTaintRuleDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintRuleFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 func (d *DeviceTaintRuleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, deviceTaintRuleFields.Get().Metadata)
+	return diefields.Child(d, &deviceTaintRuleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec specifies the selector and one taint.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *DeviceTaintRuleDie) Spec() *DeviceTaintRuleSpecDie {
-	return diefields.Child(d, deviceTaintRuleFields.Get().Spec)
+	return diefields.Child(d, &deviceTaintRuleFields, 3).(*DeviceTaintRuleSpecDie)
 }
 
 // status provides information about what was requested in the spec.
 func (d *DeviceTaintRuleDie) Status() *DeviceTaintRuleStatusDie {
-	return diefields.Child(d, deviceTaintRuleFields.Get().Status)
+	return diefields.Child(d, &deviceTaintRuleFields, 4).(*DeviceTaintRuleStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -473,33 +786,37 @@ func (d *DeviceTaintRuleDie) Status() *DeviceTaintRuleStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *DeviceTaintRuleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintRuleFields.Get().Kind)
+func (d *DeviceTaintRuleDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintRuleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *DeviceTaintRuleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintRuleFields.Get().APIVersion)
+func (d *DeviceTaintRuleDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintRuleFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 func (d *DeviceTaintRuleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Metadata)
+	return diefields.ChildMut(d, &deviceTaintRuleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec specifies the selector and one taint.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *DeviceTaintRuleDieMut) Spec() *DeviceTaintRuleSpecDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Spec)
+	return diefields.ChildMut(d, &deviceTaintRuleFields, 3).(*DeviceTaintRuleSpecDieMut)
 }
 
 // status provides information about what was requested in the spec.
 func (d *DeviceTaintRuleDieMut) Status() *DeviceTaintRuleStatusDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Status)
+	return diefields.ChildMut(d, &deviceTaintRuleFields, 4).(*DeviceTaintRuleStatusDieMut)
 }
 
 // DeviceTaintRuleList is a collection of DeviceTaintRules.
@@ -532,7 +849,7 @@ func NewDeviceTaintRuleListMut(items ...*DeviceTaintRuleDieMut) *DeviceTaintRule
 // DeviceTaintRuleSpecDie is immutable: it reads.
 // [DeviceTaintRuleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintRuleSpecDie struct {
-	diebase.DieBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
+	diebase.DieBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -540,33 +857,74 @@ type DeviceTaintRuleSpecDie struct {
 
 // DeviceTaintRuleSpecDieMut is the mutable die of [DeviceTaintRuleSpec]: see [DeviceTaintRuleSpecDie].
 type DeviceTaintRuleSpecDieMut struct {
-	diebase.DieMutBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
+	diebase.DieMutBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie]
 }
 
-func (*DeviceTaintRuleSpecDie) DieFrom(b diebase.DieBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]) *DeviceTaintRuleSpecDie {
-	return &DeviceTaintRuleSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceTaintRuleSpecDie) DieStamp(fn func(m *DeviceTaintRuleSpecDieMut)) *DeviceTaintRuleSpecDie {
+	m, out := new(DeviceTaintRuleSpecDieMut), new(DeviceTaintRuleSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceTaintRuleSpecDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]) *DeviceTaintRuleSpecDieMut {
-	return &DeviceTaintRuleSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceTaintRuleSpecDie) DieMutable() *DeviceTaintRuleSpecDieMut {
+	m := new(DeviceTaintRuleSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceTaintRuleSpecBlank = diebase.Blank[DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleSpecDie) Equal(o *DeviceTaintRuleSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type deviceTaintRuleSpecFieldsTable struct {
-	DeviceSelector diefields.Struct[*DeviceTaintRuleSpec, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
-	Taint          diefields.Struct[*DeviceTaintRuleSpec, *DeviceTaintDie, *DeviceTaintDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceTaintRuleSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleSpecDie) DieValue(*DeviceTaintRuleSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceTaintRuleSpecDieMut) DieStamp(fn func(m *DeviceTaintRuleSpecDieMut)) *DeviceTaintRuleSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var deviceTaintRuleSpecFields = &diefields.Table[*deviceTaintRuleSpecFieldsTable]{Build: func() (f *deviceTaintRuleSpecFieldsTable) {
-	f = new(deviceTaintRuleSpecFieldsTable)
-	_ = annotated
-	f.DeviceSelector = diefields.NewStruct[*DeviceTaintRuleSpec, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]("deviceSelector")
-	f.Taint = diefields.NewStruct[*DeviceTaintRuleSpec, *DeviceTaintDie, *DeviceTaintDieMut]("taint")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceTaintRuleSpecDieMut) DieReadOnly() *DeviceTaintRuleSpecDie {
+	out := new(DeviceTaintRuleSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleSpecDieMut) Equal(o *DeviceTaintRuleSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceTaintRuleSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleSpecDieMut) DieValue(*DeviceTaintRuleSpec) {}
+
+var DeviceTaintRuleSpecBlank = diebase.BlankOf(new(DeviceTaintRuleSpecDie), nil)
+
+var deviceTaintRuleSpecFields = diefields.Table{Of: (*DeviceTaintRuleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "deviceSelector", Kind: diefields.Struct, Die: (*DeviceTaintSelectorDie)(nil), DieMut: (*DeviceTaintSelectorDieMut)(nil)},
+	{Wire: "taint", Kind: diefields.Struct, Die: (*DeviceTaintDie)(nil), DieMut: (*DeviceTaintDieMut)(nil)},
 }}
 
 // deviceSelector defines which device(s) the taint is applied to.
@@ -574,12 +932,12 @@ var deviceTaintRuleSpecFields = &diefields.Table[*deviceTaintRuleSpecFieldsTable
 // match. The empty selector matches all devices. Without
 // a selector, no devices are matches.
 func (d *DeviceTaintRuleSpecDie) DeviceSelector() *DeviceTaintSelectorDie {
-	return diefields.Child(d, deviceTaintRuleSpecFields.Get().DeviceSelector)
+	return diefields.Child(d, &deviceTaintRuleSpecFields, 0).(*DeviceTaintSelectorDie)
 }
 
 // taint is the taint that gets applied to matching devices.
 func (d *DeviceTaintRuleSpecDie) Taint() *DeviceTaintDie {
-	return diefields.Child(d, deviceTaintRuleSpecFields.Get().Taint)
+	return diefields.Child(d, &deviceTaintRuleSpecFields, 1).(*DeviceTaintDie)
 }
 
 // deviceSelector defines which device(s) the taint is applied to.
@@ -587,12 +945,12 @@ func (d *DeviceTaintRuleSpecDie) Taint() *DeviceTaintDie {
 // match. The empty selector matches all devices. Without
 // a selector, no devices are matches.
 func (d *DeviceTaintRuleSpecDieMut) DeviceSelector() *DeviceTaintSelectorDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleSpecFields.Get().DeviceSelector)
+	return diefields.ChildMut(d, &deviceTaintRuleSpecFields, 0).(*DeviceTaintSelectorDieMut)
 }
 
 // taint is the taint that gets applied to matching devices.
 func (d *DeviceTaintRuleSpecDieMut) Taint() *DeviceTaintDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleSpecFields.Get().Taint)
+	return diefields.ChildMut(d, &deviceTaintRuleSpecFields, 1).(*DeviceTaintDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -603,7 +961,7 @@ func (d *DeviceTaintRuleSpecDieMut) Taint() *DeviceTaintDieMut {
 // DeviceTaintRuleStatusDie is immutable: it reads.
 // [DeviceTaintRuleStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintRuleStatusDie struct {
-	diebase.DieBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
+	diebase.DieBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -611,31 +969,77 @@ type DeviceTaintRuleStatusDie struct {
 
 // DeviceTaintRuleStatusDieMut is the mutable die of [DeviceTaintRuleStatus]: see [DeviceTaintRuleStatusDie].
 type DeviceTaintRuleStatusDieMut struct {
-	diebase.DieMutBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
+	diebase.DieMutBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie]
 }
 
-func (*DeviceTaintRuleStatusDie) DieFrom(b diebase.DieBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]) *DeviceTaintRuleStatusDie {
-	return &DeviceTaintRuleStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceTaintRuleStatusDie) DieStamp(fn func(m *DeviceTaintRuleStatusDieMut)) *DeviceTaintRuleStatusDie {
+	m, out := new(DeviceTaintRuleStatusDieMut), new(DeviceTaintRuleStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceTaintRuleStatusDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]) *DeviceTaintRuleStatusDieMut {
-	return &DeviceTaintRuleStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceTaintRuleStatusDie) DieMutable() *DeviceTaintRuleStatusDieMut {
+	m := new(DeviceTaintRuleStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceTaintRuleStatusBlank = diebase.Blank[DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintRuleStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*DeviceTaintRuleStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleStatusDie) Equal(o *DeviceTaintRuleStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var deviceTaintRuleStatusFields = &diefields.Table[*deviceTaintRuleStatusFieldsTable]{Build: func() (f *deviceTaintRuleStatusFieldsTable) {
-	f = new(deviceTaintRuleStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*DeviceTaintRuleStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceTaintRuleStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleStatusDie) DieValue(*DeviceTaintRuleStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceTaintRuleStatusDieMut) DieStamp(fn func(m *DeviceTaintRuleStatusDieMut)) *DeviceTaintRuleStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceTaintRuleStatusDieMut) DieReadOnly() *DeviceTaintRuleStatusDie {
+	out := new(DeviceTaintRuleStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleStatusDieMut) Equal(o *DeviceTaintRuleStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceTaintRuleStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleStatusDieMut) DieValue(*DeviceTaintRuleStatus) {}
+
+var DeviceTaintRuleStatusBlank = diebase.BlankOf(new(DeviceTaintRuleStatusDie), nil)
+
+var deviceTaintRuleStatusFields = diefields.Table{Of: (*DeviceTaintRuleStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // conditions provide information about the state of the DeviceTaintRule
@@ -659,7 +1063,7 @@ var deviceTaintRuleStatusFields = &diefields.Table[*deviceTaintRuleStatusFieldsT
 //
 // Must have 8 or fewer entries.
 func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, deviceTaintRuleStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &deviceTaintRuleStatusFields, 0)}
 }
 
 // conditions provide information about the state of the DeviceTaintRule
@@ -683,7 +1087,7 @@ func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
 //
 // Must have 8 or fewer entries.
 func (d *DeviceTaintRuleStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, deviceTaintRuleStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &deviceTaintRuleStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -696,7 +1100,7 @@ func (d *DeviceTaintRuleStatusDieMut) Conditions() *diemetav1.ConditionListMapMu
 // DeviceTaintSelectorDie is immutable: it reads.
 // [DeviceTaintSelectorDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintSelectorDie struct {
-	diebase.DieBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
+	diebase.DieBase[*DeviceTaintSelector, *DeviceTaintSelectorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -704,43 +1108,84 @@ type DeviceTaintSelectorDie struct {
 
 // DeviceTaintSelectorDieMut is the mutable die of [DeviceTaintSelector]: see [DeviceTaintSelectorDie].
 type DeviceTaintSelectorDieMut struct {
-	diebase.DieMutBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
+	diebase.DieMutBase[*DeviceTaintSelector, *DeviceTaintSelectorDie]
 }
 
-func (*DeviceTaintSelectorDie) DieFrom(b diebase.DieBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]) *DeviceTaintSelectorDie {
-	return &DeviceTaintSelectorDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceTaintSelectorDie) DieStamp(fn func(m *DeviceTaintSelectorDieMut)) *DeviceTaintSelectorDie {
+	m, out := new(DeviceTaintSelectorDieMut), new(DeviceTaintSelectorDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceTaintSelectorDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]) *DeviceTaintSelectorDieMut {
-	return &DeviceTaintSelectorDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceTaintSelectorDie) DieMutable() *DeviceTaintSelectorDieMut {
+	m := new(DeviceTaintSelectorDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceTaintSelectorBlank = diebase.Blank[DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintSelectorDie) Equal(o *DeviceTaintSelectorDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintSelectorDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type deviceTaintSelectorFieldsTable struct {
-	Driver diefields.Field[*DeviceTaintSelector, *string]
-	Pool   diefields.Field[*DeviceTaintSelector, *string]
-	Device diefields.Field[*DeviceTaintSelector, *string]
-	All    diefields.Field[*DeviceTaintSelector, *bool]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceTaintSelectorDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintSelectorDie) DieValue(*DeviceTaintSelector) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceTaintSelectorDieMut) DieStamp(fn func(m *DeviceTaintSelectorDieMut)) *DeviceTaintSelectorDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var deviceTaintSelectorFields = &diefields.Table[*deviceTaintSelectorFieldsTable]{Build: func() (f *deviceTaintSelectorFieldsTable) {
-	f = new(deviceTaintSelectorFieldsTable)
-	_ = annotated
-	f.Driver = diefields.NewField[*DeviceTaintSelector, *string]("driver")
-	f.Pool = diefields.NewField[*DeviceTaintSelector, *string]("pool")
-	f.Device = diefields.NewField[*DeviceTaintSelector, *string]("device")
-	f.All = diefields.NewField[*DeviceTaintSelector, *bool]("all")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceTaintSelectorDieMut) DieReadOnly() *DeviceTaintSelectorDie {
+	out := new(DeviceTaintSelectorDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintSelectorDieMut) Equal(o *DeviceTaintSelectorDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintSelectorDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceTaintSelectorDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintSelectorDieMut) DieValue(*DeviceTaintSelector) {}
+
+var DeviceTaintSelectorBlank = diebase.BlankOf(new(DeviceTaintSelectorDie), nil)
+
+var deviceTaintSelectorFields = diefields.Table{Of: (*DeviceTaintSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "driver", Type: (**string)(nil)},
+	{Wire: "pool", Type: (**string)(nil)},
+	{Wire: "device", Type: (**string)(nil)},
+	{Wire: "all", Type: (**bool)(nil)},
 }}
 
 // driver is the driver name. If driver is set, only devices from that driver are selected.
 // This fields corresponds to slice.spec.driver.
-func (d *DeviceTaintSelectorDie) Driver() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Driver)
+func (d *DeviceTaintSelectorDie) Driver() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintSelectorFields, 0)
+	return v
 }
 
 // pool is the pool name. If pool is set, only devices in that pool are selected.
@@ -751,8 +1196,10 @@ func (d *DeviceTaintSelectorDie) Driver() diefields.Optional[string] {
 // different drivers may also be useful, for example when
 // drivers with node-local devices use the node name as
 // their pool name.
-func (d *DeviceTaintSelectorDie) Pool() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Pool)
+func (d *DeviceTaintSelectorDie) Pool() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintSelectorFields, 1)
+	return v
 }
 
 // device is the name of the device. If device is set, only devices with that name are selected.
@@ -760,8 +1207,10 @@ func (d *DeviceTaintSelectorDie) Pool() diefields.Optional[string] {
 //
 // Setting also driver and pool may be required to avoid ambiguity,
 // but is not required.
-func (d *DeviceTaintSelectorDie) Device() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Device)
+func (d *DeviceTaintSelectorDie) Device() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintSelectorFields, 2)
+	return v
 }
 
 // all explicitly selects every device from every driver in the
@@ -772,14 +1221,18 @@ func (d *DeviceTaintSelectorDie) Device() diefields.Optional[string] {
 // device, for historical reasons, but doing so without setting all
 // is deprecated and may be rejected in a future release. Set all
 // explicitly instead.
-func (d *DeviceTaintSelectorDie) All() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().All)
+func (d *DeviceTaintSelectorDie) All() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintSelectorFields, 3)
+	return v
 }
 
 // driver is the driver name. If driver is set, only devices from that driver are selected.
 // This fields corresponds to slice.spec.driver.
-func (d *DeviceTaintSelectorDieMut) Driver() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Driver)
+func (d *DeviceTaintSelectorDieMut) Driver() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintSelectorFields, 0)
+	return v
 }
 
 // pool is the pool name. If pool is set, only devices in that pool are selected.
@@ -790,8 +1243,10 @@ func (d *DeviceTaintSelectorDieMut) Driver() diefields.OptionalMut[string] {
 // different drivers may also be useful, for example when
 // drivers with node-local devices use the node name as
 // their pool name.
-func (d *DeviceTaintSelectorDieMut) Pool() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Pool)
+func (d *DeviceTaintSelectorDieMut) Pool() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintSelectorFields, 1)
+	return v
 }
 
 // device is the name of the device. If device is set, only devices with that name are selected.
@@ -799,8 +1254,10 @@ func (d *DeviceTaintSelectorDieMut) Pool() diefields.OptionalMut[string] {
 //
 // Setting also driver and pool may be required to avoid ambiguity,
 // but is not required.
-func (d *DeviceTaintSelectorDieMut) Device() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Device)
+func (d *DeviceTaintSelectorDieMut) Device() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintSelectorFields, 2)
+	return v
 }
 
 // all explicitly selects every device from every driver in the
@@ -811,8 +1268,10 @@ func (d *DeviceTaintSelectorDieMut) Device() diefields.OptionalMut[string] {
 // device, for historical reasons, but doing so without setting all
 // is deprecated and may be rejected in a future release. Set all
 // explicitly instead.
-func (d *DeviceTaintSelectorDieMut) All() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().All)
+func (d *DeviceTaintSelectorDieMut) All() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintSelectorFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -824,7 +1283,7 @@ func (d *DeviceTaintSelectorDieMut) All() diefields.OptionalMut[bool] {
 // PartitionTypeStatusDie is immutable: it reads.
 // [PartitionTypeStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PartitionTypeStatusDie struct {
-	diebase.DieBase[*PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]
+	diebase.DieBase[*PartitionTypeStatus, *PartitionTypeStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -832,85 +1291,140 @@ type PartitionTypeStatusDie struct {
 
 // PartitionTypeStatusDieMut is the mutable die of [PartitionTypeStatus]: see [PartitionTypeStatusDie].
 type PartitionTypeStatusDieMut struct {
-	diebase.DieMutBase[*PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]
+	diebase.DieMutBase[*PartitionTypeStatus, *PartitionTypeStatusDie]
 }
 
-func (*PartitionTypeStatusDie) DieFrom(b diebase.DieBase[*PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]) *PartitionTypeStatusDie {
-	return &PartitionTypeStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PartitionTypeStatusDie) DieStamp(fn func(m *PartitionTypeStatusDieMut)) *PartitionTypeStatusDie {
+	m, out := new(PartitionTypeStatusDieMut), new(PartitionTypeStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PartitionTypeStatusDieMut) DieFrom(b diebase.DieMutBase[*PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]) *PartitionTypeStatusDieMut {
-	return &PartitionTypeStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PartitionTypeStatusDie) DieMutable() *PartitionTypeStatusDieMut {
+	m := new(PartitionTypeStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PartitionTypeStatusBlank = diebase.Blank[PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PartitionTypeStatusDie) Equal(o *PartitionTypeStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *PartitionTypeStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type partitionTypeStatusFieldsTable struct {
-	Attribute   diefields.Field[*PartitionTypeStatus, string]
-	Type        diefields.Field[*PartitionTypeStatus, string]
-	Total       diefields.Field[*PartitionTypeStatus, *int32]
-	Allocatable diefields.Field[*PartitionTypeStatus, *int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PartitionTypeStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PartitionTypeStatusDie) DieValue(*PartitionTypeStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PartitionTypeStatusDieMut) DieStamp(fn func(m *PartitionTypeStatusDieMut)) *PartitionTypeStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var partitionTypeStatusFields = &diefields.Table[*partitionTypeStatusFieldsTable]{Build: func() (f *partitionTypeStatusFieldsTable) {
-	f = new(partitionTypeStatusFieldsTable)
-	_ = annotated
-	f.Attribute = diefields.NewField[*PartitionTypeStatus, string]("attribute")
-	f.Type = diefields.NewField[*PartitionTypeStatus, string]("type")
-	f.Total = diefields.NewField[*PartitionTypeStatus, *int32]("total")
-	f.Allocatable = diefields.NewField[*PartitionTypeStatus, *int32]("allocatable")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PartitionTypeStatusDieMut) DieReadOnly() *PartitionTypeStatusDie {
+	out := new(PartitionTypeStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PartitionTypeStatusDieMut) Equal(o *PartitionTypeStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PartitionTypeStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PartitionTypeStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PartitionTypeStatusDieMut) DieValue(*PartitionTypeStatus) {}
+
+var PartitionTypeStatusBlank = diebase.BlankOf(new(PartitionTypeStatusDie), nil)
+
+var partitionTypeStatusFields = diefields.Table{Of: (*PartitionTypeStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "attribute", Type: (*string)(nil)},
+	{Wire: "type", Type: (*string)(nil)},
+	{Wire: "total", Type: (**int32)(nil)},
+	{Wire: "allocatable", Type: (**int32)(nil)},
 }}
 
 // attribute is the fully qualified name of the device attribute whose value
 // groups this entry. It is the PartitionTypeAttribute declared by the
 // devices' own slice, or the default named in the request when their slice
 // declares none.
-func (d *PartitionTypeStatusDie) Attribute() diefields.Value[string] {
-	return diefields.ValueOf(d, partitionTypeStatusFields.Get().Attribute)
+func (d *PartitionTypeStatusDie) Attribute() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &partitionTypeStatusFields, 0)
+	return v
 }
 
 // type is the partition type value (e.g. "Full" or "Half").
-func (d *PartitionTypeStatusDie) Type() diefields.Value[string] {
-	return diefields.ValueOf(d, partitionTypeStatusFields.Get().Type)
+func (d *PartitionTypeStatusDie) Type() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &partitionTypeStatusFields, 1)
+	return v
 }
 
 // total is the number of devices of this partition type in the pool.
-func (d *PartitionTypeStatusDie) Total() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, partitionTypeStatusFields.Get().Total)
+func (d *PartitionTypeStatusDie) Total() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &partitionTypeStatusFields, 2)
+	return v
 }
 
 // allocatable is the number of additional devices of this partition type
 // that could still be allocated given current shared-counter consumption.
-func (d *PartitionTypeStatusDie) Allocatable() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, partitionTypeStatusFields.Get().Allocatable)
+func (d *PartitionTypeStatusDie) Allocatable() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &partitionTypeStatusFields, 3)
+	return v
 }
 
 // attribute is the fully qualified name of the device attribute whose value
 // groups this entry. It is the PartitionTypeAttribute declared by the
 // devices' own slice, or the default named in the request when their slice
 // declares none.
-func (d *PartitionTypeStatusDieMut) Attribute() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, partitionTypeStatusFields.Get().Attribute)
+func (d *PartitionTypeStatusDieMut) Attribute() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &partitionTypeStatusFields, 0)
+	return v
 }
 
 // type is the partition type value (e.g. "Full" or "Half").
-func (d *PartitionTypeStatusDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, partitionTypeStatusFields.Get().Type)
+func (d *PartitionTypeStatusDieMut) Type() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &partitionTypeStatusFields, 1)
+	return v
 }
 
 // total is the number of devices of this partition type in the pool.
-func (d *PartitionTypeStatusDieMut) Total() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, partitionTypeStatusFields.Get().Total)
+func (d *PartitionTypeStatusDieMut) Total() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &partitionTypeStatusFields, 2)
+	return v
 }
 
 // allocatable is the number of additional devices of this partition type
 // that could still be allocated given current shared-counter consumption.
-func (d *PartitionTypeStatusDieMut) Allocatable() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, partitionTypeStatusFields.Get().Allocatable)
+func (d *PartitionTypeStatusDieMut) Allocatable() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &partitionTypeStatusFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -921,7 +1435,7 @@ func (d *PartitionTypeStatusDieMut) Allocatable() diefields.OptionalMut[int32] {
 // PoolStatusDie is immutable: it reads.
 // [PoolStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PoolStatusDie struct {
-	diebase.DieBase[*PoolStatus, *PoolStatusDie, *PoolStatusDieMut]
+	diebase.DieBase[*PoolStatus, *PoolStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -929,123 +1443,170 @@ type PoolStatusDie struct {
 
 // PoolStatusDieMut is the mutable die of [PoolStatus]: see [PoolStatusDie].
 type PoolStatusDieMut struct {
-	diebase.DieMutBase[*PoolStatus, *PoolStatusDie, *PoolStatusDieMut]
+	diebase.DieMutBase[*PoolStatus, *PoolStatusDie]
 }
 
-func (*PoolStatusDie) DieFrom(b diebase.DieBase[*PoolStatus, *PoolStatusDie, *PoolStatusDieMut]) *PoolStatusDie {
-	return &PoolStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PoolStatusDie) DieStamp(fn func(m *PoolStatusDieMut)) *PoolStatusDie {
+	m, out := new(PoolStatusDieMut), new(PoolStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PoolStatusDieMut) DieFrom(b diebase.DieMutBase[*PoolStatus, *PoolStatusDie, *PoolStatusDieMut]) *PoolStatusDieMut {
-	return &PoolStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PoolStatusDie) DieMutable() *PoolStatusDieMut {
+	m := new(PoolStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PoolStatusBlank = diebase.Blank[PoolStatus, *PoolStatusDie, *PoolStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PoolStatusDie) Equal(o *PoolStatusDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *PoolStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type poolStatusFieldsTable struct {
-	Driver             diefields.Field[*PoolStatus, string]
-	PoolName           diefields.Field[*PoolStatus, string]
-	Generation         diefields.Field[*PoolStatus, int64]
-	ResourceSliceCount diefields.Field[*PoolStatus, *int32]
-	TotalDevices       diefields.Field[*PoolStatus, *int32]
-	AllocatedDevices   diefields.Field[*PoolStatus, *int32]
-	AvailableDevices   diefields.Field[*PoolStatus, *int32]
-	UnavailableDevices diefields.Field[*PoolStatus, *int32]
-	NodeName           diefields.Field[*PoolStatus, *string]
-	ValidationError    diefields.Field[*PoolStatus, *string]
-	PartitionSummary   diefields.ListField[*PoolStatus, PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]
-	ShareableSummary   diefields.Struct[*PoolStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PoolStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PoolStatusDie) DieValue(*PoolStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PoolStatusDieMut) DieStamp(fn func(m *PoolStatusDieMut)) *PoolStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var poolStatusFields = &diefields.Table[*poolStatusFieldsTable]{Build: func() (f *poolStatusFieldsTable) {
-	f = new(poolStatusFieldsTable)
-	_ = annotated
-	f.Driver = diefields.NewField[*PoolStatus, string]("driver")
-	f.PoolName = diefields.NewField[*PoolStatus, string]("poolName")
-	f.Generation = diefields.NewField[*PoolStatus, int64]("generation")
-	f.ResourceSliceCount = diefields.NewField[*PoolStatus, *int32]("resourceSliceCount")
-	f.TotalDevices = diefields.NewField[*PoolStatus, *int32]("totalDevices")
-	f.AllocatedDevices = diefields.NewField[*PoolStatus, *int32]("allocatedDevices")
-	f.AvailableDevices = diefields.NewField[*PoolStatus, *int32]("availableDevices")
-	f.UnavailableDevices = diefields.NewField[*PoolStatus, *int32]("unavailableDevices")
-	f.NodeName = diefields.NewField[*PoolStatus, *string]("nodeName")
-	f.ValidationError = diefields.NewField[*PoolStatus, *string]("validationError")
-	f.PartitionSummary = diefields.NewList[*PoolStatus, PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]("partitionSummary")
-	f.ShareableSummary = diefields.NewStruct[*PoolStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]("shareableSummary")
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PoolStatusDieMut) DieReadOnly() *PoolStatusDie {
+	out := new(PoolStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PoolStatusDieMut) Equal(o *PoolStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PoolStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PoolStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PoolStatusDieMut) DieValue(*PoolStatus) {}
+
+var PoolStatusBlank = diebase.BlankOf(new(PoolStatusDie), nil)
+
+var poolStatusFields = diefields.Table{Of: (*PoolStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "driver", Type: (*string)(nil)},
+	{Wire: "poolName", Type: (*string)(nil)},
+	{Wire: "generation", Type: (*int64)(nil)},
+	{Wire: "resourceSliceCount", Type: (**int32)(nil)},
+	{Wire: "totalDevices", Type: (**int32)(nil)},
+	{Wire: "allocatedDevices", Type: (**int32)(nil)},
+	{Wire: "availableDevices", Type: (**int32)(nil)},
+	{Wire: "unavailableDevices", Type: (**int32)(nil)},
+	{Wire: "nodeName", Type: (**string)(nil)},
+	{Wire: "validationError", Type: (**string)(nil)},
+	{Wire: "partitionSummary", Kind: diefields.Items, Type: (*PartitionTypeStatus)(nil), Die: (*PartitionTypeStatusDie)(nil), DieMut: (*PartitionTypeStatusDieMut)(nil)},
+	{Wire: "shareableSummary", Kind: diefields.Struct, Die: (*ShareableSummaryStatusDie)(nil), DieMut: (*ShareableSummaryStatusDieMut)(nil)},
 }}
 
 // driver is the DRA driver name for this pool.
 // Must be a DNS subdomain (e.g., "gpu.example.com").
-func (d *PoolStatusDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf(d, poolStatusFields.Get().Driver)
+func (d *PoolStatusDie) Driver() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 0)
+	return v
 }
 
 // poolName is the name of the pool.
 // Must be a valid resource pool name (DNS subdomains separated by "/").
-func (d *PoolStatusDie) PoolName() diefields.Value[string] {
-	return diefields.ValueOf(d, poolStatusFields.Get().PoolName)
+func (d *PoolStatusDie) PoolName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 1)
+	return v
 }
 
 // generation is the pool generation observed across all ResourceSlices
 // in this pool. Only the latest generation is reported. During a generation
 // rollout, if not all slices at the latest generation have been published,
 // the pool is included with a validationError and device counts unset.
-func (d *PoolStatusDie) Generation() diefields.Value[int64] {
-	return diefields.ValueOf(d, poolStatusFields.Get().Generation)
+func (d *PoolStatusDie) Generation() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 2)
+	return v
 }
 
 // resourceSliceCount is the number of ResourceSlices that make up this pool.
 // May be unset when validationError is set.
-func (d *PoolStatusDie) ResourceSliceCount() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().ResourceSliceCount)
+func (d *PoolStatusDie) ResourceSliceCount() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 3)
+	return v
 }
 
 // totalDevices is the total number of devices in the pool across all slices.
 // A value of 0 means the pool has no devices.
 // May be unset when validationError is set.
-func (d *PoolStatusDie) TotalDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().TotalDevices)
+func (d *PoolStatusDie) TotalDevices() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 4)
+	return v
 }
 
 // allocatedDevices is the number of devices currently allocated to claims.
 // A value of 0 means no devices are allocated.
 // May be unset when validationError is set.
-func (d *PoolStatusDie) AllocatedDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().AllocatedDevices)
+func (d *PoolStatusDie) AllocatedDevices() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 5)
+	return v
 }
 
 // availableDevices is the number of devices available for allocation.
 // This equals TotalDevices - AllocatedDevices - UnavailableDevices.
 // A value of 0 means no devices are currently available.
 // May be unset when validationError is set.
-func (d *PoolStatusDie) AvailableDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().AvailableDevices)
+func (d *PoolStatusDie) AvailableDevices() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 6)
+	return v
 }
 
 // unavailableDevices is the number of devices that are not available
 // due to taints or other conditions, but are not allocated.
 // A value of 0 means all unallocated devices are available.
 // May be unset when validationError is set.
-func (d *PoolStatusDie) UnavailableDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().UnavailableDevices)
+func (d *PoolStatusDie) UnavailableDevices() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 7)
+	return v
 }
 
 // nodeName is the node this pool is associated with.
 // When omitted, the pool is not associated with a specific node.
 // Must be a valid DNS subdomain name (RFC1123).
-func (d *PoolStatusDie) NodeName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().NodeName)
+func (d *PoolStatusDie) NodeName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 8)
+	return v
 }
 
 // validationError is set when the pool's data could not be fully
 // validated (e.g., incomplete slice publication). When set, device
 // count fields and ResourceSliceCount may be unset.
-func (d *PoolStatusDie) ValidationError() diefields.Optional[string] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().ValidationError)
+func (d *PoolStatusDie) ValidationError() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 9)
+	return v
 }
 
 // partitionSummary reports allocatability per (attribute, partition type)
@@ -1056,85 +1617,105 @@ func (d *PoolStatusDie) ValidationError() diefields.Optional[string] {
 // declared under different attributes reports each independently. When no
 // slice declares an attribute and the request names no default, the pool
 // reports no partition summary.
-func (d *PoolStatusDie) PartitionSummary() *diefields.List[PartitionTypeStatus, *PartitionTypeStatusDie] {
-	return diefields.ListOf(d, poolStatusFields.Get().PartitionSummary)
+func (d *PoolStatusDie) PartitionSummary() *PartitionTypeStatusItems {
+	return &PartitionTypeStatusItems{ListBase: diefields.ListOf(d, &poolStatusFields, 10)}
 }
 
 // shareableSummary reports aggregate capacity for a pool that contains
 // devices with AllowMultipleAllocations. It is populated only when at
 // least one device in the pool is shareable.
 func (d *PoolStatusDie) ShareableSummary() *ShareableSummaryStatusDie {
-	return diefields.Child(d, poolStatusFields.Get().ShareableSummary)
+	return diefields.Child(d, &poolStatusFields, 11).(*ShareableSummaryStatusDie)
 }
 
 // driver is the DRA driver name for this pool.
 // Must be a DNS subdomain (e.g., "gpu.example.com").
-func (d *PoolStatusDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, poolStatusFields.Get().Driver)
+func (d *PoolStatusDieMut) Driver() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 0)
+	return v
 }
 
 // poolName is the name of the pool.
 // Must be a valid resource pool name (DNS subdomains separated by "/").
-func (d *PoolStatusDieMut) PoolName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, poolStatusFields.Get().PoolName)
+func (d *PoolStatusDieMut) PoolName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 1)
+	return v
 }
 
 // generation is the pool generation observed across all ResourceSlices
 // in this pool. Only the latest generation is reported. During a generation
 // rollout, if not all slices at the latest generation have been published,
 // the pool is included with a validationError and device counts unset.
-func (d *PoolStatusDieMut) Generation() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, poolStatusFields.Get().Generation)
+func (d *PoolStatusDieMut) Generation() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 2)
+	return v
 }
 
 // resourceSliceCount is the number of ResourceSlices that make up this pool.
 // May be unset when validationError is set.
-func (d *PoolStatusDieMut) ResourceSliceCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().ResourceSliceCount)
+func (d *PoolStatusDieMut) ResourceSliceCount() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 3)
+	return v
 }
 
 // totalDevices is the total number of devices in the pool across all slices.
 // A value of 0 means the pool has no devices.
 // May be unset when validationError is set.
-func (d *PoolStatusDieMut) TotalDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().TotalDevices)
+func (d *PoolStatusDieMut) TotalDevices() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 4)
+	return v
 }
 
 // allocatedDevices is the number of devices currently allocated to claims.
 // A value of 0 means no devices are allocated.
 // May be unset when validationError is set.
-func (d *PoolStatusDieMut) AllocatedDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().AllocatedDevices)
+func (d *PoolStatusDieMut) AllocatedDevices() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 5)
+	return v
 }
 
 // availableDevices is the number of devices available for allocation.
 // This equals TotalDevices - AllocatedDevices - UnavailableDevices.
 // A value of 0 means no devices are currently available.
 // May be unset when validationError is set.
-func (d *PoolStatusDieMut) AvailableDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().AvailableDevices)
+func (d *PoolStatusDieMut) AvailableDevices() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 6)
+	return v
 }
 
 // unavailableDevices is the number of devices that are not available
 // due to taints or other conditions, but are not allocated.
 // A value of 0 means all unallocated devices are available.
 // May be unset when validationError is set.
-func (d *PoolStatusDieMut) UnavailableDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().UnavailableDevices)
+func (d *PoolStatusDieMut) UnavailableDevices() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 7)
+	return v
 }
 
 // nodeName is the node this pool is associated with.
 // When omitted, the pool is not associated with a specific node.
 // Must be a valid DNS subdomain name (RFC1123).
-func (d *PoolStatusDieMut) NodeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().NodeName)
+func (d *PoolStatusDieMut) NodeName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 8)
+	return v
 }
 
 // validationError is set when the pool's data could not be fully
 // validated (e.g., incomplete slice publication). When set, device
 // count fields and ResourceSliceCount may be unset.
-func (d *PoolStatusDieMut) ValidationError() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().ValidationError)
+func (d *PoolStatusDieMut) ValidationError() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &poolStatusFields, 9)
+	return v
 }
 
 // partitionSummary reports allocatability per (attribute, partition type)
@@ -1145,15 +1726,15 @@ func (d *PoolStatusDieMut) ValidationError() diefields.OptionalMut[string] {
 // declared under different attributes reports each independently. When no
 // slice declares an attribute and the request names no default, the pool
 // reports no partition summary.
-func (d *PoolStatusDieMut) PartitionSummary() *diefields.ListMut[PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut] {
-	return diefields.ListMutOf(d, poolStatusFields.Get().PartitionSummary)
+func (d *PoolStatusDieMut) PartitionSummary() *PartitionTypeStatusItemsMut {
+	return &PartitionTypeStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &poolStatusFields, 10)}
 }
 
 // shareableSummary reports aggregate capacity for a pool that contains
 // devices with AllowMultipleAllocations. It is populated only when at
 // least one device in the pool is shareable.
 func (d *PoolStatusDieMut) ShareableSummary() *ShareableSummaryStatusDieMut {
-	return diefields.ChildMut(d, poolStatusFields.Get().ShareableSummary)
+	return diefields.ChildMut(d, &poolStatusFields, 11).(*ShareableSummaryStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1166,7 +1747,7 @@ func (d *PoolStatusDieMut) ShareableSummary() *ShareableSummaryStatusDieMut {
 // ResourcePoolStatusRequestDie is immutable: it reads.
 // [ResourcePoolStatusRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourcePoolStatusRequestDie struct {
-	diebase.DieObjectBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut]
+	diebase.DieBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1174,39 +1755,261 @@ type ResourcePoolStatusRequestDie struct {
 
 // ResourcePoolStatusRequestDieMut is the mutable die of [ResourcePoolStatusRequest]: see [ResourcePoolStatusRequestDie].
 type ResourcePoolStatusRequestDieMut struct {
-	diebase.DieObjectMutBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut]
+	diebase.DieMutBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie]
 }
 
-func (*ResourcePoolStatusRequestDie) DieFrom(b diebase.DieBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut]) *ResourcePoolStatusRequestDie {
-	return &ResourcePoolStatusRequestDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourcePoolStatusRequestDie) DieStamp(fn func(m *ResourcePoolStatusRequestDieMut)) *ResourcePoolStatusRequestDie {
+	m, out := new(ResourcePoolStatusRequestDieMut), new(ResourcePoolStatusRequestDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourcePoolStatusRequestDieMut) DieFrom(b diebase.DieMutBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut]) *ResourcePoolStatusRequestDieMut {
-	return &ResourcePoolStatusRequestDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourcePoolStatusRequestDie) DieMutable() *ResourcePoolStatusRequestDieMut {
+	m := new(ResourcePoolStatusRequestDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourcePoolStatusRequestBlank = diebase.BlankOf[ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut](ResourcePoolStatusRequest{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1alpha3", Kind: "ResourcePoolStatusRequest"}})
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourcePoolStatusRequestFieldsTable struct {
-	Kind       diefields.Field[*ResourcePoolStatusRequest, string]
-	APIVersion diefields.Field[*ResourcePoolStatusRequest, string]
-	Metadata   diefields.Struct[*ResourcePoolStatusRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]
-	Status     diefields.Struct[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestDie) Equal(o *ResourcePoolStatusRequestDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var resourcePoolStatusRequestFields = &diefields.Table[*resourcePoolStatusRequestFieldsTable]{Build: func() (f *resourcePoolStatusRequestFieldsTable) {
-	f = new(resourcePoolStatusRequestFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ResourcePoolStatusRequest, string]("kind")
-	f.APIVersion = diefields.NewField[*ResourcePoolStatusRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ResourcePoolStatusRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]("status")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourcePoolStatusRequestDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ResourcePoolStatusRequestDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *ResourcePoolStatusRequestDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ResourcePoolStatusRequestDie) GetObjectMeta() metav1.Object { return d }
+func (d *ResourcePoolStatusRequestDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *ResourcePoolStatusRequestDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ResourcePoolStatusRequestDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *ResourcePoolStatusRequestDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *ResourcePoolStatusRequestDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *ResourcePoolStatusRequestDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *ResourcePoolStatusRequestDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *ResourcePoolStatusRequestDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *ResourcePoolStatusRequestDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ResourcePoolStatusRequestDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *ResourcePoolStatusRequestDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *ResourcePoolStatusRequestDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ResourcePoolStatusRequestDie) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *ResourcePoolStatusRequestDie) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ResourcePoolStatusRequestDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ResourcePoolStatusRequestDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ResourcePoolStatusRequestDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ResourcePoolStatusRequestDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ResourcePoolStatusRequestDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ResourcePoolStatusRequestDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ResourcePoolStatusRequestDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *ResourcePoolStatusRequestDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *ResourcePoolStatusRequestDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ResourcePoolStatusRequestDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ResourcePoolStatusRequestDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *ResourcePoolStatusRequestDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *ResourcePoolStatusRequestDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ResourcePoolStatusRequestDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ResourcePoolStatusRequestDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ResourcePoolStatusRequestDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestDie) DieValue(*ResourcePoolStatusRequest) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourcePoolStatusRequestDieMut) DieStamp(fn func(m *ResourcePoolStatusRequestDieMut)) *ResourcePoolStatusRequestDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourcePoolStatusRequestDieMut) DieReadOnly() *ResourcePoolStatusRequestDie {
+	out := new(ResourcePoolStatusRequestDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestDieMut) Equal(o *ResourcePoolStatusRequestDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourcePoolStatusRequestDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ResourcePoolStatusRequestDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *ResourcePoolStatusRequestDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ResourcePoolStatusRequestDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *ResourcePoolStatusRequestDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetName() string  { return diebase.MetadataOf(d).GetName() }
+func (d *ResourcePoolStatusRequestDieMut) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *ResourcePoolStatusRequestDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *ResourcePoolStatusRequestDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *ResourcePoolStatusRequestDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ResourcePoolStatusRequestDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ResourcePoolStatusRequestDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ResourcePoolStatusRequestDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestDieMut) DieValue(*ResourcePoolStatusRequest) {}
+
+var ResourcePoolStatusRequestBlank = diebase.BlankOf(new(ResourcePoolStatusRequestDie), ResourcePoolStatusRequest{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1alpha3", Kind: "ResourcePoolStatusRequest"}})
+
+var resourcePoolStatusRequestFields = diefields.Table{Of: (*ResourcePoolStatusRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ResourcePoolStatusRequestSpecDie)(nil), DieMut: (*ResourcePoolStatusRequestSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*ResourcePoolStatusRequestStatusDie)(nil), DieMut: (*ResourcePoolStatusRequestStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1214,27 +2017,31 @@ var resourcePoolStatusRequestFields = &diefields.Table[*resourcePoolStatusReques
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ResourcePoolStatusRequestDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, resourcePoolStatusRequestFields.Get().Kind)
+func (d *ResourcePoolStatusRequestDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ResourcePoolStatusRequestDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, resourcePoolStatusRequestFields.Get().APIVersion)
+func (d *ResourcePoolStatusRequestDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 func (d *ResourcePoolStatusRequestDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, resourcePoolStatusRequestFields.Get().Metadata)
+	return diefields.Child(d, &resourcePoolStatusRequestFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the filters for which pools to include in the status.
 // The spec is immutable once created.
 func (d *ResourcePoolStatusRequestDie) Spec() *ResourcePoolStatusRequestSpecDie {
-	return diefields.Child(d, resourcePoolStatusRequestFields.Get().Spec)
+	return diefields.Child(d, &resourcePoolStatusRequestFields, 3).(*ResourcePoolStatusRequestSpecDie)
 }
 
 // status is populated by the controller with the calculated pool status.
@@ -1242,7 +2049,7 @@ func (d *ResourcePoolStatusRequestDie) Spec() *ResourcePoolStatusRequestSpecDie 
 // status with only a WaitingForPools condition. Once status has a
 // Complete or Failed condition, the entire object becomes immutable.
 func (d *ResourcePoolStatusRequestDie) Status() *ResourcePoolStatusRequestStatusDie {
-	return diefields.Child(d, resourcePoolStatusRequestFields.Get().Status)
+	return diefields.Child(d, &resourcePoolStatusRequestFields, 4).(*ResourcePoolStatusRequestStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1250,27 +2057,31 @@ func (d *ResourcePoolStatusRequestDie) Status() *ResourcePoolStatusRequestStatus
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ResourcePoolStatusRequestDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourcePoolStatusRequestFields.Get().Kind)
+func (d *ResourcePoolStatusRequestDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ResourcePoolStatusRequestDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourcePoolStatusRequestFields.Get().APIVersion)
+func (d *ResourcePoolStatusRequestDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
 func (d *ResourcePoolStatusRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, resourcePoolStatusRequestFields.Get().Metadata)
+	return diefields.ChildMut(d, &resourcePoolStatusRequestFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the filters for which pools to include in the status.
 // The spec is immutable once created.
 func (d *ResourcePoolStatusRequestDieMut) Spec() *ResourcePoolStatusRequestSpecDieMut {
-	return diefields.ChildMut(d, resourcePoolStatusRequestFields.Get().Spec)
+	return diefields.ChildMut(d, &resourcePoolStatusRequestFields, 3).(*ResourcePoolStatusRequestSpecDieMut)
 }
 
 // status is populated by the controller with the calculated pool status.
@@ -1278,7 +2089,7 @@ func (d *ResourcePoolStatusRequestDieMut) Spec() *ResourcePoolStatusRequestSpecD
 // status with only a WaitingForPools condition. Once status has a
 // Complete or Failed condition, the entire object becomes immutable.
 func (d *ResourcePoolStatusRequestDieMut) Status() *ResourcePoolStatusRequestStatusDieMut {
-	return diefields.ChildMut(d, resourcePoolStatusRequestFields.Get().Status)
+	return diefields.ChildMut(d, &resourcePoolStatusRequestFields, 4).(*ResourcePoolStatusRequestStatusDieMut)
 }
 
 // ResourcePoolStatusRequestList is a collection of ResourcePoolStatusRequests.
@@ -1311,7 +2122,7 @@ func NewResourcePoolStatusRequestListMut(items ...*ResourcePoolStatusRequestDieM
 // ResourcePoolStatusRequestSpecDie is immutable: it reads.
 // [ResourcePoolStatusRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourcePoolStatusRequestSpecDie struct {
-	diebase.DieBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]
+	diebase.DieBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1319,52 +2130,101 @@ type ResourcePoolStatusRequestSpecDie struct {
 
 // ResourcePoolStatusRequestSpecDieMut is the mutable die of [ResourcePoolStatusRequestSpec]: see [ResourcePoolStatusRequestSpecDie].
 type ResourcePoolStatusRequestSpecDieMut struct {
-	diebase.DieMutBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]
+	diebase.DieMutBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie]
 }
 
-func (*ResourcePoolStatusRequestSpecDie) DieFrom(b diebase.DieBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]) *ResourcePoolStatusRequestSpecDie {
-	return &ResourcePoolStatusRequestSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourcePoolStatusRequestSpecDie) DieStamp(fn func(m *ResourcePoolStatusRequestSpecDieMut)) *ResourcePoolStatusRequestSpecDie {
+	m, out := new(ResourcePoolStatusRequestSpecDieMut), new(ResourcePoolStatusRequestSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourcePoolStatusRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]) *ResourcePoolStatusRequestSpecDieMut {
-	return &ResourcePoolStatusRequestSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourcePoolStatusRequestSpecDie) DieMutable() *ResourcePoolStatusRequestSpecDieMut {
+	m := new(ResourcePoolStatusRequestSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourcePoolStatusRequestSpecBlank = diebase.Blank[ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourcePoolStatusRequestSpecFieldsTable struct {
-	Driver                        diefields.Field[*ResourcePoolStatusRequestSpec, string]
-	PoolName                      diefields.Field[*ResourcePoolStatusRequestSpec, *string]
-	Limit                         diefields.Field[*ResourcePoolStatusRequestSpec, *int32]
-	DefaultPartitionTypeAttribute diefields.Field[*ResourcePoolStatusRequestSpec, *string]
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestSpecDie) Equal(o *ResourcePoolStatusRequestSpecDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var resourcePoolStatusRequestSpecFields = &diefields.Table[*resourcePoolStatusRequestSpecFieldsTable]{Build: func() (f *resourcePoolStatusRequestSpecFieldsTable) {
-	f = new(resourcePoolStatusRequestSpecFieldsTable)
-	_ = annotated
-	f.Driver = diefields.NewField[*ResourcePoolStatusRequestSpec, string]("driver")
-	f.PoolName = diefields.NewField[*ResourcePoolStatusRequestSpec, *string]("poolName")
-	f.Limit = diefields.NewField[*ResourcePoolStatusRequestSpec, *int32]("limit")
-	f.DefaultPartitionTypeAttribute = diefields.NewField[*ResourcePoolStatusRequestSpec, *string]("defaultPartitionTypeAttribute")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourcePoolStatusRequestSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestSpecDie) DieValue(*ResourcePoolStatusRequestSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourcePoolStatusRequestSpecDieMut) DieStamp(fn func(m *ResourcePoolStatusRequestSpecDieMut)) *ResourcePoolStatusRequestSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourcePoolStatusRequestSpecDieMut) DieReadOnly() *ResourcePoolStatusRequestSpecDie {
+	out := new(ResourcePoolStatusRequestSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestSpecDieMut) Equal(o *ResourcePoolStatusRequestSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestSpecDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourcePoolStatusRequestSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestSpecDieMut) DieValue(*ResourcePoolStatusRequestSpec) {}
+
+var ResourcePoolStatusRequestSpecBlank = diebase.BlankOf(new(ResourcePoolStatusRequestSpecDie), nil)
+
+var resourcePoolStatusRequestSpecFields = diefields.Table{Of: (*ResourcePoolStatusRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "driver", Type: (*string)(nil)},
+	{Wire: "poolName", Type: (**string)(nil)},
+	{Wire: "limit", Type: (**int32)(nil)},
+	{Wire: "defaultPartitionTypeAttribute", Type: (**string)(nil)},
 }}
 
 // driver specifies the DRA driver name to filter pools.
 // Only pools from ResourceSlices with this driver will be included.
 // Must be a DNS subdomain (e.g., "gpu.example.com").
-func (d *ResourcePoolStatusRequestSpecDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf(d, resourcePoolStatusRequestSpecFields.Get().Driver)
+func (d *ResourcePoolStatusRequestSpecDie) Driver() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestSpecFields, 0)
+	return v
 }
 
 // poolName optionally filters to a specific pool name.
 // If not specified, all pools from the specified driver are included.
 // When specified, must be a non-empty valid resource pool name
 // (DNS subdomains separated by "/").
-func (d *ResourcePoolStatusRequestSpecDie) PoolName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, resourcePoolStatusRequestSpecFields.Get().PoolName)
+func (d *ResourcePoolStatusRequestSpecDie) PoolName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestSpecFields, 1)
+	return v
 }
 
 // limit optionally specifies the maximum number of pools to return in the status.
@@ -1374,8 +2234,10 @@ func (d *ResourcePoolStatusRequestSpecDie) PoolName() diefields.Optional[string]
 // Default: 100
 // Minimum: 1
 // Maximum: 1000
-func (d *ResourcePoolStatusRequestSpecDie) Limit() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, resourcePoolStatusRequestSpecFields.Get().Limit)
+func (d *ResourcePoolStatusRequestSpecDie) Limit() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestSpecFields, 2)
+	return v
 }
 
 // defaultPartitionTypeAttribute optionally names a device attribute (by its
@@ -1390,23 +2252,29 @@ func (d *ResourcePoolStatusRequestSpecDie) Limit() diefields.Optional[int32] {
 // an attribute, a partitionable pool reports no partitionSummary.
 //
 // Must include the domain qualifier.
-func (d *ResourcePoolStatusRequestSpecDie) DefaultPartitionTypeAttribute() diefields.Optional[string] {
-	return diefields.OptionalOf(d, resourcePoolStatusRequestSpecFields.Get().DefaultPartitionTypeAttribute)
+func (d *ResourcePoolStatusRequestSpecDie) DefaultPartitionTypeAttribute() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestSpecFields, 3)
+	return v
 }
 
 // driver specifies the DRA driver name to filter pools.
 // Only pools from ResourceSlices with this driver will be included.
 // Must be a DNS subdomain (e.g., "gpu.example.com").
-func (d *ResourcePoolStatusRequestSpecDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourcePoolStatusRequestSpecFields.Get().Driver)
+func (d *ResourcePoolStatusRequestSpecDieMut) Driver() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestSpecFields, 0)
+	return v
 }
 
 // poolName optionally filters to a specific pool name.
 // If not specified, all pools from the specified driver are included.
 // When specified, must be a non-empty valid resource pool name
 // (DNS subdomains separated by "/").
-func (d *ResourcePoolStatusRequestSpecDieMut) PoolName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, resourcePoolStatusRequestSpecFields.Get().PoolName)
+func (d *ResourcePoolStatusRequestSpecDieMut) PoolName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestSpecFields, 1)
+	return v
 }
 
 // limit optionally specifies the maximum number of pools to return in the status.
@@ -1416,8 +2284,10 @@ func (d *ResourcePoolStatusRequestSpecDieMut) PoolName() diefields.OptionalMut[s
 // Default: 100
 // Minimum: 1
 // Maximum: 1000
-func (d *ResourcePoolStatusRequestSpecDieMut) Limit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, resourcePoolStatusRequestSpecFields.Get().Limit)
+func (d *ResourcePoolStatusRequestSpecDieMut) Limit() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestSpecFields, 2)
+	return v
 }
 
 // defaultPartitionTypeAttribute optionally names a device attribute (by its
@@ -1432,8 +2302,10 @@ func (d *ResourcePoolStatusRequestSpecDieMut) Limit() diefields.OptionalMut[int3
 // an attribute, a partitionable pool reports no partitionSummary.
 //
 // Must include the domain qualifier.
-func (d *ResourcePoolStatusRequestSpecDieMut) DefaultPartitionTypeAttribute() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, resourcePoolStatusRequestSpecFields.Get().DefaultPartitionTypeAttribute)
+func (d *ResourcePoolStatusRequestSpecDieMut) DefaultPartitionTypeAttribute() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestSpecFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1444,7 +2316,7 @@ func (d *ResourcePoolStatusRequestSpecDieMut) DefaultPartitionTypeAttribute() di
 // ResourcePoolStatusRequestStatusDie is immutable: it reads.
 // [ResourcePoolStatusRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourcePoolStatusRequestStatusDie struct {
-	diebase.DieBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]
+	diebase.DieBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1452,50 +2324,98 @@ type ResourcePoolStatusRequestStatusDie struct {
 
 // ResourcePoolStatusRequestStatusDieMut is the mutable die of [ResourcePoolStatusRequestStatus]: see [ResourcePoolStatusRequestStatusDie].
 type ResourcePoolStatusRequestStatusDieMut struct {
-	diebase.DieMutBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]
+	diebase.DieMutBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie]
 }
 
-func (*ResourcePoolStatusRequestStatusDie) DieFrom(b diebase.DieBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]) *ResourcePoolStatusRequestStatusDie {
-	return &ResourcePoolStatusRequestStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourcePoolStatusRequestStatusDie) DieStamp(fn func(m *ResourcePoolStatusRequestStatusDieMut)) *ResourcePoolStatusRequestStatusDie {
+	m, out := new(ResourcePoolStatusRequestStatusDieMut), new(ResourcePoolStatusRequestStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourcePoolStatusRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]) *ResourcePoolStatusRequestStatusDieMut {
-	return &ResourcePoolStatusRequestStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourcePoolStatusRequestStatusDie) DieMutable() *ResourcePoolStatusRequestStatusDieMut {
+	m := new(ResourcePoolStatusRequestStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourcePoolStatusRequestStatusBlank = diebase.Blank[ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourcePoolStatusRequestStatusFieldsTable struct {
-	PoolCount  diefields.Field[*ResourcePoolStatusRequestStatus, *int32]
-	Pools      diefields.ListField[*ResourcePoolStatusRequestStatus, PoolStatus, *PoolStatusDie, *PoolStatusDieMut]
-	Conditions diefields.ListMapField[*ResourcePoolStatusRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestStatusDie) Equal(o *ResourcePoolStatusRequestStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var resourcePoolStatusRequestStatusFields = &diefields.Table[*resourcePoolStatusRequestStatusFieldsTable]{Build: func() (f *resourcePoolStatusRequestStatusFieldsTable) {
-	f = new(resourcePoolStatusRequestStatusFieldsTable)
-	_ = annotated
-	f.PoolCount = diefields.NewField[*ResourcePoolStatusRequestStatus, *int32]("poolCount")
-	f.Pools = diefields.NewList[*ResourcePoolStatusRequestStatus, PoolStatus, *PoolStatusDie, *PoolStatusDieMut]("pools")
-	f.Conditions = diefields.NewListMap[*ResourcePoolStatusRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourcePoolStatusRequestStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestStatusDie) DieValue(*ResourcePoolStatusRequestStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourcePoolStatusRequestStatusDieMut) DieStamp(fn func(m *ResourcePoolStatusRequestStatusDieMut)) *ResourcePoolStatusRequestStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourcePoolStatusRequestStatusDieMut) DieReadOnly() *ResourcePoolStatusRequestStatusDie {
+	out := new(ResourcePoolStatusRequestStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestStatusDieMut) Equal(o *ResourcePoolStatusRequestStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestStatusDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourcePoolStatusRequestStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestStatusDieMut) DieValue(*ResourcePoolStatusRequestStatus) {}
+
+var ResourcePoolStatusRequestStatusBlank = diebase.BlankOf(new(ResourcePoolStatusRequestStatusDie), nil)
+
+var resourcePoolStatusRequestStatusFields = diefields.Table{Of: (*ResourcePoolStatusRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "poolCount", Type: (**int32)(nil)},
+	{Wire: "pools", Kind: diefields.Items, Type: (*PoolStatus)(nil), Die: (*PoolStatusDie)(nil), DieMut: (*PoolStatusDieMut)(nil)},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // poolCount is the total number of pools that matched the filter criteria,
 // regardless of truncation. This helps users understand how many pools exist
 // even when the response is truncated. A value of 0 means no pools matched
 // the filter criteria.
-func (d *ResourcePoolStatusRequestStatusDie) PoolCount() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, resourcePoolStatusRequestStatusFields.Get().PoolCount)
+func (d *ResourcePoolStatusRequestStatusDie) PoolCount() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestStatusFields, 0)
+	return v
 }
 
 // pools contains the first `spec.limit` matching pools, sorted by driver
 // then pool name. If `len(pools) < poolCount`, the list was truncated.
 // When omitted, no pools matched the request filters.
-func (d *ResourcePoolStatusRequestStatusDie) Pools() *diefields.List[PoolStatus, *PoolStatusDie] {
-	return diefields.ListOf(d, resourcePoolStatusRequestStatusFields.Get().Pools)
+func (d *ResourcePoolStatusRequestStatusDie) Pools() *PoolStatusItems {
+	return &PoolStatusItems{ListBase: diefields.ListOf(d, &resourcePoolStatusRequestStatusFields, 1)}
 }
 
 // conditions provide information about the state of the request.
@@ -1508,22 +2428,24 @@ func (d *ResourcePoolStatusRequestStatusDie) Pools() *diefields.List[PoolStatus,
 // - "Failed": True when the request could not be processed
 // - "WaitingForPools": True while the controller waits for incomplete pools
 func (d *ResourcePoolStatusRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, resourcePoolStatusRequestStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &resourcePoolStatusRequestStatusFields, 2)}
 }
 
 // poolCount is the total number of pools that matched the filter criteria,
 // regardless of truncation. This helps users understand how many pools exist
 // even when the response is truncated. A value of 0 means no pools matched
 // the filter criteria.
-func (d *ResourcePoolStatusRequestStatusDieMut) PoolCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, resourcePoolStatusRequestStatusFields.Get().PoolCount)
+func (d *ResourcePoolStatusRequestStatusDieMut) PoolCount() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolStatusRequestStatusFields, 0)
+	return v
 }
 
 // pools contains the first `spec.limit` matching pools, sorted by driver
 // then pool name. If `len(pools) < poolCount`, the list was truncated.
 // When omitted, no pools matched the request filters.
-func (d *ResourcePoolStatusRequestStatusDieMut) Pools() *diefields.ListMut[PoolStatus, *PoolStatusDie, *PoolStatusDieMut] {
-	return diefields.ListMutOf(d, resourcePoolStatusRequestStatusFields.Get().Pools)
+func (d *ResourcePoolStatusRequestStatusDieMut) Pools() *PoolStatusItemsMut {
+	return &PoolStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &resourcePoolStatusRequestStatusFields, 1)}
 }
 
 // conditions provide information about the state of the request.
@@ -1536,7 +2458,7 @@ func (d *ResourcePoolStatusRequestStatusDieMut) Pools() *diefields.ListMut[PoolS
 // - "Failed": True when the request could not be processed
 // - "WaitingForPools": True while the controller waits for incomplete pools
 func (d *ResourcePoolStatusRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, resourcePoolStatusRequestStatusFields.Get().Conditions)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &resourcePoolStatusRequestStatusFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1548,7 +2470,7 @@ func (d *ResourcePoolStatusRequestStatusDieMut) Conditions() *diemetav1.Conditio
 // ShareableCapacityStatusDie is immutable: it reads.
 // [ShareableCapacityStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ShareableCapacityStatusDie struct {
-	diebase.DieBase[*ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]
+	diebase.DieBase[*ShareableCapacityStatus, *ShareableCapacityStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1556,77 +2478,136 @@ type ShareableCapacityStatusDie struct {
 
 // ShareableCapacityStatusDieMut is the mutable die of [ShareableCapacityStatus]: see [ShareableCapacityStatusDie].
 type ShareableCapacityStatusDieMut struct {
-	diebase.DieMutBase[*ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]
+	diebase.DieMutBase[*ShareableCapacityStatus, *ShareableCapacityStatusDie]
 }
 
-func (*ShareableCapacityStatusDie) DieFrom(b diebase.DieBase[*ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]) *ShareableCapacityStatusDie {
-	return &ShareableCapacityStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ShareableCapacityStatusDie) DieStamp(fn func(m *ShareableCapacityStatusDieMut)) *ShareableCapacityStatusDie {
+	m, out := new(ShareableCapacityStatusDieMut), new(ShareableCapacityStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ShareableCapacityStatusDieMut) DieFrom(b diebase.DieMutBase[*ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]) *ShareableCapacityStatusDieMut {
-	return &ShareableCapacityStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ShareableCapacityStatusDie) DieMutable() *ShareableCapacityStatusDieMut {
+	m := new(ShareableCapacityStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ShareableCapacityStatusBlank = diebase.Blank[ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type shareableCapacityStatusFieldsTable struct {
-	Name      diefields.Field[*ShareableCapacityStatus, string]
-	Total     diefields.Field[*ShareableCapacityStatus, *resource.Quantity]
-	Consumed  diefields.Field[*ShareableCapacityStatus, *resource.Quantity]
-	Available diefields.Field[*ShareableCapacityStatus, *resource.Quantity]
+// Equal reports whether two dies have the same value and intent.
+func (d *ShareableCapacityStatusDie) Equal(o *ShareableCapacityStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var shareableCapacityStatusFields = &diefields.Table[*shareableCapacityStatusFieldsTable]{Build: func() (f *shareableCapacityStatusFieldsTable) {
-	f = new(shareableCapacityStatusFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ShareableCapacityStatus, string]("name")
-	f.Total = diefields.NewField[*ShareableCapacityStatus, *resource.Quantity]("total")
-	f.Consumed = diefields.NewField[*ShareableCapacityStatus, *resource.Quantity]("consumed")
-	f.Available = diefields.NewField[*ShareableCapacityStatus, *resource.Quantity]("available")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *ShareableCapacityStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ShareableCapacityStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ShareableCapacityStatusDie) DieValue(*ShareableCapacityStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ShareableCapacityStatusDieMut) DieStamp(fn func(m *ShareableCapacityStatusDieMut)) *ShareableCapacityStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ShareableCapacityStatusDieMut) DieReadOnly() *ShareableCapacityStatusDie {
+	out := new(ShareableCapacityStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ShareableCapacityStatusDieMut) Equal(o *ShareableCapacityStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ShareableCapacityStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ShareableCapacityStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ShareableCapacityStatusDieMut) DieValue(*ShareableCapacityStatus) {}
+
+var ShareableCapacityStatusBlank = diebase.BlankOf(new(ShareableCapacityStatusDie), nil)
+
+var shareableCapacityStatusFields = diefields.Table{Of: (*ShareableCapacityStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "total", Type: (**resource.Quantity)(nil)},
+	{Wire: "consumed", Type: (**resource.Quantity)(nil)},
+	{Wire: "available", Type: (**resource.Quantity)(nil)},
 }}
 
 // name is the capacity name.
-func (d *ShareableCapacityStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, shareableCapacityStatusFields.Get().Name)
+func (d *ShareableCapacityStatusDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &shareableCapacityStatusFields, 0)
+	return v
 }
 
 // total is the sum of this capacity across shareable devices in the pool.
-func (d *ShareableCapacityStatusDie) Total() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, shareableCapacityStatusFields.Get().Total)
+func (d *ShareableCapacityStatusDie) Total() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &shareableCapacityStatusFields, 1)
+	return v
 }
 
 // consumed is the amount drawn by current allocations.
-func (d *ShareableCapacityStatusDie) Consumed() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, shareableCapacityStatusFields.Get().Consumed)
+func (d *ShareableCapacityStatusDie) Consumed() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &shareableCapacityStatusFields, 2)
+	return v
 }
 
 // available is Total minus Consumed, never negative.
-func (d *ShareableCapacityStatusDie) Available() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, shareableCapacityStatusFields.Get().Available)
+func (d *ShareableCapacityStatusDie) Available() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &shareableCapacityStatusFields, 3)
+	return v
 }
 
 // name is the capacity name.
-func (d *ShareableCapacityStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, shareableCapacityStatusFields.Get().Name)
+func (d *ShareableCapacityStatusDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &shareableCapacityStatusFields, 0)
+	return v
 }
 
 // total is the sum of this capacity across shareable devices in the pool.
-func (d *ShareableCapacityStatusDieMut) Total() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, shareableCapacityStatusFields.Get().Total)
+func (d *ShareableCapacityStatusDieMut) Total() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &shareableCapacityStatusFields, 1)
+	return v
 }
 
 // consumed is the amount drawn by current allocations.
-func (d *ShareableCapacityStatusDieMut) Consumed() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, shareableCapacityStatusFields.Get().Consumed)
+func (d *ShareableCapacityStatusDieMut) Consumed() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &shareableCapacityStatusFields, 2)
+	return v
 }
 
 // available is Total minus Consumed, never negative.
-func (d *ShareableCapacityStatusDieMut) Available() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, shareableCapacityStatusFields.Get().Available)
+func (d *ShareableCapacityStatusDieMut) Available() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &shareableCapacityStatusFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1638,7 +2619,7 @@ func (d *ShareableCapacityStatusDieMut) Available() diefields.OptionalMut[resour
 // ShareableSummaryStatusDie is immutable: it reads.
 // [ShareableSummaryStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ShareableSummaryStatusDie struct {
-	diebase.DieBase[*ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]
+	diebase.DieBase[*ShareableSummaryStatus, *ShareableSummaryStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1646,73 +2627,125 @@ type ShareableSummaryStatusDie struct {
 
 // ShareableSummaryStatusDieMut is the mutable die of [ShareableSummaryStatus]: see [ShareableSummaryStatusDie].
 type ShareableSummaryStatusDieMut struct {
-	diebase.DieMutBase[*ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]
+	diebase.DieMutBase[*ShareableSummaryStatus, *ShareableSummaryStatusDie]
 }
 
-func (*ShareableSummaryStatusDie) DieFrom(b diebase.DieBase[*ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]) *ShareableSummaryStatusDie {
-	return &ShareableSummaryStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ShareableSummaryStatusDie) DieStamp(fn func(m *ShareableSummaryStatusDieMut)) *ShareableSummaryStatusDie {
+	m, out := new(ShareableSummaryStatusDieMut), new(ShareableSummaryStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ShareableSummaryStatusDieMut) DieFrom(b diebase.DieMutBase[*ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]) *ShareableSummaryStatusDieMut {
-	return &ShareableSummaryStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ShareableSummaryStatusDie) DieMutable() *ShareableSummaryStatusDieMut {
+	m := new(ShareableSummaryStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ShareableSummaryStatusBlank = diebase.Blank[ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type shareableSummaryStatusFieldsTable struct {
-	FullyAvailableDevices     diefields.Field[*ShareableSummaryStatus, *int32]
-	PartiallyAvailableDevices diefields.Field[*ShareableSummaryStatus, *int32]
-	Capacity                  diefields.ListField[*ShareableSummaryStatus, ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]
+// Equal reports whether two dies have the same value and intent.
+func (d *ShareableSummaryStatusDie) Equal(o *ShareableSummaryStatusDie) bool {
+	return diebase.Equal(d, o)
 }
 
-var shareableSummaryStatusFields = &diefields.Table[*shareableSummaryStatusFieldsTable]{Build: func() (f *shareableSummaryStatusFieldsTable) {
-	f = new(shareableSummaryStatusFieldsTable)
-	_ = annotated
-	f.FullyAvailableDevices = diefields.NewField[*ShareableSummaryStatus, *int32]("fullyAvailableDevices")
-	f.PartiallyAvailableDevices = diefields.NewField[*ShareableSummaryStatus, *int32]("partiallyAvailableDevices")
-	f.Capacity = diefields.NewList[*ShareableSummaryStatus, ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]("capacity")
-	return
+// MarshalJSON encodes the current value as its presence says.
+func (d *ShareableSummaryStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ShareableSummaryStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ShareableSummaryStatusDie) DieValue(*ShareableSummaryStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ShareableSummaryStatusDieMut) DieStamp(fn func(m *ShareableSummaryStatusDieMut)) *ShareableSummaryStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ShareableSummaryStatusDieMut) DieReadOnly() *ShareableSummaryStatusDie {
+	out := new(ShareableSummaryStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ShareableSummaryStatusDieMut) Equal(o *ShareableSummaryStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ShareableSummaryStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ShareableSummaryStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ShareableSummaryStatusDieMut) DieValue(*ShareableSummaryStatus) {}
+
+var ShareableSummaryStatusBlank = diebase.BlankOf(new(ShareableSummaryStatusDie), nil)
+
+var shareableSummaryStatusFields = diefields.Table{Of: (*ShareableSummaryStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "fullyAvailableDevices", Type: (**int32)(nil)},
+	{Wire: "partiallyAvailableDevices", Type: (**int32)(nil)},
+	{Wire: "capacity", Kind: diefields.Items, Type: (*ShareableCapacityStatus)(nil), Die: (*ShareableCapacityStatusDie)(nil), DieMut: (*ShareableCapacityStatusDieMut)(nil)},
 }}
 
 // fullyAvailableDevices is the number of shareable devices with no
 // allocation other than for admin access.
-func (d *ShareableSummaryStatusDie) FullyAvailableDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, shareableSummaryStatusFields.Get().FullyAvailableDevices)
+func (d *ShareableSummaryStatusDie) FullyAvailableDevices() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &shareableSummaryStatusFields, 0)
+	return v
 }
 
 // partiallyAvailableDevices is the number of shareable devices with at
 // least one allocation other than for admin access, regardless of
 // remaining capacity.
-func (d *ShareableSummaryStatusDie) PartiallyAvailableDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, shareableSummaryStatusFields.Get().PartiallyAvailableDevices)
+func (d *ShareableSummaryStatusDie) PartiallyAvailableDevices() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &shareableSummaryStatusFields, 1)
+	return v
 }
 
 // capacity reports aggregate total, consumed, and available amounts per
 // shareable capacity key across the pool.
-func (d *ShareableSummaryStatusDie) Capacity() *diefields.List[ShareableCapacityStatus, *ShareableCapacityStatusDie] {
-	return diefields.ListOf(d, shareableSummaryStatusFields.Get().Capacity)
+func (d *ShareableSummaryStatusDie) Capacity() *ShareableCapacityStatusItems {
+	return &ShareableCapacityStatusItems{ListBase: diefields.ListOf(d, &shareableSummaryStatusFields, 2)}
 }
 
 // fullyAvailableDevices is the number of shareable devices with no
 // allocation other than for admin access.
-func (d *ShareableSummaryStatusDieMut) FullyAvailableDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, shareableSummaryStatusFields.Get().FullyAvailableDevices)
+func (d *ShareableSummaryStatusDieMut) FullyAvailableDevices() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &shareableSummaryStatusFields, 0)
+	return v
 }
 
 // partiallyAvailableDevices is the number of shareable devices with at
 // least one allocation other than for admin access, regardless of
 // remaining capacity.
-func (d *ShareableSummaryStatusDieMut) PartiallyAvailableDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, shareableSummaryStatusFields.Get().PartiallyAvailableDevices)
+func (d *ShareableSummaryStatusDieMut) PartiallyAvailableDevices() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &shareableSummaryStatusFields, 1)
+	return v
 }
 
 // capacity reports aggregate total, consumed, and available amounts per
 // shareable capacity key across the pool.
-func (d *ShareableSummaryStatusDieMut) Capacity() *diefields.ListMut[ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut] {
-	return diefields.ListMutOf(d, shareableSummaryStatusFields.Get().Capacity)
+func (d *ShareableSummaryStatusDieMut) Capacity() *ShareableCapacityStatusItemsMut {
+	return &ShareableCapacityStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &shareableSummaryStatusFields, 2)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1764,6 +2797,366 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"DeviceTaintRule":           {Plural: "devicetaintrules", Singular: "devicetaintrule", Subresources: []string{"status"}},
 	"ResourcePoolStatusRequest": {Plural: "resourcepoolstatusrequests", Singular: "resourcepoolstatusrequest", Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PartitionTypeStatusItems is the handle of a list of PartitionTypeStatus elements of an immutable die: see
+// [diefields.List].
+type PartitionTypeStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PartitionTypeStatusItems) DieValue(*[]PartitionTypeStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PartitionTypeStatusItems) Get() []PartitionTypeStatus {
+	return diefields.ListValue(&l.ListBase).([]PartitionTypeStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PartitionTypeStatusItems) Lookup() ([]PartitionTypeStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PartitionTypeStatusItems) At(i int) *PartitionTypeStatusDie {
+	d := new(PartitionTypeStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PartitionTypeStatusItems) All() iter.Seq2[int, *PartitionTypeStatusDie] {
+	return func(yield func(int, *PartitionTypeStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PartitionTypeStatusItemsMut is the handle of a list of PartitionTypeStatus elements of a mutable die: see
+// [diefields.ListMut].
+type PartitionTypeStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PartitionTypeStatusItemsMut) DieValue(*[]PartitionTypeStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PartitionTypeStatusItemsMut) Get() []PartitionTypeStatus {
+	return diefields.ListValue(&l.ListBase).([]PartitionTypeStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PartitionTypeStatusItemsMut) Lookup() ([]PartitionTypeStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PartitionTypeStatusItemsMut) At(i int) *PartitionTypeStatusDieMut {
+	d := new(PartitionTypeStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PartitionTypeStatusItemsMut) All() iter.Seq2[int, *PartitionTypeStatusDieMut] {
+	return func(yield func(int, *PartitionTypeStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PartitionTypeStatusItemsMut) DieReadOnly() *PartitionTypeStatusItems {
+	return &PartitionTypeStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PartitionTypeStatusItemsMut) Set(items ...diebase.LocatedAs[PartitionTypeStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PartitionTypeStatusItemsMut) SetValue(items ...PartitionTypeStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PartitionTypeStatusItemsMut) Append(items ...diebase.LocatedAs[PartitionTypeStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PartitionTypeStatusItemsMut) AppendValue(items ...PartitionTypeStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PartitionTypeStatusItemsMut) Replace(src diebase.LocatedAs[[]PartitionTypeStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PoolStatusItems is the handle of a list of PoolStatus elements of an immutable die: see
+// [diefields.List].
+type PoolStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PoolStatusItems) DieValue(*[]PoolStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PoolStatusItems) Get() []PoolStatus { return diefields.ListValue(&l.ListBase).([]PoolStatus) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PoolStatusItems) Lookup() ([]PoolStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PoolStatusItems) At(i int) *PoolStatusDie {
+	d := new(PoolStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PoolStatusItems) All() iter.Seq2[int, *PoolStatusDie] {
+	return func(yield func(int, *PoolStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PoolStatusItemsMut is the handle of a list of PoolStatus elements of a mutable die: see
+// [diefields.ListMut].
+type PoolStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PoolStatusItemsMut) DieValue(*[]PoolStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PoolStatusItemsMut) Get() []PoolStatus {
+	return diefields.ListValue(&l.ListBase).([]PoolStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PoolStatusItemsMut) Lookup() ([]PoolStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PoolStatusItemsMut) At(i int) *PoolStatusDieMut {
+	d := new(PoolStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PoolStatusItemsMut) All() iter.Seq2[int, *PoolStatusDieMut] {
+	return func(yield func(int, *PoolStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PoolStatusItemsMut) DieReadOnly() *PoolStatusItems {
+	return &PoolStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PoolStatusItemsMut) Set(items ...diebase.LocatedAs[PoolStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PoolStatusItemsMut) SetValue(items ...PoolStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PoolStatusItemsMut) Append(items ...diebase.LocatedAs[PoolStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PoolStatusItemsMut) AppendValue(items ...PoolStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PoolStatusItemsMut) Replace(src diebase.LocatedAs[[]PoolStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ShareableCapacityStatusItems is the handle of a list of ShareableCapacityStatus elements of an immutable die: see
+// [diefields.List].
+type ShareableCapacityStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ShareableCapacityStatusItems) DieValue(*[]ShareableCapacityStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ShareableCapacityStatusItems) Get() []ShareableCapacityStatus {
+	return diefields.ListValue(&l.ListBase).([]ShareableCapacityStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ShareableCapacityStatusItems) Lookup() ([]ShareableCapacityStatus, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *ShareableCapacityStatusItems) At(i int) *ShareableCapacityStatusDie {
+	d := new(ShareableCapacityStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ShareableCapacityStatusItems) All() iter.Seq2[int, *ShareableCapacityStatusDie] {
+	return func(yield func(int, *ShareableCapacityStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ShareableCapacityStatusItemsMut is the handle of a list of ShareableCapacityStatus elements of a mutable die: see
+// [diefields.ListMut].
+type ShareableCapacityStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ShareableCapacityStatusItemsMut) DieValue(*[]ShareableCapacityStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ShareableCapacityStatusItemsMut) Get() []ShareableCapacityStatus {
+	return diefields.ListValue(&l.ListBase).([]ShareableCapacityStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ShareableCapacityStatusItemsMut) Lookup() ([]ShareableCapacityStatus, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *ShareableCapacityStatusItemsMut) At(i int) *ShareableCapacityStatusDieMut {
+	d := new(ShareableCapacityStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ShareableCapacityStatusItemsMut) All() iter.Seq2[int, *ShareableCapacityStatusDieMut] {
+	return func(yield func(int, *ShareableCapacityStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ShareableCapacityStatusItemsMut) DieReadOnly() *ShareableCapacityStatusItems {
+	return &ShareableCapacityStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ShareableCapacityStatusItemsMut) Set(items ...diebase.LocatedAs[ShareableCapacityStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ShareableCapacityStatusItemsMut) SetValue(items ...ShareableCapacityStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ShareableCapacityStatusItemsMut) Append(items ...diebase.LocatedAs[ShareableCapacityStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ShareableCapacityStatusItemsMut) AppendValue(items ...ShareableCapacityStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ShareableCapacityStatusItemsMut) Replace(src diebase.LocatedAs[[]ShareableCapacityStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceTaintEffectValue is the handle of a leaf of type DeviceTaintEffect of an immutable die: see
+// [diefields.Value].
+type DeviceTaintEffectValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceTaintEffectValue) DieValue(*DeviceTaintEffect) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceTaintEffectValue) Get() DeviceTaintEffect {
+	return diefields.ReadValue(&v.ValueBase).(DeviceTaintEffect)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceTaintEffectValue) Lookup() (DeviceTaintEffect, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceTaintEffectValueMut is the handle of a leaf of type DeviceTaintEffect of a mutable die: see
+// [diefields.ValueMut].
+type DeviceTaintEffectValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceTaintEffectValueMut) DieValue(*DeviceTaintEffect) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceTaintEffectValueMut) Get() DeviceTaintEffect {
+	return diefields.ReadValue(&v.ValueBase).(DeviceTaintEffect)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceTaintEffectValueMut) Lookup() (DeviceTaintEffect, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DeviceTaintEffectValueMut) DieReadOnly() *DeviceTaintEffectValue {
+	return &DeviceTaintEffectValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DeviceTaintEffectValueMut) Set(x DeviceTaintEffect) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DeviceTaintEffectValueMut) Replace(src diebase.LocatedAs[DeviceTaintEffect]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -1848,19 +3241,19 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/resource/v1alpha3",
 	},
 	Tables: func() {
-		cELDeviceSelectorFields.Get()
-		deviceSelectorFields.Get()
-		deviceTaintFields.Get()
-		deviceTaintRuleFields.Get()
-		deviceTaintRuleSpecFields.Get()
-		deviceTaintRuleStatusFields.Get()
-		deviceTaintSelectorFields.Get()
-		partitionTypeStatusFields.Get()
-		poolStatusFields.Get()
-		resourcePoolStatusRequestFields.Get()
-		resourcePoolStatusRequestSpecFields.Get()
-		resourcePoolStatusRequestStatusFields.Get()
-		shareableCapacityStatusFields.Get()
-		shareableSummaryStatusFields.Get()
+		cELDeviceSelectorFields.Build()
+		deviceSelectorFields.Build()
+		deviceTaintFields.Build()
+		deviceTaintRuleFields.Build()
+		deviceTaintRuleSpecFields.Build()
+		deviceTaintRuleStatusFields.Build()
+		deviceTaintSelectorFields.Build()
+		partitionTypeStatusFields.Build()
+		poolStatusFields.Build()
+		resourcePoolStatusRequestFields.Build()
+		resourcePoolStatusRequestSpecFields.Build()
+		resourcePoolStatusRequestStatusFields.Build()
+		shareableCapacityStatusFields.Build()
+		shareableSummaryStatusFields.Build()
 	},
 })

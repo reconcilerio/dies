@@ -21,9 +21,11 @@ limitations under the License.
 package ovens
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -40,7 +42,7 @@ import (
 // OvenDie is immutable: it reads.
 // [OvenDieMut], its mutable die, also writes, as DieStamp passes it.
 type OvenDie struct {
-	diebase.DieObjectBase[*Oven, *OvenDie, *OvenDieMut]
+	diebase.DieBase[*Oven, *OvenDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,37 +50,190 @@ type OvenDie struct {
 
 // OvenDieMut is the mutable die of [Oven]: see [OvenDie].
 type OvenDieMut struct {
-	diebase.DieObjectMutBase[*Oven, *OvenDie, *OvenDieMut]
+	diebase.DieMutBase[*Oven, *OvenDie]
 }
 
-func (*OvenDie) DieFrom(b diebase.DieBase[*Oven, *OvenDie, *OvenDieMut]) *OvenDie {
-	return &OvenDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *OvenDie) DieStamp(fn func(m *OvenDieMut)) *OvenDie {
+	m, out := new(OvenDieMut), new(OvenDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*OvenDieMut) DieFrom(b diebase.DieMutBase[*Oven, *OvenDie, *OvenDieMut]) *OvenDieMut {
-	return &OvenDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *OvenDie) DieMutable() *OvenDieMut {
+	m := new(OvenDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var OvenBlank = diebase.BlankOf[Oven, *OvenDie, *OvenDieMut](Oven{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Oven"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *OvenDie) Equal(o *OvenDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *OvenDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ovenFieldsTable struct {
-	Kind       diefields.Field[*Oven, string]
-	APIVersion diefields.Field[*Oven, string]
-	Metadata   diefields.Struct[*Oven, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Oven, *OvenSpecDie, *OvenSpecDieMut]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *OvenDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *OvenDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *OvenDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *OvenDie) GetObjectMeta() metav1.Object { return d }
+func (d *OvenDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *OvenDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *OvenDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *OvenDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *OvenDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *OvenDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *OvenDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *OvenDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *OvenDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *OvenDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *OvenDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *OvenDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *OvenDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *OvenDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *OvenDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *OvenDie) SetCreationTimestamp(v metav1.Time) { diebase.MetadataOf(d).SetCreationTimestamp(v) }
+func (d *OvenDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *OvenDie) SetDeletionTimestamp(v *metav1.Time) { diebase.MetadataOf(d).SetDeletionTimestamp(v) }
+func (d *OvenDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *OvenDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *OvenDie) GetLabels() map[string]string       { return diebase.MetadataOf(d).GetLabels() }
+func (d *OvenDie) SetLabels(v map[string]string)      { diebase.MetadataOf(d).SetLabels(v) }
+func (d *OvenDie) GetAnnotations() map[string]string  { return diebase.MetadataOf(d).GetAnnotations() }
+func (d *OvenDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *OvenDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *OvenDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *OvenDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *OvenDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *OvenDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *OvenDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
-var ovenFields = &diefields.Table[*ovenFieldsTable]{Build: func() (f *ovenFieldsTable) {
-	f = new(ovenFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Oven, string]("kind")
-	f.APIVersion = diefields.NewField[*Oven, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Oven, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Oven, *OvenSpecDie, *OvenSpecDieMut]("spec")
-	return
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OvenDie) DieValue(*Oven) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *OvenDieMut) DieStamp(fn func(m *OvenDieMut)) *OvenDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *OvenDieMut) DieReadOnly() *OvenDie {
+	out := new(OvenDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *OvenDieMut) Equal(o *OvenDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OvenDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *OvenDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *OvenDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *OvenDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *OvenDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *OvenDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *OvenDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *OvenDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *OvenDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *OvenDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *OvenDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *OvenDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *OvenDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *OvenDieMut) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *OvenDieMut) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *OvenDieMut) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *OvenDieMut) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *OvenDieMut) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *OvenDieMut) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *OvenDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *OvenDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *OvenDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *OvenDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *OvenDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *OvenDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *OvenDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *OvenDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *OvenDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *OvenDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *OvenDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *OvenDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *OvenDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *OvenDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *OvenDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *OvenDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OvenDieMut) DieValue(*Oven) {}
+
+var OvenBlank = diebase.BlankOf(new(OvenDie), Oven{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Oven"}})
+
+var ovenFields = diefields.Table{Of: (*Oven)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*OvenSpecDie)(nil), DieMut: (*OvenSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -86,44 +241,56 @@ var ovenFields = &diefields.Table[*ovenFieldsTable]{Build: func() (f *ovenFields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *OvenDie) Kind() diefields.Value[string] { return diefields.ValueOf(d, ovenFields.Get().Kind) }
+func (d *OvenDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ovenFields, 0)
+	return v
+}
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *OvenDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, ovenFields.Get().APIVersion)
+func (d *OvenDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ovenFields, 1)
+	return v
 }
 
 func (d *OvenDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, ovenFields.Get().Metadata)
+	return diefields.Child(d, &ovenFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *OvenDie) Spec() *OvenSpecDie { return diefields.Child(d, ovenFields.Get().Spec) }
+func (d *OvenDie) Spec() *OvenSpecDie { return diefields.Child(d, &ovenFields, 3).(*OvenSpecDie) }
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *OvenDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ovenFields.Get().Kind)
+func (d *OvenDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ovenFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *OvenDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ovenFields.Get().APIVersion)
+func (d *OvenDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ovenFields, 1)
+	return v
 }
 
 func (d *OvenDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, ovenFields.Get().Metadata)
+	return diefields.ChildMut(d, &ovenFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
-func (d *OvenDieMut) Spec() *OvenSpecDieMut { return diefields.ChildMut(d, ovenFields.Get().Spec) }
+func (d *OvenDieMut) Spec() *OvenSpecDieMut {
+	return diefields.ChildMut(d, &ovenFields, 3).(*OvenSpecDieMut)
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -133,7 +300,7 @@ func (d *OvenDieMut) Spec() *OvenSpecDieMut { return diefields.ChildMut(d, ovenF
 // OvenSpecDie is immutable: it reads.
 // [OvenSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type OvenSpecDie struct {
-	diebase.DieBase[*OvenSpec, *OvenSpecDie, *OvenSpecDieMut]
+	diebase.DieBase[*OvenSpec, *OvenSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -141,53 +308,96 @@ type OvenSpecDie struct {
 
 // OvenSpecDieMut is the mutable die of [OvenSpec]: see [OvenSpecDie].
 type OvenSpecDieMut struct {
-	diebase.DieMutBase[*OvenSpec, *OvenSpecDie, *OvenSpecDieMut]
+	diebase.DieMutBase[*OvenSpec, *OvenSpecDie]
 }
 
-func (*OvenSpecDie) DieFrom(b diebase.DieBase[*OvenSpec, *OvenSpecDie, *OvenSpecDieMut]) *OvenSpecDie {
-	return &OvenSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *OvenSpecDie) DieStamp(fn func(m *OvenSpecDieMut)) *OvenSpecDie {
+	m, out := new(OvenSpecDieMut), new(OvenSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*OvenSpecDieMut) DieFrom(b diebase.DieMutBase[*OvenSpec, *OvenSpecDie, *OvenSpecDieMut]) *OvenSpecDieMut {
-	return &OvenSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *OvenSpecDie) DieMutable() *OvenSpecDieMut {
+	m := new(OvenSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var OvenSpecBlank = diebase.Blank[OvenSpec, *OvenSpecDie, *OvenSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *OvenSpecDie) Equal(o *OvenSpecDie) bool { return diebase.Equal(d, o) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// MarshalJSON encodes the current value as its presence says.
+func (d *OvenSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 
-type ovenSpecFieldsTable struct {
-	Temperature diefields.Field[*OvenSpec, int32]
-	Racks       diefields.ListMapField[*OvenSpec, Rack, *RackDie, *RackDieMut, int32]
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *OvenSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OvenSpecDie) DieValue(*OvenSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *OvenSpecDieMut) DieStamp(fn func(m *OvenSpecDieMut)) *OvenSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
 
-var ovenSpecFields = &diefields.Table[*ovenSpecFieldsTable]{Build: func() (f *ovenSpecFieldsTable) {
-	f = new(ovenSpecFieldsTable)
-	_ = annotated
-	f.Temperature = diefields.NewField[*OvenSpec, int32]("temperature")
-	f.Racks = diefields.NewListMap[*OvenSpec, Rack, *RackDie, *RackDieMut]("racks", func(k int32) []any { return []any{k} }, func(e Rack) int32 { return e.Level })
-	return
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *OvenSpecDieMut) DieReadOnly() *OvenSpecDie {
+	out := new(OvenSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *OvenSpecDieMut) Equal(o *OvenSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OvenSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *OvenSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OvenSpecDieMut) DieValue(*OvenSpec) {}
+
+var OvenSpecBlank = diebase.BlankOf(new(OvenSpecDie), nil)
+
+var ovenSpecFields = diefields.Table{Of: (*OvenSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "temperature", Type: (*int32)(nil)},
+	{Wire: "racks", Kind: diefields.KeyedBy, Type: (*Rack)(nil), Die: (*RackDie)(nil), DieMut: (*RackDieMut)(nil)},
 }}
 
 // Temperature in Celsius.
-func (d *OvenSpecDie) Temperature() diefields.Value[int32] {
-	return diefields.ValueOf(d, ovenSpecFields.Get().Temperature)
+func (d *OvenSpecDie) Temperature() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &ovenSpecFields, 0)
+	return v
 }
 
 // Racks, each at a level, which tells them apart: the library doesn't
 // say so with a marker.
-func (d *OvenSpecDie) Racks() *RackListMap { return diefields.ListMapOf(d, ovenSpecFields.Get().Racks) }
+func (d *OvenSpecDie) Racks() *RackListMap {
+	return &RackListMap{ListMapBase: diefields.ListMapOf(d, &ovenSpecFields, 1)}
+}
 
 // Temperature in Celsius.
-func (d *OvenSpecDieMut) Temperature() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, ovenSpecFields.Get().Temperature)
+func (d *OvenSpecDieMut) Temperature() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ovenSpecFields, 0)
+	return v
 }
 
 // Racks, each at a level, which tells them apart: the library doesn't
 // say so with a marker.
 func (d *OvenSpecDieMut) Racks() *RackListMapMut {
-	return diefields.ListMapMutOf(d, ovenSpecFields.Get().Racks)
+	return &RackListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &ovenSpecFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -198,7 +408,7 @@ func (d *OvenSpecDieMut) Racks() *RackListMapMut {
 // RackDie is immutable: it reads.
 // [RackDieMut], its mutable die, also writes, as DieStamp passes it.
 type RackDie struct {
-	diebase.DieBase[*Rack, *RackDie, *RackDieMut]
+	diebase.DieBase[*Rack, *RackDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -206,43 +416,94 @@ type RackDie struct {
 
 // RackDieMut is the mutable die of [Rack]: see [RackDie].
 type RackDieMut struct {
-	diebase.DieMutBase[*Rack, *RackDie, *RackDieMut]
+	diebase.DieMutBase[*Rack, *RackDie]
 }
 
-func (*RackDie) DieFrom(b diebase.DieBase[*Rack, *RackDie, *RackDieMut]) *RackDie { return &RackDie{b} }
-
-func (*RackDieMut) DieFrom(b diebase.DieMutBase[*Rack, *RackDie, *RackDieMut]) *RackDieMut {
-	return &RackDieMut{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RackDie) DieStamp(fn func(m *RackDieMut)) *RackDie {
+	m, out := new(RackDieMut), new(RackDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-var RackBlank = diebase.Blank[Rack, *RackDie, *RackDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type rackFieldsTable struct {
-	Level diefields.Field[*Rack, int32]
-	Dish  diefields.Field[*Rack, string]
+// DieMutable returns a mutable copy of the die.
+func (d *RackDie) DieMutable() *RackDieMut {
+	m := new(RackDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var rackFields = &diefields.Table[*rackFieldsTable]{Build: func() (f *rackFieldsTable) {
-	f = new(rackFieldsTable)
-	_ = annotated
-	f.Level = diefields.NewField[*Rack, int32]("level")
-	f.Dish = diefields.NewField[*Rack, string]("dish")
-	return
+// Equal reports whether two dies have the same value and intent.
+func (d *RackDie) Equal(o *RackDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RackDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RackDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RackDie) DieValue(*Rack) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RackDieMut) DieStamp(fn func(m *RackDieMut)) *RackDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RackDieMut) DieReadOnly() *RackDie {
+	out := new(RackDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RackDieMut) Equal(o *RackDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RackDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RackDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RackDieMut) DieValue(*Rack) {}
+
+var RackBlank = diebase.BlankOf(new(RackDie), nil)
+
+var rackFields = diefields.Table{Of: (*Rack)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "level", Type: (*int32)(nil)},
+	{Wire: "dish", Type: (*string)(nil)},
 }}
 
-func (d *RackDie) Level() diefields.Value[int32] { return diefields.ValueOf(d, rackFields.Get().Level) }
-
-func (d *RackDie) Dish() diefields.Value[string] { return diefields.ValueOf(d, rackFields.Get().Dish) }
-
-func (d *RackDieMut) Level() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, rackFields.Get().Level)
+func (d *RackDie) Level() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &rackFields, 0)
+	return v
 }
 
-func (d *RackDieMut) Dish() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, rackFields.Get().Dish)
+func (d *RackDie) Dish() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rackFields, 1)
+	return v
+}
+
+func (d *RackDieMut) Level() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rackFields, 0)
+	return v
+}
+
+func (d *RackDieMut) Dish() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rackFields, 1)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -284,11 +545,124 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Oven": {Plural: "ovens", Singular: "oven", Namespaced: true},
 })
 
-// RackListMap is the list map of an immutable die's Rack elements, keyed by level.
-type RackListMap = diefields.ListMap[Rack, *RackDie, int32]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// RackListMapMut is the list map of a mutable die's Rack elements, keyed by level.
-type RackListMapMut = diefields.ListMapMut[Rack, *RackDie, *RackDieMut, int32]
+// RackListMap is the list map of an immutable die's Rack elements, keyed
+// by level: see [diefields.ListMap].
+type RackListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*RackListMap) DieValue(*[]Rack) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *RackListMap) Get() []Rack { return diefields.ListMapValue(&l.ListMapBase).([]Rack) }
+
+// At returns the element with key k, which its die's first write creates.
+func (l *RackListMap) At(k int32) *RackDie {
+	d := new(RackDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *RackListMap) Has(k int32) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *RackListMap) Lookup(k int32) (*RackDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *RackListMap) Keys() []int32 {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Rack)
+	keys := make([]int32, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Level
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *RackListMap) All() iter.Seq2[int32, *RackDie] {
+	return func(yield func(int32, *RackDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RackListMapMut is the list map of a mutable die's Rack elements, keyed
+// by level: see [diefields.ListMapMut].
+type RackListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*RackListMapMut) DieValue(*[]Rack) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *RackListMapMut) Get() []Rack { return diefields.ListMapValue(&l.ListMapBase).([]Rack) }
+
+// At returns the element with key k, which its die's first write creates.
+func (l *RackListMapMut) At(k int32) *RackDieMut {
+	d := new(RackDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *RackListMapMut) Has(k int32) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *RackListMapMut) Lookup(k int32) (*RackDieMut, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *RackListMapMut) Keys() []int32 {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Rack)
+	keys := make([]int32, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Level
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *RackListMapMut) All() iter.Seq2[int32, *RackDieMut] {
+	return func(yield func(int32, *RackDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *RackListMapMut) DieReadOnly() *RackListMap { return &RackListMap{ListMapBase: l.ListMapBase} }
+
+// Remove removes the element with key k.
+func (l *RackListMapMut) Remove(k int32) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *RackListMapMut) Set(c Rack) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *RackListMapMut) Replace(src diebase.LocatedAs[[]Rack]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *RackListMapMut) DieObserveEach(fn func(e *RackDieMut, c diebase.Change[*RackDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(RackDieMut), new(RackDie), new(RackDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*RackDie]{Before: before, After: after})
+	})
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
@@ -307,8 +681,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/course/kitchen",
 	},
 	Tables: func() {
-		ovenFields.Get()
-		ovenSpecFields.Get()
-		rackFields.Get()
+		ovenFields.Build()
+		ovenSpecFields.Build()
+		rackFields.Build()
 	},
 })

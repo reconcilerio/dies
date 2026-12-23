@@ -49,7 +49,7 @@ func Gauge() {
 
 	// an immutable copy keeps the intent, and is what's sent: watch it as
 	// m changes, and it doesn't
-	sent := m.DieImmutable()
+	sent := die.Immutable(m)
 	patch, err := die.ReleaseMergePatch(sent)
 	if err != nil {
 		panic(err)
@@ -62,14 +62,14 @@ func Gauge() {
 
 	// the server's Deployment changed meanwhile, from the value m was
 	// tared to: rebasing moves the intent onto it
-	latest := die.Base(m).DieRelease()
+	latest := die.Release(die.Base(m))
 	latest.Spec.Replicas = ptr.To[int32](8)
 	if err := die.Rebase(m, latest); err != nil {
 		panic(err)
 	}
 
 	// feeding starts over: the value is what's fed, without intent
-	if err := m.DieFeed(latest); err != nil {
+	if err := die.Feed(m, latest); err != nil {
 		panic(err)
 	}
 }

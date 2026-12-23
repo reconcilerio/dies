@@ -80,7 +80,7 @@ func TestLocalTypeDies(t *testing.T) {
 		"status": {"conditions": [{"type": "Ready", "status": "True"}]}
 	}`)
 
-	released := *w.DieRelease()
+	released := *die.Release(w)
 	if released.Spec.Ports[0].Port != 8080 {
 		t.Errorf("released %+v", released.Spec)
 	}
@@ -121,7 +121,7 @@ func TestRenamedAccessor(t *testing.T) {
 	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Spec().Match().Exact().Set(true)
 	})
-	if !w.Spec().Match().Exact().Get() || !w.DieRelease().Spec.Match.Equal {
+	if !w.Spec().Match().Exact().Get() || !die.Release(w).Spec.Match.Equal {
 		t.Errorf("exact match not set")
 	}
 	// Equal is still the die method
@@ -180,7 +180,7 @@ func TestDefaultAndValidate(t *testing.T) {
 
 	// by kubebuilder's convention, a field without omitempty is required:
 	// the package has kubebuilder's markers of custom resources
-	d, err := widgetv1.WidgetBlank.DieStampE(func(m *widgetv1.WidgetDieMut) error {
+	d, err := die.StampE(widgetv1.WidgetBlank, func(m *widgetv1.WidgetDieMut) error {
 		return die.FeedYAML(m, []byte(`
 spec:
   ports:
