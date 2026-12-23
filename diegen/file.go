@@ -46,24 +46,29 @@ var diePackages = map[string]string{}
 
 func init() {
 	for pkg, names := range map[string][]string{
-		"base":    {"DieBase", "DieMutBase", "ReleaseTo", "FeedFrom", "BlankOf", "CopyTo", "DeepCopy", "Equal", "Marshal", "MetadataOf", "ObjectKindOf", "ShareTo", "Stamp", "StampMut", "StampE", "StampMutE", "StampAtomic", "StampMutAtomic", "StampFuncs", "ObserveMut", "ObserveLocation", "ObserveAt", "Located", "Unmarshal", "DieOf", "DieMutOf", "Change", "LocatedAs"},
-		"fields":  {"DieTypedOf", "DieTypedMutOf", "DieObjectOf", "DieObjectMutOf", "Decl", "Leaf", "Struct", "Inline", "Items", "KeyedBy", "Entries", "LocateField", "ValueBase", "ValueMutBase", "OptionalMutBase", "ReadValue", "SetValue", "SetOptional", "ReplaceValue", "Child", "ChildMut", "ListMapOf", "ListMapMutOf", "ListMapBase", "ListMapMutBase", "ListMapValue", "ListMapKeyed", "ElemByKey", "HasKey", "RemoveKey", "SetByKey", "ReplaceListMap", "EachElem", "MapBase", "MapMutBase", "LocateMap", "ReadMap", "MapKeys", "ReadEntry", "HasEntry", "LocateEntry", "EachEntry", "SetEntry", "RemoveEntry", "ReplaceMap", "ListOf", "ListMutOf", "ListBase", "ListMutBase", "ListValue", "ElemAt", "ElemValueAt", "ElemValueMutAt", "SetElems", "SetElemValues", "AppendElems", "AppendElemValues", "ReplaceList", "MapSeq", "ReduceSeq", "FilterSeq", "FindSeq", "AnySeq", "EverySeq", "Table"},
-		"lists":   {"List", "NewList", "DieListOf"},
+		"base":    {"DieBase", "DieMutBase", "ReleaseTo", "FeedFrom", "BlankOf", "CopyTo", "DeepCopy", "Equal", "Marshal", "MetadataOf", "ObjectKindOf", "ShareTo", "Stamp", "StampMut", "StampE", "StampMutE", "StampAtomic", "StampMutAtomic", "StampFuncs", "ObserveMut", "ObserveLocation", "ObserveAt", "Unmarshal"},
+		"fields":  {"Decl", "Leaf", "Struct", "Inline", "Items", "KeyedBy", "Entries", "LocateField", "LocateFieldMut", "LocateOptionalMut", "ValueBase", "ValueMutBase", "OptionalMutBase", "ValueOfMut", "OptionalOfMut", "ValueOfOptional", "ReadValue", "SetValue", "SetOptional", "ReplaceValue", "Child", "ChildMut", "LocateListMap", "LocateListMapMut", "ListMapBase", "ListMapMutBase", "ListMapOfMut", "ListMapValue", "ListMapKeyed", "ElemByKey", "HasKey", "RemoveKey", "SetByKey", "ReplaceListMap", "EachElem", "MapBase", "MapMutBase", "MapOfMut", "LocateMap", "LocateMapMut", "ReadMap", "MapKeys", "ReadEntry", "HasEntry", "LocateEntry", "EachEntry", "SetEntry", "RemoveEntry", "ReplaceMap", "LocateList", "LocateListMut", "ListBase", "ListMutBase", "ListOfMut", "ListValue", "ElemAt", "LocateElem", "SetElems", "SetElemValues", "AppendElems", "AppendElemValues", "ReplaceList", "MapSeq", "ReduceSeq", "FilterSeq", "FindSeq", "AnySeq", "EverySeq", "Table"},
+		"lists":   {"NewList"},
 		"codegen": {"Register", "Package", "Annotate", "Object", "CheckManaged", "CheckList", "CheckRegistered", "CheckRegisteredCategories", "TypedBlank"},
 		// the root package, die
-		"": {"ApplyConfiguration", "ApplyConfigurationOf", "Scope", "Subresource"},
+		"": {"ApplyConfiguration", "ApplyConfigurationOf", "Scope", "Subresource", "StampFunc", "ObserveFunc", "Located", "LocatedAs", "Change", "DieOf", "DieMutOf", "DieTypedOf", "DieTypedMutOf", "DieObjectOf", "DieObjectMutOf", "DieListOf", "ElemPredicate", "ItemPredicate", "EntryPredicate", "Value", "ValueMut", "Optional", "OptionalMut", "List", "ListMut", "ListMap", "ListMapMut", "Map", "MapMut", "StringItems", "StringItemsMut", "StringMap", "StringMapMut"},
 	} {
 		for _, n := range names {
-			diePackages[n] = strings.TrimSuffix("reconciler.io/dies/v2/die/"+pkg, "/")
+			diePackages[n] = strings.TrimSuffix(diePackage+"/"+pkg, "/")
+		}
+	}
+	for _, l := range libraryLeaves {
+		for _, optional := range []bool{false, true} {
+			n := l.name + leafSuffix(optional)
+			diePackages[n], diePackages[n+"Mut"] = diePackage, diePackage
 		}
 	}
 }
 
-var dieName = regexp.MustCompile(`\bdie\.([A-Z][A-Za-z]*)\b`)
+var dieName = regexp.MustCompile(`\bdie\.([A-Z][A-Za-z0-9]*)\b`)
 
 // resolveDie rewrites the die API's names to their packages, importing them.
 func (f *file) resolveDie(src []byte) ([]byte, error) {
-	const root = "reconciler.io/dies/v2/die"
 	var err error
 	var usesRoot bool
 	out := dieName.ReplaceAllFunc(src, func(m []byte) []byte {
@@ -73,7 +78,7 @@ func (f *file) resolveDie(src []byte) ([]byte, error) {
 			err = fmt.Errorf("diegen: die.%s is not in the die API", name)
 			return m
 		}
-		if pkg == root {
+		if pkg == diePackage {
 			// the root package is imported as die, so its names stay
 			usesRoot = true
 			return m
@@ -81,9 +86,9 @@ func (f *file) resolveDie(src []byte) ([]byte, error) {
 		return []byte(f.use(pkg) + "." + name)
 	})
 	if usesRoot {
-		f.use(root)
+		f.use(diePackage)
 	} else {
-		delete(f.imports, root)
+		delete(f.imports, diePackage)
 		delete(f.aliases, "die")
 	}
 	return out, err
@@ -124,6 +129,18 @@ func (f *file) blank(importPath string) { f.blanks[importPath] = true }
 func (f *file) p(format string, args ...any) {
 	fmt.Fprintf(&f.buf, format, args...)
 	f.buf.WriteByte('\n')
+}
+
+// readBase is the expression of the base that a handle v, a type of the base
+// mutBase of a mutable die, or of the base of an immutable one, reads with.
+func readBase(v, base, mutBase string, mut bool) string {
+	switch {
+	case !mut:
+		return "(*die." + base + ")(" + v + ")"
+	case mutBase == "OptionalMutBase":
+		return "die.ValueOfOptional((*die.OptionalMutBase)(" + v + "))"
+	}
+	return "die." + strings.TrimSuffix(base, "Base") + "OfMut((*die." + mutBase + ")(" + v + "))"
 }
 
 func (f *file) doc(lines []string) {
@@ -238,7 +255,7 @@ func (f *file) write(dir, name string) error {
 		return err
 	}
 	if alias, ok := f.imports[f.self]; ok {
-		body = bytes.ReplaceAll(body, []byte(alias+"."), nil)
+		body = regexp.MustCompile(`\b`+alias+`\.([A-Z])`).ReplaceAll(body, []byte("$1"))
 		delete(f.imports, f.self)
 	}
 	var src bytes.Buffer

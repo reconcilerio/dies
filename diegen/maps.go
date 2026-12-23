@@ -20,6 +20,7 @@ import (
 	"go/types"
 	"maps"
 	"slices"
+	"strings"
 )
 
 // mapType is a handle type the package declares for its map fields.
@@ -45,7 +46,7 @@ func isString(t types.Type) bool {
 // that its element or key belongs to declares it where its own dies have one.
 func (pg *pkgGen) mapType(key, elem types.Type) string {
 	if isString(key) && isString(elem) {
-		return pg.f.use(fieldsPackage) + ".StringMap"
+		return pg.f.use(diePackage) + ".StringMap"
 	}
 	name := mapName(key, elem)
 	for _, t := range []types.Type{elem, key} {
@@ -85,47 +86,49 @@ func (pg *pkgGen) emitMapType(name string, m *mapType) {
 		str = "k"
 	}
 	each := func(on, entry string) {
+		mut := strings.HasSuffix(on, "Mut")
+		read, value := readBase("m", "MapBase", "MapMutBase", mut), readBase("v", "ValueBase", "ValueMutBase", mut)
 		f.p("")
 		f.p("// DieValue marks the map as a location of its value. It does nothing.")
 		f.p("func (*%s) DieValue(*map[%s]%s) {}", on, k, e)
 		f.p("")
 		f.p("// Get returns a copy of the map, or nil when it is absent.")
 		f.p("func (m *%s) Get() (out map[%s]%s) {", on, k, e)
-		f.p("	die.ReadMap(&m.MapBase, &out)")
+		f.p("	die.ReadMap(%s, &out)", read)
 		f.p("	return out")
 		f.p("}")
 		f.p("")
 		f.p("// At returns the value for key k, or the zero value.")
-		f.p("func (m *%s) At(k %s) %s { return die.ReadEntry(&m.MapBase, %s).(%s) }", on, k, e, str, e)
+		f.p("func (m *%s) At(k %s) %s { return die.ReadEntry(%s, %s).(%s) }", on, k, e, read, str, e)
 		f.p("")
 		f.p("// Entry returns the handle of the value for key k, whether or not the map")
 		f.p("// has it.")
 		f.p("func (m *%s) Entry(k %s) *%s {", on, k, entry)
 		f.p("	v := new(%s)", entry)
-		f.p("	die.LocateEntry(&v.ValueBase, &m.MapBase, %s)", str)
+		f.p("	die.LocateEntry(%s, %s, %s)", value, read, str)
 		f.p("	return v")
 		f.p("}")
 		f.p("")
 		f.p("// AtEach returns the handle of every entry's value, as a location, such as")
-		f.p("// to observe: see [%s.ListMap].", f.use(fieldsPackage))
+		f.p("// to observe: see [%s.ListMap].", f.use(diePackage))
 		f.p("func (m *%s) AtEach() *%s {", on, entry)
 		f.p("	v := new(%s)", entry)
-		f.p("	die.EachEntry(&v.ValueBase, &m.MapBase)")
+		f.p("	die.EachEntry(%s, %s)", value, read)
 		f.p("	return v")
 		f.p("}")
 		f.p("")
 		f.p("// Has reports whether the map has key k.")
-		f.p("func (m *%s) Has(k %s) bool { return die.HasEntry(&m.MapBase, %s) }", on, k, str)
+		f.p("func (m *%s) Has(k %s) bool { return die.HasEntry(%s, %s) }", on, k, read, str)
 		f.p("")
 		f.p("// Lookup returns the value for key k, and whether the map has it.")
 		f.p("func (m *%s) Lookup(k %s) (%s, bool) { return m.At(k), m.Has(k) }", on, k, e)
 		f.p("")
 		f.p("// Keys returns the keys, in sorted order.")
 		if isString(m.key) {
-			f.p("func (m *%s) Keys() []string { return die.MapKeys(&m.MapBase) }", on)
+			f.p("func (m *%s) Keys() []string { return die.MapKeys(%s) }", on, read)
 		} else {
 			f.p("func (m *%s) Keys() []%s {", on, k)
-			f.p("	names := die.MapKeys(&m.MapBase)")
+			f.p("	names := die.MapKeys(%s)", read)
 			f.p("	keys := make([]%s, len(names))", k)
 			f.p("	for i, name := range names {")
 			f.p("		keys[i] = %s(name)", k)
@@ -149,31 +152,31 @@ func (pg *pkgGen) emitMapType(name string, m *mapType) {
 	}
 	f.noDeepCopy()
 	f.p("// %s is the handle of a map of %s to %s of an immutable die: see", name, k, e)
-	f.p("// [%s.Map].", f.use(fieldsPackage))
-	f.p("type %s struct{ die.MapBase }", name)
+	f.p("// [%s.Map].", f.use(diePackage))
+	f.p("type %s die.MapBase", name)
 	each(name, entry)
 	f.p("")
 	f.noDeepCopy()
 	f.p("// %s is the handle of a map of %s to %s of a mutable die: see", mut, k, e)
-	f.p("// [%s.MapMut].", f.use(fieldsPackage))
-	f.p("type %s struct{ die.MapMutBase }", mut)
+	f.p("// [%s.MapMut].", f.use(diePackage))
+	f.p("type %s die.MapMutBase", mut)
 	each(mut, entry+"Mut")
 	f.p("")
 	f.p("// DieReadOnly returns the immutable map that shares this one's state.")
-	f.p("func (m *%s) DieReadOnly() *%s { return &%s{MapBase: m.MapBase} }", mut, name, name)
+	f.p("func (m *%s) DieReadOnly() *%s { return (*%s)(%s) }", mut, name, name, readBase("m", "MapBase", "MapMutBase", true))
 	f.p("")
 	f.p("// DieObserve observes the map: after each mutation that changes it, fn is")
 	f.p("// called with it and the change.")
-	f.p("func (m *%s) DieObserve[F ~func(m *%s, c die.Change[*%s])](fn F) { die.ObserveLocation(m, fn) }", mut, mut, name)
+	f.p("func (m *%s) DieObserve[T struct{}](fn die.ObserveFunc[*%s, *%s, T]) { die.ObserveLocation(m, fn) }", mut, mut, name)
 	f.p("")
 	f.p("// Set sets the value for key k.")
-	f.p("func (m *%s) Set(k %s, v %s) { die.SetEntry(&m.MapMutBase, %s, &v) }", mut, k, e, str)
+	f.p("func (m *%s) Set(k %s, v %s) { die.SetEntry((*die.MapMutBase)(m), %s, &v) }", mut, k, e, str)
 	f.p("")
 	f.p("// Remove removes key k.")
-	f.p("func (m *%s) Remove(k %s) { die.RemoveEntry(&m.MapMutBase, %s) }", mut, k, str)
+	f.p("func (m *%s) Remove(k %s) { die.RemoveEntry((*die.MapMutBase)(m), %s) }", mut, k, str)
 	f.p("")
 	f.p("// Replace replaces the map with a copy of src's, or removes it when src is")
 	f.p("// absent, as intent.")
-	f.p("func (m *%s) Replace(src die.LocatedAs[map[%s]%s]) { die.ReplaceMap(&m.MapMutBase, src) }", mut, k, e)
+	f.p("func (m *%s) Replace(src die.LocatedAs[map[%s]%s]) { die.ReplaceMap((*die.MapMutBase)(m), src) }", mut, k, e)
 	f.p("")
 }

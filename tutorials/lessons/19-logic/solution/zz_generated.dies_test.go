@@ -20,9 +20,8 @@ package orders_test
 
 import (
 	solution "reconciler.io/dies/tutorials/lessons/19-logic/solution"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
 )
 
@@ -40,10 +39,10 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[solution.Order, *solution.OrderDie, *solution.OrderDieMut]        = (*solution.OrderDie)(nil)
-	_ diefields.DieObjectMutOf[solution.Order, *solution.OrderDie, *solution.OrderDieMut]     = (*solution.OrderDieMut)(nil)
-	_ diebase.DieOf[solution.OrderItem, *solution.OrderItemDie, *solution.OrderItemDieMut]    = (*solution.OrderItemDie)(nil)
-	_ diebase.DieMutOf[solution.OrderItem, *solution.OrderItemDie, *solution.OrderItemDieMut] = (*solution.OrderItemDieMut)(nil)
-	_ diebase.DieOf[solution.OrderSpec, *solution.OrderSpecDie, *solution.OrderSpecDieMut]    = (*solution.OrderSpecDie)(nil)
-	_ diebase.DieMutOf[solution.OrderSpec, *solution.OrderSpecDie, *solution.OrderSpecDieMut] = (*solution.OrderSpecDieMut)(nil)
+	_ die.DieObjectOf[solution.Order, *solution.OrderDie, *solution.OrderDieMut]          = (*solution.OrderDie)(nil)
+	_ die.DieObjectMutOf[solution.Order, *solution.OrderDie, *solution.OrderDieMut]       = (*solution.OrderDieMut)(nil)
+	_ die.DieOf[solution.OrderItem, *solution.OrderItemDie, *solution.OrderItemDieMut]    = (*solution.OrderItemDie)(nil)
+	_ die.DieMutOf[solution.OrderItem, *solution.OrderItemDie, *solution.OrderItemDieMut] = (*solution.OrderItemDieMut)(nil)
+	_ die.DieOf[solution.OrderSpec, *solution.OrderSpecDie, *solution.OrderSpecDieMut]    = (*solution.OrderSpecDie)(nil)
+	_ die.DieMutOf[solution.OrderSpec, *solution.OrderSpecDie, *solution.OrderSpecDieMut] = (*solution.OrderSpecDieMut)(nil)
 )

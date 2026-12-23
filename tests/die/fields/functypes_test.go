@@ -137,7 +137,7 @@ func TestFuncsOfListAndMap(t *testing.T) {
 	if got := spec.Tolerations().At(1).Value().Get(); got != "v" {
 		t.Errorf("value %q, want v", got)
 	}
-	flags := spec.Containers().At("app").Args().Reduce("", func(s string, _ int, v *fields.StringValueMut) string { return s + v.Get() })
+	flags := spec.Containers().At("app").Args().Reduce("", func(s string, _ int, v *die.StringValueMut) string { return s + v.Get() })
 	if flags != "-vx-q" {
 		t.Errorf("reduced to %q", flags)
 	}

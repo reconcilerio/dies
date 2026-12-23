@@ -21,9 +21,8 @@ package v1alpha1_test
 import (
 	imagepolicyv1alpha1 "k8s.io/api/imagepolicy/v1alpha1"
 	dieimagepolicyv1alpha1 "reconciler.io/dies/apis/v2/imagepolicy/v1alpha1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
 )
 
@@ -42,14 +41,14 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dieimagepolicyv1alpha1.ImageReview, *dieimagepolicyv1alpha1.ImageReviewDie, *dieimagepolicyv1alpha1.ImageReviewDieMut]                                   = (*dieimagepolicyv1alpha1.ImageReviewDie)(nil)
-	_ diefields.DieObjectMutOf[dieimagepolicyv1alpha1.ImageReview, *dieimagepolicyv1alpha1.ImageReviewDie, *dieimagepolicyv1alpha1.ImageReviewDieMut]                                = (*dieimagepolicyv1alpha1.ImageReviewDieMut)(nil)
-	_ diebase.DieOf[dieimagepolicyv1alpha1.ImageReviewContainerSpec, *dieimagepolicyv1alpha1.ImageReviewContainerSpecDie, *dieimagepolicyv1alpha1.ImageReviewContainerSpecDieMut]    = (*dieimagepolicyv1alpha1.ImageReviewContainerSpecDie)(nil)
-	_ diebase.DieMutOf[dieimagepolicyv1alpha1.ImageReviewContainerSpec, *dieimagepolicyv1alpha1.ImageReviewContainerSpecDie, *dieimagepolicyv1alpha1.ImageReviewContainerSpecDieMut] = (*dieimagepolicyv1alpha1.ImageReviewContainerSpecDieMut)(nil)
-	_ diebase.DieOf[dieimagepolicyv1alpha1.ImageReviewSpec, *dieimagepolicyv1alpha1.ImageReviewSpecDie, *dieimagepolicyv1alpha1.ImageReviewSpecDieMut]                               = (*dieimagepolicyv1alpha1.ImageReviewSpecDie)(nil)
-	_ diebase.DieMutOf[dieimagepolicyv1alpha1.ImageReviewSpec, *dieimagepolicyv1alpha1.ImageReviewSpecDie, *dieimagepolicyv1alpha1.ImageReviewSpecDieMut]                            = (*dieimagepolicyv1alpha1.ImageReviewSpecDieMut)(nil)
-	_ diebase.DieOf[dieimagepolicyv1alpha1.ImageReviewStatus, *dieimagepolicyv1alpha1.ImageReviewStatusDie, *dieimagepolicyv1alpha1.ImageReviewStatusDieMut]                         = (*dieimagepolicyv1alpha1.ImageReviewStatusDie)(nil)
-	_ diebase.DieMutOf[dieimagepolicyv1alpha1.ImageReviewStatus, *dieimagepolicyv1alpha1.ImageReviewStatusDie, *dieimagepolicyv1alpha1.ImageReviewStatusDieMut]                      = (*dieimagepolicyv1alpha1.ImageReviewStatusDieMut)(nil)
+	_ die.DieObjectOf[dieimagepolicyv1alpha1.ImageReview, *dieimagepolicyv1alpha1.ImageReviewDie, *dieimagepolicyv1alpha1.ImageReviewDieMut]                                     = (*dieimagepolicyv1alpha1.ImageReviewDie)(nil)
+	_ die.DieObjectMutOf[dieimagepolicyv1alpha1.ImageReview, *dieimagepolicyv1alpha1.ImageReviewDie, *dieimagepolicyv1alpha1.ImageReviewDieMut]                                  = (*dieimagepolicyv1alpha1.ImageReviewDieMut)(nil)
+	_ die.DieOf[dieimagepolicyv1alpha1.ImageReviewContainerSpec, *dieimagepolicyv1alpha1.ImageReviewContainerSpecDie, *dieimagepolicyv1alpha1.ImageReviewContainerSpecDieMut]    = (*dieimagepolicyv1alpha1.ImageReviewContainerSpecDie)(nil)
+	_ die.DieMutOf[dieimagepolicyv1alpha1.ImageReviewContainerSpec, *dieimagepolicyv1alpha1.ImageReviewContainerSpecDie, *dieimagepolicyv1alpha1.ImageReviewContainerSpecDieMut] = (*dieimagepolicyv1alpha1.ImageReviewContainerSpecDieMut)(nil)
+	_ die.DieOf[dieimagepolicyv1alpha1.ImageReviewSpec, *dieimagepolicyv1alpha1.ImageReviewSpecDie, *dieimagepolicyv1alpha1.ImageReviewSpecDieMut]                               = (*dieimagepolicyv1alpha1.ImageReviewSpecDie)(nil)
+	_ die.DieMutOf[dieimagepolicyv1alpha1.ImageReviewSpec, *dieimagepolicyv1alpha1.ImageReviewSpecDie, *dieimagepolicyv1alpha1.ImageReviewSpecDieMut]                            = (*dieimagepolicyv1alpha1.ImageReviewSpecDieMut)(nil)
+	_ die.DieOf[dieimagepolicyv1alpha1.ImageReviewStatus, *dieimagepolicyv1alpha1.ImageReviewStatusDie, *dieimagepolicyv1alpha1.ImageReviewStatusDieMut]                         = (*dieimagepolicyv1alpha1.ImageReviewStatusDie)(nil)
+	_ die.DieMutOf[dieimagepolicyv1alpha1.ImageReviewStatus, *dieimagepolicyv1alpha1.ImageReviewStatusDie, *dieimagepolicyv1alpha1.ImageReviewStatusDieMut]                      = (*dieimagepolicyv1alpha1.ImageReviewStatusDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

@@ -27,8 +27,8 @@ import (
 )
 
 // The handles of maps are types declared for each type of map, as those of
-// lists are, and for the same reason: see [ListBase]. This package declares
-// [StringMap], such as an object's labels, and generated dies declare others,
+// lists are, and for the same reason: see [ListBase]. Package die declares
+// die.StringMap, such as an object's labels, and generated dies declare others,
 // such as QuantityMapByResourceName, over [MapBase] and the functions here.
 // [Map] and [MapMut] are interfaces of them, for generic code.
 
@@ -36,7 +36,7 @@ import (
 // immutable die, for generic code.
 //
 // A declared handle also has Entry, which returns the declared handle of the
-// value for a key, as [EntryOf] does for generic code, AtEach, which returns
+// value for a key, as die.EntryOf does for generic code, AtEach, which returns
 // that of every entry, as a [ListMap]'s does of every element, and Map, Reduce,
 // Filter, Find, Any and Every, which generic code calls as [MapSeq] and the
 // like, with what All returns. A mutable one has DieObserve too, which it calls
@@ -87,63 +87,68 @@ type MapMut[K ~string, V any] interface {
 	Replace(src base.LocatedAs[map[K]V])
 }
 
-// EntryOf returns the handle of a map's value for key k, whether or not the
-// map has it: a location of a V, as a field's handle is, for what takes one,
-// such as a validation error about the value rather than the map, a scope, a
-// jig's binding or [ValueMut]'s Replace. Its path is the map's with the key.
-// A declared map's Entry returns the value's declared handle.
-func EntryOf[K ~string, V any](m Map[K, V], k K) *AnyValue[V] {
-	return &AnyValue[V]{ValueBase{entryOf(m, string(k))}}
-}
+// LocateEntryOf makes v, of a new handle, the location of the value for a key
+// of a map of any type, a [Map].
+func LocateEntryOf(v *ValueBase, m base.Located, k string) { v.l = entryOf(m, k) }
 
-// EntryMutOf is [EntryOf], of a mutable die's map: its handle's Set sets the
-// key, and its Clear removes it.
-func EntryMutOf[K ~string, V any](m MapMut[K, V], k K) *AnyValueMut[V] {
-	return anyValueMut[V](entryOf(m, string(k)))
-}
+// LocateEntryOfMut is [LocateEntryOf] for a mutable die's map, a [MapMut].
+func LocateEntryOfMut(v *ValueMutBase, m base.Located, k string) { v.l = entryOf(m, k) }
 
 func entryOf(m any, k string) leaf {
-	h, at := m.(stated).handleState()
+	h, at := stateOf(m.(stated))
 	return leaf{h: h, at: at, rel: base.Path{core.MapKeyStep(k)}}
 }
 
 // MapBase is the base of a [Map].
-type MapBase struct {
+type MapBase struct{ mapState }
+
+type mapState struct {
 	h  *core.Holder
 	at base.Path
 }
 
 // MapMutBase is the base of a [MapMut].
-type MapMutBase struct{ MapBase }
+type MapMutBase struct{ mapWrites }
+
+type mapWrites struct{ mapBase }
+
+// MapOfMut returns the base a mutable map reads with.
+func MapOfMut(m *MapMutBase) *MapBase { return &m.mapBase }
 
 // LocateMap makes m, of a new handle, the location of a map field of a die.
 func LocateMap(m *MapBase, d any, t *Table, i int) {
 	f := t.at(i)
 	h, at := dies.MustStateOf(d)
-	*m = MapBase{h: h, at: core.ChildPath(at, f.step)}
+	m.h, m.at = h, core.ChildPath(at, f.step)
 }
 
-// DiePath returns the location of the map within its root.
-func (m *MapBase) DiePath() base.Path { return m.at }
+// LocateMapMut is [LocateMap] for a mutable die. It isn't inlined: see
+// [LocateFieldMut].
+//
+//go:noinline
+func LocateMapMut(m *MapMutBase, d any, t *Table, i int) { LocateMap(&m.mapBase, d, t, i) }
 
-func (m *MapBase) handleState() (*core.Holder, base.Path) { return m.h, m.at }
+// DiePath returns the location of the map within its root.
+func (m *mapState) DiePath() base.Path { return m.at }
+
+func (m *mapState) handleState() any { return m }
 
 // DieRoot returns the root die this is within: see [base.Root].
-func (m *MapBase) DieRoot() base.Die { return base.RootOf(m.h) }
+func (m *mapState) DieRoot() base.Die { return base.RootOf(m.h) }
 
 // DieRootType returns the type of the root value this is within.
-func (m *MapBase) DieRootType() reflect.Type { return m.h.Base.Type() }
+func (m *mapState) DieRootType() reflect.Type { return m.h.Base.Type() }
 
 // Len returns the number of entries.
-func (m *MapBase) Len() int { return core.Must(m.h.ValueAt(m.at)).Len() }
+func (m *mapState) Len() int { return core.Must(m.h.ValueAt(m.at)).Len() }
 
 // Clear removes the map: null in patches.
-func (m *MapMutBase) Clear() { m.write(nil, core.OpClear, reflect.Value{}, false) }
+func (m *mapWrites) Clear() { m.write(nil, core.OpClear, reflect.Value{}, false) }
 
 // Empty sets the map to present and empty: {} in patches.
-func (m *MapMutBase) Empty() { m.write(nil, core.OpEmpty, reflect.Value{}, true) }
+func (m *mapWrites) Empty() { m.write(nil, core.OpEmpty, reflect.Value{}, true) }
 
-func (m *MapMutBase) write(rel base.Path, o core.Op, v reflect.Value, union bool) {
+func (m *mapWrites) write(rel base.Path, o core.Op, v reflect.Value, union bool) {
 	_, err := m.h.Write(m.at, rel, core.SetOp(o, v), union)
 	core.Check(err)
 }

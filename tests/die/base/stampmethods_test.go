@@ -28,16 +28,13 @@ import (
 
 var errStamp = errors.New("stamp")
 
-// scale and scaler are a function and a named type of one, which a stamp takes
-// as it does a literal.
+// scale is a function, which a stamp takes as it does a literal.
 func scale(d *dieappsv1.DeploymentDieMut) error { d.Spec().Replicas().Set(3); return nil }
-
-type scaler func(d *dieappsv1.DeploymentDieMut) error
 
 // A die's DieStampE returns the die as fn left it, with fn's error.
 func TestDieStampE(t *testing.T) {
 	d := dieappsv1.DeploymentBlank
-	for _, fn := range []scaler{scale, func(d *dieappsv1.DeploymentDieMut) error { _ = scale(d); return errStamp }} {
+	for _, fn := range []func(*dieappsv1.DeploymentDieMut) error{scale, func(d *dieappsv1.DeploymentDieMut) error { _ = scale(d); return errStamp }} {
 		got, err := d.DieStampE(fn)
 		want, wantErr := die.StampE(d, fn)
 		if !errors.Is(err, wantErr) || !got.Equal(want) || got.Spec().Replicas().Get() != 3 {

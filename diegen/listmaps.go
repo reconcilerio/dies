@@ -27,8 +27,8 @@ import (
 // A die package declares the list maps of its element types, named by the
 // element, for its own dies and those of other packages that list it:
 //
-//	type ConditionListMap struct{ fields.ListMapBase }
-//	type ConditionListMapMut struct{ fields.ListMapMutBase }
+//	type ConditionListMap fields.ListMapBase
+//	type ConditionListMapMut fields.ListMapMutBase
 //
 // The names depend on the keys a list is keyed by, which are the list
 // field's, not the element type's. They are given for an element type that

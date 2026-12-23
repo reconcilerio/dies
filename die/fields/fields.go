@@ -19,8 +19,6 @@ limitations under the License.
 // declare to make them.
 package fields
 
-//go:generate go test -count=1 -run=TestLibraryHandles reconciler.io/dies/v2/diegen -update
-
 import (
 	"reflect"
 

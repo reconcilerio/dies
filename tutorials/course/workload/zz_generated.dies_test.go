@@ -20,7 +20,7 @@ package workload_test
 
 import (
 	workload "reconciler.io/dies/tutorials/course/workload"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	testing "testing"
 )
@@ -37,6 +37,6 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[workload.Workload, *workload.WorkloadDie, *workload.WorkloadDieMut]    = (*workload.WorkloadDie)(nil)
-	_ diebase.DieMutOf[workload.Workload, *workload.WorkloadDie, *workload.WorkloadDieMut] = (*workload.WorkloadDieMut)(nil)
+	_ die.DieOf[workload.Workload, *workload.WorkloadDie, *workload.WorkloadDieMut]    = (*workload.WorkloadDie)(nil)
+	_ die.DieMutOf[workload.Workload, *workload.WorkloadDie, *workload.WorkloadDieMut] = (*workload.WorkloadDieMut)(nil)
 )

@@ -21,6 +21,7 @@ limitations under the License.
 package v1alpha1
 
 import (
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -32,17 +33,13 @@ import (
 
 // VersionSelectionDie is immutable: it reads.
 // [VersionSelectionDieMut], its mutable die, also writes, as DieStamp passes it.
-type VersionSelectionDie struct {
-	diebase.DieBase
-}
+type VersionSelectionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // VersionSelectionDieMut is the mutable die of [VersionSelection]: see [VersionSelectionDie].
-type VersionSelectionDieMut struct {
-	diebase.DieMutBase
-}
+type VersionSelectionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -56,14 +53,14 @@ func (d *VersionSelectionDie) DieStamp(fn func(m *VersionSelectionDieMut)) *Vers
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VersionSelectionDie) DieStampE[F ~func(m *VersionSelectionDieMut) error](fn F) (*VersionSelectionDie, error) {
+func (d *VersionSelectionDie) DieStampE[T struct{}](fn die.StampFunc[*VersionSelectionDieMut, T]) (*VersionSelectionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *VersionSelectionDie) DieStampAtomic[F ~func(m *VersionSelectionDieMut) error](fns ...F) (*VersionSelectionDie, error) {
+func (d *VersionSelectionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VersionSelectionDieMut, T]) (*VersionSelectionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -102,20 +99,20 @@ func (d *VersionSelectionDieMut) DieStamp(fn func(m *VersionSelectionDieMut)) *V
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VersionSelectionDieMut) DieStampE[F ~func(m *VersionSelectionDieMut) error](fn F) (*VersionSelectionDieMut, error) {
+func (d *VersionSelectionDieMut) DieStampE[T struct{}](fn die.StampFunc[*VersionSelectionDieMut, T]) (*VersionSelectionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *VersionSelectionDieMut) DieStampAtomic[F ~func(m *VersionSelectionDieMut) error](fns ...F) (*VersionSelectionDieMut, error) {
+func (d *VersionSelectionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VersionSelectionDieMut, T]) (*VersionSelectionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *VersionSelectionDieMut) DieObserve[F ~func(m *VersionSelectionDieMut, c diebase.Change[*VersionSelectionDie])](fn F) {
+func (d *VersionSelectionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*VersionSelectionDieMut, *VersionSelectionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -123,9 +120,9 @@ func (d *VersionSelectionDieMut) DieObserve[F ~func(m *VersionSelectionDieMut, c
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *VersionSelectionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -180,17 +177,13 @@ func (d *VersionSelectionDieMut) Semver() *VersionSelectionSemverDieMut {
 
 // VersionSelectionSemverDie is immutable: it reads.
 // [VersionSelectionSemverDieMut], its mutable die, also writes, as DieStamp passes it.
-type VersionSelectionSemverDie struct {
-	diebase.DieBase
-}
+type VersionSelectionSemverDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // VersionSelectionSemverDieMut is the mutable die of [VersionSelectionSemver]: see [VersionSelectionSemverDie].
-type VersionSelectionSemverDieMut struct {
-	diebase.DieMutBase
-}
+type VersionSelectionSemverDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -204,14 +197,14 @@ func (d *VersionSelectionSemverDie) DieStamp(fn func(m *VersionSelectionSemverDi
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VersionSelectionSemverDie) DieStampE[F ~func(m *VersionSelectionSemverDieMut) error](fn F) (*VersionSelectionSemverDie, error) {
+func (d *VersionSelectionSemverDie) DieStampE[T struct{}](fn die.StampFunc[*VersionSelectionSemverDieMut, T]) (*VersionSelectionSemverDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *VersionSelectionSemverDie) DieStampAtomic[F ~func(m *VersionSelectionSemverDieMut) error](fns ...F) (*VersionSelectionSemverDie, error) {
+func (d *VersionSelectionSemverDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VersionSelectionSemverDieMut, T]) (*VersionSelectionSemverDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -254,20 +247,20 @@ func (d *VersionSelectionSemverDieMut) DieStamp(fn func(m *VersionSelectionSemve
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VersionSelectionSemverDieMut) DieStampE[F ~func(m *VersionSelectionSemverDieMut) error](fn F) (*VersionSelectionSemverDieMut, error) {
+func (d *VersionSelectionSemverDieMut) DieStampE[T struct{}](fn die.StampFunc[*VersionSelectionSemverDieMut, T]) (*VersionSelectionSemverDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *VersionSelectionSemverDieMut) DieStampAtomic[F ~func(m *VersionSelectionSemverDieMut) error](fns ...F) (*VersionSelectionSemverDieMut, error) {
+func (d *VersionSelectionSemverDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VersionSelectionSemverDieMut, T]) (*VersionSelectionSemverDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *VersionSelectionSemverDieMut) DieObserve[F ~func(m *VersionSelectionSemverDieMut, c diebase.Change[*VersionSelectionSemverDie])](fn F) {
+func (d *VersionSelectionSemverDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*VersionSelectionSemverDieMut, *VersionSelectionSemverDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -275,9 +268,9 @@ func (d *VersionSelectionSemverDieMut) DieObserve[F ~func(m *VersionSelectionSem
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *VersionSelectionSemverDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -324,9 +317,9 @@ var versionSelectionSemverFields = diefields.Table{Of: (*VersionSelectionSemver)
 	{Wire: "prereleases", Kind: diefields.Struct, Die: (*VersionSelectionSemverPrereleasesDie)(nil), DieMut: (*VersionSelectionSemverPrereleasesDieMut)(nil)},
 }}
 
-func (d *VersionSelectionSemverDie) Constraints() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &versionSelectionSemverFields, 0)
+func (d *VersionSelectionSemverDie) Constraints() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &versionSelectionSemverFields, 0)
 	return v
 }
 
@@ -334,9 +327,9 @@ func (d *VersionSelectionSemverDie) Prereleases() *VersionSelectionSemverPrerele
 	return diefields.Child(d, &versionSelectionSemverFields, 1).(*VersionSelectionSemverPrereleasesDie)
 }
 
-func (d *VersionSelectionSemverDieMut) Constraints() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &versionSelectionSemverFields, 0)
+func (d *VersionSelectionSemverDieMut) Constraints() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &versionSelectionSemverFields, 0)
 	return v
 }
 
@@ -349,17 +342,13 @@ func (d *VersionSelectionSemverDieMut) Prereleases() *VersionSelectionSemverPrer
 
 // VersionSelectionSemverPrereleasesDie is immutable: it reads.
 // [VersionSelectionSemverPrereleasesDieMut], its mutable die, also writes, as DieStamp passes it.
-type VersionSelectionSemverPrereleasesDie struct {
-	diebase.DieBase
-}
+type VersionSelectionSemverPrereleasesDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // VersionSelectionSemverPrereleasesDieMut is the mutable die of [VersionSelectionSemverPrereleases]: see [VersionSelectionSemverPrereleasesDie].
-type VersionSelectionSemverPrereleasesDieMut struct {
-	diebase.DieMutBase
-}
+type VersionSelectionSemverPrereleasesDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -373,14 +362,14 @@ func (d *VersionSelectionSemverPrereleasesDie) DieStamp(fn func(m *VersionSelect
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VersionSelectionSemverPrereleasesDie) DieStampE[F ~func(m *VersionSelectionSemverPrereleasesDieMut) error](fn F) (*VersionSelectionSemverPrereleasesDie, error) {
+func (d *VersionSelectionSemverPrereleasesDie) DieStampE[T struct{}](fn die.StampFunc[*VersionSelectionSemverPrereleasesDieMut, T]) (*VersionSelectionSemverPrereleasesDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *VersionSelectionSemverPrereleasesDie) DieStampAtomic[F ~func(m *VersionSelectionSemverPrereleasesDieMut) error](fns ...F) (*VersionSelectionSemverPrereleasesDie, error) {
+func (d *VersionSelectionSemverPrereleasesDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VersionSelectionSemverPrereleasesDieMut, T]) (*VersionSelectionSemverPrereleasesDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -425,20 +414,20 @@ func (d *VersionSelectionSemverPrereleasesDieMut) DieStamp(fn func(m *VersionSel
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VersionSelectionSemverPrereleasesDieMut) DieStampE[F ~func(m *VersionSelectionSemverPrereleasesDieMut) error](fn F) (*VersionSelectionSemverPrereleasesDieMut, error) {
+func (d *VersionSelectionSemverPrereleasesDieMut) DieStampE[T struct{}](fn die.StampFunc[*VersionSelectionSemverPrereleasesDieMut, T]) (*VersionSelectionSemverPrereleasesDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *VersionSelectionSemverPrereleasesDieMut) DieStampAtomic[F ~func(m *VersionSelectionSemverPrereleasesDieMut) error](fns ...F) (*VersionSelectionSemverPrereleasesDieMut, error) {
+func (d *VersionSelectionSemverPrereleasesDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VersionSelectionSemverPrereleasesDieMut, T]) (*VersionSelectionSemverPrereleasesDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *VersionSelectionSemverPrereleasesDieMut) DieObserve[F ~func(m *VersionSelectionSemverPrereleasesDieMut, c diebase.Change[*VersionSelectionSemverPrereleasesDie])](fn F) {
+func (d *VersionSelectionSemverPrereleasesDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*VersionSelectionSemverPrereleasesDieMut, *VersionSelectionSemverPrereleasesDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -446,9 +435,9 @@ func (d *VersionSelectionSemverPrereleasesDieMut) DieObserve[F ~func(m *VersionS
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *VersionSelectionSemverPrereleasesDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -496,12 +485,16 @@ var versionSelectionSemverPrereleasesFields = diefields.Table{Of: (*VersionSelec
 	{Wire: "identifiers", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
-func (d *VersionSelectionSemverPrereleasesDie) Identifiers() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &versionSelectionSemverPrereleasesFields, 0)}
+func (d *VersionSelectionSemverPrereleasesDie) Identifiers() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &versionSelectionSemverPrereleasesFields, 0)
+	return l
 }
 
-func (d *VersionSelectionSemverPrereleasesDieMut) Identifiers() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &versionSelectionSemverPrereleasesFields, 0)}
+func (d *VersionSelectionSemverPrereleasesDieMut) Identifiers() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &versionSelectionSemverPrereleasesFields, 0)
+	return l
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it

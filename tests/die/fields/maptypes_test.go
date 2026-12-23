@@ -24,13 +24,12 @@ import (
 
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/v2/die"
-	"reconciler.io/dies/v2/die/fields"
 )
 
 // The map handle types that dies and the library declare are the interfaces.
 var (
-	_ die.Map[string, string]                            = (*fields.StringMap)(nil)
-	_ die.MapMut[string, string]                         = (*fields.StringMapMut)(nil)
+	_ die.Map[string, string]                            = (*die.StringMap)(nil)
+	_ die.MapMut[string, string]                         = (*die.StringMapMut)(nil)
 	_ die.Map[corev1.ResourceName, resource.Quantity]    = (*diecorev1.QuantityMapByResourceName)(nil)
 	_ die.MapMut[corev1.ResourceName, resource.Quantity] = (*diecorev1.QuantityMapByResourceNameMut)(nil)
 )
@@ -73,15 +72,15 @@ func TestGenericCodeTakesMaps(t *testing.T) {
 // A map's entry in generic code is at the location its declared Entry is.
 func TestEntryOf(t *testing.T) {
 	labels := diecorev1.PodBlank.DieMutable().Metadata().Labels()
-	fields.EntryMutOf(labels, "app").Set("a")
+	die.EntryMutOf(labels, "app").Set("a")
 	if got := labels.Entry("app").Get(); got != "a" {
 		t.Errorf("entry %q", got)
 	}
-	entry := fields.EntryOf(labels.DieReadOnly(), "app")
+	entry := die.EntryOf(labels.DieReadOnly(), "app")
 	if got, want := entry.DiePath().String(), labels.Entry("app").DiePath().String(); got != want || entry.Get() != "a" {
 		t.Errorf("entry %q at %s, want a at %s", entry.Get(), got, want)
 	}
-	fields.EntryMutOf(labels, "app").Clear()
+	die.EntryMutOf(labels, "app").Clear()
 	if labels.Has("app") || entry.Has() {
 		t.Error("the entry wasn't removed")
 	}

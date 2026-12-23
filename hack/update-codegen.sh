@@ -13,7 +13,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source hack/lib.sh
 
 # the die API's handle types, which every die uses
-go generate ./die/fields
+go generate ./die
 (cd apis && go generate ./...)
 (cd examples && go generate ./...)
 # the course's dies and each lesson's solution's, then each lesson's tests,

@@ -24,8 +24,8 @@ import (
 	"reflect"
 	"slices"
 
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/base"
-	"reconciler.io/dies/v2/die/fields"
 	"reconciler.io/dies/v2/die/internal/core"
 	"reconciler.io/dies/v2/die/lists"
 	"reconciler.io/dies/v2/die/schemes"
@@ -247,8 +247,8 @@ func TypedBlank[D base.ImmutableDie](d D, apiVersion, kind string) D {
 func typedBlank(d base.ImmutableDie, apiVersion, kind string) {
 	m := base.MutableOf(base.BlankOf(d, nil))
 	typed := m.(interface {
-		APIVersion() *fields.StringValueMut
-		Kind() *fields.StringValueMut
+		APIVersion() *die.StringValueMut
+		Kind() *die.StringValueMut
 	})
 	typed.APIVersion().Set(apiVersion)
 	typed.Kind().Set(kind)

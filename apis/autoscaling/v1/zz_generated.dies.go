@@ -28,6 +28,7 @@ import (
 	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -49,17 +50,13 @@ import (
 //
 // ContainerResourceMetricSourceDie is immutable: it reads.
 // [ContainerResourceMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
-type ContainerResourceMetricSourceDie struct {
-	diebase.DieBase
-}
+type ContainerResourceMetricSourceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ContainerResourceMetricSourceDieMut is the mutable die of [ContainerResourceMetricSource]: see [ContainerResourceMetricSourceDie].
-type ContainerResourceMetricSourceDieMut struct {
-	diebase.DieMutBase
-}
+type ContainerResourceMetricSourceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -73,14 +70,14 @@ func (d *ContainerResourceMetricSourceDie) DieStamp(fn func(m *ContainerResource
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ContainerResourceMetricSourceDie) DieStampE[F ~func(m *ContainerResourceMetricSourceDieMut) error](fn F) (*ContainerResourceMetricSourceDie, error) {
+func (d *ContainerResourceMetricSourceDie) DieStampE[T struct{}](fn die.StampFunc[*ContainerResourceMetricSourceDieMut, T]) (*ContainerResourceMetricSourceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ContainerResourceMetricSourceDie) DieStampAtomic[F ~func(m *ContainerResourceMetricSourceDieMut) error](fns ...F) (*ContainerResourceMetricSourceDie, error) {
+func (d *ContainerResourceMetricSourceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ContainerResourceMetricSourceDieMut, T]) (*ContainerResourceMetricSourceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -123,20 +120,20 @@ func (d *ContainerResourceMetricSourceDieMut) DieStamp(fn func(m *ContainerResou
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ContainerResourceMetricSourceDieMut) DieStampE[F ~func(m *ContainerResourceMetricSourceDieMut) error](fn F) (*ContainerResourceMetricSourceDieMut, error) {
+func (d *ContainerResourceMetricSourceDieMut) DieStampE[T struct{}](fn die.StampFunc[*ContainerResourceMetricSourceDieMut, T]) (*ContainerResourceMetricSourceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ContainerResourceMetricSourceDieMut) DieStampAtomic[F ~func(m *ContainerResourceMetricSourceDieMut) error](fns ...F) (*ContainerResourceMetricSourceDieMut, error) {
+func (d *ContainerResourceMetricSourceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ContainerResourceMetricSourceDieMut, T]) (*ContainerResourceMetricSourceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ContainerResourceMetricSourceDieMut) DieObserve[F ~func(m *ContainerResourceMetricSourceDieMut, c diebase.Change[*ContainerResourceMetricSourceDie])](fn F) {
+func (d *ContainerResourceMetricSourceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ContainerResourceMetricSourceDieMut, *ContainerResourceMetricSourceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -144,9 +141,9 @@ func (d *ContainerResourceMetricSourceDieMut) DieObserve[F ~func(m *ContainerRes
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ContainerResourceMetricSourceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -200,64 +197,64 @@ var containerResourceMetricSourceFields = diefields.Table{Of: (*ContainerResourc
 // name is the name of the resource in question.
 func (d *ContainerResourceMetricSourceDie) Name() *diecorev1.ResourceNameValue {
 	v := new(diecorev1.ResourceNameValue)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &containerResourceMetricSourceFields, 0)
 	return v
 }
 
 // targetAverageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
-func (d *ContainerResourceMetricSourceDie) TargetAverageUtilization() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 1)
+func (d *ContainerResourceMetricSourceDie) TargetAverageUtilization() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &containerResourceMetricSourceFields, 1)
 	return v
 }
 
 // targetAverageValue is the target value of the average of the
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
-func (d *ContainerResourceMetricSourceDie) TargetAverageValue() *diefields.QuantityOptional {
-	v := new(diefields.QuantityOptional)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 2)
+func (d *ContainerResourceMetricSourceDie) TargetAverageValue() *die.QuantityOptional {
+	v := new(die.QuantityOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &containerResourceMetricSourceFields, 2)
 	return v
 }
 
 // container is the name of the container in the pods of the scaling target.
-func (d *ContainerResourceMetricSourceDie) Container() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 3)
+func (d *ContainerResourceMetricSourceDie) Container() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &containerResourceMetricSourceFields, 3)
 	return v
 }
 
 // name is the name of the resource in question.
 func (d *ContainerResourceMetricSourceDieMut) Name() *diecorev1.ResourceNameValueMut {
 	v := new(diecorev1.ResourceNameValueMut)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &containerResourceMetricSourceFields, 0)
 	return v
 }
 
 // targetAverageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
-func (d *ContainerResourceMetricSourceDieMut) TargetAverageUtilization() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 1)
+func (d *ContainerResourceMetricSourceDieMut) TargetAverageUtilization() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &containerResourceMetricSourceFields, 1)
 	return v
 }
 
 // targetAverageValue is the target value of the average of the
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
-func (d *ContainerResourceMetricSourceDieMut) TargetAverageValue() *diefields.QuantityOptionalMut {
-	v := new(diefields.QuantityOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 2)
+func (d *ContainerResourceMetricSourceDieMut) TargetAverageValue() *die.QuantityOptionalMut {
+	v := new(die.QuantityOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &containerResourceMetricSourceFields, 2)
 	return v
 }
 
 // container is the name of the container in the pods of the scaling target.
-func (d *ContainerResourceMetricSourceDieMut) Container() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 3)
+func (d *ContainerResourceMetricSourceDieMut) Container() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &containerResourceMetricSourceFields, 3)
 	return v
 }
 
@@ -272,17 +269,13 @@ func (d *ContainerResourceMetricSourceDieMut) Container() *diefields.StringValue
 //
 // ContainerResourceMetricStatusDie is immutable: it reads.
 // [ContainerResourceMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type ContainerResourceMetricStatusDie struct {
-	diebase.DieBase
-}
+type ContainerResourceMetricStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ContainerResourceMetricStatusDieMut is the mutable die of [ContainerResourceMetricStatus]: see [ContainerResourceMetricStatusDie].
-type ContainerResourceMetricStatusDieMut struct {
-	diebase.DieMutBase
-}
+type ContainerResourceMetricStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -296,14 +289,14 @@ func (d *ContainerResourceMetricStatusDie) DieStamp(fn func(m *ContainerResource
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ContainerResourceMetricStatusDie) DieStampE[F ~func(m *ContainerResourceMetricStatusDieMut) error](fn F) (*ContainerResourceMetricStatusDie, error) {
+func (d *ContainerResourceMetricStatusDie) DieStampE[T struct{}](fn die.StampFunc[*ContainerResourceMetricStatusDieMut, T]) (*ContainerResourceMetricStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ContainerResourceMetricStatusDie) DieStampAtomic[F ~func(m *ContainerResourceMetricStatusDieMut) error](fns ...F) (*ContainerResourceMetricStatusDie, error) {
+func (d *ContainerResourceMetricStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ContainerResourceMetricStatusDieMut, T]) (*ContainerResourceMetricStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -346,20 +339,20 @@ func (d *ContainerResourceMetricStatusDieMut) DieStamp(fn func(m *ContainerResou
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ContainerResourceMetricStatusDieMut) DieStampE[F ~func(m *ContainerResourceMetricStatusDieMut) error](fn F) (*ContainerResourceMetricStatusDieMut, error) {
+func (d *ContainerResourceMetricStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*ContainerResourceMetricStatusDieMut, T]) (*ContainerResourceMetricStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ContainerResourceMetricStatusDieMut) DieStampAtomic[F ~func(m *ContainerResourceMetricStatusDieMut) error](fns ...F) (*ContainerResourceMetricStatusDieMut, error) {
+func (d *ContainerResourceMetricStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ContainerResourceMetricStatusDieMut, T]) (*ContainerResourceMetricStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ContainerResourceMetricStatusDieMut) DieObserve[F ~func(m *ContainerResourceMetricStatusDieMut, c diebase.Change[*ContainerResourceMetricStatusDie])](fn F) {
+func (d *ContainerResourceMetricStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ContainerResourceMetricStatusDieMut, *ContainerResourceMetricStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -367,9 +360,9 @@ func (d *ContainerResourceMetricStatusDieMut) DieObserve[F ~func(m *ContainerRes
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ContainerResourceMetricStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -423,7 +416,7 @@ var containerResourceMetricStatusFields = diefields.Table{Of: (*ContainerResourc
 // name is the name of the resource in question.
 func (d *ContainerResourceMetricStatusDie) Name() *diecorev1.ResourceNameValue {
 	v := new(diecorev1.ResourceNameValue)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &containerResourceMetricStatusFields, 0)
 	return v
 }
 
@@ -432,9 +425,9 @@ func (d *ContainerResourceMetricStatusDie) Name() *diecorev1.ResourceNameValue {
 // the requested value of the resource for the pods.  It will only be
 // present if `targetAverageValue` was set in the corresponding metric
 // specification.
-func (d *ContainerResourceMetricStatusDie) CurrentAverageUtilization() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 1)
+func (d *ContainerResourceMetricStatusDie) CurrentAverageUtilization() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &containerResourceMetricStatusFields, 1)
 	return v
 }
 
@@ -442,23 +435,23 @@ func (d *ContainerResourceMetricStatusDie) CurrentAverageUtilization() *diefield
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
 // It will always be set, regardless of the corresponding metric specification.
-func (d *ContainerResourceMetricStatusDie) CurrentAverageValue() *diefields.QuantityValue {
-	v := new(diefields.QuantityValue)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 2)
+func (d *ContainerResourceMetricStatusDie) CurrentAverageValue() *die.QuantityValue {
+	v := new(die.QuantityValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &containerResourceMetricStatusFields, 2)
 	return v
 }
 
 // container is the name of the container in the pods of the scaling taget
-func (d *ContainerResourceMetricStatusDie) Container() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 3)
+func (d *ContainerResourceMetricStatusDie) Container() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &containerResourceMetricStatusFields, 3)
 	return v
 }
 
 // name is the name of the resource in question.
 func (d *ContainerResourceMetricStatusDieMut) Name() *diecorev1.ResourceNameValueMut {
 	v := new(diecorev1.ResourceNameValueMut)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &containerResourceMetricStatusFields, 0)
 	return v
 }
 
@@ -467,9 +460,9 @@ func (d *ContainerResourceMetricStatusDieMut) Name() *diecorev1.ResourceNameValu
 // the requested value of the resource for the pods.  It will only be
 // present if `targetAverageValue` was set in the corresponding metric
 // specification.
-func (d *ContainerResourceMetricStatusDieMut) CurrentAverageUtilization() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 1)
+func (d *ContainerResourceMetricStatusDieMut) CurrentAverageUtilization() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &containerResourceMetricStatusFields, 1)
 	return v
 }
 
@@ -477,16 +470,16 @@ func (d *ContainerResourceMetricStatusDieMut) CurrentAverageUtilization() *diefi
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
 // It will always be set, regardless of the corresponding metric specification.
-func (d *ContainerResourceMetricStatusDieMut) CurrentAverageValue() *diefields.QuantityValueMut {
-	v := new(diefields.QuantityValueMut)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 2)
+func (d *ContainerResourceMetricStatusDieMut) CurrentAverageValue() *die.QuantityValueMut {
+	v := new(die.QuantityValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &containerResourceMetricStatusFields, 2)
 	return v
 }
 
 // container is the name of the container in the pods of the scaling taget
-func (d *ContainerResourceMetricStatusDieMut) Container() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 3)
+func (d *ContainerResourceMetricStatusDieMut) Container() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &containerResourceMetricStatusFields, 3)
 	return v
 }
 
@@ -497,17 +490,13 @@ func (d *ContainerResourceMetricStatusDieMut) Container() *diefields.StringValue
 //
 // CrossVersionObjectReferenceDie is immutable: it reads.
 // [CrossVersionObjectReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
-type CrossVersionObjectReferenceDie struct {
-	diebase.DieBase
-}
+type CrossVersionObjectReferenceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CrossVersionObjectReferenceDieMut is the mutable die of [CrossVersionObjectReference]: see [CrossVersionObjectReferenceDie].
-type CrossVersionObjectReferenceDieMut struct {
-	diebase.DieMutBase
-}
+type CrossVersionObjectReferenceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -521,14 +510,14 @@ func (d *CrossVersionObjectReferenceDie) DieStamp(fn func(m *CrossVersionObjectR
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CrossVersionObjectReferenceDie) DieStampE[F ~func(m *CrossVersionObjectReferenceDieMut) error](fn F) (*CrossVersionObjectReferenceDie, error) {
+func (d *CrossVersionObjectReferenceDie) DieStampE[T struct{}](fn die.StampFunc[*CrossVersionObjectReferenceDieMut, T]) (*CrossVersionObjectReferenceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CrossVersionObjectReferenceDie) DieStampAtomic[F ~func(m *CrossVersionObjectReferenceDieMut) error](fns ...F) (*CrossVersionObjectReferenceDie, error) {
+func (d *CrossVersionObjectReferenceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CrossVersionObjectReferenceDieMut, T]) (*CrossVersionObjectReferenceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -571,20 +560,20 @@ func (d *CrossVersionObjectReferenceDieMut) DieStamp(fn func(m *CrossVersionObje
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CrossVersionObjectReferenceDieMut) DieStampE[F ~func(m *CrossVersionObjectReferenceDieMut) error](fn F) (*CrossVersionObjectReferenceDieMut, error) {
+func (d *CrossVersionObjectReferenceDieMut) DieStampE[T struct{}](fn die.StampFunc[*CrossVersionObjectReferenceDieMut, T]) (*CrossVersionObjectReferenceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CrossVersionObjectReferenceDieMut) DieStampAtomic[F ~func(m *CrossVersionObjectReferenceDieMut) error](fns ...F) (*CrossVersionObjectReferenceDieMut, error) {
+func (d *CrossVersionObjectReferenceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CrossVersionObjectReferenceDieMut, T]) (*CrossVersionObjectReferenceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CrossVersionObjectReferenceDieMut) DieObserve[F ~func(m *CrossVersionObjectReferenceDieMut, c diebase.Change[*CrossVersionObjectReferenceDie])](fn F) {
+func (d *CrossVersionObjectReferenceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CrossVersionObjectReferenceDieMut, *CrossVersionObjectReferenceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -592,9 +581,9 @@ func (d *CrossVersionObjectReferenceDieMut) DieObserve[F ~func(m *CrossVersionOb
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CrossVersionObjectReferenceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -643,44 +632,44 @@ var crossVersionObjectReferenceFields = diefields.Table{Of: (*CrossVersionObject
 }}
 
 // kind is the kind of the referent; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CrossVersionObjectReferenceDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 0)
+func (d *CrossVersionObjectReferenceDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &crossVersionObjectReferenceFields, 0)
 	return v
 }
 
 // name is the name of the referent; More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *CrossVersionObjectReferenceDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 1)
+func (d *CrossVersionObjectReferenceDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &crossVersionObjectReferenceFields, 1)
 	return v
 }
 
 // apiVersion is the API version of the referent
-func (d *CrossVersionObjectReferenceDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 2)
+func (d *CrossVersionObjectReferenceDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &crossVersionObjectReferenceFields, 2)
 	return v
 }
 
 // kind is the kind of the referent; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CrossVersionObjectReferenceDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 0)
+func (d *CrossVersionObjectReferenceDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &crossVersionObjectReferenceFields, 0)
 	return v
 }
 
 // name is the name of the referent; More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *CrossVersionObjectReferenceDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 1)
+func (d *CrossVersionObjectReferenceDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &crossVersionObjectReferenceFields, 1)
 	return v
 }
 
 // apiVersion is the API version of the referent
-func (d *CrossVersionObjectReferenceDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 2)
+func (d *CrossVersionObjectReferenceDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &crossVersionObjectReferenceFields, 2)
 	return v
 }
 
@@ -693,17 +682,13 @@ func (d *CrossVersionObjectReferenceDieMut) APIVersion() *diefields.StringValueM
 //
 // ExternalMetricSourceDie is immutable: it reads.
 // [ExternalMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
-type ExternalMetricSourceDie struct {
-	diebase.DieBase
-}
+type ExternalMetricSourceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ExternalMetricSourceDieMut is the mutable die of [ExternalMetricSource]: see [ExternalMetricSourceDie].
-type ExternalMetricSourceDieMut struct {
-	diebase.DieMutBase
-}
+type ExternalMetricSourceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -717,14 +702,14 @@ func (d *ExternalMetricSourceDie) DieStamp(fn func(m *ExternalMetricSourceDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ExternalMetricSourceDie) DieStampE[F ~func(m *ExternalMetricSourceDieMut) error](fn F) (*ExternalMetricSourceDie, error) {
+func (d *ExternalMetricSourceDie) DieStampE[T struct{}](fn die.StampFunc[*ExternalMetricSourceDieMut, T]) (*ExternalMetricSourceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ExternalMetricSourceDie) DieStampAtomic[F ~func(m *ExternalMetricSourceDieMut) error](fns ...F) (*ExternalMetricSourceDie, error) {
+func (d *ExternalMetricSourceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ExternalMetricSourceDieMut, T]) (*ExternalMetricSourceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -763,20 +748,20 @@ func (d *ExternalMetricSourceDieMut) DieStamp(fn func(m *ExternalMetricSourceDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ExternalMetricSourceDieMut) DieStampE[F ~func(m *ExternalMetricSourceDieMut) error](fn F) (*ExternalMetricSourceDieMut, error) {
+func (d *ExternalMetricSourceDieMut) DieStampE[T struct{}](fn die.StampFunc[*ExternalMetricSourceDieMut, T]) (*ExternalMetricSourceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ExternalMetricSourceDieMut) DieStampAtomic[F ~func(m *ExternalMetricSourceDieMut) error](fns ...F) (*ExternalMetricSourceDieMut, error) {
+func (d *ExternalMetricSourceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ExternalMetricSourceDieMut, T]) (*ExternalMetricSourceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ExternalMetricSourceDieMut) DieObserve[F ~func(m *ExternalMetricSourceDieMut, c diebase.Change[*ExternalMetricSourceDie])](fn F) {
+func (d *ExternalMetricSourceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExternalMetricSourceDieMut, *ExternalMetricSourceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -784,9 +769,9 @@ func (d *ExternalMetricSourceDieMut) DieObserve[F ~func(m *ExternalMetricSourceD
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ExternalMetricSourceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -836,9 +821,9 @@ var externalMetricSourceFields = diefields.Table{Of: (*ExternalMetricSource)(nil
 }}
 
 // metricName is the name of the metric in question.
-func (d *ExternalMetricSourceDie) MetricName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricSourceFields, 0)
+func (d *ExternalMetricSourceDie) MetricName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &externalMetricSourceFields, 0)
 	return v
 }
 
@@ -850,24 +835,24 @@ func (d *ExternalMetricSourceDie) MetricSelector() *diemetav1.LabelSelectorDie {
 
 // targetValue is the target value of the metric (as a quantity).
 // Mutually exclusive with TargetAverageValue.
-func (d *ExternalMetricSourceDie) TargetValue() *diefields.QuantityOptional {
-	v := new(diefields.QuantityOptional)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricSourceFields, 2)
+func (d *ExternalMetricSourceDie) TargetValue() *die.QuantityOptional {
+	v := new(die.QuantityOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &externalMetricSourceFields, 2)
 	return v
 }
 
 // targetAverageValue is the target per-pod value of global metric (as a quantity).
 // Mutually exclusive with TargetValue.
-func (d *ExternalMetricSourceDie) TargetAverageValue() *diefields.QuantityOptional {
-	v := new(diefields.QuantityOptional)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricSourceFields, 3)
+func (d *ExternalMetricSourceDie) TargetAverageValue() *die.QuantityOptional {
+	v := new(die.QuantityOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &externalMetricSourceFields, 3)
 	return v
 }
 
 // metricName is the name of the metric in question.
-func (d *ExternalMetricSourceDieMut) MetricName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricSourceFields, 0)
+func (d *ExternalMetricSourceDieMut) MetricName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &externalMetricSourceFields, 0)
 	return v
 }
 
@@ -879,17 +864,17 @@ func (d *ExternalMetricSourceDieMut) MetricSelector() *diemetav1.LabelSelectorDi
 
 // targetValue is the target value of the metric (as a quantity).
 // Mutually exclusive with TargetAverageValue.
-func (d *ExternalMetricSourceDieMut) TargetValue() *diefields.QuantityOptionalMut {
-	v := new(diefields.QuantityOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricSourceFields, 2)
+func (d *ExternalMetricSourceDieMut) TargetValue() *die.QuantityOptionalMut {
+	v := new(die.QuantityOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &externalMetricSourceFields, 2)
 	return v
 }
 
 // targetAverageValue is the target per-pod value of global metric (as a quantity).
 // Mutually exclusive with TargetValue.
-func (d *ExternalMetricSourceDieMut) TargetAverageValue() *diefields.QuantityOptionalMut {
-	v := new(diefields.QuantityOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricSourceFields, 3)
+func (d *ExternalMetricSourceDieMut) TargetAverageValue() *die.QuantityOptionalMut {
+	v := new(die.QuantityOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &externalMetricSourceFields, 3)
 	return v
 }
 
@@ -901,17 +886,13 @@ func (d *ExternalMetricSourceDieMut) TargetAverageValue() *diefields.QuantityOpt
 //
 // ExternalMetricStatusDie is immutable: it reads.
 // [ExternalMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type ExternalMetricStatusDie struct {
-	diebase.DieBase
-}
+type ExternalMetricStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ExternalMetricStatusDieMut is the mutable die of [ExternalMetricStatus]: see [ExternalMetricStatusDie].
-type ExternalMetricStatusDieMut struct {
-	diebase.DieMutBase
-}
+type ExternalMetricStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -925,14 +906,14 @@ func (d *ExternalMetricStatusDie) DieStamp(fn func(m *ExternalMetricStatusDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ExternalMetricStatusDie) DieStampE[F ~func(m *ExternalMetricStatusDieMut) error](fn F) (*ExternalMetricStatusDie, error) {
+func (d *ExternalMetricStatusDie) DieStampE[T struct{}](fn die.StampFunc[*ExternalMetricStatusDieMut, T]) (*ExternalMetricStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ExternalMetricStatusDie) DieStampAtomic[F ~func(m *ExternalMetricStatusDieMut) error](fns ...F) (*ExternalMetricStatusDie, error) {
+func (d *ExternalMetricStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ExternalMetricStatusDieMut, T]) (*ExternalMetricStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -971,20 +952,20 @@ func (d *ExternalMetricStatusDieMut) DieStamp(fn func(m *ExternalMetricStatusDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ExternalMetricStatusDieMut) DieStampE[F ~func(m *ExternalMetricStatusDieMut) error](fn F) (*ExternalMetricStatusDieMut, error) {
+func (d *ExternalMetricStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*ExternalMetricStatusDieMut, T]) (*ExternalMetricStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ExternalMetricStatusDieMut) DieStampAtomic[F ~func(m *ExternalMetricStatusDieMut) error](fns ...F) (*ExternalMetricStatusDieMut, error) {
+func (d *ExternalMetricStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ExternalMetricStatusDieMut, T]) (*ExternalMetricStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ExternalMetricStatusDieMut) DieObserve[F ~func(m *ExternalMetricStatusDieMut, c diebase.Change[*ExternalMetricStatusDie])](fn F) {
+func (d *ExternalMetricStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExternalMetricStatusDieMut, *ExternalMetricStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -992,9 +973,9 @@ func (d *ExternalMetricStatusDieMut) DieObserve[F ~func(m *ExternalMetricStatusD
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ExternalMetricStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1045,9 +1026,9 @@ var externalMetricStatusFields = diefields.Table{Of: (*ExternalMetricStatus)(nil
 
 // metricName is the name of a metric used for autoscaling in
 // metric system.
-func (d *ExternalMetricStatusDie) MetricName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricStatusFields, 0)
+func (d *ExternalMetricStatusDie) MetricName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &externalMetricStatusFields, 0)
 	return v
 }
 
@@ -1058,24 +1039,24 @@ func (d *ExternalMetricStatusDie) MetricSelector() *diemetav1.LabelSelectorDie {
 }
 
 // currentValue is the current value of the metric (as a quantity)
-func (d *ExternalMetricStatusDie) CurrentValue() *diefields.QuantityValue {
-	v := new(diefields.QuantityValue)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricStatusFields, 2)
+func (d *ExternalMetricStatusDie) CurrentValue() *die.QuantityValue {
+	v := new(die.QuantityValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &externalMetricStatusFields, 2)
 	return v
 }
 
 // currentAverageValue is the current value of metric averaged over autoscaled pods.
-func (d *ExternalMetricStatusDie) CurrentAverageValue() *diefields.QuantityOptional {
-	v := new(diefields.QuantityOptional)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricStatusFields, 3)
+func (d *ExternalMetricStatusDie) CurrentAverageValue() *die.QuantityOptional {
+	v := new(die.QuantityOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &externalMetricStatusFields, 3)
 	return v
 }
 
 // metricName is the name of a metric used for autoscaling in
 // metric system.
-func (d *ExternalMetricStatusDieMut) MetricName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricStatusFields, 0)
+func (d *ExternalMetricStatusDieMut) MetricName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &externalMetricStatusFields, 0)
 	return v
 }
 
@@ -1086,16 +1067,16 @@ func (d *ExternalMetricStatusDieMut) MetricSelector() *diemetav1.LabelSelectorDi
 }
 
 // currentValue is the current value of the metric (as a quantity)
-func (d *ExternalMetricStatusDieMut) CurrentValue() *diefields.QuantityValueMut {
-	v := new(diefields.QuantityValueMut)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricStatusFields, 2)
+func (d *ExternalMetricStatusDieMut) CurrentValue() *die.QuantityValueMut {
+	v := new(die.QuantityValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &externalMetricStatusFields, 2)
 	return v
 }
 
 // currentAverageValue is the current value of metric averaged over autoscaled pods.
-func (d *ExternalMetricStatusDieMut) CurrentAverageValue() *diefields.QuantityOptionalMut {
-	v := new(diefields.QuantityOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &externalMetricStatusFields, 3)
+func (d *ExternalMetricStatusDieMut) CurrentAverageValue() *die.QuantityOptionalMut {
+	v := new(die.QuantityOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &externalMetricStatusFields, 3)
 	return v
 }
 
@@ -1106,17 +1087,13 @@ func (d *ExternalMetricStatusDieMut) CurrentAverageValue() *diefields.QuantityOp
 //
 // HorizontalPodAutoscalerDie is immutable: it reads.
 // [HorizontalPodAutoscalerDieMut], its mutable die, also writes, as DieStamp passes it.
-type HorizontalPodAutoscalerDie struct {
-	diebase.DieBase
-}
+type HorizontalPodAutoscalerDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // HorizontalPodAutoscalerDieMut is the mutable die of [HorizontalPodAutoscaler]: see [HorizontalPodAutoscalerDie].
-type HorizontalPodAutoscalerDieMut struct {
-	diebase.DieMutBase
-}
+type HorizontalPodAutoscalerDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1130,14 +1107,14 @@ func (d *HorizontalPodAutoscalerDie) DieStamp(fn func(m *HorizontalPodAutoscaler
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HorizontalPodAutoscalerDie) DieStampE[F ~func(m *HorizontalPodAutoscalerDieMut) error](fn F) (*HorizontalPodAutoscalerDie, error) {
+func (d *HorizontalPodAutoscalerDie) DieStampE[T struct{}](fn die.StampFunc[*HorizontalPodAutoscalerDieMut, T]) (*HorizontalPodAutoscalerDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *HorizontalPodAutoscalerDie) DieStampAtomic[F ~func(m *HorizontalPodAutoscalerDieMut) error](fns ...F) (*HorizontalPodAutoscalerDie, error) {
+func (d *HorizontalPodAutoscalerDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HorizontalPodAutoscalerDieMut, T]) (*HorizontalPodAutoscalerDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1273,20 +1250,20 @@ func (d *HorizontalPodAutoscalerDieMut) DieStamp(fn func(m *HorizontalPodAutosca
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HorizontalPodAutoscalerDieMut) DieStampE[F ~func(m *HorizontalPodAutoscalerDieMut) error](fn F) (*HorizontalPodAutoscalerDieMut, error) {
+func (d *HorizontalPodAutoscalerDieMut) DieStampE[T struct{}](fn die.StampFunc[*HorizontalPodAutoscalerDieMut, T]) (*HorizontalPodAutoscalerDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *HorizontalPodAutoscalerDieMut) DieStampAtomic[F ~func(m *HorizontalPodAutoscalerDieMut) error](fns ...F) (*HorizontalPodAutoscalerDieMut, error) {
+func (d *HorizontalPodAutoscalerDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HorizontalPodAutoscalerDieMut, T]) (*HorizontalPodAutoscalerDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *HorizontalPodAutoscalerDieMut) DieObserve[F ~func(m *HorizontalPodAutoscalerDieMut, c diebase.Change[*HorizontalPodAutoscalerDie])](fn F) {
+func (d *HorizontalPodAutoscalerDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*HorizontalPodAutoscalerDieMut, *HorizontalPodAutoscalerDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1294,9 +1271,9 @@ func (d *HorizontalPodAutoscalerDieMut) DieObserve[F ~func(m *HorizontalPodAutos
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *HorizontalPodAutoscalerDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1455,9 +1432,9 @@ var horizontalPodAutoscalerFields = diefields.Table{Of: (*HorizontalPodAutoscale
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *HorizontalPodAutoscalerDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 0)
+func (d *HorizontalPodAutoscalerDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerFields, 0)
 	return v
 }
 
@@ -1465,9 +1442,9 @@ func (d *HorizontalPodAutoscalerDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *HorizontalPodAutoscalerDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 1)
+func (d *HorizontalPodAutoscalerDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerFields, 1)
 	return v
 }
 
@@ -1491,9 +1468,9 @@ func (d *HorizontalPodAutoscalerDie) Status() *HorizontalPodAutoscalerStatusDie 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *HorizontalPodAutoscalerDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 0)
+func (d *HorizontalPodAutoscalerDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &horizontalPodAutoscalerFields, 0)
 	return v
 }
 
@@ -1501,9 +1478,9 @@ func (d *HorizontalPodAutoscalerDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *HorizontalPodAutoscalerDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 1)
+func (d *HorizontalPodAutoscalerDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &horizontalPodAutoscalerFields, 1)
 	return v
 }
 
@@ -1530,17 +1507,13 @@ func (d *HorizontalPodAutoscalerDieMut) Status() *HorizontalPodAutoscalerStatusD
 //
 // HorizontalPodAutoscalerConditionDie is immutable: it reads.
 // [HorizontalPodAutoscalerConditionDieMut], its mutable die, also writes, as DieStamp passes it.
-type HorizontalPodAutoscalerConditionDie struct {
-	diebase.DieBase
-}
+type HorizontalPodAutoscalerConditionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // HorizontalPodAutoscalerConditionDieMut is the mutable die of [HorizontalPodAutoscalerCondition]: see [HorizontalPodAutoscalerConditionDie].
-type HorizontalPodAutoscalerConditionDieMut struct {
-	diebase.DieMutBase
-}
+type HorizontalPodAutoscalerConditionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1554,14 +1527,14 @@ func (d *HorizontalPodAutoscalerConditionDie) DieStamp(fn func(m *HorizontalPodA
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HorizontalPodAutoscalerConditionDie) DieStampE[F ~func(m *HorizontalPodAutoscalerConditionDieMut) error](fn F) (*HorizontalPodAutoscalerConditionDie, error) {
+func (d *HorizontalPodAutoscalerConditionDie) DieStampE[T struct{}](fn die.StampFunc[*HorizontalPodAutoscalerConditionDieMut, T]) (*HorizontalPodAutoscalerConditionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *HorizontalPodAutoscalerConditionDie) DieStampAtomic[F ~func(m *HorizontalPodAutoscalerConditionDieMut) error](fns ...F) (*HorizontalPodAutoscalerConditionDie, error) {
+func (d *HorizontalPodAutoscalerConditionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HorizontalPodAutoscalerConditionDieMut, T]) (*HorizontalPodAutoscalerConditionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1606,20 +1579,20 @@ func (d *HorizontalPodAutoscalerConditionDieMut) DieStamp(fn func(m *HorizontalP
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HorizontalPodAutoscalerConditionDieMut) DieStampE[F ~func(m *HorizontalPodAutoscalerConditionDieMut) error](fn F) (*HorizontalPodAutoscalerConditionDieMut, error) {
+func (d *HorizontalPodAutoscalerConditionDieMut) DieStampE[T struct{}](fn die.StampFunc[*HorizontalPodAutoscalerConditionDieMut, T]) (*HorizontalPodAutoscalerConditionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *HorizontalPodAutoscalerConditionDieMut) DieStampAtomic[F ~func(m *HorizontalPodAutoscalerConditionDieMut) error](fns ...F) (*HorizontalPodAutoscalerConditionDieMut, error) {
+func (d *HorizontalPodAutoscalerConditionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HorizontalPodAutoscalerConditionDieMut, T]) (*HorizontalPodAutoscalerConditionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *HorizontalPodAutoscalerConditionDieMut) DieObserve[F ~func(m *HorizontalPodAutoscalerConditionDieMut, c diebase.Change[*HorizontalPodAutoscalerConditionDie])](fn F) {
+func (d *HorizontalPodAutoscalerConditionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*HorizontalPodAutoscalerConditionDieMut, *HorizontalPodAutoscalerConditionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1627,9 +1600,9 @@ func (d *HorizontalPodAutoscalerConditionDieMut) DieObserve[F ~func(m *Horizonta
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *HorizontalPodAutoscalerConditionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1685,14 +1658,14 @@ var horizontalPodAutoscalerConditionFields = diefields.Table{Of: (*HorizontalPod
 // type describes the current condition
 func (d *HorizontalPodAutoscalerConditionDie) Type() *HorizontalPodAutoscalerConditionTypeValue {
 	v := new(HorizontalPodAutoscalerConditionTypeValue)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerConditionFields, 0)
 	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
 func (d *HorizontalPodAutoscalerConditionDie) Status() *diecorev1.ConditionStatusValue {
 	v := new(diecorev1.ConditionStatusValue)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerConditionFields, 1)
 	return v
 }
 
@@ -1700,45 +1673,45 @@ func (d *HorizontalPodAutoscalerConditionDie) Status() *diecorev1.ConditionStatu
 // one status to another
 func (d *HorizontalPodAutoscalerConditionDie) LastTransitionTime() *diemetav1.TimeValue {
 	v := new(diemetav1.TimeValue)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerConditionFields, 2)
 	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *HorizontalPodAutoscalerConditionDie) Reason() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 3)
+func (d *HorizontalPodAutoscalerConditionDie) Reason() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerConditionFields, 3)
 	return v
 }
 
 // message is a human-readable explanation containing details about
 // the transition
-func (d *HorizontalPodAutoscalerConditionDie) Message() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 4)
+func (d *HorizontalPodAutoscalerConditionDie) Message() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerConditionFields, 4)
 	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
-func (d *HorizontalPodAutoscalerConditionDie) ObservedGeneration() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 5)
+func (d *HorizontalPodAutoscalerConditionDie) ObservedGeneration() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerConditionFields, 5)
 	return v
 }
 
 // type describes the current condition
 func (d *HorizontalPodAutoscalerConditionDieMut) Type() *HorizontalPodAutoscalerConditionTypeValueMut {
 	v := new(HorizontalPodAutoscalerConditionTypeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &horizontalPodAutoscalerConditionFields, 0)
 	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
 func (d *HorizontalPodAutoscalerConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
 	v := new(diecorev1.ConditionStatusValueMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &horizontalPodAutoscalerConditionFields, 1)
 	return v
 }
 
@@ -1746,31 +1719,31 @@ func (d *HorizontalPodAutoscalerConditionDieMut) Status() *diecorev1.ConditionSt
 // one status to another
 func (d *HorizontalPodAutoscalerConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
 	v := new(diemetav1.TimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &horizontalPodAutoscalerConditionFields, 2)
 	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *HorizontalPodAutoscalerConditionDieMut) Reason() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 3)
+func (d *HorizontalPodAutoscalerConditionDieMut) Reason() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &horizontalPodAutoscalerConditionFields, 3)
 	return v
 }
 
 // message is a human-readable explanation containing details about
 // the transition
-func (d *HorizontalPodAutoscalerConditionDieMut) Message() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 4)
+func (d *HorizontalPodAutoscalerConditionDieMut) Message() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &horizontalPodAutoscalerConditionFields, 4)
 	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
-func (d *HorizontalPodAutoscalerConditionDieMut) ObservedGeneration() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 5)
+func (d *HorizontalPodAutoscalerConditionDieMut) ObservedGeneration() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &horizontalPodAutoscalerConditionFields, 5)
 	return v
 }
 
@@ -1803,17 +1776,13 @@ func NewHorizontalPodAutoscalerListMut(items ...*HorizontalPodAutoscalerDieMut) 
 //
 // HorizontalPodAutoscalerSpecDie is immutable: it reads.
 // [HorizontalPodAutoscalerSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type HorizontalPodAutoscalerSpecDie struct {
-	diebase.DieBase
-}
+type HorizontalPodAutoscalerSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // HorizontalPodAutoscalerSpecDieMut is the mutable die of [HorizontalPodAutoscalerSpec]: see [HorizontalPodAutoscalerSpecDie].
-type HorizontalPodAutoscalerSpecDieMut struct {
-	diebase.DieMutBase
-}
+type HorizontalPodAutoscalerSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1827,14 +1796,14 @@ func (d *HorizontalPodAutoscalerSpecDie) DieStamp(fn func(m *HorizontalPodAutosc
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HorizontalPodAutoscalerSpecDie) DieStampE[F ~func(m *HorizontalPodAutoscalerSpecDieMut) error](fn F) (*HorizontalPodAutoscalerSpecDie, error) {
+func (d *HorizontalPodAutoscalerSpecDie) DieStampE[T struct{}](fn die.StampFunc[*HorizontalPodAutoscalerSpecDieMut, T]) (*HorizontalPodAutoscalerSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *HorizontalPodAutoscalerSpecDie) DieStampAtomic[F ~func(m *HorizontalPodAutoscalerSpecDieMut) error](fns ...F) (*HorizontalPodAutoscalerSpecDie, error) {
+func (d *HorizontalPodAutoscalerSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HorizontalPodAutoscalerSpecDieMut, T]) (*HorizontalPodAutoscalerSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1877,20 +1846,20 @@ func (d *HorizontalPodAutoscalerSpecDieMut) DieStamp(fn func(m *HorizontalPodAut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HorizontalPodAutoscalerSpecDieMut) DieStampE[F ~func(m *HorizontalPodAutoscalerSpecDieMut) error](fn F) (*HorizontalPodAutoscalerSpecDieMut, error) {
+func (d *HorizontalPodAutoscalerSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*HorizontalPodAutoscalerSpecDieMut, T]) (*HorizontalPodAutoscalerSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *HorizontalPodAutoscalerSpecDieMut) DieStampAtomic[F ~func(m *HorizontalPodAutoscalerSpecDieMut) error](fns ...F) (*HorizontalPodAutoscalerSpecDieMut, error) {
+func (d *HorizontalPodAutoscalerSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HorizontalPodAutoscalerSpecDieMut, T]) (*HorizontalPodAutoscalerSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *HorizontalPodAutoscalerSpecDieMut) DieObserve[F ~func(m *HorizontalPodAutoscalerSpecDieMut, c diebase.Change[*HorizontalPodAutoscalerSpecDie])](fn F) {
+func (d *HorizontalPodAutoscalerSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*HorizontalPodAutoscalerSpecDieMut, *HorizontalPodAutoscalerSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1898,9 +1867,9 @@ func (d *HorizontalPodAutoscalerSpecDieMut) DieObserve[F ~func(m *HorizontalPodA
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *HorizontalPodAutoscalerSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1960,24 +1929,24 @@ func (d *HorizontalPodAutoscalerSpecDie) ScaleTargetRef() *CrossVersionObjectRef
 // alpha feature gate HPAScaleToZero is enabled and at least one Object or External
 // metric is configured.  Scaling is active as long as at least one metric value is
 // available.
-func (d *HorizontalPodAutoscalerSpecDie) MinReplicas() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 1)
+func (d *HorizontalPodAutoscalerSpecDie) MinReplicas() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerSpecFields, 1)
 	return v
 }
 
 // maxReplicas is the upper limit for the number of pods that can be set by the autoscaler; cannot be smaller than MinReplicas.
-func (d *HorizontalPodAutoscalerSpecDie) MaxReplicas() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 2)
+func (d *HorizontalPodAutoscalerSpecDie) MaxReplicas() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerSpecFields, 2)
 	return v
 }
 
 // targetCPUUtilizationPercentage is the target average CPU utilization (represented as a percentage of requested CPU) over all the pods;
 // if not specified the default autoscaling policy will be used.
-func (d *HorizontalPodAutoscalerSpecDie) TargetCPUUtilizationPercentage() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 3)
+func (d *HorizontalPodAutoscalerSpecDie) TargetCPUUtilizationPercentage() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerSpecFields, 3)
 	return v
 }
 
@@ -1992,24 +1961,24 @@ func (d *HorizontalPodAutoscalerSpecDieMut) ScaleTargetRef() *CrossVersionObject
 // alpha feature gate HPAScaleToZero is enabled and at least one Object or External
 // metric is configured.  Scaling is active as long as at least one metric value is
 // available.
-func (d *HorizontalPodAutoscalerSpecDieMut) MinReplicas() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 1)
+func (d *HorizontalPodAutoscalerSpecDieMut) MinReplicas() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &horizontalPodAutoscalerSpecFields, 1)
 	return v
 }
 
 // maxReplicas is the upper limit for the number of pods that can be set by the autoscaler; cannot be smaller than MinReplicas.
-func (d *HorizontalPodAutoscalerSpecDieMut) MaxReplicas() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 2)
+func (d *HorizontalPodAutoscalerSpecDieMut) MaxReplicas() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &horizontalPodAutoscalerSpecFields, 2)
 	return v
 }
 
 // targetCPUUtilizationPercentage is the target average CPU utilization (represented as a percentage of requested CPU) over all the pods;
 // if not specified the default autoscaling policy will be used.
-func (d *HorizontalPodAutoscalerSpecDieMut) TargetCPUUtilizationPercentage() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 3)
+func (d *HorizontalPodAutoscalerSpecDieMut) TargetCPUUtilizationPercentage() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &horizontalPodAutoscalerSpecFields, 3)
 	return v
 }
 
@@ -2020,17 +1989,13 @@ func (d *HorizontalPodAutoscalerSpecDieMut) TargetCPUUtilizationPercentage() *di
 //
 // HorizontalPodAutoscalerStatusDie is immutable: it reads.
 // [HorizontalPodAutoscalerStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type HorizontalPodAutoscalerStatusDie struct {
-	diebase.DieBase
-}
+type HorizontalPodAutoscalerStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // HorizontalPodAutoscalerStatusDieMut is the mutable die of [HorizontalPodAutoscalerStatus]: see [HorizontalPodAutoscalerStatusDie].
-type HorizontalPodAutoscalerStatusDieMut struct {
-	diebase.DieMutBase
-}
+type HorizontalPodAutoscalerStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2044,14 +2009,14 @@ func (d *HorizontalPodAutoscalerStatusDie) DieStamp(fn func(m *HorizontalPodAuto
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HorizontalPodAutoscalerStatusDie) DieStampE[F ~func(m *HorizontalPodAutoscalerStatusDieMut) error](fn F) (*HorizontalPodAutoscalerStatusDie, error) {
+func (d *HorizontalPodAutoscalerStatusDie) DieStampE[T struct{}](fn die.StampFunc[*HorizontalPodAutoscalerStatusDieMut, T]) (*HorizontalPodAutoscalerStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *HorizontalPodAutoscalerStatusDie) DieStampAtomic[F ~func(m *HorizontalPodAutoscalerStatusDieMut) error](fns ...F) (*HorizontalPodAutoscalerStatusDie, error) {
+func (d *HorizontalPodAutoscalerStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HorizontalPodAutoscalerStatusDieMut, T]) (*HorizontalPodAutoscalerStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2094,20 +2059,20 @@ func (d *HorizontalPodAutoscalerStatusDieMut) DieStamp(fn func(m *HorizontalPodA
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HorizontalPodAutoscalerStatusDieMut) DieStampE[F ~func(m *HorizontalPodAutoscalerStatusDieMut) error](fn F) (*HorizontalPodAutoscalerStatusDieMut, error) {
+func (d *HorizontalPodAutoscalerStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*HorizontalPodAutoscalerStatusDieMut, T]) (*HorizontalPodAutoscalerStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *HorizontalPodAutoscalerStatusDieMut) DieStampAtomic[F ~func(m *HorizontalPodAutoscalerStatusDieMut) error](fns ...F) (*HorizontalPodAutoscalerStatusDieMut, error) {
+func (d *HorizontalPodAutoscalerStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HorizontalPodAutoscalerStatusDieMut, T]) (*HorizontalPodAutoscalerStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *HorizontalPodAutoscalerStatusDieMut) DieObserve[F ~func(m *HorizontalPodAutoscalerStatusDieMut, c diebase.Change[*HorizontalPodAutoscalerStatusDie])](fn F) {
+func (d *HorizontalPodAutoscalerStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*HorizontalPodAutoscalerStatusDieMut, *HorizontalPodAutoscalerStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2115,9 +2080,9 @@ func (d *HorizontalPodAutoscalerStatusDieMut) DieObserve[F ~func(m *HorizontalPo
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *HorizontalPodAutoscalerStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2170,9 +2135,9 @@ var horizontalPodAutoscalerStatusFields = diefields.Table{Of: (*HorizontalPodAut
 }}
 
 // observedGeneration is the most recent generation observed by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) ObservedGeneration() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 0)
+func (d *HorizontalPodAutoscalerStatusDie) ObservedGeneration() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerStatusFields, 0)
 	return v
 }
 
@@ -2180,36 +2145,36 @@ func (d *HorizontalPodAutoscalerStatusDie) ObservedGeneration() *diefields.Int64
 // used by the autoscaler to control how often the number of pods is changed.
 func (d *HorizontalPodAutoscalerStatusDie) LastScaleTime() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerStatusFields, 1)
 	return v
 }
 
 // currentReplicas is the current number of replicas of pods managed by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) CurrentReplicas() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 2)
+func (d *HorizontalPodAutoscalerStatusDie) CurrentReplicas() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerStatusFields, 2)
 	return v
 }
 
 // desiredReplicas is the  desired number of replicas of pods managed by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) DesiredReplicas() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 3)
+func (d *HorizontalPodAutoscalerStatusDie) DesiredReplicas() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerStatusFields, 3)
 	return v
 }
 
 // currentCPUUtilizationPercentage is the current average CPU utilization over all pods, represented as a percentage of requested CPU,
 // e.g. 70 means that an average pod is using now 70% of its requested CPU.
-func (d *HorizontalPodAutoscalerStatusDie) CurrentCPUUtilizationPercentage() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 4)
+func (d *HorizontalPodAutoscalerStatusDie) CurrentCPUUtilizationPercentage() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &horizontalPodAutoscalerStatusFields, 4)
 	return v
 }
 
 // observedGeneration is the most recent generation observed by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) ObservedGeneration() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 0)
+func (d *HorizontalPodAutoscalerStatusDieMut) ObservedGeneration() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &horizontalPodAutoscalerStatusFields, 0)
 	return v
 }
 
@@ -2217,29 +2182,29 @@ func (d *HorizontalPodAutoscalerStatusDieMut) ObservedGeneration() *diefields.In
 // used by the autoscaler to control how often the number of pods is changed.
 func (d *HorizontalPodAutoscalerStatusDieMut) LastScaleTime() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &horizontalPodAutoscalerStatusFields, 1)
 	return v
 }
 
 // currentReplicas is the current number of replicas of pods managed by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) CurrentReplicas() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 2)
+func (d *HorizontalPodAutoscalerStatusDieMut) CurrentReplicas() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &horizontalPodAutoscalerStatusFields, 2)
 	return v
 }
 
 // desiredReplicas is the  desired number of replicas of pods managed by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) DesiredReplicas() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 3)
+func (d *HorizontalPodAutoscalerStatusDieMut) DesiredReplicas() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &horizontalPodAutoscalerStatusFields, 3)
 	return v
 }
 
 // currentCPUUtilizationPercentage is the current average CPU utilization over all pods, represented as a percentage of requested CPU,
 // e.g. 70 means that an average pod is using now 70% of its requested CPU.
-func (d *HorizontalPodAutoscalerStatusDieMut) CurrentCPUUtilizationPercentage() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 4)
+func (d *HorizontalPodAutoscalerStatusDieMut) CurrentCPUUtilizationPercentage() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &horizontalPodAutoscalerStatusFields, 4)
 	return v
 }
 
@@ -2251,17 +2216,13 @@ func (d *HorizontalPodAutoscalerStatusDieMut) CurrentCPUUtilizationPercentage() 
 //
 // MetricSpecDie is immutable: it reads.
 // [MetricSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type MetricSpecDie struct {
-	diebase.DieBase
-}
+type MetricSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // MetricSpecDieMut is the mutable die of [MetricSpec]: see [MetricSpecDie].
-type MetricSpecDieMut struct {
-	diebase.DieMutBase
-}
+type MetricSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2275,14 +2236,14 @@ func (d *MetricSpecDie) DieStamp(fn func(m *MetricSpecDieMut)) *MetricSpecDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *MetricSpecDie) DieStampE[F ~func(m *MetricSpecDieMut) error](fn F) (*MetricSpecDie, error) {
+func (d *MetricSpecDie) DieStampE[T struct{}](fn die.StampFunc[*MetricSpecDieMut, T]) (*MetricSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *MetricSpecDie) DieStampAtomic[F ~func(m *MetricSpecDieMut) error](fns ...F) (*MetricSpecDie, error) {
+func (d *MetricSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*MetricSpecDieMut, T]) (*MetricSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2321,20 +2282,20 @@ func (d *MetricSpecDieMut) DieStamp(fn func(m *MetricSpecDieMut)) *MetricSpecDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *MetricSpecDieMut) DieStampE[F ~func(m *MetricSpecDieMut) error](fn F) (*MetricSpecDieMut, error) {
+func (d *MetricSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*MetricSpecDieMut, T]) (*MetricSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *MetricSpecDieMut) DieStampAtomic[F ~func(m *MetricSpecDieMut) error](fns ...F) (*MetricSpecDieMut, error) {
+func (d *MetricSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*MetricSpecDieMut, T]) (*MetricSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *MetricSpecDieMut) DieObserve[F ~func(m *MetricSpecDieMut, c diebase.Change[*MetricSpecDie])](fn F) {
+func (d *MetricSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*MetricSpecDieMut, *MetricSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2342,9 +2303,9 @@ func (d *MetricSpecDieMut) DieObserve[F ~func(m *MetricSpecDieMut, c diebase.Cha
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *MetricSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2395,7 +2356,7 @@ var metricSpecFields = diefields.Table{Of: (*MetricSpec)(nil), Annotated: &annot
 // "External", "Object", "Pods" or "Resource", each mapping to a matching field in the object.
 func (d *MetricSpecDie) Type() *MetricSourceTypeValue {
 	v := new(MetricSourceTypeValue)
-	diefields.LocateField(&v.ValueBase, d, &metricSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &metricSpecFields, 0)
 	return v
 }
 
@@ -2443,7 +2404,7 @@ func (d *MetricSpecDie) External() *ExternalMetricSourceDie {
 // "External", "Object", "Pods" or "Resource", each mapping to a matching field in the object.
 func (d *MetricSpecDieMut) Type() *MetricSourceTypeValueMut {
 	v := new(MetricSourceTypeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &metricSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &metricSpecFields, 0)
 	return v
 }
 
@@ -2494,17 +2455,13 @@ func (d *MetricSpecDieMut) External() *ExternalMetricSourceDieMut {
 //
 // MetricStatusDie is immutable: it reads.
 // [MetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type MetricStatusDie struct {
-	diebase.DieBase
-}
+type MetricStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // MetricStatusDieMut is the mutable die of [MetricStatus]: see [MetricStatusDie].
-type MetricStatusDieMut struct {
-	diebase.DieMutBase
-}
+type MetricStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2518,14 +2475,14 @@ func (d *MetricStatusDie) DieStamp(fn func(m *MetricStatusDieMut)) *MetricStatus
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *MetricStatusDie) DieStampE[F ~func(m *MetricStatusDieMut) error](fn F) (*MetricStatusDie, error) {
+func (d *MetricStatusDie) DieStampE[T struct{}](fn die.StampFunc[*MetricStatusDieMut, T]) (*MetricStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *MetricStatusDie) DieStampAtomic[F ~func(m *MetricStatusDieMut) error](fns ...F) (*MetricStatusDie, error) {
+func (d *MetricStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*MetricStatusDieMut, T]) (*MetricStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2564,20 +2521,20 @@ func (d *MetricStatusDieMut) DieStamp(fn func(m *MetricStatusDieMut)) *MetricSta
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *MetricStatusDieMut) DieStampE[F ~func(m *MetricStatusDieMut) error](fn F) (*MetricStatusDieMut, error) {
+func (d *MetricStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*MetricStatusDieMut, T]) (*MetricStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *MetricStatusDieMut) DieStampAtomic[F ~func(m *MetricStatusDieMut) error](fns ...F) (*MetricStatusDieMut, error) {
+func (d *MetricStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*MetricStatusDieMut, T]) (*MetricStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *MetricStatusDieMut) DieObserve[F ~func(m *MetricStatusDieMut, c diebase.Change[*MetricStatusDie])](fn F) {
+func (d *MetricStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*MetricStatusDieMut, *MetricStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2585,9 +2542,9 @@ func (d *MetricStatusDieMut) DieObserve[F ~func(m *MetricStatusDieMut, c diebase
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *MetricStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2638,7 +2595,7 @@ var metricStatusFields = diefields.Table{Of: (*MetricStatus)(nil), Annotated: &a
 // "External", "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
 func (d *MetricStatusDie) Type() *MetricSourceTypeValue {
 	v := new(MetricSourceTypeValue)
-	diefields.LocateField(&v.ValueBase, d, &metricStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &metricStatusFields, 0)
 	return v
 }
 
@@ -2686,7 +2643,7 @@ func (d *MetricStatusDie) External() *ExternalMetricStatusDie {
 // "External", "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
 func (d *MetricStatusDieMut) Type() *MetricSourceTypeValueMut {
 	v := new(MetricSourceTypeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &metricStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &metricStatusFields, 0)
 	return v
 }
 
@@ -2738,17 +2695,13 @@ func (d *MetricStatusDieMut) External() *ExternalMetricStatusDieMut {
 //
 // ObjectMetricSourceDie is immutable: it reads.
 // [ObjectMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
-type ObjectMetricSourceDie struct {
-	diebase.DieBase
-}
+type ObjectMetricSourceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ObjectMetricSourceDieMut is the mutable die of [ObjectMetricSource]: see [ObjectMetricSourceDie].
-type ObjectMetricSourceDieMut struct {
-	diebase.DieMutBase
-}
+type ObjectMetricSourceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2762,14 +2715,14 @@ func (d *ObjectMetricSourceDie) DieStamp(fn func(m *ObjectMetricSourceDieMut)) *
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ObjectMetricSourceDie) DieStampE[F ~func(m *ObjectMetricSourceDieMut) error](fn F) (*ObjectMetricSourceDie, error) {
+func (d *ObjectMetricSourceDie) DieStampE[T struct{}](fn die.StampFunc[*ObjectMetricSourceDieMut, T]) (*ObjectMetricSourceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ObjectMetricSourceDie) DieStampAtomic[F ~func(m *ObjectMetricSourceDieMut) error](fns ...F) (*ObjectMetricSourceDie, error) {
+func (d *ObjectMetricSourceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ObjectMetricSourceDieMut, T]) (*ObjectMetricSourceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2808,20 +2761,20 @@ func (d *ObjectMetricSourceDieMut) DieStamp(fn func(m *ObjectMetricSourceDieMut)
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ObjectMetricSourceDieMut) DieStampE[F ~func(m *ObjectMetricSourceDieMut) error](fn F) (*ObjectMetricSourceDieMut, error) {
+func (d *ObjectMetricSourceDieMut) DieStampE[T struct{}](fn die.StampFunc[*ObjectMetricSourceDieMut, T]) (*ObjectMetricSourceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ObjectMetricSourceDieMut) DieStampAtomic[F ~func(m *ObjectMetricSourceDieMut) error](fns ...F) (*ObjectMetricSourceDieMut, error) {
+func (d *ObjectMetricSourceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ObjectMetricSourceDieMut, T]) (*ObjectMetricSourceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ObjectMetricSourceDieMut) DieObserve[F ~func(m *ObjectMetricSourceDieMut, c diebase.Change[*ObjectMetricSourceDie])](fn F) {
+func (d *ObjectMetricSourceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ObjectMetricSourceDieMut, *ObjectMetricSourceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2829,9 +2782,9 @@ func (d *ObjectMetricSourceDieMut) DieObserve[F ~func(m *ObjectMetricSourceDieMu
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ObjectMetricSourceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2887,16 +2840,16 @@ func (d *ObjectMetricSourceDie) Target() *CrossVersionObjectReferenceDie {
 }
 
 // metricName is the name of the metric in question.
-func (d *ObjectMetricSourceDie) MetricName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricSourceFields, 1)
+func (d *ObjectMetricSourceDie) MetricName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &objectMetricSourceFields, 1)
 	return v
 }
 
 // targetValue is the target value of the metric (as a quantity).
-func (d *ObjectMetricSourceDie) TargetValue() *diefields.QuantityValue {
-	v := new(diefields.QuantityValue)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricSourceFields, 2)
+func (d *ObjectMetricSourceDie) TargetValue() *die.QuantityValue {
+	v := new(die.QuantityValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &objectMetricSourceFields, 2)
 	return v
 }
 
@@ -2909,9 +2862,9 @@ func (d *ObjectMetricSourceDie) Selector() *diemetav1.LabelSelectorDie {
 
 // averageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *ObjectMetricSourceDie) AverageValue() *diefields.QuantityOptional {
-	v := new(diefields.QuantityOptional)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricSourceFields, 4)
+func (d *ObjectMetricSourceDie) AverageValue() *die.QuantityOptional {
+	v := new(die.QuantityOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &objectMetricSourceFields, 4)
 	return v
 }
 
@@ -2921,16 +2874,16 @@ func (d *ObjectMetricSourceDieMut) Target() *CrossVersionObjectReferenceDieMut {
 }
 
 // metricName is the name of the metric in question.
-func (d *ObjectMetricSourceDieMut) MetricName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricSourceFields, 1)
+func (d *ObjectMetricSourceDieMut) MetricName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &objectMetricSourceFields, 1)
 	return v
 }
 
 // targetValue is the target value of the metric (as a quantity).
-func (d *ObjectMetricSourceDieMut) TargetValue() *diefields.QuantityValueMut {
-	v := new(diefields.QuantityValueMut)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricSourceFields, 2)
+func (d *ObjectMetricSourceDieMut) TargetValue() *die.QuantityValueMut {
+	v := new(die.QuantityValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &objectMetricSourceFields, 2)
 	return v
 }
 
@@ -2943,9 +2896,9 @@ func (d *ObjectMetricSourceDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 
 // averageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *ObjectMetricSourceDieMut) AverageValue() *diefields.QuantityOptionalMut {
-	v := new(diefields.QuantityOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricSourceFields, 4)
+func (d *ObjectMetricSourceDieMut) AverageValue() *die.QuantityOptionalMut {
+	v := new(die.QuantityOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &objectMetricSourceFields, 4)
 	return v
 }
 
@@ -2957,17 +2910,13 @@ func (d *ObjectMetricSourceDieMut) AverageValue() *diefields.QuantityOptionalMut
 //
 // ObjectMetricStatusDie is immutable: it reads.
 // [ObjectMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type ObjectMetricStatusDie struct {
-	diebase.DieBase
-}
+type ObjectMetricStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ObjectMetricStatusDieMut is the mutable die of [ObjectMetricStatus]: see [ObjectMetricStatusDie].
-type ObjectMetricStatusDieMut struct {
-	diebase.DieMutBase
-}
+type ObjectMetricStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2981,14 +2930,14 @@ func (d *ObjectMetricStatusDie) DieStamp(fn func(m *ObjectMetricStatusDieMut)) *
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ObjectMetricStatusDie) DieStampE[F ~func(m *ObjectMetricStatusDieMut) error](fn F) (*ObjectMetricStatusDie, error) {
+func (d *ObjectMetricStatusDie) DieStampE[T struct{}](fn die.StampFunc[*ObjectMetricStatusDieMut, T]) (*ObjectMetricStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ObjectMetricStatusDie) DieStampAtomic[F ~func(m *ObjectMetricStatusDieMut) error](fns ...F) (*ObjectMetricStatusDie, error) {
+func (d *ObjectMetricStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ObjectMetricStatusDieMut, T]) (*ObjectMetricStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3027,20 +2976,20 @@ func (d *ObjectMetricStatusDieMut) DieStamp(fn func(m *ObjectMetricStatusDieMut)
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ObjectMetricStatusDieMut) DieStampE[F ~func(m *ObjectMetricStatusDieMut) error](fn F) (*ObjectMetricStatusDieMut, error) {
+func (d *ObjectMetricStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*ObjectMetricStatusDieMut, T]) (*ObjectMetricStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ObjectMetricStatusDieMut) DieStampAtomic[F ~func(m *ObjectMetricStatusDieMut) error](fns ...F) (*ObjectMetricStatusDieMut, error) {
+func (d *ObjectMetricStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ObjectMetricStatusDieMut, T]) (*ObjectMetricStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ObjectMetricStatusDieMut) DieObserve[F ~func(m *ObjectMetricStatusDieMut, c diebase.Change[*ObjectMetricStatusDie])](fn F) {
+func (d *ObjectMetricStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ObjectMetricStatusDieMut, *ObjectMetricStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3048,9 +2997,9 @@ func (d *ObjectMetricStatusDieMut) DieObserve[F ~func(m *ObjectMetricStatusDieMu
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ObjectMetricStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3106,16 +3055,16 @@ func (d *ObjectMetricStatusDie) Target() *CrossVersionObjectReferenceDie {
 }
 
 // metricName is the name of the metric in question.
-func (d *ObjectMetricStatusDie) MetricName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricStatusFields, 1)
+func (d *ObjectMetricStatusDie) MetricName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &objectMetricStatusFields, 1)
 	return v
 }
 
 // currentValue is the current value of the metric (as a quantity).
-func (d *ObjectMetricStatusDie) CurrentValue() *diefields.QuantityValue {
-	v := new(diefields.QuantityValue)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricStatusFields, 2)
+func (d *ObjectMetricStatusDie) CurrentValue() *die.QuantityValue {
+	v := new(die.QuantityValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &objectMetricStatusFields, 2)
 	return v
 }
 
@@ -3128,9 +3077,9 @@ func (d *ObjectMetricStatusDie) Selector() *diemetav1.LabelSelectorDie {
 
 // averageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *ObjectMetricStatusDie) AverageValue() *diefields.QuantityOptional {
-	v := new(diefields.QuantityOptional)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricStatusFields, 4)
+func (d *ObjectMetricStatusDie) AverageValue() *die.QuantityOptional {
+	v := new(die.QuantityOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &objectMetricStatusFields, 4)
 	return v
 }
 
@@ -3140,16 +3089,16 @@ func (d *ObjectMetricStatusDieMut) Target() *CrossVersionObjectReferenceDieMut {
 }
 
 // metricName is the name of the metric in question.
-func (d *ObjectMetricStatusDieMut) MetricName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricStatusFields, 1)
+func (d *ObjectMetricStatusDieMut) MetricName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &objectMetricStatusFields, 1)
 	return v
 }
 
 // currentValue is the current value of the metric (as a quantity).
-func (d *ObjectMetricStatusDieMut) CurrentValue() *diefields.QuantityValueMut {
-	v := new(diefields.QuantityValueMut)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricStatusFields, 2)
+func (d *ObjectMetricStatusDieMut) CurrentValue() *die.QuantityValueMut {
+	v := new(die.QuantityValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &objectMetricStatusFields, 2)
 	return v
 }
 
@@ -3162,9 +3111,9 @@ func (d *ObjectMetricStatusDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 
 // averageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *ObjectMetricStatusDieMut) AverageValue() *diefields.QuantityOptionalMut {
-	v := new(diefields.QuantityOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &objectMetricStatusFields, 4)
+func (d *ObjectMetricStatusDieMut) AverageValue() *die.QuantityOptionalMut {
+	v := new(die.QuantityOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &objectMetricStatusFields, 4)
 	return v
 }
 
@@ -3178,17 +3127,13 @@ func (d *ObjectMetricStatusDieMut) AverageValue() *diefields.QuantityOptionalMut
 //
 // PodsMetricSourceDie is immutable: it reads.
 // [PodsMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodsMetricSourceDie struct {
-	diebase.DieBase
-}
+type PodsMetricSourceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodsMetricSourceDieMut is the mutable die of [PodsMetricSource]: see [PodsMetricSourceDie].
-type PodsMetricSourceDieMut struct {
-	diebase.DieMutBase
-}
+type PodsMetricSourceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3202,14 +3147,14 @@ func (d *PodsMetricSourceDie) DieStamp(fn func(m *PodsMetricSourceDieMut)) *Pods
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodsMetricSourceDie) DieStampE[F ~func(m *PodsMetricSourceDieMut) error](fn F) (*PodsMetricSourceDie, error) {
+func (d *PodsMetricSourceDie) DieStampE[T struct{}](fn die.StampFunc[*PodsMetricSourceDieMut, T]) (*PodsMetricSourceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PodsMetricSourceDie) DieStampAtomic[F ~func(m *PodsMetricSourceDieMut) error](fns ...F) (*PodsMetricSourceDie, error) {
+func (d *PodsMetricSourceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodsMetricSourceDieMut, T]) (*PodsMetricSourceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3248,20 +3193,20 @@ func (d *PodsMetricSourceDieMut) DieStamp(fn func(m *PodsMetricSourceDieMut)) *P
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodsMetricSourceDieMut) DieStampE[F ~func(m *PodsMetricSourceDieMut) error](fn F) (*PodsMetricSourceDieMut, error) {
+func (d *PodsMetricSourceDieMut) DieStampE[T struct{}](fn die.StampFunc[*PodsMetricSourceDieMut, T]) (*PodsMetricSourceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PodsMetricSourceDieMut) DieStampAtomic[F ~func(m *PodsMetricSourceDieMut) error](fns ...F) (*PodsMetricSourceDieMut, error) {
+func (d *PodsMetricSourceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodsMetricSourceDieMut, T]) (*PodsMetricSourceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PodsMetricSourceDieMut) DieObserve[F ~func(m *PodsMetricSourceDieMut, c diebase.Change[*PodsMetricSourceDie])](fn F) {
+func (d *PodsMetricSourceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodsMetricSourceDieMut, *PodsMetricSourceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3269,9 +3214,9 @@ func (d *PodsMetricSourceDieMut) DieObserve[F ~func(m *PodsMetricSourceDieMut, c
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PodsMetricSourceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3316,17 +3261,17 @@ var podsMetricSourceFields = diefields.Table{Of: (*PodsMetricSource)(nil), Annot
 }}
 
 // metricName is the name of the metric in question
-func (d *PodsMetricSourceDie) MetricName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &podsMetricSourceFields, 0)
+func (d *PodsMetricSourceDie) MetricName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podsMetricSourceFields, 0)
 	return v
 }
 
 // targetAverageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *PodsMetricSourceDie) TargetAverageValue() *diefields.QuantityValue {
-	v := new(diefields.QuantityValue)
-	diefields.LocateField(&v.ValueBase, d, &podsMetricSourceFields, 1)
+func (d *PodsMetricSourceDie) TargetAverageValue() *die.QuantityValue {
+	v := new(die.QuantityValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podsMetricSourceFields, 1)
 	return v
 }
 
@@ -3338,17 +3283,17 @@ func (d *PodsMetricSourceDie) Selector() *diemetav1.LabelSelectorDie {
 }
 
 // metricName is the name of the metric in question
-func (d *PodsMetricSourceDieMut) MetricName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podsMetricSourceFields, 0)
+func (d *PodsMetricSourceDieMut) MetricName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podsMetricSourceFields, 0)
 	return v
 }
 
 // targetAverageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *PodsMetricSourceDieMut) TargetAverageValue() *diefields.QuantityValueMut {
-	v := new(diefields.QuantityValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podsMetricSourceFields, 1)
+func (d *PodsMetricSourceDieMut) TargetAverageValue() *die.QuantityValueMut {
+	v := new(die.QuantityValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podsMetricSourceFields, 1)
 	return v
 }
 
@@ -3367,17 +3312,13 @@ func (d *PodsMetricSourceDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 //
 // PodsMetricStatusDie is immutable: it reads.
 // [PodsMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodsMetricStatusDie struct {
-	diebase.DieBase
-}
+type PodsMetricStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodsMetricStatusDieMut is the mutable die of [PodsMetricStatus]: see [PodsMetricStatusDie].
-type PodsMetricStatusDieMut struct {
-	diebase.DieMutBase
-}
+type PodsMetricStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3391,14 +3332,14 @@ func (d *PodsMetricStatusDie) DieStamp(fn func(m *PodsMetricStatusDieMut)) *Pods
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodsMetricStatusDie) DieStampE[F ~func(m *PodsMetricStatusDieMut) error](fn F) (*PodsMetricStatusDie, error) {
+func (d *PodsMetricStatusDie) DieStampE[T struct{}](fn die.StampFunc[*PodsMetricStatusDieMut, T]) (*PodsMetricStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PodsMetricStatusDie) DieStampAtomic[F ~func(m *PodsMetricStatusDieMut) error](fns ...F) (*PodsMetricStatusDie, error) {
+func (d *PodsMetricStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodsMetricStatusDieMut, T]) (*PodsMetricStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3437,20 +3378,20 @@ func (d *PodsMetricStatusDieMut) DieStamp(fn func(m *PodsMetricStatusDieMut)) *P
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodsMetricStatusDieMut) DieStampE[F ~func(m *PodsMetricStatusDieMut) error](fn F) (*PodsMetricStatusDieMut, error) {
+func (d *PodsMetricStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*PodsMetricStatusDieMut, T]) (*PodsMetricStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PodsMetricStatusDieMut) DieStampAtomic[F ~func(m *PodsMetricStatusDieMut) error](fns ...F) (*PodsMetricStatusDieMut, error) {
+func (d *PodsMetricStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodsMetricStatusDieMut, T]) (*PodsMetricStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PodsMetricStatusDieMut) DieObserve[F ~func(m *PodsMetricStatusDieMut, c diebase.Change[*PodsMetricStatusDie])](fn F) {
+func (d *PodsMetricStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodsMetricStatusDieMut, *PodsMetricStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3458,9 +3399,9 @@ func (d *PodsMetricStatusDieMut) DieObserve[F ~func(m *PodsMetricStatusDieMut, c
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PodsMetricStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3505,17 +3446,17 @@ var podsMetricStatusFields = diefields.Table{Of: (*PodsMetricStatus)(nil), Annot
 }}
 
 // metricName is the name of the metric in question
-func (d *PodsMetricStatusDie) MetricName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &podsMetricStatusFields, 0)
+func (d *PodsMetricStatusDie) MetricName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podsMetricStatusFields, 0)
 	return v
 }
 
 // currentAverageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *PodsMetricStatusDie) CurrentAverageValue() *diefields.QuantityValue {
-	v := new(diefields.QuantityValue)
-	diefields.LocateField(&v.ValueBase, d, &podsMetricStatusFields, 1)
+func (d *PodsMetricStatusDie) CurrentAverageValue() *die.QuantityValue {
+	v := new(die.QuantityValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podsMetricStatusFields, 1)
 	return v
 }
 
@@ -3527,17 +3468,17 @@ func (d *PodsMetricStatusDie) Selector() *diemetav1.LabelSelectorDie {
 }
 
 // metricName is the name of the metric in question
-func (d *PodsMetricStatusDieMut) MetricName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podsMetricStatusFields, 0)
+func (d *PodsMetricStatusDieMut) MetricName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podsMetricStatusFields, 0)
 	return v
 }
 
 // currentAverageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *PodsMetricStatusDieMut) CurrentAverageValue() *diefields.QuantityValueMut {
-	v := new(diefields.QuantityValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podsMetricStatusFields, 1)
+func (d *PodsMetricStatusDieMut) CurrentAverageValue() *die.QuantityValueMut {
+	v := new(die.QuantityValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podsMetricStatusFields, 1)
 	return v
 }
 
@@ -3561,17 +3502,13 @@ func (d *PodsMetricStatusDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 //
 // ResourceMetricSourceDie is immutable: it reads.
 // [ResourceMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
-type ResourceMetricSourceDie struct {
-	diebase.DieBase
-}
+type ResourceMetricSourceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ResourceMetricSourceDieMut is the mutable die of [ResourceMetricSource]: see [ResourceMetricSourceDie].
-type ResourceMetricSourceDieMut struct {
-	diebase.DieMutBase
-}
+type ResourceMetricSourceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3585,14 +3522,14 @@ func (d *ResourceMetricSourceDie) DieStamp(fn func(m *ResourceMetricSourceDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ResourceMetricSourceDie) DieStampE[F ~func(m *ResourceMetricSourceDieMut) error](fn F) (*ResourceMetricSourceDie, error) {
+func (d *ResourceMetricSourceDie) DieStampE[T struct{}](fn die.StampFunc[*ResourceMetricSourceDieMut, T]) (*ResourceMetricSourceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ResourceMetricSourceDie) DieStampAtomic[F ~func(m *ResourceMetricSourceDieMut) error](fns ...F) (*ResourceMetricSourceDie, error) {
+func (d *ResourceMetricSourceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ResourceMetricSourceDieMut, T]) (*ResourceMetricSourceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3631,20 +3568,20 @@ func (d *ResourceMetricSourceDieMut) DieStamp(fn func(m *ResourceMetricSourceDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ResourceMetricSourceDieMut) DieStampE[F ~func(m *ResourceMetricSourceDieMut) error](fn F) (*ResourceMetricSourceDieMut, error) {
+func (d *ResourceMetricSourceDieMut) DieStampE[T struct{}](fn die.StampFunc[*ResourceMetricSourceDieMut, T]) (*ResourceMetricSourceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ResourceMetricSourceDieMut) DieStampAtomic[F ~func(m *ResourceMetricSourceDieMut) error](fns ...F) (*ResourceMetricSourceDieMut, error) {
+func (d *ResourceMetricSourceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ResourceMetricSourceDieMut, T]) (*ResourceMetricSourceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ResourceMetricSourceDieMut) DieObserve[F ~func(m *ResourceMetricSourceDieMut, c diebase.Change[*ResourceMetricSourceDie])](fn F) {
+func (d *ResourceMetricSourceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResourceMetricSourceDieMut, *ResourceMetricSourceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3652,9 +3589,9 @@ func (d *ResourceMetricSourceDieMut) DieObserve[F ~func(m *ResourceMetricSourceD
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ResourceMetricSourceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3705,50 +3642,50 @@ var resourceMetricSourceFields = diefields.Table{Of: (*ResourceMetricSource)(nil
 // name is the name of the resource in question.
 func (d *ResourceMetricSourceDie) Name() *diecorev1.ResourceNameValue {
 	v := new(diecorev1.ResourceNameValue)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricSourceFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceMetricSourceFields, 0)
 	return v
 }
 
 // targetAverageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
-func (d *ResourceMetricSourceDie) TargetAverageUtilization() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricSourceFields, 1)
+func (d *ResourceMetricSourceDie) TargetAverageUtilization() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceMetricSourceFields, 1)
 	return v
 }
 
 // targetAverageValue is the target value of the average of the
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
-func (d *ResourceMetricSourceDie) TargetAverageValue() *diefields.QuantityOptional {
-	v := new(diefields.QuantityOptional)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricSourceFields, 2)
+func (d *ResourceMetricSourceDie) TargetAverageValue() *die.QuantityOptional {
+	v := new(die.QuantityOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceMetricSourceFields, 2)
 	return v
 }
 
 // name is the name of the resource in question.
 func (d *ResourceMetricSourceDieMut) Name() *diecorev1.ResourceNameValueMut {
 	v := new(diecorev1.ResourceNameValueMut)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricSourceFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceMetricSourceFields, 0)
 	return v
 }
 
 // targetAverageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
-func (d *ResourceMetricSourceDieMut) TargetAverageUtilization() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricSourceFields, 1)
+func (d *ResourceMetricSourceDieMut) TargetAverageUtilization() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &resourceMetricSourceFields, 1)
 	return v
 }
 
 // targetAverageValue is the target value of the average of the
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
-func (d *ResourceMetricSourceDieMut) TargetAverageValue() *diefields.QuantityOptionalMut {
-	v := new(diefields.QuantityOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricSourceFields, 2)
+func (d *ResourceMetricSourceDieMut) TargetAverageValue() *die.QuantityOptionalMut {
+	v := new(die.QuantityOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &resourceMetricSourceFields, 2)
 	return v
 }
 
@@ -3763,17 +3700,13 @@ func (d *ResourceMetricSourceDieMut) TargetAverageValue() *diefields.QuantityOpt
 //
 // ResourceMetricStatusDie is immutable: it reads.
 // [ResourceMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type ResourceMetricStatusDie struct {
-	diebase.DieBase
-}
+type ResourceMetricStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ResourceMetricStatusDieMut is the mutable die of [ResourceMetricStatus]: see [ResourceMetricStatusDie].
-type ResourceMetricStatusDieMut struct {
-	diebase.DieMutBase
-}
+type ResourceMetricStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3787,14 +3720,14 @@ func (d *ResourceMetricStatusDie) DieStamp(fn func(m *ResourceMetricStatusDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ResourceMetricStatusDie) DieStampE[F ~func(m *ResourceMetricStatusDieMut) error](fn F) (*ResourceMetricStatusDie, error) {
+func (d *ResourceMetricStatusDie) DieStampE[T struct{}](fn die.StampFunc[*ResourceMetricStatusDieMut, T]) (*ResourceMetricStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ResourceMetricStatusDie) DieStampAtomic[F ~func(m *ResourceMetricStatusDieMut) error](fns ...F) (*ResourceMetricStatusDie, error) {
+func (d *ResourceMetricStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ResourceMetricStatusDieMut, T]) (*ResourceMetricStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3833,20 +3766,20 @@ func (d *ResourceMetricStatusDieMut) DieStamp(fn func(m *ResourceMetricStatusDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ResourceMetricStatusDieMut) DieStampE[F ~func(m *ResourceMetricStatusDieMut) error](fn F) (*ResourceMetricStatusDieMut, error) {
+func (d *ResourceMetricStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*ResourceMetricStatusDieMut, T]) (*ResourceMetricStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ResourceMetricStatusDieMut) DieStampAtomic[F ~func(m *ResourceMetricStatusDieMut) error](fns ...F) (*ResourceMetricStatusDieMut, error) {
+func (d *ResourceMetricStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ResourceMetricStatusDieMut, T]) (*ResourceMetricStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ResourceMetricStatusDieMut) DieObserve[F ~func(m *ResourceMetricStatusDieMut, c diebase.Change[*ResourceMetricStatusDie])](fn F) {
+func (d *ResourceMetricStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResourceMetricStatusDieMut, *ResourceMetricStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3854,9 +3787,9 @@ func (d *ResourceMetricStatusDieMut) DieObserve[F ~func(m *ResourceMetricStatusD
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ResourceMetricStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3907,7 +3840,7 @@ var resourceMetricStatusFields = diefields.Table{Of: (*ResourceMetricStatus)(nil
 // name is the name of the resource in question.
 func (d *ResourceMetricStatusDie) Name() *diecorev1.ResourceNameValue {
 	v := new(diecorev1.ResourceNameValue)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceMetricStatusFields, 0)
 	return v
 }
 
@@ -3916,9 +3849,9 @@ func (d *ResourceMetricStatusDie) Name() *diecorev1.ResourceNameValue {
 // the requested value of the resource for the pods.  It will only be
 // present if `targetAverageValue` was set in the corresponding metric
 // specification.
-func (d *ResourceMetricStatusDie) CurrentAverageUtilization() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricStatusFields, 1)
+func (d *ResourceMetricStatusDie) CurrentAverageUtilization() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceMetricStatusFields, 1)
 	return v
 }
 
@@ -3926,16 +3859,16 @@ func (d *ResourceMetricStatusDie) CurrentAverageUtilization() *diefields.Int32Op
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
 // It will always be set, regardless of the corresponding metric specification.
-func (d *ResourceMetricStatusDie) CurrentAverageValue() *diefields.QuantityValue {
-	v := new(diefields.QuantityValue)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricStatusFields, 2)
+func (d *ResourceMetricStatusDie) CurrentAverageValue() *die.QuantityValue {
+	v := new(die.QuantityValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceMetricStatusFields, 2)
 	return v
 }
 
 // name is the name of the resource in question.
 func (d *ResourceMetricStatusDieMut) Name() *diecorev1.ResourceNameValueMut {
 	v := new(diecorev1.ResourceNameValueMut)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceMetricStatusFields, 0)
 	return v
 }
 
@@ -3944,9 +3877,9 @@ func (d *ResourceMetricStatusDieMut) Name() *diecorev1.ResourceNameValueMut {
 // the requested value of the resource for the pods.  It will only be
 // present if `targetAverageValue` was set in the corresponding metric
 // specification.
-func (d *ResourceMetricStatusDieMut) CurrentAverageUtilization() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricStatusFields, 1)
+func (d *ResourceMetricStatusDieMut) CurrentAverageUtilization() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &resourceMetricStatusFields, 1)
 	return v
 }
 
@@ -3954,9 +3887,9 @@ func (d *ResourceMetricStatusDieMut) CurrentAverageUtilization() *diefields.Int3
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
 // It will always be set, regardless of the corresponding metric specification.
-func (d *ResourceMetricStatusDieMut) CurrentAverageValue() *diefields.QuantityValueMut {
-	v := new(diefields.QuantityValueMut)
-	diefields.LocateField(&v.ValueBase, d, &resourceMetricStatusFields, 2)
+func (d *ResourceMetricStatusDieMut) CurrentAverageValue() *die.QuantityValueMut {
+	v := new(die.QuantityValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceMetricStatusFields, 2)
 	return v
 }
 
@@ -3967,17 +3900,13 @@ func (d *ResourceMetricStatusDieMut) CurrentAverageValue() *diefields.QuantityVa
 //
 // ScaleDie is immutable: it reads.
 // [ScaleDieMut], its mutable die, also writes, as DieStamp passes it.
-type ScaleDie struct {
-	diebase.DieBase
-}
+type ScaleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ScaleDieMut is the mutable die of [Scale]: see [ScaleDie].
-type ScaleDieMut struct {
-	diebase.DieMutBase
-}
+type ScaleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3991,14 +3920,14 @@ func (d *ScaleDie) DieStamp(fn func(m *ScaleDieMut)) *ScaleDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ScaleDie) DieStampE[F ~func(m *ScaleDieMut) error](fn F) (*ScaleDie, error) {
+func (d *ScaleDie) DieStampE[T struct{}](fn die.StampFunc[*ScaleDieMut, T]) (*ScaleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ScaleDie) DieStampAtomic[F ~func(m *ScaleDieMut) error](fns ...F) (*ScaleDie, error) {
+func (d *ScaleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ScaleDieMut, T]) (*ScaleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -4100,20 +4029,20 @@ func (d *ScaleDieMut) DieStamp(fn func(m *ScaleDieMut)) *ScaleDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ScaleDieMut) DieStampE[F ~func(m *ScaleDieMut) error](fn F) (*ScaleDieMut, error) {
+func (d *ScaleDieMut) DieStampE[T struct{}](fn die.StampFunc[*ScaleDieMut, T]) (*ScaleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ScaleDieMut) DieStampAtomic[F ~func(m *ScaleDieMut) error](fns ...F) (*ScaleDieMut, error) {
+func (d *ScaleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ScaleDieMut, T]) (*ScaleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ScaleDieMut) DieObserve[F ~func(m *ScaleDieMut, c diebase.Change[*ScaleDie])](fn F) {
+func (d *ScaleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ScaleDieMut, *ScaleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -4121,9 +4050,9 @@ func (d *ScaleDieMut) DieObserve[F ~func(m *ScaleDieMut, c diebase.Change[*Scale
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ScaleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -4246,9 +4175,9 @@ var scaleFields = diefields.Table{Of: (*Scale)(nil), Annotated: &annotated, Fiel
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ScaleDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &scaleFields, 0)
+func (d *ScaleDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &scaleFields, 0)
 	return v
 }
 
@@ -4256,9 +4185,9 @@ func (d *ScaleDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ScaleDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &scaleFields, 1)
+func (d *ScaleDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &scaleFields, 1)
 	return v
 }
 
@@ -4280,9 +4209,9 @@ func (d *ScaleDie) Status() *ScaleStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ScaleDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &scaleFields, 0)
+func (d *ScaleDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &scaleFields, 0)
 	return v
 }
 
@@ -4290,9 +4219,9 @@ func (d *ScaleDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ScaleDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &scaleFields, 1)
+func (d *ScaleDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &scaleFields, 1)
 	return v
 }
 
@@ -4318,17 +4247,13 @@ func (d *ScaleDieMut) Status() *ScaleStatusDieMut {
 //
 // ScaleSpecDie is immutable: it reads.
 // [ScaleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type ScaleSpecDie struct {
-	diebase.DieBase
-}
+type ScaleSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ScaleSpecDieMut is the mutable die of [ScaleSpec]: see [ScaleSpecDie].
-type ScaleSpecDieMut struct {
-	diebase.DieMutBase
-}
+type ScaleSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -4342,14 +4267,14 @@ func (d *ScaleSpecDie) DieStamp(fn func(m *ScaleSpecDieMut)) *ScaleSpecDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ScaleSpecDie) DieStampE[F ~func(m *ScaleSpecDieMut) error](fn F) (*ScaleSpecDie, error) {
+func (d *ScaleSpecDie) DieStampE[T struct{}](fn die.StampFunc[*ScaleSpecDieMut, T]) (*ScaleSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ScaleSpecDie) DieStampAtomic[F ~func(m *ScaleSpecDieMut) error](fns ...F) (*ScaleSpecDie, error) {
+func (d *ScaleSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ScaleSpecDieMut, T]) (*ScaleSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -4388,20 +4313,20 @@ func (d *ScaleSpecDieMut) DieStamp(fn func(m *ScaleSpecDieMut)) *ScaleSpecDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ScaleSpecDieMut) DieStampE[F ~func(m *ScaleSpecDieMut) error](fn F) (*ScaleSpecDieMut, error) {
+func (d *ScaleSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*ScaleSpecDieMut, T]) (*ScaleSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ScaleSpecDieMut) DieStampAtomic[F ~func(m *ScaleSpecDieMut) error](fns ...F) (*ScaleSpecDieMut, error) {
+func (d *ScaleSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ScaleSpecDieMut, T]) (*ScaleSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ScaleSpecDieMut) DieObserve[F ~func(m *ScaleSpecDieMut, c diebase.Change[*ScaleSpecDie])](fn F) {
+func (d *ScaleSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ScaleSpecDieMut, *ScaleSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -4409,9 +4334,9 @@ func (d *ScaleSpecDieMut) DieObserve[F ~func(m *ScaleSpecDieMut, c diebase.Chang
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ScaleSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -4454,16 +4379,16 @@ var scaleSpecFields = diefields.Table{Of: (*ScaleSpec)(nil), Annotated: &annotat
 }}
 
 // replicas is the desired number of instances for the scaled object.
-func (d *ScaleSpecDie) Replicas() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &scaleSpecFields, 0)
+func (d *ScaleSpecDie) Replicas() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &scaleSpecFields, 0)
 	return v
 }
 
 // replicas is the desired number of instances for the scaled object.
-func (d *ScaleSpecDieMut) Replicas() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &scaleSpecFields, 0)
+func (d *ScaleSpecDieMut) Replicas() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &scaleSpecFields, 0)
 	return v
 }
 
@@ -4474,17 +4399,13 @@ func (d *ScaleSpecDieMut) Replicas() *diefields.Int32ValueMut {
 //
 // ScaleStatusDie is immutable: it reads.
 // [ScaleStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type ScaleStatusDie struct {
-	diebase.DieBase
-}
+type ScaleStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ScaleStatusDieMut is the mutable die of [ScaleStatus]: see [ScaleStatusDie].
-type ScaleStatusDieMut struct {
-	diebase.DieMutBase
-}
+type ScaleStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -4498,14 +4419,14 @@ func (d *ScaleStatusDie) DieStamp(fn func(m *ScaleStatusDieMut)) *ScaleStatusDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ScaleStatusDie) DieStampE[F ~func(m *ScaleStatusDieMut) error](fn F) (*ScaleStatusDie, error) {
+func (d *ScaleStatusDie) DieStampE[T struct{}](fn die.StampFunc[*ScaleStatusDieMut, T]) (*ScaleStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ScaleStatusDie) DieStampAtomic[F ~func(m *ScaleStatusDieMut) error](fns ...F) (*ScaleStatusDie, error) {
+func (d *ScaleStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ScaleStatusDieMut, T]) (*ScaleStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -4544,20 +4465,20 @@ func (d *ScaleStatusDieMut) DieStamp(fn func(m *ScaleStatusDieMut)) *ScaleStatus
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ScaleStatusDieMut) DieStampE[F ~func(m *ScaleStatusDieMut) error](fn F) (*ScaleStatusDieMut, error) {
+func (d *ScaleStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*ScaleStatusDieMut, T]) (*ScaleStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ScaleStatusDieMut) DieStampAtomic[F ~func(m *ScaleStatusDieMut) error](fns ...F) (*ScaleStatusDieMut, error) {
+func (d *ScaleStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ScaleStatusDieMut, T]) (*ScaleStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ScaleStatusDieMut) DieObserve[F ~func(m *ScaleStatusDieMut, c diebase.Change[*ScaleStatusDie])](fn F) {
+func (d *ScaleStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ScaleStatusDieMut, *ScaleStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -4565,9 +4486,9 @@ func (d *ScaleStatusDieMut) DieObserve[F ~func(m *ScaleStatusDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ScaleStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -4611,9 +4532,9 @@ var scaleStatusFields = diefields.Table{Of: (*ScaleStatus)(nil), Annotated: &ann
 }}
 
 // replicas is the actual number of observed instances of the scaled object.
-func (d *ScaleStatusDie) Replicas() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &scaleStatusFields, 0)
+func (d *ScaleStatusDie) Replicas() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &scaleStatusFields, 0)
 	return v
 }
 
@@ -4621,16 +4542,16 @@ func (d *ScaleStatusDie) Replicas() *diefields.Int32Value {
 // as the label selector but in the string format to avoid introspection
 // by clients. The string will be in the same format as the query-param syntax.
 // More info about label selectors: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
-func (d *ScaleStatusDie) Selector() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &scaleStatusFields, 1)
+func (d *ScaleStatusDie) Selector() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &scaleStatusFields, 1)
 	return v
 }
 
 // replicas is the actual number of observed instances of the scaled object.
-func (d *ScaleStatusDieMut) Replicas() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &scaleStatusFields, 0)
+func (d *ScaleStatusDieMut) Replicas() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &scaleStatusFields, 0)
 	return v
 }
 
@@ -4638,9 +4559,9 @@ func (d *ScaleStatusDieMut) Replicas() *diefields.Int32ValueMut {
 // as the label selector but in the string format to avoid introspection
 // by clients. The string will be in the same format as the query-param syntax.
 // More info about label selectors: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
-func (d *ScaleStatusDieMut) Selector() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &scaleStatusFields, 1)
+func (d *ScaleStatusDieMut) Selector() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &scaleStatusFields, 1)
 	return v
 }
 
@@ -4695,15 +4616,15 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // HorizontalPodAutoscalerConditionTypeValue is the handle of a leaf of type HorizontalPodAutoscalerConditionType of an immutable die: see
-// [diefields.Value].
-type HorizontalPodAutoscalerConditionTypeValue struct{ diefields.ValueBase }
+// [die.Value].
+type HorizontalPodAutoscalerConditionTypeValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*HorizontalPodAutoscalerConditionTypeValue) DieValue(*HorizontalPodAutoscalerConditionType) {}
 
 // Get returns a copy of the current value.
 func (v *HorizontalPodAutoscalerConditionTypeValue) Get() HorizontalPodAutoscalerConditionType {
-	return diefields.ReadValue(&v.ValueBase).(HorizontalPodAutoscalerConditionType)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(HorizontalPodAutoscalerConditionType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -4715,8 +4636,8 @@ func (v *HorizontalPodAutoscalerConditionTypeValue) Lookup() (HorizontalPodAutos
 // +k8s:deepcopy-gen=false
 
 // HorizontalPodAutoscalerConditionTypeValueMut is the handle of a leaf of type HorizontalPodAutoscalerConditionType of a mutable die: see
-// [diefields.ValueMut].
-type HorizontalPodAutoscalerConditionTypeValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type HorizontalPodAutoscalerConditionTypeValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*HorizontalPodAutoscalerConditionTypeValueMut) DieValue(*HorizontalPodAutoscalerConditionType) {
@@ -4724,7 +4645,7 @@ func (*HorizontalPodAutoscalerConditionTypeValueMut) DieValue(*HorizontalPodAuto
 
 // Get returns a copy of the current value.
 func (v *HorizontalPodAutoscalerConditionTypeValueMut) Get() HorizontalPodAutoscalerConditionType {
-	return diefields.ReadValue(&v.ValueBase).(HorizontalPodAutoscalerConditionType)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(HorizontalPodAutoscalerConditionType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -4734,38 +4655,38 @@ func (v *HorizontalPodAutoscalerConditionTypeValueMut) Lookup() (HorizontalPodAu
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *HorizontalPodAutoscalerConditionTypeValueMut) DieReadOnly() *HorizontalPodAutoscalerConditionTypeValue {
-	return &HorizontalPodAutoscalerConditionTypeValue{ValueBase: v.ValueBase}
+	return (*HorizontalPodAutoscalerConditionTypeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *HorizontalPodAutoscalerConditionTypeValueMut) DieObserve[F ~func(v *HorizontalPodAutoscalerConditionTypeValueMut, c diebase.Change[*HorizontalPodAutoscalerConditionTypeValue])](fn F) {
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*HorizontalPodAutoscalerConditionTypeValueMut, *HorizontalPodAutoscalerConditionTypeValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *HorizontalPodAutoscalerConditionTypeValueMut) Set(x HorizontalPodAutoscalerConditionType) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *HorizontalPodAutoscalerConditionTypeValueMut) Replace(src diebase.LocatedAs[HorizontalPodAutoscalerConditionType]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) Replace(src die.LocatedAs[HorizontalPodAutoscalerConditionType]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // MetricSourceTypeValue is the handle of a leaf of type MetricSourceType of an immutable die: see
-// [diefields.Value].
-type MetricSourceTypeValue struct{ diefields.ValueBase }
+// [die.Value].
+type MetricSourceTypeValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*MetricSourceTypeValue) DieValue(*MetricSourceType) {}
 
 // Get returns a copy of the current value.
 func (v *MetricSourceTypeValue) Get() MetricSourceType {
-	return diefields.ReadValue(&v.ValueBase).(MetricSourceType)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(MetricSourceType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -4775,15 +4696,15 @@ func (v *MetricSourceTypeValue) Lookup() (MetricSourceType, bool) { return v.Get
 // +k8s:deepcopy-gen=false
 
 // MetricSourceTypeValueMut is the handle of a leaf of type MetricSourceType of a mutable die: see
-// [diefields.ValueMut].
-type MetricSourceTypeValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type MetricSourceTypeValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*MetricSourceTypeValueMut) DieValue(*MetricSourceType) {}
 
 // Get returns a copy of the current value.
 func (v *MetricSourceTypeValueMut) Get() MetricSourceType {
-	return diefields.ReadValue(&v.ValueBase).(MetricSourceType)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(MetricSourceType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -4791,21 +4712,23 @@ func (v *MetricSourceTypeValueMut) Lookup() (MetricSourceType, bool) { return v.
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *MetricSourceTypeValueMut) DieReadOnly() *MetricSourceTypeValue {
-	return &MetricSourceTypeValue{ValueBase: v.ValueBase}
+	return (*MetricSourceTypeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *MetricSourceTypeValueMut) DieObserve[F ~func(v *MetricSourceTypeValueMut, c diebase.Change[*MetricSourceTypeValue])](fn F) {
+func (v *MetricSourceTypeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*MetricSourceTypeValueMut, *MetricSourceTypeValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *MetricSourceTypeValueMut) Set(x MetricSourceType) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *MetricSourceTypeValueMut) Set(x MetricSourceType) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *MetricSourceTypeValueMut) Replace(src diebase.LocatedAs[MetricSourceType]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *MetricSourceTypeValueMut) Replace(src die.LocatedAs[MetricSourceType]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

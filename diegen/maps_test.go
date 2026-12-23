@@ -40,7 +40,7 @@ func TestMapTypeNames(t *testing.T) {
 		key, elem types.Type
 		want      string
 	}{
-		{str, str, "diefields.StringMap"},
+		{str, str, "die.StringMap"},
 		{str, quantity, "QuantityMap"},
 		{str, quantity, "QuantityMap"},
 		{named("Call"), quantity, "QuantityMapByCall"},

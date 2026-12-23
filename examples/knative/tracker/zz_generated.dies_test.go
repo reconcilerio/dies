@@ -20,7 +20,7 @@ package tracker_test
 
 import (
 	tracker "reconciler.io/dies/examples/knative/tracker"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	testing "testing"
 )
@@ -37,6 +37,6 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[tracker.Reference, *tracker.ReferenceDie, *tracker.ReferenceDieMut]    = (*tracker.ReferenceDie)(nil)
-	_ diebase.DieMutOf[tracker.Reference, *tracker.ReferenceDie, *tracker.ReferenceDieMut] = (*tracker.ReferenceDieMut)(nil)
+	_ die.DieOf[tracker.Reference, *tracker.ReferenceDie, *tracker.ReferenceDieMut]    = (*tracker.ReferenceDie)(nil)
+	_ die.DieMutOf[tracker.Reference, *tracker.ReferenceDie, *tracker.ReferenceDieMut] = (*tracker.ReferenceDieMut)(nil)
 )

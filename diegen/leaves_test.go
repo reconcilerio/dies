@@ -38,7 +38,7 @@ func TestLibraryHandles(t *testing.T) {
 	old := header
 	header = h
 	defer func() { header = old }()
-	committed, dir := filepath.Join("..", "die", "fields"), t.TempDir()
+	committed, dir := filepath.Join("..", "die"), t.TempDir()
 	if *update {
 		dir = committed
 	}
@@ -54,7 +54,7 @@ func TestLibraryHandles(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(got, want) {
-		t.Errorf("die/fields/%s isn't as diegen writes it: run go generate in die/fields", name)
+		t.Errorf("die/%s isn't as diegen writes it: run go generate in die", name)
 	}
 }
 
@@ -83,11 +83,11 @@ func TestLeafTypeNames(t *testing.T) {
 		optional bool
 		want     string
 	}{
-		{types.Typ[types.String], false, "diefields.StringValue"},
-		{types.Typ[types.Int32], true, "diefields.Int32Optional"},
-		{types.NewSlice(types.Typ[types.Uint8]), false, "diefields.ByteSliceValue"},
-		{types.NewMap(types.Typ[types.String], types.Typ[types.String]), false, "diefields.StringMapValue"},
-		{namedType("k8s.io/apimachinery/pkg/api/resource", "Quantity"), true, "diefields.QuantityOptional"},
+		{types.Typ[types.String], false, "die.StringValue"},
+		{types.Typ[types.Int32], true, "die.Int32Optional"},
+		{types.NewSlice(types.Typ[types.Uint8]), false, "die.ByteSliceValue"},
+		{types.NewMap(types.Typ[types.String], types.Typ[types.String]), false, "die.StringMapValue"},
+		{namedType("k8s.io/apimachinery/pkg/api/resource", "Quantity"), true, "die.QuantityOptional"},
 		{named("Call"), false, "CallValue"},
 		{named("Call"), false, "CallValue"},
 		{named("Call"), true, "CallOptional"},

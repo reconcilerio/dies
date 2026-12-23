@@ -27,7 +27,6 @@ import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/v2/die"
-	"reconciler.io/dies/v2/die/fields"
 )
 
 // DieObserveAt observes any kind of location, on the die and on copies of it,
@@ -44,17 +43,17 @@ func TestDieObserveAt(t *testing.T) {
 	}
 	m := dieappsv1.DeploymentBlank.DieMutable()
 	pod := m.Spec().Template().Spec()
-	m.DieObserveAt(m.Spec().Replicas(), func(r *fields.Int32OptionalMut, c die.Change[*fields.Int32Optional]) {
+	m.DieObserveAt(m.Spec().Replicas(), func(r *die.Int32OptionalMut, c die.Change[*die.Int32Optional]) {
 		note("replicas %d to %d", c.Before.Get(), c.After.Get())
 		r.DieRoot().(*dieappsv1.DeploymentDieMut).Metadata().Labels().Set("replicas", fmt.Sprint(r.Get()))
 	})
-	m.DieObserveAt(m.Metadata().Labels(), func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
+	m.DieObserveAt(m.Metadata().Labels(), func(l *die.StringMapMut, c die.Change[*die.StringMap]) {
 		note("labels %d to %d", c.Before.Len(), c.After.Len())
 	})
 	m.DieObserveAt(pod.Containers(), func(l *diecorev1.ContainerListMapMut, c die.Change[*diecorev1.ContainerListMap]) {
 		note("containers %q to %q", c.Before.Keys(), c.After.Keys())
 	})
-	m.DieObserveAt(pod.Containers().At("a").Args(), func(l *fields.StringItemsMut, c die.Change[*fields.StringItems]) {
+	m.DieObserveAt(pod.Containers().At("a").Args(), func(l *die.StringItemsMut, c die.Change[*die.StringItems]) {
 		note("args %q to %q", c.Before.Get(), l.Get())
 	})
 	m.DieObserveAt(pod.SecurityContext(), func(d *diecorev1.PodSecurityContextDieMut, c die.Change[*diecorev1.PodSecurityContextDie]) {
@@ -86,7 +85,7 @@ func TestDieObserveAt(t *testing.T) {
 // A target has to be a location of the die itself.
 func TestDieObserveAtOfAnother(t *testing.T) {
 	d, other := dieappsv1.DeploymentBlank.DieMutable(), dieappsv1.DeploymentBlank.DieMutable()
-	none := func(*fields.StringValueMut, die.Change[*fields.StringValue]) {}
+	none := func(*die.StringValueMut, die.Change[*die.StringValue]) {}
 	for name, c := range map[string]struct {
 		observe func()
 		want    string

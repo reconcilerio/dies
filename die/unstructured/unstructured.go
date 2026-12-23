@@ -22,6 +22,7 @@ import (
 	"reflect"
 	"slices"
 
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/base"
 	"reconciler.io/dies/v2/die/internal/core"
 	"reconciler.io/dies/v2/die/internal/dies"
@@ -38,9 +39,7 @@ import (
 // objects, each a [runtime.Object] and a [metav1.Object], but have no field
 // accessors: their values are read, and an ObjectMut's written, through
 // nodes, from [Object.Node].
-type Object struct {
-	base.DieBase
-}
+type Object base.DieBase
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*Object) DieValue(*map[string]any) {}
@@ -63,14 +62,14 @@ func (d *Object) DieStamp(fn func(m *ObjectMut)) *Object {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *Object) DieStampE[F ~func(m *ObjectMut) error](fn F) (*Object, error) {
+func (d *Object) DieStampE[T struct{}](fn die.StampFunc[*ObjectMut, T]) (*Object, error) {
 	return base.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *Object) DieStampAtomic[F ~func(m *ObjectMut) error](fns ...F) (*Object, error) {
+func (d *Object) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ObjectMut, T]) (*Object, error) {
 	return base.StampAtomic(d, base.StampFuncs(fns)...)
 }
 
@@ -94,9 +93,7 @@ func (d *Object) UnmarshalJSON(data []byte) error { return base.Unmarshal(d, dat
 func (d *Object) DeepCopyObject() runtime.Object { return base.DeepCopy(d) }
 
 // ObjectMut is the mutable die of an object with no Go type: see [Object].
-type ObjectMut struct {
-	base.DieMutBase
-}
+type ObjectMut base.DieMutBase
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ObjectMut) DieValue(*map[string]any) {}
@@ -117,20 +114,20 @@ func (d *ObjectMut) DieStamp(fn func(m *ObjectMut)) *ObjectMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ObjectMut) DieStampE[F ~func(m *ObjectMut) error](fn F) (*ObjectMut, error) {
+func (d *ObjectMut) DieStampE[T struct{}](fn die.StampFunc[*ObjectMut, T]) (*ObjectMut, error) {
 	return base.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ObjectMut) DieStampAtomic[F ~func(m *ObjectMut) error](fns ...F) (*ObjectMut, error) {
+func (d *ObjectMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ObjectMut, T]) (*ObjectMut, error) {
 	return base.StampMutAtomic(d, base.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ObjectMut) DieObserve[F ~func(m *ObjectMut, c base.Change[*Object])](fn F) {
+func (d *ObjectMut) DieObserve[T struct{}](fn die.ObserveFunc[*ObjectMut, *Object, T]) {
 	base.ObserveMut(d, fn)
 }
 
@@ -138,9 +135,9 @@ func (d *ObjectMut) DieObserve[F ~func(m *ObjectMut, c base.Change[*Object])](fn
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ObjectMut) DieObserveAt[L interface {
-	base.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c base.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	base.ObserveAt(d, target, fn)
 }
 
@@ -235,7 +232,7 @@ func (d *ObjectMut) SetUnstructuredContent(content map[string]any) {
 	core.Check(setUnstructuredContent(h, at, content))
 }
 
-func setUnstructuredContent(h *core.Holder, at base.Path, content map[string]any) error {
+func setUnstructuredContent(h *core.Holder, at die.Path, content map[string]any) error {
 	content = runtime.DeepCopyJSON(content)
 	if len(at) > 0 || h.View != nil {
 		_, err := h.Write(at, nil, core.SetOp(core.OpSet, reflect.ValueOf(content)), false)
@@ -312,7 +309,7 @@ func (d *ObjectMut) EachListItemWithAlloc(fn func(runtime.Object) error) error {
 	return eachListItem(h, at, true, fn)
 }
 
-func eachListItem(h *core.Holder, at base.Path, alloc bool, fn func(runtime.Object) error) error {
+func eachListItem(h *core.Holder, at die.Path, alloc bool, fn func(runtime.Object) error) error {
 	v, err := h.ValueAt(core.ChildPath(at, core.FieldStep("items")))
 	if err != nil {
 		return err
@@ -347,7 +344,7 @@ func eachListItem(h *core.Holder, at base.Path, alloc bool, fn func(runtime.Obje
 }
 
 // itemAt is the location of the item of a list at an index.
-func itemAt(at base.Path, i int) base.Path {
+func itemAt(at die.Path, i int) die.Path {
 	return core.ChildPath(core.ChildPath(at, core.FieldStep("items")), core.IndexStep(i))
 }
 
@@ -490,7 +487,7 @@ func (l *ObjectList) EachListItemWithAlloc(fn func(runtime.Object) error) error 
 // [NodeMut] both have, which read.
 type node struct {
 	h  *core.Holder
-	at base.Path
+	at die.Path
 }
 
 // Node is a location within an immutable unstructured die, which reads it:
@@ -613,10 +610,10 @@ func (n *node) find(expr string) ([]node, error) {
 	return nodes, nil
 }
 
-func (n *node) DiePath() base.Path { return n.at }
+func (n *node) DiePath() die.Path { return n.at }
 
 // DieRoot returns the root die this is within: see [base.Root].
-func (n *node) DieRoot() base.Die { return base.RootOf(n.h) }
+func (n *node) DieRoot() die.Die { return base.RootOf(n.h) }
 
 // DieRootType returns the type of the root value this is within.
 func (n *node) DieRootType() reflect.Type { return n.h.Base.Type() }
@@ -633,7 +630,7 @@ func (n *node) Get() any {
 // Location is a location in an unstructured die, immutable or mutable: the
 // die itself, or a node within it.
 type Location interface {
-	unstructuredAt() (*core.Holder, base.Path)
+	unstructuredAt() (*core.Holder, die.Path)
 }
 
 // ImmutableLocation is a location in an immutable unstructured die: an
@@ -655,11 +652,11 @@ func (*Node) immutableAt()    {}
 func (*ObjectMut) mutableAt() {}
 func (*NodeMut) mutableAt()   {}
 
-func (d *Object) unstructuredAt() (*core.Holder, base.Path) { return dies.MustStateOf(d) }
+func (d *Object) unstructuredAt() (*core.Holder, die.Path) { return dies.MustStateOf(d) }
 
-func (d *ObjectMut) unstructuredAt() (*core.Holder, base.Path) { return dies.MustStateOf(d) }
+func (d *ObjectMut) unstructuredAt() (*core.Holder, die.Path) { return dies.MustStateOf(d) }
 
-func (n *node) unstructuredAt() (*core.Holder, base.Path) { return n.h, n.at }
+func (n *node) unstructuredAt() (*core.Holder, die.Path) { return n.h, n.at }
 
 // GetAs reads the value of an unstructured die or node as a T. A die is read
 // as a detached copy; to keep it linked, use [JigAs].

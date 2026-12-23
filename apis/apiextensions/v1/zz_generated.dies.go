@@ -27,6 +27,7 @@ import (
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -42,17 +43,13 @@ import (
 //
 // ConversionRequestDie is immutable: it reads.
 // [ConversionRequestDieMut], its mutable die, also writes, as DieStamp passes it.
-type ConversionRequestDie struct {
-	diebase.DieBase
-}
+type ConversionRequestDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ConversionRequestDieMut is the mutable die of [ConversionRequest]: see [ConversionRequestDie].
-type ConversionRequestDieMut struct {
-	diebase.DieMutBase
-}
+type ConversionRequestDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -66,14 +63,14 @@ func (d *ConversionRequestDie) DieStamp(fn func(m *ConversionRequestDieMut)) *Co
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ConversionRequestDie) DieStampE[F ~func(m *ConversionRequestDieMut) error](fn F) (*ConversionRequestDie, error) {
+func (d *ConversionRequestDie) DieStampE[T struct{}](fn die.StampFunc[*ConversionRequestDieMut, T]) (*ConversionRequestDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ConversionRequestDie) DieStampAtomic[F ~func(m *ConversionRequestDieMut) error](fns ...F) (*ConversionRequestDie, error) {
+func (d *ConversionRequestDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ConversionRequestDieMut, T]) (*ConversionRequestDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -112,20 +109,20 @@ func (d *ConversionRequestDieMut) DieStamp(fn func(m *ConversionRequestDieMut)) 
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ConversionRequestDieMut) DieStampE[F ~func(m *ConversionRequestDieMut) error](fn F) (*ConversionRequestDieMut, error) {
+func (d *ConversionRequestDieMut) DieStampE[T struct{}](fn die.StampFunc[*ConversionRequestDieMut, T]) (*ConversionRequestDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ConversionRequestDieMut) DieStampAtomic[F ~func(m *ConversionRequestDieMut) error](fns ...F) (*ConversionRequestDieMut, error) {
+func (d *ConversionRequestDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ConversionRequestDieMut, T]) (*ConversionRequestDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ConversionRequestDieMut) DieObserve[F ~func(m *ConversionRequestDieMut, c diebase.Change[*ConversionRequestDie])](fn F) {
+func (d *ConversionRequestDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConversionRequestDieMut, *ConversionRequestDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -133,9 +130,9 @@ func (d *ConversionRequestDieMut) DieObserve[F ~func(m *ConversionRequestDieMut,
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ConversionRequestDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -183,44 +180,48 @@ var conversionRequestFields = diefields.Table{Of: (*ConversionRequest)(nil), Ann
 // otherwise identical (parallel requests, etc).
 // The UID is meant to track the round trip (request/response) between the Kubernetes API server and the webhook, not the user request.
 // It is suitable for correlating log entries between the webhook and apiserver, for either auditing or debugging.
-func (d *ConversionRequestDie) UID() *diefields.UIDValue {
-	v := new(diefields.UIDValue)
-	diefields.LocateField(&v.ValueBase, d, &conversionRequestFields, 0)
+func (d *ConversionRequestDie) UID() *die.UIDValue {
+	v := new(die.UIDValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &conversionRequestFields, 0)
 	return v
 }
 
 // desiredAPIVersion is the version to convert given objects to. e.g. "myapi.example.com/v1"
-func (d *ConversionRequestDie) DesiredAPIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &conversionRequestFields, 1)
+func (d *ConversionRequestDie) DesiredAPIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &conversionRequestFields, 1)
 	return v
 }
 
 // objects is the list of custom resource objects to be converted.
 func (d *ConversionRequestDie) Objects() *RawExtensionItems {
-	return &RawExtensionItems{ListBase: diefields.ListOf(d, &conversionRequestFields, 2)}
+	l := new(RawExtensionItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &conversionRequestFields, 2)
+	return l
 }
 
 // uid is an identifier for the individual request/response. It allows distinguishing instances of requests which are
 // otherwise identical (parallel requests, etc).
 // The UID is meant to track the round trip (request/response) between the Kubernetes API server and the webhook, not the user request.
 // It is suitable for correlating log entries between the webhook and apiserver, for either auditing or debugging.
-func (d *ConversionRequestDieMut) UID() *diefields.UIDValueMut {
-	v := new(diefields.UIDValueMut)
-	diefields.LocateField(&v.ValueBase, d, &conversionRequestFields, 0)
+func (d *ConversionRequestDieMut) UID() *die.UIDValueMut {
+	v := new(die.UIDValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &conversionRequestFields, 0)
 	return v
 }
 
 // desiredAPIVersion is the version to convert given objects to. e.g. "myapi.example.com/v1"
-func (d *ConversionRequestDieMut) DesiredAPIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &conversionRequestFields, 1)
+func (d *ConversionRequestDieMut) DesiredAPIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &conversionRequestFields, 1)
 	return v
 }
 
 // objects is the list of custom resource objects to be converted.
 func (d *ConversionRequestDieMut) Objects() *RawExtensionItemsMut {
-	return &RawExtensionItemsMut{ListMutBase: diefields.ListMutOf(d, &conversionRequestFields, 2)}
+	l := new(RawExtensionItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &conversionRequestFields, 2)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -230,17 +231,13 @@ func (d *ConversionRequestDieMut) Objects() *RawExtensionItemsMut {
 //
 // ConversionResponseDie is immutable: it reads.
 // [ConversionResponseDieMut], its mutable die, also writes, as DieStamp passes it.
-type ConversionResponseDie struct {
-	diebase.DieBase
-}
+type ConversionResponseDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ConversionResponseDieMut is the mutable die of [ConversionResponse]: see [ConversionResponseDie].
-type ConversionResponseDieMut struct {
-	diebase.DieMutBase
-}
+type ConversionResponseDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -254,14 +251,14 @@ func (d *ConversionResponseDie) DieStamp(fn func(m *ConversionResponseDieMut)) *
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ConversionResponseDie) DieStampE[F ~func(m *ConversionResponseDieMut) error](fn F) (*ConversionResponseDie, error) {
+func (d *ConversionResponseDie) DieStampE[T struct{}](fn die.StampFunc[*ConversionResponseDieMut, T]) (*ConversionResponseDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ConversionResponseDie) DieStampAtomic[F ~func(m *ConversionResponseDieMut) error](fns ...F) (*ConversionResponseDie, error) {
+func (d *ConversionResponseDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ConversionResponseDieMut, T]) (*ConversionResponseDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -300,20 +297,20 @@ func (d *ConversionResponseDieMut) DieStamp(fn func(m *ConversionResponseDieMut)
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ConversionResponseDieMut) DieStampE[F ~func(m *ConversionResponseDieMut) error](fn F) (*ConversionResponseDieMut, error) {
+func (d *ConversionResponseDieMut) DieStampE[T struct{}](fn die.StampFunc[*ConversionResponseDieMut, T]) (*ConversionResponseDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ConversionResponseDieMut) DieStampAtomic[F ~func(m *ConversionResponseDieMut) error](fns ...F) (*ConversionResponseDieMut, error) {
+func (d *ConversionResponseDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ConversionResponseDieMut, T]) (*ConversionResponseDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ConversionResponseDieMut) DieObserve[F ~func(m *ConversionResponseDieMut, c diebase.Change[*ConversionResponseDie])](fn F) {
+func (d *ConversionResponseDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConversionResponseDieMut, *ConversionResponseDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -321,9 +318,9 @@ func (d *ConversionResponseDieMut) DieObserve[F ~func(m *ConversionResponseDieMu
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ConversionResponseDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -373,9 +370,9 @@ var conversionResponseFields = diefields.Table{Of: (*ConversionResponse)(nil), A
 
 // uid is an identifier for the individual request/response.
 // This should be copied over from the corresponding `request.uid`.
-func (d *ConversionResponseDie) UID() *diefields.UIDValue {
-	v := new(diefields.UIDValue)
-	diefields.LocateField(&v.ValueBase, d, &conversionResponseFields, 0)
+func (d *ConversionResponseDie) UID() *die.UIDValue {
+	v := new(die.UIDValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &conversionResponseFields, 0)
 	return v
 }
 
@@ -384,7 +381,9 @@ func (d *ConversionResponseDie) UID() *diefields.UIDValue {
 // must also have the same size as the input list with the same objects in the same order (equal kind, metadata.uid, metadata.name and metadata.namespace).
 // The webhook is allowed to mutate labels and annotations. Any other change to the metadata is silently ignored.
 func (d *ConversionResponseDie) ConvertedObjects() *RawExtensionItems {
-	return &RawExtensionItems{ListBase: diefields.ListOf(d, &conversionResponseFields, 1)}
+	l := new(RawExtensionItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &conversionResponseFields, 1)
+	return l
 }
 
 // result contains the result of conversion with extra details if the conversion failed. `result.status` determines if
@@ -398,9 +397,9 @@ func (d *ConversionResponseDie) Result() *diemetav1.StatusDie {
 
 // uid is an identifier for the individual request/response.
 // This should be copied over from the corresponding `request.uid`.
-func (d *ConversionResponseDieMut) UID() *diefields.UIDValueMut {
-	v := new(diefields.UIDValueMut)
-	diefields.LocateField(&v.ValueBase, d, &conversionResponseFields, 0)
+func (d *ConversionResponseDieMut) UID() *die.UIDValueMut {
+	v := new(die.UIDValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &conversionResponseFields, 0)
 	return v
 }
 
@@ -409,7 +408,9 @@ func (d *ConversionResponseDieMut) UID() *diefields.UIDValueMut {
 // must also have the same size as the input list with the same objects in the same order (equal kind, metadata.uid, metadata.name and metadata.namespace).
 // The webhook is allowed to mutate labels and annotations. Any other change to the metadata is silently ignored.
 func (d *ConversionResponseDieMut) ConvertedObjects() *RawExtensionItemsMut {
-	return &RawExtensionItemsMut{ListMutBase: diefields.ListMutOf(d, &conversionResponseFields, 1)}
+	l := new(RawExtensionItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &conversionResponseFields, 1)
+	return l
 }
 
 // result contains the result of conversion with extra details if the conversion failed. `result.status` determines if
@@ -428,17 +429,13 @@ func (d *ConversionResponseDieMut) Result() *diemetav1.StatusDieMut {
 //
 // ConversionReviewDie is immutable: it reads.
 // [ConversionReviewDieMut], its mutable die, also writes, as DieStamp passes it.
-type ConversionReviewDie struct {
-	diebase.DieBase
-}
+type ConversionReviewDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ConversionReviewDieMut is the mutable die of [ConversionReview]: see [ConversionReviewDie].
-type ConversionReviewDieMut struct {
-	diebase.DieMutBase
-}
+type ConversionReviewDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -452,14 +449,14 @@ func (d *ConversionReviewDie) DieStamp(fn func(m *ConversionReviewDieMut)) *Conv
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ConversionReviewDie) DieStampE[F ~func(m *ConversionReviewDieMut) error](fn F) (*ConversionReviewDie, error) {
+func (d *ConversionReviewDie) DieStampE[T struct{}](fn die.StampFunc[*ConversionReviewDieMut, T]) (*ConversionReviewDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ConversionReviewDie) DieStampAtomic[F ~func(m *ConversionReviewDieMut) error](fns ...F) (*ConversionReviewDie, error) {
+func (d *ConversionReviewDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ConversionReviewDieMut, T]) (*ConversionReviewDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -504,20 +501,20 @@ func (d *ConversionReviewDieMut) DieStamp(fn func(m *ConversionReviewDieMut)) *C
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ConversionReviewDieMut) DieStampE[F ~func(m *ConversionReviewDieMut) error](fn F) (*ConversionReviewDieMut, error) {
+func (d *ConversionReviewDieMut) DieStampE[T struct{}](fn die.StampFunc[*ConversionReviewDieMut, T]) (*ConversionReviewDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ConversionReviewDieMut) DieStampAtomic[F ~func(m *ConversionReviewDieMut) error](fns ...F) (*ConversionReviewDieMut, error) {
+func (d *ConversionReviewDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ConversionReviewDieMut, T]) (*ConversionReviewDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ConversionReviewDieMut) DieObserve[F ~func(m *ConversionReviewDieMut, c diebase.Change[*ConversionReviewDie])](fn F) {
+func (d *ConversionReviewDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConversionReviewDieMut, *ConversionReviewDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -525,9 +522,9 @@ func (d *ConversionReviewDieMut) DieObserve[F ~func(m *ConversionReviewDieMut, c
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ConversionReviewDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -583,9 +580,9 @@ var conversionReviewFields = diefields.Table{Of: (*ConversionReview)(nil), Annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ConversionReviewDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &conversionReviewFields, 0)
+func (d *ConversionReviewDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &conversionReviewFields, 0)
 	return v
 }
 
@@ -593,9 +590,9 @@ func (d *ConversionReviewDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ConversionReviewDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &conversionReviewFields, 1)
+func (d *ConversionReviewDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &conversionReviewFields, 1)
 	return v
 }
 
@@ -614,9 +611,9 @@ func (d *ConversionReviewDie) Response() *ConversionResponseDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ConversionReviewDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &conversionReviewFields, 0)
+func (d *ConversionReviewDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &conversionReviewFields, 0)
 	return v
 }
 
@@ -624,9 +621,9 @@ func (d *ConversionReviewDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ConversionReviewDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &conversionReviewFields, 1)
+func (d *ConversionReviewDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &conversionReviewFields, 1)
 	return v
 }
 
@@ -647,17 +644,13 @@ func (d *ConversionReviewDieMut) Response() *ConversionResponseDieMut {
 //
 // CustomResourceColumnDefinitionDie is immutable: it reads.
 // [CustomResourceColumnDefinitionDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceColumnDefinitionDie struct {
-	diebase.DieBase
-}
+type CustomResourceColumnDefinitionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceColumnDefinitionDieMut is the mutable die of [CustomResourceColumnDefinition]: see [CustomResourceColumnDefinitionDie].
-type CustomResourceColumnDefinitionDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceColumnDefinitionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -671,14 +664,14 @@ func (d *CustomResourceColumnDefinitionDie) DieStamp(fn func(m *CustomResourceCo
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceColumnDefinitionDie) DieStampE[F ~func(m *CustomResourceColumnDefinitionDieMut) error](fn F) (*CustomResourceColumnDefinitionDie, error) {
+func (d *CustomResourceColumnDefinitionDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceColumnDefinitionDieMut, T]) (*CustomResourceColumnDefinitionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceColumnDefinitionDie) DieStampAtomic[F ~func(m *CustomResourceColumnDefinitionDieMut) error](fns ...F) (*CustomResourceColumnDefinitionDie, error) {
+func (d *CustomResourceColumnDefinitionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceColumnDefinitionDieMut, T]) (*CustomResourceColumnDefinitionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -721,20 +714,20 @@ func (d *CustomResourceColumnDefinitionDieMut) DieStamp(fn func(m *CustomResourc
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceColumnDefinitionDieMut) DieStampE[F ~func(m *CustomResourceColumnDefinitionDieMut) error](fn F) (*CustomResourceColumnDefinitionDieMut, error) {
+func (d *CustomResourceColumnDefinitionDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceColumnDefinitionDieMut, T]) (*CustomResourceColumnDefinitionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceColumnDefinitionDieMut) DieStampAtomic[F ~func(m *CustomResourceColumnDefinitionDieMut) error](fns ...F) (*CustomResourceColumnDefinitionDieMut, error) {
+func (d *CustomResourceColumnDefinitionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceColumnDefinitionDieMut, T]) (*CustomResourceColumnDefinitionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceColumnDefinitionDieMut) DieObserve[F ~func(m *CustomResourceColumnDefinitionDieMut, c diebase.Change[*CustomResourceColumnDefinitionDie])](fn F) {
+func (d *CustomResourceColumnDefinitionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceColumnDefinitionDieMut, *CustomResourceColumnDefinitionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -742,9 +735,9 @@ func (d *CustomResourceColumnDefinitionDieMut) DieObserve[F ~func(m *CustomResou
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceColumnDefinitionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -798,98 +791,98 @@ var customResourceColumnDefinitionFields = diefields.Table{Of: (*CustomResourceC
 }}
 
 // name is a human readable name for the column.
-func (d *CustomResourceColumnDefinitionDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 0)
+func (d *CustomResourceColumnDefinitionDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceColumnDefinitionFields, 0)
 	return v
 }
 
 // type is an OpenAPI type definition for this column.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
-func (d *CustomResourceColumnDefinitionDie) Type() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 1)
+func (d *CustomResourceColumnDefinitionDie) Type() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceColumnDefinitionFields, 1)
 	return v
 }
 
 // format is an optional OpenAPI type definition for this column. The 'name' format is applied
 // to the primary identifier column to assist in clients identifying column is the resource name.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
-func (d *CustomResourceColumnDefinitionDie) Format() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 2)
+func (d *CustomResourceColumnDefinitionDie) Format() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceColumnDefinitionFields, 2)
 	return v
 }
 
 // description is a human readable description of this column.
-func (d *CustomResourceColumnDefinitionDie) Description() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 3)
+func (d *CustomResourceColumnDefinitionDie) Description() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceColumnDefinitionFields, 3)
 	return v
 }
 
 // priority is an integer defining the relative importance of this column compared to others. Lower
 // numbers are considered higher priority. Columns that may be omitted in limited space scenarios
 // should be given a priority greater than 0.
-func (d *CustomResourceColumnDefinitionDie) Priority() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 4)
+func (d *CustomResourceColumnDefinitionDie) Priority() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceColumnDefinitionFields, 4)
 	return v
 }
 
 // jsonPath is a simple JSON path (i.e. with array notation) which is evaluated against
 // each custom resource to produce the value for this column.
-func (d *CustomResourceColumnDefinitionDie) JSONPath() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 5)
+func (d *CustomResourceColumnDefinitionDie) JSONPath() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceColumnDefinitionFields, 5)
 	return v
 }
 
 // name is a human readable name for the column.
-func (d *CustomResourceColumnDefinitionDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 0)
+func (d *CustomResourceColumnDefinitionDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceColumnDefinitionFields, 0)
 	return v
 }
 
 // type is an OpenAPI type definition for this column.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
-func (d *CustomResourceColumnDefinitionDieMut) Type() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 1)
+func (d *CustomResourceColumnDefinitionDieMut) Type() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceColumnDefinitionFields, 1)
 	return v
 }
 
 // format is an optional OpenAPI type definition for this column. The 'name' format is applied
 // to the primary identifier column to assist in clients identifying column is the resource name.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
-func (d *CustomResourceColumnDefinitionDieMut) Format() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 2)
+func (d *CustomResourceColumnDefinitionDieMut) Format() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceColumnDefinitionFields, 2)
 	return v
 }
 
 // description is a human readable description of this column.
-func (d *CustomResourceColumnDefinitionDieMut) Description() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 3)
+func (d *CustomResourceColumnDefinitionDieMut) Description() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceColumnDefinitionFields, 3)
 	return v
 }
 
 // priority is an integer defining the relative importance of this column compared to others. Lower
 // numbers are considered higher priority. Columns that may be omitted in limited space scenarios
 // should be given a priority greater than 0.
-func (d *CustomResourceColumnDefinitionDieMut) Priority() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 4)
+func (d *CustomResourceColumnDefinitionDieMut) Priority() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceColumnDefinitionFields, 4)
 	return v
 }
 
 // jsonPath is a simple JSON path (i.e. with array notation) which is evaluated against
 // each custom resource to produce the value for this column.
-func (d *CustomResourceColumnDefinitionDieMut) JSONPath() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 5)
+func (d *CustomResourceColumnDefinitionDieMut) JSONPath() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceColumnDefinitionFields, 5)
 	return v
 }
 
@@ -900,17 +893,13 @@ func (d *CustomResourceColumnDefinitionDieMut) JSONPath() *diefields.StringValue
 //
 // CustomResourceConversionDie is immutable: it reads.
 // [CustomResourceConversionDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceConversionDie struct {
-	diebase.DieBase
-}
+type CustomResourceConversionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceConversionDieMut is the mutable die of [CustomResourceConversion]: see [CustomResourceConversionDie].
-type CustomResourceConversionDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceConversionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -924,14 +913,14 @@ func (d *CustomResourceConversionDie) DieStamp(fn func(m *CustomResourceConversi
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceConversionDie) DieStampE[F ~func(m *CustomResourceConversionDieMut) error](fn F) (*CustomResourceConversionDie, error) {
+func (d *CustomResourceConversionDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceConversionDieMut, T]) (*CustomResourceConversionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceConversionDie) DieStampAtomic[F ~func(m *CustomResourceConversionDieMut) error](fns ...F) (*CustomResourceConversionDie, error) {
+func (d *CustomResourceConversionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceConversionDieMut, T]) (*CustomResourceConversionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -974,20 +963,20 @@ func (d *CustomResourceConversionDieMut) DieStamp(fn func(m *CustomResourceConve
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceConversionDieMut) DieStampE[F ~func(m *CustomResourceConversionDieMut) error](fn F) (*CustomResourceConversionDieMut, error) {
+func (d *CustomResourceConversionDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceConversionDieMut, T]) (*CustomResourceConversionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceConversionDieMut) DieStampAtomic[F ~func(m *CustomResourceConversionDieMut) error](fns ...F) (*CustomResourceConversionDieMut, error) {
+func (d *CustomResourceConversionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceConversionDieMut, T]) (*CustomResourceConversionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceConversionDieMut) DieObserve[F ~func(m *CustomResourceConversionDieMut, c diebase.Change[*CustomResourceConversionDie])](fn F) {
+func (d *CustomResourceConversionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceConversionDieMut, *CustomResourceConversionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -995,9 +984,9 @@ func (d *CustomResourceConversionDieMut) DieObserve[F ~func(m *CustomResourceCon
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceConversionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1050,7 +1039,7 @@ var customResourceConversionFields = diefields.Table{Of: (*CustomResourceConvers
 //     is needed for this option. This requires spec.preserveUnknownFields to be false, and spec.conversion.webhook to be set.
 func (d *CustomResourceConversionDie) Strategy() *ConversionStrategyTypeValue {
 	v := new(ConversionStrategyTypeValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceConversionFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceConversionFields, 0)
 	return v
 }
 
@@ -1065,7 +1054,7 @@ func (d *CustomResourceConversionDie) Webhook() *WebhookConversionDie {
 //     is needed for this option. This requires spec.preserveUnknownFields to be false, and spec.conversion.webhook to be set.
 func (d *CustomResourceConversionDieMut) Strategy() *ConversionStrategyTypeValueMut {
 	v := new(ConversionStrategyTypeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceConversionFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceConversionFields, 0)
 	return v
 }
 
@@ -1082,17 +1071,13 @@ func (d *CustomResourceConversionDieMut) Webhook() *WebhookConversionDieMut {
 //
 // CustomResourceDefinitionDie is immutable: it reads.
 // [CustomResourceDefinitionDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceDefinitionDie struct {
-	diebase.DieBase
-}
+type CustomResourceDefinitionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionDieMut is the mutable die of [CustomResourceDefinition]: see [CustomResourceDefinitionDie].
-type CustomResourceDefinitionDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceDefinitionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1106,14 +1091,14 @@ func (d *CustomResourceDefinitionDie) DieStamp(fn func(m *CustomResourceDefiniti
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionDie) DieStampE[F ~func(m *CustomResourceDefinitionDieMut) error](fn F) (*CustomResourceDefinitionDie, error) {
+func (d *CustomResourceDefinitionDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionDieMut, T]) (*CustomResourceDefinitionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceDefinitionDie) DieStampAtomic[F ~func(m *CustomResourceDefinitionDieMut) error](fns ...F) (*CustomResourceDefinitionDie, error) {
+func (d *CustomResourceDefinitionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionDieMut, T]) (*CustomResourceDefinitionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1251,20 +1236,20 @@ func (d *CustomResourceDefinitionDieMut) DieStamp(fn func(m *CustomResourceDefin
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionDieMut) DieStampE[F ~func(m *CustomResourceDefinitionDieMut) error](fn F) (*CustomResourceDefinitionDieMut, error) {
+func (d *CustomResourceDefinitionDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionDieMut, T]) (*CustomResourceDefinitionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceDefinitionDieMut) DieStampAtomic[F ~func(m *CustomResourceDefinitionDieMut) error](fns ...F) (*CustomResourceDefinitionDieMut, error) {
+func (d *CustomResourceDefinitionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionDieMut, T]) (*CustomResourceDefinitionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceDefinitionDieMut) DieObserve[F ~func(m *CustomResourceDefinitionDieMut, c diebase.Change[*CustomResourceDefinitionDie])](fn F) {
+func (d *CustomResourceDefinitionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceDefinitionDieMut, *CustomResourceDefinitionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1272,9 +1257,9 @@ func (d *CustomResourceDefinitionDieMut) DieObserve[F ~func(m *CustomResourceDef
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceDefinitionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1435,9 +1420,9 @@ var customResourceDefinitionFields = diefields.Table{Of: (*CustomResourceDefinit
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CustomResourceDefinitionDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionFields, 0)
+func (d *CustomResourceDefinitionDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionFields, 0)
 	return v
 }
 
@@ -1445,9 +1430,9 @@ func (d *CustomResourceDefinitionDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CustomResourceDefinitionDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionFields, 1)
+func (d *CustomResourceDefinitionDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionFields, 1)
 	return v
 }
 
@@ -1472,9 +1457,9 @@ func (d *CustomResourceDefinitionDie) Status() *CustomResourceDefinitionStatusDi
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CustomResourceDefinitionDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionFields, 0)
+func (d *CustomResourceDefinitionDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionFields, 0)
 	return v
 }
 
@@ -1482,9 +1467,9 @@ func (d *CustomResourceDefinitionDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CustomResourceDefinitionDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionFields, 1)
+func (d *CustomResourceDefinitionDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionFields, 1)
 	return v
 }
 
@@ -1511,17 +1496,13 @@ func (d *CustomResourceDefinitionDieMut) Status() *CustomResourceDefinitionStatu
 //
 // CustomResourceDefinitionConditionDie is immutable: it reads.
 // [CustomResourceDefinitionConditionDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceDefinitionConditionDie struct {
-	diebase.DieBase
-}
+type CustomResourceDefinitionConditionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionConditionDieMut is the mutable die of [CustomResourceDefinitionCondition]: see [CustomResourceDefinitionConditionDie].
-type CustomResourceDefinitionConditionDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceDefinitionConditionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1535,14 +1516,14 @@ func (d *CustomResourceDefinitionConditionDie) DieStamp(fn func(m *CustomResourc
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionConditionDie) DieStampE[F ~func(m *CustomResourceDefinitionConditionDieMut) error](fn F) (*CustomResourceDefinitionConditionDie, error) {
+func (d *CustomResourceDefinitionConditionDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionConditionDieMut, T]) (*CustomResourceDefinitionConditionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceDefinitionConditionDie) DieStampAtomic[F ~func(m *CustomResourceDefinitionConditionDieMut) error](fns ...F) (*CustomResourceDefinitionConditionDie, error) {
+func (d *CustomResourceDefinitionConditionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionConditionDieMut, T]) (*CustomResourceDefinitionConditionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1587,20 +1568,20 @@ func (d *CustomResourceDefinitionConditionDieMut) DieStamp(fn func(m *CustomReso
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionConditionDieMut) DieStampE[F ~func(m *CustomResourceDefinitionConditionDieMut) error](fn F) (*CustomResourceDefinitionConditionDieMut, error) {
+func (d *CustomResourceDefinitionConditionDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionConditionDieMut, T]) (*CustomResourceDefinitionConditionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceDefinitionConditionDieMut) DieStampAtomic[F ~func(m *CustomResourceDefinitionConditionDieMut) error](fns ...F) (*CustomResourceDefinitionConditionDieMut, error) {
+func (d *CustomResourceDefinitionConditionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionConditionDieMut, T]) (*CustomResourceDefinitionConditionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceDefinitionConditionDieMut) DieObserve[F ~func(m *CustomResourceDefinitionConditionDieMut, c diebase.Change[*CustomResourceDefinitionConditionDie])](fn F) {
+func (d *CustomResourceDefinitionConditionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceDefinitionConditionDieMut, *CustomResourceDefinitionConditionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1608,9 +1589,9 @@ func (d *CustomResourceDefinitionConditionDieMut) DieObserve[F ~func(m *CustomRe
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceDefinitionConditionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1666,7 +1647,7 @@ var customResourceDefinitionConditionFields = diefields.Table{Of: (*CustomResour
 // type is the type of the condition. Types include Established, NamesAccepted and Terminating.
 func (d *CustomResourceDefinitionConditionDie) Type() *CustomResourceDefinitionConditionTypeValue {
 	v := new(CustomResourceDefinitionConditionTypeValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionConditionFields, 0)
 	return v
 }
 
@@ -1674,44 +1655,44 @@ func (d *CustomResourceDefinitionConditionDie) Type() *CustomResourceDefinitionC
 // Can be True, False, Unknown.
 func (d *CustomResourceDefinitionConditionDie) Status() *ConditionStatusValue {
 	v := new(ConditionStatusValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionConditionFields, 1)
 	return v
 }
 
 // lastTransitionTime last time the condition transitioned from one status to another.
 func (d *CustomResourceDefinitionConditionDie) LastTransitionTime() *diemetav1.TimeValue {
 	v := new(diemetav1.TimeValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionConditionFields, 2)
 	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *CustomResourceDefinitionConditionDie) Reason() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 3)
+func (d *CustomResourceDefinitionConditionDie) Reason() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionConditionFields, 3)
 	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *CustomResourceDefinitionConditionDie) Message() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 4)
+func (d *CustomResourceDefinitionConditionDie) Message() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionConditionFields, 4)
 	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
-func (d *CustomResourceDefinitionConditionDie) ObservedGeneration() *diefields.Int64Value {
-	v := new(diefields.Int64Value)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 5)
+func (d *CustomResourceDefinitionConditionDie) ObservedGeneration() *die.Int64Value {
+	v := new(die.Int64Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionConditionFields, 5)
 	return v
 }
 
 // type is the type of the condition. Types include Established, NamesAccepted and Terminating.
 func (d *CustomResourceDefinitionConditionDieMut) Type() *CustomResourceDefinitionConditionTypeValueMut {
 	v := new(CustomResourceDefinitionConditionTypeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionConditionFields, 0)
 	return v
 }
 
@@ -1719,37 +1700,37 @@ func (d *CustomResourceDefinitionConditionDieMut) Type() *CustomResourceDefiniti
 // Can be True, False, Unknown.
 func (d *CustomResourceDefinitionConditionDieMut) Status() *ConditionStatusValueMut {
 	v := new(ConditionStatusValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionConditionFields, 1)
 	return v
 }
 
 // lastTransitionTime last time the condition transitioned from one status to another.
 func (d *CustomResourceDefinitionConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
 	v := new(diemetav1.TimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionConditionFields, 2)
 	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *CustomResourceDefinitionConditionDieMut) Reason() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 3)
+func (d *CustomResourceDefinitionConditionDieMut) Reason() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionConditionFields, 3)
 	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *CustomResourceDefinitionConditionDieMut) Message() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 4)
+func (d *CustomResourceDefinitionConditionDieMut) Message() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionConditionFields, 4)
 	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
-func (d *CustomResourceDefinitionConditionDieMut) ObservedGeneration() *diefields.Int64ValueMut {
-	v := new(diefields.Int64ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 5)
+func (d *CustomResourceDefinitionConditionDieMut) ObservedGeneration() *die.Int64ValueMut {
+	v := new(die.Int64ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionConditionFields, 5)
 	return v
 }
 
@@ -1782,17 +1763,13 @@ func NewCustomResourceDefinitionListMut(items ...*CustomResourceDefinitionDieMut
 //
 // CustomResourceDefinitionNamesDie is immutable: it reads.
 // [CustomResourceDefinitionNamesDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceDefinitionNamesDie struct {
-	diebase.DieBase
-}
+type CustomResourceDefinitionNamesDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionNamesDieMut is the mutable die of [CustomResourceDefinitionNames]: see [CustomResourceDefinitionNamesDie].
-type CustomResourceDefinitionNamesDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceDefinitionNamesDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1806,14 +1783,14 @@ func (d *CustomResourceDefinitionNamesDie) DieStamp(fn func(m *CustomResourceDef
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionNamesDie) DieStampE[F ~func(m *CustomResourceDefinitionNamesDieMut) error](fn F) (*CustomResourceDefinitionNamesDie, error) {
+func (d *CustomResourceDefinitionNamesDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionNamesDieMut, T]) (*CustomResourceDefinitionNamesDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceDefinitionNamesDie) DieStampAtomic[F ~func(m *CustomResourceDefinitionNamesDieMut) error](fns ...F) (*CustomResourceDefinitionNamesDie, error) {
+func (d *CustomResourceDefinitionNamesDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionNamesDieMut, T]) (*CustomResourceDefinitionNamesDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1856,20 +1833,20 @@ func (d *CustomResourceDefinitionNamesDieMut) DieStamp(fn func(m *CustomResource
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionNamesDieMut) DieStampE[F ~func(m *CustomResourceDefinitionNamesDieMut) error](fn F) (*CustomResourceDefinitionNamesDieMut, error) {
+func (d *CustomResourceDefinitionNamesDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionNamesDieMut, T]) (*CustomResourceDefinitionNamesDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceDefinitionNamesDieMut) DieStampAtomic[F ~func(m *CustomResourceDefinitionNamesDieMut) error](fns ...F) (*CustomResourceDefinitionNamesDieMut, error) {
+func (d *CustomResourceDefinitionNamesDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionNamesDieMut, T]) (*CustomResourceDefinitionNamesDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceDefinitionNamesDieMut) DieObserve[F ~func(m *CustomResourceDefinitionNamesDieMut, c diebase.Change[*CustomResourceDefinitionNamesDie])](fn F) {
+func (d *CustomResourceDefinitionNamesDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceDefinitionNamesDieMut, *CustomResourceDefinitionNamesDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1877,9 +1854,9 @@ func (d *CustomResourceDefinitionNamesDieMut) DieObserve[F ~func(m *CustomResour
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceDefinitionNamesDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1936,92 +1913,100 @@ var customResourceDefinitionNamesFields = diefields.Table{Of: (*CustomResourceDe
 // The custom resources are served under `/apis/<group>/<version>/.../<plural>`.
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
 // Must be all lowercase.
-func (d *CustomResourceDefinitionNamesDie) Plural() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 0)
+func (d *CustomResourceDefinitionNamesDie) Plural() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionNamesFields, 0)
 	return v
 }
 
 // singular is the singular name of the resource. It must be all lowercase. Defaults to lowercased `kind`.
-func (d *CustomResourceDefinitionNamesDie) Singular() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 1)
+func (d *CustomResourceDefinitionNamesDie) Singular() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionNamesFields, 1)
 	return v
 }
 
 // shortNames are short names for the resource, exposed in API discovery documents,
 // and used by clients to support invocations like `kubectl get <shortname>`.
 // It must be all lowercase.
-func (d *CustomResourceDefinitionNamesDie) ShortNames() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &customResourceDefinitionNamesFields, 2)}
+func (d *CustomResourceDefinitionNamesDie) ShortNames() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &customResourceDefinitionNamesFields, 2)
+	return l
 }
 
 // kind is the serialized kind of the resource. It is normally CamelCase and singular.
 // Custom resource instances will use this value as the `kind` attribute in API calls.
-func (d *CustomResourceDefinitionNamesDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 3)
+func (d *CustomResourceDefinitionNamesDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionNamesFields, 3)
 	return v
 }
 
 // listKind is the serialized kind of the list for this resource. Defaults to "`kind`List".
-func (d *CustomResourceDefinitionNamesDie) ListKind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 4)
+func (d *CustomResourceDefinitionNamesDie) ListKind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionNamesFields, 4)
 	return v
 }
 
 // categories is a list of grouped resources this custom resource belongs to (e.g. 'all').
 // This is published in API discovery documents, and used by clients to support invocations like
 // `kubectl get all`.
-func (d *CustomResourceDefinitionNamesDie) Categories() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &customResourceDefinitionNamesFields, 5)}
+func (d *CustomResourceDefinitionNamesDie) Categories() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &customResourceDefinitionNamesFields, 5)
+	return l
 }
 
 // plural is the plural name of the resource to serve.
 // The custom resources are served under `/apis/<group>/<version>/.../<plural>`.
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
 // Must be all lowercase.
-func (d *CustomResourceDefinitionNamesDieMut) Plural() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 0)
+func (d *CustomResourceDefinitionNamesDieMut) Plural() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionNamesFields, 0)
 	return v
 }
 
 // singular is the singular name of the resource. It must be all lowercase. Defaults to lowercased `kind`.
-func (d *CustomResourceDefinitionNamesDieMut) Singular() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 1)
+func (d *CustomResourceDefinitionNamesDieMut) Singular() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionNamesFields, 1)
 	return v
 }
 
 // shortNames are short names for the resource, exposed in API discovery documents,
 // and used by clients to support invocations like `kubectl get <shortname>`.
 // It must be all lowercase.
-func (d *CustomResourceDefinitionNamesDieMut) ShortNames() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionNamesFields, 2)}
+func (d *CustomResourceDefinitionNamesDieMut) ShortNames() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &customResourceDefinitionNamesFields, 2)
+	return l
 }
 
 // kind is the serialized kind of the resource. It is normally CamelCase and singular.
 // Custom resource instances will use this value as the `kind` attribute in API calls.
-func (d *CustomResourceDefinitionNamesDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 3)
+func (d *CustomResourceDefinitionNamesDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionNamesFields, 3)
 	return v
 }
 
 // listKind is the serialized kind of the list for this resource. Defaults to "`kind`List".
-func (d *CustomResourceDefinitionNamesDieMut) ListKind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 4)
+func (d *CustomResourceDefinitionNamesDieMut) ListKind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionNamesFields, 4)
 	return v
 }
 
 // categories is a list of grouped resources this custom resource belongs to (e.g. 'all').
 // This is published in API discovery documents, and used by clients to support invocations like
 // `kubectl get all`.
-func (d *CustomResourceDefinitionNamesDieMut) Categories() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionNamesFields, 5)}
+func (d *CustomResourceDefinitionNamesDieMut) Categories() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &customResourceDefinitionNamesFields, 5)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -2031,17 +2016,13 @@ func (d *CustomResourceDefinitionNamesDieMut) Categories() *diefields.StringItem
 //
 // CustomResourceDefinitionSpecDie is immutable: it reads.
 // [CustomResourceDefinitionSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceDefinitionSpecDie struct {
-	diebase.DieBase
-}
+type CustomResourceDefinitionSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionSpecDieMut is the mutable die of [CustomResourceDefinitionSpec]: see [CustomResourceDefinitionSpecDie].
-type CustomResourceDefinitionSpecDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceDefinitionSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2055,14 +2036,14 @@ func (d *CustomResourceDefinitionSpecDie) DieStamp(fn func(m *CustomResourceDefi
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionSpecDie) DieStampE[F ~func(m *CustomResourceDefinitionSpecDieMut) error](fn F) (*CustomResourceDefinitionSpecDie, error) {
+func (d *CustomResourceDefinitionSpecDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionSpecDieMut, T]) (*CustomResourceDefinitionSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceDefinitionSpecDie) DieStampAtomic[F ~func(m *CustomResourceDefinitionSpecDieMut) error](fns ...F) (*CustomResourceDefinitionSpecDie, error) {
+func (d *CustomResourceDefinitionSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionSpecDieMut, T]) (*CustomResourceDefinitionSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2105,20 +2086,20 @@ func (d *CustomResourceDefinitionSpecDieMut) DieStamp(fn func(m *CustomResourceD
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionSpecDieMut) DieStampE[F ~func(m *CustomResourceDefinitionSpecDieMut) error](fn F) (*CustomResourceDefinitionSpecDieMut, error) {
+func (d *CustomResourceDefinitionSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionSpecDieMut, T]) (*CustomResourceDefinitionSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceDefinitionSpecDieMut) DieStampAtomic[F ~func(m *CustomResourceDefinitionSpecDieMut) error](fns ...F) (*CustomResourceDefinitionSpecDieMut, error) {
+func (d *CustomResourceDefinitionSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionSpecDieMut, T]) (*CustomResourceDefinitionSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceDefinitionSpecDieMut) DieObserve[F ~func(m *CustomResourceDefinitionSpecDieMut, c diebase.Change[*CustomResourceDefinitionSpecDie])](fn F) {
+func (d *CustomResourceDefinitionSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceDefinitionSpecDieMut, *CustomResourceDefinitionSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2126,9 +2107,9 @@ func (d *CustomResourceDefinitionSpecDieMut) DieObserve[F ~func(m *CustomResourc
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceDefinitionSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2182,9 +2163,9 @@ var customResourceDefinitionSpecFields = diefields.Table{Of: (*CustomResourceDef
 // group is the API group of the defined custom resource.
 // The custom resources are served under `/apis/<group>/...`.
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
-func (d *CustomResourceDefinitionSpecDie) Group() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 0)
+func (d *CustomResourceDefinitionSpecDie) Group() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionSpecFields, 0)
 	return v
 }
 
@@ -2197,7 +2178,7 @@ func (d *CustomResourceDefinitionSpecDie) Names() *CustomResourceDefinitionNames
 // Allowed values are `Cluster` and `Namespaced`.
 func (d *CustomResourceDefinitionSpecDie) Scope() *ResourceScopeValue {
 	v := new(ResourceScopeValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionSpecFields, 2)
 	return v
 }
 
@@ -2210,7 +2191,9 @@ func (d *CustomResourceDefinitionSpecDie) Scope() *ResourceScopeValue {
 // major version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
 func (d *CustomResourceDefinitionSpecDie) Versions() *CustomResourceDefinitionVersionItems {
-	return &CustomResourceDefinitionVersionItems{ListBase: diefields.ListOf(d, &customResourceDefinitionSpecFields, 3)}
+	l := new(CustomResourceDefinitionVersionItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &customResourceDefinitionSpecFields, 3)
+	return l
 }
 
 // conversion defines conversion settings for the CRD.
@@ -2223,18 +2206,18 @@ func (d *CustomResourceDefinitionSpecDie) Conversion() *CustomResourceConversion
 // apiVersion, kind, metadata and known fields inside metadata are always preserved.
 // This field is deprecated in favor of setting `x-preserve-unknown-fields` to true in `spec.versions[*].schema.openAPIV3Schema`.
 // See https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#field-pruning for details.
-func (d *CustomResourceDefinitionSpecDie) PreserveUnknownFields() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 5)
+func (d *CustomResourceDefinitionSpecDie) PreserveUnknownFields() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionSpecFields, 5)
 	return v
 }
 
 // group is the API group of the defined custom resource.
 // The custom resources are served under `/apis/<group>/...`.
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
-func (d *CustomResourceDefinitionSpecDieMut) Group() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 0)
+func (d *CustomResourceDefinitionSpecDieMut) Group() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionSpecFields, 0)
 	return v
 }
 
@@ -2247,7 +2230,7 @@ func (d *CustomResourceDefinitionSpecDieMut) Names() *CustomResourceDefinitionNa
 // Allowed values are `Cluster` and `Namespaced`.
 func (d *CustomResourceDefinitionSpecDieMut) Scope() *ResourceScopeValueMut {
 	v := new(ResourceScopeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionSpecFields, 2)
 	return v
 }
 
@@ -2260,7 +2243,9 @@ func (d *CustomResourceDefinitionSpecDieMut) Scope() *ResourceScopeValueMut {
 // major version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
 func (d *CustomResourceDefinitionSpecDieMut) Versions() *CustomResourceDefinitionVersionItemsMut {
-	return &CustomResourceDefinitionVersionItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionSpecFields, 3)}
+	l := new(CustomResourceDefinitionVersionItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &customResourceDefinitionSpecFields, 3)
+	return l
 }
 
 // conversion defines conversion settings for the CRD.
@@ -2273,9 +2258,9 @@ func (d *CustomResourceDefinitionSpecDieMut) Conversion() *CustomResourceConvers
 // apiVersion, kind, metadata and known fields inside metadata are always preserved.
 // This field is deprecated in favor of setting `x-preserve-unknown-fields` to true in `spec.versions[*].schema.openAPIV3Schema`.
 // See https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#field-pruning for details.
-func (d *CustomResourceDefinitionSpecDieMut) PreserveUnknownFields() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 5)
+func (d *CustomResourceDefinitionSpecDieMut) PreserveUnknownFields() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionSpecFields, 5)
 	return v
 }
 
@@ -2286,17 +2271,13 @@ func (d *CustomResourceDefinitionSpecDieMut) PreserveUnknownFields() *diefields.
 //
 // CustomResourceDefinitionStatusDie is immutable: it reads.
 // [CustomResourceDefinitionStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceDefinitionStatusDie struct {
-	diebase.DieBase
-}
+type CustomResourceDefinitionStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionStatusDieMut is the mutable die of [CustomResourceDefinitionStatus]: see [CustomResourceDefinitionStatusDie].
-type CustomResourceDefinitionStatusDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceDefinitionStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2310,14 +2291,14 @@ func (d *CustomResourceDefinitionStatusDie) DieStamp(fn func(m *CustomResourceDe
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionStatusDie) DieStampE[F ~func(m *CustomResourceDefinitionStatusDieMut) error](fn F) (*CustomResourceDefinitionStatusDie, error) {
+func (d *CustomResourceDefinitionStatusDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionStatusDieMut, T]) (*CustomResourceDefinitionStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceDefinitionStatusDie) DieStampAtomic[F ~func(m *CustomResourceDefinitionStatusDieMut) error](fns ...F) (*CustomResourceDefinitionStatusDie, error) {
+func (d *CustomResourceDefinitionStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionStatusDieMut, T]) (*CustomResourceDefinitionStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2360,20 +2341,20 @@ func (d *CustomResourceDefinitionStatusDieMut) DieStamp(fn func(m *CustomResourc
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionStatusDieMut) DieStampE[F ~func(m *CustomResourceDefinitionStatusDieMut) error](fn F) (*CustomResourceDefinitionStatusDieMut, error) {
+func (d *CustomResourceDefinitionStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionStatusDieMut, T]) (*CustomResourceDefinitionStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceDefinitionStatusDieMut) DieStampAtomic[F ~func(m *CustomResourceDefinitionStatusDieMut) error](fns ...F) (*CustomResourceDefinitionStatusDieMut, error) {
+func (d *CustomResourceDefinitionStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionStatusDieMut, T]) (*CustomResourceDefinitionStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceDefinitionStatusDieMut) DieObserve[F ~func(m *CustomResourceDefinitionStatusDieMut, c diebase.Change[*CustomResourceDefinitionStatusDie])](fn F) {
+func (d *CustomResourceDefinitionStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceDefinitionStatusDieMut, *CustomResourceDefinitionStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2381,9 +2362,9 @@ func (d *CustomResourceDefinitionStatusDieMut) DieObserve[F ~func(m *CustomResou
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceDefinitionStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2436,7 +2417,9 @@ var customResourceDefinitionStatusFields = diefields.Table{Of: (*CustomResourceD
 
 // conditions indicate state for particular aspects of a CustomResourceDefinition
 func (d *CustomResourceDefinitionStatusDie) Conditions() *CustomResourceDefinitionConditionListMap {
-	return &CustomResourceDefinitionConditionListMap{ListMapBase: diefields.ListMapOf(d, &customResourceDefinitionStatusFields, 0)}
+	l := new(CustomResourceDefinitionConditionListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &customResourceDefinitionStatusFields, 0)
+	return l
 }
 
 // acceptedNames are the names that are actually being used to serve discovery.
@@ -2451,20 +2434,24 @@ func (d *CustomResourceDefinitionStatusDie) AcceptedNames() *CustomResourceDefin
 // no old objects are left in storage), and then remove the rest of the
 // versions from this list.
 // Versions may not be removed from `spec.versions` while they exist in this list.
-func (d *CustomResourceDefinitionStatusDie) StoredVersions() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &customResourceDefinitionStatusFields, 2)}
+func (d *CustomResourceDefinitionStatusDie) StoredVersions() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &customResourceDefinitionStatusFields, 2)
+	return l
 }
 
 // The generation observed by the CRD controller.
-func (d *CustomResourceDefinitionStatusDie) ObservedGeneration() *diefields.Int64Value {
-	v := new(diefields.Int64Value)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionStatusFields, 3)
+func (d *CustomResourceDefinitionStatusDie) ObservedGeneration() *die.Int64Value {
+	v := new(die.Int64Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionStatusFields, 3)
 	return v
 }
 
 // conditions indicate state for particular aspects of a CustomResourceDefinition
 func (d *CustomResourceDefinitionStatusDieMut) Conditions() *CustomResourceDefinitionConditionListMapMut {
-	return &CustomResourceDefinitionConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &customResourceDefinitionStatusFields, 0)}
+	l := new(CustomResourceDefinitionConditionListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &customResourceDefinitionStatusFields, 0)
+	return l
 }
 
 // acceptedNames are the names that are actually being used to serve discovery.
@@ -2479,14 +2466,16 @@ func (d *CustomResourceDefinitionStatusDieMut) AcceptedNames() *CustomResourceDe
 // no old objects are left in storage), and then remove the rest of the
 // versions from this list.
 // Versions may not be removed from `spec.versions` while they exist in this list.
-func (d *CustomResourceDefinitionStatusDieMut) StoredVersions() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionStatusFields, 2)}
+func (d *CustomResourceDefinitionStatusDieMut) StoredVersions() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &customResourceDefinitionStatusFields, 2)
+	return l
 }
 
 // The generation observed by the CRD controller.
-func (d *CustomResourceDefinitionStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
-	v := new(diefields.Int64ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionStatusFields, 3)
+func (d *CustomResourceDefinitionStatusDieMut) ObservedGeneration() *die.Int64ValueMut {
+	v := new(die.Int64ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionStatusFields, 3)
 	return v
 }
 
@@ -2497,17 +2486,13 @@ func (d *CustomResourceDefinitionStatusDieMut) ObservedGeneration() *diefields.I
 //
 // CustomResourceDefinitionVersionDie is immutable: it reads.
 // [CustomResourceDefinitionVersionDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceDefinitionVersionDie struct {
-	diebase.DieBase
-}
+type CustomResourceDefinitionVersionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionVersionDieMut is the mutable die of [CustomResourceDefinitionVersion]: see [CustomResourceDefinitionVersionDie].
-type CustomResourceDefinitionVersionDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceDefinitionVersionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2521,14 +2506,14 @@ func (d *CustomResourceDefinitionVersionDie) DieStamp(fn func(m *CustomResourceD
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionVersionDie) DieStampE[F ~func(m *CustomResourceDefinitionVersionDieMut) error](fn F) (*CustomResourceDefinitionVersionDie, error) {
+func (d *CustomResourceDefinitionVersionDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionVersionDieMut, T]) (*CustomResourceDefinitionVersionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceDefinitionVersionDie) DieStampAtomic[F ~func(m *CustomResourceDefinitionVersionDieMut) error](fns ...F) (*CustomResourceDefinitionVersionDie, error) {
+func (d *CustomResourceDefinitionVersionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionVersionDieMut, T]) (*CustomResourceDefinitionVersionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2571,20 +2556,20 @@ func (d *CustomResourceDefinitionVersionDieMut) DieStamp(fn func(m *CustomResour
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceDefinitionVersionDieMut) DieStampE[F ~func(m *CustomResourceDefinitionVersionDieMut) error](fn F) (*CustomResourceDefinitionVersionDieMut, error) {
+func (d *CustomResourceDefinitionVersionDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionVersionDieMut, T]) (*CustomResourceDefinitionVersionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceDefinitionVersionDieMut) DieStampAtomic[F ~func(m *CustomResourceDefinitionVersionDieMut) error](fns ...F) (*CustomResourceDefinitionVersionDieMut, error) {
+func (d *CustomResourceDefinitionVersionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionVersionDieMut, T]) (*CustomResourceDefinitionVersionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceDefinitionVersionDieMut) DieObserve[F ~func(m *CustomResourceDefinitionVersionDieMut, c diebase.Change[*CustomResourceDefinitionVersionDie])](fn F) {
+func (d *CustomResourceDefinitionVersionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceDefinitionVersionDieMut, *CustomResourceDefinitionVersionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2592,9 +2577,9 @@ func (d *CustomResourceDefinitionVersionDieMut) DieObserve[F ~func(m *CustomReso
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceDefinitionVersionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2652,33 +2637,33 @@ var customResourceDefinitionVersionFields = diefields.Table{Of: (*CustomResource
 
 // name is the version name, e.g. “v1”, “v2beta1”, etc.
 // The custom resources are served under this version at `/apis/<group>/<version>/...` if `served` is true.
-func (d *CustomResourceDefinitionVersionDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 0)
+func (d *CustomResourceDefinitionVersionDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionVersionFields, 0)
 	return v
 }
 
 // served is a flag enabling/disabling this version from being served via REST APIs
-func (d *CustomResourceDefinitionVersionDie) Served() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 1)
+func (d *CustomResourceDefinitionVersionDie) Served() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionVersionFields, 1)
 	return v
 }
 
 // storage indicates this version should be used when persisting custom resources to storage.
 // There must be exactly one version with storage=true.
-func (d *CustomResourceDefinitionVersionDie) Storage() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 2)
+func (d *CustomResourceDefinitionVersionDie) Storage() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionVersionFields, 2)
 	return v
 }
 
 // deprecated indicates this version of the custom resource API is deprecated.
 // When set to true, API requests to this version receive a warning header in the server response.
 // Defaults to false.
-func (d *CustomResourceDefinitionVersionDie) Deprecated() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 3)
+func (d *CustomResourceDefinitionVersionDie) Deprecated() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionVersionFields, 3)
 	return v
 }
 
@@ -2686,9 +2671,9 @@ func (d *CustomResourceDefinitionVersionDie) Deprecated() *diefields.BoolValue {
 // May only be set when `deprecated` is true.
 // The default warning indicates this version is deprecated and recommends use
 // of the newest served version of equal or greater stability, if one exists.
-func (d *CustomResourceDefinitionVersionDie) DeprecationWarning() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 4)
+func (d *CustomResourceDefinitionVersionDie) DeprecationWarning() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceDefinitionVersionFields, 4)
 	return v
 }
 
@@ -2706,45 +2691,49 @@ func (d *CustomResourceDefinitionVersionDie) Subresources() *CustomResourceSubre
 // See https://kubernetes.io/docs/reference/using-api/api-concepts/#receiving-resources-as-tables for details.
 // If no columns are specified, a single column displaying the age of the custom resource is used.
 func (d *CustomResourceDefinitionVersionDie) AdditionalPrinterColumns() *CustomResourceColumnDefinitionItems {
-	return &CustomResourceColumnDefinitionItems{ListBase: diefields.ListOf(d, &customResourceDefinitionVersionFields, 7)}
+	l := new(CustomResourceColumnDefinitionItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &customResourceDefinitionVersionFields, 7)
+	return l
 }
 
 // selectableFields specifies paths to fields that may be used as field selectors.
 // A maximum of 8 selectable fields are allowed.
 // See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors
 func (d *CustomResourceDefinitionVersionDie) SelectableFields() *SelectableFieldItems {
-	return &SelectableFieldItems{ListBase: diefields.ListOf(d, &customResourceDefinitionVersionFields, 8)}
+	l := new(SelectableFieldItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &customResourceDefinitionVersionFields, 8)
+	return l
 }
 
 // name is the version name, e.g. “v1”, “v2beta1”, etc.
 // The custom resources are served under this version at `/apis/<group>/<version>/...` if `served` is true.
-func (d *CustomResourceDefinitionVersionDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 0)
+func (d *CustomResourceDefinitionVersionDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionVersionFields, 0)
 	return v
 }
 
 // served is a flag enabling/disabling this version from being served via REST APIs
-func (d *CustomResourceDefinitionVersionDieMut) Served() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 1)
+func (d *CustomResourceDefinitionVersionDieMut) Served() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionVersionFields, 1)
 	return v
 }
 
 // storage indicates this version should be used when persisting custom resources to storage.
 // There must be exactly one version with storage=true.
-func (d *CustomResourceDefinitionVersionDieMut) Storage() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 2)
+func (d *CustomResourceDefinitionVersionDieMut) Storage() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionVersionFields, 2)
 	return v
 }
 
 // deprecated indicates this version of the custom resource API is deprecated.
 // When set to true, API requests to this version receive a warning header in the server response.
 // Defaults to false.
-func (d *CustomResourceDefinitionVersionDieMut) Deprecated() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 3)
+func (d *CustomResourceDefinitionVersionDieMut) Deprecated() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceDefinitionVersionFields, 3)
 	return v
 }
 
@@ -2752,9 +2741,9 @@ func (d *CustomResourceDefinitionVersionDieMut) Deprecated() *diefields.BoolValu
 // May only be set when `deprecated` is true.
 // The default warning indicates this version is deprecated and recommends use
 // of the newest served version of equal or greater stability, if one exists.
-func (d *CustomResourceDefinitionVersionDieMut) DeprecationWarning() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 4)
+func (d *CustomResourceDefinitionVersionDieMut) DeprecationWarning() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &customResourceDefinitionVersionFields, 4)
 	return v
 }
 
@@ -2772,14 +2761,18 @@ func (d *CustomResourceDefinitionVersionDieMut) Subresources() *CustomResourceSu
 // See https://kubernetes.io/docs/reference/using-api/api-concepts/#receiving-resources-as-tables for details.
 // If no columns are specified, a single column displaying the age of the custom resource is used.
 func (d *CustomResourceDefinitionVersionDieMut) AdditionalPrinterColumns() *CustomResourceColumnDefinitionItemsMut {
-	return &CustomResourceColumnDefinitionItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionVersionFields, 7)}
+	l := new(CustomResourceColumnDefinitionItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &customResourceDefinitionVersionFields, 7)
+	return l
 }
 
 // selectableFields specifies paths to fields that may be used as field selectors.
 // A maximum of 8 selectable fields are allowed.
 // See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors
 func (d *CustomResourceDefinitionVersionDieMut) SelectableFields() *SelectableFieldItemsMut {
-	return &SelectableFieldItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionVersionFields, 8)}
+	l := new(SelectableFieldItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &customResourceDefinitionVersionFields, 8)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -2789,17 +2782,13 @@ func (d *CustomResourceDefinitionVersionDieMut) SelectableFields() *SelectableFi
 //
 // CustomResourceSubresourceScaleDie is immutable: it reads.
 // [CustomResourceSubresourceScaleDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceSubresourceScaleDie struct {
-	diebase.DieBase
-}
+type CustomResourceSubresourceScaleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceSubresourceScaleDieMut is the mutable die of [CustomResourceSubresourceScale]: see [CustomResourceSubresourceScaleDie].
-type CustomResourceSubresourceScaleDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceSubresourceScaleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2813,14 +2802,14 @@ func (d *CustomResourceSubresourceScaleDie) DieStamp(fn func(m *CustomResourceSu
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceSubresourceScaleDie) DieStampE[F ~func(m *CustomResourceSubresourceScaleDieMut) error](fn F) (*CustomResourceSubresourceScaleDie, error) {
+func (d *CustomResourceSubresourceScaleDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceSubresourceScaleDieMut, T]) (*CustomResourceSubresourceScaleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceSubresourceScaleDie) DieStampAtomic[F ~func(m *CustomResourceSubresourceScaleDieMut) error](fns ...F) (*CustomResourceSubresourceScaleDie, error) {
+func (d *CustomResourceSubresourceScaleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceSubresourceScaleDieMut, T]) (*CustomResourceSubresourceScaleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2863,20 +2852,20 @@ func (d *CustomResourceSubresourceScaleDieMut) DieStamp(fn func(m *CustomResourc
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceSubresourceScaleDieMut) DieStampE[F ~func(m *CustomResourceSubresourceScaleDieMut) error](fn F) (*CustomResourceSubresourceScaleDieMut, error) {
+func (d *CustomResourceSubresourceScaleDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceSubresourceScaleDieMut, T]) (*CustomResourceSubresourceScaleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceSubresourceScaleDieMut) DieStampAtomic[F ~func(m *CustomResourceSubresourceScaleDieMut) error](fns ...F) (*CustomResourceSubresourceScaleDieMut, error) {
+func (d *CustomResourceSubresourceScaleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceSubresourceScaleDieMut, T]) (*CustomResourceSubresourceScaleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceSubresourceScaleDieMut) DieObserve[F ~func(m *CustomResourceSubresourceScaleDieMut, c diebase.Change[*CustomResourceSubresourceScaleDie])](fn F) {
+func (d *CustomResourceSubresourceScaleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceSubresourceScaleDieMut, *CustomResourceSubresourceScaleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2884,9 +2873,9 @@ func (d *CustomResourceSubresourceScaleDieMut) DieObserve[F ~func(m *CustomResou
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceSubresourceScaleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2940,9 +2929,9 @@ var customResourceSubresourceScaleFields = diefields.Table{Of: (*CustomResourceS
 // Only JSON paths without the array notation are allowed.
 // Must be a JSON Path under `.spec`.
 // If there is no value under the given path in the custom resource, the `/scale` subresource will return an error on GET.
-func (d *CustomResourceSubresourceScaleDie) SpecReplicasPath() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 0)
+func (d *CustomResourceSubresourceScaleDie) SpecReplicasPath() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceSubresourceScaleFields, 0)
 	return v
 }
 
@@ -2951,9 +2940,9 @@ func (d *CustomResourceSubresourceScaleDie) SpecReplicasPath() *diefields.String
 // Must be a JSON Path under `.status`.
 // If there is no value under the given path in the custom resource, the `status.replicas` value in the `/scale` subresource
 // will default to 0.
-func (d *CustomResourceSubresourceScaleDie) StatusReplicasPath() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 1)
+func (d *CustomResourceSubresourceScaleDie) StatusReplicasPath() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceSubresourceScaleFields, 1)
 	return v
 }
 
@@ -2966,9 +2955,9 @@ func (d *CustomResourceSubresourceScaleDie) StatusReplicasPath() *diefields.Stri
 // More info: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definitions#scale-subresource
 // If there is no value under the given path in the custom resource, the `status.selector` value in the `/scale`
 // subresource will default to the empty string.
-func (d *CustomResourceSubresourceScaleDie) LabelSelectorPath() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 2)
+func (d *CustomResourceSubresourceScaleDie) LabelSelectorPath() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &customResourceSubresourceScaleFields, 2)
 	return v
 }
 
@@ -2976,9 +2965,9 @@ func (d *CustomResourceSubresourceScaleDie) LabelSelectorPath() *diefields.Strin
 // Only JSON paths without the array notation are allowed.
 // Must be a JSON Path under `.spec`.
 // If there is no value under the given path in the custom resource, the `/scale` subresource will return an error on GET.
-func (d *CustomResourceSubresourceScaleDieMut) SpecReplicasPath() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 0)
+func (d *CustomResourceSubresourceScaleDieMut) SpecReplicasPath() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceSubresourceScaleFields, 0)
 	return v
 }
 
@@ -2987,9 +2976,9 @@ func (d *CustomResourceSubresourceScaleDieMut) SpecReplicasPath() *diefields.Str
 // Must be a JSON Path under `.status`.
 // If there is no value under the given path in the custom resource, the `status.replicas` value in the `/scale` subresource
 // will default to 0.
-func (d *CustomResourceSubresourceScaleDieMut) StatusReplicasPath() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 1)
+func (d *CustomResourceSubresourceScaleDieMut) StatusReplicasPath() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &customResourceSubresourceScaleFields, 1)
 	return v
 }
 
@@ -3002,9 +2991,9 @@ func (d *CustomResourceSubresourceScaleDieMut) StatusReplicasPath() *diefields.S
 // More info: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definitions#scale-subresource
 // If there is no value under the given path in the custom resource, the `status.selector` value in the `/scale`
 // subresource will default to the empty string.
-func (d *CustomResourceSubresourceScaleDieMut) LabelSelectorPath() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 2)
+func (d *CustomResourceSubresourceScaleDieMut) LabelSelectorPath() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &customResourceSubresourceScaleFields, 2)
 	return v
 }
 
@@ -3019,17 +3008,13 @@ func (d *CustomResourceSubresourceScaleDieMut) LabelSelectorPath() *diefields.St
 //
 // CustomResourceSubresourceStatusDie is immutable: it reads.
 // [CustomResourceSubresourceStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceSubresourceStatusDie struct {
-	diebase.DieBase
-}
+type CustomResourceSubresourceStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceSubresourceStatusDieMut is the mutable die of [CustomResourceSubresourceStatus]: see [CustomResourceSubresourceStatusDie].
-type CustomResourceSubresourceStatusDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceSubresourceStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3043,14 +3028,14 @@ func (d *CustomResourceSubresourceStatusDie) DieStamp(fn func(m *CustomResourceS
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceSubresourceStatusDie) DieStampE[F ~func(m *CustomResourceSubresourceStatusDieMut) error](fn F) (*CustomResourceSubresourceStatusDie, error) {
+func (d *CustomResourceSubresourceStatusDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceSubresourceStatusDieMut, T]) (*CustomResourceSubresourceStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceSubresourceStatusDie) DieStampAtomic[F ~func(m *CustomResourceSubresourceStatusDieMut) error](fns ...F) (*CustomResourceSubresourceStatusDie, error) {
+func (d *CustomResourceSubresourceStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceSubresourceStatusDieMut, T]) (*CustomResourceSubresourceStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3093,20 +3078,20 @@ func (d *CustomResourceSubresourceStatusDieMut) DieStamp(fn func(m *CustomResour
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceSubresourceStatusDieMut) DieStampE[F ~func(m *CustomResourceSubresourceStatusDieMut) error](fn F) (*CustomResourceSubresourceStatusDieMut, error) {
+func (d *CustomResourceSubresourceStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceSubresourceStatusDieMut, T]) (*CustomResourceSubresourceStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceSubresourceStatusDieMut) DieStampAtomic[F ~func(m *CustomResourceSubresourceStatusDieMut) error](fns ...F) (*CustomResourceSubresourceStatusDieMut, error) {
+func (d *CustomResourceSubresourceStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceSubresourceStatusDieMut, T]) (*CustomResourceSubresourceStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceSubresourceStatusDieMut) DieObserve[F ~func(m *CustomResourceSubresourceStatusDieMut, c diebase.Change[*CustomResourceSubresourceStatusDie])](fn F) {
+func (d *CustomResourceSubresourceStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceSubresourceStatusDieMut, *CustomResourceSubresourceStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3114,9 +3099,9 @@ func (d *CustomResourceSubresourceStatusDieMut) DieObserve[F ~func(m *CustomReso
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceSubresourceStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3169,17 +3154,13 @@ var customResourceSubresourceStatusFields = diefields.Table{Of: (*CustomResource
 //
 // CustomResourceSubresourcesDie is immutable: it reads.
 // [CustomResourceSubresourcesDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceSubresourcesDie struct {
-	diebase.DieBase
-}
+type CustomResourceSubresourcesDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceSubresourcesDieMut is the mutable die of [CustomResourceSubresources]: see [CustomResourceSubresourcesDie].
-type CustomResourceSubresourcesDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceSubresourcesDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3193,14 +3174,14 @@ func (d *CustomResourceSubresourcesDie) DieStamp(fn func(m *CustomResourceSubres
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceSubresourcesDie) DieStampE[F ~func(m *CustomResourceSubresourcesDieMut) error](fn F) (*CustomResourceSubresourcesDie, error) {
+func (d *CustomResourceSubresourcesDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceSubresourcesDieMut, T]) (*CustomResourceSubresourcesDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceSubresourcesDie) DieStampAtomic[F ~func(m *CustomResourceSubresourcesDieMut) error](fns ...F) (*CustomResourceSubresourcesDie, error) {
+func (d *CustomResourceSubresourcesDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceSubresourcesDieMut, T]) (*CustomResourceSubresourcesDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3243,20 +3224,20 @@ func (d *CustomResourceSubresourcesDieMut) DieStamp(fn func(m *CustomResourceSub
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceSubresourcesDieMut) DieStampE[F ~func(m *CustomResourceSubresourcesDieMut) error](fn F) (*CustomResourceSubresourcesDieMut, error) {
+func (d *CustomResourceSubresourcesDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceSubresourcesDieMut, T]) (*CustomResourceSubresourcesDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceSubresourcesDieMut) DieStampAtomic[F ~func(m *CustomResourceSubresourcesDieMut) error](fns ...F) (*CustomResourceSubresourcesDieMut, error) {
+func (d *CustomResourceSubresourcesDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceSubresourcesDieMut, T]) (*CustomResourceSubresourcesDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceSubresourcesDieMut) DieObserve[F ~func(m *CustomResourceSubresourcesDieMut, c diebase.Change[*CustomResourceSubresourcesDie])](fn F) {
+func (d *CustomResourceSubresourcesDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceSubresourcesDieMut, *CustomResourceSubresourcesDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3264,9 +3245,9 @@ func (d *CustomResourceSubresourcesDieMut) DieObserve[F ~func(m *CustomResourceS
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceSubresourcesDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3346,17 +3327,13 @@ func (d *CustomResourceSubresourcesDieMut) Scale() *CustomResourceSubresourceSca
 //
 // CustomResourceValidationDie is immutable: it reads.
 // [CustomResourceValidationDieMut], its mutable die, also writes, as DieStamp passes it.
-type CustomResourceValidationDie struct {
-	diebase.DieBase
-}
+type CustomResourceValidationDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceValidationDieMut is the mutable die of [CustomResourceValidation]: see [CustomResourceValidationDie].
-type CustomResourceValidationDieMut struct {
-	diebase.DieMutBase
-}
+type CustomResourceValidationDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3370,14 +3347,14 @@ func (d *CustomResourceValidationDie) DieStamp(fn func(m *CustomResourceValidati
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceValidationDie) DieStampE[F ~func(m *CustomResourceValidationDieMut) error](fn F) (*CustomResourceValidationDie, error) {
+func (d *CustomResourceValidationDie) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceValidationDieMut, T]) (*CustomResourceValidationDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CustomResourceValidationDie) DieStampAtomic[F ~func(m *CustomResourceValidationDieMut) error](fns ...F) (*CustomResourceValidationDie, error) {
+func (d *CustomResourceValidationDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceValidationDieMut, T]) (*CustomResourceValidationDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3420,20 +3397,20 @@ func (d *CustomResourceValidationDieMut) DieStamp(fn func(m *CustomResourceValid
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CustomResourceValidationDieMut) DieStampE[F ~func(m *CustomResourceValidationDieMut) error](fn F) (*CustomResourceValidationDieMut, error) {
+func (d *CustomResourceValidationDieMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceValidationDieMut, T]) (*CustomResourceValidationDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CustomResourceValidationDieMut) DieStampAtomic[F ~func(m *CustomResourceValidationDieMut) error](fns ...F) (*CustomResourceValidationDieMut, error) {
+func (d *CustomResourceValidationDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceValidationDieMut, T]) (*CustomResourceValidationDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CustomResourceValidationDieMut) DieObserve[F ~func(m *CustomResourceValidationDieMut, c diebase.Change[*CustomResourceValidationDie])](fn F) {
+func (d *CustomResourceValidationDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceValidationDieMut, *CustomResourceValidationDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3441,9 +3418,9 @@ func (d *CustomResourceValidationDieMut) DieObserve[F ~func(m *CustomResourceVal
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CustomResourceValidationDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3506,17 +3483,13 @@ func (d *CustomResourceValidationDieMut) OpenAPIV3Schema() *JSONSchemaPropsDieMu
 //
 // ExternalDocumentationDie is immutable: it reads.
 // [ExternalDocumentationDieMut], its mutable die, also writes, as DieStamp passes it.
-type ExternalDocumentationDie struct {
-	diebase.DieBase
-}
+type ExternalDocumentationDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ExternalDocumentationDieMut is the mutable die of [ExternalDocumentation]: see [ExternalDocumentationDie].
-type ExternalDocumentationDieMut struct {
-	diebase.DieMutBase
-}
+type ExternalDocumentationDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3530,14 +3503,14 @@ func (d *ExternalDocumentationDie) DieStamp(fn func(m *ExternalDocumentationDieM
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ExternalDocumentationDie) DieStampE[F ~func(m *ExternalDocumentationDieMut) error](fn F) (*ExternalDocumentationDie, error) {
+func (d *ExternalDocumentationDie) DieStampE[T struct{}](fn die.StampFunc[*ExternalDocumentationDieMut, T]) (*ExternalDocumentationDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ExternalDocumentationDie) DieStampAtomic[F ~func(m *ExternalDocumentationDieMut) error](fns ...F) (*ExternalDocumentationDie, error) {
+func (d *ExternalDocumentationDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ExternalDocumentationDieMut, T]) (*ExternalDocumentationDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3580,20 +3553,20 @@ func (d *ExternalDocumentationDieMut) DieStamp(fn func(m *ExternalDocumentationD
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ExternalDocumentationDieMut) DieStampE[F ~func(m *ExternalDocumentationDieMut) error](fn F) (*ExternalDocumentationDieMut, error) {
+func (d *ExternalDocumentationDieMut) DieStampE[T struct{}](fn die.StampFunc[*ExternalDocumentationDieMut, T]) (*ExternalDocumentationDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ExternalDocumentationDieMut) DieStampAtomic[F ~func(m *ExternalDocumentationDieMut) error](fns ...F) (*ExternalDocumentationDieMut, error) {
+func (d *ExternalDocumentationDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ExternalDocumentationDieMut, T]) (*ExternalDocumentationDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ExternalDocumentationDieMut) DieObserve[F ~func(m *ExternalDocumentationDieMut, c diebase.Change[*ExternalDocumentationDie])](fn F) {
+func (d *ExternalDocumentationDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExternalDocumentationDieMut, *ExternalDocumentationDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3601,9 +3574,9 @@ func (d *ExternalDocumentationDieMut) DieObserve[F ~func(m *ExternalDocumentatio
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ExternalDocumentationDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3650,27 +3623,27 @@ var externalDocumentationFields = diefields.Table{Of: (*ExternalDocumentation)(n
 	{Wire: "url", Type: (*string)(nil)},
 }}
 
-func (d *ExternalDocumentationDie) Description() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &externalDocumentationFields, 0)
+func (d *ExternalDocumentationDie) Description() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &externalDocumentationFields, 0)
 	return v
 }
 
-func (d *ExternalDocumentationDie) URL() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &externalDocumentationFields, 1)
+func (d *ExternalDocumentationDie) URL() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &externalDocumentationFields, 1)
 	return v
 }
 
-func (d *ExternalDocumentationDieMut) Description() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &externalDocumentationFields, 0)
+func (d *ExternalDocumentationDieMut) Description() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &externalDocumentationFields, 0)
 	return v
 }
 
-func (d *ExternalDocumentationDieMut) URL() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &externalDocumentationFields, 1)
+func (d *ExternalDocumentationDieMut) URL() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &externalDocumentationFields, 1)
 	return v
 }
 
@@ -3681,17 +3654,13 @@ func (d *ExternalDocumentationDieMut) URL() *diefields.StringValueMut {
 //
 // JSONSchemaPropsDie is immutable: it reads.
 // [JSONSchemaPropsDieMut], its mutable die, also writes, as DieStamp passes it.
-type JSONSchemaPropsDie struct {
-	diebase.DieBase
-}
+type JSONSchemaPropsDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsDieMut is the mutable die of [JSONSchemaProps]: see [JSONSchemaPropsDie].
-type JSONSchemaPropsDieMut struct {
-	diebase.DieMutBase
-}
+type JSONSchemaPropsDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3705,14 +3674,14 @@ func (d *JSONSchemaPropsDie) DieStamp(fn func(m *JSONSchemaPropsDieMut)) *JSONSc
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JSONSchemaPropsDie) DieStampE[F ~func(m *JSONSchemaPropsDieMut) error](fn F) (*JSONSchemaPropsDie, error) {
+func (d *JSONSchemaPropsDie) DieStampE[T struct{}](fn die.StampFunc[*JSONSchemaPropsDieMut, T]) (*JSONSchemaPropsDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *JSONSchemaPropsDie) DieStampAtomic[F ~func(m *JSONSchemaPropsDieMut) error](fns ...F) (*JSONSchemaPropsDie, error) {
+func (d *JSONSchemaPropsDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JSONSchemaPropsDieMut, T]) (*JSONSchemaPropsDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3751,20 +3720,20 @@ func (d *JSONSchemaPropsDieMut) DieStamp(fn func(m *JSONSchemaPropsDieMut)) *JSO
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JSONSchemaPropsDieMut) DieStampE[F ~func(m *JSONSchemaPropsDieMut) error](fn F) (*JSONSchemaPropsDieMut, error) {
+func (d *JSONSchemaPropsDieMut) DieStampE[T struct{}](fn die.StampFunc[*JSONSchemaPropsDieMut, T]) (*JSONSchemaPropsDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *JSONSchemaPropsDieMut) DieStampAtomic[F ~func(m *JSONSchemaPropsDieMut) error](fns ...F) (*JSONSchemaPropsDieMut, error) {
+func (d *JSONSchemaPropsDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JSONSchemaPropsDieMut, T]) (*JSONSchemaPropsDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *JSONSchemaPropsDieMut) DieObserve[F ~func(m *JSONSchemaPropsDieMut, c diebase.Change[*JSONSchemaPropsDie])](fn F) {
+func (d *JSONSchemaPropsDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONSchemaPropsDieMut, *JSONSchemaPropsDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3772,9 +3741,9 @@ func (d *JSONSchemaPropsDieMut) DieObserve[F ~func(m *JSONSchemaPropsDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *JSONSchemaPropsDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3859,33 +3828,33 @@ var jSONSchemaPropsFields = diefields.Table{Of: (*JSONSchemaProps)(nil), Annotat
 	{Wire: "x-kubernetes-validations", Kind: diefields.KeyedBy, Type: (*ValidationRule)(nil), Die: (*ValidationRuleDie)(nil), DieMut: (*ValidationRuleDieMut)(nil)},
 }}
 
-func (d *JSONSchemaPropsDie) ID() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 0)
+func (d *JSONSchemaPropsDie) ID() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 0)
 	return v
 }
 
 func (d *JSONSchemaPropsDie) Schema() *JSONSchemaURLValue {
 	v := new(JSONSchemaURLValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 1)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) Ref() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 2)
+func (d *JSONSchemaPropsDie) Ref() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 2)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) Description() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 3)
+func (d *JSONSchemaPropsDie) Description() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 3)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) Type() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 4)
+func (d *JSONSchemaPropsDie) Type() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 4)
 	return v
 }
 
@@ -3915,15 +3884,15 @@ func (d *JSONSchemaPropsDie) Type() *diefields.StringValue {
 // - date: a date string like "2006-01-02" as defined by full-date in RFC3339
 // - duration: a duration string like "22 ns" as parsed by Golang time.ParseDuration or compatible with Scala duration format
 // - datetime: a date time string like "2014-12-15T19:30:20.000Z" as defined by date-time in RFC3339.
-func (d *JSONSchemaPropsDie) Format() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 5)
+func (d *JSONSchemaPropsDie) Format() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 5)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) Title() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 6)
+func (d *JSONSchemaPropsDie) Title() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 6)
 	return v
 }
 
@@ -3932,112 +3901,122 @@ func (d *JSONSchemaPropsDie) Title() *diefields.StringValue {
 // Defaulting requires spec.preserveUnknownFields to be false.
 func (d *JSONSchemaPropsDie) Default() *JSONOptional {
 	v := new(JSONOptional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 7)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 7)
 	return v
 }
 
 func (d *JSONSchemaPropsDie) Maximum() *Float64Optional {
 	v := new(Float64Optional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 8)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 8)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) ExclusiveMaximum() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 9)
+func (d *JSONSchemaPropsDie) ExclusiveMaximum() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 9)
 	return v
 }
 
 func (d *JSONSchemaPropsDie) Minimum() *Float64Optional {
 	v := new(Float64Optional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 10)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 10)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) ExclusiveMinimum() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 11)
+func (d *JSONSchemaPropsDie) ExclusiveMinimum() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 11)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) MaxLength() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 12)
+func (d *JSONSchemaPropsDie) MaxLength() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 12)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) MinLength() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 13)
+func (d *JSONSchemaPropsDie) MinLength() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 13)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) Pattern() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 14)
+func (d *JSONSchemaPropsDie) Pattern() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 14)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) MaxItems() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 15)
+func (d *JSONSchemaPropsDie) MaxItems() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 15)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) MinItems() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 16)
+func (d *JSONSchemaPropsDie) MinItems() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 16)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) UniqueItems() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 17)
+func (d *JSONSchemaPropsDie) UniqueItems() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 17)
 	return v
 }
 
 func (d *JSONSchemaPropsDie) MultipleOf() *Float64Optional {
 	v := new(Float64Optional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 18)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 18)
 	return v
 }
 
 func (d *JSONSchemaPropsDie) Enum() *JSONItems {
-	return &JSONItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 19)}
+	l := new(JSONItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &jSONSchemaPropsFields, 19)
+	return l
 }
 
-func (d *JSONSchemaPropsDie) MaxProperties() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 20)
+func (d *JSONSchemaPropsDie) MaxProperties() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 20)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) MinProperties() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 21)
+func (d *JSONSchemaPropsDie) MinProperties() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 21)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) Required() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 22)}
+func (d *JSONSchemaPropsDie) Required() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &jSONSchemaPropsFields, 22)
+	return l
 }
 
 func (d *JSONSchemaPropsDie) Items() *JSONSchemaPropsOrArrayOptional {
 	v := new(JSONSchemaPropsOrArrayOptional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 23)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 23)
 	return v
 }
 
 func (d *JSONSchemaPropsDie) AllOf() *JSONSchemaPropsItems {
-	return &JSONSchemaPropsItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 24)}
+	l := new(JSONSchemaPropsItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &jSONSchemaPropsFields, 24)
+	return l
 }
 
 func (d *JSONSchemaPropsDie) OneOf() *JSONSchemaPropsItems {
-	return &JSONSchemaPropsItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 25)}
+	l := new(JSONSchemaPropsItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &jSONSchemaPropsFields, 25)
+	return l
 }
 
 func (d *JSONSchemaPropsDie) AnyOf() *JSONSchemaPropsItems {
-	return &JSONSchemaPropsItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 26)}
+	l := new(JSONSchemaPropsItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &jSONSchemaPropsFields, 26)
+	return l
 }
 
 func (d *JSONSchemaPropsDie) Not() *JSONSchemaPropsDie {
@@ -4046,37 +4025,37 @@ func (d *JSONSchemaPropsDie) Not() *JSONSchemaPropsDie {
 
 func (d *JSONSchemaPropsDie) Properties() *JSONSchemaPropsMapValue {
 	v := new(JSONSchemaPropsMapValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 28)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 28)
 	return v
 }
 
 func (d *JSONSchemaPropsDie) AdditionalProperties() *JSONSchemaPropsOrBoolOptional {
 	v := new(JSONSchemaPropsOrBoolOptional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 29)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 29)
 	return v
 }
 
 func (d *JSONSchemaPropsDie) PatternProperties() *JSONSchemaPropsMapValue {
 	v := new(JSONSchemaPropsMapValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 30)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 30)
 	return v
 }
 
 func (d *JSONSchemaPropsDie) Dependencies() *JSONSchemaPropsOrStringArrayMap {
 	m := new(JSONSchemaPropsOrStringArrayMap)
-	diefields.LocateMap(&m.MapBase, d, &jSONSchemaPropsFields, 31)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &jSONSchemaPropsFields, 31)
 	return m
 }
 
 func (d *JSONSchemaPropsDie) AdditionalItems() *JSONSchemaPropsOrBoolOptional {
 	v := new(JSONSchemaPropsOrBoolOptional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 32)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 32)
 	return v
 }
 
 func (d *JSONSchemaPropsDie) Definitions() *JSONSchemaDefinitionsValue {
 	v := new(JSONSchemaDefinitionsValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 33)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 33)
 	return v
 }
 
@@ -4086,13 +4065,13 @@ func (d *JSONSchemaPropsDie) ExternalDocs() *ExternalDocumentationDie {
 
 func (d *JSONSchemaPropsDie) Example() *JSONOptional {
 	v := new(JSONOptional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 35)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 35)
 	return v
 }
 
-func (d *JSONSchemaPropsDie) Nullable() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 36)
+func (d *JSONSchemaPropsDie) Nullable() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 36)
 	return v
 }
 
@@ -4102,9 +4081,9 @@ func (d *JSONSchemaPropsDie) Nullable() *diefields.BoolValue {
 // but switches back to normal pruning behaviour if nested
 // properties or additionalProperties are specified in the schema.
 // This can either be true or undefined. False is forbidden.
-func (d *JSONSchemaPropsDie) XPreserveUnknownFields() *diefields.BoolOptional {
-	v := new(diefields.BoolOptional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 37)
+func (d *JSONSchemaPropsDie) XPreserveUnknownFields() *die.BoolOptional {
+	v := new(die.BoolOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 37)
 	return v
 }
 
@@ -4115,9 +4094,9 @@ func (d *JSONSchemaPropsDie) XPreserveUnknownFields() *diefields.BoolOptional {
 // are validated automatically. x-kubernetes-preserve-unknown-fields
 // is allowed to be true, but does not have to be if the object
 // is fully specified (up to kind, apiVersion, metadata).
-func (d *JSONSchemaPropsDie) XEmbeddedResource() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 38)
+func (d *JSONSchemaPropsDie) XEmbeddedResource() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 38)
 	return v
 }
 
@@ -4135,9 +4114,9 @@ func (d *JSONSchemaPropsDie) XEmbeddedResource() *diefields.BoolValue {
 //   - type: integer
 //   - type: string
 //   - ... zero or more
-func (d *JSONSchemaPropsDie) XIntOrString() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 39)
+func (d *JSONSchemaPropsDie) XIntOrString() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 39)
 	return v
 }
 
@@ -4150,8 +4129,10 @@ func (d *JSONSchemaPropsDie) XIntOrString() *diefields.BoolValue {
 //
 // The properties specified must either be required or have a default value,
 // to ensure those properties are present for all list items.
-func (d *JSONSchemaPropsDie) XListMapKeys() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 40)}
+func (d *JSONSchemaPropsDie) XListMapKeys() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &jSONSchemaPropsFields, 40)
+	return l
 }
 
 // x-kubernetes-list-type annotates an array to further describe its topology.
@@ -4170,9 +4151,9 @@ func (d *JSONSchemaPropsDie) XListMapKeys() *diefields.StringItems {
 //     must only be used on a list with elements of type object.
 //
 // Defaults to atomic for arrays.
-func (d *JSONSchemaPropsDie) XListType() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 41)
+func (d *JSONSchemaPropsDie) XListType() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 41)
 	return v
 }
 
@@ -4185,44 +4166,46 @@ func (d *JSONSchemaPropsDie) XListType() *diefields.StringOptional {
 //     the default behaviour for all maps.
 //  2. `atomic`: the list is treated as a single entity, like a scalar.
 //     Atomic maps will be entirely replaced when updated.
-func (d *JSONSchemaPropsDie) XMapType() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 42)
+func (d *JSONSchemaPropsDie) XMapType() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONSchemaPropsFields, 42)
 	return v
 }
 
 // x-kubernetes-validations describes a list of validation rules written in the CEL expression language.
 func (d *JSONSchemaPropsDie) XValidations() *ValidationRuleListMap {
-	return &ValidationRuleListMap{ListMapBase: diefields.ListMapOf(d, &jSONSchemaPropsFields, 43)}
+	l := new(ValidationRuleListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &jSONSchemaPropsFields, 43)
+	return l
 }
 
-func (d *JSONSchemaPropsDieMut) ID() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 0)
+func (d *JSONSchemaPropsDieMut) ID() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 0)
 	return v
 }
 
 func (d *JSONSchemaPropsDieMut) Schema() *JSONSchemaURLValueMut {
 	v := new(JSONSchemaURLValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 1)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Ref() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 2)
+func (d *JSONSchemaPropsDieMut) Ref() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 2)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Description() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 3)
+func (d *JSONSchemaPropsDieMut) Description() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 3)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Type() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 4)
+func (d *JSONSchemaPropsDieMut) Type() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 4)
 	return v
 }
 
@@ -4252,15 +4235,15 @@ func (d *JSONSchemaPropsDieMut) Type() *diefields.StringValueMut {
 // - date: a date string like "2006-01-02" as defined by full-date in RFC3339
 // - duration: a duration string like "22 ns" as parsed by Golang time.ParseDuration or compatible with Scala duration format
 // - datetime: a date time string like "2014-12-15T19:30:20.000Z" as defined by date-time in RFC3339.
-func (d *JSONSchemaPropsDieMut) Format() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 5)
+func (d *JSONSchemaPropsDieMut) Format() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 5)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Title() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 6)
+func (d *JSONSchemaPropsDieMut) Title() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 6)
 	return v
 }
 
@@ -4269,112 +4252,122 @@ func (d *JSONSchemaPropsDieMut) Title() *diefields.StringValueMut {
 // Defaulting requires spec.preserveUnknownFields to be false.
 func (d *JSONSchemaPropsDieMut) Default() *JSONOptionalMut {
 	v := new(JSONOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 7)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 7)
 	return v
 }
 
 func (d *JSONSchemaPropsDieMut) Maximum() *Float64OptionalMut {
 	v := new(Float64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 8)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 8)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) ExclusiveMaximum() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 9)
+func (d *JSONSchemaPropsDieMut) ExclusiveMaximum() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 9)
 	return v
 }
 
 func (d *JSONSchemaPropsDieMut) Minimum() *Float64OptionalMut {
 	v := new(Float64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 10)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 10)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) ExclusiveMinimum() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 11)
+func (d *JSONSchemaPropsDieMut) ExclusiveMinimum() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 11)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MaxLength() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 12)
+func (d *JSONSchemaPropsDieMut) MaxLength() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 12)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MinLength() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 13)
+func (d *JSONSchemaPropsDieMut) MinLength() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 13)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Pattern() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 14)
+func (d *JSONSchemaPropsDieMut) Pattern() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 14)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MaxItems() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 15)
+func (d *JSONSchemaPropsDieMut) MaxItems() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 15)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MinItems() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 16)
+func (d *JSONSchemaPropsDieMut) MinItems() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 16)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) UniqueItems() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 17)
+func (d *JSONSchemaPropsDieMut) UniqueItems() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 17)
 	return v
 }
 
 func (d *JSONSchemaPropsDieMut) MultipleOf() *Float64OptionalMut {
 	v := new(Float64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 18)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 18)
 	return v
 }
 
 func (d *JSONSchemaPropsDieMut) Enum() *JSONItemsMut {
-	return &JSONItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 19)}
+	l := new(JSONItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &jSONSchemaPropsFields, 19)
+	return l
 }
 
-func (d *JSONSchemaPropsDieMut) MaxProperties() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 20)
+func (d *JSONSchemaPropsDieMut) MaxProperties() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 20)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MinProperties() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 21)
+func (d *JSONSchemaPropsDieMut) MinProperties() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 21)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Required() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 22)}
+func (d *JSONSchemaPropsDieMut) Required() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &jSONSchemaPropsFields, 22)
+	return l
 }
 
 func (d *JSONSchemaPropsDieMut) Items() *JSONSchemaPropsOrArrayOptionalMut {
 	v := new(JSONSchemaPropsOrArrayOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 23)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 23)
 	return v
 }
 
 func (d *JSONSchemaPropsDieMut) AllOf() *JSONSchemaPropsItemsMut {
-	return &JSONSchemaPropsItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 24)}
+	l := new(JSONSchemaPropsItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &jSONSchemaPropsFields, 24)
+	return l
 }
 
 func (d *JSONSchemaPropsDieMut) OneOf() *JSONSchemaPropsItemsMut {
-	return &JSONSchemaPropsItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 25)}
+	l := new(JSONSchemaPropsItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &jSONSchemaPropsFields, 25)
+	return l
 }
 
 func (d *JSONSchemaPropsDieMut) AnyOf() *JSONSchemaPropsItemsMut {
-	return &JSONSchemaPropsItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 26)}
+	l := new(JSONSchemaPropsItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &jSONSchemaPropsFields, 26)
+	return l
 }
 
 func (d *JSONSchemaPropsDieMut) Not() *JSONSchemaPropsDieMut {
@@ -4383,37 +4376,37 @@ func (d *JSONSchemaPropsDieMut) Not() *JSONSchemaPropsDieMut {
 
 func (d *JSONSchemaPropsDieMut) Properties() *JSONSchemaPropsMapValueMut {
 	v := new(JSONSchemaPropsMapValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 28)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 28)
 	return v
 }
 
 func (d *JSONSchemaPropsDieMut) AdditionalProperties() *JSONSchemaPropsOrBoolOptionalMut {
 	v := new(JSONSchemaPropsOrBoolOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 29)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 29)
 	return v
 }
 
 func (d *JSONSchemaPropsDieMut) PatternProperties() *JSONSchemaPropsMapValueMut {
 	v := new(JSONSchemaPropsMapValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 30)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 30)
 	return v
 }
 
 func (d *JSONSchemaPropsDieMut) Dependencies() *JSONSchemaPropsOrStringArrayMapMut {
 	m := new(JSONSchemaPropsOrStringArrayMapMut)
-	diefields.LocateMap(&m.MapBase, d, &jSONSchemaPropsFields, 31)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &jSONSchemaPropsFields, 31)
 	return m
 }
 
 func (d *JSONSchemaPropsDieMut) AdditionalItems() *JSONSchemaPropsOrBoolOptionalMut {
 	v := new(JSONSchemaPropsOrBoolOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 32)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 32)
 	return v
 }
 
 func (d *JSONSchemaPropsDieMut) Definitions() *JSONSchemaDefinitionsValueMut {
 	v := new(JSONSchemaDefinitionsValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 33)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 33)
 	return v
 }
 
@@ -4423,13 +4416,13 @@ func (d *JSONSchemaPropsDieMut) ExternalDocs() *ExternalDocumentationDieMut {
 
 func (d *JSONSchemaPropsDieMut) Example() *JSONOptionalMut {
 	v := new(JSONOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 35)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 35)
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Nullable() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 36)
+func (d *JSONSchemaPropsDieMut) Nullable() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 36)
 	return v
 }
 
@@ -4439,9 +4432,9 @@ func (d *JSONSchemaPropsDieMut) Nullable() *diefields.BoolValueMut {
 // but switches back to normal pruning behaviour if nested
 // properties or additionalProperties are specified in the schema.
 // This can either be true or undefined. False is forbidden.
-func (d *JSONSchemaPropsDieMut) XPreserveUnknownFields() *diefields.BoolOptionalMut {
-	v := new(diefields.BoolOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 37)
+func (d *JSONSchemaPropsDieMut) XPreserveUnknownFields() *die.BoolOptionalMut {
+	v := new(die.BoolOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 37)
 	return v
 }
 
@@ -4452,9 +4445,9 @@ func (d *JSONSchemaPropsDieMut) XPreserveUnknownFields() *diefields.BoolOptional
 // are validated automatically. x-kubernetes-preserve-unknown-fields
 // is allowed to be true, but does not have to be if the object
 // is fully specified (up to kind, apiVersion, metadata).
-func (d *JSONSchemaPropsDieMut) XEmbeddedResource() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 38)
+func (d *JSONSchemaPropsDieMut) XEmbeddedResource() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 38)
 	return v
 }
 
@@ -4472,9 +4465,9 @@ func (d *JSONSchemaPropsDieMut) XEmbeddedResource() *diefields.BoolValueMut {
 //   - type: integer
 //   - type: string
 //   - ... zero or more
-func (d *JSONSchemaPropsDieMut) XIntOrString() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 39)
+func (d *JSONSchemaPropsDieMut) XIntOrString() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONSchemaPropsFields, 39)
 	return v
 }
 
@@ -4487,8 +4480,10 @@ func (d *JSONSchemaPropsDieMut) XIntOrString() *diefields.BoolValueMut {
 //
 // The properties specified must either be required or have a default value,
 // to ensure those properties are present for all list items.
-func (d *JSONSchemaPropsDieMut) XListMapKeys() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 40)}
+func (d *JSONSchemaPropsDieMut) XListMapKeys() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &jSONSchemaPropsFields, 40)
+	return l
 }
 
 // x-kubernetes-list-type annotates an array to further describe its topology.
@@ -4507,9 +4502,9 @@ func (d *JSONSchemaPropsDieMut) XListMapKeys() *diefields.StringItemsMut {
 //     must only be used on a list with elements of type object.
 //
 // Defaults to atomic for arrays.
-func (d *JSONSchemaPropsDieMut) XListType() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 41)
+func (d *JSONSchemaPropsDieMut) XListType() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 41)
 	return v
 }
 
@@ -4522,15 +4517,17 @@ func (d *JSONSchemaPropsDieMut) XListType() *diefields.StringOptionalMut {
 //     the default behaviour for all maps.
 //  2. `atomic`: the list is treated as a single entity, like a scalar.
 //     Atomic maps will be entirely replaced when updated.
-func (d *JSONSchemaPropsDieMut) XMapType() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 42)
+func (d *JSONSchemaPropsDieMut) XMapType() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jSONSchemaPropsFields, 42)
 	return v
 }
 
 // x-kubernetes-validations describes a list of validation rules written in the CEL expression language.
 func (d *JSONSchemaPropsDieMut) XValidations() *ValidationRuleListMapMut {
-	return &ValidationRuleListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &jSONSchemaPropsFields, 43)}
+	l := new(ValidationRuleListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &jSONSchemaPropsFields, 43)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -4540,17 +4537,13 @@ func (d *JSONSchemaPropsDieMut) XValidations() *ValidationRuleListMapMut {
 //
 // SelectableFieldDie is immutable: it reads.
 // [SelectableFieldDieMut], its mutable die, also writes, as DieStamp passes it.
-type SelectableFieldDie struct {
-	diebase.DieBase
-}
+type SelectableFieldDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // SelectableFieldDieMut is the mutable die of [SelectableField]: see [SelectableFieldDie].
-type SelectableFieldDieMut struct {
-	diebase.DieMutBase
-}
+type SelectableFieldDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -4564,14 +4557,14 @@ func (d *SelectableFieldDie) DieStamp(fn func(m *SelectableFieldDieMut)) *Select
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SelectableFieldDie) DieStampE[F ~func(m *SelectableFieldDieMut) error](fn F) (*SelectableFieldDie, error) {
+func (d *SelectableFieldDie) DieStampE[T struct{}](fn die.StampFunc[*SelectableFieldDieMut, T]) (*SelectableFieldDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *SelectableFieldDie) DieStampAtomic[F ~func(m *SelectableFieldDieMut) error](fns ...F) (*SelectableFieldDie, error) {
+func (d *SelectableFieldDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SelectableFieldDieMut, T]) (*SelectableFieldDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -4610,20 +4603,20 @@ func (d *SelectableFieldDieMut) DieStamp(fn func(m *SelectableFieldDieMut)) *Sel
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SelectableFieldDieMut) DieStampE[F ~func(m *SelectableFieldDieMut) error](fn F) (*SelectableFieldDieMut, error) {
+func (d *SelectableFieldDieMut) DieStampE[T struct{}](fn die.StampFunc[*SelectableFieldDieMut, T]) (*SelectableFieldDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *SelectableFieldDieMut) DieStampAtomic[F ~func(m *SelectableFieldDieMut) error](fns ...F) (*SelectableFieldDieMut, error) {
+func (d *SelectableFieldDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SelectableFieldDieMut, T]) (*SelectableFieldDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *SelectableFieldDieMut) DieObserve[F ~func(m *SelectableFieldDieMut, c diebase.Change[*SelectableFieldDie])](fn F) {
+func (d *SelectableFieldDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*SelectableFieldDieMut, *SelectableFieldDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -4631,9 +4624,9 @@ func (d *SelectableFieldDieMut) DieObserve[F ~func(m *SelectableFieldDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *SelectableFieldDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -4683,9 +4676,9 @@ var selectableFieldFields = diefields.Table{Of: (*SelectableField)(nil), Annotat
 // If jsonPath refers to absent field in a resource, the jsonPath evaluates to an empty string.
 // Must not point to metdata fields.
 // Required.
-func (d *SelectableFieldDie) JSONPath() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &selectableFieldFields, 0)
+func (d *SelectableFieldDie) JSONPath() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selectableFieldFields, 0)
 	return v
 }
 
@@ -4697,9 +4690,9 @@ func (d *SelectableFieldDie) JSONPath() *diefields.StringValue {
 // If jsonPath refers to absent field in a resource, the jsonPath evaluates to an empty string.
 // Must not point to metdata fields.
 // Required.
-func (d *SelectableFieldDieMut) JSONPath() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &selectableFieldFields, 0)
+func (d *SelectableFieldDieMut) JSONPath() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selectableFieldFields, 0)
 	return v
 }
 
@@ -4710,17 +4703,13 @@ func (d *SelectableFieldDieMut) JSONPath() *diefields.StringValueMut {
 //
 // ServiceReferenceDie is immutable: it reads.
 // [ServiceReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
-type ServiceReferenceDie struct {
-	diebase.DieBase
-}
+type ServiceReferenceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ServiceReferenceDieMut is the mutable die of [ServiceReference]: see [ServiceReferenceDie].
-type ServiceReferenceDieMut struct {
-	diebase.DieMutBase
-}
+type ServiceReferenceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -4734,14 +4723,14 @@ func (d *ServiceReferenceDie) DieStamp(fn func(m *ServiceReferenceDieMut)) *Serv
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ServiceReferenceDie) DieStampE[F ~func(m *ServiceReferenceDieMut) error](fn F) (*ServiceReferenceDie, error) {
+func (d *ServiceReferenceDie) DieStampE[T struct{}](fn die.StampFunc[*ServiceReferenceDieMut, T]) (*ServiceReferenceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ServiceReferenceDie) DieStampAtomic[F ~func(m *ServiceReferenceDieMut) error](fns ...F) (*ServiceReferenceDie, error) {
+func (d *ServiceReferenceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ServiceReferenceDieMut, T]) (*ServiceReferenceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -4780,20 +4769,20 @@ func (d *ServiceReferenceDieMut) DieStamp(fn func(m *ServiceReferenceDieMut)) *S
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ServiceReferenceDieMut) DieStampE[F ~func(m *ServiceReferenceDieMut) error](fn F) (*ServiceReferenceDieMut, error) {
+func (d *ServiceReferenceDieMut) DieStampE[T struct{}](fn die.StampFunc[*ServiceReferenceDieMut, T]) (*ServiceReferenceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ServiceReferenceDieMut) DieStampAtomic[F ~func(m *ServiceReferenceDieMut) error](fns ...F) (*ServiceReferenceDieMut, error) {
+func (d *ServiceReferenceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ServiceReferenceDieMut, T]) (*ServiceReferenceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ServiceReferenceDieMut) DieObserve[F ~func(m *ServiceReferenceDieMut, c diebase.Change[*ServiceReferenceDie])](fn F) {
+func (d *ServiceReferenceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ServiceReferenceDieMut, *ServiceReferenceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -4801,9 +4790,9 @@ func (d *ServiceReferenceDieMut) DieObserve[F ~func(m *ServiceReferenceDieMut, c
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ServiceReferenceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -4850,65 +4839,65 @@ var serviceReferenceFields = diefields.Table{Of: (*ServiceReference)(nil), Annot
 
 // namespace is the namespace of the service.
 // Required
-func (d *ServiceReferenceDie) Namespace() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 0)
+func (d *ServiceReferenceDie) Namespace() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &serviceReferenceFields, 0)
 	return v
 }
 
 // name is the name of the service.
 // Required
-func (d *ServiceReferenceDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 1)
+func (d *ServiceReferenceDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &serviceReferenceFields, 1)
 	return v
 }
 
 // path is an optional URL path at which the webhook will be contacted.
-func (d *ServiceReferenceDie) Path() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 2)
+func (d *ServiceReferenceDie) Path() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &serviceReferenceFields, 2)
 	return v
 }
 
 // port is an optional service port at which the webhook will be contacted.
 // `port` should be a valid port number (1-65535, inclusive).
 // Defaults to 443 for backward compatibility.
-func (d *ServiceReferenceDie) Port() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 3)
+func (d *ServiceReferenceDie) Port() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &serviceReferenceFields, 3)
 	return v
 }
 
 // namespace is the namespace of the service.
 // Required
-func (d *ServiceReferenceDieMut) Namespace() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 0)
+func (d *ServiceReferenceDieMut) Namespace() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &serviceReferenceFields, 0)
 	return v
 }
 
 // name is the name of the service.
 // Required
-func (d *ServiceReferenceDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 1)
+func (d *ServiceReferenceDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &serviceReferenceFields, 1)
 	return v
 }
 
 // path is an optional URL path at which the webhook will be contacted.
-func (d *ServiceReferenceDieMut) Path() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 2)
+func (d *ServiceReferenceDieMut) Path() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &serviceReferenceFields, 2)
 	return v
 }
 
 // port is an optional service port at which the webhook will be contacted.
 // `port` should be a valid port number (1-65535, inclusive).
 // Defaults to 443 for backward compatibility.
-func (d *ServiceReferenceDieMut) Port() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 3)
+func (d *ServiceReferenceDieMut) Port() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &serviceReferenceFields, 3)
 	return v
 }
 
@@ -4919,17 +4908,13 @@ func (d *ServiceReferenceDieMut) Port() *diefields.Int32OptionalMut {
 //
 // ValidationRuleDie is immutable: it reads.
 // [ValidationRuleDieMut], its mutable die, also writes, as DieStamp passes it.
-type ValidationRuleDie struct {
-	diebase.DieBase
-}
+type ValidationRuleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ValidationRuleDieMut is the mutable die of [ValidationRule]: see [ValidationRuleDie].
-type ValidationRuleDieMut struct {
-	diebase.DieMutBase
-}
+type ValidationRuleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -4943,14 +4928,14 @@ func (d *ValidationRuleDie) DieStamp(fn func(m *ValidationRuleDieMut)) *Validati
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ValidationRuleDie) DieStampE[F ~func(m *ValidationRuleDieMut) error](fn F) (*ValidationRuleDie, error) {
+func (d *ValidationRuleDie) DieStampE[T struct{}](fn die.StampFunc[*ValidationRuleDieMut, T]) (*ValidationRuleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ValidationRuleDie) DieStampAtomic[F ~func(m *ValidationRuleDieMut) error](fns ...F) (*ValidationRuleDie, error) {
+func (d *ValidationRuleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ValidationRuleDieMut, T]) (*ValidationRuleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -4989,20 +4974,20 @@ func (d *ValidationRuleDieMut) DieStamp(fn func(m *ValidationRuleDieMut)) *Valid
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ValidationRuleDieMut) DieStampE[F ~func(m *ValidationRuleDieMut) error](fn F) (*ValidationRuleDieMut, error) {
+func (d *ValidationRuleDieMut) DieStampE[T struct{}](fn die.StampFunc[*ValidationRuleDieMut, T]) (*ValidationRuleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ValidationRuleDieMut) DieStampAtomic[F ~func(m *ValidationRuleDieMut) error](fns ...F) (*ValidationRuleDieMut, error) {
+func (d *ValidationRuleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ValidationRuleDieMut, T]) (*ValidationRuleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ValidationRuleDieMut) DieObserve[F ~func(m *ValidationRuleDieMut, c diebase.Change[*ValidationRuleDie])](fn F) {
+func (d *ValidationRuleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ValidationRuleDieMut, *ValidationRuleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -5010,9 +4995,9 @@ func (d *ValidationRuleDieMut) DieObserve[F ~func(m *ValidationRuleDieMut, c die
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ValidationRuleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -5127,9 +5112,9 @@ var validationRuleFields = diefields.Table{Of: (*ValidationRule)(nil), Annotated
 // Transition rules by default are applied only on UPDATE requests and are
 // skipped if an old value could not be found. You can opt a transition
 // rule into unconditional evaluation by setting `optionalOldSelf` to true.
-func (d *ValidationRuleDie) Rule() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 0)
+func (d *ValidationRuleDie) Rule() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validationRuleFields, 0)
 	return v
 }
 
@@ -5137,9 +5122,9 @@ func (d *ValidationRuleDie) Rule() *diefields.StringValue {
 // line breaks. The message must not contain line breaks.
 // If unset, the message is "failed rule: {Rule}".
 // e.g. "must be a URL with the host matching spec.host"
-func (d *ValidationRuleDie) Message() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 1)
+func (d *ValidationRuleDie) Message() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validationRuleFields, 1)
 	return v
 }
 
@@ -5153,9 +5138,9 @@ func (d *ValidationRuleDie) Message() *diefields.StringValue {
 // messageExpression has access to all the same variables as the rule; the only difference is the return type.
 // Example:
 // "x must be less than max ("+string(self.max)+")"
-func (d *ValidationRuleDie) MessageExpression() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 2)
+func (d *ValidationRuleDie) MessageExpression() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validationRuleFields, 2)
 	return v
 }
 
@@ -5166,7 +5151,7 @@ func (d *ValidationRuleDie) MessageExpression() *diefields.StringValue {
 // All future added reasons must be accepted by clients when reading this value and unknown reasons should be treated as FieldValueInvalid.
 func (d *ValidationRuleDie) Reason() *FieldValueErrorReasonOptional {
 	v := new(FieldValueErrorReasonOptional)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validationRuleFields, 3)
 	return v
 }
 
@@ -5179,9 +5164,9 @@ func (d *ValidationRuleDie) Reason() *FieldValueErrorReasonOptional {
 // Numeric index of array is not supported.
 // For field name which contains special characters, use `['specialName']` to refer the field name.
 // e.g. for attribute `foo.34$` appears in a list `testList`, the fieldPath could be set to `.testList['foo.34$']`
-func (d *ValidationRuleDie) FieldPath() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 4)
+func (d *ValidationRuleDie) FieldPath() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validationRuleFields, 4)
 	return v
 }
 
@@ -5198,9 +5183,9 @@ func (d *ValidationRuleDie) FieldPath() *diefields.StringValue {
 // https://pkg.go.dev/github.com/google/cel-go/cel#OptionalTypes
 //
 // May not be set unless `oldSelf` is used in `rule`.
-func (d *ValidationRuleDie) OptionalOldSelf() *diefields.BoolOptional {
-	v := new(diefields.BoolOptional)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 5)
+func (d *ValidationRuleDie) OptionalOldSelf() *die.BoolOptional {
+	v := new(die.BoolOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validationRuleFields, 5)
 	return v
 }
 
@@ -5272,9 +5257,9 @@ func (d *ValidationRuleDie) OptionalOldSelf() *diefields.BoolOptional {
 // Transition rules by default are applied only on UPDATE requests and are
 // skipped if an old value could not be found. You can opt a transition
 // rule into unconditional evaluation by setting `optionalOldSelf` to true.
-func (d *ValidationRuleDieMut) Rule() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 0)
+func (d *ValidationRuleDieMut) Rule() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validationRuleFields, 0)
 	return v
 }
 
@@ -5282,9 +5267,9 @@ func (d *ValidationRuleDieMut) Rule() *diefields.StringValueMut {
 // line breaks. The message must not contain line breaks.
 // If unset, the message is "failed rule: {Rule}".
 // e.g. "must be a URL with the host matching spec.host"
-func (d *ValidationRuleDieMut) Message() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 1)
+func (d *ValidationRuleDieMut) Message() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validationRuleFields, 1)
 	return v
 }
 
@@ -5298,9 +5283,9 @@ func (d *ValidationRuleDieMut) Message() *diefields.StringValueMut {
 // messageExpression has access to all the same variables as the rule; the only difference is the return type.
 // Example:
 // "x must be less than max ("+string(self.max)+")"
-func (d *ValidationRuleDieMut) MessageExpression() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 2)
+func (d *ValidationRuleDieMut) MessageExpression() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validationRuleFields, 2)
 	return v
 }
 
@@ -5311,7 +5296,7 @@ func (d *ValidationRuleDieMut) MessageExpression() *diefields.StringValueMut {
 // All future added reasons must be accepted by clients when reading this value and unknown reasons should be treated as FieldValueInvalid.
 func (d *ValidationRuleDieMut) Reason() *FieldValueErrorReasonOptionalMut {
 	v := new(FieldValueErrorReasonOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 3)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &validationRuleFields, 3)
 	return v
 }
 
@@ -5324,9 +5309,9 @@ func (d *ValidationRuleDieMut) Reason() *FieldValueErrorReasonOptionalMut {
 // Numeric index of array is not supported.
 // For field name which contains special characters, use `['specialName']` to refer the field name.
 // e.g. for attribute `foo.34$` appears in a list `testList`, the fieldPath could be set to `.testList['foo.34$']`
-func (d *ValidationRuleDieMut) FieldPath() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 4)
+func (d *ValidationRuleDieMut) FieldPath() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validationRuleFields, 4)
 	return v
 }
 
@@ -5343,9 +5328,9 @@ func (d *ValidationRuleDieMut) FieldPath() *diefields.StringValueMut {
 // https://pkg.go.dev/github.com/google/cel-go/cel#OptionalTypes
 //
 // May not be set unless `oldSelf` is used in `rule`.
-func (d *ValidationRuleDieMut) OptionalOldSelf() *diefields.BoolOptionalMut {
-	v := new(diefields.BoolOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 5)
+func (d *ValidationRuleDieMut) OptionalOldSelf() *die.BoolOptionalMut {
+	v := new(die.BoolOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &validationRuleFields, 5)
 	return v
 }
 
@@ -5356,17 +5341,13 @@ func (d *ValidationRuleDieMut) OptionalOldSelf() *diefields.BoolOptionalMut {
 //
 // WebhookClientConfigDie is immutable: it reads.
 // [WebhookClientConfigDieMut], its mutable die, also writes, as DieStamp passes it.
-type WebhookClientConfigDie struct {
-	diebase.DieBase
-}
+type WebhookClientConfigDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WebhookClientConfigDieMut is the mutable die of [WebhookClientConfig]: see [WebhookClientConfigDie].
-type WebhookClientConfigDieMut struct {
-	diebase.DieMutBase
-}
+type WebhookClientConfigDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -5380,14 +5361,14 @@ func (d *WebhookClientConfigDie) DieStamp(fn func(m *WebhookClientConfigDieMut))
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WebhookClientConfigDie) DieStampE[F ~func(m *WebhookClientConfigDieMut) error](fn F) (*WebhookClientConfigDie, error) {
+func (d *WebhookClientConfigDie) DieStampE[T struct{}](fn die.StampFunc[*WebhookClientConfigDieMut, T]) (*WebhookClientConfigDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WebhookClientConfigDie) DieStampAtomic[F ~func(m *WebhookClientConfigDieMut) error](fns ...F) (*WebhookClientConfigDie, error) {
+func (d *WebhookClientConfigDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WebhookClientConfigDieMut, T]) (*WebhookClientConfigDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -5426,20 +5407,20 @@ func (d *WebhookClientConfigDieMut) DieStamp(fn func(m *WebhookClientConfigDieMu
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WebhookClientConfigDieMut) DieStampE[F ~func(m *WebhookClientConfigDieMut) error](fn F) (*WebhookClientConfigDieMut, error) {
+func (d *WebhookClientConfigDieMut) DieStampE[T struct{}](fn die.StampFunc[*WebhookClientConfigDieMut, T]) (*WebhookClientConfigDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WebhookClientConfigDieMut) DieStampAtomic[F ~func(m *WebhookClientConfigDieMut) error](fns ...F) (*WebhookClientConfigDieMut, error) {
+func (d *WebhookClientConfigDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WebhookClientConfigDieMut, T]) (*WebhookClientConfigDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WebhookClientConfigDieMut) DieObserve[F ~func(m *WebhookClientConfigDieMut, c diebase.Change[*WebhookClientConfigDie])](fn F) {
+func (d *WebhookClientConfigDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WebhookClientConfigDieMut, *WebhookClientConfigDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -5447,9 +5428,9 @@ func (d *WebhookClientConfigDieMut) DieObserve[F ~func(m *WebhookClientConfigDie
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WebhookClientConfigDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -5522,9 +5503,9 @@ var webhookClientConfigFields = diefields.Table{Of: (*WebhookClientConfig)(nil),
 // Attempting to use a user or basic auth e.g. "user:password@" is not
 // allowed. Fragments ("#...") and query parameters ("?...") are not
 // allowed, either.
-func (d *WebhookClientConfigDie) URL() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 0)
+func (d *WebhookClientConfigDie) URL() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &webhookClientConfigFields, 0)
 	return v
 }
 
@@ -5538,9 +5519,9 @@ func (d *WebhookClientConfigDie) Service() *ServiceReferenceDie {
 
 // caBundle is a PEM encoded CA bundle which will be used to validate the webhook's server certificate.
 // If unspecified, system trust roots on the apiserver are used.
-func (d *WebhookClientConfigDie) CABundle() *diefields.ByteSliceValue {
-	v := new(diefields.ByteSliceValue)
-	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 2)
+func (d *WebhookClientConfigDie) CABundle() *die.ByteSliceValue {
+	v := new(die.ByteSliceValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &webhookClientConfigFields, 2)
 	return v
 }
 
@@ -5569,9 +5550,9 @@ func (d *WebhookClientConfigDie) CABundle() *diefields.ByteSliceValue {
 // Attempting to use a user or basic auth e.g. "user:password@" is not
 // allowed. Fragments ("#...") and query parameters ("?...") are not
 // allowed, either.
-func (d *WebhookClientConfigDieMut) URL() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 0)
+func (d *WebhookClientConfigDieMut) URL() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &webhookClientConfigFields, 0)
 	return v
 }
 
@@ -5585,9 +5566,9 @@ func (d *WebhookClientConfigDieMut) Service() *ServiceReferenceDieMut {
 
 // caBundle is a PEM encoded CA bundle which will be used to validate the webhook's server certificate.
 // If unspecified, system trust roots on the apiserver are used.
-func (d *WebhookClientConfigDieMut) CABundle() *diefields.ByteSliceValueMut {
-	v := new(diefields.ByteSliceValueMut)
-	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 2)
+func (d *WebhookClientConfigDieMut) CABundle() *die.ByteSliceValueMut {
+	v := new(die.ByteSliceValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &webhookClientConfigFields, 2)
 	return v
 }
 
@@ -5598,17 +5579,13 @@ func (d *WebhookClientConfigDieMut) CABundle() *diefields.ByteSliceValueMut {
 //
 // WebhookConversionDie is immutable: it reads.
 // [WebhookConversionDieMut], its mutable die, also writes, as DieStamp passes it.
-type WebhookConversionDie struct {
-	diebase.DieBase
-}
+type WebhookConversionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WebhookConversionDieMut is the mutable die of [WebhookConversion]: see [WebhookConversionDie].
-type WebhookConversionDieMut struct {
-	diebase.DieMutBase
-}
+type WebhookConversionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -5622,14 +5599,14 @@ func (d *WebhookConversionDie) DieStamp(fn func(m *WebhookConversionDieMut)) *We
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WebhookConversionDie) DieStampE[F ~func(m *WebhookConversionDieMut) error](fn F) (*WebhookConversionDie, error) {
+func (d *WebhookConversionDie) DieStampE[T struct{}](fn die.StampFunc[*WebhookConversionDieMut, T]) (*WebhookConversionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WebhookConversionDie) DieStampAtomic[F ~func(m *WebhookConversionDieMut) error](fns ...F) (*WebhookConversionDie, error) {
+func (d *WebhookConversionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WebhookConversionDieMut, T]) (*WebhookConversionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -5668,20 +5645,20 @@ func (d *WebhookConversionDieMut) DieStamp(fn func(m *WebhookConversionDieMut)) 
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WebhookConversionDieMut) DieStampE[F ~func(m *WebhookConversionDieMut) error](fn F) (*WebhookConversionDieMut, error) {
+func (d *WebhookConversionDieMut) DieStampE[T struct{}](fn die.StampFunc[*WebhookConversionDieMut, T]) (*WebhookConversionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WebhookConversionDieMut) DieStampAtomic[F ~func(m *WebhookConversionDieMut) error](fns ...F) (*WebhookConversionDieMut, error) {
+func (d *WebhookConversionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WebhookConversionDieMut, T]) (*WebhookConversionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WebhookConversionDieMut) DieObserve[F ~func(m *WebhookConversionDieMut, c diebase.Change[*WebhookConversionDie])](fn F) {
+func (d *WebhookConversionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WebhookConversionDieMut, *WebhookConversionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -5689,9 +5666,9 @@ func (d *WebhookConversionDieMut) DieObserve[F ~func(m *WebhookConversionDieMut,
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WebhookConversionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -5745,8 +5722,10 @@ func (d *WebhookConversionDie) ClientConfig() *WebhookClientConfigDie {
 // are supported by API server, conversion will fail for the custom resource.
 // If a persisted Webhook configuration specifies allowed versions and does not
 // include any versions known to the API Server, calls to the webhook will fail.
-func (d *WebhookConversionDie) ConversionReviewVersions() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &webhookConversionFields, 1)}
+func (d *WebhookConversionDie) ConversionReviewVersions() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &webhookConversionFields, 1)
+	return l
 }
 
 // clientConfig is the instructions for how to call the webhook if strategy is `Webhook`.
@@ -5760,8 +5739,10 @@ func (d *WebhookConversionDieMut) ClientConfig() *WebhookClientConfigDieMut {
 // are supported by API server, conversion will fail for the custom resource.
 // If a persisted Webhook configuration specifies allowed versions and does not
 // include any versions known to the API Server, calls to the webhook will fail.
-func (d *WebhookConversionDieMut) ConversionReviewVersions() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &webhookConversionFields, 1)}
+func (d *WebhookConversionDieMut) ConversionReviewVersions() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &webhookConversionFields, 1)
+	return l
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -5814,15 +5795,15 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // CustomResourceColumnDefinitionItems is the handle of a list of CustomResourceColumnDefinition elements of an immutable die: see
-// [diefields.List].
-type CustomResourceColumnDefinitionItems struct{ diefields.ListBase }
+// [die.List].
+type CustomResourceColumnDefinitionItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*CustomResourceColumnDefinitionItems) DieValue(*[]CustomResourceColumnDefinition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *CustomResourceColumnDefinitionItems) Get() []CustomResourceColumnDefinition {
-	return diefields.ListValue(&l.ListBase).([]CustomResourceColumnDefinition)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]CustomResourceColumnDefinition)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5833,7 +5814,7 @@ func (l *CustomResourceColumnDefinitionItems) Lookup() ([]CustomResourceColumnDe
 // At returns the handle of the element at index i.
 func (l *CustomResourceColumnDefinitionItems) At(i int) *CustomResourceColumnDefinitionDie {
 	d := new(CustomResourceColumnDefinitionDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -5849,33 +5830,33 @@ func (l *CustomResourceColumnDefinitionItems) All() iter.Seq2[int, *CustomResour
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *CustomResourceColumnDefinitionItems) Map[R any](fn func(int, *CustomResourceColumnDefinitionDie) R) []R {
+func (l *CustomResourceColumnDefinitionItems) Map[R any](fn func(i int, c *CustomResourceColumnDefinitionDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CustomResourceColumnDefinitionItems) Reduce[A any](initial A, fn func(A, int, *CustomResourceColumnDefinitionDie) A) A {
+func (l *CustomResourceColumnDefinitionItems) Reduce[A any](initial A, fn func(acc A, i int, c *CustomResourceColumnDefinitionDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CustomResourceColumnDefinitionItems) Filter[B ~bool](fn func(int, *CustomResourceColumnDefinitionDie) B) iter.Seq2[int, *CustomResourceColumnDefinitionDie] {
+func (l *CustomResourceColumnDefinitionItems) Filter[T struct{}](fn die.ItemPredicate[*CustomResourceColumnDefinitionDie, T]) iter.Seq2[int, *CustomResourceColumnDefinitionDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *CustomResourceColumnDefinitionItems) Find[B ~bool](fn func(int, *CustomResourceColumnDefinitionDie) B) (int, *CustomResourceColumnDefinitionDie, bool) {
+func (l *CustomResourceColumnDefinitionItems) Find[T struct{}](fn die.ItemPredicate[*CustomResourceColumnDefinitionDie, T]) (int, *CustomResourceColumnDefinitionDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CustomResourceColumnDefinitionItems) Any[B ~bool](fn func(int, *CustomResourceColumnDefinitionDie) B) bool {
+func (l *CustomResourceColumnDefinitionItems) Any[T struct{}](fn die.ItemPredicate[*CustomResourceColumnDefinitionDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CustomResourceColumnDefinitionItems) Every[B ~bool](fn func(int, *CustomResourceColumnDefinitionDie) B) bool {
+func (l *CustomResourceColumnDefinitionItems) Every[T struct{}](fn die.ItemPredicate[*CustomResourceColumnDefinitionDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -5883,15 +5864,15 @@ func (l *CustomResourceColumnDefinitionItems) Every[B ~bool](fn func(int, *Custo
 // +k8s:deepcopy-gen=false
 
 // CustomResourceColumnDefinitionItemsMut is the handle of a list of CustomResourceColumnDefinition elements of a mutable die: see
-// [diefields.ListMut].
-type CustomResourceColumnDefinitionItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type CustomResourceColumnDefinitionItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*CustomResourceColumnDefinitionItemsMut) DieValue(*[]CustomResourceColumnDefinition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *CustomResourceColumnDefinitionItemsMut) Get() []CustomResourceColumnDefinition {
-	return diefields.ListValue(&l.ListBase).([]CustomResourceColumnDefinition)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]CustomResourceColumnDefinition)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5902,7 +5883,7 @@ func (l *CustomResourceColumnDefinitionItemsMut) Lookup() ([]CustomResourceColum
 // At returns the handle of the element at index i.
 func (l *CustomResourceColumnDefinitionItemsMut) At(i int) *CustomResourceColumnDefinitionDieMut {
 	d := new(CustomResourceColumnDefinitionDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -5918,98 +5899,98 @@ func (l *CustomResourceColumnDefinitionItemsMut) All() iter.Seq2[int, *CustomRes
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *CustomResourceColumnDefinitionItemsMut) Map[R any](fn func(int, *CustomResourceColumnDefinitionDieMut) R) []R {
+func (l *CustomResourceColumnDefinitionItemsMut) Map[R any](fn func(i int, c *CustomResourceColumnDefinitionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CustomResourceColumnDefinitionItemsMut) Reduce[A any](initial A, fn func(A, int, *CustomResourceColumnDefinitionDieMut) A) A {
+func (l *CustomResourceColumnDefinitionItemsMut) Reduce[A any](initial A, fn func(acc A, i int, c *CustomResourceColumnDefinitionDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CustomResourceColumnDefinitionItemsMut) Filter[B ~bool](fn func(int, *CustomResourceColumnDefinitionDieMut) B) iter.Seq2[int, *CustomResourceColumnDefinitionDieMut] {
+func (l *CustomResourceColumnDefinitionItemsMut) Filter[T struct{}](fn die.ItemPredicate[*CustomResourceColumnDefinitionDieMut, T]) iter.Seq2[int, *CustomResourceColumnDefinitionDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *CustomResourceColumnDefinitionItemsMut) Find[B ~bool](fn func(int, *CustomResourceColumnDefinitionDieMut) B) (int, *CustomResourceColumnDefinitionDieMut, bool) {
+func (l *CustomResourceColumnDefinitionItemsMut) Find[T struct{}](fn die.ItemPredicate[*CustomResourceColumnDefinitionDieMut, T]) (int, *CustomResourceColumnDefinitionDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CustomResourceColumnDefinitionItemsMut) Any[B ~bool](fn func(int, *CustomResourceColumnDefinitionDieMut) B) bool {
+func (l *CustomResourceColumnDefinitionItemsMut) Any[T struct{}](fn die.ItemPredicate[*CustomResourceColumnDefinitionDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CustomResourceColumnDefinitionItemsMut) Every[B ~bool](fn func(int, *CustomResourceColumnDefinitionDieMut) B) bool {
+func (l *CustomResourceColumnDefinitionItemsMut) Every[T struct{}](fn die.ItemPredicate[*CustomResourceColumnDefinitionDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *CustomResourceColumnDefinitionItemsMut) DieReadOnly() *CustomResourceColumnDefinitionItems {
-	return &CustomResourceColumnDefinitionItems{ListBase: l.ListBase}
+	return (*CustomResourceColumnDefinitionItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *CustomResourceColumnDefinitionItemsMut) DieObserve[F ~func(l *CustomResourceColumnDefinitionItemsMut, c diebase.Change[*CustomResourceColumnDefinitionItems])](fn F) {
+func (l *CustomResourceColumnDefinitionItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceColumnDefinitionItemsMut, *CustomResourceColumnDefinitionItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *CustomResourceColumnDefinitionItemsMut) Set(items ...diebase.LocatedAs[CustomResourceColumnDefinition]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *CustomResourceColumnDefinitionItemsMut) Set(items ...die.LocatedAs[CustomResourceColumnDefinition]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *CustomResourceColumnDefinitionItemsMut) SetValue(items ...CustomResourceColumnDefinition) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *CustomResourceColumnDefinitionItemsMut) Append(items ...diebase.LocatedAs[CustomResourceColumnDefinition]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *CustomResourceColumnDefinitionItemsMut) Append(items ...die.LocatedAs[CustomResourceColumnDefinition]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *CustomResourceColumnDefinitionItemsMut) AppendValue(items ...CustomResourceColumnDefinition) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *CustomResourceColumnDefinitionItemsMut) Replace(src diebase.LocatedAs[[]CustomResourceColumnDefinition]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *CustomResourceColumnDefinitionItemsMut) Replace(src die.LocatedAs[[]CustomResourceColumnDefinition]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionConditionListMap is the list map of an immutable die's CustomResourceDefinitionCondition elements, keyed
-// by type: see [diefields.ListMap].
-type CustomResourceDefinitionConditionListMap struct{ diefields.ListMapBase }
+// by type: see [die.ListMap].
+type CustomResourceDefinitionConditionListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*CustomResourceDefinitionConditionListMap) DieValue(*[]CustomResourceDefinitionCondition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *CustomResourceDefinitionConditionListMap) Get() []CustomResourceDefinitionCondition {
-	return diefields.ListMapValue(&l.ListMapBase).([]CustomResourceDefinitionCondition)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]CustomResourceDefinitionCondition)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *CustomResourceDefinitionConditionListMap) At(k CustomResourceDefinitionConditionType) *CustomResourceDefinitionConditionDie {
 	d := new(CustomResourceDefinitionConditionDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *CustomResourceDefinitionConditionListMap) Has(k CustomResourceDefinitionConditionType) bool {
-	return diefields.HasKey(&l.ListMapBase, k)
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -6019,7 +6000,7 @@ func (l *CustomResourceDefinitionConditionListMap) Lookup(k CustomResourceDefini
 
 // Keys returns the element keys, in list order.
 func (l *CustomResourceDefinitionConditionListMap) Keys() []CustomResourceDefinitionConditionType {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CustomResourceDefinitionCondition)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]CustomResourceDefinitionCondition)
 	keys := make([]CustomResourceDefinitionConditionType, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Type
@@ -6039,73 +6020,81 @@ func (l *CustomResourceDefinitionConditionListMap) All() iter.Seq2[CustomResourc
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *CustomResourceDefinitionConditionListMap) AtEach() *CustomResourceDefinitionConditionDie {
 	d := new(CustomResourceDefinitionConditionDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *CustomResourceDefinitionConditionListMap) Map[R any](fn func(*CustomResourceDefinitionConditionDie) R) []R {
+func (l *CustomResourceDefinitionConditionListMap) Map[R any](fn func(c *CustomResourceDefinitionConditionDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CustomResourceDefinitionConditionListMap) Reduce[A any](initial A, fn func(A, *CustomResourceDefinitionConditionDie) A) A {
+func (l *CustomResourceDefinitionConditionListMap) Reduce[A any](initial A, fn func(acc A, c *CustomResourceDefinitionConditionDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDie) A {
 		return fn(a, e)
 	})
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CustomResourceDefinitionConditionListMap) Filter[B ~bool](fn func(*CustomResourceDefinitionConditionDie) B) iter.Seq2[CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDie] {
-	return diefields.FilterSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDie) B { return fn(e) })
+func (l *CustomResourceDefinitionConditionListMap) Filter[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDie, T]) iter.Seq2[CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDie] {
+	return diefields.FilterSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDie) bool {
+		return fn(e)
+	})
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *CustomResourceDefinitionConditionListMap) Find[B ~bool](fn func(*CustomResourceDefinitionConditionDie) B) (*CustomResourceDefinitionConditionDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDie) B { return fn(e) })
+func (l *CustomResourceDefinitionConditionListMap) Find[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDie, T]) (*CustomResourceDefinitionConditionDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDie) bool {
+		return fn(e)
+	})
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CustomResourceDefinitionConditionListMap) Any[B ~bool](fn func(*CustomResourceDefinitionConditionDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDie) B { return fn(e) })
+func (l *CustomResourceDefinitionConditionListMap) Any[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDie) bool {
+		return fn(e)
+	})
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CustomResourceDefinitionConditionListMap) Every[B ~bool](fn func(*CustomResourceDefinitionConditionDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDie) B { return fn(e) })
+func (l *CustomResourceDefinitionConditionListMap) Every[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDie) bool {
+		return fn(e)
+	})
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionConditionListMapMut is the list map of a mutable die's CustomResourceDefinitionCondition elements, keyed
-// by type: see [diefields.ListMapMut].
-type CustomResourceDefinitionConditionListMapMut struct{ diefields.ListMapMutBase }
+// by type: see [die.ListMapMut].
+type CustomResourceDefinitionConditionListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*CustomResourceDefinitionConditionListMapMut) DieValue(*[]CustomResourceDefinitionCondition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *CustomResourceDefinitionConditionListMapMut) Get() []CustomResourceDefinitionCondition {
-	return diefields.ListMapValue(&l.ListMapBase).([]CustomResourceDefinitionCondition)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]CustomResourceDefinitionCondition)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *CustomResourceDefinitionConditionListMapMut) At(k CustomResourceDefinitionConditionType) *CustomResourceDefinitionConditionDieMut {
 	d := new(CustomResourceDefinitionConditionDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *CustomResourceDefinitionConditionListMapMut) Has(k CustomResourceDefinitionConditionType) bool {
-	return diefields.HasKey(&l.ListMapBase, k)
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -6115,7 +6104,7 @@ func (l *CustomResourceDefinitionConditionListMapMut) Lookup(k CustomResourceDef
 
 // Keys returns the element keys, in list order.
 func (l *CustomResourceDefinitionConditionListMapMut) Keys() []CustomResourceDefinitionConditionType {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CustomResourceDefinitionCondition)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]CustomResourceDefinitionCondition)
 	keys := make([]CustomResourceDefinitionConditionType, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Type
@@ -6135,15 +6124,15 @@ func (l *CustomResourceDefinitionConditionListMapMut) All() iter.Seq2[CustomReso
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *CustomResourceDefinitionConditionListMapMut) AtEach() *CustomResourceDefinitionConditionDieMut {
 	d := new(CustomResourceDefinitionConditionDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *CustomResourceDefinitionConditionListMapMut) Map[R any](fn func(*CustomResourceDefinitionConditionDieMut) R) []R {
+func (l *CustomResourceDefinitionConditionListMapMut) Map[R any](fn func(c *CustomResourceDefinitionConditionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) R {
 		return fn(e)
 	})
@@ -6151,82 +6140,82 @@ func (l *CustomResourceDefinitionConditionListMapMut) Map[R any](fn func(*Custom
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CustomResourceDefinitionConditionListMapMut) Reduce[A any](initial A, fn func(A, *CustomResourceDefinitionConditionDieMut) A) A {
+func (l *CustomResourceDefinitionConditionListMapMut) Reduce[A any](initial A, fn func(acc A, c *CustomResourceDefinitionConditionDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) A {
 		return fn(a, e)
 	})
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CustomResourceDefinitionConditionListMapMut) Filter[B ~bool](fn func(*CustomResourceDefinitionConditionDieMut) B) iter.Seq2[CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) B {
+func (l *CustomResourceDefinitionConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDieMut, T]) iter.Seq2[CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) bool {
 		return fn(e)
 	})
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *CustomResourceDefinitionConditionListMapMut) Find[B ~bool](fn func(*CustomResourceDefinitionConditionDieMut) B) (*CustomResourceDefinitionConditionDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) B {
+func (l *CustomResourceDefinitionConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDieMut, T]) (*CustomResourceDefinitionConditionDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) bool {
 		return fn(e)
 	})
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CustomResourceDefinitionConditionListMapMut) Any[B ~bool](fn func(*CustomResourceDefinitionConditionDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) B {
+func (l *CustomResourceDefinitionConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) bool {
 		return fn(e)
 	})
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CustomResourceDefinitionConditionListMapMut) Every[B ~bool](fn func(*CustomResourceDefinitionConditionDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) B {
+func (l *CustomResourceDefinitionConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) bool {
 		return fn(e)
 	})
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *CustomResourceDefinitionConditionListMapMut) DieReadOnly() *CustomResourceDefinitionConditionListMap {
-	return &CustomResourceDefinitionConditionListMap{ListMapBase: l.ListMapBase}
+	return (*CustomResourceDefinitionConditionListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *CustomResourceDefinitionConditionListMapMut) DieObserve[F ~func(l *CustomResourceDefinitionConditionListMapMut, c diebase.Change[*CustomResourceDefinitionConditionListMap])](fn F) {
+func (l *CustomResourceDefinitionConditionListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceDefinitionConditionListMapMut, *CustomResourceDefinitionConditionListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
 func (l *CustomResourceDefinitionConditionListMapMut) Remove(k CustomResourceDefinitionConditionType) {
-	diefields.RemoveKey(&l.ListMapMutBase, k)
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
 }
 
 // Set sets the element with c's key to a copy of c, as intent.
 func (l *CustomResourceDefinitionConditionListMapMut) Set(c CustomResourceDefinitionCondition) {
-	diefields.SetByKey(&l.ListMapMutBase, &c)
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *CustomResourceDefinitionConditionListMapMut) Replace(src diebase.LocatedAs[[]CustomResourceDefinitionCondition]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *CustomResourceDefinitionConditionListMapMut) Replace(src die.LocatedAs[[]CustomResourceDefinitionCondition]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionVersionItems is the handle of a list of CustomResourceDefinitionVersion elements of an immutable die: see
-// [diefields.List].
-type CustomResourceDefinitionVersionItems struct{ diefields.ListBase }
+// [die.List].
+type CustomResourceDefinitionVersionItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*CustomResourceDefinitionVersionItems) DieValue(*[]CustomResourceDefinitionVersion) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *CustomResourceDefinitionVersionItems) Get() []CustomResourceDefinitionVersion {
-	return diefields.ListValue(&l.ListBase).([]CustomResourceDefinitionVersion)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]CustomResourceDefinitionVersion)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -6237,7 +6226,7 @@ func (l *CustomResourceDefinitionVersionItems) Lookup() ([]CustomResourceDefinit
 // At returns the handle of the element at index i.
 func (l *CustomResourceDefinitionVersionItems) At(i int) *CustomResourceDefinitionVersionDie {
 	d := new(CustomResourceDefinitionVersionDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -6253,33 +6242,33 @@ func (l *CustomResourceDefinitionVersionItems) All() iter.Seq2[int, *CustomResou
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *CustomResourceDefinitionVersionItems) Map[R any](fn func(int, *CustomResourceDefinitionVersionDie) R) []R {
+func (l *CustomResourceDefinitionVersionItems) Map[R any](fn func(i int, c *CustomResourceDefinitionVersionDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CustomResourceDefinitionVersionItems) Reduce[A any](initial A, fn func(A, int, *CustomResourceDefinitionVersionDie) A) A {
+func (l *CustomResourceDefinitionVersionItems) Reduce[A any](initial A, fn func(acc A, i int, c *CustomResourceDefinitionVersionDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CustomResourceDefinitionVersionItems) Filter[B ~bool](fn func(int, *CustomResourceDefinitionVersionDie) B) iter.Seq2[int, *CustomResourceDefinitionVersionDie] {
+func (l *CustomResourceDefinitionVersionItems) Filter[T struct{}](fn die.ItemPredicate[*CustomResourceDefinitionVersionDie, T]) iter.Seq2[int, *CustomResourceDefinitionVersionDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *CustomResourceDefinitionVersionItems) Find[B ~bool](fn func(int, *CustomResourceDefinitionVersionDie) B) (int, *CustomResourceDefinitionVersionDie, bool) {
+func (l *CustomResourceDefinitionVersionItems) Find[T struct{}](fn die.ItemPredicate[*CustomResourceDefinitionVersionDie, T]) (int, *CustomResourceDefinitionVersionDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CustomResourceDefinitionVersionItems) Any[B ~bool](fn func(int, *CustomResourceDefinitionVersionDie) B) bool {
+func (l *CustomResourceDefinitionVersionItems) Any[T struct{}](fn die.ItemPredicate[*CustomResourceDefinitionVersionDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CustomResourceDefinitionVersionItems) Every[B ~bool](fn func(int, *CustomResourceDefinitionVersionDie) B) bool {
+func (l *CustomResourceDefinitionVersionItems) Every[T struct{}](fn die.ItemPredicate[*CustomResourceDefinitionVersionDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -6287,15 +6276,15 @@ func (l *CustomResourceDefinitionVersionItems) Every[B ~bool](fn func(int, *Cust
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionVersionItemsMut is the handle of a list of CustomResourceDefinitionVersion elements of a mutable die: see
-// [diefields.ListMut].
-type CustomResourceDefinitionVersionItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type CustomResourceDefinitionVersionItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*CustomResourceDefinitionVersionItemsMut) DieValue(*[]CustomResourceDefinitionVersion) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *CustomResourceDefinitionVersionItemsMut) Get() []CustomResourceDefinitionVersion {
-	return diefields.ListValue(&l.ListBase).([]CustomResourceDefinitionVersion)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]CustomResourceDefinitionVersion)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -6306,7 +6295,7 @@ func (l *CustomResourceDefinitionVersionItemsMut) Lookup() ([]CustomResourceDefi
 // At returns the handle of the element at index i.
 func (l *CustomResourceDefinitionVersionItemsMut) At(i int) *CustomResourceDefinitionVersionDieMut {
 	d := new(CustomResourceDefinitionVersionDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -6322,92 +6311,94 @@ func (l *CustomResourceDefinitionVersionItemsMut) All() iter.Seq2[int, *CustomRe
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *CustomResourceDefinitionVersionItemsMut) Map[R any](fn func(int, *CustomResourceDefinitionVersionDieMut) R) []R {
+func (l *CustomResourceDefinitionVersionItemsMut) Map[R any](fn func(i int, c *CustomResourceDefinitionVersionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CustomResourceDefinitionVersionItemsMut) Reduce[A any](initial A, fn func(A, int, *CustomResourceDefinitionVersionDieMut) A) A {
+func (l *CustomResourceDefinitionVersionItemsMut) Reduce[A any](initial A, fn func(acc A, i int, c *CustomResourceDefinitionVersionDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CustomResourceDefinitionVersionItemsMut) Filter[B ~bool](fn func(int, *CustomResourceDefinitionVersionDieMut) B) iter.Seq2[int, *CustomResourceDefinitionVersionDieMut] {
+func (l *CustomResourceDefinitionVersionItemsMut) Filter[T struct{}](fn die.ItemPredicate[*CustomResourceDefinitionVersionDieMut, T]) iter.Seq2[int, *CustomResourceDefinitionVersionDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *CustomResourceDefinitionVersionItemsMut) Find[B ~bool](fn func(int, *CustomResourceDefinitionVersionDieMut) B) (int, *CustomResourceDefinitionVersionDieMut, bool) {
+func (l *CustomResourceDefinitionVersionItemsMut) Find[T struct{}](fn die.ItemPredicate[*CustomResourceDefinitionVersionDieMut, T]) (int, *CustomResourceDefinitionVersionDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CustomResourceDefinitionVersionItemsMut) Any[B ~bool](fn func(int, *CustomResourceDefinitionVersionDieMut) B) bool {
+func (l *CustomResourceDefinitionVersionItemsMut) Any[T struct{}](fn die.ItemPredicate[*CustomResourceDefinitionVersionDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CustomResourceDefinitionVersionItemsMut) Every[B ~bool](fn func(int, *CustomResourceDefinitionVersionDieMut) B) bool {
+func (l *CustomResourceDefinitionVersionItemsMut) Every[T struct{}](fn die.ItemPredicate[*CustomResourceDefinitionVersionDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *CustomResourceDefinitionVersionItemsMut) DieReadOnly() *CustomResourceDefinitionVersionItems {
-	return &CustomResourceDefinitionVersionItems{ListBase: l.ListBase}
+	return (*CustomResourceDefinitionVersionItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *CustomResourceDefinitionVersionItemsMut) DieObserve[F ~func(l *CustomResourceDefinitionVersionItemsMut, c diebase.Change[*CustomResourceDefinitionVersionItems])](fn F) {
+func (l *CustomResourceDefinitionVersionItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceDefinitionVersionItemsMut, *CustomResourceDefinitionVersionItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *CustomResourceDefinitionVersionItemsMut) Set(items ...diebase.LocatedAs[CustomResourceDefinitionVersion]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *CustomResourceDefinitionVersionItemsMut) Set(items ...die.LocatedAs[CustomResourceDefinitionVersion]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *CustomResourceDefinitionVersionItemsMut) SetValue(items ...CustomResourceDefinitionVersion) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *CustomResourceDefinitionVersionItemsMut) Append(items ...diebase.LocatedAs[CustomResourceDefinitionVersion]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *CustomResourceDefinitionVersionItemsMut) Append(items ...die.LocatedAs[CustomResourceDefinitionVersion]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *CustomResourceDefinitionVersionItemsMut) AppendValue(items ...CustomResourceDefinitionVersion) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *CustomResourceDefinitionVersionItemsMut) Replace(src diebase.LocatedAs[[]CustomResourceDefinitionVersion]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *CustomResourceDefinitionVersionItemsMut) Replace(src die.LocatedAs[[]CustomResourceDefinitionVersion]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONItems is the handle of a list of JSON elements of an immutable die: see
-// [diefields.List].
-type JSONItems struct{ diefields.ListBase }
+// [die.List].
+type JSONItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*JSONItems) DieValue(*[]JSON) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *JSONItems) Get() []JSON { return diefields.ListValue(&l.ListBase).([]JSON) }
+func (l *JSONItems) Get() []JSON { return diefields.ListValue((*diefields.ListBase)(l)).([]JSON) }
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *JSONItems) Lookup() ([]JSON, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
 func (l *JSONItems) At(i int) *JSONValue {
-	return &JSONValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
+	v := new(JSONValue)
+	diefields.LocateElem((*diefields.ValueBase)(v), (*diefields.ListBase)(l), i)
+	return v
 }
 
 // All returns the index and handle of each element, in order.
@@ -6422,31 +6413,33 @@ func (l *JSONItems) All() iter.Seq2[int, *JSONValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *JSONItems) Map[R any](fn func(int, *JSONValue) R) []R { return diefields.MapSeq(l.All(), fn) }
+func (l *JSONItems) Map[R any](fn func(i int, j *JSONValue) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *JSONItems) Reduce[A any](initial A, fn func(A, int, *JSONValue) A) A {
+func (l *JSONItems) Reduce[A any](initial A, fn func(acc A, i int, j *JSONValue) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *JSONItems) Filter[B ~bool](fn func(int, *JSONValue) B) iter.Seq2[int, *JSONValue] {
+func (l *JSONItems) Filter[T struct{}](fn die.ItemPredicate[*JSONValue, T]) iter.Seq2[int, *JSONValue] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *JSONItems) Find[B ~bool](fn func(int, *JSONValue) B) (int, *JSONValue, bool) {
+func (l *JSONItems) Find[T struct{}](fn die.ItemPredicate[*JSONValue, T]) (int, *JSONValue, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *JSONItems) Any[B ~bool](fn func(int, *JSONValue) B) bool {
+func (l *JSONItems) Any[T struct{}](fn die.ItemPredicate[*JSONValue, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *JSONItems) Every[B ~bool](fn func(int, *JSONValue) B) bool {
+func (l *JSONItems) Every[T struct{}](fn die.ItemPredicate[*JSONValue, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -6454,21 +6447,25 @@ func (l *JSONItems) Every[B ~bool](fn func(int, *JSONValue) B) bool {
 // +k8s:deepcopy-gen=false
 
 // JSONItemsMut is the handle of a list of JSON elements of a mutable die: see
-// [diefields.ListMut].
-type JSONItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type JSONItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*JSONItemsMut) DieValue(*[]JSON) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *JSONItemsMut) Get() []JSON { return diefields.ListValue(&l.ListBase).([]JSON) }
+func (l *JSONItemsMut) Get() []JSON {
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]JSON)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *JSONItemsMut) Lookup() ([]JSON, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
 func (l *JSONItemsMut) At(i int) *JSONValueMut {
-	return &JSONValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
+	v := new(JSONValueMut)
+	diefields.LocateElem(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.ListOfMut((*diefields.ListMutBase)(l)), i)
+	return v
 }
 
 // All returns the index and handle of each element, in order.
@@ -6483,80 +6480,86 @@ func (l *JSONItemsMut) All() iter.Seq2[int, *JSONValueMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *JSONItemsMut) Map[R any](fn func(int, *JSONValueMut) R) []R {
+func (l *JSONItemsMut) Map[R any](fn func(i int, j *JSONValueMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *JSONItemsMut) Reduce[A any](initial A, fn func(A, int, *JSONValueMut) A) A {
+func (l *JSONItemsMut) Reduce[A any](initial A, fn func(acc A, i int, j *JSONValueMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *JSONItemsMut) Filter[B ~bool](fn func(int, *JSONValueMut) B) iter.Seq2[int, *JSONValueMut] {
+func (l *JSONItemsMut) Filter[T struct{}](fn die.ItemPredicate[*JSONValueMut, T]) iter.Seq2[int, *JSONValueMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *JSONItemsMut) Find[B ~bool](fn func(int, *JSONValueMut) B) (int, *JSONValueMut, bool) {
+func (l *JSONItemsMut) Find[T struct{}](fn die.ItemPredicate[*JSONValueMut, T]) (int, *JSONValueMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *JSONItemsMut) Any[B ~bool](fn func(int, *JSONValueMut) B) bool {
+func (l *JSONItemsMut) Any[T struct{}](fn die.ItemPredicate[*JSONValueMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *JSONItemsMut) Every[B ~bool](fn func(int, *JSONValueMut) B) bool {
+func (l *JSONItemsMut) Every[T struct{}](fn die.ItemPredicate[*JSONValueMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *JSONItemsMut) DieReadOnly() *JSONItems { return &JSONItems{ListBase: l.ListBase} }
+func (l *JSONItemsMut) DieReadOnly() *JSONItems {
+	return (*JSONItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+}
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *JSONItemsMut) DieObserve[F ~func(l *JSONItemsMut, c diebase.Change[*JSONItems])](fn F) {
+func (l *JSONItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONItemsMut, *JSONItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *JSONItemsMut) Set(items ...diebase.LocatedAs[JSON]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *JSONItemsMut) Set(items ...die.LocatedAs[JSON]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *JSONItemsMut) SetValue(items ...JSON) { diefields.SetElemValues(&l.ListMutBase, items) }
+func (l *JSONItemsMut) SetValue(items ...JSON) {
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
+}
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *JSONItemsMut) Append(items ...diebase.LocatedAs[JSON]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *JSONItemsMut) Append(items ...die.LocatedAs[JSON]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *JSONItemsMut) AppendValue(items ...JSON) { diefields.AppendElemValues(&l.ListMutBase, items) }
+func (l *JSONItemsMut) AppendValue(items ...JSON) {
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
+}
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *JSONItemsMut) Replace(src diebase.LocatedAs[[]JSON]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *JSONItemsMut) Replace(src die.LocatedAs[[]JSON]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsItems is the handle of a list of JSONSchemaProps elements of an immutable die: see
-// [diefields.List].
-type JSONSchemaPropsItems struct{ diefields.ListBase }
+// [die.List].
+type JSONSchemaPropsItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*JSONSchemaPropsItems) DieValue(*[]JSONSchemaProps) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *JSONSchemaPropsItems) Get() []JSONSchemaProps {
-	return diefields.ListValue(&l.ListBase).([]JSONSchemaProps)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]JSONSchemaProps)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -6565,7 +6568,7 @@ func (l *JSONSchemaPropsItems) Lookup() ([]JSONSchemaProps, bool) { return l.Get
 // At returns the handle of the element at index i.
 func (l *JSONSchemaPropsItems) At(i int) *JSONSchemaPropsDie {
 	d := new(JSONSchemaPropsDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -6581,33 +6584,33 @@ func (l *JSONSchemaPropsItems) All() iter.Seq2[int, *JSONSchemaPropsDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *JSONSchemaPropsItems) Map[R any](fn func(int, *JSONSchemaPropsDie) R) []R {
+func (l *JSONSchemaPropsItems) Map[R any](fn func(i int, j *JSONSchemaPropsDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *JSONSchemaPropsItems) Reduce[A any](initial A, fn func(A, int, *JSONSchemaPropsDie) A) A {
+func (l *JSONSchemaPropsItems) Reduce[A any](initial A, fn func(acc A, i int, j *JSONSchemaPropsDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *JSONSchemaPropsItems) Filter[B ~bool](fn func(int, *JSONSchemaPropsDie) B) iter.Seq2[int, *JSONSchemaPropsDie] {
+func (l *JSONSchemaPropsItems) Filter[T struct{}](fn die.ItemPredicate[*JSONSchemaPropsDie, T]) iter.Seq2[int, *JSONSchemaPropsDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *JSONSchemaPropsItems) Find[B ~bool](fn func(int, *JSONSchemaPropsDie) B) (int, *JSONSchemaPropsDie, bool) {
+func (l *JSONSchemaPropsItems) Find[T struct{}](fn die.ItemPredicate[*JSONSchemaPropsDie, T]) (int, *JSONSchemaPropsDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *JSONSchemaPropsItems) Any[B ~bool](fn func(int, *JSONSchemaPropsDie) B) bool {
+func (l *JSONSchemaPropsItems) Any[T struct{}](fn die.ItemPredicate[*JSONSchemaPropsDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *JSONSchemaPropsItems) Every[B ~bool](fn func(int, *JSONSchemaPropsDie) B) bool {
+func (l *JSONSchemaPropsItems) Every[T struct{}](fn die.ItemPredicate[*JSONSchemaPropsDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -6615,15 +6618,15 @@ func (l *JSONSchemaPropsItems) Every[B ~bool](fn func(int, *JSONSchemaPropsDie) 
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsItemsMut is the handle of a list of JSONSchemaProps elements of a mutable die: see
-// [diefields.ListMut].
-type JSONSchemaPropsItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type JSONSchemaPropsItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*JSONSchemaPropsItemsMut) DieValue(*[]JSONSchemaProps) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *JSONSchemaPropsItemsMut) Get() []JSONSchemaProps {
-	return diefields.ListValue(&l.ListBase).([]JSONSchemaProps)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]JSONSchemaProps)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -6632,7 +6635,7 @@ func (l *JSONSchemaPropsItemsMut) Lookup() ([]JSONSchemaProps, bool) { return l.
 // At returns the handle of the element at index i.
 func (l *JSONSchemaPropsItemsMut) At(i int) *JSONSchemaPropsDieMut {
 	d := new(JSONSchemaPropsDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -6648,99 +6651,101 @@ func (l *JSONSchemaPropsItemsMut) All() iter.Seq2[int, *JSONSchemaPropsDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *JSONSchemaPropsItemsMut) Map[R any](fn func(int, *JSONSchemaPropsDieMut) R) []R {
+func (l *JSONSchemaPropsItemsMut) Map[R any](fn func(i int, j *JSONSchemaPropsDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *JSONSchemaPropsItemsMut) Reduce[A any](initial A, fn func(A, int, *JSONSchemaPropsDieMut) A) A {
+func (l *JSONSchemaPropsItemsMut) Reduce[A any](initial A, fn func(acc A, i int, j *JSONSchemaPropsDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *JSONSchemaPropsItemsMut) Filter[B ~bool](fn func(int, *JSONSchemaPropsDieMut) B) iter.Seq2[int, *JSONSchemaPropsDieMut] {
+func (l *JSONSchemaPropsItemsMut) Filter[T struct{}](fn die.ItemPredicate[*JSONSchemaPropsDieMut, T]) iter.Seq2[int, *JSONSchemaPropsDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *JSONSchemaPropsItemsMut) Find[B ~bool](fn func(int, *JSONSchemaPropsDieMut) B) (int, *JSONSchemaPropsDieMut, bool) {
+func (l *JSONSchemaPropsItemsMut) Find[T struct{}](fn die.ItemPredicate[*JSONSchemaPropsDieMut, T]) (int, *JSONSchemaPropsDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *JSONSchemaPropsItemsMut) Any[B ~bool](fn func(int, *JSONSchemaPropsDieMut) B) bool {
+func (l *JSONSchemaPropsItemsMut) Any[T struct{}](fn die.ItemPredicate[*JSONSchemaPropsDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *JSONSchemaPropsItemsMut) Every[B ~bool](fn func(int, *JSONSchemaPropsDieMut) B) bool {
+func (l *JSONSchemaPropsItemsMut) Every[T struct{}](fn die.ItemPredicate[*JSONSchemaPropsDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *JSONSchemaPropsItemsMut) DieReadOnly() *JSONSchemaPropsItems {
-	return &JSONSchemaPropsItems{ListBase: l.ListBase}
+	return (*JSONSchemaPropsItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *JSONSchemaPropsItemsMut) DieObserve[F ~func(l *JSONSchemaPropsItemsMut, c diebase.Change[*JSONSchemaPropsItems])](fn F) {
+func (l *JSONSchemaPropsItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONSchemaPropsItemsMut, *JSONSchemaPropsItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *JSONSchemaPropsItemsMut) Set(items ...diebase.LocatedAs[JSONSchemaProps]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *JSONSchemaPropsItemsMut) Set(items ...die.LocatedAs[JSONSchemaProps]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *JSONSchemaPropsItemsMut) SetValue(items ...JSONSchemaProps) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *JSONSchemaPropsItemsMut) Append(items ...diebase.LocatedAs[JSONSchemaProps]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *JSONSchemaPropsItemsMut) Append(items ...die.LocatedAs[JSONSchemaProps]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *JSONSchemaPropsItemsMut) AppendValue(items ...JSONSchemaProps) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *JSONSchemaPropsItemsMut) Replace(src diebase.LocatedAs[[]JSONSchemaProps]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *JSONSchemaPropsItemsMut) Replace(src die.LocatedAs[[]JSONSchemaProps]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // RawExtensionItems is the handle of a list of runtime.RawExtension elements of an immutable die: see
-// [diefields.List].
-type RawExtensionItems struct{ diefields.ListBase }
+// [die.List].
+type RawExtensionItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*RawExtensionItems) DieValue(*[]runtime.RawExtension) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *RawExtensionItems) Get() []runtime.RawExtension {
-	return diefields.ListValue(&l.ListBase).([]runtime.RawExtension)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]runtime.RawExtension)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *RawExtensionItems) Lookup() ([]runtime.RawExtension, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *RawExtensionItems) At(i int) *diefields.RawExtensionValue {
-	return &diefields.RawExtensionValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
+func (l *RawExtensionItems) At(i int) *die.RawExtensionValue {
+	v := new(die.RawExtensionValue)
+	diefields.LocateElem((*diefields.ValueBase)(v), (*diefields.ListBase)(l), i)
+	return v
 }
 
 // All returns the index and handle of each element, in order.
-func (l *RawExtensionItems) All() iter.Seq2[int, *diefields.RawExtensionValue] {
-	return func(yield func(int, *diefields.RawExtensionValue) bool) {
+func (l *RawExtensionItems) All() iter.Seq2[int, *die.RawExtensionValue] {
+	return func(yield func(int, *die.RawExtensionValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -6750,33 +6755,33 @@ func (l *RawExtensionItems) All() iter.Seq2[int, *diefields.RawExtensionValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *RawExtensionItems) Map[R any](fn func(int, *diefields.RawExtensionValue) R) []R {
+func (l *RawExtensionItems) Map[R any](fn func(i int, r *die.RawExtensionValue) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *RawExtensionItems) Reduce[A any](initial A, fn func(A, int, *diefields.RawExtensionValue) A) A {
+func (l *RawExtensionItems) Reduce[A any](initial A, fn func(acc A, i int, r *die.RawExtensionValue) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *RawExtensionItems) Filter[B ~bool](fn func(int, *diefields.RawExtensionValue) B) iter.Seq2[int, *diefields.RawExtensionValue] {
+func (l *RawExtensionItems) Filter[T struct{}](fn die.ItemPredicate[*die.RawExtensionValue, T]) iter.Seq2[int, *die.RawExtensionValue] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *RawExtensionItems) Find[B ~bool](fn func(int, *diefields.RawExtensionValue) B) (int, *diefields.RawExtensionValue, bool) {
+func (l *RawExtensionItems) Find[T struct{}](fn die.ItemPredicate[*die.RawExtensionValue, T]) (int, *die.RawExtensionValue, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *RawExtensionItems) Any[B ~bool](fn func(int, *diefields.RawExtensionValue) B) bool {
+func (l *RawExtensionItems) Any[T struct{}](fn die.ItemPredicate[*die.RawExtensionValue, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *RawExtensionItems) Every[B ~bool](fn func(int, *diefields.RawExtensionValue) B) bool {
+func (l *RawExtensionItems) Every[T struct{}](fn die.ItemPredicate[*die.RawExtensionValue, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -6784,28 +6789,30 @@ func (l *RawExtensionItems) Every[B ~bool](fn func(int, *diefields.RawExtensionV
 // +k8s:deepcopy-gen=false
 
 // RawExtensionItemsMut is the handle of a list of runtime.RawExtension elements of a mutable die: see
-// [diefields.ListMut].
-type RawExtensionItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type RawExtensionItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*RawExtensionItemsMut) DieValue(*[]runtime.RawExtension) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *RawExtensionItemsMut) Get() []runtime.RawExtension {
-	return diefields.ListValue(&l.ListBase).([]runtime.RawExtension)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]runtime.RawExtension)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *RawExtensionItemsMut) Lookup() ([]runtime.RawExtension, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *RawExtensionItemsMut) At(i int) *diefields.RawExtensionValueMut {
-	return &diefields.RawExtensionValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
+func (l *RawExtensionItemsMut) At(i int) *die.RawExtensionValueMut {
+	v := new(die.RawExtensionValueMut)
+	diefields.LocateElem(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.ListOfMut((*diefields.ListMutBase)(l)), i)
+	return v
 }
 
 // All returns the index and handle of each element, in order.
-func (l *RawExtensionItemsMut) All() iter.Seq2[int, *diefields.RawExtensionValueMut] {
-	return func(yield func(int, *diefields.RawExtensionValueMut) bool) {
+func (l *RawExtensionItemsMut) All() iter.Seq2[int, *die.RawExtensionValueMut] {
+	return func(yield func(int, *die.RawExtensionValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -6815,86 +6822,86 @@ func (l *RawExtensionItemsMut) All() iter.Seq2[int, *diefields.RawExtensionValue
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *RawExtensionItemsMut) Map[R any](fn func(int, *diefields.RawExtensionValueMut) R) []R {
+func (l *RawExtensionItemsMut) Map[R any](fn func(i int, r *die.RawExtensionValueMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *RawExtensionItemsMut) Reduce[A any](initial A, fn func(A, int, *diefields.RawExtensionValueMut) A) A {
+func (l *RawExtensionItemsMut) Reduce[A any](initial A, fn func(acc A, i int, r *die.RawExtensionValueMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *RawExtensionItemsMut) Filter[B ~bool](fn func(int, *diefields.RawExtensionValueMut) B) iter.Seq2[int, *diefields.RawExtensionValueMut] {
+func (l *RawExtensionItemsMut) Filter[T struct{}](fn die.ItemPredicate[*die.RawExtensionValueMut, T]) iter.Seq2[int, *die.RawExtensionValueMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *RawExtensionItemsMut) Find[B ~bool](fn func(int, *diefields.RawExtensionValueMut) B) (int, *diefields.RawExtensionValueMut, bool) {
+func (l *RawExtensionItemsMut) Find[T struct{}](fn die.ItemPredicate[*die.RawExtensionValueMut, T]) (int, *die.RawExtensionValueMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *RawExtensionItemsMut) Any[B ~bool](fn func(int, *diefields.RawExtensionValueMut) B) bool {
+func (l *RawExtensionItemsMut) Any[T struct{}](fn die.ItemPredicate[*die.RawExtensionValueMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *RawExtensionItemsMut) Every[B ~bool](fn func(int, *diefields.RawExtensionValueMut) B) bool {
+func (l *RawExtensionItemsMut) Every[T struct{}](fn die.ItemPredicate[*die.RawExtensionValueMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *RawExtensionItemsMut) DieReadOnly() *RawExtensionItems {
-	return &RawExtensionItems{ListBase: l.ListBase}
+	return (*RawExtensionItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *RawExtensionItemsMut) DieObserve[F ~func(l *RawExtensionItemsMut, c diebase.Change[*RawExtensionItems])](fn F) {
+func (l *RawExtensionItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*RawExtensionItemsMut, *RawExtensionItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *RawExtensionItemsMut) Set(items ...diebase.LocatedAs[runtime.RawExtension]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *RawExtensionItemsMut) Set(items ...die.LocatedAs[runtime.RawExtension]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *RawExtensionItemsMut) SetValue(items ...runtime.RawExtension) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *RawExtensionItemsMut) Append(items ...diebase.LocatedAs[runtime.RawExtension]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *RawExtensionItemsMut) Append(items ...die.LocatedAs[runtime.RawExtension]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *RawExtensionItemsMut) AppendValue(items ...runtime.RawExtension) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *RawExtensionItemsMut) Replace(src diebase.LocatedAs[[]runtime.RawExtension]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *RawExtensionItemsMut) Replace(src die.LocatedAs[[]runtime.RawExtension]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // SelectableFieldItems is the handle of a list of SelectableField elements of an immutable die: see
-// [diefields.List].
-type SelectableFieldItems struct{ diefields.ListBase }
+// [die.List].
+type SelectableFieldItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*SelectableFieldItems) DieValue(*[]SelectableField) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *SelectableFieldItems) Get() []SelectableField {
-	return diefields.ListValue(&l.ListBase).([]SelectableField)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]SelectableField)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -6903,7 +6910,7 @@ func (l *SelectableFieldItems) Lookup() ([]SelectableField, bool) { return l.Get
 // At returns the handle of the element at index i.
 func (l *SelectableFieldItems) At(i int) *SelectableFieldDie {
 	d := new(SelectableFieldDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -6919,33 +6926,33 @@ func (l *SelectableFieldItems) All() iter.Seq2[int, *SelectableFieldDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *SelectableFieldItems) Map[R any](fn func(int, *SelectableFieldDie) R) []R {
+func (l *SelectableFieldItems) Map[R any](fn func(i int, s *SelectableFieldDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *SelectableFieldItems) Reduce[A any](initial A, fn func(A, int, *SelectableFieldDie) A) A {
+func (l *SelectableFieldItems) Reduce[A any](initial A, fn func(acc A, i int, s *SelectableFieldDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *SelectableFieldItems) Filter[B ~bool](fn func(int, *SelectableFieldDie) B) iter.Seq2[int, *SelectableFieldDie] {
+func (l *SelectableFieldItems) Filter[T struct{}](fn die.ItemPredicate[*SelectableFieldDie, T]) iter.Seq2[int, *SelectableFieldDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *SelectableFieldItems) Find[B ~bool](fn func(int, *SelectableFieldDie) B) (int, *SelectableFieldDie, bool) {
+func (l *SelectableFieldItems) Find[T struct{}](fn die.ItemPredicate[*SelectableFieldDie, T]) (int, *SelectableFieldDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *SelectableFieldItems) Any[B ~bool](fn func(int, *SelectableFieldDie) B) bool {
+func (l *SelectableFieldItems) Any[T struct{}](fn die.ItemPredicate[*SelectableFieldDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *SelectableFieldItems) Every[B ~bool](fn func(int, *SelectableFieldDie) B) bool {
+func (l *SelectableFieldItems) Every[T struct{}](fn die.ItemPredicate[*SelectableFieldDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -6953,15 +6960,15 @@ func (l *SelectableFieldItems) Every[B ~bool](fn func(int, *SelectableFieldDie) 
 // +k8s:deepcopy-gen=false
 
 // SelectableFieldItemsMut is the handle of a list of SelectableField elements of a mutable die: see
-// [diefields.ListMut].
-type SelectableFieldItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type SelectableFieldItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*SelectableFieldItemsMut) DieValue(*[]SelectableField) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *SelectableFieldItemsMut) Get() []SelectableField {
-	return diefields.ListValue(&l.ListBase).([]SelectableField)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]SelectableField)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -6970,7 +6977,7 @@ func (l *SelectableFieldItemsMut) Lookup() ([]SelectableField, bool) { return l.
 // At returns the handle of the element at index i.
 func (l *SelectableFieldItemsMut) At(i int) *SelectableFieldDieMut {
 	d := new(SelectableFieldDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -6986,104 +6993,106 @@ func (l *SelectableFieldItemsMut) All() iter.Seq2[int, *SelectableFieldDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *SelectableFieldItemsMut) Map[R any](fn func(int, *SelectableFieldDieMut) R) []R {
+func (l *SelectableFieldItemsMut) Map[R any](fn func(i int, s *SelectableFieldDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *SelectableFieldItemsMut) Reduce[A any](initial A, fn func(A, int, *SelectableFieldDieMut) A) A {
+func (l *SelectableFieldItemsMut) Reduce[A any](initial A, fn func(acc A, i int, s *SelectableFieldDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *SelectableFieldItemsMut) Filter[B ~bool](fn func(int, *SelectableFieldDieMut) B) iter.Seq2[int, *SelectableFieldDieMut] {
+func (l *SelectableFieldItemsMut) Filter[T struct{}](fn die.ItemPredicate[*SelectableFieldDieMut, T]) iter.Seq2[int, *SelectableFieldDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *SelectableFieldItemsMut) Find[B ~bool](fn func(int, *SelectableFieldDieMut) B) (int, *SelectableFieldDieMut, bool) {
+func (l *SelectableFieldItemsMut) Find[T struct{}](fn die.ItemPredicate[*SelectableFieldDieMut, T]) (int, *SelectableFieldDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *SelectableFieldItemsMut) Any[B ~bool](fn func(int, *SelectableFieldDieMut) B) bool {
+func (l *SelectableFieldItemsMut) Any[T struct{}](fn die.ItemPredicate[*SelectableFieldDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *SelectableFieldItemsMut) Every[B ~bool](fn func(int, *SelectableFieldDieMut) B) bool {
+func (l *SelectableFieldItemsMut) Every[T struct{}](fn die.ItemPredicate[*SelectableFieldDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *SelectableFieldItemsMut) DieReadOnly() *SelectableFieldItems {
-	return &SelectableFieldItems{ListBase: l.ListBase}
+	return (*SelectableFieldItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *SelectableFieldItemsMut) DieObserve[F ~func(l *SelectableFieldItemsMut, c diebase.Change[*SelectableFieldItems])](fn F) {
+func (l *SelectableFieldItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*SelectableFieldItemsMut, *SelectableFieldItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *SelectableFieldItemsMut) Set(items ...diebase.LocatedAs[SelectableField]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *SelectableFieldItemsMut) Set(items ...die.LocatedAs[SelectableField]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *SelectableFieldItemsMut) SetValue(items ...SelectableField) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *SelectableFieldItemsMut) Append(items ...diebase.LocatedAs[SelectableField]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *SelectableFieldItemsMut) Append(items ...die.LocatedAs[SelectableField]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *SelectableFieldItemsMut) AppendValue(items ...SelectableField) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *SelectableFieldItemsMut) Replace(src diebase.LocatedAs[[]SelectableField]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *SelectableFieldItemsMut) Replace(src die.LocatedAs[[]SelectableField]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ValidationRuleListMap is the list map of an immutable die's ValidationRule elements, keyed
-// by rule: see [diefields.ListMap].
-type ValidationRuleListMap struct{ diefields.ListMapBase }
+// by rule: see [die.ListMap].
+type ValidationRuleListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*ValidationRuleListMap) DieValue(*[]ValidationRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *ValidationRuleListMap) Get() []ValidationRule {
-	return diefields.ListMapValue(&l.ListMapBase).([]ValidationRule)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]ValidationRule)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *ValidationRuleListMap) At(k string) *ValidationRuleDie {
 	d := new(ValidationRuleDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *ValidationRuleListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+func (l *ValidationRuleListMap) Has(k string) bool {
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
 func (l *ValidationRuleListMap) Lookup(k string) (*ValidationRuleDie, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
 func (l *ValidationRuleListMap) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ValidationRule)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]ValidationRule)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Rule
@@ -7103,70 +7112,72 @@ func (l *ValidationRuleListMap) All() iter.Seq2[string, *ValidationRuleDie] {
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *ValidationRuleListMap) AtEach() *ValidationRuleDie {
 	d := new(ValidationRuleDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ValidationRuleListMap) Map[R any](fn func(*ValidationRuleDie) R) []R {
+func (l *ValidationRuleListMap) Map[R any](fn func(v *ValidationRuleDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *ValidationRuleDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ValidationRuleListMap) Reduce[A any](initial A, fn func(A, *ValidationRuleDie) A) A {
+func (l *ValidationRuleListMap) Reduce[A any](initial A, fn func(acc A, v *ValidationRuleDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ValidationRuleDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ValidationRuleListMap) Filter[B ~bool](fn func(*ValidationRuleDie) B) iter.Seq2[string, *ValidationRuleDie] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *ValidationRuleDie) B { return fn(e) })
+func (l *ValidationRuleListMap) Filter[T struct{}](fn die.ElemPredicate[*ValidationRuleDie, T]) iter.Seq2[string, *ValidationRuleDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ValidationRuleDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ValidationRuleListMap) Find[B ~bool](fn func(*ValidationRuleDie) B) (*ValidationRuleDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ValidationRuleDie) B { return fn(e) })
+func (l *ValidationRuleListMap) Find[T struct{}](fn die.ElemPredicate[*ValidationRuleDie, T]) (*ValidationRuleDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ValidationRuleDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ValidationRuleListMap) Any[B ~bool](fn func(*ValidationRuleDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *ValidationRuleDie) B { return fn(e) })
+func (l *ValidationRuleListMap) Any[T struct{}](fn die.ElemPredicate[*ValidationRuleDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ValidationRuleDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ValidationRuleListMap) Every[B ~bool](fn func(*ValidationRuleDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *ValidationRuleDie) B { return fn(e) })
+func (l *ValidationRuleListMap) Every[T struct{}](fn die.ElemPredicate[*ValidationRuleDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ValidationRuleDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ValidationRuleListMapMut is the list map of a mutable die's ValidationRule elements, keyed
-// by rule: see [diefields.ListMapMut].
-type ValidationRuleListMapMut struct{ diefields.ListMapMutBase }
+// by rule: see [die.ListMapMut].
+type ValidationRuleListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*ValidationRuleListMapMut) DieValue(*[]ValidationRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *ValidationRuleListMapMut) Get() []ValidationRule {
-	return diefields.ListMapValue(&l.ListMapBase).([]ValidationRule)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]ValidationRule)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *ValidationRuleListMapMut) At(k string) *ValidationRuleDieMut {
 	d := new(ValidationRuleDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *ValidationRuleListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+func (l *ValidationRuleListMapMut) Has(k string) bool {
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
 func (l *ValidationRuleListMapMut) Lookup(k string) (*ValidationRuleDieMut, bool) {
@@ -7175,7 +7186,7 @@ func (l *ValidationRuleListMapMut) Lookup(k string) (*ValidationRuleDieMut, bool
 
 // Keys returns the element keys, in list order.
 func (l *ValidationRuleListMapMut) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ValidationRule)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]ValidationRule)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Rule
@@ -7195,109 +7206,113 @@ func (l *ValidationRuleListMapMut) All() iter.Seq2[string, *ValidationRuleDieMut
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *ValidationRuleListMapMut) AtEach() *ValidationRuleDieMut {
 	d := new(ValidationRuleDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ValidationRuleListMapMut) Map[R any](fn func(*ValidationRuleDieMut) R) []R {
+func (l *ValidationRuleListMapMut) Map[R any](fn func(v *ValidationRuleDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *ValidationRuleDieMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ValidationRuleListMapMut) Reduce[A any](initial A, fn func(A, *ValidationRuleDieMut) A) A {
+func (l *ValidationRuleListMapMut) Reduce[A any](initial A, fn func(acc A, v *ValidationRuleDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ValidationRuleDieMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ValidationRuleListMapMut) Filter[B ~bool](fn func(*ValidationRuleDieMut) B) iter.Seq2[string, *ValidationRuleDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *ValidationRuleDieMut) B { return fn(e) })
+func (l *ValidationRuleListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ValidationRuleDieMut, T]) iter.Seq2[string, *ValidationRuleDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ValidationRuleDieMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ValidationRuleListMapMut) Find[B ~bool](fn func(*ValidationRuleDieMut) B) (*ValidationRuleDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ValidationRuleDieMut) B { return fn(e) })
+func (l *ValidationRuleListMapMut) Find[T struct{}](fn die.ElemPredicate[*ValidationRuleDieMut, T]) (*ValidationRuleDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ValidationRuleDieMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ValidationRuleListMapMut) Any[B ~bool](fn func(*ValidationRuleDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *ValidationRuleDieMut) B { return fn(e) })
+func (l *ValidationRuleListMapMut) Any[T struct{}](fn die.ElemPredicate[*ValidationRuleDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ValidationRuleDieMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ValidationRuleListMapMut) Every[B ~bool](fn func(*ValidationRuleDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *ValidationRuleDieMut) B { return fn(e) })
+func (l *ValidationRuleListMapMut) Every[T struct{}](fn die.ElemPredicate[*ValidationRuleDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ValidationRuleDieMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *ValidationRuleListMapMut) DieReadOnly() *ValidationRuleListMap {
-	return &ValidationRuleListMap{ListMapBase: l.ListMapBase}
+	return (*ValidationRuleListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ValidationRuleListMapMut) DieObserve[F ~func(l *ValidationRuleListMapMut, c diebase.Change[*ValidationRuleListMap])](fn F) {
+func (l *ValidationRuleListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ValidationRuleListMapMut, *ValidationRuleListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
-func (l *ValidationRuleListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+func (l *ValidationRuleListMapMut) Remove(k string) {
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+}
 
 // Set sets the element with c's key to a copy of c, as intent.
-func (l *ValidationRuleListMapMut) Set(c ValidationRule) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+func (l *ValidationRuleListMapMut) Set(c ValidationRule) {
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
+}
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ValidationRuleListMapMut) Replace(src diebase.LocatedAs[[]ValidationRule]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *ValidationRuleListMapMut) Replace(src die.LocatedAs[[]ValidationRule]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsOrStringArrayMap is the handle of a map of string to JSONSchemaPropsOrStringArray of an immutable die: see
-// [diefields.Map].
-type JSONSchemaPropsOrStringArrayMap struct{ diefields.MapBase }
+// [die.Map].
+type JSONSchemaPropsOrStringArrayMap diefields.MapBase
 
 // DieValue marks the map as a location of its value. It does nothing.
 func (*JSONSchemaPropsOrStringArrayMap) DieValue(*map[string]JSONSchemaPropsOrStringArray) {}
 
 // Get returns a copy of the map, or nil when it is absent.
 func (m *JSONSchemaPropsOrStringArrayMap) Get() (out map[string]JSONSchemaPropsOrStringArray) {
-	diefields.ReadMap(&m.MapBase, &out)
+	diefields.ReadMap((*diefields.MapBase)(m), &out)
 	return out
 }
 
 // At returns the value for key k, or the zero value.
 func (m *JSONSchemaPropsOrStringArrayMap) At(k string) JSONSchemaPropsOrStringArray {
-	return diefields.ReadEntry(&m.MapBase, k).(JSONSchemaPropsOrStringArray)
+	return diefields.ReadEntry((*diefields.MapBase)(m), k).(JSONSchemaPropsOrStringArray)
 }
 
 // Entry returns the handle of the value for key k, whether or not the map
 // has it.
 func (m *JSONSchemaPropsOrStringArrayMap) Entry(k string) *JSONSchemaPropsOrStringArrayValue {
 	v := new(JSONSchemaPropsOrStringArrayValue)
-	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	diefields.LocateEntry((*diefields.ValueBase)(v), (*diefields.MapBase)(m), k)
 	return v
 }
 
 // AtEach returns the handle of every entry's value, as a location, such as
-// to observe: see [diefields.ListMap].
+// to observe: see [die.ListMap].
 func (m *JSONSchemaPropsOrStringArrayMap) AtEach() *JSONSchemaPropsOrStringArrayValue {
 	v := new(JSONSchemaPropsOrStringArrayValue)
-	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	diefields.EachEntry((*diefields.ValueBase)(v), (*diefields.MapBase)(m))
 	return v
 }
 
 // Has reports whether the map has key k.
 func (m *JSONSchemaPropsOrStringArrayMap) Has(k string) bool {
-	return diefields.HasEntry(&m.MapBase, k)
+	return diefields.HasEntry((*diefields.MapBase)(m), k)
 }
 
 // Lookup returns the value for key k, and whether the map has it.
@@ -7306,7 +7321,9 @@ func (m *JSONSchemaPropsOrStringArrayMap) Lookup(k string) (JSONSchemaPropsOrStr
 }
 
 // Keys returns the keys, in sorted order.
-func (m *JSONSchemaPropsOrStringArrayMap) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+func (m *JSONSchemaPropsOrStringArrayMap) Keys() []string {
+	return diefields.MapKeys((*diefields.MapBase)(m))
+}
 
 // All yields each entry, in sorted key order.
 func (m *JSONSchemaPropsOrStringArrayMap) All() iter.Seq2[string, JSONSchemaPropsOrStringArray] {
@@ -7321,33 +7338,33 @@ func (m *JSONSchemaPropsOrStringArrayMap) All() iter.Seq2[string, JSONSchemaProp
 }
 
 // Map returns fn's result for each of All, in order.
-func (m *JSONSchemaPropsOrStringArrayMap) Map[R any](fn func(string, JSONSchemaPropsOrStringArray) R) []R {
+func (m *JSONSchemaPropsOrStringArrayMap) Map[R any](fn func(key string, value JSONSchemaPropsOrStringArray) R) []R {
 	return diefields.MapSeq(m.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (m *JSONSchemaPropsOrStringArrayMap) Reduce[A any](initial A, fn func(A, string, JSONSchemaPropsOrStringArray) A) A {
+func (m *JSONSchemaPropsOrStringArrayMap) Reduce[A any](initial A, fn func(acc A, key string, value JSONSchemaPropsOrStringArray) A) A {
 	return diefields.ReduceSeq(m.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (m *JSONSchemaPropsOrStringArrayMap) Filter[B ~bool](fn func(string, JSONSchemaPropsOrStringArray) B) iter.Seq2[string, JSONSchemaPropsOrStringArray] {
+func (m *JSONSchemaPropsOrStringArrayMap) Filter[T struct{}](fn die.EntryPredicate[string, JSONSchemaPropsOrStringArray, T]) iter.Seq2[string, JSONSchemaPropsOrStringArray] {
 	return diefields.FilterSeq(m.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (m *JSONSchemaPropsOrStringArrayMap) Find[B ~bool](fn func(string, JSONSchemaPropsOrStringArray) B) (string, JSONSchemaPropsOrStringArray, bool) {
+func (m *JSONSchemaPropsOrStringArrayMap) Find[T struct{}](fn die.EntryPredicate[string, JSONSchemaPropsOrStringArray, T]) (string, JSONSchemaPropsOrStringArray, bool) {
 	return diefields.FindSeq(m.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (m *JSONSchemaPropsOrStringArrayMap) Any[B ~bool](fn func(string, JSONSchemaPropsOrStringArray) B) bool {
+func (m *JSONSchemaPropsOrStringArrayMap) Any[T struct{}](fn die.EntryPredicate[string, JSONSchemaPropsOrStringArray, T]) bool {
 	return diefields.AnySeq(m.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (m *JSONSchemaPropsOrStringArrayMap) Every[B ~bool](fn func(string, JSONSchemaPropsOrStringArray) B) bool {
+func (m *JSONSchemaPropsOrStringArrayMap) Every[T struct{}](fn die.EntryPredicate[string, JSONSchemaPropsOrStringArray, T]) bool {
 	return diefields.EverySeq(m.All(), fn)
 }
 
@@ -7355,42 +7372,42 @@ func (m *JSONSchemaPropsOrStringArrayMap) Every[B ~bool](fn func(string, JSONSch
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsOrStringArrayMapMut is the handle of a map of string to JSONSchemaPropsOrStringArray of a mutable die: see
-// [diefields.MapMut].
-type JSONSchemaPropsOrStringArrayMapMut struct{ diefields.MapMutBase }
+// [die.MapMut].
+type JSONSchemaPropsOrStringArrayMapMut diefields.MapMutBase
 
 // DieValue marks the map as a location of its value. It does nothing.
 func (*JSONSchemaPropsOrStringArrayMapMut) DieValue(*map[string]JSONSchemaPropsOrStringArray) {}
 
 // Get returns a copy of the map, or nil when it is absent.
 func (m *JSONSchemaPropsOrStringArrayMapMut) Get() (out map[string]JSONSchemaPropsOrStringArray) {
-	diefields.ReadMap(&m.MapBase, &out)
+	diefields.ReadMap(diefields.MapOfMut((*diefields.MapMutBase)(m)), &out)
 	return out
 }
 
 // At returns the value for key k, or the zero value.
 func (m *JSONSchemaPropsOrStringArrayMapMut) At(k string) JSONSchemaPropsOrStringArray {
-	return diefields.ReadEntry(&m.MapBase, k).(JSONSchemaPropsOrStringArray)
+	return diefields.ReadEntry(diefields.MapOfMut((*diefields.MapMutBase)(m)), k).(JSONSchemaPropsOrStringArray)
 }
 
 // Entry returns the handle of the value for key k, whether or not the map
 // has it.
 func (m *JSONSchemaPropsOrStringArrayMapMut) Entry(k string) *JSONSchemaPropsOrStringArrayValueMut {
 	v := new(JSONSchemaPropsOrStringArrayValueMut)
-	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	diefields.LocateEntry(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.MapOfMut((*diefields.MapMutBase)(m)), k)
 	return v
 }
 
 // AtEach returns the handle of every entry's value, as a location, such as
-// to observe: see [diefields.ListMap].
+// to observe: see [die.ListMap].
 func (m *JSONSchemaPropsOrStringArrayMapMut) AtEach() *JSONSchemaPropsOrStringArrayValueMut {
 	v := new(JSONSchemaPropsOrStringArrayValueMut)
-	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	diefields.EachEntry(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.MapOfMut((*diefields.MapMutBase)(m)))
 	return v
 }
 
 // Has reports whether the map has key k.
 func (m *JSONSchemaPropsOrStringArrayMapMut) Has(k string) bool {
-	return diefields.HasEntry(&m.MapBase, k)
+	return diefields.HasEntry(diefields.MapOfMut((*diefields.MapMutBase)(m)), k)
 }
 
 // Lookup returns the value for key k, and whether the map has it.
@@ -7399,7 +7416,9 @@ func (m *JSONSchemaPropsOrStringArrayMapMut) Lookup(k string) (JSONSchemaPropsOr
 }
 
 // Keys returns the keys, in sorted order.
-func (m *JSONSchemaPropsOrStringArrayMapMut) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+func (m *JSONSchemaPropsOrStringArrayMapMut) Keys() []string {
+	return diefields.MapKeys(diefields.MapOfMut((*diefields.MapMutBase)(m)))
+}
 
 // All yields each entry, in sorted key order.
 func (m *JSONSchemaPropsOrStringArrayMapMut) All() iter.Seq2[string, JSONSchemaPropsOrStringArray] {
@@ -7414,76 +7433,76 @@ func (m *JSONSchemaPropsOrStringArrayMapMut) All() iter.Seq2[string, JSONSchemaP
 }
 
 // Map returns fn's result for each of All, in order.
-func (m *JSONSchemaPropsOrStringArrayMapMut) Map[R any](fn func(string, JSONSchemaPropsOrStringArray) R) []R {
+func (m *JSONSchemaPropsOrStringArrayMapMut) Map[R any](fn func(key string, value JSONSchemaPropsOrStringArray) R) []R {
 	return diefields.MapSeq(m.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (m *JSONSchemaPropsOrStringArrayMapMut) Reduce[A any](initial A, fn func(A, string, JSONSchemaPropsOrStringArray) A) A {
+func (m *JSONSchemaPropsOrStringArrayMapMut) Reduce[A any](initial A, fn func(acc A, key string, value JSONSchemaPropsOrStringArray) A) A {
 	return diefields.ReduceSeq(m.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (m *JSONSchemaPropsOrStringArrayMapMut) Filter[B ~bool](fn func(string, JSONSchemaPropsOrStringArray) B) iter.Seq2[string, JSONSchemaPropsOrStringArray] {
+func (m *JSONSchemaPropsOrStringArrayMapMut) Filter[T struct{}](fn die.EntryPredicate[string, JSONSchemaPropsOrStringArray, T]) iter.Seq2[string, JSONSchemaPropsOrStringArray] {
 	return diefields.FilterSeq(m.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (m *JSONSchemaPropsOrStringArrayMapMut) Find[B ~bool](fn func(string, JSONSchemaPropsOrStringArray) B) (string, JSONSchemaPropsOrStringArray, bool) {
+func (m *JSONSchemaPropsOrStringArrayMapMut) Find[T struct{}](fn die.EntryPredicate[string, JSONSchemaPropsOrStringArray, T]) (string, JSONSchemaPropsOrStringArray, bool) {
 	return diefields.FindSeq(m.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (m *JSONSchemaPropsOrStringArrayMapMut) Any[B ~bool](fn func(string, JSONSchemaPropsOrStringArray) B) bool {
+func (m *JSONSchemaPropsOrStringArrayMapMut) Any[T struct{}](fn die.EntryPredicate[string, JSONSchemaPropsOrStringArray, T]) bool {
 	return diefields.AnySeq(m.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (m *JSONSchemaPropsOrStringArrayMapMut) Every[B ~bool](fn func(string, JSONSchemaPropsOrStringArray) B) bool {
+func (m *JSONSchemaPropsOrStringArrayMapMut) Every[T struct{}](fn die.EntryPredicate[string, JSONSchemaPropsOrStringArray, T]) bool {
 	return diefields.EverySeq(m.All(), fn)
 }
 
 // DieReadOnly returns the immutable map that shares this one's state.
 func (m *JSONSchemaPropsOrStringArrayMapMut) DieReadOnly() *JSONSchemaPropsOrStringArrayMap {
-	return &JSONSchemaPropsOrStringArrayMap{MapBase: m.MapBase}
+	return (*JSONSchemaPropsOrStringArrayMap)(diefields.MapOfMut((*diefields.MapMutBase)(m)))
 }
 
 // DieObserve observes the map: after each mutation that changes it, fn is
 // called with it and the change.
-func (m *JSONSchemaPropsOrStringArrayMapMut) DieObserve[F ~func(m *JSONSchemaPropsOrStringArrayMapMut, c diebase.Change[*JSONSchemaPropsOrStringArrayMap])](fn F) {
+func (m *JSONSchemaPropsOrStringArrayMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONSchemaPropsOrStringArrayMapMut, *JSONSchemaPropsOrStringArrayMap, T]) {
 	diebase.ObserveLocation(m, fn)
 }
 
 // Set sets the value for key k.
 func (m *JSONSchemaPropsOrStringArrayMapMut) Set(k string, v JSONSchemaPropsOrStringArray) {
-	diefields.SetEntry(&m.MapMutBase, k, &v)
+	diefields.SetEntry((*diefields.MapMutBase)(m), k, &v)
 }
 
 // Remove removes key k.
 func (m *JSONSchemaPropsOrStringArrayMapMut) Remove(k string) {
-	diefields.RemoveEntry(&m.MapMutBase, k)
+	diefields.RemoveEntry((*diefields.MapMutBase)(m), k)
 }
 
 // Replace replaces the map with a copy of src's, or removes it when src is
 // absent, as intent.
-func (m *JSONSchemaPropsOrStringArrayMapMut) Replace(src diebase.LocatedAs[map[string]JSONSchemaPropsOrStringArray]) {
-	diefields.ReplaceMap(&m.MapMutBase, src)
+func (m *JSONSchemaPropsOrStringArrayMapMut) Replace(src die.LocatedAs[map[string]JSONSchemaPropsOrStringArray]) {
+	diefields.ReplaceMap((*diefields.MapMutBase)(m), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ConditionStatusValue is the handle of a leaf of type ConditionStatus of an immutable die: see
-// [diefields.Value].
-type ConditionStatusValue struct{ diefields.ValueBase }
+// [die.Value].
+type ConditionStatusValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ConditionStatusValue) DieValue(*ConditionStatus) {}
 
 // Get returns a copy of the current value.
 func (v *ConditionStatusValue) Get() ConditionStatus {
-	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(ConditionStatus)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7493,15 +7512,15 @@ func (v *ConditionStatusValue) Lookup() (ConditionStatus, bool) { return v.Get()
 // +k8s:deepcopy-gen=false
 
 // ConditionStatusValueMut is the handle of a leaf of type ConditionStatus of a mutable die: see
-// [diefields.ValueMut].
-type ConditionStatusValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type ConditionStatusValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ConditionStatusValueMut) DieValue(*ConditionStatus) {}
 
 // Get returns a copy of the current value.
 func (v *ConditionStatusValueMut) Get() ConditionStatus {
-	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ConditionStatus)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7509,36 +7528,38 @@ func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Ge
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
-	return &ConditionStatusValue{ValueBase: v.ValueBase}
+	return (*ConditionStatusValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ConditionStatusValueMut) DieObserve[F ~func(v *ConditionStatusValueMut, c diebase.Change[*ConditionStatusValue])](fn F) {
+func (v *ConditionStatusValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConditionStatusValueMut, *ConditionStatusValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ConditionStatusValueMut) Set(x ConditionStatus) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *ConditionStatusValueMut) Set(x ConditionStatus) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ConditionStatusValueMut) Replace(src diebase.LocatedAs[ConditionStatus]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *ConditionStatusValueMut) Replace(src die.LocatedAs[ConditionStatus]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ConversionStrategyTypeValue is the handle of a leaf of type ConversionStrategyType of an immutable die: see
-// [diefields.Value].
-type ConversionStrategyTypeValue struct{ diefields.ValueBase }
+// [die.Value].
+type ConversionStrategyTypeValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ConversionStrategyTypeValue) DieValue(*ConversionStrategyType) {}
 
 // Get returns a copy of the current value.
 func (v *ConversionStrategyTypeValue) Get() ConversionStrategyType {
-	return diefields.ReadValue(&v.ValueBase).(ConversionStrategyType)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(ConversionStrategyType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7550,15 +7571,15 @@ func (v *ConversionStrategyTypeValue) Lookup() (ConversionStrategyType, bool) {
 // +k8s:deepcopy-gen=false
 
 // ConversionStrategyTypeValueMut is the handle of a leaf of type ConversionStrategyType of a mutable die: see
-// [diefields.ValueMut].
-type ConversionStrategyTypeValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type ConversionStrategyTypeValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ConversionStrategyTypeValueMut) DieValue(*ConversionStrategyType) {}
 
 // Get returns a copy of the current value.
 func (v *ConversionStrategyTypeValueMut) Get() ConversionStrategyType {
-	return diefields.ReadValue(&v.ValueBase).(ConversionStrategyType)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ConversionStrategyType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7568,38 +7589,38 @@ func (v *ConversionStrategyTypeValueMut) Lookup() (ConversionStrategyType, bool)
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ConversionStrategyTypeValueMut) DieReadOnly() *ConversionStrategyTypeValue {
-	return &ConversionStrategyTypeValue{ValueBase: v.ValueBase}
+	return (*ConversionStrategyTypeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ConversionStrategyTypeValueMut) DieObserve[F ~func(v *ConversionStrategyTypeValueMut, c diebase.Change[*ConversionStrategyTypeValue])](fn F) {
+func (v *ConversionStrategyTypeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConversionStrategyTypeValueMut, *ConversionStrategyTypeValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *ConversionStrategyTypeValueMut) Set(x ConversionStrategyType) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ConversionStrategyTypeValueMut) Replace(src diebase.LocatedAs[ConversionStrategyType]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *ConversionStrategyTypeValueMut) Replace(src die.LocatedAs[ConversionStrategyType]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionConditionTypeValue is the handle of a leaf of type CustomResourceDefinitionConditionType of an immutable die: see
-// [diefields.Value].
-type CustomResourceDefinitionConditionTypeValue struct{ diefields.ValueBase }
+// [die.Value].
+type CustomResourceDefinitionConditionTypeValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*CustomResourceDefinitionConditionTypeValue) DieValue(*CustomResourceDefinitionConditionType) {}
 
 // Get returns a copy of the current value.
 func (v *CustomResourceDefinitionConditionTypeValue) Get() CustomResourceDefinitionConditionType {
-	return diefields.ReadValue(&v.ValueBase).(CustomResourceDefinitionConditionType)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(CustomResourceDefinitionConditionType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7611,8 +7632,8 @@ func (v *CustomResourceDefinitionConditionTypeValue) Lookup() (CustomResourceDef
 // +k8s:deepcopy-gen=false
 
 // CustomResourceDefinitionConditionTypeValueMut is the handle of a leaf of type CustomResourceDefinitionConditionType of a mutable die: see
-// [diefields.ValueMut].
-type CustomResourceDefinitionConditionTypeValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type CustomResourceDefinitionConditionTypeValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*CustomResourceDefinitionConditionTypeValueMut) DieValue(*CustomResourceDefinitionConditionType) {
@@ -7620,7 +7641,7 @@ func (*CustomResourceDefinitionConditionTypeValueMut) DieValue(*CustomResourceDe
 
 // Get returns a copy of the current value.
 func (v *CustomResourceDefinitionConditionTypeValueMut) Get() CustomResourceDefinitionConditionType {
-	return diefields.ReadValue(&v.ValueBase).(CustomResourceDefinitionConditionType)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(CustomResourceDefinitionConditionType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7630,31 +7651,31 @@ func (v *CustomResourceDefinitionConditionTypeValueMut) Lookup() (CustomResource
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *CustomResourceDefinitionConditionTypeValueMut) DieReadOnly() *CustomResourceDefinitionConditionTypeValue {
-	return &CustomResourceDefinitionConditionTypeValue{ValueBase: v.ValueBase}
+	return (*CustomResourceDefinitionConditionTypeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *CustomResourceDefinitionConditionTypeValueMut) DieObserve[F ~func(v *CustomResourceDefinitionConditionTypeValueMut, c diebase.Change[*CustomResourceDefinitionConditionTypeValue])](fn F) {
+func (v *CustomResourceDefinitionConditionTypeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceDefinitionConditionTypeValueMut, *CustomResourceDefinitionConditionTypeValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *CustomResourceDefinitionConditionTypeValueMut) Set(x CustomResourceDefinitionConditionType) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *CustomResourceDefinitionConditionTypeValueMut) Replace(src diebase.LocatedAs[CustomResourceDefinitionConditionType]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *CustomResourceDefinitionConditionTypeValueMut) Replace(src die.LocatedAs[CustomResourceDefinitionConditionType]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // FieldValueErrorReasonOptional is the handle of a pointer leaf of type FieldValueErrorReason of an immutable die: see
-// [diefields.Optional].
-type FieldValueErrorReasonOptional struct{ diefields.ValueBase }
+// [die.Optional].
+type FieldValueErrorReasonOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*FieldValueErrorReasonOptional) DieValue(**FieldValueErrorReason) {}
@@ -7669,7 +7690,7 @@ func (v *FieldValueErrorReasonOptional) Get() (x FieldValueErrorReason) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *FieldValueErrorReasonOptional) Ptr() *FieldValueErrorReason {
-	return diefields.ReadValue(&v.ValueBase).(*FieldValueErrorReason)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(*FieldValueErrorReason)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7681,8 +7702,8 @@ func (v *FieldValueErrorReasonOptional) Lookup() (FieldValueErrorReason, bool) {
 // +k8s:deepcopy-gen=false
 
 // FieldValueErrorReasonOptionalMut is the handle of a pointer leaf of type FieldValueErrorReason of a mutable die: see
-// [diefields.OptionalMut].
-type FieldValueErrorReasonOptionalMut struct{ diefields.OptionalMutBase }
+// [die.OptionalMut].
+type FieldValueErrorReasonOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*FieldValueErrorReasonOptionalMut) DieValue(**FieldValueErrorReason) {}
@@ -7697,7 +7718,7 @@ func (v *FieldValueErrorReasonOptionalMut) Get() (x FieldValueErrorReason) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *FieldValueErrorReasonOptionalMut) Ptr() *FieldValueErrorReason {
-	return diefields.ReadValue(&v.ValueBase).(*FieldValueErrorReason)
+	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*FieldValueErrorReason)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7707,31 +7728,31 @@ func (v *FieldValueErrorReasonOptionalMut) Lookup() (FieldValueErrorReason, bool
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *FieldValueErrorReasonOptionalMut) DieReadOnly() *FieldValueErrorReasonOptional {
-	return &FieldValueErrorReasonOptional{ValueBase: v.ValueBase}
+	return (*FieldValueErrorReasonOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *FieldValueErrorReasonOptionalMut) DieObserve[F ~func(v *FieldValueErrorReasonOptionalMut, c diebase.Change[*FieldValueErrorReasonOptional])](fn F) {
+func (v *FieldValueErrorReasonOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*FieldValueErrorReasonOptionalMut, *FieldValueErrorReasonOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *FieldValueErrorReasonOptionalMut) Set(x FieldValueErrorReason) {
-	diefields.SetOptional(&v.OptionalMutBase, &x)
+	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *FieldValueErrorReasonOptionalMut) Replace(src diebase.LocatedAs[*FieldValueErrorReason]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *FieldValueErrorReasonOptionalMut) Replace(src die.LocatedAs[*FieldValueErrorReason]) {
+	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // Float64Optional is the handle of a pointer leaf of type float64 of an immutable die: see
-// [diefields.Optional].
-type Float64Optional struct{ diefields.ValueBase }
+// [die.Optional].
+type Float64Optional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*Float64Optional) DieValue(**float64) {}
@@ -7745,7 +7766,9 @@ func (v *Float64Optional) Get() (x float64) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *Float64Optional) Ptr() *float64 { return diefields.ReadValue(&v.ValueBase).(*float64) }
+func (v *Float64Optional) Ptr() *float64 {
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(*float64)
+}
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *Float64Optional) Lookup() (float64, bool) { return v.Get(), v.Has() }
@@ -7754,8 +7777,8 @@ func (v *Float64Optional) Lookup() (float64, bool) { return v.Get(), v.Has() }
 // +k8s:deepcopy-gen=false
 
 // Float64OptionalMut is the handle of a pointer leaf of type float64 of a mutable die: see
-// [diefields.OptionalMut].
-type Float64OptionalMut struct{ diefields.OptionalMutBase }
+// [die.OptionalMut].
+type Float64OptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*Float64OptionalMut) DieValue(**float64) {}
@@ -7769,36 +7792,40 @@ func (v *Float64OptionalMut) Get() (x float64) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *Float64OptionalMut) Ptr() *float64 { return diefields.ReadValue(&v.ValueBase).(*float64) }
+func (v *Float64OptionalMut) Ptr() *float64 {
+	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*float64)
+}
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *Float64OptionalMut) Lookup() (float64, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *Float64OptionalMut) DieReadOnly() *Float64Optional {
-	return &Float64Optional{ValueBase: v.ValueBase}
+	return (*Float64Optional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *Float64OptionalMut) DieObserve[F ~func(v *Float64OptionalMut, c diebase.Change[*Float64Optional])](fn F) {
+func (v *Float64OptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*Float64OptionalMut, *Float64Optional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *Float64OptionalMut) Set(x float64) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+func (v *Float64OptionalMut) Set(x float64) {
+	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *Float64OptionalMut) Replace(src diebase.LocatedAs[*float64]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *Float64OptionalMut) Replace(src die.LocatedAs[*float64]) {
+	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONOptional is the handle of a pointer leaf of type JSON of an immutable die: see
-// [diefields.Optional].
-type JSONOptional struct{ diefields.ValueBase }
+// [die.Optional].
+type JSONOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONOptional) DieValue(**JSON) {}
@@ -7812,7 +7839,7 @@ func (v *JSONOptional) Get() (x JSON) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *JSONOptional) Ptr() *JSON { return diefields.ReadValue(&v.ValueBase).(*JSON) }
+func (v *JSONOptional) Ptr() *JSON { return diefields.ReadValue((*diefields.ValueBase)(v)).(*JSON) }
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *JSONOptional) Lookup() (JSON, bool) { return v.Get(), v.Has() }
@@ -7821,8 +7848,8 @@ func (v *JSONOptional) Lookup() (JSON, bool) { return v.Get(), v.Has() }
 // +k8s:deepcopy-gen=false
 
 // JSONOptionalMut is the handle of a pointer leaf of type JSON of a mutable die: see
-// [diefields.OptionalMut].
-type JSONOptionalMut struct{ diefields.OptionalMutBase }
+// [die.OptionalMut].
+type JSONOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONOptionalMut) DieValue(**JSON) {}
@@ -7836,41 +7863,45 @@ func (v *JSONOptionalMut) Get() (x JSON) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *JSONOptionalMut) Ptr() *JSON { return diefields.ReadValue(&v.ValueBase).(*JSON) }
+func (v *JSONOptionalMut) Ptr() *JSON {
+	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*JSON)
+}
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *JSONOptionalMut) Lookup() (JSON, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *JSONOptionalMut) DieReadOnly() *JSONOptional { return &JSONOptional{ValueBase: v.ValueBase} }
+func (v *JSONOptionalMut) DieReadOnly() *JSONOptional {
+	return (*JSONOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
+}
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *JSONOptionalMut) DieObserve[F ~func(v *JSONOptionalMut, c diebase.Change[*JSONOptional])](fn F) {
+func (v *JSONOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONOptionalMut, *JSONOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *JSONOptionalMut) Set(x JSON) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+func (v *JSONOptionalMut) Set(x JSON) { diefields.SetOptional((*diefields.OptionalMutBase)(v), &x) }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *JSONOptionalMut) Replace(src diebase.LocatedAs[*JSON]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *JSONOptionalMut) Replace(src die.LocatedAs[*JSON]) {
+	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaDefinitionsValue is the handle of a leaf of type JSONSchemaDefinitions of an immutable die: see
-// [diefields.Value].
-type JSONSchemaDefinitionsValue struct{ diefields.ValueBase }
+// [die.Value].
+type JSONSchemaDefinitionsValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaDefinitionsValue) DieValue(*JSONSchemaDefinitions) {}
 
 // Get returns a copy of the current value.
 func (v *JSONSchemaDefinitionsValue) Get() JSONSchemaDefinitions {
-	return diefields.ReadValue(&v.ValueBase).(JSONSchemaDefinitions)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(JSONSchemaDefinitions)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7880,15 +7911,15 @@ func (v *JSONSchemaDefinitionsValue) Lookup() (JSONSchemaDefinitions, bool) { re
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaDefinitionsValueMut is the handle of a leaf of type JSONSchemaDefinitions of a mutable die: see
-// [diefields.ValueMut].
-type JSONSchemaDefinitionsValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type JSONSchemaDefinitionsValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaDefinitionsValueMut) DieValue(*JSONSchemaDefinitions) {}
 
 // Get returns a copy of the current value.
 func (v *JSONSchemaDefinitionsValueMut) Get() JSONSchemaDefinitions {
-	return diefields.ReadValue(&v.ValueBase).(JSONSchemaDefinitions)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(JSONSchemaDefinitions)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7898,38 +7929,38 @@ func (v *JSONSchemaDefinitionsValueMut) Lookup() (JSONSchemaDefinitions, bool) {
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *JSONSchemaDefinitionsValueMut) DieReadOnly() *JSONSchemaDefinitionsValue {
-	return &JSONSchemaDefinitionsValue{ValueBase: v.ValueBase}
+	return (*JSONSchemaDefinitionsValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *JSONSchemaDefinitionsValueMut) DieObserve[F ~func(v *JSONSchemaDefinitionsValueMut, c diebase.Change[*JSONSchemaDefinitionsValue])](fn F) {
+func (v *JSONSchemaDefinitionsValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONSchemaDefinitionsValueMut, *JSONSchemaDefinitionsValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *JSONSchemaDefinitionsValueMut) Set(x JSONSchemaDefinitions) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *JSONSchemaDefinitionsValueMut) Replace(src diebase.LocatedAs[JSONSchemaDefinitions]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *JSONSchemaDefinitionsValueMut) Replace(src die.LocatedAs[JSONSchemaDefinitions]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsMapValue is the handle of a leaf of type map[string]JSONSchemaProps of an immutable die: see
-// [diefields.Value].
-type JSONSchemaPropsMapValue struct{ diefields.ValueBase }
+// [die.Value].
+type JSONSchemaPropsMapValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaPropsMapValue) DieValue(*map[string]JSONSchemaProps) {}
 
 // Get returns a copy of the current value.
 func (v *JSONSchemaPropsMapValue) Get() map[string]JSONSchemaProps {
-	return diefields.ReadValue(&v.ValueBase).(map[string]JSONSchemaProps)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(map[string]JSONSchemaProps)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7941,15 +7972,15 @@ func (v *JSONSchemaPropsMapValue) Lookup() (map[string]JSONSchemaProps, bool) {
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsMapValueMut is the handle of a leaf of type map[string]JSONSchemaProps of a mutable die: see
-// [diefields.ValueMut].
-type JSONSchemaPropsMapValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type JSONSchemaPropsMapValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaPropsMapValueMut) DieValue(*map[string]JSONSchemaProps) {}
 
 // Get returns a copy of the current value.
 func (v *JSONSchemaPropsMapValueMut) Get() map[string]JSONSchemaProps {
-	return diefields.ReadValue(&v.ValueBase).(map[string]JSONSchemaProps)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(map[string]JSONSchemaProps)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -7959,31 +7990,31 @@ func (v *JSONSchemaPropsMapValueMut) Lookup() (map[string]JSONSchemaProps, bool)
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *JSONSchemaPropsMapValueMut) DieReadOnly() *JSONSchemaPropsMapValue {
-	return &JSONSchemaPropsMapValue{ValueBase: v.ValueBase}
+	return (*JSONSchemaPropsMapValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *JSONSchemaPropsMapValueMut) DieObserve[F ~func(v *JSONSchemaPropsMapValueMut, c diebase.Change[*JSONSchemaPropsMapValue])](fn F) {
+func (v *JSONSchemaPropsMapValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONSchemaPropsMapValueMut, *JSONSchemaPropsMapValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *JSONSchemaPropsMapValueMut) Set(x map[string]JSONSchemaProps) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *JSONSchemaPropsMapValueMut) Replace(src diebase.LocatedAs[map[string]JSONSchemaProps]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *JSONSchemaPropsMapValueMut) Replace(src die.LocatedAs[map[string]JSONSchemaProps]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsOrArrayOptional is the handle of a pointer leaf of type JSONSchemaPropsOrArray of an immutable die: see
-// [diefields.Optional].
-type JSONSchemaPropsOrArrayOptional struct{ diefields.ValueBase }
+// [die.Optional].
+type JSONSchemaPropsOrArrayOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaPropsOrArrayOptional) DieValue(**JSONSchemaPropsOrArray) {}
@@ -7998,7 +8029,7 @@ func (v *JSONSchemaPropsOrArrayOptional) Get() (x JSONSchemaPropsOrArray) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *JSONSchemaPropsOrArrayOptional) Ptr() *JSONSchemaPropsOrArray {
-	return diefields.ReadValue(&v.ValueBase).(*JSONSchemaPropsOrArray)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(*JSONSchemaPropsOrArray)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -8010,8 +8041,8 @@ func (v *JSONSchemaPropsOrArrayOptional) Lookup() (JSONSchemaPropsOrArray, bool)
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsOrArrayOptionalMut is the handle of a pointer leaf of type JSONSchemaPropsOrArray of a mutable die: see
-// [diefields.OptionalMut].
-type JSONSchemaPropsOrArrayOptionalMut struct{ diefields.OptionalMutBase }
+// [die.OptionalMut].
+type JSONSchemaPropsOrArrayOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaPropsOrArrayOptionalMut) DieValue(**JSONSchemaPropsOrArray) {}
@@ -8026,7 +8057,7 @@ func (v *JSONSchemaPropsOrArrayOptionalMut) Get() (x JSONSchemaPropsOrArray) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *JSONSchemaPropsOrArrayOptionalMut) Ptr() *JSONSchemaPropsOrArray {
-	return diefields.ReadValue(&v.ValueBase).(*JSONSchemaPropsOrArray)
+	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*JSONSchemaPropsOrArray)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -8036,31 +8067,31 @@ func (v *JSONSchemaPropsOrArrayOptionalMut) Lookup() (JSONSchemaPropsOrArray, bo
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *JSONSchemaPropsOrArrayOptionalMut) DieReadOnly() *JSONSchemaPropsOrArrayOptional {
-	return &JSONSchemaPropsOrArrayOptional{ValueBase: v.ValueBase}
+	return (*JSONSchemaPropsOrArrayOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *JSONSchemaPropsOrArrayOptionalMut) DieObserve[F ~func(v *JSONSchemaPropsOrArrayOptionalMut, c diebase.Change[*JSONSchemaPropsOrArrayOptional])](fn F) {
+func (v *JSONSchemaPropsOrArrayOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONSchemaPropsOrArrayOptionalMut, *JSONSchemaPropsOrArrayOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *JSONSchemaPropsOrArrayOptionalMut) Set(x JSONSchemaPropsOrArray) {
-	diefields.SetOptional(&v.OptionalMutBase, &x)
+	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *JSONSchemaPropsOrArrayOptionalMut) Replace(src diebase.LocatedAs[*JSONSchemaPropsOrArray]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *JSONSchemaPropsOrArrayOptionalMut) Replace(src die.LocatedAs[*JSONSchemaPropsOrArray]) {
+	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsOrBoolOptional is the handle of a pointer leaf of type JSONSchemaPropsOrBool of an immutable die: see
-// [diefields.Optional].
-type JSONSchemaPropsOrBoolOptional struct{ diefields.ValueBase }
+// [die.Optional].
+type JSONSchemaPropsOrBoolOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaPropsOrBoolOptional) DieValue(**JSONSchemaPropsOrBool) {}
@@ -8075,7 +8106,7 @@ func (v *JSONSchemaPropsOrBoolOptional) Get() (x JSONSchemaPropsOrBool) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *JSONSchemaPropsOrBoolOptional) Ptr() *JSONSchemaPropsOrBool {
-	return diefields.ReadValue(&v.ValueBase).(*JSONSchemaPropsOrBool)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(*JSONSchemaPropsOrBool)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -8087,8 +8118,8 @@ func (v *JSONSchemaPropsOrBoolOptional) Lookup() (JSONSchemaPropsOrBool, bool) {
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsOrBoolOptionalMut is the handle of a pointer leaf of type JSONSchemaPropsOrBool of a mutable die: see
-// [diefields.OptionalMut].
-type JSONSchemaPropsOrBoolOptionalMut struct{ diefields.OptionalMutBase }
+// [die.OptionalMut].
+type JSONSchemaPropsOrBoolOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaPropsOrBoolOptionalMut) DieValue(**JSONSchemaPropsOrBool) {}
@@ -8103,7 +8134,7 @@ func (v *JSONSchemaPropsOrBoolOptionalMut) Get() (x JSONSchemaPropsOrBool) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *JSONSchemaPropsOrBoolOptionalMut) Ptr() *JSONSchemaPropsOrBool {
-	return diefields.ReadValue(&v.ValueBase).(*JSONSchemaPropsOrBool)
+	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*JSONSchemaPropsOrBool)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -8113,38 +8144,38 @@ func (v *JSONSchemaPropsOrBoolOptionalMut) Lookup() (JSONSchemaPropsOrBool, bool
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *JSONSchemaPropsOrBoolOptionalMut) DieReadOnly() *JSONSchemaPropsOrBoolOptional {
-	return &JSONSchemaPropsOrBoolOptional{ValueBase: v.ValueBase}
+	return (*JSONSchemaPropsOrBoolOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *JSONSchemaPropsOrBoolOptionalMut) DieObserve[F ~func(v *JSONSchemaPropsOrBoolOptionalMut, c diebase.Change[*JSONSchemaPropsOrBoolOptional])](fn F) {
+func (v *JSONSchemaPropsOrBoolOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONSchemaPropsOrBoolOptionalMut, *JSONSchemaPropsOrBoolOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *JSONSchemaPropsOrBoolOptionalMut) Set(x JSONSchemaPropsOrBool) {
-	diefields.SetOptional(&v.OptionalMutBase, &x)
+	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *JSONSchemaPropsOrBoolOptionalMut) Replace(src diebase.LocatedAs[*JSONSchemaPropsOrBool]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *JSONSchemaPropsOrBoolOptionalMut) Replace(src die.LocatedAs[*JSONSchemaPropsOrBool]) {
+	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsOrStringArrayValue is the handle of a leaf of type JSONSchemaPropsOrStringArray of an immutable die: see
-// [diefields.Value].
-type JSONSchemaPropsOrStringArrayValue struct{ diefields.ValueBase }
+// [die.Value].
+type JSONSchemaPropsOrStringArrayValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaPropsOrStringArrayValue) DieValue(*JSONSchemaPropsOrStringArray) {}
 
 // Get returns a copy of the current value.
 func (v *JSONSchemaPropsOrStringArrayValue) Get() JSONSchemaPropsOrStringArray {
-	return diefields.ReadValue(&v.ValueBase).(JSONSchemaPropsOrStringArray)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(JSONSchemaPropsOrStringArray)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -8156,15 +8187,15 @@ func (v *JSONSchemaPropsOrStringArrayValue) Lookup() (JSONSchemaPropsOrStringArr
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaPropsOrStringArrayValueMut is the handle of a leaf of type JSONSchemaPropsOrStringArray of a mutable die: see
-// [diefields.ValueMut].
-type JSONSchemaPropsOrStringArrayValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type JSONSchemaPropsOrStringArrayValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaPropsOrStringArrayValueMut) DieValue(*JSONSchemaPropsOrStringArray) {}
 
 // Get returns a copy of the current value.
 func (v *JSONSchemaPropsOrStringArrayValueMut) Get() JSONSchemaPropsOrStringArray {
-	return diefields.ReadValue(&v.ValueBase).(JSONSchemaPropsOrStringArray)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(JSONSchemaPropsOrStringArray)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -8174,38 +8205,38 @@ func (v *JSONSchemaPropsOrStringArrayValueMut) Lookup() (JSONSchemaPropsOrString
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *JSONSchemaPropsOrStringArrayValueMut) DieReadOnly() *JSONSchemaPropsOrStringArrayValue {
-	return &JSONSchemaPropsOrStringArrayValue{ValueBase: v.ValueBase}
+	return (*JSONSchemaPropsOrStringArrayValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *JSONSchemaPropsOrStringArrayValueMut) DieObserve[F ~func(v *JSONSchemaPropsOrStringArrayValueMut, c diebase.Change[*JSONSchemaPropsOrStringArrayValue])](fn F) {
+func (v *JSONSchemaPropsOrStringArrayValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONSchemaPropsOrStringArrayValueMut, *JSONSchemaPropsOrStringArrayValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *JSONSchemaPropsOrStringArrayValueMut) Set(x JSONSchemaPropsOrStringArray) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *JSONSchemaPropsOrStringArrayValueMut) Replace(src diebase.LocatedAs[JSONSchemaPropsOrStringArray]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *JSONSchemaPropsOrStringArrayValueMut) Replace(src die.LocatedAs[JSONSchemaPropsOrStringArray]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaURLValue is the handle of a leaf of type JSONSchemaURL of an immutable die: see
-// [diefields.Value].
-type JSONSchemaURLValue struct{ diefields.ValueBase }
+// [die.Value].
+type JSONSchemaURLValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaURLValue) DieValue(*JSONSchemaURL) {}
 
 // Get returns a copy of the current value.
 func (v *JSONSchemaURLValue) Get() JSONSchemaURL {
-	return diefields.ReadValue(&v.ValueBase).(JSONSchemaURL)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(JSONSchemaURL)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -8215,15 +8246,15 @@ func (v *JSONSchemaURLValue) Lookup() (JSONSchemaURL, bool) { return v.Get(), v.
 // +k8s:deepcopy-gen=false
 
 // JSONSchemaURLValueMut is the handle of a leaf of type JSONSchemaURL of a mutable die: see
-// [diefields.ValueMut].
-type JSONSchemaURLValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type JSONSchemaURLValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONSchemaURLValueMut) DieValue(*JSONSchemaURL) {}
 
 // Get returns a copy of the current value.
 func (v *JSONSchemaURLValueMut) Get() JSONSchemaURL {
-	return diefields.ReadValue(&v.ValueBase).(JSONSchemaURL)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(JSONSchemaURL)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -8231,35 +8262,37 @@ func (v *JSONSchemaURLValueMut) Lookup() (JSONSchemaURL, bool) { return v.Get(),
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *JSONSchemaURLValueMut) DieReadOnly() *JSONSchemaURLValue {
-	return &JSONSchemaURLValue{ValueBase: v.ValueBase}
+	return (*JSONSchemaURLValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *JSONSchemaURLValueMut) DieObserve[F ~func(v *JSONSchemaURLValueMut, c diebase.Change[*JSONSchemaURLValue])](fn F) {
+func (v *JSONSchemaURLValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONSchemaURLValueMut, *JSONSchemaURLValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *JSONSchemaURLValueMut) Set(x JSONSchemaURL) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *JSONSchemaURLValueMut) Set(x JSONSchemaURL) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *JSONSchemaURLValueMut) Replace(src diebase.LocatedAs[JSONSchemaURL]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *JSONSchemaURLValueMut) Replace(src die.LocatedAs[JSONSchemaURL]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JSONValue is the handle of a leaf of type JSON of an immutable die: see
-// [diefields.Value].
-type JSONValue struct{ diefields.ValueBase }
+// [die.Value].
+type JSONValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONValue) DieValue(*JSON) {}
 
 // Get returns a copy of the current value.
-func (v *JSONValue) Get() JSON { return diefields.ReadValue(&v.ValueBase).(JSON) }
+func (v *JSONValue) Get() JSON { return diefields.ReadValue((*diefields.ValueBase)(v)).(JSON) }
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *JSONValue) Lookup() (JSON, bool) { return v.Get(), v.Has() }
@@ -8268,48 +8301,52 @@ func (v *JSONValue) Lookup() (JSON, bool) { return v.Get(), v.Has() }
 // +k8s:deepcopy-gen=false
 
 // JSONValueMut is the handle of a leaf of type JSON of a mutable die: see
-// [diefields.ValueMut].
-type JSONValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type JSONValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JSONValueMut) DieValue(*JSON) {}
 
 // Get returns a copy of the current value.
-func (v *JSONValueMut) Get() JSON { return diefields.ReadValue(&v.ValueBase).(JSON) }
+func (v *JSONValueMut) Get() JSON {
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(JSON)
+}
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *JSONValueMut) Lookup() (JSON, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *JSONValueMut) DieReadOnly() *JSONValue { return &JSONValue{ValueBase: v.ValueBase} }
+func (v *JSONValueMut) DieReadOnly() *JSONValue {
+	return (*JSONValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+}
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *JSONValueMut) DieObserve[F ~func(v *JSONValueMut, c diebase.Change[*JSONValue])](fn F) {
+func (v *JSONValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*JSONValueMut, *JSONValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *JSONValueMut) Set(x JSON) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *JSONValueMut) Set(x JSON) { diefields.SetValue((*diefields.ValueMutBase)(v), &x) }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *JSONValueMut) Replace(src diebase.LocatedAs[JSON]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *JSONValueMut) Replace(src die.LocatedAs[JSON]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ResourceScopeValue is the handle of a leaf of type ResourceScope of an immutable die: see
-// [diefields.Value].
-type ResourceScopeValue struct{ diefields.ValueBase }
+// [die.Value].
+type ResourceScopeValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ResourceScopeValue) DieValue(*ResourceScope) {}
 
 // Get returns a copy of the current value.
 func (v *ResourceScopeValue) Get() ResourceScope {
-	return diefields.ReadValue(&v.ValueBase).(ResourceScope)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(ResourceScope)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -8319,15 +8356,15 @@ func (v *ResourceScopeValue) Lookup() (ResourceScope, bool) { return v.Get(), v.
 // +k8s:deepcopy-gen=false
 
 // ResourceScopeValueMut is the handle of a leaf of type ResourceScope of a mutable die: see
-// [diefields.ValueMut].
-type ResourceScopeValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type ResourceScopeValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ResourceScopeValueMut) DieValue(*ResourceScope) {}
 
 // Get returns a copy of the current value.
 func (v *ResourceScopeValueMut) Get() ResourceScope {
-	return diefields.ReadValue(&v.ValueBase).(ResourceScope)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ResourceScope)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -8335,21 +8372,23 @@ func (v *ResourceScopeValueMut) Lookup() (ResourceScope, bool) { return v.Get(),
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ResourceScopeValueMut) DieReadOnly() *ResourceScopeValue {
-	return &ResourceScopeValue{ValueBase: v.ValueBase}
+	return (*ResourceScopeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ResourceScopeValueMut) DieObserve[F ~func(v *ResourceScopeValueMut, c diebase.Change[*ResourceScopeValue])](fn F) {
+func (v *ResourceScopeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResourceScopeValueMut, *ResourceScopeValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ResourceScopeValueMut) Set(x ResourceScope) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *ResourceScopeValueMut) Set(x ResourceScope) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ResourceScopeValueMut) Replace(src diebase.LocatedAs[ResourceScope]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *ResourceScopeValueMut) Replace(src die.LocatedAs[ResourceScope]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

@@ -27,6 +27,7 @@ import (
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -44,17 +45,13 @@ import (
 //
 // APIGroupDiscoveryDie is immutable: it reads.
 // [APIGroupDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
-type APIGroupDiscoveryDie struct {
-	diebase.DieBase
-}
+type APIGroupDiscoveryDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // APIGroupDiscoveryDieMut is the mutable die of [APIGroupDiscovery]: see [APIGroupDiscoveryDie].
-type APIGroupDiscoveryDieMut struct {
-	diebase.DieMutBase
-}
+type APIGroupDiscoveryDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -68,14 +65,14 @@ func (d *APIGroupDiscoveryDie) DieStamp(fn func(m *APIGroupDiscoveryDieMut)) *AP
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *APIGroupDiscoveryDie) DieStampE[F ~func(m *APIGroupDiscoveryDieMut) error](fn F) (*APIGroupDiscoveryDie, error) {
+func (d *APIGroupDiscoveryDie) DieStampE[T struct{}](fn die.StampFunc[*APIGroupDiscoveryDieMut, T]) (*APIGroupDiscoveryDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *APIGroupDiscoveryDie) DieStampAtomic[F ~func(m *APIGroupDiscoveryDieMut) error](fns ...F) (*APIGroupDiscoveryDie, error) {
+func (d *APIGroupDiscoveryDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*APIGroupDiscoveryDieMut, T]) (*APIGroupDiscoveryDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -193,20 +190,20 @@ func (d *APIGroupDiscoveryDieMut) DieStamp(fn func(m *APIGroupDiscoveryDieMut)) 
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *APIGroupDiscoveryDieMut) DieStampE[F ~func(m *APIGroupDiscoveryDieMut) error](fn F) (*APIGroupDiscoveryDieMut, error) {
+func (d *APIGroupDiscoveryDieMut) DieStampE[T struct{}](fn die.StampFunc[*APIGroupDiscoveryDieMut, T]) (*APIGroupDiscoveryDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *APIGroupDiscoveryDieMut) DieStampAtomic[F ~func(m *APIGroupDiscoveryDieMut) error](fns ...F) (*APIGroupDiscoveryDieMut, error) {
+func (d *APIGroupDiscoveryDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*APIGroupDiscoveryDieMut, T]) (*APIGroupDiscoveryDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *APIGroupDiscoveryDieMut) DieObserve[F ~func(m *APIGroupDiscoveryDieMut, c diebase.Change[*APIGroupDiscoveryDie])](fn F) {
+func (d *APIGroupDiscoveryDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*APIGroupDiscoveryDieMut, *APIGroupDiscoveryDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -214,9 +211,9 @@ func (d *APIGroupDiscoveryDieMut) DieObserve[F ~func(m *APIGroupDiscoveryDieMut,
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *APIGroupDiscoveryDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -352,9 +349,9 @@ var aPIGroupDiscoveryFields = diefields.Table{Of: (*APIGroupDiscovery)(nil), Ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *APIGroupDiscoveryDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &aPIGroupDiscoveryFields, 0)
+func (d *APIGroupDiscoveryDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &aPIGroupDiscoveryFields, 0)
 	return v
 }
 
@@ -362,9 +359,9 @@ func (d *APIGroupDiscoveryDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *APIGroupDiscoveryDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &aPIGroupDiscoveryFields, 1)
+func (d *APIGroupDiscoveryDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &aPIGroupDiscoveryFields, 1)
 	return v
 }
 
@@ -380,7 +377,9 @@ func (d *APIGroupDiscoveryDie) Metadata() *diemetav1.ObjectMetaDie {
 // versions are the versions supported in this group. They are sorted in descending order of preference,
 // with the preferred version being the first entry.
 func (d *APIGroupDiscoveryDie) Versions() *APIVersionDiscoveryListMap {
-	return &APIVersionDiscoveryListMap{ListMapBase: diefields.ListMapOf(d, &aPIGroupDiscoveryFields, 3)}
+	l := new(APIVersionDiscoveryListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &aPIGroupDiscoveryFields, 3)
+	return l
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -388,9 +387,9 @@ func (d *APIGroupDiscoveryDie) Versions() *APIVersionDiscoveryListMap {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *APIGroupDiscoveryDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &aPIGroupDiscoveryFields, 0)
+func (d *APIGroupDiscoveryDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &aPIGroupDiscoveryFields, 0)
 	return v
 }
 
@@ -398,9 +397,9 @@ func (d *APIGroupDiscoveryDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *APIGroupDiscoveryDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &aPIGroupDiscoveryFields, 1)
+func (d *APIGroupDiscoveryDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &aPIGroupDiscoveryFields, 1)
 	return v
 }
 
@@ -416,7 +415,9 @@ func (d *APIGroupDiscoveryDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // versions are the versions supported in this group. They are sorted in descending order of preference,
 // with the preferred version being the first entry.
 func (d *APIGroupDiscoveryDieMut) Versions() *APIVersionDiscoveryListMapMut {
-	return &APIVersionDiscoveryListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &aPIGroupDiscoveryFields, 3)}
+	l := new(APIVersionDiscoveryListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &aPIGroupDiscoveryFields, 3)
+	return l
 }
 
 // APIGroupDiscoveryList is a resource containing a list of APIGroupDiscovery.
@@ -454,17 +455,13 @@ func NewAPIGroupDiscoveryListMut(items ...*APIGroupDiscoveryDieMut) *APIGroupDis
 //
 // APIResourceDiscoveryDie is immutable: it reads.
 // [APIResourceDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
-type APIResourceDiscoveryDie struct {
-	diebase.DieBase
-}
+type APIResourceDiscoveryDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // APIResourceDiscoveryDieMut is the mutable die of [APIResourceDiscovery]: see [APIResourceDiscoveryDie].
-type APIResourceDiscoveryDieMut struct {
-	diebase.DieMutBase
-}
+type APIResourceDiscoveryDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -478,14 +475,14 @@ func (d *APIResourceDiscoveryDie) DieStamp(fn func(m *APIResourceDiscoveryDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *APIResourceDiscoveryDie) DieStampE[F ~func(m *APIResourceDiscoveryDieMut) error](fn F) (*APIResourceDiscoveryDie, error) {
+func (d *APIResourceDiscoveryDie) DieStampE[T struct{}](fn die.StampFunc[*APIResourceDiscoveryDieMut, T]) (*APIResourceDiscoveryDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *APIResourceDiscoveryDie) DieStampAtomic[F ~func(m *APIResourceDiscoveryDieMut) error](fns ...F) (*APIResourceDiscoveryDie, error) {
+func (d *APIResourceDiscoveryDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*APIResourceDiscoveryDieMut, T]) (*APIResourceDiscoveryDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -524,20 +521,20 @@ func (d *APIResourceDiscoveryDieMut) DieStamp(fn func(m *APIResourceDiscoveryDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *APIResourceDiscoveryDieMut) DieStampE[F ~func(m *APIResourceDiscoveryDieMut) error](fn F) (*APIResourceDiscoveryDieMut, error) {
+func (d *APIResourceDiscoveryDieMut) DieStampE[T struct{}](fn die.StampFunc[*APIResourceDiscoveryDieMut, T]) (*APIResourceDiscoveryDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *APIResourceDiscoveryDieMut) DieStampAtomic[F ~func(m *APIResourceDiscoveryDieMut) error](fns ...F) (*APIResourceDiscoveryDieMut, error) {
+func (d *APIResourceDiscoveryDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*APIResourceDiscoveryDieMut, T]) (*APIResourceDiscoveryDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *APIResourceDiscoveryDieMut) DieObserve[F ~func(m *APIResourceDiscoveryDieMut, c diebase.Change[*APIResourceDiscoveryDie])](fn F) {
+func (d *APIResourceDiscoveryDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*APIResourceDiscoveryDieMut, *APIResourceDiscoveryDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -545,9 +542,9 @@ func (d *APIResourceDiscoveryDieMut) DieObserve[F ~func(m *APIResourceDiscoveryD
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *APIResourceDiscoveryDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -604,9 +601,9 @@ var aPIResourceDiscoveryFields = diefields.Table{Of: (*APIResourceDiscovery)(nil
 // for this resource across all versions in the API group.
 // Resources with non-empty groups are located at /apis/<APIGroupDiscovery.objectMeta.name>/<APIVersionDiscovery.version>/<APIResourceDiscovery.Resource>
 // Resources with empty groups are located at /api/v1/<APIResourceDiscovery.Resource>
-func (d *APIResourceDiscoveryDie) Resource() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 0)
+func (d *APIResourceDiscoveryDie) Resource() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &aPIResourceDiscoveryFields, 0)
 	return v
 }
 
@@ -620,7 +617,7 @@ func (d *APIResourceDiscoveryDie) ResponseKind() *diemetav1.GroupVersionKindDie 
 // scope indicates the scope of a resource, either Cluster or Namespaced
 func (d *APIResourceDiscoveryDie) Scope() *ResourceScopeValue {
 	v := new(ResourceScopeValue)
-	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &aPIResourceDiscoveryFields, 2)
 	return v
 }
 
@@ -628,42 +625,50 @@ func (d *APIResourceDiscoveryDie) Scope() *ResourceScopeValue {
 // For many clients the singular form of the resource will be more understandable to users reading messages and should be used when integrating the name of the resource into a sentence.
 // The command line tool kubectl, for example, allows use of the singular resource name in place of plurals.
 // The singular form of a resource should always be an optional element - when in doubt use the canonical resource name.
-func (d *APIResourceDiscoveryDie) SingularResource() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 3)
+func (d *APIResourceDiscoveryDie) SingularResource() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &aPIResourceDiscoveryFields, 3)
 	return v
 }
 
 // verbs is a list of supported API operation types (this includes
 // but is not limited to get, list, watch, create, update, patch,
 // delete, deletecollection, and proxy).
-func (d *APIResourceDiscoveryDie) Verbs() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &aPIResourceDiscoveryFields, 4)}
+func (d *APIResourceDiscoveryDie) Verbs() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &aPIResourceDiscoveryFields, 4)
+	return l
 }
 
 // shortNames is a list of suggested short names of the resource.
-func (d *APIResourceDiscoveryDie) ShortNames() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &aPIResourceDiscoveryFields, 5)}
+func (d *APIResourceDiscoveryDie) ShortNames() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &aPIResourceDiscoveryFields, 5)
+	return l
 }
 
 // categories is a list of the grouped resources this resource belongs to (e.g. 'all').
 // Clients may use this to simplify acting on multiple resource types at once.
-func (d *APIResourceDiscoveryDie) Categories() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &aPIResourceDiscoveryFields, 6)}
+func (d *APIResourceDiscoveryDie) Categories() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &aPIResourceDiscoveryFields, 6)
+	return l
 }
 
 // subresources is a list of subresources provided by this resource. Subresources are located at /apis/<APIGroupDiscovery.objectMeta.name>/<APIVersionDiscovery.version>/<APIResourceDiscovery.Resource>/name-of-instance/<APIResourceDiscovery.subresources[i].subresource>
 func (d *APIResourceDiscoveryDie) Subresources() *APISubresourceDiscoveryListMap {
-	return &APISubresourceDiscoveryListMap{ListMapBase: diefields.ListMapOf(d, &aPIResourceDiscoveryFields, 7)}
+	l := new(APISubresourceDiscoveryListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &aPIResourceDiscoveryFields, 7)
+	return l
 }
 
 // resource is the plural name of the resource.  This is used in the URL path and is the unique identifier
 // for this resource across all versions in the API group.
 // Resources with non-empty groups are located at /apis/<APIGroupDiscovery.objectMeta.name>/<APIVersionDiscovery.version>/<APIResourceDiscovery.Resource>
 // Resources with empty groups are located at /api/v1/<APIResourceDiscovery.Resource>
-func (d *APIResourceDiscoveryDieMut) Resource() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 0)
+func (d *APIResourceDiscoveryDieMut) Resource() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &aPIResourceDiscoveryFields, 0)
 	return v
 }
 
@@ -677,7 +682,7 @@ func (d *APIResourceDiscoveryDieMut) ResponseKind() *diemetav1.GroupVersionKindD
 // scope indicates the scope of a resource, either Cluster or Namespaced
 func (d *APIResourceDiscoveryDieMut) Scope() *ResourceScopeValueMut {
 	v := new(ResourceScopeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &aPIResourceDiscoveryFields, 2)
 	return v
 }
 
@@ -685,33 +690,41 @@ func (d *APIResourceDiscoveryDieMut) Scope() *ResourceScopeValueMut {
 // For many clients the singular form of the resource will be more understandable to users reading messages and should be used when integrating the name of the resource into a sentence.
 // The command line tool kubectl, for example, allows use of the singular resource name in place of plurals.
 // The singular form of a resource should always be an optional element - when in doubt use the canonical resource name.
-func (d *APIResourceDiscoveryDieMut) SingularResource() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 3)
+func (d *APIResourceDiscoveryDieMut) SingularResource() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &aPIResourceDiscoveryFields, 3)
 	return v
 }
 
 // verbs is a list of supported API operation types (this includes
 // but is not limited to get, list, watch, create, update, patch,
 // delete, deletecollection, and proxy).
-func (d *APIResourceDiscoveryDieMut) Verbs() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &aPIResourceDiscoveryFields, 4)}
+func (d *APIResourceDiscoveryDieMut) Verbs() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &aPIResourceDiscoveryFields, 4)
+	return l
 }
 
 // shortNames is a list of suggested short names of the resource.
-func (d *APIResourceDiscoveryDieMut) ShortNames() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &aPIResourceDiscoveryFields, 5)}
+func (d *APIResourceDiscoveryDieMut) ShortNames() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &aPIResourceDiscoveryFields, 5)
+	return l
 }
 
 // categories is a list of the grouped resources this resource belongs to (e.g. 'all').
 // Clients may use this to simplify acting on multiple resource types at once.
-func (d *APIResourceDiscoveryDieMut) Categories() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &aPIResourceDiscoveryFields, 6)}
+func (d *APIResourceDiscoveryDieMut) Categories() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &aPIResourceDiscoveryFields, 6)
+	return l
 }
 
 // subresources is a list of subresources provided by this resource. Subresources are located at /apis/<APIGroupDiscovery.objectMeta.name>/<APIVersionDiscovery.version>/<APIResourceDiscovery.Resource>/name-of-instance/<APIResourceDiscovery.subresources[i].subresource>
 func (d *APIResourceDiscoveryDieMut) Subresources() *APISubresourceDiscoveryListMapMut {
-	return &APISubresourceDiscoveryListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &aPIResourceDiscoveryFields, 7)}
+	l := new(APISubresourceDiscoveryListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &aPIResourceDiscoveryFields, 7)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -721,17 +734,13 @@ func (d *APIResourceDiscoveryDieMut) Subresources() *APISubresourceDiscoveryList
 //
 // APISubresourceDiscoveryDie is immutable: it reads.
 // [APISubresourceDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
-type APISubresourceDiscoveryDie struct {
-	diebase.DieBase
-}
+type APISubresourceDiscoveryDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // APISubresourceDiscoveryDieMut is the mutable die of [APISubresourceDiscovery]: see [APISubresourceDiscoveryDie].
-type APISubresourceDiscoveryDieMut struct {
-	diebase.DieMutBase
-}
+type APISubresourceDiscoveryDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -745,14 +754,14 @@ func (d *APISubresourceDiscoveryDie) DieStamp(fn func(m *APISubresourceDiscovery
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *APISubresourceDiscoveryDie) DieStampE[F ~func(m *APISubresourceDiscoveryDieMut) error](fn F) (*APISubresourceDiscoveryDie, error) {
+func (d *APISubresourceDiscoveryDie) DieStampE[T struct{}](fn die.StampFunc[*APISubresourceDiscoveryDieMut, T]) (*APISubresourceDiscoveryDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *APISubresourceDiscoveryDie) DieStampAtomic[F ~func(m *APISubresourceDiscoveryDieMut) error](fns ...F) (*APISubresourceDiscoveryDie, error) {
+func (d *APISubresourceDiscoveryDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*APISubresourceDiscoveryDieMut, T]) (*APISubresourceDiscoveryDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -795,20 +804,20 @@ func (d *APISubresourceDiscoveryDieMut) DieStamp(fn func(m *APISubresourceDiscov
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *APISubresourceDiscoveryDieMut) DieStampE[F ~func(m *APISubresourceDiscoveryDieMut) error](fn F) (*APISubresourceDiscoveryDieMut, error) {
+func (d *APISubresourceDiscoveryDieMut) DieStampE[T struct{}](fn die.StampFunc[*APISubresourceDiscoveryDieMut, T]) (*APISubresourceDiscoveryDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *APISubresourceDiscoveryDieMut) DieStampAtomic[F ~func(m *APISubresourceDiscoveryDieMut) error](fns ...F) (*APISubresourceDiscoveryDieMut, error) {
+func (d *APISubresourceDiscoveryDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*APISubresourceDiscoveryDieMut, T]) (*APISubresourceDiscoveryDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *APISubresourceDiscoveryDieMut) DieObserve[F ~func(m *APISubresourceDiscoveryDieMut, c diebase.Change[*APISubresourceDiscoveryDie])](fn F) {
+func (d *APISubresourceDiscoveryDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*APISubresourceDiscoveryDieMut, *APISubresourceDiscoveryDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -816,9 +825,9 @@ func (d *APISubresourceDiscoveryDieMut) DieObserve[F ~func(m *APISubresourceDisc
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *APISubresourceDiscoveryDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -869,9 +878,9 @@ var aPISubresourceDiscoveryFields = diefields.Table{Of: (*APISubresourceDiscover
 
 // subresource is the name of the subresource.  This is used in the URL path and is the unique identifier
 // for this resource across all versions.
-func (d *APISubresourceDiscoveryDie) Subresource() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &aPISubresourceDiscoveryFields, 0)
+func (d *APISubresourceDiscoveryDie) Subresource() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &aPISubresourceDiscoveryFields, 0)
 	return v
 }
 
@@ -886,7 +895,9 @@ func (d *APISubresourceDiscoveryDie) ResponseKind() *diemetav1.GroupVersionKindD
 // custom negotiation schemes. The list may not be exhaustive for
 // all operations.
 func (d *APISubresourceDiscoveryDie) AcceptedTypes() *GroupVersionKindListMap {
-	return &GroupVersionKindListMap{ListMapBase: diefields.ListMapOf(d, &aPISubresourceDiscoveryFields, 2)}
+	l := new(GroupVersionKindListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &aPISubresourceDiscoveryFields, 2)
+	return l
 }
 
 // verbs is a list of supported API operation types (this includes
@@ -895,15 +906,17 @@ func (d *APISubresourceDiscoveryDie) AcceptedTypes() *GroupVersionKindListMap {
 // custom verbs outside the standard Kubernetes verb set. Clients
 // should expect the behavior of standard verbs to align with
 // Kubernetes interaction conventions.
-func (d *APISubresourceDiscoveryDie) Verbs() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &aPISubresourceDiscoveryFields, 3)}
+func (d *APISubresourceDiscoveryDie) Verbs() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &aPISubresourceDiscoveryFields, 3)
+	return l
 }
 
 // subresource is the name of the subresource.  This is used in the URL path and is the unique identifier
 // for this resource across all versions.
-func (d *APISubresourceDiscoveryDieMut) Subresource() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &aPISubresourceDiscoveryFields, 0)
+func (d *APISubresourceDiscoveryDieMut) Subresource() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &aPISubresourceDiscoveryFields, 0)
 	return v
 }
 
@@ -918,7 +931,9 @@ func (d *APISubresourceDiscoveryDieMut) ResponseKind() *diemetav1.GroupVersionKi
 // custom negotiation schemes. The list may not be exhaustive for
 // all operations.
 func (d *APISubresourceDiscoveryDieMut) AcceptedTypes() *GroupVersionKindListMapMut {
-	return &GroupVersionKindListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &aPISubresourceDiscoveryFields, 2)}
+	l := new(GroupVersionKindListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &aPISubresourceDiscoveryFields, 2)
+	return l
 }
 
 // verbs is a list of supported API operation types (this includes
@@ -927,8 +942,10 @@ func (d *APISubresourceDiscoveryDieMut) AcceptedTypes() *GroupVersionKindListMap
 // custom verbs outside the standard Kubernetes verb set. Clients
 // should expect the behavior of standard verbs to align with
 // Kubernetes interaction conventions.
-func (d *APISubresourceDiscoveryDieMut) Verbs() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &aPISubresourceDiscoveryFields, 3)}
+func (d *APISubresourceDiscoveryDieMut) Verbs() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &aPISubresourceDiscoveryFields, 3)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -938,17 +955,13 @@ func (d *APISubresourceDiscoveryDieMut) Verbs() *diefields.StringItemsMut {
 //
 // APIVersionDiscoveryDie is immutable: it reads.
 // [APIVersionDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
-type APIVersionDiscoveryDie struct {
-	diebase.DieBase
-}
+type APIVersionDiscoveryDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // APIVersionDiscoveryDieMut is the mutable die of [APIVersionDiscovery]: see [APIVersionDiscoveryDie].
-type APIVersionDiscoveryDieMut struct {
-	diebase.DieMutBase
-}
+type APIVersionDiscoveryDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -962,14 +975,14 @@ func (d *APIVersionDiscoveryDie) DieStamp(fn func(m *APIVersionDiscoveryDieMut))
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *APIVersionDiscoveryDie) DieStampE[F ~func(m *APIVersionDiscoveryDieMut) error](fn F) (*APIVersionDiscoveryDie, error) {
+func (d *APIVersionDiscoveryDie) DieStampE[T struct{}](fn die.StampFunc[*APIVersionDiscoveryDieMut, T]) (*APIVersionDiscoveryDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *APIVersionDiscoveryDie) DieStampAtomic[F ~func(m *APIVersionDiscoveryDieMut) error](fns ...F) (*APIVersionDiscoveryDie, error) {
+func (d *APIVersionDiscoveryDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*APIVersionDiscoveryDieMut, T]) (*APIVersionDiscoveryDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1008,20 +1021,20 @@ func (d *APIVersionDiscoveryDieMut) DieStamp(fn func(m *APIVersionDiscoveryDieMu
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *APIVersionDiscoveryDieMut) DieStampE[F ~func(m *APIVersionDiscoveryDieMut) error](fn F) (*APIVersionDiscoveryDieMut, error) {
+func (d *APIVersionDiscoveryDieMut) DieStampE[T struct{}](fn die.StampFunc[*APIVersionDiscoveryDieMut, T]) (*APIVersionDiscoveryDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *APIVersionDiscoveryDieMut) DieStampAtomic[F ~func(m *APIVersionDiscoveryDieMut) error](fns ...F) (*APIVersionDiscoveryDieMut, error) {
+func (d *APIVersionDiscoveryDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*APIVersionDiscoveryDieMut, T]) (*APIVersionDiscoveryDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *APIVersionDiscoveryDieMut) DieObserve[F ~func(m *APIVersionDiscoveryDieMut, c diebase.Change[*APIVersionDiscoveryDie])](fn F) {
+func (d *APIVersionDiscoveryDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*APIVersionDiscoveryDieMut, *APIVersionDiscoveryDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1029,9 +1042,9 @@ func (d *APIVersionDiscoveryDieMut) DieObserve[F ~func(m *APIVersionDiscoveryDie
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *APIVersionDiscoveryDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1080,15 +1093,17 @@ var aPIVersionDiscoveryFields = diefields.Table{Of: (*APIVersionDiscovery)(nil),
 }}
 
 // version is the name of the version within a group version.
-func (d *APIVersionDiscoveryDie) Version() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &aPIVersionDiscoveryFields, 0)
+func (d *APIVersionDiscoveryDie) Version() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &aPIVersionDiscoveryFields, 0)
 	return v
 }
 
 // resources is a list of APIResourceDiscovery objects for the corresponding group version.
 func (d *APIVersionDiscoveryDie) Resources() *APIResourceDiscoveryListMap {
-	return &APIResourceDiscoveryListMap{ListMapBase: diefields.ListMapOf(d, &aPIVersionDiscoveryFields, 1)}
+	l := new(APIResourceDiscoveryListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &aPIVersionDiscoveryFields, 1)
+	return l
 }
 
 // freshness marks whether a group version's discovery document is up to date.
@@ -1100,20 +1115,22 @@ func (d *APIVersionDiscoveryDie) Resources() *APIResourceDiscoveryListMap {
 // performing an operation should not use the aggregated document
 func (d *APIVersionDiscoveryDie) Freshness() *DiscoveryFreshnessValue {
 	v := new(DiscoveryFreshnessValue)
-	diefields.LocateField(&v.ValueBase, d, &aPIVersionDiscoveryFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &aPIVersionDiscoveryFields, 2)
 	return v
 }
 
 // version is the name of the version within a group version.
-func (d *APIVersionDiscoveryDieMut) Version() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &aPIVersionDiscoveryFields, 0)
+func (d *APIVersionDiscoveryDieMut) Version() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &aPIVersionDiscoveryFields, 0)
 	return v
 }
 
 // resources is a list of APIResourceDiscovery objects for the corresponding group version.
 func (d *APIVersionDiscoveryDieMut) Resources() *APIResourceDiscoveryListMapMut {
-	return &APIResourceDiscoveryListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &aPIVersionDiscoveryFields, 1)}
+	l := new(APIResourceDiscoveryListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &aPIVersionDiscoveryFields, 1)
+	return l
 }
 
 // freshness marks whether a group version's discovery document is up to date.
@@ -1125,7 +1142,7 @@ func (d *APIVersionDiscoveryDieMut) Resources() *APIResourceDiscoveryListMapMut 
 // performing an operation should not use the aggregated document
 func (d *APIVersionDiscoveryDieMut) Freshness() *DiscoveryFreshnessValueMut {
 	v := new(DiscoveryFreshnessValueMut)
-	diefields.LocateField(&v.ValueBase, d, &aPIVersionDiscoveryFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &aPIVersionDiscoveryFields, 2)
 	return v
 }
 
@@ -1176,26 +1193,28 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // APIResourceDiscoveryListMap is the list map of an immutable die's APIResourceDiscovery elements, keyed
-// by resource: see [diefields.ListMap].
-type APIResourceDiscoveryListMap struct{ diefields.ListMapBase }
+// by resource: see [die.ListMap].
+type APIResourceDiscoveryListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*APIResourceDiscoveryListMap) DieValue(*[]APIResourceDiscovery) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *APIResourceDiscoveryListMap) Get() []APIResourceDiscovery {
-	return diefields.ListMapValue(&l.ListMapBase).([]APIResourceDiscovery)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]APIResourceDiscovery)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *APIResourceDiscoveryListMap) At(k string) *APIResourceDiscoveryDie {
 	d := new(APIResourceDiscoveryDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *APIResourceDiscoveryListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+func (l *APIResourceDiscoveryListMap) Has(k string) bool {
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
 func (l *APIResourceDiscoveryListMap) Lookup(k string) (*APIResourceDiscoveryDie, bool) {
@@ -1204,7 +1223,7 @@ func (l *APIResourceDiscoveryListMap) Lookup(k string) (*APIResourceDiscoveryDie
 
 // Keys returns the element keys, in list order.
 func (l *APIResourceDiscoveryListMap) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]APIResourceDiscovery)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]APIResourceDiscovery)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Resource
@@ -1224,71 +1243,71 @@ func (l *APIResourceDiscoveryListMap) All() iter.Seq2[string, *APIResourceDiscov
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *APIResourceDiscoveryListMap) AtEach() *APIResourceDiscoveryDie {
 	d := new(APIResourceDiscoveryDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *APIResourceDiscoveryListMap) Map[R any](fn func(*APIResourceDiscoveryDie) R) []R {
+func (l *APIResourceDiscoveryListMap) Map[R any](fn func(a *APIResourceDiscoveryDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *APIResourceDiscoveryDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *APIResourceDiscoveryListMap) Reduce[A any](initial A, fn func(A, *APIResourceDiscoveryDie) A) A {
+func (l *APIResourceDiscoveryListMap) Reduce[A any](initial A, fn func(acc A, a *APIResourceDiscoveryDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *APIResourceDiscoveryDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *APIResourceDiscoveryListMap) Filter[B ~bool](fn func(*APIResourceDiscoveryDie) B) iter.Seq2[string, *APIResourceDiscoveryDie] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *APIResourceDiscoveryDie) B { return fn(e) })
+func (l *APIResourceDiscoveryListMap) Filter[T struct{}](fn die.ElemPredicate[*APIResourceDiscoveryDie, T]) iter.Seq2[string, *APIResourceDiscoveryDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *APIResourceDiscoveryDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *APIResourceDiscoveryListMap) Find[B ~bool](fn func(*APIResourceDiscoveryDie) B) (*APIResourceDiscoveryDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APIResourceDiscoveryDie) B { return fn(e) })
+func (l *APIResourceDiscoveryListMap) Find[T struct{}](fn die.ElemPredicate[*APIResourceDiscoveryDie, T]) (*APIResourceDiscoveryDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APIResourceDiscoveryDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *APIResourceDiscoveryListMap) Any[B ~bool](fn func(*APIResourceDiscoveryDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *APIResourceDiscoveryDie) B { return fn(e) })
+func (l *APIResourceDiscoveryListMap) Any[T struct{}](fn die.ElemPredicate[*APIResourceDiscoveryDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *APIResourceDiscoveryDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *APIResourceDiscoveryListMap) Every[B ~bool](fn func(*APIResourceDiscoveryDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *APIResourceDiscoveryDie) B { return fn(e) })
+func (l *APIResourceDiscoveryListMap) Every[T struct{}](fn die.ElemPredicate[*APIResourceDiscoveryDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *APIResourceDiscoveryDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // APIResourceDiscoveryListMapMut is the list map of a mutable die's APIResourceDiscovery elements, keyed
-// by resource: see [diefields.ListMapMut].
-type APIResourceDiscoveryListMapMut struct{ diefields.ListMapMutBase }
+// by resource: see [die.ListMapMut].
+type APIResourceDiscoveryListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*APIResourceDiscoveryListMapMut) DieValue(*[]APIResourceDiscovery) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *APIResourceDiscoveryListMapMut) Get() []APIResourceDiscovery {
-	return diefields.ListMapValue(&l.ListMapBase).([]APIResourceDiscovery)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]APIResourceDiscovery)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *APIResourceDiscoveryListMapMut) At(k string) *APIResourceDiscoveryDieMut {
 	d := new(APIResourceDiscoveryDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *APIResourceDiscoveryListMapMut) Has(k string) bool {
-	return diefields.HasKey(&l.ListMapBase, k)
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -1298,7 +1317,7 @@ func (l *APIResourceDiscoveryListMapMut) Lookup(k string) (*APIResourceDiscovery
 
 // Keys returns the element keys, in list order.
 func (l *APIResourceDiscoveryListMapMut) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]APIResourceDiscovery)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]APIResourceDiscovery)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Resource
@@ -1318,96 +1337,98 @@ func (l *APIResourceDiscoveryListMapMut) All() iter.Seq2[string, *APIResourceDis
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *APIResourceDiscoveryListMapMut) AtEach() *APIResourceDiscoveryDieMut {
 	d := new(APIResourceDiscoveryDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *APIResourceDiscoveryListMapMut) Map[R any](fn func(*APIResourceDiscoveryDieMut) R) []R {
+func (l *APIResourceDiscoveryListMapMut) Map[R any](fn func(a *APIResourceDiscoveryDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *APIResourceDiscoveryDieMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *APIResourceDiscoveryListMapMut) Reduce[A any](initial A, fn func(A, *APIResourceDiscoveryDieMut) A) A {
+func (l *APIResourceDiscoveryListMapMut) Reduce[A any](initial A, fn func(acc A, a *APIResourceDiscoveryDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *APIResourceDiscoveryDieMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *APIResourceDiscoveryListMapMut) Filter[B ~bool](fn func(*APIResourceDiscoveryDieMut) B) iter.Seq2[string, *APIResourceDiscoveryDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *APIResourceDiscoveryDieMut) B { return fn(e) })
+func (l *APIResourceDiscoveryListMapMut) Filter[T struct{}](fn die.ElemPredicate[*APIResourceDiscoveryDieMut, T]) iter.Seq2[string, *APIResourceDiscoveryDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *APIResourceDiscoveryDieMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *APIResourceDiscoveryListMapMut) Find[B ~bool](fn func(*APIResourceDiscoveryDieMut) B) (*APIResourceDiscoveryDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APIResourceDiscoveryDieMut) B { return fn(e) })
+func (l *APIResourceDiscoveryListMapMut) Find[T struct{}](fn die.ElemPredicate[*APIResourceDiscoveryDieMut, T]) (*APIResourceDiscoveryDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APIResourceDiscoveryDieMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *APIResourceDiscoveryListMapMut) Any[B ~bool](fn func(*APIResourceDiscoveryDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *APIResourceDiscoveryDieMut) B { return fn(e) })
+func (l *APIResourceDiscoveryListMapMut) Any[T struct{}](fn die.ElemPredicate[*APIResourceDiscoveryDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *APIResourceDiscoveryDieMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *APIResourceDiscoveryListMapMut) Every[B ~bool](fn func(*APIResourceDiscoveryDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *APIResourceDiscoveryDieMut) B { return fn(e) })
+func (l *APIResourceDiscoveryListMapMut) Every[T struct{}](fn die.ElemPredicate[*APIResourceDiscoveryDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *APIResourceDiscoveryDieMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *APIResourceDiscoveryListMapMut) DieReadOnly() *APIResourceDiscoveryListMap {
-	return &APIResourceDiscoveryListMap{ListMapBase: l.ListMapBase}
+	return (*APIResourceDiscoveryListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *APIResourceDiscoveryListMapMut) DieObserve[F ~func(l *APIResourceDiscoveryListMapMut, c diebase.Change[*APIResourceDiscoveryListMap])](fn F) {
+func (l *APIResourceDiscoveryListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*APIResourceDiscoveryListMapMut, *APIResourceDiscoveryListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
-func (l *APIResourceDiscoveryListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+func (l *APIResourceDiscoveryListMapMut) Remove(k string) {
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+}
 
 // Set sets the element with c's key to a copy of c, as intent.
 func (l *APIResourceDiscoveryListMapMut) Set(c APIResourceDiscovery) {
-	diefields.SetByKey(&l.ListMapMutBase, &c)
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *APIResourceDiscoveryListMapMut) Replace(src diebase.LocatedAs[[]APIResourceDiscovery]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *APIResourceDiscoveryListMapMut) Replace(src die.LocatedAs[[]APIResourceDiscovery]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // APISubresourceDiscoveryListMap is the list map of an immutable die's APISubresourceDiscovery elements, keyed
-// by subresource: see [diefields.ListMap].
-type APISubresourceDiscoveryListMap struct{ diefields.ListMapBase }
+// by subresource: see [die.ListMap].
+type APISubresourceDiscoveryListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*APISubresourceDiscoveryListMap) DieValue(*[]APISubresourceDiscovery) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *APISubresourceDiscoveryListMap) Get() []APISubresourceDiscovery {
-	return diefields.ListMapValue(&l.ListMapBase).([]APISubresourceDiscovery)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]APISubresourceDiscovery)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *APISubresourceDiscoveryListMap) At(k string) *APISubresourceDiscoveryDie {
 	d := new(APISubresourceDiscoveryDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *APISubresourceDiscoveryListMap) Has(k string) bool {
-	return diefields.HasKey(&l.ListMapBase, k)
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -1417,7 +1438,7 @@ func (l *APISubresourceDiscoveryListMap) Lookup(k string) (*APISubresourceDiscov
 
 // Keys returns the element keys, in list order.
 func (l *APISubresourceDiscoveryListMap) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]APISubresourceDiscovery)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]APISubresourceDiscovery)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Subresource
@@ -1437,71 +1458,71 @@ func (l *APISubresourceDiscoveryListMap) All() iter.Seq2[string, *APISubresource
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *APISubresourceDiscoveryListMap) AtEach() *APISubresourceDiscoveryDie {
 	d := new(APISubresourceDiscoveryDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *APISubresourceDiscoveryListMap) Map[R any](fn func(*APISubresourceDiscoveryDie) R) []R {
+func (l *APISubresourceDiscoveryListMap) Map[R any](fn func(a *APISubresourceDiscoveryDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *APISubresourceDiscoveryListMap) Reduce[A any](initial A, fn func(A, *APISubresourceDiscoveryDie) A) A {
+func (l *APISubresourceDiscoveryListMap) Reduce[A any](initial A, fn func(acc A, a *APISubresourceDiscoveryDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *APISubresourceDiscoveryDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *APISubresourceDiscoveryListMap) Filter[B ~bool](fn func(*APISubresourceDiscoveryDie) B) iter.Seq2[string, *APISubresourceDiscoveryDie] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDie) B { return fn(e) })
+func (l *APISubresourceDiscoveryListMap) Filter[T struct{}](fn die.ElemPredicate[*APISubresourceDiscoveryDie, T]) iter.Seq2[string, *APISubresourceDiscoveryDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *APISubresourceDiscoveryListMap) Find[B ~bool](fn func(*APISubresourceDiscoveryDie) B) (*APISubresourceDiscoveryDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDie) B { return fn(e) })
+func (l *APISubresourceDiscoveryListMap) Find[T struct{}](fn die.ElemPredicate[*APISubresourceDiscoveryDie, T]) (*APISubresourceDiscoveryDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *APISubresourceDiscoveryListMap) Any[B ~bool](fn func(*APISubresourceDiscoveryDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *APISubresourceDiscoveryDie) B { return fn(e) })
+func (l *APISubresourceDiscoveryListMap) Any[T struct{}](fn die.ElemPredicate[*APISubresourceDiscoveryDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *APISubresourceDiscoveryDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *APISubresourceDiscoveryListMap) Every[B ~bool](fn func(*APISubresourceDiscoveryDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *APISubresourceDiscoveryDie) B { return fn(e) })
+func (l *APISubresourceDiscoveryListMap) Every[T struct{}](fn die.ElemPredicate[*APISubresourceDiscoveryDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *APISubresourceDiscoveryDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // APISubresourceDiscoveryListMapMut is the list map of a mutable die's APISubresourceDiscovery elements, keyed
-// by subresource: see [diefields.ListMapMut].
-type APISubresourceDiscoveryListMapMut struct{ diefields.ListMapMutBase }
+// by subresource: see [die.ListMapMut].
+type APISubresourceDiscoveryListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*APISubresourceDiscoveryListMapMut) DieValue(*[]APISubresourceDiscovery) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *APISubresourceDiscoveryListMapMut) Get() []APISubresourceDiscovery {
-	return diefields.ListMapValue(&l.ListMapBase).([]APISubresourceDiscovery)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]APISubresourceDiscovery)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *APISubresourceDiscoveryListMapMut) At(k string) *APISubresourceDiscoveryDieMut {
 	d := new(APISubresourceDiscoveryDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *APISubresourceDiscoveryListMapMut) Has(k string) bool {
-	return diefields.HasKey(&l.ListMapBase, k)
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -1511,7 +1532,7 @@ func (l *APISubresourceDiscoveryListMapMut) Lookup(k string) (*APISubresourceDis
 
 // Keys returns the element keys, in list order.
 func (l *APISubresourceDiscoveryListMapMut) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]APISubresourceDiscovery)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]APISubresourceDiscovery)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Subresource
@@ -1531,97 +1552,99 @@ func (l *APISubresourceDiscoveryListMapMut) All() iter.Seq2[string, *APISubresou
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *APISubresourceDiscoveryListMapMut) AtEach() *APISubresourceDiscoveryDieMut {
 	d := new(APISubresourceDiscoveryDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *APISubresourceDiscoveryListMapMut) Map[R any](fn func(*APISubresourceDiscoveryDieMut) R) []R {
+func (l *APISubresourceDiscoveryListMapMut) Map[R any](fn func(a *APISubresourceDiscoveryDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDieMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *APISubresourceDiscoveryListMapMut) Reduce[A any](initial A, fn func(A, *APISubresourceDiscoveryDieMut) A) A {
+func (l *APISubresourceDiscoveryListMapMut) Reduce[A any](initial A, fn func(acc A, a *APISubresourceDiscoveryDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *APISubresourceDiscoveryDieMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *APISubresourceDiscoveryListMapMut) Filter[B ~bool](fn func(*APISubresourceDiscoveryDieMut) B) iter.Seq2[string, *APISubresourceDiscoveryDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDieMut) B { return fn(e) })
+func (l *APISubresourceDiscoveryListMapMut) Filter[T struct{}](fn die.ElemPredicate[*APISubresourceDiscoveryDieMut, T]) iter.Seq2[string, *APISubresourceDiscoveryDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDieMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *APISubresourceDiscoveryListMapMut) Find[B ~bool](fn func(*APISubresourceDiscoveryDieMut) B) (*APISubresourceDiscoveryDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDieMut) B { return fn(e) })
+func (l *APISubresourceDiscoveryListMapMut) Find[T struct{}](fn die.ElemPredicate[*APISubresourceDiscoveryDieMut, T]) (*APISubresourceDiscoveryDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDieMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *APISubresourceDiscoveryListMapMut) Any[B ~bool](fn func(*APISubresourceDiscoveryDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *APISubresourceDiscoveryDieMut) B { return fn(e) })
+func (l *APISubresourceDiscoveryListMapMut) Any[T struct{}](fn die.ElemPredicate[*APISubresourceDiscoveryDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *APISubresourceDiscoveryDieMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *APISubresourceDiscoveryListMapMut) Every[B ~bool](fn func(*APISubresourceDiscoveryDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *APISubresourceDiscoveryDieMut) B { return fn(e) })
+func (l *APISubresourceDiscoveryListMapMut) Every[T struct{}](fn die.ElemPredicate[*APISubresourceDiscoveryDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *APISubresourceDiscoveryDieMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *APISubresourceDiscoveryListMapMut) DieReadOnly() *APISubresourceDiscoveryListMap {
-	return &APISubresourceDiscoveryListMap{ListMapBase: l.ListMapBase}
+	return (*APISubresourceDiscoveryListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *APISubresourceDiscoveryListMapMut) DieObserve[F ~func(l *APISubresourceDiscoveryListMapMut, c diebase.Change[*APISubresourceDiscoveryListMap])](fn F) {
+func (l *APISubresourceDiscoveryListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*APISubresourceDiscoveryListMapMut, *APISubresourceDiscoveryListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
 func (l *APISubresourceDiscoveryListMapMut) Remove(k string) {
-	diefields.RemoveKey(&l.ListMapMutBase, k)
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
 }
 
 // Set sets the element with c's key to a copy of c, as intent.
 func (l *APISubresourceDiscoveryListMapMut) Set(c APISubresourceDiscovery) {
-	diefields.SetByKey(&l.ListMapMutBase, &c)
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *APISubresourceDiscoveryListMapMut) Replace(src diebase.LocatedAs[[]APISubresourceDiscovery]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *APISubresourceDiscoveryListMapMut) Replace(src die.LocatedAs[[]APISubresourceDiscovery]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // APIVersionDiscoveryListMap is the list map of an immutable die's APIVersionDiscovery elements, keyed
-// by version: see [diefields.ListMap].
-type APIVersionDiscoveryListMap struct{ diefields.ListMapBase }
+// by version: see [die.ListMap].
+type APIVersionDiscoveryListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*APIVersionDiscoveryListMap) DieValue(*[]APIVersionDiscovery) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *APIVersionDiscoveryListMap) Get() []APIVersionDiscovery {
-	return diefields.ListMapValue(&l.ListMapBase).([]APIVersionDiscovery)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]APIVersionDiscovery)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *APIVersionDiscoveryListMap) At(k string) *APIVersionDiscoveryDie {
 	d := new(APIVersionDiscoveryDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *APIVersionDiscoveryListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+func (l *APIVersionDiscoveryListMap) Has(k string) bool {
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
 func (l *APIVersionDiscoveryListMap) Lookup(k string) (*APIVersionDiscoveryDie, bool) {
@@ -1630,7 +1653,7 @@ func (l *APIVersionDiscoveryListMap) Lookup(k string) (*APIVersionDiscoveryDie, 
 
 // Keys returns the element keys, in list order.
 func (l *APIVersionDiscoveryListMap) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]APIVersionDiscovery)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]APIVersionDiscovery)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Version
@@ -1650,71 +1673,71 @@ func (l *APIVersionDiscoveryListMap) All() iter.Seq2[string, *APIVersionDiscover
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *APIVersionDiscoveryListMap) AtEach() *APIVersionDiscoveryDie {
 	d := new(APIVersionDiscoveryDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *APIVersionDiscoveryListMap) Map[R any](fn func(*APIVersionDiscoveryDie) R) []R {
+func (l *APIVersionDiscoveryListMap) Map[R any](fn func(a *APIVersionDiscoveryDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *APIVersionDiscoveryDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *APIVersionDiscoveryListMap) Reduce[A any](initial A, fn func(A, *APIVersionDiscoveryDie) A) A {
+func (l *APIVersionDiscoveryListMap) Reduce[A any](initial A, fn func(acc A, a *APIVersionDiscoveryDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *APIVersionDiscoveryDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *APIVersionDiscoveryListMap) Filter[B ~bool](fn func(*APIVersionDiscoveryDie) B) iter.Seq2[string, *APIVersionDiscoveryDie] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *APIVersionDiscoveryDie) B { return fn(e) })
+func (l *APIVersionDiscoveryListMap) Filter[T struct{}](fn die.ElemPredicate[*APIVersionDiscoveryDie, T]) iter.Seq2[string, *APIVersionDiscoveryDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *APIVersionDiscoveryDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *APIVersionDiscoveryListMap) Find[B ~bool](fn func(*APIVersionDiscoveryDie) B) (*APIVersionDiscoveryDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APIVersionDiscoveryDie) B { return fn(e) })
+func (l *APIVersionDiscoveryListMap) Find[T struct{}](fn die.ElemPredicate[*APIVersionDiscoveryDie, T]) (*APIVersionDiscoveryDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APIVersionDiscoveryDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *APIVersionDiscoveryListMap) Any[B ~bool](fn func(*APIVersionDiscoveryDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *APIVersionDiscoveryDie) B { return fn(e) })
+func (l *APIVersionDiscoveryListMap) Any[T struct{}](fn die.ElemPredicate[*APIVersionDiscoveryDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *APIVersionDiscoveryDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *APIVersionDiscoveryListMap) Every[B ~bool](fn func(*APIVersionDiscoveryDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *APIVersionDiscoveryDie) B { return fn(e) })
+func (l *APIVersionDiscoveryListMap) Every[T struct{}](fn die.ElemPredicate[*APIVersionDiscoveryDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *APIVersionDiscoveryDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // APIVersionDiscoveryListMapMut is the list map of a mutable die's APIVersionDiscovery elements, keyed
-// by version: see [diefields.ListMapMut].
-type APIVersionDiscoveryListMapMut struct{ diefields.ListMapMutBase }
+// by version: see [die.ListMapMut].
+type APIVersionDiscoveryListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*APIVersionDiscoveryListMapMut) DieValue(*[]APIVersionDiscovery) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *APIVersionDiscoveryListMapMut) Get() []APIVersionDiscovery {
-	return diefields.ListMapValue(&l.ListMapBase).([]APIVersionDiscovery)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]APIVersionDiscovery)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *APIVersionDiscoveryListMapMut) At(k string) *APIVersionDiscoveryDieMut {
 	d := new(APIVersionDiscoveryDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *APIVersionDiscoveryListMapMut) Has(k string) bool {
-	return diefields.HasKey(&l.ListMapBase, k)
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -1724,7 +1747,7 @@ func (l *APIVersionDiscoveryListMapMut) Lookup(k string) (*APIVersionDiscoveryDi
 
 // Keys returns the element keys, in list order.
 func (l *APIVersionDiscoveryListMapMut) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]APIVersionDiscovery)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]APIVersionDiscovery)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Version
@@ -1744,96 +1767,98 @@ func (l *APIVersionDiscoveryListMapMut) All() iter.Seq2[string, *APIVersionDisco
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *APIVersionDiscoveryListMapMut) AtEach() *APIVersionDiscoveryDieMut {
 	d := new(APIVersionDiscoveryDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *APIVersionDiscoveryListMapMut) Map[R any](fn func(*APIVersionDiscoveryDieMut) R) []R {
+func (l *APIVersionDiscoveryListMapMut) Map[R any](fn func(a *APIVersionDiscoveryDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *APIVersionDiscoveryDieMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *APIVersionDiscoveryListMapMut) Reduce[A any](initial A, fn func(A, *APIVersionDiscoveryDieMut) A) A {
+func (l *APIVersionDiscoveryListMapMut) Reduce[A any](initial A, fn func(acc A, a *APIVersionDiscoveryDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *APIVersionDiscoveryDieMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *APIVersionDiscoveryListMapMut) Filter[B ~bool](fn func(*APIVersionDiscoveryDieMut) B) iter.Seq2[string, *APIVersionDiscoveryDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *APIVersionDiscoveryDieMut) B { return fn(e) })
+func (l *APIVersionDiscoveryListMapMut) Filter[T struct{}](fn die.ElemPredicate[*APIVersionDiscoveryDieMut, T]) iter.Seq2[string, *APIVersionDiscoveryDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *APIVersionDiscoveryDieMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *APIVersionDiscoveryListMapMut) Find[B ~bool](fn func(*APIVersionDiscoveryDieMut) B) (*APIVersionDiscoveryDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APIVersionDiscoveryDieMut) B { return fn(e) })
+func (l *APIVersionDiscoveryListMapMut) Find[T struct{}](fn die.ElemPredicate[*APIVersionDiscoveryDieMut, T]) (*APIVersionDiscoveryDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *APIVersionDiscoveryDieMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *APIVersionDiscoveryListMapMut) Any[B ~bool](fn func(*APIVersionDiscoveryDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *APIVersionDiscoveryDieMut) B { return fn(e) })
+func (l *APIVersionDiscoveryListMapMut) Any[T struct{}](fn die.ElemPredicate[*APIVersionDiscoveryDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *APIVersionDiscoveryDieMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *APIVersionDiscoveryListMapMut) Every[B ~bool](fn func(*APIVersionDiscoveryDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *APIVersionDiscoveryDieMut) B { return fn(e) })
+func (l *APIVersionDiscoveryListMapMut) Every[T struct{}](fn die.ElemPredicate[*APIVersionDiscoveryDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *APIVersionDiscoveryDieMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *APIVersionDiscoveryListMapMut) DieReadOnly() *APIVersionDiscoveryListMap {
-	return &APIVersionDiscoveryListMap{ListMapBase: l.ListMapBase}
+	return (*APIVersionDiscoveryListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *APIVersionDiscoveryListMapMut) DieObserve[F ~func(l *APIVersionDiscoveryListMapMut, c diebase.Change[*APIVersionDiscoveryListMap])](fn F) {
+func (l *APIVersionDiscoveryListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*APIVersionDiscoveryListMapMut, *APIVersionDiscoveryListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
-func (l *APIVersionDiscoveryListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+func (l *APIVersionDiscoveryListMapMut) Remove(k string) {
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+}
 
 // Set sets the element with c's key to a copy of c, as intent.
 func (l *APIVersionDiscoveryListMapMut) Set(c APIVersionDiscovery) {
-	diefields.SetByKey(&l.ListMapMutBase, &c)
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *APIVersionDiscoveryListMapMut) Replace(src diebase.LocatedAs[[]APIVersionDiscovery]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *APIVersionDiscoveryListMapMut) Replace(src die.LocatedAs[[]APIVersionDiscovery]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // GroupVersionKindListMap is the list map of an immutable die's diemetav1.GroupVersionKind elements, keyed
-// by group, version, kind: see [diefields.ListMap].
-type GroupVersionKindListMap struct{ diefields.ListMapBase }
+// by group, version, kind: see [die.ListMap].
+type GroupVersionKindListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*GroupVersionKindListMap) DieValue(*[]diemetav1.GroupVersionKind) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *GroupVersionKindListMap) Get() []diemetav1.GroupVersionKind {
-	return diefields.ListMapValue(&l.ListMapBase).([]diemetav1.GroupVersionKind)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]diemetav1.GroupVersionKind)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *GroupVersionKindListMap) At(k GroupVersionKindKey) *diemetav1.GroupVersionKindDie {
 	d := new(diemetav1.GroupVersionKindDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k.Group, k.Version, k.Kind)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k.Group, k.Version, k.Kind)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *GroupVersionKindListMap) Has(k GroupVersionKindKey) bool {
-	return diefields.HasKey(&l.ListMapBase, k.Group, k.Version, k.Kind)
+	return diefields.HasKey((*diefields.ListMapBase)(l), k.Group, k.Version, k.Kind)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -1843,7 +1868,7 @@ func (l *GroupVersionKindListMap) Lookup(k GroupVersionKindKey) (*diemetav1.Grou
 
 // Keys returns the element keys, in list order.
 func (l *GroupVersionKindListMap) Keys() []GroupVersionKindKey {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]diemetav1.GroupVersionKind)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]diemetav1.GroupVersionKind)
 	keys := make([]GroupVersionKindKey, len(elems))
 	for i := range elems {
 		keys[i] = GroupVersionKindKey{Group: elems[i].Group, Version: elems[i].Version, Kind: elems[i].Kind}
@@ -1863,71 +1888,71 @@ func (l *GroupVersionKindListMap) All() iter.Seq2[GroupVersionKindKey, *diemetav
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *GroupVersionKindListMap) AtEach() *diemetav1.GroupVersionKindDie {
 	d := new(diemetav1.GroupVersionKindDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *GroupVersionKindListMap) Map[R any](fn func(*diemetav1.GroupVersionKindDie) R) []R {
+func (l *GroupVersionKindListMap) Map[R any](fn func(g *diemetav1.GroupVersionKindDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *GroupVersionKindListMap) Reduce[A any](initial A, fn func(A, *diemetav1.GroupVersionKindDie) A) A {
+func (l *GroupVersionKindListMap) Reduce[A any](initial A, fn func(acc A, g *diemetav1.GroupVersionKindDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ GroupVersionKindKey, e *diemetav1.GroupVersionKindDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *GroupVersionKindListMap) Filter[B ~bool](fn func(*diemetav1.GroupVersionKindDie) B) iter.Seq2[GroupVersionKindKey, *diemetav1.GroupVersionKindDie] {
-	return diefields.FilterSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDie) B { return fn(e) })
+func (l *GroupVersionKindListMap) Filter[T struct{}](fn die.ElemPredicate[*diemetav1.GroupVersionKindDie, T]) iter.Seq2[GroupVersionKindKey, *diemetav1.GroupVersionKindDie] {
+	return diefields.FilterSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *GroupVersionKindListMap) Find[B ~bool](fn func(*diemetav1.GroupVersionKindDie) B) (*diemetav1.GroupVersionKindDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDie) B { return fn(e) })
+func (l *GroupVersionKindListMap) Find[T struct{}](fn die.ElemPredicate[*diemetav1.GroupVersionKindDie, T]) (*diemetav1.GroupVersionKindDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *GroupVersionKindListMap) Any[B ~bool](fn func(*diemetav1.GroupVersionKindDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDie) B { return fn(e) })
+func (l *GroupVersionKindListMap) Any[T struct{}](fn die.ElemPredicate[*diemetav1.GroupVersionKindDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *GroupVersionKindListMap) Every[B ~bool](fn func(*diemetav1.GroupVersionKindDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDie) B { return fn(e) })
+func (l *GroupVersionKindListMap) Every[T struct{}](fn die.ElemPredicate[*diemetav1.GroupVersionKindDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // GroupVersionKindListMapMut is the list map of a mutable die's diemetav1.GroupVersionKind elements, keyed
-// by group, version, kind: see [diefields.ListMapMut].
-type GroupVersionKindListMapMut struct{ diefields.ListMapMutBase }
+// by group, version, kind: see [die.ListMapMut].
+type GroupVersionKindListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*GroupVersionKindListMapMut) DieValue(*[]diemetav1.GroupVersionKind) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *GroupVersionKindListMapMut) Get() []diemetav1.GroupVersionKind {
-	return diefields.ListMapValue(&l.ListMapBase).([]diemetav1.GroupVersionKind)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]diemetav1.GroupVersionKind)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *GroupVersionKindListMapMut) At(k GroupVersionKindKey) *diemetav1.GroupVersionKindDieMut {
 	d := new(diemetav1.GroupVersionKindDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k.Group, k.Version, k.Kind)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k.Group, k.Version, k.Kind)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *GroupVersionKindListMapMut) Has(k GroupVersionKindKey) bool {
-	return diefields.HasKey(&l.ListMapBase, k.Group, k.Version, k.Kind)
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k.Group, k.Version, k.Kind)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -1937,7 +1962,7 @@ func (l *GroupVersionKindListMapMut) Lookup(k GroupVersionKindKey) (*diemetav1.G
 
 // Keys returns the element keys, in list order.
 func (l *GroupVersionKindListMapMut) Keys() []GroupVersionKindKey {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]diemetav1.GroupVersionKind)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]diemetav1.GroupVersionKind)
 	keys := make([]GroupVersionKindKey, len(elems))
 	for i := range elems {
 		keys[i] = GroupVersionKindKey{Group: elems[i].Group, Version: elems[i].Version, Kind: elems[i].Kind}
@@ -1957,86 +1982,86 @@ func (l *GroupVersionKindListMapMut) All() iter.Seq2[GroupVersionKindKey, *dieme
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *GroupVersionKindListMapMut) AtEach() *diemetav1.GroupVersionKindDieMut {
 	d := new(diemetav1.GroupVersionKindDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *GroupVersionKindListMapMut) Map[R any](fn func(*diemetav1.GroupVersionKindDieMut) R) []R {
+func (l *GroupVersionKindListMapMut) Map[R any](fn func(g *diemetav1.GroupVersionKindDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *GroupVersionKindListMapMut) Reduce[A any](initial A, fn func(A, *diemetav1.GroupVersionKindDieMut) A) A {
+func (l *GroupVersionKindListMapMut) Reduce[A any](initial A, fn func(acc A, g *diemetav1.GroupVersionKindDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *GroupVersionKindListMapMut) Filter[B ~bool](fn func(*diemetav1.GroupVersionKindDieMut) B) iter.Seq2[GroupVersionKindKey, *diemetav1.GroupVersionKindDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) B { return fn(e) })
+func (l *GroupVersionKindListMapMut) Filter[T struct{}](fn die.ElemPredicate[*diemetav1.GroupVersionKindDieMut, T]) iter.Seq2[GroupVersionKindKey, *diemetav1.GroupVersionKindDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *GroupVersionKindListMapMut) Find[B ~bool](fn func(*diemetav1.GroupVersionKindDieMut) B) (*diemetav1.GroupVersionKindDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) B { return fn(e) })
+func (l *GroupVersionKindListMapMut) Find[T struct{}](fn die.ElemPredicate[*diemetav1.GroupVersionKindDieMut, T]) (*diemetav1.GroupVersionKindDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *GroupVersionKindListMapMut) Any[B ~bool](fn func(*diemetav1.GroupVersionKindDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) B { return fn(e) })
+func (l *GroupVersionKindListMapMut) Any[T struct{}](fn die.ElemPredicate[*diemetav1.GroupVersionKindDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *GroupVersionKindListMapMut) Every[B ~bool](fn func(*diemetav1.GroupVersionKindDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) B { return fn(e) })
+func (l *GroupVersionKindListMapMut) Every[T struct{}](fn die.ElemPredicate[*diemetav1.GroupVersionKindDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *GroupVersionKindListMapMut) DieReadOnly() *GroupVersionKindListMap {
-	return &GroupVersionKindListMap{ListMapBase: l.ListMapBase}
+	return (*GroupVersionKindListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *GroupVersionKindListMapMut) DieObserve[F ~func(l *GroupVersionKindListMapMut, c diebase.Change[*GroupVersionKindListMap])](fn F) {
+func (l *GroupVersionKindListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*GroupVersionKindListMapMut, *GroupVersionKindListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
 func (l *GroupVersionKindListMapMut) Remove(k GroupVersionKindKey) {
-	diefields.RemoveKey(&l.ListMapMutBase, k.Group, k.Version, k.Kind)
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k.Group, k.Version, k.Kind)
 }
 
 // Set sets the element with c's key to a copy of c, as intent.
 func (l *GroupVersionKindListMapMut) Set(c diemetav1.GroupVersionKind) {
-	diefields.SetByKey(&l.ListMapMutBase, &c)
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *GroupVersionKindListMapMut) Replace(src diebase.LocatedAs[[]diemetav1.GroupVersionKind]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *GroupVersionKindListMapMut) Replace(src die.LocatedAs[[]diemetav1.GroupVersionKind]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // DiscoveryFreshnessValue is the handle of a leaf of type DiscoveryFreshness of an immutable die: see
-// [diefields.Value].
-type DiscoveryFreshnessValue struct{ diefields.ValueBase }
+// [die.Value].
+type DiscoveryFreshnessValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*DiscoveryFreshnessValue) DieValue(*DiscoveryFreshness) {}
 
 // Get returns a copy of the current value.
 func (v *DiscoveryFreshnessValue) Get() DiscoveryFreshness {
-	return diefields.ReadValue(&v.ValueBase).(DiscoveryFreshness)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(DiscoveryFreshness)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -2046,15 +2071,15 @@ func (v *DiscoveryFreshnessValue) Lookup() (DiscoveryFreshness, bool) { return v
 // +k8s:deepcopy-gen=false
 
 // DiscoveryFreshnessValueMut is the handle of a leaf of type DiscoveryFreshness of a mutable die: see
-// [diefields.ValueMut].
-type DiscoveryFreshnessValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type DiscoveryFreshnessValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*DiscoveryFreshnessValueMut) DieValue(*DiscoveryFreshness) {}
 
 // Get returns a copy of the current value.
 func (v *DiscoveryFreshnessValueMut) Get() DiscoveryFreshness {
-	return diefields.ReadValue(&v.ValueBase).(DiscoveryFreshness)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(DiscoveryFreshness)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -2062,38 +2087,38 @@ func (v *DiscoveryFreshnessValueMut) Lookup() (DiscoveryFreshness, bool) { retur
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *DiscoveryFreshnessValueMut) DieReadOnly() *DiscoveryFreshnessValue {
-	return &DiscoveryFreshnessValue{ValueBase: v.ValueBase}
+	return (*DiscoveryFreshnessValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *DiscoveryFreshnessValueMut) DieObserve[F ~func(v *DiscoveryFreshnessValueMut, c diebase.Change[*DiscoveryFreshnessValue])](fn F) {
+func (v *DiscoveryFreshnessValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*DiscoveryFreshnessValueMut, *DiscoveryFreshnessValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *DiscoveryFreshnessValueMut) Set(x DiscoveryFreshness) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *DiscoveryFreshnessValueMut) Replace(src diebase.LocatedAs[DiscoveryFreshness]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *DiscoveryFreshnessValueMut) Replace(src die.LocatedAs[DiscoveryFreshness]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ResourceScopeValue is the handle of a leaf of type ResourceScope of an immutable die: see
-// [diefields.Value].
-type ResourceScopeValue struct{ diefields.ValueBase }
+// [die.Value].
+type ResourceScopeValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ResourceScopeValue) DieValue(*ResourceScope) {}
 
 // Get returns a copy of the current value.
 func (v *ResourceScopeValue) Get() ResourceScope {
-	return diefields.ReadValue(&v.ValueBase).(ResourceScope)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(ResourceScope)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -2103,15 +2128,15 @@ func (v *ResourceScopeValue) Lookup() (ResourceScope, bool) { return v.Get(), v.
 // +k8s:deepcopy-gen=false
 
 // ResourceScopeValueMut is the handle of a leaf of type ResourceScope of a mutable die: see
-// [diefields.ValueMut].
-type ResourceScopeValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type ResourceScopeValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ResourceScopeValueMut) DieValue(*ResourceScope) {}
 
 // Get returns a copy of the current value.
 func (v *ResourceScopeValueMut) Get() ResourceScope {
-	return diefields.ReadValue(&v.ValueBase).(ResourceScope)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ResourceScope)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -2119,21 +2144,23 @@ func (v *ResourceScopeValueMut) Lookup() (ResourceScope, bool) { return v.Get(),
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ResourceScopeValueMut) DieReadOnly() *ResourceScopeValue {
-	return &ResourceScopeValue{ValueBase: v.ValueBase}
+	return (*ResourceScopeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ResourceScopeValueMut) DieObserve[F ~func(v *ResourceScopeValueMut, c diebase.Change[*ResourceScopeValue])](fn F) {
+func (v *ResourceScopeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResourceScopeValueMut, *ResourceScopeValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ResourceScopeValueMut) Set(x ResourceScope) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *ResourceScopeValueMut) Set(x ResourceScope) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ResourceScopeValueMut) Replace(src diebase.LocatedAs[ResourceScope]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *ResourceScopeValueMut) Replace(src die.LocatedAs[ResourceScope]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false

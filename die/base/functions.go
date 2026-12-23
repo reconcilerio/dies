@@ -176,8 +176,8 @@ func StampAtomic[D stampable[M], M MutableDie](d D, fns ...func(m M) error) (D, 
 	return dies.Wrap[D](core.Must(mustRef(out).CopyOf(false)), nil), nil
 }
 
-// StampFuncs returns the fns of a die's DieStampAtomic, of the type its call
-// infers, as [StampAtomic] and [StampMutAtomic] take them.
+// StampFuncs returns the fns of a die's DieStampAtomic, die.StampFuncs, as [StampAtomic] and
+// [StampMutAtomic] take them.
 func StampFuncs[F ~func(M) error, M any](fns []F) []func(M) error {
 	out := make([]func(M) error, len(fns))
 	for i, fn := range fns {

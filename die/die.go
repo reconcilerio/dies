@@ -30,6 +30,8 @@ limitations under the License.
 //   - dietest: helpers for tests and fixtures
 package die
 
+//go:generate go test -count=1 -run=TestLibraryHandles reconciler.io/dies/v2/diegen -update
+
 import (
 	"k8s.io/apimachinery/pkg/runtime"
 
@@ -65,28 +67,47 @@ type DieOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] = base.DieOf[
 // immutable die's.
 type DieMutOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] = base.DieMutOf[T, D, M]
 
-// DieTypedOf carries an immutable typed die's types for generic code, with
-// its type metadata's accessors.
-type DieTypedOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] = fields.DieTypedOf[T, D, M]
+// DieTypedOf carries an immutable typed die's types for generic code, as
+// [DieOf] does a die's, with its type metadata's accessors.
+type DieTypedOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] interface {
+	base.DieOf[T, D, M]
+	DieTyped
+	APIVersion() *StringValue
+	Kind() *StringValue
+}
 
-// DieTypedMutOf carries a mutable typed die's types for generic code, with
-// its type metadata's accessors.
-type DieTypedMutOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] = fields.DieTypedMutOf[T, D, M]
+// DieTypedMutOf carries a mutable typed die's types for generic code, as
+// [DieMutOf] does a die's, with its type metadata's accessors.
+type DieTypedMutOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] interface {
+	base.DieMutOf[T, D, M]
+	DieTyped
+	APIVersion() *StringValueMut
+	Kind() *StringValueMut
+}
 
 // DieObject is an object die of any type: a [DieTyped] that is a
 // metav1.Object.
 type DieObject = base.DieObject
 
-// DieObjectOf carries an immutable object die's types for generic code. It
-// doesn't name the die of the object's metadata: a package of dies for
-// meta/v1, such as reconciler.io/dies/apis/v2/meta/v1, has an interface that
-// adds its Metadata(). An unstructured die is a [DieObject], but not a
-// DieObjectOf: its fields are reached through its nodes, not accessors.
-type DieObjectOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] = fields.DieObjectOf[T, D, M]
+// DieObjectOf carries an immutable object die's types for generic code, as
+// [DieTypedOf] does a typed die's, as a [DieObject]. It doesn't name
+// the die of the object's metadata, which is generated for a version of
+// apimachinery's meta/v1 and so isn't the die API's to choose: a package of
+// dies for meta/v1, such as reconciler.io/dies/apis/v2/meta/v1, has an
+// interface that adds its Metadata(). An unstructured die is a
+// [DieObject], but not a DieObjectOf: its fields are reached through its
+// nodes, not accessors.
+type DieObjectOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] interface {
+	DieTypedOf[T, D, M]
+	DieObject
+}
 
 // DieObjectMutOf carries a mutable object die's types for generic code, as
 // [DieObjectOf] does an immutable one's.
-type DieObjectMutOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] = fields.DieObjectMutOf[T, D, M]
+type DieObjectMutOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] interface {
+	DieTypedMutOf[T, D, M]
+	DieObject
+}
 
 // DieList is a list of any type, as the Kubernetes list interfaces see a
 // list.
@@ -109,7 +130,7 @@ type Change[D any] = base.Change[D]
 
 // Value is a handle to a leaf field of type V of an immutable die, for generic
 // code: an accessor returns the type declared for its field's, such as
-// *fields.StringValue.
+// *StringValue.
 type Value[V any] = fields.Value[V]
 
 // ValueMut is a handle to a leaf field of type V of a mutable die, which
@@ -124,6 +145,14 @@ type Optional[V any] = fields.Optional[V]
 // mutable die, which writes it, for generic code.
 type OptionalMut[V any] = fields.OptionalMut[V]
 
+// List is the handle of a list field of an immutable die, other than a list
+// map, of E elements whose handles are ED, for generic code: an accessor
+// returns the type declared for its field's, such as *StringItems.
+type List[E, ED any] = fields.List[E, ED]
+
+// ListMut is the handle of a list field of a mutable die, for generic code.
+type ListMut[E, EDM any] = fields.ListMut[E, EDM]
+
 // ListMap is the handle of a list-map field of an immutable die, of C
 // elements with CD dies, keyed by K, for generic code: a die package names
 // its own, such as ContainerListMap.
@@ -136,7 +165,7 @@ type ListMapMut[C, CDM, K any] = fields.ListMapMut[C, CDM, K]
 
 // Map is the handle of a map field of an immutable die, with K keys and V
 // values, for generic code: an accessor returns the type declared for its
-// field's, such as *fields.StringMap.
+// field's, such as *StringMap.
 type Map[K ~string, V any] = fields.Map[K, V]
 
 // MapMut is the handle of a map field of a mutable die, for generic code.

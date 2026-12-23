@@ -102,22 +102,25 @@ type ListMapMut[C, CDM, K any] interface {
 type ListMapBase struct{ listState }
 
 // ListMapMutBase is the base of a [ListMapMut].
-type ListMapMutBase struct{ ListMapBase }
+type ListMapMutBase struct{ listMapWrites }
 
-// ListMapOf returns the base of the handle of a list-map field of a die.
-func ListMapOf(d any, t *Table, i int) ListMapBase { return ListMapBase{listOf(d, t, i)} }
+type listMapWrites struct{ listMapBase }
 
-// ListMapMutOf returns the base of the handle of a list-map field of a
-// mutable die.
-func ListMapMutOf(d any, t *Table, i int) ListMapMutBase {
-	return ListMapMutBase{ListMapOf(d, t, i)}
-}
+// ListMapOfMut returns the base a mutable list map reads with.
+func ListMapOfMut(l *ListMapMutBase) *ListMapBase { return &l.listMapBase }
+
+// LocateListMap makes l, of a new handle, the location of a list-map field of
+// a die.
+func LocateListMap(l *ListMapBase, d any, t *Table, i int) { l.listState = listOf(d, t, i) }
+
+// LocateListMapMut is [LocateListMap] for a mutable die.
+func LocateListMapMut(l *ListMapMutBase, d any, t *Table, i int) { l.listState = listOf(d, t, i) }
 
 // Clear removes the list: null in patches.
-func (l *ListMapMutBase) Clear() { l.write(nil, core.OpClear, false) }
+func (l *listMapWrites) Clear() { l.write(nil, core.OpClear, false) }
 
 // Empty sets the list to present and empty: [] in patches.
-func (l *ListMapMutBase) Empty() { l.write(nil, core.OpEmpty, true) }
+func (l *listMapWrites) Empty() { l.write(nil, core.OpEmpty, true) }
 
 func (l *ListMapBase) step(key []any) core.Step {
 	return core.KeyStep(l.elem(), l.f.fd.Keys, key)

@@ -21,7 +21,7 @@ Each section introduces an idea, then gives you a task to try it in the editor t
 
 Not every list has keys. A container's `args` are a list of strings, in order, and a role's `rules` are a list of rules that nothing tells apart. The server treats such a list as one value, an **atomic** list: a change to any element sends the whole list.
 
-A die's atomic list is a `fields.List`. Its elements are found by index:
+A die's atomic list is a `die.List`. Its elements are found by index:
 
 | Read                     | Write (mutable dies only)                        |
 | ------------------------ | ------------------------------------------------ |

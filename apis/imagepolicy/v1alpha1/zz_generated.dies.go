@@ -27,6 +27,7 @@ import (
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -41,17 +42,13 @@ import (
 //
 // ImageReviewDie is immutable: it reads.
 // [ImageReviewDieMut], its mutable die, also writes, as DieStamp passes it.
-type ImageReviewDie struct {
-	diebase.DieBase
-}
+type ImageReviewDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ImageReviewDieMut is the mutable die of [ImageReview]: see [ImageReviewDie].
-type ImageReviewDieMut struct {
-	diebase.DieMutBase
-}
+type ImageReviewDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -65,14 +62,14 @@ func (d *ImageReviewDie) DieStamp(fn func(m *ImageReviewDieMut)) *ImageReviewDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ImageReviewDie) DieStampE[F ~func(m *ImageReviewDieMut) error](fn F) (*ImageReviewDie, error) {
+func (d *ImageReviewDie) DieStampE[T struct{}](fn die.StampFunc[*ImageReviewDieMut, T]) (*ImageReviewDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ImageReviewDie) DieStampAtomic[F ~func(m *ImageReviewDieMut) error](fns ...F) (*ImageReviewDie, error) {
+func (d *ImageReviewDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ImageReviewDieMut, T]) (*ImageReviewDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -182,20 +179,20 @@ func (d *ImageReviewDieMut) DieStamp(fn func(m *ImageReviewDieMut)) *ImageReview
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ImageReviewDieMut) DieStampE[F ~func(m *ImageReviewDieMut) error](fn F) (*ImageReviewDieMut, error) {
+func (d *ImageReviewDieMut) DieStampE[T struct{}](fn die.StampFunc[*ImageReviewDieMut, T]) (*ImageReviewDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ImageReviewDieMut) DieStampAtomic[F ~func(m *ImageReviewDieMut) error](fns ...F) (*ImageReviewDieMut, error) {
+func (d *ImageReviewDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ImageReviewDieMut, T]) (*ImageReviewDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ImageReviewDieMut) DieObserve[F ~func(m *ImageReviewDieMut, c diebase.Change[*ImageReviewDie])](fn F) {
+func (d *ImageReviewDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ImageReviewDieMut, *ImageReviewDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -203,9 +200,9 @@ func (d *ImageReviewDieMut) DieObserve[F ~func(m *ImageReviewDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ImageReviewDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -334,9 +331,9 @@ var imageReviewFields = diefields.Table{Of: (*ImageReview)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ImageReviewDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewFields, 0)
+func (d *ImageReviewDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewFields, 0)
 	return v
 }
 
@@ -344,9 +341,9 @@ func (d *ImageReviewDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ImageReviewDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewFields, 1)
+func (d *ImageReviewDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewFields, 1)
 	return v
 }
 
@@ -371,9 +368,9 @@ func (d *ImageReviewDie) Status() *ImageReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ImageReviewDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewFields, 0)
+func (d *ImageReviewDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewFields, 0)
 	return v
 }
 
@@ -381,9 +378,9 @@ func (d *ImageReviewDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ImageReviewDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewFields, 1)
+func (d *ImageReviewDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewFields, 1)
 	return v
 }
 
@@ -410,17 +407,13 @@ func (d *ImageReviewDieMut) Status() *ImageReviewStatusDieMut {
 //
 // ImageReviewContainerSpecDie is immutable: it reads.
 // [ImageReviewContainerSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type ImageReviewContainerSpecDie struct {
-	diebase.DieBase
-}
+type ImageReviewContainerSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ImageReviewContainerSpecDieMut is the mutable die of [ImageReviewContainerSpec]: see [ImageReviewContainerSpecDie].
-type ImageReviewContainerSpecDieMut struct {
-	diebase.DieMutBase
-}
+type ImageReviewContainerSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -434,14 +427,14 @@ func (d *ImageReviewContainerSpecDie) DieStamp(fn func(m *ImageReviewContainerSp
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ImageReviewContainerSpecDie) DieStampE[F ~func(m *ImageReviewContainerSpecDieMut) error](fn F) (*ImageReviewContainerSpecDie, error) {
+func (d *ImageReviewContainerSpecDie) DieStampE[T struct{}](fn die.StampFunc[*ImageReviewContainerSpecDieMut, T]) (*ImageReviewContainerSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ImageReviewContainerSpecDie) DieStampAtomic[F ~func(m *ImageReviewContainerSpecDieMut) error](fns ...F) (*ImageReviewContainerSpecDie, error) {
+func (d *ImageReviewContainerSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ImageReviewContainerSpecDieMut, T]) (*ImageReviewContainerSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -484,20 +477,20 @@ func (d *ImageReviewContainerSpecDieMut) DieStamp(fn func(m *ImageReviewContaine
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ImageReviewContainerSpecDieMut) DieStampE[F ~func(m *ImageReviewContainerSpecDieMut) error](fn F) (*ImageReviewContainerSpecDieMut, error) {
+func (d *ImageReviewContainerSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*ImageReviewContainerSpecDieMut, T]) (*ImageReviewContainerSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ImageReviewContainerSpecDieMut) DieStampAtomic[F ~func(m *ImageReviewContainerSpecDieMut) error](fns ...F) (*ImageReviewContainerSpecDieMut, error) {
+func (d *ImageReviewContainerSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ImageReviewContainerSpecDieMut, T]) (*ImageReviewContainerSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ImageReviewContainerSpecDieMut) DieObserve[F ~func(m *ImageReviewContainerSpecDieMut, c diebase.Change[*ImageReviewContainerSpecDie])](fn F) {
+func (d *ImageReviewContainerSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ImageReviewContainerSpecDieMut, *ImageReviewContainerSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -505,9 +498,9 @@ func (d *ImageReviewContainerSpecDieMut) DieObserve[F ~func(m *ImageReviewContai
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ImageReviewContainerSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -554,16 +547,16 @@ var imageReviewContainerSpecFields = diefields.Table{Of: (*ImageReviewContainerS
 }}
 
 // image can be in the form image:tag or image@SHA:012345679abcdef.
-func (d *ImageReviewContainerSpecDie) Image() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewContainerSpecFields, 0)
+func (d *ImageReviewContainerSpecDie) Image() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewContainerSpecFields, 0)
 	return v
 }
 
 // image can be in the form image:tag or image@SHA:012345679abcdef.
-func (d *ImageReviewContainerSpecDieMut) Image() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewContainerSpecFields, 0)
+func (d *ImageReviewContainerSpecDieMut) Image() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewContainerSpecFields, 0)
 	return v
 }
 
@@ -574,17 +567,13 @@ func (d *ImageReviewContainerSpecDieMut) Image() *diefields.StringValueMut {
 //
 // ImageReviewSpecDie is immutable: it reads.
 // [ImageReviewSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type ImageReviewSpecDie struct {
-	diebase.DieBase
-}
+type ImageReviewSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ImageReviewSpecDieMut is the mutable die of [ImageReviewSpec]: see [ImageReviewSpecDie].
-type ImageReviewSpecDieMut struct {
-	diebase.DieMutBase
-}
+type ImageReviewSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -598,14 +587,14 @@ func (d *ImageReviewSpecDie) DieStamp(fn func(m *ImageReviewSpecDieMut)) *ImageR
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ImageReviewSpecDie) DieStampE[F ~func(m *ImageReviewSpecDieMut) error](fn F) (*ImageReviewSpecDie, error) {
+func (d *ImageReviewSpecDie) DieStampE[T struct{}](fn die.StampFunc[*ImageReviewSpecDieMut, T]) (*ImageReviewSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ImageReviewSpecDie) DieStampAtomic[F ~func(m *ImageReviewSpecDieMut) error](fns ...F) (*ImageReviewSpecDie, error) {
+func (d *ImageReviewSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ImageReviewSpecDieMut, T]) (*ImageReviewSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -644,20 +633,20 @@ func (d *ImageReviewSpecDieMut) DieStamp(fn func(m *ImageReviewSpecDieMut)) *Ima
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ImageReviewSpecDieMut) DieStampE[F ~func(m *ImageReviewSpecDieMut) error](fn F) (*ImageReviewSpecDieMut, error) {
+func (d *ImageReviewSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*ImageReviewSpecDieMut, T]) (*ImageReviewSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ImageReviewSpecDieMut) DieStampAtomic[F ~func(m *ImageReviewSpecDieMut) error](fns ...F) (*ImageReviewSpecDieMut, error) {
+func (d *ImageReviewSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ImageReviewSpecDieMut, T]) (*ImageReviewSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ImageReviewSpecDieMut) DieObserve[F ~func(m *ImageReviewSpecDieMut, c diebase.Change[*ImageReviewSpecDie])](fn F) {
+func (d *ImageReviewSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ImageReviewSpecDieMut, *ImageReviewSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -665,9 +654,9 @@ func (d *ImageReviewSpecDieMut) DieObserve[F ~func(m *ImageReviewSpecDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ImageReviewSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -713,43 +702,47 @@ var imageReviewSpecFields = diefields.Table{Of: (*ImageReviewSpec)(nil), Annotat
 
 // containers is a list of a subset of the information in each container of the Pod being created.
 func (d *ImageReviewSpecDie) Containers() *ImageReviewContainerSpecItems {
-	return &ImageReviewContainerSpecItems{ListBase: diefields.ListOf(d, &imageReviewSpecFields, 0)}
+	l := new(ImageReviewContainerSpecItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &imageReviewSpecFields, 0)
+	return l
 }
 
 // annotations is a list of key-value pairs extracted from the Pod's annotations.
 // It only includes keys which match the pattern `*.image-policy.k8s.io/*`.
 // It is up to each webhook backend to determine how to interpret these annotations, if at all.
-func (d *ImageReviewSpecDie) Annotations() *diefields.StringMap {
-	m := new(diefields.StringMap)
-	diefields.LocateMap(&m.MapBase, d, &imageReviewSpecFields, 1)
+func (d *ImageReviewSpecDie) Annotations() *die.StringMap {
+	m := new(die.StringMap)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &imageReviewSpecFields, 1)
 	return m
 }
 
 // namespace is the namespace the pod is being created in.
-func (d *ImageReviewSpecDie) Namespace() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewSpecFields, 2)
+func (d *ImageReviewSpecDie) Namespace() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewSpecFields, 2)
 	return v
 }
 
 // containers is a list of a subset of the information in each container of the Pod being created.
 func (d *ImageReviewSpecDieMut) Containers() *ImageReviewContainerSpecItemsMut {
-	return &ImageReviewContainerSpecItemsMut{ListMutBase: diefields.ListMutOf(d, &imageReviewSpecFields, 0)}
+	l := new(ImageReviewContainerSpecItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &imageReviewSpecFields, 0)
+	return l
 }
 
 // annotations is a list of key-value pairs extracted from the Pod's annotations.
 // It only includes keys which match the pattern `*.image-policy.k8s.io/*`.
 // It is up to each webhook backend to determine how to interpret these annotations, if at all.
-func (d *ImageReviewSpecDieMut) Annotations() *diefields.StringMapMut {
-	m := new(diefields.StringMapMut)
-	diefields.LocateMap(&m.MapBase, d, &imageReviewSpecFields, 1)
+func (d *ImageReviewSpecDieMut) Annotations() *die.StringMapMut {
+	m := new(die.StringMapMut)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &imageReviewSpecFields, 1)
 	return m
 }
 
 // namespace is the namespace the pod is being created in.
-func (d *ImageReviewSpecDieMut) Namespace() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewSpecFields, 2)
+func (d *ImageReviewSpecDieMut) Namespace() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewSpecFields, 2)
 	return v
 }
 
@@ -760,17 +753,13 @@ func (d *ImageReviewSpecDieMut) Namespace() *diefields.StringValueMut {
 //
 // ImageReviewStatusDie is immutable: it reads.
 // [ImageReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type ImageReviewStatusDie struct {
-	diebase.DieBase
-}
+type ImageReviewStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ImageReviewStatusDieMut is the mutable die of [ImageReviewStatus]: see [ImageReviewStatusDie].
-type ImageReviewStatusDieMut struct {
-	diebase.DieMutBase
-}
+type ImageReviewStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -784,14 +773,14 @@ func (d *ImageReviewStatusDie) DieStamp(fn func(m *ImageReviewStatusDieMut)) *Im
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ImageReviewStatusDie) DieStampE[F ~func(m *ImageReviewStatusDieMut) error](fn F) (*ImageReviewStatusDie, error) {
+func (d *ImageReviewStatusDie) DieStampE[T struct{}](fn die.StampFunc[*ImageReviewStatusDieMut, T]) (*ImageReviewStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ImageReviewStatusDie) DieStampAtomic[F ~func(m *ImageReviewStatusDieMut) error](fns ...F) (*ImageReviewStatusDie, error) {
+func (d *ImageReviewStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ImageReviewStatusDieMut, T]) (*ImageReviewStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -830,20 +819,20 @@ func (d *ImageReviewStatusDieMut) DieStamp(fn func(m *ImageReviewStatusDieMut)) 
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ImageReviewStatusDieMut) DieStampE[F ~func(m *ImageReviewStatusDieMut) error](fn F) (*ImageReviewStatusDieMut, error) {
+func (d *ImageReviewStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*ImageReviewStatusDieMut, T]) (*ImageReviewStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ImageReviewStatusDieMut) DieStampAtomic[F ~func(m *ImageReviewStatusDieMut) error](fns ...F) (*ImageReviewStatusDieMut, error) {
+func (d *ImageReviewStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ImageReviewStatusDieMut, T]) (*ImageReviewStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ImageReviewStatusDieMut) DieObserve[F ~func(m *ImageReviewStatusDieMut, c diebase.Change[*ImageReviewStatusDie])](fn F) {
+func (d *ImageReviewStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ImageReviewStatusDieMut, *ImageReviewStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -851,9 +840,9 @@ func (d *ImageReviewStatusDieMut) DieObserve[F ~func(m *ImageReviewStatusDieMut,
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ImageReviewStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -898,18 +887,18 @@ var imageReviewStatusFields = diefields.Table{Of: (*ImageReviewStatus)(nil), Ann
 }}
 
 // allowed indicates that all images were allowed to be run.
-func (d *ImageReviewStatusDie) Allowed() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewStatusFields, 0)
+func (d *ImageReviewStatusDie) Allowed() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewStatusFields, 0)
 	return v
 }
 
 // reason should be empty unless Allowed is false in which case it
 // may contain a short description of what is wrong.  Kubernetes
 // may truncate excessively long errors when displaying to the user.
-func (d *ImageReviewStatusDie) Reason() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewStatusFields, 1)
+func (d *ImageReviewStatusDie) Reason() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewStatusFields, 1)
 	return v
 }
 
@@ -917,25 +906,25 @@ func (d *ImageReviewStatusDie) Reason() *diefields.StringValue {
 // admission controller request using 'AddAnnotation'.  The keys should
 // be prefix-less (i.e., the admission controller will add an
 // appropriate prefix).
-func (d *ImageReviewStatusDie) AuditAnnotations() *diefields.StringMap {
-	m := new(diefields.StringMap)
-	diefields.LocateMap(&m.MapBase, d, &imageReviewStatusFields, 2)
+func (d *ImageReviewStatusDie) AuditAnnotations() *die.StringMap {
+	m := new(die.StringMap)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &imageReviewStatusFields, 2)
 	return m
 }
 
 // allowed indicates that all images were allowed to be run.
-func (d *ImageReviewStatusDieMut) Allowed() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewStatusFields, 0)
+func (d *ImageReviewStatusDieMut) Allowed() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewStatusFields, 0)
 	return v
 }
 
 // reason should be empty unless Allowed is false in which case it
 // may contain a short description of what is wrong.  Kubernetes
 // may truncate excessively long errors when displaying to the user.
-func (d *ImageReviewStatusDieMut) Reason() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &imageReviewStatusFields, 1)
+func (d *ImageReviewStatusDieMut) Reason() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewStatusFields, 1)
 	return v
 }
 
@@ -943,9 +932,9 @@ func (d *ImageReviewStatusDieMut) Reason() *diefields.StringValueMut {
 // admission controller request using 'AddAnnotation'.  The keys should
 // be prefix-less (i.e., the admission controller will add an
 // appropriate prefix).
-func (d *ImageReviewStatusDieMut) AuditAnnotations() *diefields.StringMapMut {
-	m := new(diefields.StringMapMut)
-	diefields.LocateMap(&m.MapBase, d, &imageReviewStatusFields, 2)
+func (d *ImageReviewStatusDieMut) AuditAnnotations() *die.StringMapMut {
+	m := new(die.StringMapMut)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &imageReviewStatusFields, 2)
 	return m
 }
 
@@ -993,15 +982,15 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // ImageReviewContainerSpecItems is the handle of a list of ImageReviewContainerSpec elements of an immutable die: see
-// [diefields.List].
-type ImageReviewContainerSpecItems struct{ diefields.ListBase }
+// [die.List].
+type ImageReviewContainerSpecItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*ImageReviewContainerSpecItems) DieValue(*[]ImageReviewContainerSpec) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *ImageReviewContainerSpecItems) Get() []ImageReviewContainerSpec {
-	return diefields.ListValue(&l.ListBase).([]ImageReviewContainerSpec)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]ImageReviewContainerSpec)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -1012,7 +1001,7 @@ func (l *ImageReviewContainerSpecItems) Lookup() ([]ImageReviewContainerSpec, bo
 // At returns the handle of the element at index i.
 func (l *ImageReviewContainerSpecItems) At(i int) *ImageReviewContainerSpecDie {
 	d := new(ImageReviewContainerSpecDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -1028,33 +1017,33 @@ func (l *ImageReviewContainerSpecItems) All() iter.Seq2[int, *ImageReviewContain
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ImageReviewContainerSpecItems) Map[R any](fn func(int, *ImageReviewContainerSpecDie) R) []R {
+func (l *ImageReviewContainerSpecItems) Map[R any](fn func(i int, e *ImageReviewContainerSpecDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ImageReviewContainerSpecItems) Reduce[A any](initial A, fn func(A, int, *ImageReviewContainerSpecDie) A) A {
+func (l *ImageReviewContainerSpecItems) Reduce[A any](initial A, fn func(acc A, i int, e *ImageReviewContainerSpecDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ImageReviewContainerSpecItems) Filter[B ~bool](fn func(int, *ImageReviewContainerSpecDie) B) iter.Seq2[int, *ImageReviewContainerSpecDie] {
+func (l *ImageReviewContainerSpecItems) Filter[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) iter.Seq2[int, *ImageReviewContainerSpecDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ImageReviewContainerSpecItems) Find[B ~bool](fn func(int, *ImageReviewContainerSpecDie) B) (int, *ImageReviewContainerSpecDie, bool) {
+func (l *ImageReviewContainerSpecItems) Find[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) (int, *ImageReviewContainerSpecDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ImageReviewContainerSpecItems) Any[B ~bool](fn func(int, *ImageReviewContainerSpecDie) B) bool {
+func (l *ImageReviewContainerSpecItems) Any[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ImageReviewContainerSpecItems) Every[B ~bool](fn func(int, *ImageReviewContainerSpecDie) B) bool {
+func (l *ImageReviewContainerSpecItems) Every[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -1062,15 +1051,15 @@ func (l *ImageReviewContainerSpecItems) Every[B ~bool](fn func(int, *ImageReview
 // +k8s:deepcopy-gen=false
 
 // ImageReviewContainerSpecItemsMut is the handle of a list of ImageReviewContainerSpec elements of a mutable die: see
-// [diefields.ListMut].
-type ImageReviewContainerSpecItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type ImageReviewContainerSpecItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*ImageReviewContainerSpecItemsMut) DieValue(*[]ImageReviewContainerSpec) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *ImageReviewContainerSpecItemsMut) Get() []ImageReviewContainerSpec {
-	return diefields.ListValue(&l.ListBase).([]ImageReviewContainerSpec)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]ImageReviewContainerSpec)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -1081,7 +1070,7 @@ func (l *ImageReviewContainerSpecItemsMut) Lookup() ([]ImageReviewContainerSpec,
 // At returns the handle of the element at index i.
 func (l *ImageReviewContainerSpecItemsMut) At(i int) *ImageReviewContainerSpecDieMut {
 	d := new(ImageReviewContainerSpecDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -1097,71 +1086,71 @@ func (l *ImageReviewContainerSpecItemsMut) All() iter.Seq2[int, *ImageReviewCont
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ImageReviewContainerSpecItemsMut) Map[R any](fn func(int, *ImageReviewContainerSpecDieMut) R) []R {
+func (l *ImageReviewContainerSpecItemsMut) Map[R any](fn func(i int, e *ImageReviewContainerSpecDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ImageReviewContainerSpecItemsMut) Reduce[A any](initial A, fn func(A, int, *ImageReviewContainerSpecDieMut) A) A {
+func (l *ImageReviewContainerSpecItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *ImageReviewContainerSpecDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ImageReviewContainerSpecItemsMut) Filter[B ~bool](fn func(int, *ImageReviewContainerSpecDieMut) B) iter.Seq2[int, *ImageReviewContainerSpecDieMut] {
+func (l *ImageReviewContainerSpecItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) iter.Seq2[int, *ImageReviewContainerSpecDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ImageReviewContainerSpecItemsMut) Find[B ~bool](fn func(int, *ImageReviewContainerSpecDieMut) B) (int, *ImageReviewContainerSpecDieMut, bool) {
+func (l *ImageReviewContainerSpecItemsMut) Find[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) (int, *ImageReviewContainerSpecDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ImageReviewContainerSpecItemsMut) Any[B ~bool](fn func(int, *ImageReviewContainerSpecDieMut) B) bool {
+func (l *ImageReviewContainerSpecItemsMut) Any[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ImageReviewContainerSpecItemsMut) Every[B ~bool](fn func(int, *ImageReviewContainerSpecDieMut) B) bool {
+func (l *ImageReviewContainerSpecItemsMut) Every[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *ImageReviewContainerSpecItemsMut) DieReadOnly() *ImageReviewContainerSpecItems {
-	return &ImageReviewContainerSpecItems{ListBase: l.ListBase}
+	return (*ImageReviewContainerSpecItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ImageReviewContainerSpecItemsMut) DieObserve[F ~func(l *ImageReviewContainerSpecItemsMut, c diebase.Change[*ImageReviewContainerSpecItems])](fn F) {
+func (l *ImageReviewContainerSpecItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ImageReviewContainerSpecItemsMut, *ImageReviewContainerSpecItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ImageReviewContainerSpecItemsMut) Set(items ...diebase.LocatedAs[ImageReviewContainerSpec]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *ImageReviewContainerSpecItemsMut) Set(items ...die.LocatedAs[ImageReviewContainerSpec]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *ImageReviewContainerSpecItemsMut) SetValue(items ...ImageReviewContainerSpec) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ImageReviewContainerSpecItemsMut) Append(items ...diebase.LocatedAs[ImageReviewContainerSpec]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *ImageReviewContainerSpecItemsMut) Append(items ...die.LocatedAs[ImageReviewContainerSpec]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *ImageReviewContainerSpecItemsMut) AppendValue(items ...ImageReviewContainerSpec) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ImageReviewContainerSpecItemsMut) Replace(src diebase.LocatedAs[[]ImageReviewContainerSpec]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *ImageReviewContainerSpecItemsMut) Replace(src die.LocatedAs[[]ImageReviewContainerSpec]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

@@ -21,9 +21,8 @@ package v1beta1_test
 import (
 	authorizationv1beta1 "k8s.io/api/authorization/v1beta1"
 	dieauthorizationv1beta1 "reconciler.io/dies/apis/v2/authorization/v1beta1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
 )
 
@@ -51,32 +50,32 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dieauthorizationv1beta1.LocalSubjectAccessReview, *dieauthorizationv1beta1.LocalSubjectAccessReviewDie, *dieauthorizationv1beta1.LocalSubjectAccessReviewDieMut]     = (*dieauthorizationv1beta1.LocalSubjectAccessReviewDie)(nil)
-	_ diefields.DieObjectMutOf[dieauthorizationv1beta1.LocalSubjectAccessReview, *dieauthorizationv1beta1.LocalSubjectAccessReviewDie, *dieauthorizationv1beta1.LocalSubjectAccessReviewDieMut]  = (*dieauthorizationv1beta1.LocalSubjectAccessReviewDieMut)(nil)
-	_ diebase.DieOf[dieauthorizationv1beta1.NonResourceAttributes, *dieauthorizationv1beta1.NonResourceAttributesDie, *dieauthorizationv1beta1.NonResourceAttributesDieMut]                      = (*dieauthorizationv1beta1.NonResourceAttributesDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1beta1.NonResourceAttributes, *dieauthorizationv1beta1.NonResourceAttributesDie, *dieauthorizationv1beta1.NonResourceAttributesDieMut]                   = (*dieauthorizationv1beta1.NonResourceAttributesDieMut)(nil)
-	_ diebase.DieOf[dieauthorizationv1beta1.NonResourceRule, *dieauthorizationv1beta1.NonResourceRuleDie, *dieauthorizationv1beta1.NonResourceRuleDieMut]                                        = (*dieauthorizationv1beta1.NonResourceRuleDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1beta1.NonResourceRule, *dieauthorizationv1beta1.NonResourceRuleDie, *dieauthorizationv1beta1.NonResourceRuleDieMut]                                     = (*dieauthorizationv1beta1.NonResourceRuleDieMut)(nil)
-	_ diebase.DieOf[dieauthorizationv1beta1.ResourceAttributes, *dieauthorizationv1beta1.ResourceAttributesDie, *dieauthorizationv1beta1.ResourceAttributesDieMut]                               = (*dieauthorizationv1beta1.ResourceAttributesDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1beta1.ResourceAttributes, *dieauthorizationv1beta1.ResourceAttributesDie, *dieauthorizationv1beta1.ResourceAttributesDieMut]                            = (*dieauthorizationv1beta1.ResourceAttributesDieMut)(nil)
-	_ diebase.DieOf[dieauthorizationv1beta1.ResourceRule, *dieauthorizationv1beta1.ResourceRuleDie, *dieauthorizationv1beta1.ResourceRuleDieMut]                                                 = (*dieauthorizationv1beta1.ResourceRuleDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1beta1.ResourceRule, *dieauthorizationv1beta1.ResourceRuleDie, *dieauthorizationv1beta1.ResourceRuleDieMut]                                              = (*dieauthorizationv1beta1.ResourceRuleDieMut)(nil)
-	_ diefields.DieObjectOf[dieauthorizationv1beta1.SelfSubjectAccessReview, *dieauthorizationv1beta1.SelfSubjectAccessReviewDie, *dieauthorizationv1beta1.SelfSubjectAccessReviewDieMut]        = (*dieauthorizationv1beta1.SelfSubjectAccessReviewDie)(nil)
-	_ diefields.DieObjectMutOf[dieauthorizationv1beta1.SelfSubjectAccessReview, *dieauthorizationv1beta1.SelfSubjectAccessReviewDie, *dieauthorizationv1beta1.SelfSubjectAccessReviewDieMut]     = (*dieauthorizationv1beta1.SelfSubjectAccessReviewDieMut)(nil)
-	_ diebase.DieOf[dieauthorizationv1beta1.SelfSubjectAccessReviewSpec, *dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDie, *dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDieMut]    = (*dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1beta1.SelfSubjectAccessReviewSpec, *dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDie, *dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDieMut] = (*dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDieMut)(nil)
-	_ diefields.DieObjectOf[dieauthorizationv1beta1.SelfSubjectRulesReview, *dieauthorizationv1beta1.SelfSubjectRulesReviewDie, *dieauthorizationv1beta1.SelfSubjectRulesReviewDieMut]           = (*dieauthorizationv1beta1.SelfSubjectRulesReviewDie)(nil)
-	_ diefields.DieObjectMutOf[dieauthorizationv1beta1.SelfSubjectRulesReview, *dieauthorizationv1beta1.SelfSubjectRulesReviewDie, *dieauthorizationv1beta1.SelfSubjectRulesReviewDieMut]        = (*dieauthorizationv1beta1.SelfSubjectRulesReviewDieMut)(nil)
-	_ diebase.DieOf[dieauthorizationv1beta1.SelfSubjectRulesReviewSpec, *dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDie, *dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDieMut]       = (*dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1beta1.SelfSubjectRulesReviewSpec, *dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDie, *dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDieMut]    = (*dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDieMut)(nil)
-	_ diefields.DieObjectOf[dieauthorizationv1beta1.SubjectAccessReview, *dieauthorizationv1beta1.SubjectAccessReviewDie, *dieauthorizationv1beta1.SubjectAccessReviewDieMut]                    = (*dieauthorizationv1beta1.SubjectAccessReviewDie)(nil)
-	_ diefields.DieObjectMutOf[dieauthorizationv1beta1.SubjectAccessReview, *dieauthorizationv1beta1.SubjectAccessReviewDie, *dieauthorizationv1beta1.SubjectAccessReviewDieMut]                 = (*dieauthorizationv1beta1.SubjectAccessReviewDieMut)(nil)
-	_ diebase.DieOf[dieauthorizationv1beta1.SubjectAccessReviewSpec, *dieauthorizationv1beta1.SubjectAccessReviewSpecDie, *dieauthorizationv1beta1.SubjectAccessReviewSpecDieMut]                = (*dieauthorizationv1beta1.SubjectAccessReviewSpecDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1beta1.SubjectAccessReviewSpec, *dieauthorizationv1beta1.SubjectAccessReviewSpecDie, *dieauthorizationv1beta1.SubjectAccessReviewSpecDieMut]             = (*dieauthorizationv1beta1.SubjectAccessReviewSpecDieMut)(nil)
-	_ diebase.DieOf[dieauthorizationv1beta1.SubjectAccessReviewStatus, *dieauthorizationv1beta1.SubjectAccessReviewStatusDie, *dieauthorizationv1beta1.SubjectAccessReviewStatusDieMut]          = (*dieauthorizationv1beta1.SubjectAccessReviewStatusDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1beta1.SubjectAccessReviewStatus, *dieauthorizationv1beta1.SubjectAccessReviewStatusDie, *dieauthorizationv1beta1.SubjectAccessReviewStatusDieMut]       = (*dieauthorizationv1beta1.SubjectAccessReviewStatusDieMut)(nil)
-	_ diebase.DieOf[dieauthorizationv1beta1.SubjectRulesReviewStatus, *dieauthorizationv1beta1.SubjectRulesReviewStatusDie, *dieauthorizationv1beta1.SubjectRulesReviewStatusDieMut]             = (*dieauthorizationv1beta1.SubjectRulesReviewStatusDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1beta1.SubjectRulesReviewStatus, *dieauthorizationv1beta1.SubjectRulesReviewStatusDie, *dieauthorizationv1beta1.SubjectRulesReviewStatusDieMut]          = (*dieauthorizationv1beta1.SubjectRulesReviewStatusDieMut)(nil)
+	_ die.DieObjectOf[dieauthorizationv1beta1.LocalSubjectAccessReview, *dieauthorizationv1beta1.LocalSubjectAccessReviewDie, *dieauthorizationv1beta1.LocalSubjectAccessReviewDieMut]       = (*dieauthorizationv1beta1.LocalSubjectAccessReviewDie)(nil)
+	_ die.DieObjectMutOf[dieauthorizationv1beta1.LocalSubjectAccessReview, *dieauthorizationv1beta1.LocalSubjectAccessReviewDie, *dieauthorizationv1beta1.LocalSubjectAccessReviewDieMut]    = (*dieauthorizationv1beta1.LocalSubjectAccessReviewDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1beta1.NonResourceAttributes, *dieauthorizationv1beta1.NonResourceAttributesDie, *dieauthorizationv1beta1.NonResourceAttributesDieMut]                      = (*dieauthorizationv1beta1.NonResourceAttributesDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1beta1.NonResourceAttributes, *dieauthorizationv1beta1.NonResourceAttributesDie, *dieauthorizationv1beta1.NonResourceAttributesDieMut]                   = (*dieauthorizationv1beta1.NonResourceAttributesDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1beta1.NonResourceRule, *dieauthorizationv1beta1.NonResourceRuleDie, *dieauthorizationv1beta1.NonResourceRuleDieMut]                                        = (*dieauthorizationv1beta1.NonResourceRuleDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1beta1.NonResourceRule, *dieauthorizationv1beta1.NonResourceRuleDie, *dieauthorizationv1beta1.NonResourceRuleDieMut]                                     = (*dieauthorizationv1beta1.NonResourceRuleDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1beta1.ResourceAttributes, *dieauthorizationv1beta1.ResourceAttributesDie, *dieauthorizationv1beta1.ResourceAttributesDieMut]                               = (*dieauthorizationv1beta1.ResourceAttributesDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1beta1.ResourceAttributes, *dieauthorizationv1beta1.ResourceAttributesDie, *dieauthorizationv1beta1.ResourceAttributesDieMut]                            = (*dieauthorizationv1beta1.ResourceAttributesDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1beta1.ResourceRule, *dieauthorizationv1beta1.ResourceRuleDie, *dieauthorizationv1beta1.ResourceRuleDieMut]                                                 = (*dieauthorizationv1beta1.ResourceRuleDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1beta1.ResourceRule, *dieauthorizationv1beta1.ResourceRuleDie, *dieauthorizationv1beta1.ResourceRuleDieMut]                                              = (*dieauthorizationv1beta1.ResourceRuleDieMut)(nil)
+	_ die.DieObjectOf[dieauthorizationv1beta1.SelfSubjectAccessReview, *dieauthorizationv1beta1.SelfSubjectAccessReviewDie, *dieauthorizationv1beta1.SelfSubjectAccessReviewDieMut]          = (*dieauthorizationv1beta1.SelfSubjectAccessReviewDie)(nil)
+	_ die.DieObjectMutOf[dieauthorizationv1beta1.SelfSubjectAccessReview, *dieauthorizationv1beta1.SelfSubjectAccessReviewDie, *dieauthorizationv1beta1.SelfSubjectAccessReviewDieMut]       = (*dieauthorizationv1beta1.SelfSubjectAccessReviewDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1beta1.SelfSubjectAccessReviewSpec, *dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDie, *dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDieMut]    = (*dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1beta1.SelfSubjectAccessReviewSpec, *dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDie, *dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDieMut] = (*dieauthorizationv1beta1.SelfSubjectAccessReviewSpecDieMut)(nil)
+	_ die.DieObjectOf[dieauthorizationv1beta1.SelfSubjectRulesReview, *dieauthorizationv1beta1.SelfSubjectRulesReviewDie, *dieauthorizationv1beta1.SelfSubjectRulesReviewDieMut]             = (*dieauthorizationv1beta1.SelfSubjectRulesReviewDie)(nil)
+	_ die.DieObjectMutOf[dieauthorizationv1beta1.SelfSubjectRulesReview, *dieauthorizationv1beta1.SelfSubjectRulesReviewDie, *dieauthorizationv1beta1.SelfSubjectRulesReviewDieMut]          = (*dieauthorizationv1beta1.SelfSubjectRulesReviewDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1beta1.SelfSubjectRulesReviewSpec, *dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDie, *dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDieMut]       = (*dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1beta1.SelfSubjectRulesReviewSpec, *dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDie, *dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDieMut]    = (*dieauthorizationv1beta1.SelfSubjectRulesReviewSpecDieMut)(nil)
+	_ die.DieObjectOf[dieauthorizationv1beta1.SubjectAccessReview, *dieauthorizationv1beta1.SubjectAccessReviewDie, *dieauthorizationv1beta1.SubjectAccessReviewDieMut]                      = (*dieauthorizationv1beta1.SubjectAccessReviewDie)(nil)
+	_ die.DieObjectMutOf[dieauthorizationv1beta1.SubjectAccessReview, *dieauthorizationv1beta1.SubjectAccessReviewDie, *dieauthorizationv1beta1.SubjectAccessReviewDieMut]                   = (*dieauthorizationv1beta1.SubjectAccessReviewDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1beta1.SubjectAccessReviewSpec, *dieauthorizationv1beta1.SubjectAccessReviewSpecDie, *dieauthorizationv1beta1.SubjectAccessReviewSpecDieMut]                = (*dieauthorizationv1beta1.SubjectAccessReviewSpecDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1beta1.SubjectAccessReviewSpec, *dieauthorizationv1beta1.SubjectAccessReviewSpecDie, *dieauthorizationv1beta1.SubjectAccessReviewSpecDieMut]             = (*dieauthorizationv1beta1.SubjectAccessReviewSpecDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1beta1.SubjectAccessReviewStatus, *dieauthorizationv1beta1.SubjectAccessReviewStatusDie, *dieauthorizationv1beta1.SubjectAccessReviewStatusDieMut]          = (*dieauthorizationv1beta1.SubjectAccessReviewStatusDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1beta1.SubjectAccessReviewStatus, *dieauthorizationv1beta1.SubjectAccessReviewStatusDie, *dieauthorizationv1beta1.SubjectAccessReviewStatusDieMut]       = (*dieauthorizationv1beta1.SubjectAccessReviewStatusDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1beta1.SubjectRulesReviewStatus, *dieauthorizationv1beta1.SubjectRulesReviewStatusDie, *dieauthorizationv1beta1.SubjectRulesReviewStatusDieMut]             = (*dieauthorizationv1beta1.SubjectRulesReviewStatusDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1beta1.SubjectRulesReviewStatus, *dieauthorizationv1beta1.SubjectRulesReviewStatusDie, *dieauthorizationv1beta1.SubjectRulesReviewStatusDieMut]          = (*dieauthorizationv1beta1.SubjectRulesReviewStatusDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

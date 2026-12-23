@@ -28,6 +28,7 @@ import (
 	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -66,17 +67,13 @@ import (
 //
 // CSIStorageCapacityDie is immutable: it reads.
 // [CSIStorageCapacityDieMut], its mutable die, also writes, as DieStamp passes it.
-type CSIStorageCapacityDie struct {
-	diebase.DieBase
-}
+type CSIStorageCapacityDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CSIStorageCapacityDieMut is the mutable die of [CSIStorageCapacity]: see [CSIStorageCapacityDie].
-type CSIStorageCapacityDieMut struct {
-	diebase.DieMutBase
-}
+type CSIStorageCapacityDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -90,14 +87,14 @@ func (d *CSIStorageCapacityDie) DieStamp(fn func(m *CSIStorageCapacityDieMut)) *
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CSIStorageCapacityDie) DieStampE[F ~func(m *CSIStorageCapacityDieMut) error](fn F) (*CSIStorageCapacityDie, error) {
+func (d *CSIStorageCapacityDie) DieStampE[T struct{}](fn die.StampFunc[*CSIStorageCapacityDieMut, T]) (*CSIStorageCapacityDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CSIStorageCapacityDie) DieStampAtomic[F ~func(m *CSIStorageCapacityDieMut) error](fns ...F) (*CSIStorageCapacityDie, error) {
+func (d *CSIStorageCapacityDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CSIStorageCapacityDieMut, T]) (*CSIStorageCapacityDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -217,20 +214,20 @@ func (d *CSIStorageCapacityDieMut) DieStamp(fn func(m *CSIStorageCapacityDieMut)
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CSIStorageCapacityDieMut) DieStampE[F ~func(m *CSIStorageCapacityDieMut) error](fn F) (*CSIStorageCapacityDieMut, error) {
+func (d *CSIStorageCapacityDieMut) DieStampE[T struct{}](fn die.StampFunc[*CSIStorageCapacityDieMut, T]) (*CSIStorageCapacityDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CSIStorageCapacityDieMut) DieStampAtomic[F ~func(m *CSIStorageCapacityDieMut) error](fns ...F) (*CSIStorageCapacityDieMut, error) {
+func (d *CSIStorageCapacityDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CSIStorageCapacityDieMut, T]) (*CSIStorageCapacityDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CSIStorageCapacityDieMut) DieObserve[F ~func(m *CSIStorageCapacityDieMut, c diebase.Change[*CSIStorageCapacityDie])](fn F) {
+func (d *CSIStorageCapacityDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CSIStorageCapacityDieMut, *CSIStorageCapacityDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -238,9 +235,9 @@ func (d *CSIStorageCapacityDieMut) DieObserve[F ~func(m *CSIStorageCapacityDieMu
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CSIStorageCapacityDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -389,9 +386,9 @@ var cSIStorageCapacityFields = diefields.Table{Of: (*CSIStorageCapacity)(nil), A
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIStorageCapacityDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 0)
+func (d *CSIStorageCapacityDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cSIStorageCapacityFields, 0)
 	return v
 }
 
@@ -399,9 +396,9 @@ func (d *CSIStorageCapacityDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIStorageCapacityDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 1)
+func (d *CSIStorageCapacityDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cSIStorageCapacityFields, 1)
 	return v
 }
 
@@ -433,9 +430,9 @@ func (d *CSIStorageCapacityDie) NodeTopology() *diemetav1.LabelSelectorDie {
 // the CSIStorageCapacity object is obsolete and should be removed by its
 // creator.
 // This field is immutable.
-func (d *CSIStorageCapacityDie) StorageClassName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 4)
+func (d *CSIStorageCapacityDie) StorageClassName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cSIStorageCapacityFields, 4)
 	return v
 }
 
@@ -447,9 +444,9 @@ func (d *CSIStorageCapacityDie) StorageClassName() *diefields.StringValue {
 // The available capacity, in bytes, of the storage that can be used
 // to provision volumes. If not set, that information is currently
 // unavailable.
-func (d *CSIStorageCapacityDie) Capacity() *diefields.QuantityOptional {
-	v := new(diefields.QuantityOptional)
-	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 5)
+func (d *CSIStorageCapacityDie) Capacity() *die.QuantityOptional {
+	v := new(die.QuantityOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cSIStorageCapacityFields, 5)
 	return v
 }
 
@@ -463,9 +460,9 @@ func (d *CSIStorageCapacityDie) Capacity() *diefields.QuantityOptional {
 // create a volume with the same parameters as those in
 // GetCapacityRequest. The corresponding value in the Kubernetes
 // API is ResourceRequirements.Requests in a volume claim.
-func (d *CSIStorageCapacityDie) MaximumVolumeSize() *diefields.QuantityOptional {
-	v := new(diefields.QuantityOptional)
-	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 6)
+func (d *CSIStorageCapacityDie) MaximumVolumeSize() *die.QuantityOptional {
+	v := new(die.QuantityOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cSIStorageCapacityFields, 6)
 	return v
 }
 
@@ -474,9 +471,9 @@ func (d *CSIStorageCapacityDie) MaximumVolumeSize() *diefields.QuantityOptional 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIStorageCapacityDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 0)
+func (d *CSIStorageCapacityDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cSIStorageCapacityFields, 0)
 	return v
 }
 
@@ -484,9 +481,9 @@ func (d *CSIStorageCapacityDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIStorageCapacityDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 1)
+func (d *CSIStorageCapacityDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cSIStorageCapacityFields, 1)
 	return v
 }
 
@@ -518,9 +515,9 @@ func (d *CSIStorageCapacityDieMut) NodeTopology() *diemetav1.LabelSelectorDieMut
 // the CSIStorageCapacity object is obsolete and should be removed by its
 // creator.
 // This field is immutable.
-func (d *CSIStorageCapacityDieMut) StorageClassName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 4)
+func (d *CSIStorageCapacityDieMut) StorageClassName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cSIStorageCapacityFields, 4)
 	return v
 }
 
@@ -532,9 +529,9 @@ func (d *CSIStorageCapacityDieMut) StorageClassName() *diefields.StringValueMut 
 // The available capacity, in bytes, of the storage that can be used
 // to provision volumes. If not set, that information is currently
 // unavailable.
-func (d *CSIStorageCapacityDieMut) Capacity() *diefields.QuantityOptionalMut {
-	v := new(diefields.QuantityOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 5)
+func (d *CSIStorageCapacityDieMut) Capacity() *die.QuantityOptionalMut {
+	v := new(die.QuantityOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cSIStorageCapacityFields, 5)
 	return v
 }
 
@@ -548,9 +545,9 @@ func (d *CSIStorageCapacityDieMut) Capacity() *diefields.QuantityOptionalMut {
 // create a volume with the same parameters as those in
 // GetCapacityRequest. The corresponding value in the Kubernetes
 // API is ResourceRequirements.Requests in a volume claim.
-func (d *CSIStorageCapacityDieMut) MaximumVolumeSize() *diefields.QuantityOptionalMut {
-	v := new(diefields.QuantityOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 6)
+func (d *CSIStorageCapacityDieMut) MaximumVolumeSize() *die.QuantityOptionalMut {
+	v := new(die.QuantityOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cSIStorageCapacityFields, 6)
 	return v
 }
 
@@ -586,17 +583,13 @@ func NewCSIStorageCapacityListMut(items ...*CSIStorageCapacityDieMut) *CSIStorag
 //
 // VolumeAttachmentDie is immutable: it reads.
 // [VolumeAttachmentDieMut], its mutable die, also writes, as DieStamp passes it.
-type VolumeAttachmentDie struct {
-	diebase.DieBase
-}
+type VolumeAttachmentDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // VolumeAttachmentDieMut is the mutable die of [VolumeAttachment]: see [VolumeAttachmentDie].
-type VolumeAttachmentDieMut struct {
-	diebase.DieMutBase
-}
+type VolumeAttachmentDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -610,14 +603,14 @@ func (d *VolumeAttachmentDie) DieStamp(fn func(m *VolumeAttachmentDieMut)) *Volu
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeAttachmentDie) DieStampE[F ~func(m *VolumeAttachmentDieMut) error](fn F) (*VolumeAttachmentDie, error) {
+func (d *VolumeAttachmentDie) DieStampE[T struct{}](fn die.StampFunc[*VolumeAttachmentDieMut, T]) (*VolumeAttachmentDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *VolumeAttachmentDie) DieStampAtomic[F ~func(m *VolumeAttachmentDieMut) error](fns ...F) (*VolumeAttachmentDie, error) {
+func (d *VolumeAttachmentDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeAttachmentDieMut, T]) (*VolumeAttachmentDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -733,20 +726,20 @@ func (d *VolumeAttachmentDieMut) DieStamp(fn func(m *VolumeAttachmentDieMut)) *V
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeAttachmentDieMut) DieStampE[F ~func(m *VolumeAttachmentDieMut) error](fn F) (*VolumeAttachmentDieMut, error) {
+func (d *VolumeAttachmentDieMut) DieStampE[T struct{}](fn die.StampFunc[*VolumeAttachmentDieMut, T]) (*VolumeAttachmentDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *VolumeAttachmentDieMut) DieStampAtomic[F ~func(m *VolumeAttachmentDieMut) error](fns ...F) (*VolumeAttachmentDieMut, error) {
+func (d *VolumeAttachmentDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeAttachmentDieMut, T]) (*VolumeAttachmentDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *VolumeAttachmentDieMut) DieObserve[F ~func(m *VolumeAttachmentDieMut, c diebase.Change[*VolumeAttachmentDie])](fn F) {
+func (d *VolumeAttachmentDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*VolumeAttachmentDieMut, *VolumeAttachmentDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -754,9 +747,9 @@ func (d *VolumeAttachmentDieMut) DieObserve[F ~func(m *VolumeAttachmentDieMut, c
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *VolumeAttachmentDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -893,9 +886,9 @@ var volumeAttachmentFields = diefields.Table{Of: (*VolumeAttachment)(nil), Annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttachmentDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 0)
+func (d *VolumeAttachmentDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeAttachmentFields, 0)
 	return v
 }
 
@@ -903,9 +896,9 @@ func (d *VolumeAttachmentDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttachmentDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 1)
+func (d *VolumeAttachmentDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeAttachmentFields, 1)
 	return v
 }
 
@@ -933,9 +926,9 @@ func (d *VolumeAttachmentDie) Status() *VolumeAttachmentStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttachmentDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 0)
+func (d *VolumeAttachmentDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &volumeAttachmentFields, 0)
 	return v
 }
 
@@ -943,9 +936,9 @@ func (d *VolumeAttachmentDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttachmentDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 1)
+func (d *VolumeAttachmentDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &volumeAttachmentFields, 1)
 	return v
 }
 
@@ -1000,17 +993,13 @@ func NewVolumeAttachmentListMut(items ...*VolumeAttachmentDieMut) *VolumeAttachm
 //
 // VolumeAttachmentSourceDie is immutable: it reads.
 // [VolumeAttachmentSourceDieMut], its mutable die, also writes, as DieStamp passes it.
-type VolumeAttachmentSourceDie struct {
-	diebase.DieBase
-}
+type VolumeAttachmentSourceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // VolumeAttachmentSourceDieMut is the mutable die of [VolumeAttachmentSource]: see [VolumeAttachmentSourceDie].
-type VolumeAttachmentSourceDieMut struct {
-	diebase.DieMutBase
-}
+type VolumeAttachmentSourceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1024,14 +1013,14 @@ func (d *VolumeAttachmentSourceDie) DieStamp(fn func(m *VolumeAttachmentSourceDi
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeAttachmentSourceDie) DieStampE[F ~func(m *VolumeAttachmentSourceDieMut) error](fn F) (*VolumeAttachmentSourceDie, error) {
+func (d *VolumeAttachmentSourceDie) DieStampE[T struct{}](fn die.StampFunc[*VolumeAttachmentSourceDieMut, T]) (*VolumeAttachmentSourceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *VolumeAttachmentSourceDie) DieStampAtomic[F ~func(m *VolumeAttachmentSourceDieMut) error](fns ...F) (*VolumeAttachmentSourceDie, error) {
+func (d *VolumeAttachmentSourceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeAttachmentSourceDieMut, T]) (*VolumeAttachmentSourceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1074,20 +1063,20 @@ func (d *VolumeAttachmentSourceDieMut) DieStamp(fn func(m *VolumeAttachmentSourc
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeAttachmentSourceDieMut) DieStampE[F ~func(m *VolumeAttachmentSourceDieMut) error](fn F) (*VolumeAttachmentSourceDieMut, error) {
+func (d *VolumeAttachmentSourceDieMut) DieStampE[T struct{}](fn die.StampFunc[*VolumeAttachmentSourceDieMut, T]) (*VolumeAttachmentSourceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *VolumeAttachmentSourceDieMut) DieStampAtomic[F ~func(m *VolumeAttachmentSourceDieMut) error](fns ...F) (*VolumeAttachmentSourceDieMut, error) {
+func (d *VolumeAttachmentSourceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeAttachmentSourceDieMut, T]) (*VolumeAttachmentSourceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *VolumeAttachmentSourceDieMut) DieObserve[F ~func(m *VolumeAttachmentSourceDieMut, c diebase.Change[*VolumeAttachmentSourceDie])](fn F) {
+func (d *VolumeAttachmentSourceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*VolumeAttachmentSourceDieMut, *VolumeAttachmentSourceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1095,9 +1084,9 @@ func (d *VolumeAttachmentSourceDieMut) DieObserve[F ~func(m *VolumeAttachmentSou
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *VolumeAttachmentSourceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1145,9 +1134,9 @@ var volumeAttachmentSourceFields = diefields.Table{Of: (*VolumeAttachmentSource)
 }}
 
 // persistentVolumeName represents the name of the persistent volume to attach.
-func (d *VolumeAttachmentSourceDie) PersistentVolumeName() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSourceFields, 0)
+func (d *VolumeAttachmentSourceDie) PersistentVolumeName() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeAttachmentSourceFields, 0)
 	return v
 }
 
@@ -1162,9 +1151,9 @@ func (d *VolumeAttachmentSourceDie) InlineVolumeSpec() *diecorev1.PersistentVolu
 }
 
 // persistentVolumeName represents the name of the persistent volume to attach.
-func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSourceFields, 0)
+func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &volumeAttachmentSourceFields, 0)
 	return v
 }
 
@@ -1185,17 +1174,13 @@ func (d *VolumeAttachmentSourceDieMut) InlineVolumeSpec() *diecorev1.PersistentV
 //
 // VolumeAttachmentSpecDie is immutable: it reads.
 // [VolumeAttachmentSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type VolumeAttachmentSpecDie struct {
-	diebase.DieBase
-}
+type VolumeAttachmentSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // VolumeAttachmentSpecDieMut is the mutable die of [VolumeAttachmentSpec]: see [VolumeAttachmentSpecDie].
-type VolumeAttachmentSpecDieMut struct {
-	diebase.DieMutBase
-}
+type VolumeAttachmentSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1209,14 +1194,14 @@ func (d *VolumeAttachmentSpecDie) DieStamp(fn func(m *VolumeAttachmentSpecDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeAttachmentSpecDie) DieStampE[F ~func(m *VolumeAttachmentSpecDieMut) error](fn F) (*VolumeAttachmentSpecDie, error) {
+func (d *VolumeAttachmentSpecDie) DieStampE[T struct{}](fn die.StampFunc[*VolumeAttachmentSpecDieMut, T]) (*VolumeAttachmentSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *VolumeAttachmentSpecDie) DieStampAtomic[F ~func(m *VolumeAttachmentSpecDieMut) error](fns ...F) (*VolumeAttachmentSpecDie, error) {
+func (d *VolumeAttachmentSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeAttachmentSpecDieMut, T]) (*VolumeAttachmentSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1255,20 +1240,20 @@ func (d *VolumeAttachmentSpecDieMut) DieStamp(fn func(m *VolumeAttachmentSpecDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeAttachmentSpecDieMut) DieStampE[F ~func(m *VolumeAttachmentSpecDieMut) error](fn F) (*VolumeAttachmentSpecDieMut, error) {
+func (d *VolumeAttachmentSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*VolumeAttachmentSpecDieMut, T]) (*VolumeAttachmentSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *VolumeAttachmentSpecDieMut) DieStampAtomic[F ~func(m *VolumeAttachmentSpecDieMut) error](fns ...F) (*VolumeAttachmentSpecDieMut, error) {
+func (d *VolumeAttachmentSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeAttachmentSpecDieMut, T]) (*VolumeAttachmentSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *VolumeAttachmentSpecDieMut) DieObserve[F ~func(m *VolumeAttachmentSpecDieMut, c diebase.Change[*VolumeAttachmentSpecDie])](fn F) {
+func (d *VolumeAttachmentSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*VolumeAttachmentSpecDieMut, *VolumeAttachmentSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1276,9 +1261,9 @@ func (d *VolumeAttachmentSpecDieMut) DieObserve[F ~func(m *VolumeAttachmentSpecD
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *VolumeAttachmentSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1328,9 +1313,9 @@ var volumeAttachmentSpecFields = diefields.Table{Of: (*VolumeAttachmentSpec)(nil
 
 // attacher indicates the name of the volume driver that MUST handle this
 // request. This is the name returned by GetPluginName().
-func (d *VolumeAttachmentSpecDie) Attacher() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 0)
+func (d *VolumeAttachmentSpecDie) Attacher() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeAttachmentSpecFields, 0)
 	return v
 }
 
@@ -1340,17 +1325,17 @@ func (d *VolumeAttachmentSpecDie) Source() *VolumeAttachmentSourceDie {
 }
 
 // nodeName represents the node that the volume should be attached to.
-func (d *VolumeAttachmentSpecDie) NodeName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 2)
+func (d *VolumeAttachmentSpecDie) NodeName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeAttachmentSpecFields, 2)
 	return v
 }
 
 // attacher indicates the name of the volume driver that MUST handle this
 // request. This is the name returned by GetPluginName().
-func (d *VolumeAttachmentSpecDieMut) Attacher() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 0)
+func (d *VolumeAttachmentSpecDieMut) Attacher() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &volumeAttachmentSpecFields, 0)
 	return v
 }
 
@@ -1360,9 +1345,9 @@ func (d *VolumeAttachmentSpecDieMut) Source() *VolumeAttachmentSourceDieMut {
 }
 
 // nodeName represents the node that the volume should be attached to.
-func (d *VolumeAttachmentSpecDieMut) NodeName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 2)
+func (d *VolumeAttachmentSpecDieMut) NodeName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &volumeAttachmentSpecFields, 2)
 	return v
 }
 
@@ -1373,17 +1358,13 @@ func (d *VolumeAttachmentSpecDieMut) NodeName() *diefields.StringValueMut {
 //
 // VolumeAttachmentStatusDie is immutable: it reads.
 // [VolumeAttachmentStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type VolumeAttachmentStatusDie struct {
-	diebase.DieBase
-}
+type VolumeAttachmentStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // VolumeAttachmentStatusDieMut is the mutable die of [VolumeAttachmentStatus]: see [VolumeAttachmentStatusDie].
-type VolumeAttachmentStatusDieMut struct {
-	diebase.DieMutBase
-}
+type VolumeAttachmentStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1397,14 +1378,14 @@ func (d *VolumeAttachmentStatusDie) DieStamp(fn func(m *VolumeAttachmentStatusDi
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeAttachmentStatusDie) DieStampE[F ~func(m *VolumeAttachmentStatusDieMut) error](fn F) (*VolumeAttachmentStatusDie, error) {
+func (d *VolumeAttachmentStatusDie) DieStampE[T struct{}](fn die.StampFunc[*VolumeAttachmentStatusDieMut, T]) (*VolumeAttachmentStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *VolumeAttachmentStatusDie) DieStampAtomic[F ~func(m *VolumeAttachmentStatusDieMut) error](fns ...F) (*VolumeAttachmentStatusDie, error) {
+func (d *VolumeAttachmentStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeAttachmentStatusDieMut, T]) (*VolumeAttachmentStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1447,20 +1428,20 @@ func (d *VolumeAttachmentStatusDieMut) DieStamp(fn func(m *VolumeAttachmentStatu
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeAttachmentStatusDieMut) DieStampE[F ~func(m *VolumeAttachmentStatusDieMut) error](fn F) (*VolumeAttachmentStatusDieMut, error) {
+func (d *VolumeAttachmentStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*VolumeAttachmentStatusDieMut, T]) (*VolumeAttachmentStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *VolumeAttachmentStatusDieMut) DieStampAtomic[F ~func(m *VolumeAttachmentStatusDieMut) error](fns ...F) (*VolumeAttachmentStatusDieMut, error) {
+func (d *VolumeAttachmentStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeAttachmentStatusDieMut, T]) (*VolumeAttachmentStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *VolumeAttachmentStatusDieMut) DieObserve[F ~func(m *VolumeAttachmentStatusDieMut, c diebase.Change[*VolumeAttachmentStatusDie])](fn F) {
+func (d *VolumeAttachmentStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*VolumeAttachmentStatusDieMut, *VolumeAttachmentStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1468,9 +1449,9 @@ func (d *VolumeAttachmentStatusDieMut) DieObserve[F ~func(m *VolumeAttachmentSta
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *VolumeAttachmentStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1522,9 +1503,9 @@ var volumeAttachmentStatusFields = diefields.Table{Of: (*VolumeAttachmentStatus)
 // attached indicates the volume is successfully attached.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDie) Attached() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentStatusFields, 0)
+func (d *VolumeAttachmentStatusDie) Attached() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeAttachmentStatusFields, 0)
 	return v
 }
 
@@ -1533,9 +1514,9 @@ func (d *VolumeAttachmentStatusDie) Attached() *diefields.BoolValue {
 // into subsequent WaitForAttach or Mount calls.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDie) AttachmentMetadata() *diefields.StringMap {
-	m := new(diefields.StringMap)
-	diefields.LocateMap(&m.MapBase, d, &volumeAttachmentStatusFields, 1)
+func (d *VolumeAttachmentStatusDie) AttachmentMetadata() *die.StringMap {
+	m := new(die.StringMap)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &volumeAttachmentStatusFields, 1)
 	return m
 }
 
@@ -1556,9 +1537,9 @@ func (d *VolumeAttachmentStatusDie) DetachError() *VolumeErrorDie {
 // attached indicates the volume is successfully attached.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDieMut) Attached() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentStatusFields, 0)
+func (d *VolumeAttachmentStatusDieMut) Attached() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &volumeAttachmentStatusFields, 0)
 	return v
 }
 
@@ -1567,9 +1548,9 @@ func (d *VolumeAttachmentStatusDieMut) Attached() *diefields.BoolValueMut {
 // into subsequent WaitForAttach or Mount calls.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDieMut) AttachmentMetadata() *diefields.StringMapMut {
-	m := new(diefields.StringMapMut)
-	diefields.LocateMap(&m.MapBase, d, &volumeAttachmentStatusFields, 1)
+func (d *VolumeAttachmentStatusDieMut) AttachmentMetadata() *die.StringMapMut {
+	m := new(die.StringMapMut)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &volumeAttachmentStatusFields, 1)
 	return m
 }
 
@@ -1596,17 +1577,13 @@ func (d *VolumeAttachmentStatusDieMut) DetachError() *VolumeErrorDieMut {
 //
 // VolumeAttributesClassDie is immutable: it reads.
 // [VolumeAttributesClassDieMut], its mutable die, also writes, as DieStamp passes it.
-type VolumeAttributesClassDie struct {
-	diebase.DieBase
-}
+type VolumeAttributesClassDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // VolumeAttributesClassDieMut is the mutable die of [VolumeAttributesClass]: see [VolumeAttributesClassDie].
-type VolumeAttributesClassDieMut struct {
-	diebase.DieMutBase
-}
+type VolumeAttributesClassDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1620,14 +1597,14 @@ func (d *VolumeAttributesClassDie) DieStamp(fn func(m *VolumeAttributesClassDieM
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeAttributesClassDie) DieStampE[F ~func(m *VolumeAttributesClassDieMut) error](fn F) (*VolumeAttributesClassDie, error) {
+func (d *VolumeAttributesClassDie) DieStampE[T struct{}](fn die.StampFunc[*VolumeAttributesClassDieMut, T]) (*VolumeAttributesClassDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *VolumeAttributesClassDie) DieStampAtomic[F ~func(m *VolumeAttributesClassDieMut) error](fns ...F) (*VolumeAttributesClassDie, error) {
+func (d *VolumeAttributesClassDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeAttributesClassDieMut, T]) (*VolumeAttributesClassDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1755,20 +1732,20 @@ func (d *VolumeAttributesClassDieMut) DieStamp(fn func(m *VolumeAttributesClassD
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeAttributesClassDieMut) DieStampE[F ~func(m *VolumeAttributesClassDieMut) error](fn F) (*VolumeAttributesClassDieMut, error) {
+func (d *VolumeAttributesClassDieMut) DieStampE[T struct{}](fn die.StampFunc[*VolumeAttributesClassDieMut, T]) (*VolumeAttributesClassDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *VolumeAttributesClassDieMut) DieStampAtomic[F ~func(m *VolumeAttributesClassDieMut) error](fns ...F) (*VolumeAttributesClassDieMut, error) {
+func (d *VolumeAttributesClassDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeAttributesClassDieMut, T]) (*VolumeAttributesClassDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *VolumeAttributesClassDieMut) DieObserve[F ~func(m *VolumeAttributesClassDieMut, c diebase.Change[*VolumeAttributesClassDie])](fn F) {
+func (d *VolumeAttributesClassDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*VolumeAttributesClassDieMut, *VolumeAttributesClassDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1776,9 +1753,9 @@ func (d *VolumeAttributesClassDieMut) DieObserve[F ~func(m *VolumeAttributesClas
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *VolumeAttributesClassDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1935,9 +1912,9 @@ var volumeAttributesClassFields = diefields.Table{Of: (*VolumeAttributesClass)(n
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttributesClassDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 0)
+func (d *VolumeAttributesClassDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeAttributesClassFields, 0)
 	return v
 }
 
@@ -1945,9 +1922,9 @@ func (d *VolumeAttributesClassDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttributesClassDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 1)
+func (d *VolumeAttributesClassDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeAttributesClassFields, 1)
 	return v
 }
 
@@ -1959,9 +1936,9 @@ func (d *VolumeAttributesClassDie) Metadata() *diemetav1.ObjectMetaDie {
 
 // driverName is the name of the CSI driver
 // This field is immutable.
-func (d *VolumeAttributesClassDie) DriverName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 3)
+func (d *VolumeAttributesClassDie) DriverName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeAttributesClassFields, 3)
 	return v
 }
 
@@ -1978,9 +1955,9 @@ func (d *VolumeAttributesClassDie) DriverName() *diefields.StringValue {
 // a cumulative max size of 256K. If the CSI driver rejects invalid parameters,
 // the target PersistentVolumeClaim will be set to an "Infeasible" state in the
 // modifyVolumeStatus field.
-func (d *VolumeAttributesClassDie) Parameters() *diefields.StringMap {
-	m := new(diefields.StringMap)
-	diefields.LocateMap(&m.MapBase, d, &volumeAttributesClassFields, 4)
+func (d *VolumeAttributesClassDie) Parameters() *die.StringMap {
+	m := new(die.StringMap)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &volumeAttributesClassFields, 4)
 	return m
 }
 
@@ -1989,9 +1966,9 @@ func (d *VolumeAttributesClassDie) Parameters() *diefields.StringMap {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttributesClassDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 0)
+func (d *VolumeAttributesClassDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &volumeAttributesClassFields, 0)
 	return v
 }
 
@@ -1999,9 +1976,9 @@ func (d *VolumeAttributesClassDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttributesClassDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 1)
+func (d *VolumeAttributesClassDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &volumeAttributesClassFields, 1)
 	return v
 }
 
@@ -2013,9 +1990,9 @@ func (d *VolumeAttributesClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 
 // driverName is the name of the CSI driver
 // This field is immutable.
-func (d *VolumeAttributesClassDieMut) DriverName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 3)
+func (d *VolumeAttributesClassDieMut) DriverName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &volumeAttributesClassFields, 3)
 	return v
 }
 
@@ -2032,9 +2009,9 @@ func (d *VolumeAttributesClassDieMut) DriverName() *diefields.StringValueMut {
 // a cumulative max size of 256K. If the CSI driver rejects invalid parameters,
 // the target PersistentVolumeClaim will be set to an "Infeasible" state in the
 // modifyVolumeStatus field.
-func (d *VolumeAttributesClassDieMut) Parameters() *diefields.StringMapMut {
-	m := new(diefields.StringMapMut)
-	diefields.LocateMap(&m.MapBase, d, &volumeAttributesClassFields, 4)
+func (d *VolumeAttributesClassDieMut) Parameters() *die.StringMapMut {
+	m := new(die.StringMapMut)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &volumeAttributesClassFields, 4)
 	return m
 }
 
@@ -2067,17 +2044,13 @@ func NewVolumeAttributesClassListMut(items ...*VolumeAttributesClassDieMut) *Vol
 //
 // VolumeErrorDie is immutable: it reads.
 // [VolumeErrorDieMut], its mutable die, also writes, as DieStamp passes it.
-type VolumeErrorDie struct {
-	diebase.DieBase
-}
+type VolumeErrorDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // VolumeErrorDieMut is the mutable die of [VolumeError]: see [VolumeErrorDie].
-type VolumeErrorDieMut struct {
-	diebase.DieMutBase
-}
+type VolumeErrorDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2091,14 +2064,14 @@ func (d *VolumeErrorDie) DieStamp(fn func(m *VolumeErrorDieMut)) *VolumeErrorDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeErrorDie) DieStampE[F ~func(m *VolumeErrorDieMut) error](fn F) (*VolumeErrorDie, error) {
+func (d *VolumeErrorDie) DieStampE[T struct{}](fn die.StampFunc[*VolumeErrorDieMut, T]) (*VolumeErrorDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *VolumeErrorDie) DieStampAtomic[F ~func(m *VolumeErrorDieMut) error](fns ...F) (*VolumeErrorDie, error) {
+func (d *VolumeErrorDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeErrorDieMut, T]) (*VolumeErrorDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2137,20 +2110,20 @@ func (d *VolumeErrorDieMut) DieStamp(fn func(m *VolumeErrorDieMut)) *VolumeError
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *VolumeErrorDieMut) DieStampE[F ~func(m *VolumeErrorDieMut) error](fn F) (*VolumeErrorDieMut, error) {
+func (d *VolumeErrorDieMut) DieStampE[T struct{}](fn die.StampFunc[*VolumeErrorDieMut, T]) (*VolumeErrorDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *VolumeErrorDieMut) DieStampAtomic[F ~func(m *VolumeErrorDieMut) error](fns ...F) (*VolumeErrorDieMut, error) {
+func (d *VolumeErrorDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VolumeErrorDieMut, T]) (*VolumeErrorDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *VolumeErrorDieMut) DieObserve[F ~func(m *VolumeErrorDieMut, c diebase.Change[*VolumeErrorDie])](fn F) {
+func (d *VolumeErrorDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*VolumeErrorDieMut, *VolumeErrorDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2158,9 +2131,9 @@ func (d *VolumeErrorDieMut) DieObserve[F ~func(m *VolumeErrorDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *VolumeErrorDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2207,50 +2180,50 @@ var volumeErrorFields = diefields.Table{Of: (*VolumeError)(nil), Annotated: &ann
 // time represents the time the error was encountered.
 func (d *VolumeErrorDie) Time() *diemetav1.TimeValue {
 	v := new(diemetav1.TimeValue)
-	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeErrorFields, 0)
 	return v
 }
 
 // message represents the error encountered during Attach or Detach operation.
 // This string maybe logged, so it should not contain sensitive
 // information.
-func (d *VolumeErrorDie) Message() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 1)
+func (d *VolumeErrorDie) Message() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeErrorFields, 1)
 	return v
 }
 
 // errorCode is a numeric gRPC code representing the error encountered during Attach or Detach operations.
 //
 // This is an optional, alpha field that requires the MutableCSINodeAllocatableCount feature gate being enabled to be set.
-func (d *VolumeErrorDie) ErrorCode() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 2)
+func (d *VolumeErrorDie) ErrorCode() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &volumeErrorFields, 2)
 	return v
 }
 
 // time represents the time the error was encountered.
 func (d *VolumeErrorDieMut) Time() *diemetav1.TimeValueMut {
 	v := new(diemetav1.TimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &volumeErrorFields, 0)
 	return v
 }
 
 // message represents the error encountered during Attach or Detach operation.
 // This string maybe logged, so it should not contain sensitive
 // information.
-func (d *VolumeErrorDieMut) Message() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 1)
+func (d *VolumeErrorDieMut) Message() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &volumeErrorFields, 1)
 	return v
 }
 
 // errorCode is a numeric gRPC code representing the error encountered during Attach or Detach operations.
 //
 // This is an optional, alpha field that requires the MutableCSINodeAllocatableCount feature gate being enabled to be set.
-func (d *VolumeErrorDieMut) ErrorCode() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 2)
+func (d *VolumeErrorDieMut) ErrorCode() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &volumeErrorFields, 2)
 	return v
 }
 

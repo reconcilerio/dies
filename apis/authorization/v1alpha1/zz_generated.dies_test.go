@@ -21,9 +21,8 @@ package v1alpha1_test
 import (
 	authorizationv1alpha1 "k8s.io/api/authorization/v1alpha1"
 	dieauthorizationv1alpha1 "reconciler.io/dies/apis/v2/authorization/v1alpha1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
 )
 
@@ -41,12 +40,12 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[dieauthorizationv1alpha1.AuthorizationConditionsRequest, *dieauthorizationv1alpha1.AuthorizationConditionsRequestDie, *dieauthorizationv1alpha1.AuthorizationConditionsRequestDieMut]         = (*dieauthorizationv1alpha1.AuthorizationConditionsRequestDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1alpha1.AuthorizationConditionsRequest, *dieauthorizationv1alpha1.AuthorizationConditionsRequestDie, *dieauthorizationv1alpha1.AuthorizationConditionsRequestDieMut]      = (*dieauthorizationv1alpha1.AuthorizationConditionsRequestDieMut)(nil)
-	_ diebase.DieOf[dieauthorizationv1alpha1.AuthorizationConditionsResponse, *dieauthorizationv1alpha1.AuthorizationConditionsResponseDie, *dieauthorizationv1alpha1.AuthorizationConditionsResponseDieMut]      = (*dieauthorizationv1alpha1.AuthorizationConditionsResponseDie)(nil)
-	_ diebase.DieMutOf[dieauthorizationv1alpha1.AuthorizationConditionsResponse, *dieauthorizationv1alpha1.AuthorizationConditionsResponseDie, *dieauthorizationv1alpha1.AuthorizationConditionsResponseDieMut]   = (*dieauthorizationv1alpha1.AuthorizationConditionsResponseDieMut)(nil)
-	_ diefields.DieObjectOf[dieauthorizationv1alpha1.AuthorizationConditionsReview, *dieauthorizationv1alpha1.AuthorizationConditionsReviewDie, *dieauthorizationv1alpha1.AuthorizationConditionsReviewDieMut]    = (*dieauthorizationv1alpha1.AuthorizationConditionsReviewDie)(nil)
-	_ diefields.DieObjectMutOf[dieauthorizationv1alpha1.AuthorizationConditionsReview, *dieauthorizationv1alpha1.AuthorizationConditionsReviewDie, *dieauthorizationv1alpha1.AuthorizationConditionsReviewDieMut] = (*dieauthorizationv1alpha1.AuthorizationConditionsReviewDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1alpha1.AuthorizationConditionsRequest, *dieauthorizationv1alpha1.AuthorizationConditionsRequestDie, *dieauthorizationv1alpha1.AuthorizationConditionsRequestDieMut]       = (*dieauthorizationv1alpha1.AuthorizationConditionsRequestDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1alpha1.AuthorizationConditionsRequest, *dieauthorizationv1alpha1.AuthorizationConditionsRequestDie, *dieauthorizationv1alpha1.AuthorizationConditionsRequestDieMut]    = (*dieauthorizationv1alpha1.AuthorizationConditionsRequestDieMut)(nil)
+	_ die.DieOf[dieauthorizationv1alpha1.AuthorizationConditionsResponse, *dieauthorizationv1alpha1.AuthorizationConditionsResponseDie, *dieauthorizationv1alpha1.AuthorizationConditionsResponseDieMut]    = (*dieauthorizationv1alpha1.AuthorizationConditionsResponseDie)(nil)
+	_ die.DieMutOf[dieauthorizationv1alpha1.AuthorizationConditionsResponse, *dieauthorizationv1alpha1.AuthorizationConditionsResponseDie, *dieauthorizationv1alpha1.AuthorizationConditionsResponseDieMut] = (*dieauthorizationv1alpha1.AuthorizationConditionsResponseDieMut)(nil)
+	_ die.DieObjectOf[dieauthorizationv1alpha1.AuthorizationConditionsReview, *dieauthorizationv1alpha1.AuthorizationConditionsReviewDie, *dieauthorizationv1alpha1.AuthorizationConditionsReviewDieMut]    = (*dieauthorizationv1alpha1.AuthorizationConditionsReviewDie)(nil)
+	_ die.DieObjectMutOf[dieauthorizationv1alpha1.AuthorizationConditionsReview, *dieauthorizationv1alpha1.AuthorizationConditionsReviewDie, *dieauthorizationv1alpha1.AuthorizationConditionsReviewDieMut] = (*dieauthorizationv1alpha1.AuthorizationConditionsReviewDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

@@ -14,8 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Package base has the bases dies embed, the functions behind their methods,
-// and blanks.
+// Package base has the bases dies are types of, the functions behind their
+// methods, and blanks.
 //
 // A die is an immutable base value plus a persistent overlay of intent. Writes
 // record intent (set, clear, empty) by wire path and copy only the overlay
@@ -139,8 +139,8 @@ type Die interface {
 }
 
 // ImmutableDie is an immutable die of any type, for functions that take only
-// immutable dies, such as jigs.Jig.Of. Only the dies that embed
-// [DieBase] are ImmutableDies.
+// immutable dies, such as jigs.Jig.Of. Only types of [DieBase]
+// are ImmutableDies.
 type ImmutableDie interface {
 	Die
 	// dieMutableState marks the immutable dies. It returns the die's state: see
@@ -152,8 +152,8 @@ type ImmutableDie interface {
 }
 
 // MutableDie is a mutable die of any type, for functions that take only
-// mutable dies, such as jigs.Jig.HoldMut. Only the dies that
-// embed [DieMutBase] are MutableDies.
+// mutable dies, such as jigs.Jig.HoldMut. Only types of [DieMutBase]
+// are MutableDies.
 type MutableDie interface {
 	Die
 	// dieImmutableState marks the mutable dies. It returns the die's state: see
@@ -171,8 +171,8 @@ func IsMutable(d any) bool {
 }
 
 // state is the state of a die, immutable or mutable, with the methods both
-// have that don't need the die's value type. [DieBase] and [DieMutBase] embed
-// it, rather than one the other, so that each has only its own methods:
+// have that don't need the die's value type. What each of [DieBase]
+// and [DieMutBase] embeds has it, so that each has only its own methods:
 // [DieOf.DieMutable] only on an immutable die, and [DieMutOf.DieReadOnly]
 // only on a mutable one.
 //
@@ -187,21 +187,33 @@ type state struct {
 	at Path
 }
 
-// DieBase holds the state of an immutable die, which embeds it by value, and
-// marks it immutable. It isn't generic, as Go compiles the methods of a generic base for each die
-// type, again in every package that can reach the die. The methods that name
-// the die's types, as [DieOf] has them, are declared by the die, over functions
-// that take any die: see methods.go.
+// DieBase holds the state of an immutable die, which is declared as a type of
+// it, and marks it immutable. It isn't generic, as Go compiles the methods of a
+// generic base for each die type, again in every package that can reach
+// the die. The methods that name the die's types, as [DieOf] has them, are
+// declared by the die, over functions that take any die: see methods.go.
+//
+// Dies are declared as types of it, type DeploymentDie base.DieBase, rather
+// than structs that embed it: they have the methods of what it embeds, and as
+// that isn't exported, editors don't suggest a base among a die's methods.
 type DieBase struct {
+	immutableState
+}
+
+type immutableState struct {
 	state
 }
 
-// DieMutBase holds the state of a mutable die, which embeds it by value, and
-// marks it mutable, as [DieBase] does an immutable one.
+// DieMutBase holds the state of a mutable die, which is declared as a type of
+// it, and marks it mutable, as [DieBase] does an immutable one.
 //
 // The zero value is a mutable, empty die, so a die allocated by a decoder can
 // be unmarshaled into.
 type DieMutBase struct {
+	mutableState
+}
+
+type mutableState struct {
 	state
 }
 
@@ -244,9 +256,9 @@ func typesOf(d any) dieTypes {
 	return dieTypes{value: reflect.TypeOf(value).Elem(), other: reflect.TypeOf(other).Elem()}
 }
 
-func (b *DieBase) dieMutableState() *state { return &b.state }
+func (b *immutableState) dieMutableState() *state { return &b.state }
 
-func (b *DieMutBase) dieImmutableState() *state { return &b.state }
+func (b *mutableState) dieImmutableState() *state { return &b.state }
 
 // ImmutableOf returns an immutable copy of a mutable die, as [Immutable]
 // does, for code that doesn't name the die's types, such as a client that

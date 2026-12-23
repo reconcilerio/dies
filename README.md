@@ -119,10 +119,10 @@ Each field has one accessor method, named after the field. What it returns depen
 | -------------------------------------- | -------------------------------------------------- | ------------------------------------------- |
 | A struct with a die                    | The child die                                      | `d.Spec().Template()`                       |
 | A list map, such as containers by name | A `die.ListMap`, whose elements are dies           | `podSpec.Containers().At("app")`            |
-| Any other list, such as an atomic list | A `fields.List`, whose elements are reached by index | `c.Args().SetValue("--verbose")`, `role.Rules().At(0)` |
-| A map with string keys                 | A `die.Map`, such as a `*fields.StringMap`         | `d.Metadata().Labels().Set("tier", "web")`  |
-| Anything else, held by value           | A `die.Value`, such as a `*fields.StringValue`     | `c.Image().Get()`, `c.Image().Set("app:2")` |
-| Anything else, held by pointer         | A `die.Optional`, such as a `*fields.Int32Optional`, which reads and writes the value | `d.Spec().Replicas().Set(2)`, `.Ptr()`      |
+| Any other list, such as an atomic list | A `die.List`, whose elements are reached by index | `c.Args().SetValue("--verbose")`, `role.Rules().At(0)` |
+| A map with string keys                 | A `die.Map`, such as a `*die.StringMap`            | `d.Metadata().Labels().Set("tier", "web")`  |
+| Anything else, held by value           | A `die.Value`, such as a `*die.StringValue`        | `c.Image().Get()`, `c.Image().Set("app:2")` |
+| Anything else, held by pointer         | A `die.Optional`, such as a `*die.Int32Optional`, which reads and writes the value | `d.Spec().Replicas().Set(2)`, `.Ptr()`      |
 
 An immutable die's handles read: `die.Value`, `die.Optional`, `die.ListMap` and `die.Map`. A mutable die's handles, `die.ValueMut`, `die.OptionalMut`, `die.ListMapMut` and `die.MapMut`, also write (see [Immutable and mutable dies](#immutable-and-mutable-dies)). Writes return nothing: one the die can't hold panics (see [Errors](#errors)).
 
@@ -136,7 +136,7 @@ Every leaf handle has `Get`, `Has` and `Lookup`; a mutable die's also have `Set`
 
 A list map's elements are found by their keys. `At` returns the element's die, and its first write creates the element with its keys set. List maps also have `Has`, `Lookup`, `Keys`, `Len` and `All`, and a mutable die's have `Remove` and `Set`. `Set` takes a whole element, `containers.Set(corev1.Container{Name: "app", Image: "app:2"})`, and appends it if the list has no element with its key, or replaces the element if it does. A replacement is recorded as the diff, as `Replace` records one, so fields the element doesn't have are cleared. A list map with more than one key, such as container ports keyed by port and protocol, takes a generated key type, such as `ContainerPortKey`. A key with a default, such as a port's protocol, which defaults to `TCP`, matches whether it's set or not.
 
-Lists that aren't list maps, such as a container's `args` or a role's `rules`, are `fields.List`s. The API server replaces such a list whole, and every write through one writes the whole list, so patches are as they would be for a value. But you needn't build it whole:
+Lists that aren't list maps, such as a container's `args` or a role's `rules`, are `die.List`s. The API server replaces such a list whole, and every write through one writes the whole list, so patches are as they would be for a value. But you needn't build it whole:
 
 - `At(i)` returns the element at index `i`: its die, such as a `*PolicyRuleDie`, where the element type has one, or a `die.Value` where it doesn't, such as a string. Write through it as through any die or handle. Its path is its index, as in `rules[1].verbs[0]` in a validation error. Reading an index the list doesn't have returns zero values, so you can name the location before the list has it, such as to observe it. Writing one panics, as `Remove` of one does, and as a slice's index does; `Append` adds elements, and `Len` says how many there are. A negative index panics.
 - `Set(items...)` sets the list to copies of dies or handles of the element type, from any root, immutable and mutable mixed. `SetValue(items...)` sets it to copies of values. Setting no items sets the list present and empty.
@@ -620,14 +620,14 @@ deployment.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Ch
 A mutable die's fields and collections have `DieObserve` too. The observer is called with the mutable handle, whose `DieRoot`, or `die.Root` of a die, is the changed die, so it can write anywhere in it. The change holds the immutable handles, such as a `die.Value` or `die.ListMap`, whose `Has` says whether it's present:
 
 ```go
-deployment.Spec().MinReadySeconds().DieObserve(func(v *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+deployment.Spec().MinReadySeconds().DieObserve(func(v *die.Int32ValueMut, c die.Change[*die.Int32Value]) {
 	if !c.After.Has() {
 		v.Set(10) // cleared, not set to zero
 	}
 })
 ```
 
-`d.DieObserveAt(location, fn)` observes a location within a die, and says which die the observer is registered on. A copy of a die within another, such as of a pod spec, keeps the observers registered at or below it. `DieObserve` registers one at the location, so a copy of any die that has the location keeps it; `DieObserveAt` registers it at `d`, so only a copy of `d`, or of a die `d` is within, does. One registered on `AtEach` is on each element, so a copy of a container keeps the observers of `Containers().AtEach()`. It panics if the location is of another die. The callback's types follow from the location's, so an editor can complete them.
+`d.DieObserveAt(location, fn)` observes a location within a die, and says which die the observer is registered on. A copy of a die within another, such as of a pod spec, keeps the observers registered at or below it. `DieObserve` registers one at the location, so a copy of any die that has the location keeps it; `DieObserveAt` registers it at `d`, so only a copy of `d`, or of a die `d` is within, does. One registered on `AtEach` is on each element, so a copy of a container keeps the observers of `Containers().AtEach()`. It panics if the location is of another die. An editor can complete the callback of a location's `DieObserve`, but not of `DieObserveAt`, whose types depend on the location.
 
 To observe each element of a list map, observe its `AtEach`, a location of every element, or a location within it, such as `Containers().AtEach().Image().DieObserve(fn)`. The observer is called once for each element a change added, removed or changed there, with that element's location and its own change, so elements come matched by key, and elements that didn't change aren't called. For an added element, `die.Has(c.Before)` is false, and for a removed one, `die.Has(c.After)` is false and the die it's called with reads as absent. See [Every element](#every-element) for what else takes one.
 
@@ -969,19 +969,19 @@ A field whose type is from another package uses that type's die: from the built-
 
 A die package declares the types of the handles its accessors return, each with a mutable form whose name ends in `Mut`:
 
-- A leaf's is named by its type with `Value`, such as `PullPolicyValue` and `PullPolicyValueMut`, or with `Optional` where the field is a pointer, such as `ContainerRestartPolicyOptional`. Those of common types are the die API's: `fields.StringValue`, `BoolValue`, `Int32Value`, `Int64Value`, `ByteSliceValue`, `StringMapValue`, `IntOrStringValue`, `QuantityValue`, `RawExtensionValue` and `UIDValue`, and the `Optional` of each. A leaf of a type of another die package is that package's, such as `*diemetav1.TimeValue`, where it declares one.
+- A leaf's is named by its type with `Value`, such as `PullPolicyValue` and `PullPolicyValueMut`, or with `Optional` where the field is a pointer, such as `ContainerRestartPolicyOptional`. Those of common types are the die API's: `die.StringValue`, `BoolValue`, `Int32Value`, `Int64Value`, `ByteSliceValue`, `StringMapValue`, `IntOrStringValue`, `QuantityValue`, `RawExtensionValue` and `UIDValue`, and the `Optional` of each. A leaf of a type of another die package is that package's, such as `*diemetav1.TimeValue`, where it declares one.
 - A list map's is named by its element type, such as `ContainerListMap` and `ContainerListMapMut`. An accessor of another package's elements, keyed by one field, returns that package's, such as `*diemetav1.ConditionListMapMut`, where it declares one. The list maps of an element type listed by more than one set of keys are named by their keys too, as in `PortListMapByNameProtocol`.
-- Any other list's is named by its element type with `Items`, such as `TolerationItems` and `TolerationItemsMut`. `List` would collide with Kubernetes' types, such as `PodList`. Lists of strings are all `fields.StringItems`. Each package declares its own, so two packages' lists of one element type are different types.
-- A map's is named by its value type with `Map`, and by its key type unless that is a string, such as `QuantityMapByResourceName`, of a `corev1.ResourceList`. Maps of strings to strings are all `fields.StringMap`. A map whose value or key is another die package's type is that package's, such as `*diecorev1.QuantityMapByResourceName`, where it declares one.
+- Any other list's is named by its element type with `Items`, such as `TolerationItems` and `TolerationItemsMut`. `List` would collide with Kubernetes' types, such as `PodList`. Lists of strings are all `die.StringItems`. Each package declares its own, so two packages' lists of one element type are different types.
+- A map's is named by its value type with `Map`, and by its key type unless that is a string, such as `QuantityMapByResourceName`, of a `corev1.ResourceList`. Maps of strings to strings are all `die.StringMap`. A map whose value or key is another die package's type is that package's, such as `*diecorev1.QuantityMapByResourceName`, where it declares one.
 
-A name the package already declares is prefixed with the type's package, and diegen stops with an error when that is declared too. To take any handle of a type, whichever package declares it, take the interface: `die.Value`, `die.Optional`, `fields.List`, `die.ListMap` or `die.Map`, or its mutable form:
+A name the package already declares is prefixed with the type's package, and diegen stops with an error when that is declared too. To take any handle of a type, whichever package declares it, take the interface: `die.Value`, `die.Optional`, `die.List`, `die.ListMap` or `die.Map`, or its mutable form:
 
 ```go
 func setDefault[V any](field die.ValueMut[V], value V)
 func images(containers die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]) []string
 ```
 
-The interfaces don't have `DieObserve`, a generic method, so generic code calls `die.ObserveAt`, which, as `DieObserveAt`, takes the declared types, as they know their immutable forms and the interfaces don't. A map's `Entry` returns the declared handle of its value, so the interface doesn't have it: generic code calls `fields.EntryOf(m, key)`, or `fields.EntryMutOf` to write. Its handle, like that of a JSONPath expression's match, is a `*fields.AnyValue[V]`, as only `V` is known of its type. Nor do the interfaces have `Map`, `Filter` and the like, as an interface can't have generic methods: generic code calls `fields.MapSeq(m.All(), fn)`, `fields.FilterSeq` and so on, which also take what `Filter` returns.
+The interfaces don't have `DieObserve`, a generic method, so generic code calls `die.ObserveAt`, which, as `DieObserveAt`, takes the declared types, as they know their immutable forms and the interfaces don't. A map's `Entry` returns the declared handle of its value, so the interface doesn't have it: generic code calls `die.EntryOf(m, key)`, or `die.EntryMutOf` to write. Its handle, like that of a JSONPath expression's match, is a `*die.AnyValue[V]`, as only `V` is known of its type. Nor do the interfaces have `Map`, `Filter` and the like, as an interface can't have generic methods: generic code calls `fields.MapSeq(m.All(), fn)`, `fields.FilterSeq` and so on, which also take what `Filter` returns.
 
 Unions that upstream only documents, such as `ProbeHandler`'s and `PersistentVolumeSource`'s, are declared by the built-in dies with `+die:union` on `type _ = …` metadata, as is any union whose discriminator values aren't its members' names, such as `LimitResponse`'s `Queue` for its `queuing` field.
 

@@ -28,6 +28,7 @@ import (
 	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -52,17 +53,13 @@ import (
 //
 // CertificateSigningRequestDie is immutable: it reads.
 // [CertificateSigningRequestDieMut], its mutable die, also writes, as DieStamp passes it.
-type CertificateSigningRequestDie struct {
-	diebase.DieBase
-}
+type CertificateSigningRequestDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CertificateSigningRequestDieMut is the mutable die of [CertificateSigningRequest]: see [CertificateSigningRequestDie].
-type CertificateSigningRequestDieMut struct {
-	diebase.DieMutBase
-}
+type CertificateSigningRequestDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -76,14 +73,14 @@ func (d *CertificateSigningRequestDie) DieStamp(fn func(m *CertificateSigningReq
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CertificateSigningRequestDie) DieStampE[F ~func(m *CertificateSigningRequestDieMut) error](fn F) (*CertificateSigningRequestDie, error) {
+func (d *CertificateSigningRequestDie) DieStampE[T struct{}](fn die.StampFunc[*CertificateSigningRequestDieMut, T]) (*CertificateSigningRequestDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CertificateSigningRequestDie) DieStampAtomic[F ~func(m *CertificateSigningRequestDieMut) error](fns ...F) (*CertificateSigningRequestDie, error) {
+func (d *CertificateSigningRequestDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CertificateSigningRequestDieMut, T]) (*CertificateSigningRequestDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -221,20 +218,20 @@ func (d *CertificateSigningRequestDieMut) DieStamp(fn func(m *CertificateSigning
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CertificateSigningRequestDieMut) DieStampE[F ~func(m *CertificateSigningRequestDieMut) error](fn F) (*CertificateSigningRequestDieMut, error) {
+func (d *CertificateSigningRequestDieMut) DieStampE[T struct{}](fn die.StampFunc[*CertificateSigningRequestDieMut, T]) (*CertificateSigningRequestDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CertificateSigningRequestDieMut) DieStampAtomic[F ~func(m *CertificateSigningRequestDieMut) error](fns ...F) (*CertificateSigningRequestDieMut, error) {
+func (d *CertificateSigningRequestDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CertificateSigningRequestDieMut, T]) (*CertificateSigningRequestDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CertificateSigningRequestDieMut) DieObserve[F ~func(m *CertificateSigningRequestDieMut, c diebase.Change[*CertificateSigningRequestDie])](fn F) {
+func (d *CertificateSigningRequestDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CertificateSigningRequestDieMut, *CertificateSigningRequestDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -242,9 +239,9 @@ func (d *CertificateSigningRequestDieMut) DieObserve[F ~func(m *CertificateSigni
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CertificateSigningRequestDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -405,9 +402,9 @@ var certificateSigningRequestFields = diefields.Table{Of: (*CertificateSigningRe
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CertificateSigningRequestDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestFields, 0)
+func (d *CertificateSigningRequestDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestFields, 0)
 	return v
 }
 
@@ -415,9 +412,9 @@ func (d *CertificateSigningRequestDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CertificateSigningRequestDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestFields, 1)
+func (d *CertificateSigningRequestDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestFields, 1)
 	return v
 }
 
@@ -444,9 +441,9 @@ func (d *CertificateSigningRequestDie) Status() *CertificateSigningRequestStatus
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CertificateSigningRequestDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestFields, 0)
+func (d *CertificateSigningRequestDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestFields, 0)
 	return v
 }
 
@@ -454,9 +451,9 @@ func (d *CertificateSigningRequestDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CertificateSigningRequestDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestFields, 1)
+func (d *CertificateSigningRequestDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestFields, 1)
 	return v
 }
 
@@ -485,17 +482,13 @@ func (d *CertificateSigningRequestDieMut) Status() *CertificateSigningRequestSta
 //
 // CertificateSigningRequestConditionDie is immutable: it reads.
 // [CertificateSigningRequestConditionDieMut], its mutable die, also writes, as DieStamp passes it.
-type CertificateSigningRequestConditionDie struct {
-	diebase.DieBase
-}
+type CertificateSigningRequestConditionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CertificateSigningRequestConditionDieMut is the mutable die of [CertificateSigningRequestCondition]: see [CertificateSigningRequestConditionDie].
-type CertificateSigningRequestConditionDieMut struct {
-	diebase.DieMutBase
-}
+type CertificateSigningRequestConditionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -509,14 +502,14 @@ func (d *CertificateSigningRequestConditionDie) DieStamp(fn func(m *CertificateS
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CertificateSigningRequestConditionDie) DieStampE[F ~func(m *CertificateSigningRequestConditionDieMut) error](fn F) (*CertificateSigningRequestConditionDie, error) {
+func (d *CertificateSigningRequestConditionDie) DieStampE[T struct{}](fn die.StampFunc[*CertificateSigningRequestConditionDieMut, T]) (*CertificateSigningRequestConditionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CertificateSigningRequestConditionDie) DieStampAtomic[F ~func(m *CertificateSigningRequestConditionDieMut) error](fns ...F) (*CertificateSigningRequestConditionDie, error) {
+func (d *CertificateSigningRequestConditionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CertificateSigningRequestConditionDieMut, T]) (*CertificateSigningRequestConditionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -561,20 +554,20 @@ func (d *CertificateSigningRequestConditionDieMut) DieStamp(fn func(m *Certifica
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CertificateSigningRequestConditionDieMut) DieStampE[F ~func(m *CertificateSigningRequestConditionDieMut) error](fn F) (*CertificateSigningRequestConditionDieMut, error) {
+func (d *CertificateSigningRequestConditionDieMut) DieStampE[T struct{}](fn die.StampFunc[*CertificateSigningRequestConditionDieMut, T]) (*CertificateSigningRequestConditionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CertificateSigningRequestConditionDieMut) DieStampAtomic[F ~func(m *CertificateSigningRequestConditionDieMut) error](fns ...F) (*CertificateSigningRequestConditionDieMut, error) {
+func (d *CertificateSigningRequestConditionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CertificateSigningRequestConditionDieMut, T]) (*CertificateSigningRequestConditionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CertificateSigningRequestConditionDieMut) DieObserve[F ~func(m *CertificateSigningRequestConditionDieMut, c diebase.Change[*CertificateSigningRequestConditionDie])](fn F) {
+func (d *CertificateSigningRequestConditionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CertificateSigningRequestConditionDieMut, *CertificateSigningRequestConditionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -582,9 +575,9 @@ func (d *CertificateSigningRequestConditionDieMut) DieObserve[F ~func(m *Certifi
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CertificateSigningRequestConditionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -654,7 +647,7 @@ var certificateSigningRequestConditionFields = diefields.Table{Of: (*Certificate
 // Only one condition of a given type is allowed.
 func (d *CertificateSigningRequestConditionDie) Type() *RequestConditionTypeValue {
 	v := new(RequestConditionTypeValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestConditionFields, 0)
 	return v
 }
 
@@ -662,28 +655,28 @@ func (d *CertificateSigningRequestConditionDie) Type() *RequestConditionTypeValu
 // Approved, Denied, and Failed conditions may not be "False" or "Unknown".
 func (d *CertificateSigningRequestConditionDie) Status() *diecorev1.ConditionStatusValue {
 	v := new(diecorev1.ConditionStatusValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestConditionFields, 1)
 	return v
 }
 
 // reason indicates a brief reason for the request state
-func (d *CertificateSigningRequestConditionDie) Reason() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 2)
+func (d *CertificateSigningRequestConditionDie) Reason() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestConditionFields, 2)
 	return v
 }
 
 // message contains a human readable message with details about the request state
-func (d *CertificateSigningRequestConditionDie) Message() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 3)
+func (d *CertificateSigningRequestConditionDie) Message() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestConditionFields, 3)
 	return v
 }
 
 // lastUpdateTime is the time of the last update to this condition
 func (d *CertificateSigningRequestConditionDie) LastUpdateTime() *diemetav1.TimeValue {
 	v := new(diemetav1.TimeValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 4)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestConditionFields, 4)
 	return v
 }
 
@@ -692,7 +685,7 @@ func (d *CertificateSigningRequestConditionDie) LastUpdateTime() *diemetav1.Time
 // the server defaults this to the current time.
 func (d *CertificateSigningRequestConditionDie) LastTransitionTime() *diemetav1.TimeValue {
 	v := new(diemetav1.TimeValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestConditionFields, 5)
 	return v
 }
 
@@ -713,7 +706,7 @@ func (d *CertificateSigningRequestConditionDie) LastTransitionTime() *diemetav1.
 // Only one condition of a given type is allowed.
 func (d *CertificateSigningRequestConditionDieMut) Type() *RequestConditionTypeValueMut {
 	v := new(RequestConditionTypeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestConditionFields, 0)
 	return v
 }
 
@@ -721,28 +714,28 @@ func (d *CertificateSigningRequestConditionDieMut) Type() *RequestConditionTypeV
 // Approved, Denied, and Failed conditions may not be "False" or "Unknown".
 func (d *CertificateSigningRequestConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
 	v := new(diecorev1.ConditionStatusValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestConditionFields, 1)
 	return v
 }
 
 // reason indicates a brief reason for the request state
-func (d *CertificateSigningRequestConditionDieMut) Reason() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 2)
+func (d *CertificateSigningRequestConditionDieMut) Reason() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestConditionFields, 2)
 	return v
 }
 
 // message contains a human readable message with details about the request state
-func (d *CertificateSigningRequestConditionDieMut) Message() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 3)
+func (d *CertificateSigningRequestConditionDieMut) Message() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestConditionFields, 3)
 	return v
 }
 
 // lastUpdateTime is the time of the last update to this condition
 func (d *CertificateSigningRequestConditionDieMut) LastUpdateTime() *diemetav1.TimeValueMut {
 	v := new(diemetav1.TimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 4)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestConditionFields, 4)
 	return v
 }
 
@@ -751,7 +744,7 @@ func (d *CertificateSigningRequestConditionDieMut) LastUpdateTime() *diemetav1.T
 // the server defaults this to the current time.
 func (d *CertificateSigningRequestConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
 	v := new(diemetav1.TimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestConditionFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestConditionFields, 5)
 	return v
 }
 
@@ -784,17 +777,13 @@ func NewCertificateSigningRequestListMut(items ...*CertificateSigningRequestDieM
 //
 // CertificateSigningRequestSpecDie is immutable: it reads.
 // [CertificateSigningRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type CertificateSigningRequestSpecDie struct {
-	diebase.DieBase
-}
+type CertificateSigningRequestSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CertificateSigningRequestSpecDieMut is the mutable die of [CertificateSigningRequestSpec]: see [CertificateSigningRequestSpecDie].
-type CertificateSigningRequestSpecDieMut struct {
-	diebase.DieMutBase
-}
+type CertificateSigningRequestSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -808,14 +797,14 @@ func (d *CertificateSigningRequestSpecDie) DieStamp(fn func(m *CertificateSignin
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CertificateSigningRequestSpecDie) DieStampE[F ~func(m *CertificateSigningRequestSpecDieMut) error](fn F) (*CertificateSigningRequestSpecDie, error) {
+func (d *CertificateSigningRequestSpecDie) DieStampE[T struct{}](fn die.StampFunc[*CertificateSigningRequestSpecDieMut, T]) (*CertificateSigningRequestSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CertificateSigningRequestSpecDie) DieStampAtomic[F ~func(m *CertificateSigningRequestSpecDieMut) error](fns ...F) (*CertificateSigningRequestSpecDie, error) {
+func (d *CertificateSigningRequestSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CertificateSigningRequestSpecDieMut, T]) (*CertificateSigningRequestSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -858,20 +847,20 @@ func (d *CertificateSigningRequestSpecDieMut) DieStamp(fn func(m *CertificateSig
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CertificateSigningRequestSpecDieMut) DieStampE[F ~func(m *CertificateSigningRequestSpecDieMut) error](fn F) (*CertificateSigningRequestSpecDieMut, error) {
+func (d *CertificateSigningRequestSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*CertificateSigningRequestSpecDieMut, T]) (*CertificateSigningRequestSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CertificateSigningRequestSpecDieMut) DieStampAtomic[F ~func(m *CertificateSigningRequestSpecDieMut) error](fns ...F) (*CertificateSigningRequestSpecDieMut, error) {
+func (d *CertificateSigningRequestSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CertificateSigningRequestSpecDieMut, T]) (*CertificateSigningRequestSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CertificateSigningRequestSpecDieMut) DieObserve[F ~func(m *CertificateSigningRequestSpecDieMut, c diebase.Change[*CertificateSigningRequestSpecDie])](fn F) {
+func (d *CertificateSigningRequestSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CertificateSigningRequestSpecDieMut, *CertificateSigningRequestSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -879,9 +868,9 @@ func (d *CertificateSigningRequestSpecDieMut) DieObserve[F ~func(m *CertificateS
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CertificateSigningRequestSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -938,9 +927,9 @@ var certificateSigningRequestSpecFields = diefields.Table{Of: (*CertificateSigni
 
 // request contains an x509 certificate signing request encoded in a "CERTIFICATE REQUEST" PEM block.
 // When serialized as JSON or YAML, the data is additionally base64-encoded.
-func (d *CertificateSigningRequestSpecDie) Request() *diefields.ByteSliceValue {
-	v := new(diefields.ByteSliceValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 0)
+func (d *CertificateSigningRequestSpecDie) Request() *die.ByteSliceValue {
+	v := new(die.ByteSliceValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestSpecFields, 0)
 	return v
 }
 
@@ -965,9 +954,9 @@ func (d *CertificateSigningRequestSpecDie) Request() *diefields.ByteSliceValue {
 //  4. Required, permitted, or forbidden key usages / extended key usages.
 //  5. Expiration/certificate lifetime: whether it is fixed by the signer, configurable by the admin.
 //  6. Whether or not requests for CA certificates are allowed.
-func (d *CertificateSigningRequestSpecDie) SignerName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 1)
+func (d *CertificateSigningRequestSpecDie) SignerName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestSpecFields, 1)
 	return v
 }
 
@@ -989,9 +978,9 @@ func (d *CertificateSigningRequestSpecDie) SignerName() *diefields.StringValue {
 //  3. Signer whose configured minimum is longer than the requested duration
 //
 // The minimum valid value for expirationSeconds is 600, i.e. 10 minutes.
-func (d *CertificateSigningRequestSpecDie) ExpirationSeconds() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 2)
+func (d *CertificateSigningRequestSpecDie) ExpirationSeconds() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestSpecFields, 2)
 	return v
 }
 
@@ -1015,44 +1004,48 @@ func (d *CertificateSigningRequestSpecDie) ExpirationSeconds() *diefields.Int32O
 // must contain at least one of "digital signature", "content commitment", "cert sign", or "crl sign"
 // and must not contain "key encipherment", "key agreement", "data encipherment", "encipher only", or "decipher only".
 func (d *CertificateSigningRequestSpecDie) Usages() *KeyUsageItems {
-	return &KeyUsageItems{ListBase: diefields.ListOf(d, &certificateSigningRequestSpecFields, 3)}
+	l := new(KeyUsageItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &certificateSigningRequestSpecFields, 3)
+	return l
 }
 
 // username contains the name of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDie) Username() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 4)
+func (d *CertificateSigningRequestSpecDie) Username() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestSpecFields, 4)
 	return v
 }
 
 // uid contains the uid of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDie) UID() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 5)
+func (d *CertificateSigningRequestSpecDie) UID() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestSpecFields, 5)
 	return v
 }
 
 // groups contains group membership of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDie) Groups() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &certificateSigningRequestSpecFields, 6)}
+func (d *CertificateSigningRequestSpecDie) Groups() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &certificateSigningRequestSpecFields, 6)
+	return l
 }
 
 // extra contains extra attributes of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
 func (d *CertificateSigningRequestSpecDie) Extra() *ExtraValueMap {
 	m := new(ExtraValueMap)
-	diefields.LocateMap(&m.MapBase, d, &certificateSigningRequestSpecFields, 7)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &certificateSigningRequestSpecFields, 7)
 	return m
 }
 
 // request contains an x509 certificate signing request encoded in a "CERTIFICATE REQUEST" PEM block.
 // When serialized as JSON or YAML, the data is additionally base64-encoded.
-func (d *CertificateSigningRequestSpecDieMut) Request() *diefields.ByteSliceValueMut {
-	v := new(diefields.ByteSliceValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 0)
+func (d *CertificateSigningRequestSpecDieMut) Request() *die.ByteSliceValueMut {
+	v := new(die.ByteSliceValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestSpecFields, 0)
 	return v
 }
 
@@ -1077,9 +1070,9 @@ func (d *CertificateSigningRequestSpecDieMut) Request() *diefields.ByteSliceValu
 //  4. Required, permitted, or forbidden key usages / extended key usages.
 //  5. Expiration/certificate lifetime: whether it is fixed by the signer, configurable by the admin.
 //  6. Whether or not requests for CA certificates are allowed.
-func (d *CertificateSigningRequestSpecDieMut) SignerName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 1)
+func (d *CertificateSigningRequestSpecDieMut) SignerName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestSpecFields, 1)
 	return v
 }
 
@@ -1101,9 +1094,9 @@ func (d *CertificateSigningRequestSpecDieMut) SignerName() *diefields.StringValu
 //  3. Signer whose configured minimum is longer than the requested duration
 //
 // The minimum valid value for expirationSeconds is 600, i.e. 10 minutes.
-func (d *CertificateSigningRequestSpecDieMut) ExpirationSeconds() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 2)
+func (d *CertificateSigningRequestSpecDieMut) ExpirationSeconds() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &certificateSigningRequestSpecFields, 2)
 	return v
 }
 
@@ -1127,36 +1120,40 @@ func (d *CertificateSigningRequestSpecDieMut) ExpirationSeconds() *diefields.Int
 // must contain at least one of "digital signature", "content commitment", "cert sign", or "crl sign"
 // and must not contain "key encipherment", "key agreement", "data encipherment", "encipher only", or "decipher only".
 func (d *CertificateSigningRequestSpecDieMut) Usages() *KeyUsageItemsMut {
-	return &KeyUsageItemsMut{ListMutBase: diefields.ListMutOf(d, &certificateSigningRequestSpecFields, 3)}
+	l := new(KeyUsageItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &certificateSigningRequestSpecFields, 3)
+	return l
 }
 
 // username contains the name of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDieMut) Username() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 4)
+func (d *CertificateSigningRequestSpecDieMut) Username() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestSpecFields, 4)
 	return v
 }
 
 // uid contains the uid of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDieMut) UID() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestSpecFields, 5)
+func (d *CertificateSigningRequestSpecDieMut) UID() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestSpecFields, 5)
 	return v
 }
 
 // groups contains group membership of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
-func (d *CertificateSigningRequestSpecDieMut) Groups() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &certificateSigningRequestSpecFields, 6)}
+func (d *CertificateSigningRequestSpecDieMut) Groups() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &certificateSigningRequestSpecFields, 6)
+	return l
 }
 
 // extra contains extra attributes of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
 func (d *CertificateSigningRequestSpecDieMut) Extra() *ExtraValueMapMut {
 	m := new(ExtraValueMapMut)
-	diefields.LocateMap(&m.MapBase, d, &certificateSigningRequestSpecFields, 7)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &certificateSigningRequestSpecFields, 7)
 	return m
 }
 
@@ -1168,17 +1165,13 @@ func (d *CertificateSigningRequestSpecDieMut) Extra() *ExtraValueMapMut {
 //
 // CertificateSigningRequestStatusDie is immutable: it reads.
 // [CertificateSigningRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type CertificateSigningRequestStatusDie struct {
-	diebase.DieBase
-}
+type CertificateSigningRequestStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CertificateSigningRequestStatusDieMut is the mutable die of [CertificateSigningRequestStatus]: see [CertificateSigningRequestStatusDie].
-type CertificateSigningRequestStatusDieMut struct {
-	diebase.DieMutBase
-}
+type CertificateSigningRequestStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1192,14 +1185,14 @@ func (d *CertificateSigningRequestStatusDie) DieStamp(fn func(m *CertificateSign
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CertificateSigningRequestStatusDie) DieStampE[F ~func(m *CertificateSigningRequestStatusDieMut) error](fn F) (*CertificateSigningRequestStatusDie, error) {
+func (d *CertificateSigningRequestStatusDie) DieStampE[T struct{}](fn die.StampFunc[*CertificateSigningRequestStatusDieMut, T]) (*CertificateSigningRequestStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CertificateSigningRequestStatusDie) DieStampAtomic[F ~func(m *CertificateSigningRequestStatusDieMut) error](fns ...F) (*CertificateSigningRequestStatusDie, error) {
+func (d *CertificateSigningRequestStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CertificateSigningRequestStatusDieMut, T]) (*CertificateSigningRequestStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1242,20 +1235,20 @@ func (d *CertificateSigningRequestStatusDieMut) DieStamp(fn func(m *CertificateS
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CertificateSigningRequestStatusDieMut) DieStampE[F ~func(m *CertificateSigningRequestStatusDieMut) error](fn F) (*CertificateSigningRequestStatusDieMut, error) {
+func (d *CertificateSigningRequestStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*CertificateSigningRequestStatusDieMut, T]) (*CertificateSigningRequestStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CertificateSigningRequestStatusDieMut) DieStampAtomic[F ~func(m *CertificateSigningRequestStatusDieMut) error](fns ...F) (*CertificateSigningRequestStatusDieMut, error) {
+func (d *CertificateSigningRequestStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CertificateSigningRequestStatusDieMut, T]) (*CertificateSigningRequestStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CertificateSigningRequestStatusDieMut) DieObserve[F ~func(m *CertificateSigningRequestStatusDieMut, c diebase.Change[*CertificateSigningRequestStatusDie])](fn F) {
+func (d *CertificateSigningRequestStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CertificateSigningRequestStatusDieMut, *CertificateSigningRequestStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1263,9 +1256,9 @@ func (d *CertificateSigningRequestStatusDieMut) DieObserve[F ~func(m *Certificat
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CertificateSigningRequestStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1316,7 +1309,9 @@ var certificateSigningRequestStatusFields = diefields.Table{Of: (*CertificateSig
 
 // conditions applied to the request. Known conditions are "Approved", "Denied", and "Failed".
 func (d *CertificateSigningRequestStatusDie) Conditions() *CertificateSigningRequestConditionListMap {
-	return &CertificateSigningRequestConditionListMap{ListMapBase: diefields.ListMapOf(d, &certificateSigningRequestStatusFields, 0)}
+	l := new(CertificateSigningRequestConditionListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &certificateSigningRequestStatusFields, 0)
+	return l
 }
 
 // certificate is populated with an issued certificate by the signer after an Approved condition is present.
@@ -1345,15 +1340,17 @@ func (d *CertificateSigningRequestStatusDie) Conditions() *CertificateSigningReq
 //	...
 //	-----END CERTIFICATE-----
 //	)
-func (d *CertificateSigningRequestStatusDie) Certificate() *diefields.ByteSliceValue {
-	v := new(diefields.ByteSliceValue)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestStatusFields, 1)
+func (d *CertificateSigningRequestStatusDie) Certificate() *die.ByteSliceValue {
+	v := new(die.ByteSliceValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &certificateSigningRequestStatusFields, 1)
 	return v
 }
 
 // conditions applied to the request. Known conditions are "Approved", "Denied", and "Failed".
 func (d *CertificateSigningRequestStatusDieMut) Conditions() *CertificateSigningRequestConditionListMapMut {
-	return &CertificateSigningRequestConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &certificateSigningRequestStatusFields, 0)}
+	l := new(CertificateSigningRequestConditionListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &certificateSigningRequestStatusFields, 0)
+	return l
 }
 
 // certificate is populated with an issued certificate by the signer after an Approved condition is present.
@@ -1382,9 +1379,9 @@ func (d *CertificateSigningRequestStatusDieMut) Conditions() *CertificateSigning
 //	...
 //	-----END CERTIFICATE-----
 //	)
-func (d *CertificateSigningRequestStatusDieMut) Certificate() *diefields.ByteSliceValueMut {
-	v := new(diefields.ByteSliceValueMut)
-	diefields.LocateField(&v.ValueBase, d, &certificateSigningRequestStatusFields, 1)
+func (d *CertificateSigningRequestStatusDieMut) Certificate() *die.ByteSliceValueMut {
+	v := new(die.ByteSliceValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &certificateSigningRequestStatusFields, 1)
 	return v
 }
 
@@ -1409,17 +1406,13 @@ func (d *CertificateSigningRequestStatusDieMut) Certificate() *diefields.ByteSli
 //
 // ClusterTrustBundleDie is immutable: it reads.
 // [ClusterTrustBundleDieMut], its mutable die, also writes, as DieStamp passes it.
-type ClusterTrustBundleDie struct {
-	diebase.DieBase
-}
+type ClusterTrustBundleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ClusterTrustBundleDieMut is the mutable die of [ClusterTrustBundle]: see [ClusterTrustBundleDie].
-type ClusterTrustBundleDieMut struct {
-	diebase.DieMutBase
-}
+type ClusterTrustBundleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1433,14 +1426,14 @@ func (d *ClusterTrustBundleDie) DieStamp(fn func(m *ClusterTrustBundleDieMut)) *
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterTrustBundleDie) DieStampE[F ~func(m *ClusterTrustBundleDieMut) error](fn F) (*ClusterTrustBundleDie, error) {
+func (d *ClusterTrustBundleDie) DieStampE[T struct{}](fn die.StampFunc[*ClusterTrustBundleDieMut, T]) (*ClusterTrustBundleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ClusterTrustBundleDie) DieStampAtomic[F ~func(m *ClusterTrustBundleDieMut) error](fns ...F) (*ClusterTrustBundleDie, error) {
+func (d *ClusterTrustBundleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterTrustBundleDieMut, T]) (*ClusterTrustBundleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1560,20 +1553,20 @@ func (d *ClusterTrustBundleDieMut) DieStamp(fn func(m *ClusterTrustBundleDieMut)
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterTrustBundleDieMut) DieStampE[F ~func(m *ClusterTrustBundleDieMut) error](fn F) (*ClusterTrustBundleDieMut, error) {
+func (d *ClusterTrustBundleDieMut) DieStampE[T struct{}](fn die.StampFunc[*ClusterTrustBundleDieMut, T]) (*ClusterTrustBundleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ClusterTrustBundleDieMut) DieStampAtomic[F ~func(m *ClusterTrustBundleDieMut) error](fns ...F) (*ClusterTrustBundleDieMut, error) {
+func (d *ClusterTrustBundleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterTrustBundleDieMut, T]) (*ClusterTrustBundleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ClusterTrustBundleDieMut) DieObserve[F ~func(m *ClusterTrustBundleDieMut, c diebase.Change[*ClusterTrustBundleDie])](fn F) {
+func (d *ClusterTrustBundleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ClusterTrustBundleDieMut, *ClusterTrustBundleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1581,9 +1574,9 @@ func (d *ClusterTrustBundleDieMut) DieObserve[F ~func(m *ClusterTrustBundleDieMu
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ClusterTrustBundleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1729,9 +1722,9 @@ var clusterTrustBundleFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), A
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterTrustBundleDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 0)
+func (d *ClusterTrustBundleDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleFields, 0)
 	return v
 }
 
@@ -1739,9 +1732,9 @@ func (d *ClusterTrustBundleDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterTrustBundleDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 1)
+func (d *ClusterTrustBundleDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleFields, 1)
 	return v
 }
 
@@ -1760,9 +1753,9 @@ func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterTrustBundleDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 0)
+func (d *ClusterTrustBundleDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleFields, 0)
 	return v
 }
 
@@ -1770,9 +1763,9 @@ func (d *ClusterTrustBundleDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterTrustBundleDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 1)
+func (d *ClusterTrustBundleDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleFields, 1)
 	return v
 }
 
@@ -1815,17 +1808,13 @@ func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTr
 //
 // ClusterTrustBundleSpecDie is immutable: it reads.
 // [ClusterTrustBundleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type ClusterTrustBundleSpecDie struct {
-	diebase.DieBase
-}
+type ClusterTrustBundleSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ClusterTrustBundleSpecDieMut is the mutable die of [ClusterTrustBundleSpec]: see [ClusterTrustBundleSpecDie].
-type ClusterTrustBundleSpecDieMut struct {
-	diebase.DieMutBase
-}
+type ClusterTrustBundleSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1839,14 +1828,14 @@ func (d *ClusterTrustBundleSpecDie) DieStamp(fn func(m *ClusterTrustBundleSpecDi
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterTrustBundleSpecDie) DieStampE[F ~func(m *ClusterTrustBundleSpecDieMut) error](fn F) (*ClusterTrustBundleSpecDie, error) {
+func (d *ClusterTrustBundleSpecDie) DieStampE[T struct{}](fn die.StampFunc[*ClusterTrustBundleSpecDieMut, T]) (*ClusterTrustBundleSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ClusterTrustBundleSpecDie) DieStampAtomic[F ~func(m *ClusterTrustBundleSpecDieMut) error](fns ...F) (*ClusterTrustBundleSpecDie, error) {
+func (d *ClusterTrustBundleSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterTrustBundleSpecDieMut, T]) (*ClusterTrustBundleSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1889,20 +1878,20 @@ func (d *ClusterTrustBundleSpecDieMut) DieStamp(fn func(m *ClusterTrustBundleSpe
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterTrustBundleSpecDieMut) DieStampE[F ~func(m *ClusterTrustBundleSpecDieMut) error](fn F) (*ClusterTrustBundleSpecDieMut, error) {
+func (d *ClusterTrustBundleSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*ClusterTrustBundleSpecDieMut, T]) (*ClusterTrustBundleSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ClusterTrustBundleSpecDieMut) DieStampAtomic[F ~func(m *ClusterTrustBundleSpecDieMut) error](fns ...F) (*ClusterTrustBundleSpecDieMut, error) {
+func (d *ClusterTrustBundleSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterTrustBundleSpecDieMut, T]) (*ClusterTrustBundleSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ClusterTrustBundleSpecDieMut) DieObserve[F ~func(m *ClusterTrustBundleSpecDieMut, c diebase.Change[*ClusterTrustBundleSpecDie])](fn F) {
+func (d *ClusterTrustBundleSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ClusterTrustBundleSpecDieMut, *ClusterTrustBundleSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1910,9 +1899,9 @@ func (d *ClusterTrustBundleSpecDieMut) DieObserve[F ~func(m *ClusterTrustBundleS
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ClusterTrustBundleSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1977,9 +1966,9 @@ var clusterTrustBundleSpecFields = diefields.Table{Of: (*ClusterTrustBundleSpec)
 //
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
-func (d *ClusterTrustBundleSpecDie) SignerName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 0)
+func (d *ClusterTrustBundleSpecDie) SignerName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleSpecFields, 0)
 	return v
 }
 
@@ -1994,9 +1983,9 @@ func (d *ClusterTrustBundleSpecDie) SignerName() *diefields.StringValue {
 // Users of ClusterTrustBundles, including Kubelet, are free to reorder and
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
-func (d *ClusterTrustBundleSpecDie) TrustBundle() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 1)
+func (d *ClusterTrustBundleSpecDie) TrustBundle() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleSpecFields, 1)
 	return v
 }
 
@@ -2018,9 +2007,9 @@ func (d *ClusterTrustBundleSpecDie) TrustBundle() *diefields.StringValue {
 //
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
-func (d *ClusterTrustBundleSpecDieMut) SignerName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 0)
+func (d *ClusterTrustBundleSpecDieMut) SignerName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleSpecFields, 0)
 	return v
 }
 
@@ -2035,9 +2024,9 @@ func (d *ClusterTrustBundleSpecDieMut) SignerName() *diefields.StringValueMut {
 // Users of ClusterTrustBundles, including Kubelet, are free to reorder and
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
-func (d *ClusterTrustBundleSpecDieMut) TrustBundle() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 1)
+func (d *ClusterTrustBundleSpecDieMut) TrustBundle() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleSpecFields, 1)
 	return v
 }
 
@@ -2051,17 +2040,13 @@ func (d *ClusterTrustBundleSpecDieMut) TrustBundle() *diefields.StringValueMut {
 //
 // PodCertificateRequestDie is immutable: it reads.
 // [PodCertificateRequestDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodCertificateRequestDie struct {
-	diebase.DieBase
-}
+type PodCertificateRequestDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodCertificateRequestDieMut is the mutable die of [PodCertificateRequest]: see [PodCertificateRequestDie].
-type PodCertificateRequestDieMut struct {
-	diebase.DieMutBase
-}
+type PodCertificateRequestDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2075,14 +2060,14 @@ func (d *PodCertificateRequestDie) DieStamp(fn func(m *PodCertificateRequestDieM
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodCertificateRequestDie) DieStampE[F ~func(m *PodCertificateRequestDieMut) error](fn F) (*PodCertificateRequestDie, error) {
+func (d *PodCertificateRequestDie) DieStampE[T struct{}](fn die.StampFunc[*PodCertificateRequestDieMut, T]) (*PodCertificateRequestDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PodCertificateRequestDie) DieStampAtomic[F ~func(m *PodCertificateRequestDieMut) error](fns ...F) (*PodCertificateRequestDie, error) {
+func (d *PodCertificateRequestDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodCertificateRequestDieMut, T]) (*PodCertificateRequestDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2210,20 +2195,20 @@ func (d *PodCertificateRequestDieMut) DieStamp(fn func(m *PodCertificateRequestD
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodCertificateRequestDieMut) DieStampE[F ~func(m *PodCertificateRequestDieMut) error](fn F) (*PodCertificateRequestDieMut, error) {
+func (d *PodCertificateRequestDieMut) DieStampE[T struct{}](fn die.StampFunc[*PodCertificateRequestDieMut, T]) (*PodCertificateRequestDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PodCertificateRequestDieMut) DieStampAtomic[F ~func(m *PodCertificateRequestDieMut) error](fns ...F) (*PodCertificateRequestDieMut, error) {
+func (d *PodCertificateRequestDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodCertificateRequestDieMut, T]) (*PodCertificateRequestDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PodCertificateRequestDieMut) DieObserve[F ~func(m *PodCertificateRequestDieMut, c diebase.Change[*PodCertificateRequestDie])](fn F) {
+func (d *PodCertificateRequestDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodCertificateRequestDieMut, *PodCertificateRequestDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2231,9 +2216,9 @@ func (d *PodCertificateRequestDieMut) DieObserve[F ~func(m *PodCertificateReques
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PodCertificateRequestDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2390,9 +2375,9 @@ var podCertificateRequestFields = diefields.Table{Of: (*PodCertificateRequest)(n
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodCertificateRequestDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestFields, 0)
+func (d *PodCertificateRequestDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestFields, 0)
 	return v
 }
 
@@ -2400,9 +2385,9 @@ func (d *PodCertificateRequestDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodCertificateRequestDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestFields, 1)
+func (d *PodCertificateRequestDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestFields, 1)
 	return v
 }
 
@@ -2426,9 +2411,9 @@ func (d *PodCertificateRequestDie) Status() *PodCertificateRequestStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodCertificateRequestDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestFields, 0)
+func (d *PodCertificateRequestDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestFields, 0)
 	return v
 }
 
@@ -2436,9 +2421,9 @@ func (d *PodCertificateRequestDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodCertificateRequestDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestFields, 1)
+func (d *PodCertificateRequestDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestFields, 1)
 	return v
 }
 
@@ -2487,17 +2472,13 @@ func NewPodCertificateRequestListMut(items ...*PodCertificateRequestDieMut) *Pod
 //
 // PodCertificateRequestSpecDie is immutable: it reads.
 // [PodCertificateRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodCertificateRequestSpecDie struct {
-	diebase.DieBase
-}
+type PodCertificateRequestSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodCertificateRequestSpecDieMut is the mutable die of [PodCertificateRequestSpec]: see [PodCertificateRequestSpecDie].
-type PodCertificateRequestSpecDieMut struct {
-	diebase.DieMutBase
-}
+type PodCertificateRequestSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2511,14 +2492,14 @@ func (d *PodCertificateRequestSpecDie) DieStamp(fn func(m *PodCertificateRequest
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodCertificateRequestSpecDie) DieStampE[F ~func(m *PodCertificateRequestSpecDieMut) error](fn F) (*PodCertificateRequestSpecDie, error) {
+func (d *PodCertificateRequestSpecDie) DieStampE[T struct{}](fn die.StampFunc[*PodCertificateRequestSpecDieMut, T]) (*PodCertificateRequestSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PodCertificateRequestSpecDie) DieStampAtomic[F ~func(m *PodCertificateRequestSpecDieMut) error](fns ...F) (*PodCertificateRequestSpecDie, error) {
+func (d *PodCertificateRequestSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodCertificateRequestSpecDieMut, T]) (*PodCertificateRequestSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2561,20 +2542,20 @@ func (d *PodCertificateRequestSpecDieMut) DieStamp(fn func(m *PodCertificateRequ
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodCertificateRequestSpecDieMut) DieStampE[F ~func(m *PodCertificateRequestSpecDieMut) error](fn F) (*PodCertificateRequestSpecDieMut, error) {
+func (d *PodCertificateRequestSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*PodCertificateRequestSpecDieMut, T]) (*PodCertificateRequestSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PodCertificateRequestSpecDieMut) DieStampAtomic[F ~func(m *PodCertificateRequestSpecDieMut) error](fns ...F) (*PodCertificateRequestSpecDieMut, error) {
+func (d *PodCertificateRequestSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodCertificateRequestSpecDieMut, T]) (*PodCertificateRequestSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PodCertificateRequestSpecDieMut) DieObserve[F ~func(m *PodCertificateRequestSpecDieMut, c diebase.Change[*PodCertificateRequestSpecDie])](fn F) {
+func (d *PodCertificateRequestSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodCertificateRequestSpecDieMut, *PodCertificateRequestSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2582,9 +2563,9 @@ func (d *PodCertificateRequestSpecDieMut) DieObserve[F ~func(m *PodCertificateRe
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PodCertificateRequestSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2647,51 +2628,51 @@ var podCertificateRequestSpecFields = diefields.Table{Of: (*PodCertificateReques
 // `kubernetes.io/kube-apiserver-client-pod`, which will issue client
 // certificates understood by kube-apiserver.  It is currently
 // unimplemented.
-func (d *PodCertificateRequestSpecDie) SignerName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 0)
+func (d *PodCertificateRequestSpecDie) SignerName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestSpecFields, 0)
 	return v
 }
 
 // podName is the name of the pod into which the certificate will be mounted.
-func (d *PodCertificateRequestSpecDie) PodName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 1)
+func (d *PodCertificateRequestSpecDie) PodName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestSpecFields, 1)
 	return v
 }
 
 // podUID is the UID of the pod into which the certificate will be mounted.
-func (d *PodCertificateRequestSpecDie) PodUID() *diefields.UIDValue {
-	v := new(diefields.UIDValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 2)
+func (d *PodCertificateRequestSpecDie) PodUID() *die.UIDValue {
+	v := new(die.UIDValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestSpecFields, 2)
 	return v
 }
 
 // serviceAccountName is the name of the service account the pod is running as.
-func (d *PodCertificateRequestSpecDie) ServiceAccountName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 3)
+func (d *PodCertificateRequestSpecDie) ServiceAccountName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestSpecFields, 3)
 	return v
 }
 
 // serviceAccountUID is the UID of the service account the pod is running as.
-func (d *PodCertificateRequestSpecDie) ServiceAccountUID() *diefields.UIDValue {
-	v := new(diefields.UIDValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 4)
+func (d *PodCertificateRequestSpecDie) ServiceAccountUID() *die.UIDValue {
+	v := new(die.UIDValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestSpecFields, 4)
 	return v
 }
 
 // nodeName is the name of the node the pod is assigned to.
 func (d *PodCertificateRequestSpecDie) NodeName() *NodeNameValue {
 	v := new(NodeNameValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestSpecFields, 5)
 	return v
 }
 
 // nodeUID is the UID of the node the pod is assigned to.
-func (d *PodCertificateRequestSpecDie) NodeUID() *diefields.UIDValue {
-	v := new(diefields.UIDValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 6)
+func (d *PodCertificateRequestSpecDie) NodeUID() *die.UIDValue {
+	v := new(die.UIDValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestSpecFields, 6)
 	return v
 }
 
@@ -2707,9 +2688,9 @@ func (d *PodCertificateRequestSpecDie) NodeUID() *diefields.UIDValue {
 // seconds (1 hour).  This constraint is enforced by kube-apiserver.
 // `kubernetes.io` signers will never issue certificates with a lifetime
 // longer than 24 hours.
-func (d *PodCertificateRequestSpecDie) MaxExpirationSeconds() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 7)
+func (d *PodCertificateRequestSpecDie) MaxExpirationSeconds() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestSpecFields, 7)
 	return v
 }
 
@@ -2731,9 +2712,9 @@ func (d *PodCertificateRequestSpecDie) MaxExpirationSeconds() *diefields.Int32Op
 // setting a status.conditions entry with a type of "Denied" and a reason of
 // "UnsupportedKeyType". It may also suggest a key type that it does support
 // in the message field.
-func (d *PodCertificateRequestSpecDie) StubPKCS10Request() *diefields.ByteSliceValue {
-	v := new(diefields.ByteSliceValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 8)
+func (d *PodCertificateRequestSpecDie) StubPKCS10Request() *die.ByteSliceValue {
+	v := new(die.ByteSliceValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestSpecFields, 8)
 	return v
 }
 
@@ -2747,9 +2728,9 @@ func (d *PodCertificateRequestSpecDie) StubPKCS10Request() *diefields.ByteSliceV
 //
 // Signers should document the keys and values they support.  Signers should
 // deny requests that contain keys they do not recognize.
-func (d *PodCertificateRequestSpecDie) UnverifiedUserAnnotations() *diefields.StringMap {
-	m := new(diefields.StringMap)
-	diefields.LocateMap(&m.MapBase, d, &podCertificateRequestSpecFields, 9)
+func (d *PodCertificateRequestSpecDie) UnverifiedUserAnnotations() *die.StringMap {
+	m := new(die.StringMap)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &podCertificateRequestSpecFields, 9)
 	return m
 }
 
@@ -2761,51 +2742,51 @@ func (d *PodCertificateRequestSpecDie) UnverifiedUserAnnotations() *diefields.St
 // `kubernetes.io/kube-apiserver-client-pod`, which will issue client
 // certificates understood by kube-apiserver.  It is currently
 // unimplemented.
-func (d *PodCertificateRequestSpecDieMut) SignerName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 0)
+func (d *PodCertificateRequestSpecDieMut) SignerName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestSpecFields, 0)
 	return v
 }
 
 // podName is the name of the pod into which the certificate will be mounted.
-func (d *PodCertificateRequestSpecDieMut) PodName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 1)
+func (d *PodCertificateRequestSpecDieMut) PodName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestSpecFields, 1)
 	return v
 }
 
 // podUID is the UID of the pod into which the certificate will be mounted.
-func (d *PodCertificateRequestSpecDieMut) PodUID() *diefields.UIDValueMut {
-	v := new(diefields.UIDValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 2)
+func (d *PodCertificateRequestSpecDieMut) PodUID() *die.UIDValueMut {
+	v := new(die.UIDValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestSpecFields, 2)
 	return v
 }
 
 // serviceAccountName is the name of the service account the pod is running as.
-func (d *PodCertificateRequestSpecDieMut) ServiceAccountName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 3)
+func (d *PodCertificateRequestSpecDieMut) ServiceAccountName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestSpecFields, 3)
 	return v
 }
 
 // serviceAccountUID is the UID of the service account the pod is running as.
-func (d *PodCertificateRequestSpecDieMut) ServiceAccountUID() *diefields.UIDValueMut {
-	v := new(diefields.UIDValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 4)
+func (d *PodCertificateRequestSpecDieMut) ServiceAccountUID() *die.UIDValueMut {
+	v := new(die.UIDValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestSpecFields, 4)
 	return v
 }
 
 // nodeName is the name of the node the pod is assigned to.
 func (d *PodCertificateRequestSpecDieMut) NodeName() *NodeNameValueMut {
 	v := new(NodeNameValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestSpecFields, 5)
 	return v
 }
 
 // nodeUID is the UID of the node the pod is assigned to.
-func (d *PodCertificateRequestSpecDieMut) NodeUID() *diefields.UIDValueMut {
-	v := new(diefields.UIDValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 6)
+func (d *PodCertificateRequestSpecDieMut) NodeUID() *die.UIDValueMut {
+	v := new(die.UIDValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestSpecFields, 6)
 	return v
 }
 
@@ -2821,9 +2802,9 @@ func (d *PodCertificateRequestSpecDieMut) NodeUID() *diefields.UIDValueMut {
 // seconds (1 hour).  This constraint is enforced by kube-apiserver.
 // `kubernetes.io` signers will never issue certificates with a lifetime
 // longer than 24 hours.
-func (d *PodCertificateRequestSpecDieMut) MaxExpirationSeconds() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 7)
+func (d *PodCertificateRequestSpecDieMut) MaxExpirationSeconds() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podCertificateRequestSpecFields, 7)
 	return v
 }
 
@@ -2845,9 +2826,9 @@ func (d *PodCertificateRequestSpecDieMut) MaxExpirationSeconds() *diefields.Int3
 // setting a status.conditions entry with a type of "Denied" and a reason of
 // "UnsupportedKeyType". It may also suggest a key type that it does support
 // in the message field.
-func (d *PodCertificateRequestSpecDieMut) StubPKCS10Request() *diefields.ByteSliceValueMut {
-	v := new(diefields.ByteSliceValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestSpecFields, 8)
+func (d *PodCertificateRequestSpecDieMut) StubPKCS10Request() *die.ByteSliceValueMut {
+	v := new(die.ByteSliceValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestSpecFields, 8)
 	return v
 }
 
@@ -2861,9 +2842,9 @@ func (d *PodCertificateRequestSpecDieMut) StubPKCS10Request() *diefields.ByteSli
 //
 // Signers should document the keys and values they support.  Signers should
 // deny requests that contain keys they do not recognize.
-func (d *PodCertificateRequestSpecDieMut) UnverifiedUserAnnotations() *diefields.StringMapMut {
-	m := new(diefields.StringMapMut)
-	diefields.LocateMap(&m.MapBase, d, &podCertificateRequestSpecFields, 9)
+func (d *PodCertificateRequestSpecDieMut) UnverifiedUserAnnotations() *die.StringMapMut {
+	m := new(die.StringMapMut)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &podCertificateRequestSpecFields, 9)
 	return m
 }
 
@@ -2875,17 +2856,13 @@ func (d *PodCertificateRequestSpecDieMut) UnverifiedUserAnnotations() *diefields
 //
 // PodCertificateRequestStatusDie is immutable: it reads.
 // [PodCertificateRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodCertificateRequestStatusDie struct {
-	diebase.DieBase
-}
+type PodCertificateRequestStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodCertificateRequestStatusDieMut is the mutable die of [PodCertificateRequestStatus]: see [PodCertificateRequestStatusDie].
-type PodCertificateRequestStatusDieMut struct {
-	diebase.DieMutBase
-}
+type PodCertificateRequestStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2899,14 +2876,14 @@ func (d *PodCertificateRequestStatusDie) DieStamp(fn func(m *PodCertificateReque
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodCertificateRequestStatusDie) DieStampE[F ~func(m *PodCertificateRequestStatusDieMut) error](fn F) (*PodCertificateRequestStatusDie, error) {
+func (d *PodCertificateRequestStatusDie) DieStampE[T struct{}](fn die.StampFunc[*PodCertificateRequestStatusDieMut, T]) (*PodCertificateRequestStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PodCertificateRequestStatusDie) DieStampAtomic[F ~func(m *PodCertificateRequestStatusDieMut) error](fns ...F) (*PodCertificateRequestStatusDie, error) {
+func (d *PodCertificateRequestStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodCertificateRequestStatusDieMut, T]) (*PodCertificateRequestStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2949,20 +2926,20 @@ func (d *PodCertificateRequestStatusDieMut) DieStamp(fn func(m *PodCertificateRe
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodCertificateRequestStatusDieMut) DieStampE[F ~func(m *PodCertificateRequestStatusDieMut) error](fn F) (*PodCertificateRequestStatusDieMut, error) {
+func (d *PodCertificateRequestStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*PodCertificateRequestStatusDieMut, T]) (*PodCertificateRequestStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PodCertificateRequestStatusDieMut) DieStampAtomic[F ~func(m *PodCertificateRequestStatusDieMut) error](fns ...F) (*PodCertificateRequestStatusDieMut, error) {
+func (d *PodCertificateRequestStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodCertificateRequestStatusDieMut, T]) (*PodCertificateRequestStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PodCertificateRequestStatusDieMut) DieObserve[F ~func(m *PodCertificateRequestStatusDieMut, c diebase.Change[*PodCertificateRequestStatusDie])](fn F) {
+func (d *PodCertificateRequestStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodCertificateRequestStatusDieMut, *PodCertificateRequestStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2970,9 +2947,9 @@ func (d *PodCertificateRequestStatusDieMut) DieObserve[F ~func(m *PodCertificate
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PodCertificateRequestStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3031,7 +3008,9 @@ var podCertificateRequestStatusFields = diefields.Table{Of: (*PodCertificateRequ
 // If the request is denied with `Reason=UnsupportedKeyType`, the signer may
 // suggest a key type that will work in the message field.
 func (d *PodCertificateRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &podCertificateRequestStatusFields, 0)}
+	l := new(diemetav1.ConditionListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &podCertificateRequestStatusFields, 0)
+	return l
 }
 
 // certificateChain is populated with an issued certificate by the signer.
@@ -3054,9 +3033,9 @@ func (d *PodCertificateRequestStatusDie) Conditions() *diemetav1.ConditionListMa
 // intermediate certificates and presented in TLS handshakes.  When
 // projecting the chain into a pod volume, kubelet will drop any data
 // in-between the PEM blocks, as well as any PEM block headers.
-func (d *PodCertificateRequestStatusDie) CertificateChain() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 1)
+func (d *PodCertificateRequestStatusDie) CertificateChain() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestStatusFields, 1)
 	return v
 }
 
@@ -3067,7 +3046,7 @@ func (d *PodCertificateRequestStatusDie) CertificateChain() *diefields.StringVal
 // time it sets certificateChain.
 func (d *PodCertificateRequestStatusDie) NotBefore() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestStatusFields, 2)
 	return v
 }
 
@@ -3080,7 +3059,7 @@ func (d *PodCertificateRequestStatusDie) NotBefore() *diemetav1.TimeOptional {
 // this time if necessary.
 func (d *PodCertificateRequestStatusDie) BeginRefreshAt() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestStatusFields, 3)
 	return v
 }
 
@@ -3091,7 +3070,7 @@ func (d *PodCertificateRequestStatusDie) BeginRefreshAt() *diemetav1.TimeOptiona
 // time it sets certificateChain.
 func (d *PodCertificateRequestStatusDie) NotAfter() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 4)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podCertificateRequestStatusFields, 4)
 	return v
 }
 
@@ -3104,7 +3083,9 @@ func (d *PodCertificateRequestStatusDie) NotAfter() *diemetav1.TimeOptional {
 // If the request is denied with `Reason=UnsupportedKeyType`, the signer may
 // suggest a key type that will work in the message field.
 func (d *PodCertificateRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &podCertificateRequestStatusFields, 0)}
+	l := new(diemetav1.ConditionListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &podCertificateRequestStatusFields, 0)
+	return l
 }
 
 // certificateChain is populated with an issued certificate by the signer.
@@ -3127,9 +3108,9 @@ func (d *PodCertificateRequestStatusDieMut) Conditions() *diemetav1.ConditionLis
 // intermediate certificates and presented in TLS handshakes.  When
 // projecting the chain into a pod volume, kubelet will drop any data
 // in-between the PEM blocks, as well as any PEM block headers.
-func (d *PodCertificateRequestStatusDieMut) CertificateChain() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 1)
+func (d *PodCertificateRequestStatusDieMut) CertificateChain() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podCertificateRequestStatusFields, 1)
 	return v
 }
 
@@ -3140,7 +3121,7 @@ func (d *PodCertificateRequestStatusDieMut) CertificateChain() *diefields.String
 // time it sets certificateChain.
 func (d *PodCertificateRequestStatusDieMut) NotBefore() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podCertificateRequestStatusFields, 2)
 	return v
 }
 
@@ -3153,7 +3134,7 @@ func (d *PodCertificateRequestStatusDieMut) NotBefore() *diemetav1.TimeOptionalM
 // this time if necessary.
 func (d *PodCertificateRequestStatusDieMut) BeginRefreshAt() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 3)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podCertificateRequestStatusFields, 3)
 	return v
 }
 
@@ -3164,7 +3145,7 @@ func (d *PodCertificateRequestStatusDieMut) BeginRefreshAt() *diemetav1.TimeOpti
 // time it sets certificateChain.
 func (d *PodCertificateRequestStatusDieMut) NotAfter() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &podCertificateRequestStatusFields, 4)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podCertificateRequestStatusFields, 4)
 	return v
 }
 
@@ -3229,27 +3210,27 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // CertificateSigningRequestConditionListMap is the list map of an immutable die's CertificateSigningRequestCondition elements, keyed
-// by type: see [diefields.ListMap].
-type CertificateSigningRequestConditionListMap struct{ diefields.ListMapBase }
+// by type: see [die.ListMap].
+type CertificateSigningRequestConditionListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*CertificateSigningRequestConditionListMap) DieValue(*[]CertificateSigningRequestCondition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *CertificateSigningRequestConditionListMap) Get() []CertificateSigningRequestCondition {
-	return diefields.ListMapValue(&l.ListMapBase).([]CertificateSigningRequestCondition)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]CertificateSigningRequestCondition)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *CertificateSigningRequestConditionListMap) At(k RequestConditionType) *CertificateSigningRequestConditionDie {
 	d := new(CertificateSigningRequestConditionDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *CertificateSigningRequestConditionListMap) Has(k RequestConditionType) bool {
-	return diefields.HasKey(&l.ListMapBase, k)
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -3259,7 +3240,7 @@ func (l *CertificateSigningRequestConditionListMap) Lookup(k RequestConditionTyp
 
 // Keys returns the element keys, in list order.
 func (l *CertificateSigningRequestConditionListMap) Keys() []RequestConditionType {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CertificateSigningRequestCondition)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]CertificateSigningRequestCondition)
 	keys := make([]RequestConditionType, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Type
@@ -3279,52 +3260,52 @@ func (l *CertificateSigningRequestConditionListMap) All() iter.Seq2[RequestCondi
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *CertificateSigningRequestConditionListMap) AtEach() *CertificateSigningRequestConditionDie {
 	d := new(CertificateSigningRequestConditionDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *CertificateSigningRequestConditionListMap) Map[R any](fn func(*CertificateSigningRequestConditionDie) R) []R {
+func (l *CertificateSigningRequestConditionListMap) Map[R any](fn func(c *CertificateSigningRequestConditionDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CertificateSigningRequestConditionListMap) Reduce[A any](initial A, fn func(A, *CertificateSigningRequestConditionDie) A) A {
+func (l *CertificateSigningRequestConditionListMap) Reduce[A any](initial A, fn func(acc A, c *CertificateSigningRequestConditionDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ RequestConditionType, e *CertificateSigningRequestConditionDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CertificateSigningRequestConditionListMap) Filter[B ~bool](fn func(*CertificateSigningRequestConditionDie) B) iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionDie] {
-	return diefields.FilterSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDie) B { return fn(e) })
+func (l *CertificateSigningRequestConditionListMap) Filter[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDie, T]) iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionDie] {
+	return diefields.FilterSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *CertificateSigningRequestConditionListMap) Find[B ~bool](fn func(*CertificateSigningRequestConditionDie) B) (*CertificateSigningRequestConditionDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDie) B { return fn(e) })
+func (l *CertificateSigningRequestConditionListMap) Find[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDie, T]) (*CertificateSigningRequestConditionDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CertificateSigningRequestConditionListMap) Any[B ~bool](fn func(*CertificateSigningRequestConditionDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDie) B { return fn(e) })
+func (l *CertificateSigningRequestConditionListMap) Any[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CertificateSigningRequestConditionListMap) Every[B ~bool](fn func(*CertificateSigningRequestConditionDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDie) B { return fn(e) })
+func (l *CertificateSigningRequestConditionListMap) Every[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CertificateSigningRequestConditionListMapMut is the list map of a mutable die's CertificateSigningRequestCondition elements, keyed
-// by type: see [diefields.ListMapMut].
-type CertificateSigningRequestConditionListMapMut struct{ diefields.ListMapMutBase }
+// by type: see [die.ListMapMut].
+type CertificateSigningRequestConditionListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*CertificateSigningRequestConditionListMapMut) DieValue(*[]CertificateSigningRequestCondition) {
@@ -3332,19 +3313,19 @@ func (*CertificateSigningRequestConditionListMapMut) DieValue(*[]CertificateSign
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *CertificateSigningRequestConditionListMapMut) Get() []CertificateSigningRequestCondition {
-	return diefields.ListMapValue(&l.ListMapBase).([]CertificateSigningRequestCondition)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]CertificateSigningRequestCondition)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *CertificateSigningRequestConditionListMapMut) At(k RequestConditionType) *CertificateSigningRequestConditionDieMut {
 	d := new(CertificateSigningRequestConditionDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *CertificateSigningRequestConditionListMapMut) Has(k RequestConditionType) bool {
-	return diefields.HasKey(&l.ListMapBase, k)
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -3354,7 +3335,7 @@ func (l *CertificateSigningRequestConditionListMapMut) Lookup(k RequestCondition
 
 // Keys returns the element keys, in list order.
 func (l *CertificateSigningRequestConditionListMapMut) Keys() []RequestConditionType {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CertificateSigningRequestCondition)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]CertificateSigningRequestCondition)
 	keys := make([]RequestConditionType, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Type
@@ -3374,92 +3355,96 @@ func (l *CertificateSigningRequestConditionListMapMut) All() iter.Seq2[RequestCo
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *CertificateSigningRequestConditionListMapMut) AtEach() *CertificateSigningRequestConditionDieMut {
 	d := new(CertificateSigningRequestConditionDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *CertificateSigningRequestConditionListMapMut) Map[R any](fn func(*CertificateSigningRequestConditionDieMut) R) []R {
+func (l *CertificateSigningRequestConditionListMapMut) Map[R any](fn func(c *CertificateSigningRequestConditionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CertificateSigningRequestConditionListMapMut) Reduce[A any](initial A, fn func(A, *CertificateSigningRequestConditionDieMut) A) A {
+func (l *CertificateSigningRequestConditionListMapMut) Reduce[A any](initial A, fn func(acc A, c *CertificateSigningRequestConditionDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ RequestConditionType, e *CertificateSigningRequestConditionDieMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CertificateSigningRequestConditionListMapMut) Filter[B ~bool](fn func(*CertificateSigningRequestConditionDieMut) B) iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) B { return fn(e) })
+func (l *CertificateSigningRequestConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDieMut, T]) iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *CertificateSigningRequestConditionListMapMut) Find[B ~bool](fn func(*CertificateSigningRequestConditionDieMut) B) (*CertificateSigningRequestConditionDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) B { return fn(e) })
+func (l *CertificateSigningRequestConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDieMut, T]) (*CertificateSigningRequestConditionDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CertificateSigningRequestConditionListMapMut) Any[B ~bool](fn func(*CertificateSigningRequestConditionDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) B { return fn(e) })
+func (l *CertificateSigningRequestConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CertificateSigningRequestConditionListMapMut) Every[B ~bool](fn func(*CertificateSigningRequestConditionDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) B { return fn(e) })
+func (l *CertificateSigningRequestConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *CertificateSigningRequestConditionListMapMut) DieReadOnly() *CertificateSigningRequestConditionListMap {
-	return &CertificateSigningRequestConditionListMap{ListMapBase: l.ListMapBase}
+	return (*CertificateSigningRequestConditionListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *CertificateSigningRequestConditionListMapMut) DieObserve[F ~func(l *CertificateSigningRequestConditionListMapMut, c diebase.Change[*CertificateSigningRequestConditionListMap])](fn F) {
+func (l *CertificateSigningRequestConditionListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*CertificateSigningRequestConditionListMapMut, *CertificateSigningRequestConditionListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
 func (l *CertificateSigningRequestConditionListMapMut) Remove(k RequestConditionType) {
-	diefields.RemoveKey(&l.ListMapMutBase, k)
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
 }
 
 // Set sets the element with c's key to a copy of c, as intent.
 func (l *CertificateSigningRequestConditionListMapMut) Set(c CertificateSigningRequestCondition) {
-	diefields.SetByKey(&l.ListMapMutBase, &c)
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *CertificateSigningRequestConditionListMapMut) Replace(src diebase.LocatedAs[[]CertificateSigningRequestCondition]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *CertificateSigningRequestConditionListMapMut) Replace(src die.LocatedAs[[]CertificateSigningRequestCondition]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // KeyUsageItems is the handle of a list of KeyUsage elements of an immutable die: see
-// [diefields.List].
-type KeyUsageItems struct{ diefields.ListBase }
+// [die.List].
+type KeyUsageItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*KeyUsageItems) DieValue(*[]KeyUsage) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *KeyUsageItems) Get() []KeyUsage { return diefields.ListValue(&l.ListBase).([]KeyUsage) }
+func (l *KeyUsageItems) Get() []KeyUsage {
+	return diefields.ListValue((*diefields.ListBase)(l)).([]KeyUsage)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *KeyUsageItems) Lookup() ([]KeyUsage, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
 func (l *KeyUsageItems) At(i int) *KeyUsageValue {
-	return &KeyUsageValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
+	v := new(KeyUsageValue)
+	diefields.LocateElem((*diefields.ValueBase)(v), (*diefields.ListBase)(l), i)
+	return v
 }
 
 // All returns the index and handle of each element, in order.
@@ -3474,33 +3459,33 @@ func (l *KeyUsageItems) All() iter.Seq2[int, *KeyUsageValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *KeyUsageItems) Map[R any](fn func(int, *KeyUsageValue) R) []R {
+func (l *KeyUsageItems) Map[R any](fn func(i int, k *KeyUsageValue) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *KeyUsageItems) Reduce[A any](initial A, fn func(A, int, *KeyUsageValue) A) A {
+func (l *KeyUsageItems) Reduce[A any](initial A, fn func(acc A, i int, k *KeyUsageValue) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *KeyUsageItems) Filter[B ~bool](fn func(int, *KeyUsageValue) B) iter.Seq2[int, *KeyUsageValue] {
+func (l *KeyUsageItems) Filter[T struct{}](fn die.ItemPredicate[*KeyUsageValue, T]) iter.Seq2[int, *KeyUsageValue] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *KeyUsageItems) Find[B ~bool](fn func(int, *KeyUsageValue) B) (int, *KeyUsageValue, bool) {
+func (l *KeyUsageItems) Find[T struct{}](fn die.ItemPredicate[*KeyUsageValue, T]) (int, *KeyUsageValue, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *KeyUsageItems) Any[B ~bool](fn func(int, *KeyUsageValue) B) bool {
+func (l *KeyUsageItems) Any[T struct{}](fn die.ItemPredicate[*KeyUsageValue, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *KeyUsageItems) Every[B ~bool](fn func(int, *KeyUsageValue) B) bool {
+func (l *KeyUsageItems) Every[T struct{}](fn die.ItemPredicate[*KeyUsageValue, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -3508,21 +3493,25 @@ func (l *KeyUsageItems) Every[B ~bool](fn func(int, *KeyUsageValue) B) bool {
 // +k8s:deepcopy-gen=false
 
 // KeyUsageItemsMut is the handle of a list of KeyUsage elements of a mutable die: see
-// [diefields.ListMut].
-type KeyUsageItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type KeyUsageItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*KeyUsageItemsMut) DieValue(*[]KeyUsage) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *KeyUsageItemsMut) Get() []KeyUsage { return diefields.ListValue(&l.ListBase).([]KeyUsage) }
+func (l *KeyUsageItemsMut) Get() []KeyUsage {
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]KeyUsage)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *KeyUsageItemsMut) Lookup() ([]KeyUsage, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
 func (l *KeyUsageItemsMut) At(i int) *KeyUsageValueMut {
-	return &KeyUsageValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
+	v := new(KeyUsageValueMut)
+	diefields.LocateElem(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.ListOfMut((*diefields.ListMutBase)(l)), i)
+	return v
 }
 
 // All returns the index and handle of each element, in order.
@@ -3537,116 +3526,118 @@ func (l *KeyUsageItemsMut) All() iter.Seq2[int, *KeyUsageValueMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *KeyUsageItemsMut) Map[R any](fn func(int, *KeyUsageValueMut) R) []R {
+func (l *KeyUsageItemsMut) Map[R any](fn func(i int, k *KeyUsageValueMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *KeyUsageItemsMut) Reduce[A any](initial A, fn func(A, int, *KeyUsageValueMut) A) A {
+func (l *KeyUsageItemsMut) Reduce[A any](initial A, fn func(acc A, i int, k *KeyUsageValueMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *KeyUsageItemsMut) Filter[B ~bool](fn func(int, *KeyUsageValueMut) B) iter.Seq2[int, *KeyUsageValueMut] {
+func (l *KeyUsageItemsMut) Filter[T struct{}](fn die.ItemPredicate[*KeyUsageValueMut, T]) iter.Seq2[int, *KeyUsageValueMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *KeyUsageItemsMut) Find[B ~bool](fn func(int, *KeyUsageValueMut) B) (int, *KeyUsageValueMut, bool) {
+func (l *KeyUsageItemsMut) Find[T struct{}](fn die.ItemPredicate[*KeyUsageValueMut, T]) (int, *KeyUsageValueMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *KeyUsageItemsMut) Any[B ~bool](fn func(int, *KeyUsageValueMut) B) bool {
+func (l *KeyUsageItemsMut) Any[T struct{}](fn die.ItemPredicate[*KeyUsageValueMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *KeyUsageItemsMut) Every[B ~bool](fn func(int, *KeyUsageValueMut) B) bool {
+func (l *KeyUsageItemsMut) Every[T struct{}](fn die.ItemPredicate[*KeyUsageValueMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *KeyUsageItemsMut) DieReadOnly() *KeyUsageItems { return &KeyUsageItems{ListBase: l.ListBase} }
+func (l *KeyUsageItemsMut) DieReadOnly() *KeyUsageItems {
+	return (*KeyUsageItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+}
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *KeyUsageItemsMut) DieObserve[F ~func(l *KeyUsageItemsMut, c diebase.Change[*KeyUsageItems])](fn F) {
+func (l *KeyUsageItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*KeyUsageItemsMut, *KeyUsageItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *KeyUsageItemsMut) Set(items ...diebase.LocatedAs[KeyUsage]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *KeyUsageItemsMut) Set(items ...die.LocatedAs[KeyUsage]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *KeyUsageItemsMut) SetValue(items ...KeyUsage) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *KeyUsageItemsMut) Append(items ...diebase.LocatedAs[KeyUsage]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *KeyUsageItemsMut) Append(items ...die.LocatedAs[KeyUsage]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *KeyUsageItemsMut) AppendValue(items ...KeyUsage) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *KeyUsageItemsMut) Replace(src diebase.LocatedAs[[]KeyUsage]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *KeyUsageItemsMut) Replace(src die.LocatedAs[[]KeyUsage]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ExtraValueMap is the handle of a map of string to ExtraValue of an immutable die: see
-// [diefields.Map].
-type ExtraValueMap struct{ diefields.MapBase }
+// [die.Map].
+type ExtraValueMap diefields.MapBase
 
 // DieValue marks the map as a location of its value. It does nothing.
 func (*ExtraValueMap) DieValue(*map[string]ExtraValue) {}
 
 // Get returns a copy of the map, or nil when it is absent.
 func (m *ExtraValueMap) Get() (out map[string]ExtraValue) {
-	diefields.ReadMap(&m.MapBase, &out)
+	diefields.ReadMap((*diefields.MapBase)(m), &out)
 	return out
 }
 
 // At returns the value for key k, or the zero value.
 func (m *ExtraValueMap) At(k string) ExtraValue {
-	return diefields.ReadEntry(&m.MapBase, k).(ExtraValue)
+	return diefields.ReadEntry((*diefields.MapBase)(m), k).(ExtraValue)
 }
 
 // Entry returns the handle of the value for key k, whether or not the map
 // has it.
 func (m *ExtraValueMap) Entry(k string) *ExtraValueValue {
 	v := new(ExtraValueValue)
-	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	diefields.LocateEntry((*diefields.ValueBase)(v), (*diefields.MapBase)(m), k)
 	return v
 }
 
 // AtEach returns the handle of every entry's value, as a location, such as
-// to observe: see [diefields.ListMap].
+// to observe: see [die.ListMap].
 func (m *ExtraValueMap) AtEach() *ExtraValueValue {
 	v := new(ExtraValueValue)
-	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	diefields.EachEntry((*diefields.ValueBase)(v), (*diefields.MapBase)(m))
 	return v
 }
 
 // Has reports whether the map has key k.
-func (m *ExtraValueMap) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+func (m *ExtraValueMap) Has(k string) bool { return diefields.HasEntry((*diefields.MapBase)(m), k) }
 
 // Lookup returns the value for key k, and whether the map has it.
 func (m *ExtraValueMap) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
 
 // Keys returns the keys, in sorted order.
-func (m *ExtraValueMap) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+func (m *ExtraValueMap) Keys() []string { return diefields.MapKeys((*diefields.MapBase)(m)) }
 
 // All yields each entry, in sorted key order.
 func (m *ExtraValueMap) All() iter.Seq2[string, ExtraValue] {
@@ -3661,33 +3652,33 @@ func (m *ExtraValueMap) All() iter.Seq2[string, ExtraValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (m *ExtraValueMap) Map[R any](fn func(string, ExtraValue) R) []R {
+func (m *ExtraValueMap) Map[R any](fn func(key string, value ExtraValue) R) []R {
 	return diefields.MapSeq(m.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (m *ExtraValueMap) Reduce[A any](initial A, fn func(A, string, ExtraValue) A) A {
+func (m *ExtraValueMap) Reduce[A any](initial A, fn func(acc A, key string, value ExtraValue) A) A {
 	return diefields.ReduceSeq(m.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (m *ExtraValueMap) Filter[B ~bool](fn func(string, ExtraValue) B) iter.Seq2[string, ExtraValue] {
+func (m *ExtraValueMap) Filter[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) iter.Seq2[string, ExtraValue] {
 	return diefields.FilterSeq(m.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (m *ExtraValueMap) Find[B ~bool](fn func(string, ExtraValue) B) (string, ExtraValue, bool) {
+func (m *ExtraValueMap) Find[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) (string, ExtraValue, bool) {
 	return diefields.FindSeq(m.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (m *ExtraValueMap) Any[B ~bool](fn func(string, ExtraValue) B) bool {
+func (m *ExtraValueMap) Any[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.AnySeq(m.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (m *ExtraValueMap) Every[B ~bool](fn func(string, ExtraValue) B) bool {
+func (m *ExtraValueMap) Every[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.EverySeq(m.All(), fn)
 }
 
@@ -3695,47 +3686,51 @@ func (m *ExtraValueMap) Every[B ~bool](fn func(string, ExtraValue) B) bool {
 // +k8s:deepcopy-gen=false
 
 // ExtraValueMapMut is the handle of a map of string to ExtraValue of a mutable die: see
-// [diefields.MapMut].
-type ExtraValueMapMut struct{ diefields.MapMutBase }
+// [die.MapMut].
+type ExtraValueMapMut diefields.MapMutBase
 
 // DieValue marks the map as a location of its value. It does nothing.
 func (*ExtraValueMapMut) DieValue(*map[string]ExtraValue) {}
 
 // Get returns a copy of the map, or nil when it is absent.
 func (m *ExtraValueMapMut) Get() (out map[string]ExtraValue) {
-	diefields.ReadMap(&m.MapBase, &out)
+	diefields.ReadMap(diefields.MapOfMut((*diefields.MapMutBase)(m)), &out)
 	return out
 }
 
 // At returns the value for key k, or the zero value.
 func (m *ExtraValueMapMut) At(k string) ExtraValue {
-	return diefields.ReadEntry(&m.MapBase, k).(ExtraValue)
+	return diefields.ReadEntry(diefields.MapOfMut((*diefields.MapMutBase)(m)), k).(ExtraValue)
 }
 
 // Entry returns the handle of the value for key k, whether or not the map
 // has it.
 func (m *ExtraValueMapMut) Entry(k string) *ExtraValueValueMut {
 	v := new(ExtraValueValueMut)
-	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	diefields.LocateEntry(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.MapOfMut((*diefields.MapMutBase)(m)), k)
 	return v
 }
 
 // AtEach returns the handle of every entry's value, as a location, such as
-// to observe: see [diefields.ListMap].
+// to observe: see [die.ListMap].
 func (m *ExtraValueMapMut) AtEach() *ExtraValueValueMut {
 	v := new(ExtraValueValueMut)
-	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	diefields.EachEntry(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.MapOfMut((*diefields.MapMutBase)(m)))
 	return v
 }
 
 // Has reports whether the map has key k.
-func (m *ExtraValueMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+func (m *ExtraValueMapMut) Has(k string) bool {
+	return diefields.HasEntry(diefields.MapOfMut((*diefields.MapMutBase)(m)), k)
+}
 
 // Lookup returns the value for key k, and whether the map has it.
 func (m *ExtraValueMapMut) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
 
 // Keys returns the keys, in sorted order.
-func (m *ExtraValueMapMut) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+func (m *ExtraValueMapMut) Keys() []string {
+	return diefields.MapKeys(diefields.MapOfMut((*diefields.MapMutBase)(m)))
+}
 
 // All yields each entry, in sorted key order.
 func (m *ExtraValueMapMut) All() iter.Seq2[string, ExtraValue] {
@@ -3750,69 +3745,75 @@ func (m *ExtraValueMapMut) All() iter.Seq2[string, ExtraValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (m *ExtraValueMapMut) Map[R any](fn func(string, ExtraValue) R) []R {
+func (m *ExtraValueMapMut) Map[R any](fn func(key string, value ExtraValue) R) []R {
 	return diefields.MapSeq(m.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (m *ExtraValueMapMut) Reduce[A any](initial A, fn func(A, string, ExtraValue) A) A {
+func (m *ExtraValueMapMut) Reduce[A any](initial A, fn func(acc A, key string, value ExtraValue) A) A {
 	return diefields.ReduceSeq(m.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (m *ExtraValueMapMut) Filter[B ~bool](fn func(string, ExtraValue) B) iter.Seq2[string, ExtraValue] {
+func (m *ExtraValueMapMut) Filter[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) iter.Seq2[string, ExtraValue] {
 	return diefields.FilterSeq(m.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (m *ExtraValueMapMut) Find[B ~bool](fn func(string, ExtraValue) B) (string, ExtraValue, bool) {
+func (m *ExtraValueMapMut) Find[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) (string, ExtraValue, bool) {
 	return diefields.FindSeq(m.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (m *ExtraValueMapMut) Any[B ~bool](fn func(string, ExtraValue) B) bool {
+func (m *ExtraValueMapMut) Any[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.AnySeq(m.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (m *ExtraValueMapMut) Every[B ~bool](fn func(string, ExtraValue) B) bool {
+func (m *ExtraValueMapMut) Every[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.EverySeq(m.All(), fn)
 }
 
 // DieReadOnly returns the immutable map that shares this one's state.
-func (m *ExtraValueMapMut) DieReadOnly() *ExtraValueMap { return &ExtraValueMap{MapBase: m.MapBase} }
+func (m *ExtraValueMapMut) DieReadOnly() *ExtraValueMap {
+	return (*ExtraValueMap)(diefields.MapOfMut((*diefields.MapMutBase)(m)))
+}
 
 // DieObserve observes the map: after each mutation that changes it, fn is
 // called with it and the change.
-func (m *ExtraValueMapMut) DieObserve[F ~func(m *ExtraValueMapMut, c diebase.Change[*ExtraValueMap])](fn F) {
+func (m *ExtraValueMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExtraValueMapMut, *ExtraValueMap, T]) {
 	diebase.ObserveLocation(m, fn)
 }
 
 // Set sets the value for key k.
-func (m *ExtraValueMapMut) Set(k string, v ExtraValue) { diefields.SetEntry(&m.MapMutBase, k, &v) }
+func (m *ExtraValueMapMut) Set(k string, v ExtraValue) {
+	diefields.SetEntry((*diefields.MapMutBase)(m), k, &v)
+}
 
 // Remove removes key k.
-func (m *ExtraValueMapMut) Remove(k string) { diefields.RemoveEntry(&m.MapMutBase, k) }
+func (m *ExtraValueMapMut) Remove(k string) { diefields.RemoveEntry((*diefields.MapMutBase)(m), k) }
 
 // Replace replaces the map with a copy of src's, or removes it when src is
 // absent, as intent.
-func (m *ExtraValueMapMut) Replace(src diebase.LocatedAs[map[string]ExtraValue]) {
-	diefields.ReplaceMap(&m.MapMutBase, src)
+func (m *ExtraValueMapMut) Replace(src die.LocatedAs[map[string]ExtraValue]) {
+	diefields.ReplaceMap((*diefields.MapMutBase)(m), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ExtraValueValue is the handle of a leaf of type ExtraValue of an immutable die: see
-// [diefields.Value].
-type ExtraValueValue struct{ diefields.ValueBase }
+// [die.Value].
+type ExtraValueValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ExtraValueValue) DieValue(*ExtraValue) {}
 
 // Get returns a copy of the current value.
-func (v *ExtraValueValue) Get() ExtraValue { return diefields.ReadValue(&v.ValueBase).(ExtraValue) }
+func (v *ExtraValueValue) Get() ExtraValue {
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(ExtraValue)
+}
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *ExtraValueValue) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
@@ -3821,49 +3822,53 @@ func (v *ExtraValueValue) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() 
 // +k8s:deepcopy-gen=false
 
 // ExtraValueValueMut is the handle of a leaf of type ExtraValue of a mutable die: see
-// [diefields.ValueMut].
-type ExtraValueValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type ExtraValueValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ExtraValueValueMut) DieValue(*ExtraValue) {}
 
 // Get returns a copy of the current value.
-func (v *ExtraValueValueMut) Get() ExtraValue { return diefields.ReadValue(&v.ValueBase).(ExtraValue) }
+func (v *ExtraValueValueMut) Get() ExtraValue {
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ExtraValue)
+}
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *ExtraValueValueMut) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ExtraValueValueMut) DieReadOnly() *ExtraValueValue {
-	return &ExtraValueValue{ValueBase: v.ValueBase}
+	return (*ExtraValueValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ExtraValueValueMut) DieObserve[F ~func(v *ExtraValueValueMut, c diebase.Change[*ExtraValueValue])](fn F) {
+func (v *ExtraValueValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExtraValueValueMut, *ExtraValueValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ExtraValueValueMut) Set(x ExtraValue) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *ExtraValueValueMut) Set(x ExtraValue) { diefields.SetValue((*diefields.ValueMutBase)(v), &x) }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ExtraValueValueMut) Replace(src diebase.LocatedAs[ExtraValue]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *ExtraValueValueMut) Replace(src die.LocatedAs[ExtraValue]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // KeyUsageValue is the handle of a leaf of type KeyUsage of an immutable die: see
-// [diefields.Value].
-type KeyUsageValue struct{ diefields.ValueBase }
+// [die.Value].
+type KeyUsageValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*KeyUsageValue) DieValue(*KeyUsage) {}
 
 // Get returns a copy of the current value.
-func (v *KeyUsageValue) Get() KeyUsage { return diefields.ReadValue(&v.ValueBase).(KeyUsage) }
+func (v *KeyUsageValue) Get() KeyUsage {
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(KeyUsage)
+}
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *KeyUsageValue) Lookup() (KeyUsage, bool) { return v.Get(), v.Has() }
@@ -3872,50 +3877,52 @@ func (v *KeyUsageValue) Lookup() (KeyUsage, bool) { return v.Get(), v.Has() }
 // +k8s:deepcopy-gen=false
 
 // KeyUsageValueMut is the handle of a leaf of type KeyUsage of a mutable die: see
-// [diefields.ValueMut].
-type KeyUsageValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type KeyUsageValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*KeyUsageValueMut) DieValue(*KeyUsage) {}
 
 // Get returns a copy of the current value.
-func (v *KeyUsageValueMut) Get() KeyUsage { return diefields.ReadValue(&v.ValueBase).(KeyUsage) }
+func (v *KeyUsageValueMut) Get() KeyUsage {
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(KeyUsage)
+}
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *KeyUsageValueMut) Lookup() (KeyUsage, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *KeyUsageValueMut) DieReadOnly() *KeyUsageValue {
-	return &KeyUsageValue{ValueBase: v.ValueBase}
+	return (*KeyUsageValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *KeyUsageValueMut) DieObserve[F ~func(v *KeyUsageValueMut, c diebase.Change[*KeyUsageValue])](fn F) {
+func (v *KeyUsageValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*KeyUsageValueMut, *KeyUsageValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *KeyUsageValueMut) Set(x KeyUsage) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *KeyUsageValueMut) Set(x KeyUsage) { diefields.SetValue((*diefields.ValueMutBase)(v), &x) }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *KeyUsageValueMut) Replace(src diebase.LocatedAs[KeyUsage]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *KeyUsageValueMut) Replace(src die.LocatedAs[KeyUsage]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // NodeNameValue is the handle of a leaf of type types.NodeName of an immutable die: see
-// [diefields.Value].
-type NodeNameValue struct{ diefields.ValueBase }
+// [die.Value].
+type NodeNameValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*NodeNameValue) DieValue(*types.NodeName) {}
 
 // Get returns a copy of the current value.
 func (v *NodeNameValue) Get() types.NodeName {
-	return diefields.ReadValue(&v.ValueBase).(types.NodeName)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(types.NodeName)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -3925,15 +3932,15 @@ func (v *NodeNameValue) Lookup() (types.NodeName, bool) { return v.Get(), v.Has(
 // +k8s:deepcopy-gen=false
 
 // NodeNameValueMut is the handle of a leaf of type types.NodeName of a mutable die: see
-// [diefields.ValueMut].
-type NodeNameValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type NodeNameValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*NodeNameValueMut) DieValue(*types.NodeName) {}
 
 // Get returns a copy of the current value.
 func (v *NodeNameValueMut) Get() types.NodeName {
-	return diefields.ReadValue(&v.ValueBase).(types.NodeName)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(types.NodeName)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -3941,36 +3948,38 @@ func (v *NodeNameValueMut) Lookup() (types.NodeName, bool) { return v.Get(), v.H
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *NodeNameValueMut) DieReadOnly() *NodeNameValue {
-	return &NodeNameValue{ValueBase: v.ValueBase}
+	return (*NodeNameValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *NodeNameValueMut) DieObserve[F ~func(v *NodeNameValueMut, c diebase.Change[*NodeNameValue])](fn F) {
+func (v *NodeNameValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*NodeNameValueMut, *NodeNameValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *NodeNameValueMut) Set(x types.NodeName) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *NodeNameValueMut) Set(x types.NodeName) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *NodeNameValueMut) Replace(src diebase.LocatedAs[types.NodeName]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *NodeNameValueMut) Replace(src die.LocatedAs[types.NodeName]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // RequestConditionTypeValue is the handle of a leaf of type RequestConditionType of an immutable die: see
-// [diefields.Value].
-type RequestConditionTypeValue struct{ diefields.ValueBase }
+// [die.Value].
+type RequestConditionTypeValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*RequestConditionTypeValue) DieValue(*RequestConditionType) {}
 
 // Get returns a copy of the current value.
 func (v *RequestConditionTypeValue) Get() RequestConditionType {
-	return diefields.ReadValue(&v.ValueBase).(RequestConditionType)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(RequestConditionType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -3980,15 +3989,15 @@ func (v *RequestConditionTypeValue) Lookup() (RequestConditionType, bool) { retu
 // +k8s:deepcopy-gen=false
 
 // RequestConditionTypeValueMut is the handle of a leaf of type RequestConditionType of a mutable die: see
-// [diefields.ValueMut].
-type RequestConditionTypeValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type RequestConditionTypeValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*RequestConditionTypeValueMut) DieValue(*RequestConditionType) {}
 
 // Get returns a copy of the current value.
 func (v *RequestConditionTypeValueMut) Get() RequestConditionType {
-	return diefields.ReadValue(&v.ValueBase).(RequestConditionType)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(RequestConditionType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -3996,23 +4005,23 @@ func (v *RequestConditionTypeValueMut) Lookup() (RequestConditionType, bool) { r
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *RequestConditionTypeValueMut) DieReadOnly() *RequestConditionTypeValue {
-	return &RequestConditionTypeValue{ValueBase: v.ValueBase}
+	return (*RequestConditionTypeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *RequestConditionTypeValueMut) DieObserve[F ~func(v *RequestConditionTypeValueMut, c diebase.Change[*RequestConditionTypeValue])](fn F) {
+func (v *RequestConditionTypeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequestConditionTypeValueMut, *RequestConditionTypeValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *RequestConditionTypeValueMut) Set(x RequestConditionType) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *RequestConditionTypeValueMut) Replace(src diebase.LocatedAs[RequestConditionType]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *RequestConditionTypeValueMut) Replace(src die.LocatedAs[RequestConditionType]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

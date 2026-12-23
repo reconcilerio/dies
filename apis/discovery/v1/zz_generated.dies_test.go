@@ -21,10 +21,8 @@ package v1_test
 import (
 	discoveryv1 "k8s.io/api/discovery/v1"
 	diediscoveryv1 "reconciler.io/dies/apis/v2/discovery/v1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
-	dielists "reconciler.io/dies/v2/die/lists"
 	testing "testing"
 )
 
@@ -47,22 +45,22 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[diediscoveryv1.Endpoint, *diediscoveryv1.EndpointDie, *diediscoveryv1.EndpointDieMut]                                  = (*diediscoveryv1.EndpointDie)(nil)
-	_ diebase.DieMutOf[diediscoveryv1.Endpoint, *diediscoveryv1.EndpointDie, *diediscoveryv1.EndpointDieMut]                               = (*diediscoveryv1.EndpointDieMut)(nil)
-	_ diebase.DieOf[diediscoveryv1.EndpointConditions, *diediscoveryv1.EndpointConditionsDie, *diediscoveryv1.EndpointConditionsDieMut]    = (*diediscoveryv1.EndpointConditionsDie)(nil)
-	_ diebase.DieMutOf[diediscoveryv1.EndpointConditions, *diediscoveryv1.EndpointConditionsDie, *diediscoveryv1.EndpointConditionsDieMut] = (*diediscoveryv1.EndpointConditionsDieMut)(nil)
-	_ diebase.DieOf[diediscoveryv1.EndpointHints, *diediscoveryv1.EndpointHintsDie, *diediscoveryv1.EndpointHintsDieMut]                   = (*diediscoveryv1.EndpointHintsDie)(nil)
-	_ diebase.DieMutOf[diediscoveryv1.EndpointHints, *diediscoveryv1.EndpointHintsDie, *diediscoveryv1.EndpointHintsDieMut]                = (*diediscoveryv1.EndpointHintsDieMut)(nil)
-	_ diebase.DieOf[diediscoveryv1.EndpointPort, *diediscoveryv1.EndpointPortDie, *diediscoveryv1.EndpointPortDieMut]                      = (*diediscoveryv1.EndpointPortDie)(nil)
-	_ diebase.DieMutOf[diediscoveryv1.EndpointPort, *diediscoveryv1.EndpointPortDie, *diediscoveryv1.EndpointPortDieMut]                   = (*diediscoveryv1.EndpointPortDieMut)(nil)
-	_ diefields.DieObjectOf[diediscoveryv1.EndpointSlice, *diediscoveryv1.EndpointSliceDie, *diediscoveryv1.EndpointSliceDieMut]           = (*diediscoveryv1.EndpointSliceDie)(nil)
-	_ diefields.DieObjectMutOf[diediscoveryv1.EndpointSlice, *diediscoveryv1.EndpointSliceDie, *diediscoveryv1.EndpointSliceDieMut]        = (*diediscoveryv1.EndpointSliceDieMut)(nil)
-	_ diebase.DieOf[diediscoveryv1.ForNode, *diediscoveryv1.ForNodeDie, *diediscoveryv1.ForNodeDieMut]                                     = (*diediscoveryv1.ForNodeDie)(nil)
-	_ diebase.DieMutOf[diediscoveryv1.ForNode, *diediscoveryv1.ForNodeDie, *diediscoveryv1.ForNodeDieMut]                                  = (*diediscoveryv1.ForNodeDieMut)(nil)
-	_ diebase.DieOf[diediscoveryv1.ForZone, *diediscoveryv1.ForZoneDie, *diediscoveryv1.ForZoneDieMut]                                     = (*diediscoveryv1.ForZoneDie)(nil)
-	_ diebase.DieMutOf[diediscoveryv1.ForZone, *diediscoveryv1.ForZoneDie, *diediscoveryv1.ForZoneDieMut]                                  = (*diediscoveryv1.ForZoneDieMut)(nil)
-	_ dielists.DieListOf[*diediscoveryv1.EndpointSliceDie]                                                                                 = (*diediscoveryv1.EndpointSliceListDie)(nil)
-	_ dielists.DieListOf[*diediscoveryv1.EndpointSliceDieMut]                                                                              = (*diediscoveryv1.EndpointSliceListDieMut)(nil)
+	_ die.DieOf[diediscoveryv1.Endpoint, *diediscoveryv1.EndpointDie, *diediscoveryv1.EndpointDieMut]                                  = (*diediscoveryv1.EndpointDie)(nil)
+	_ die.DieMutOf[diediscoveryv1.Endpoint, *diediscoveryv1.EndpointDie, *diediscoveryv1.EndpointDieMut]                               = (*diediscoveryv1.EndpointDieMut)(nil)
+	_ die.DieOf[diediscoveryv1.EndpointConditions, *diediscoveryv1.EndpointConditionsDie, *diediscoveryv1.EndpointConditionsDieMut]    = (*diediscoveryv1.EndpointConditionsDie)(nil)
+	_ die.DieMutOf[diediscoveryv1.EndpointConditions, *diediscoveryv1.EndpointConditionsDie, *diediscoveryv1.EndpointConditionsDieMut] = (*diediscoveryv1.EndpointConditionsDieMut)(nil)
+	_ die.DieOf[diediscoveryv1.EndpointHints, *diediscoveryv1.EndpointHintsDie, *diediscoveryv1.EndpointHintsDieMut]                   = (*diediscoveryv1.EndpointHintsDie)(nil)
+	_ die.DieMutOf[diediscoveryv1.EndpointHints, *diediscoveryv1.EndpointHintsDie, *diediscoveryv1.EndpointHintsDieMut]                = (*diediscoveryv1.EndpointHintsDieMut)(nil)
+	_ die.DieOf[diediscoveryv1.EndpointPort, *diediscoveryv1.EndpointPortDie, *diediscoveryv1.EndpointPortDieMut]                      = (*diediscoveryv1.EndpointPortDie)(nil)
+	_ die.DieMutOf[diediscoveryv1.EndpointPort, *diediscoveryv1.EndpointPortDie, *diediscoveryv1.EndpointPortDieMut]                   = (*diediscoveryv1.EndpointPortDieMut)(nil)
+	_ die.DieObjectOf[diediscoveryv1.EndpointSlice, *diediscoveryv1.EndpointSliceDie, *diediscoveryv1.EndpointSliceDieMut]             = (*diediscoveryv1.EndpointSliceDie)(nil)
+	_ die.DieObjectMutOf[diediscoveryv1.EndpointSlice, *diediscoveryv1.EndpointSliceDie, *diediscoveryv1.EndpointSliceDieMut]          = (*diediscoveryv1.EndpointSliceDieMut)(nil)
+	_ die.DieOf[diediscoveryv1.ForNode, *diediscoveryv1.ForNodeDie, *diediscoveryv1.ForNodeDieMut]                                     = (*diediscoveryv1.ForNodeDie)(nil)
+	_ die.DieMutOf[diediscoveryv1.ForNode, *diediscoveryv1.ForNodeDie, *diediscoveryv1.ForNodeDieMut]                                  = (*diediscoveryv1.ForNodeDieMut)(nil)
+	_ die.DieOf[diediscoveryv1.ForZone, *diediscoveryv1.ForZoneDie, *diediscoveryv1.ForZoneDieMut]                                     = (*diediscoveryv1.ForZoneDie)(nil)
+	_ die.DieMutOf[diediscoveryv1.ForZone, *diediscoveryv1.ForZoneDie, *diediscoveryv1.ForZoneDieMut]                                  = (*diediscoveryv1.ForZoneDieMut)(nil)
+	_ die.DieListOf[*diediscoveryv1.EndpointSliceDie]                                                                                  = (*diediscoveryv1.EndpointSliceListDie)(nil)
+	_ die.DieListOf[*diediscoveryv1.EndpointSliceDieMut]                                                                               = (*diediscoveryv1.EndpointSliceListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

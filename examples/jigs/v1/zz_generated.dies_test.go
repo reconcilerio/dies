@@ -20,7 +20,7 @@ package v1_test
 
 import (
 	jigsv1 "reconciler.io/dies/examples/jigs/v1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	testing "testing"
 )
@@ -44,20 +44,20 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[jigsv1.Batch, *jigsv1.BatchDie, *jigsv1.BatchDieMut]                               = (*jigsv1.BatchDie)(nil)
-	_ diebase.DieMutOf[jigsv1.Batch, *jigsv1.BatchDie, *jigsv1.BatchDieMut]                            = (*jigsv1.BatchDieMut)(nil)
-	_ diebase.DieOf[jigsv1.Builder, *jigsv1.BuilderDie, *jigsv1.BuilderDieMut]                         = (*jigsv1.BuilderDie)(nil)
-	_ diebase.DieMutOf[jigsv1.Builder, *jigsv1.BuilderDie, *jigsv1.BuilderDieMut]                      = (*jigsv1.BuilderDieMut)(nil)
-	_ diebase.DieOf[jigsv1.Conditioned, *jigsv1.ConditionedDie, *jigsv1.ConditionedDieMut]             = (*jigsv1.ConditionedDie)(nil)
-	_ diebase.DieMutOf[jigsv1.Conditioned, *jigsv1.ConditionedDie, *jigsv1.ConditionedDieMut]          = (*jigsv1.ConditionedDieMut)(nil)
-	_ diebase.DieOf[jigsv1.ContainerImage, *jigsv1.ContainerImageDie, *jigsv1.ContainerImageDieMut]    = (*jigsv1.ContainerImageDie)(nil)
-	_ diebase.DieMutOf[jigsv1.ContainerImage, *jigsv1.ContainerImageDie, *jigsv1.ContainerImageDieMut] = (*jigsv1.ContainerImageDieMut)(nil)
-	_ diebase.DieOf[jigsv1.ImageReference, *jigsv1.ImageReferenceDie, *jigsv1.ImageReferenceDieMut]    = (*jigsv1.ImageReferenceDie)(nil)
-	_ diebase.DieMutOf[jigsv1.ImageReference, *jigsv1.ImageReferenceDie, *jigsv1.ImageReferenceDieMut] = (*jigsv1.ImageReferenceDieMut)(nil)
-	_ diebase.DieOf[jigsv1.Pipeline, *jigsv1.PipelineDie, *jigsv1.PipelineDieMut]                      = (*jigsv1.PipelineDie)(nil)
-	_ diebase.DieMutOf[jigsv1.Pipeline, *jigsv1.PipelineDie, *jigsv1.PipelineDieMut]                   = (*jigsv1.PipelineDieMut)(nil)
-	_ diebase.DieOf[jigsv1.PodSpecable, *jigsv1.PodSpecableDie, *jigsv1.PodSpecableDieMut]             = (*jigsv1.PodSpecableDie)(nil)
-	_ diebase.DieMutOf[jigsv1.PodSpecable, *jigsv1.PodSpecableDie, *jigsv1.PodSpecableDieMut]          = (*jigsv1.PodSpecableDieMut)(nil)
-	_ diebase.DieOf[jigsv1.Workload, *jigsv1.WorkloadDie, *jigsv1.WorkloadDieMut]                      = (*jigsv1.WorkloadDie)(nil)
-	_ diebase.DieMutOf[jigsv1.Workload, *jigsv1.WorkloadDie, *jigsv1.WorkloadDieMut]                   = (*jigsv1.WorkloadDieMut)(nil)
+	_ die.DieOf[jigsv1.Batch, *jigsv1.BatchDie, *jigsv1.BatchDieMut]                               = (*jigsv1.BatchDie)(nil)
+	_ die.DieMutOf[jigsv1.Batch, *jigsv1.BatchDie, *jigsv1.BatchDieMut]                            = (*jigsv1.BatchDieMut)(nil)
+	_ die.DieOf[jigsv1.Builder, *jigsv1.BuilderDie, *jigsv1.BuilderDieMut]                         = (*jigsv1.BuilderDie)(nil)
+	_ die.DieMutOf[jigsv1.Builder, *jigsv1.BuilderDie, *jigsv1.BuilderDieMut]                      = (*jigsv1.BuilderDieMut)(nil)
+	_ die.DieOf[jigsv1.Conditioned, *jigsv1.ConditionedDie, *jigsv1.ConditionedDieMut]             = (*jigsv1.ConditionedDie)(nil)
+	_ die.DieMutOf[jigsv1.Conditioned, *jigsv1.ConditionedDie, *jigsv1.ConditionedDieMut]          = (*jigsv1.ConditionedDieMut)(nil)
+	_ die.DieOf[jigsv1.ContainerImage, *jigsv1.ContainerImageDie, *jigsv1.ContainerImageDieMut]    = (*jigsv1.ContainerImageDie)(nil)
+	_ die.DieMutOf[jigsv1.ContainerImage, *jigsv1.ContainerImageDie, *jigsv1.ContainerImageDieMut] = (*jigsv1.ContainerImageDieMut)(nil)
+	_ die.DieOf[jigsv1.ImageReference, *jigsv1.ImageReferenceDie, *jigsv1.ImageReferenceDieMut]    = (*jigsv1.ImageReferenceDie)(nil)
+	_ die.DieMutOf[jigsv1.ImageReference, *jigsv1.ImageReferenceDie, *jigsv1.ImageReferenceDieMut] = (*jigsv1.ImageReferenceDieMut)(nil)
+	_ die.DieOf[jigsv1.Pipeline, *jigsv1.PipelineDie, *jigsv1.PipelineDieMut]                      = (*jigsv1.PipelineDie)(nil)
+	_ die.DieMutOf[jigsv1.Pipeline, *jigsv1.PipelineDie, *jigsv1.PipelineDieMut]                   = (*jigsv1.PipelineDieMut)(nil)
+	_ die.DieOf[jigsv1.PodSpecable, *jigsv1.PodSpecableDie, *jigsv1.PodSpecableDieMut]             = (*jigsv1.PodSpecableDie)(nil)
+	_ die.DieMutOf[jigsv1.PodSpecable, *jigsv1.PodSpecableDie, *jigsv1.PodSpecableDieMut]          = (*jigsv1.PodSpecableDieMut)(nil)
+	_ die.DieOf[jigsv1.Workload, *jigsv1.WorkloadDie, *jigsv1.WorkloadDieMut]                      = (*jigsv1.WorkloadDie)(nil)
+	_ die.DieMutOf[jigsv1.Workload, *jigsv1.WorkloadDie, *jigsv1.WorkloadDieMut]                   = (*jigsv1.WorkloadDieMut)(nil)
 )

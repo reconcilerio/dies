@@ -21,10 +21,8 @@ package v1alpha3_test
 import (
 	resourcev1alpha3 "k8s.io/api/resource/v1alpha3"
 	dieresourcev1alpha3 "reconciler.io/dies/apis/v2/resource/v1alpha3"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
-	dielists "reconciler.io/dies/v2/die/lists"
 	testing "testing"
 )
 
@@ -55,38 +53,38 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[dieresourcev1alpha3.CELDeviceSelector, *dieresourcev1alpha3.CELDeviceSelectorDie, *dieresourcev1alpha3.CELDeviceSelectorDieMut]                                              = (*dieresourcev1alpha3.CELDeviceSelectorDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.CELDeviceSelector, *dieresourcev1alpha3.CELDeviceSelectorDie, *dieresourcev1alpha3.CELDeviceSelectorDieMut]                                           = (*dieresourcev1alpha3.CELDeviceSelectorDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.DeviceSelector, *dieresourcev1alpha3.DeviceSelectorDie, *dieresourcev1alpha3.DeviceSelectorDieMut]                                                       = (*dieresourcev1alpha3.DeviceSelectorDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.DeviceSelector, *dieresourcev1alpha3.DeviceSelectorDie, *dieresourcev1alpha3.DeviceSelectorDieMut]                                                    = (*dieresourcev1alpha3.DeviceSelectorDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.DeviceTaint, *dieresourcev1alpha3.DeviceTaintDie, *dieresourcev1alpha3.DeviceTaintDieMut]                                                                = (*dieresourcev1alpha3.DeviceTaintDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.DeviceTaint, *dieresourcev1alpha3.DeviceTaintDie, *dieresourcev1alpha3.DeviceTaintDieMut]                                                             = (*dieresourcev1alpha3.DeviceTaintDieMut)(nil)
-	_ diefields.DieObjectOf[dieresourcev1alpha3.DeviceTaintRule, *dieresourcev1alpha3.DeviceTaintRuleDie, *dieresourcev1alpha3.DeviceTaintRuleDieMut]                                            = (*dieresourcev1alpha3.DeviceTaintRuleDie)(nil)
-	_ diefields.DieObjectMutOf[dieresourcev1alpha3.DeviceTaintRule, *dieresourcev1alpha3.DeviceTaintRuleDie, *dieresourcev1alpha3.DeviceTaintRuleDieMut]                                         = (*dieresourcev1alpha3.DeviceTaintRuleDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.DeviceTaintRuleSpec, *dieresourcev1alpha3.DeviceTaintRuleSpecDie, *dieresourcev1alpha3.DeviceTaintRuleSpecDieMut]                                        = (*dieresourcev1alpha3.DeviceTaintRuleSpecDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.DeviceTaintRuleSpec, *dieresourcev1alpha3.DeviceTaintRuleSpecDie, *dieresourcev1alpha3.DeviceTaintRuleSpecDieMut]                                     = (*dieresourcev1alpha3.DeviceTaintRuleSpecDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.DeviceTaintRuleStatus, *dieresourcev1alpha3.DeviceTaintRuleStatusDie, *dieresourcev1alpha3.DeviceTaintRuleStatusDieMut]                                  = (*dieresourcev1alpha3.DeviceTaintRuleStatusDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.DeviceTaintRuleStatus, *dieresourcev1alpha3.DeviceTaintRuleStatusDie, *dieresourcev1alpha3.DeviceTaintRuleStatusDieMut]                               = (*dieresourcev1alpha3.DeviceTaintRuleStatusDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.DeviceTaintSelector, *dieresourcev1alpha3.DeviceTaintSelectorDie, *dieresourcev1alpha3.DeviceTaintSelectorDieMut]                                        = (*dieresourcev1alpha3.DeviceTaintSelectorDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.DeviceTaintSelector, *dieresourcev1alpha3.DeviceTaintSelectorDie, *dieresourcev1alpha3.DeviceTaintSelectorDieMut]                                     = (*dieresourcev1alpha3.DeviceTaintSelectorDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.PartitionTypeStatus, *dieresourcev1alpha3.PartitionTypeStatusDie, *dieresourcev1alpha3.PartitionTypeStatusDieMut]                                        = (*dieresourcev1alpha3.PartitionTypeStatusDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.PartitionTypeStatus, *dieresourcev1alpha3.PartitionTypeStatusDie, *dieresourcev1alpha3.PartitionTypeStatusDieMut]                                     = (*dieresourcev1alpha3.PartitionTypeStatusDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.PoolStatus, *dieresourcev1alpha3.PoolStatusDie, *dieresourcev1alpha3.PoolStatusDieMut]                                                                   = (*dieresourcev1alpha3.PoolStatusDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.PoolStatus, *dieresourcev1alpha3.PoolStatusDie, *dieresourcev1alpha3.PoolStatusDieMut]                                                                = (*dieresourcev1alpha3.PoolStatusDieMut)(nil)
-	_ diefields.DieObjectOf[dieresourcev1alpha3.ResourcePoolStatusRequest, *dieresourcev1alpha3.ResourcePoolStatusRequestDie, *dieresourcev1alpha3.ResourcePoolStatusRequestDieMut]              = (*dieresourcev1alpha3.ResourcePoolStatusRequestDie)(nil)
-	_ diefields.DieObjectMutOf[dieresourcev1alpha3.ResourcePoolStatusRequest, *dieresourcev1alpha3.ResourcePoolStatusRequestDie, *dieresourcev1alpha3.ResourcePoolStatusRequestDieMut]           = (*dieresourcev1alpha3.ResourcePoolStatusRequestDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.ResourcePoolStatusRequestSpec, *dieresourcev1alpha3.ResourcePoolStatusRequestSpecDie, *dieresourcev1alpha3.ResourcePoolStatusRequestSpecDieMut]          = (*dieresourcev1alpha3.ResourcePoolStatusRequestSpecDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.ResourcePoolStatusRequestSpec, *dieresourcev1alpha3.ResourcePoolStatusRequestSpecDie, *dieresourcev1alpha3.ResourcePoolStatusRequestSpecDieMut]       = (*dieresourcev1alpha3.ResourcePoolStatusRequestSpecDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.ResourcePoolStatusRequestStatus, *dieresourcev1alpha3.ResourcePoolStatusRequestStatusDie, *dieresourcev1alpha3.ResourcePoolStatusRequestStatusDieMut]    = (*dieresourcev1alpha3.ResourcePoolStatusRequestStatusDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.ResourcePoolStatusRequestStatus, *dieresourcev1alpha3.ResourcePoolStatusRequestStatusDie, *dieresourcev1alpha3.ResourcePoolStatusRequestStatusDieMut] = (*dieresourcev1alpha3.ResourcePoolStatusRequestStatusDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.ShareableCapacityStatus, *dieresourcev1alpha3.ShareableCapacityStatusDie, *dieresourcev1alpha3.ShareableCapacityStatusDieMut]                            = (*dieresourcev1alpha3.ShareableCapacityStatusDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.ShareableCapacityStatus, *dieresourcev1alpha3.ShareableCapacityStatusDie, *dieresourcev1alpha3.ShareableCapacityStatusDieMut]                         = (*dieresourcev1alpha3.ShareableCapacityStatusDieMut)(nil)
-	_ diebase.DieOf[dieresourcev1alpha3.ShareableSummaryStatus, *dieresourcev1alpha3.ShareableSummaryStatusDie, *dieresourcev1alpha3.ShareableSummaryStatusDieMut]                               = (*dieresourcev1alpha3.ShareableSummaryStatusDie)(nil)
-	_ diebase.DieMutOf[dieresourcev1alpha3.ShareableSummaryStatus, *dieresourcev1alpha3.ShareableSummaryStatusDie, *dieresourcev1alpha3.ShareableSummaryStatusDieMut]                            = (*dieresourcev1alpha3.ShareableSummaryStatusDieMut)(nil)
-	_ dielists.DieListOf[*dieresourcev1alpha3.DeviceTaintRuleDie]                                                                                                                                = (*dieresourcev1alpha3.DeviceTaintRuleListDie)(nil)
-	_ dielists.DieListOf[*dieresourcev1alpha3.DeviceTaintRuleDieMut]                                                                                                                             = (*dieresourcev1alpha3.DeviceTaintRuleListDieMut)(nil)
-	_ dielists.DieListOf[*dieresourcev1alpha3.ResourcePoolStatusRequestDie]                                                                                                                      = (*dieresourcev1alpha3.ResourcePoolStatusRequestListDie)(nil)
-	_ dielists.DieListOf[*dieresourcev1alpha3.ResourcePoolStatusRequestDieMut]                                                                                                                   = (*dieresourcev1alpha3.ResourcePoolStatusRequestListDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.CELDeviceSelector, *dieresourcev1alpha3.CELDeviceSelectorDie, *dieresourcev1alpha3.CELDeviceSelectorDieMut]                                              = (*dieresourcev1alpha3.CELDeviceSelectorDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.CELDeviceSelector, *dieresourcev1alpha3.CELDeviceSelectorDie, *dieresourcev1alpha3.CELDeviceSelectorDieMut]                                           = (*dieresourcev1alpha3.CELDeviceSelectorDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.DeviceSelector, *dieresourcev1alpha3.DeviceSelectorDie, *dieresourcev1alpha3.DeviceSelectorDieMut]                                                       = (*dieresourcev1alpha3.DeviceSelectorDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.DeviceSelector, *dieresourcev1alpha3.DeviceSelectorDie, *dieresourcev1alpha3.DeviceSelectorDieMut]                                                    = (*dieresourcev1alpha3.DeviceSelectorDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.DeviceTaint, *dieresourcev1alpha3.DeviceTaintDie, *dieresourcev1alpha3.DeviceTaintDieMut]                                                                = (*dieresourcev1alpha3.DeviceTaintDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.DeviceTaint, *dieresourcev1alpha3.DeviceTaintDie, *dieresourcev1alpha3.DeviceTaintDieMut]                                                             = (*dieresourcev1alpha3.DeviceTaintDieMut)(nil)
+	_ die.DieObjectOf[dieresourcev1alpha3.DeviceTaintRule, *dieresourcev1alpha3.DeviceTaintRuleDie, *dieresourcev1alpha3.DeviceTaintRuleDieMut]                                              = (*dieresourcev1alpha3.DeviceTaintRuleDie)(nil)
+	_ die.DieObjectMutOf[dieresourcev1alpha3.DeviceTaintRule, *dieresourcev1alpha3.DeviceTaintRuleDie, *dieresourcev1alpha3.DeviceTaintRuleDieMut]                                           = (*dieresourcev1alpha3.DeviceTaintRuleDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.DeviceTaintRuleSpec, *dieresourcev1alpha3.DeviceTaintRuleSpecDie, *dieresourcev1alpha3.DeviceTaintRuleSpecDieMut]                                        = (*dieresourcev1alpha3.DeviceTaintRuleSpecDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.DeviceTaintRuleSpec, *dieresourcev1alpha3.DeviceTaintRuleSpecDie, *dieresourcev1alpha3.DeviceTaintRuleSpecDieMut]                                     = (*dieresourcev1alpha3.DeviceTaintRuleSpecDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.DeviceTaintRuleStatus, *dieresourcev1alpha3.DeviceTaintRuleStatusDie, *dieresourcev1alpha3.DeviceTaintRuleStatusDieMut]                                  = (*dieresourcev1alpha3.DeviceTaintRuleStatusDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.DeviceTaintRuleStatus, *dieresourcev1alpha3.DeviceTaintRuleStatusDie, *dieresourcev1alpha3.DeviceTaintRuleStatusDieMut]                               = (*dieresourcev1alpha3.DeviceTaintRuleStatusDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.DeviceTaintSelector, *dieresourcev1alpha3.DeviceTaintSelectorDie, *dieresourcev1alpha3.DeviceTaintSelectorDieMut]                                        = (*dieresourcev1alpha3.DeviceTaintSelectorDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.DeviceTaintSelector, *dieresourcev1alpha3.DeviceTaintSelectorDie, *dieresourcev1alpha3.DeviceTaintSelectorDieMut]                                     = (*dieresourcev1alpha3.DeviceTaintSelectorDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.PartitionTypeStatus, *dieresourcev1alpha3.PartitionTypeStatusDie, *dieresourcev1alpha3.PartitionTypeStatusDieMut]                                        = (*dieresourcev1alpha3.PartitionTypeStatusDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.PartitionTypeStatus, *dieresourcev1alpha3.PartitionTypeStatusDie, *dieresourcev1alpha3.PartitionTypeStatusDieMut]                                     = (*dieresourcev1alpha3.PartitionTypeStatusDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.PoolStatus, *dieresourcev1alpha3.PoolStatusDie, *dieresourcev1alpha3.PoolStatusDieMut]                                                                   = (*dieresourcev1alpha3.PoolStatusDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.PoolStatus, *dieresourcev1alpha3.PoolStatusDie, *dieresourcev1alpha3.PoolStatusDieMut]                                                                = (*dieresourcev1alpha3.PoolStatusDieMut)(nil)
+	_ die.DieObjectOf[dieresourcev1alpha3.ResourcePoolStatusRequest, *dieresourcev1alpha3.ResourcePoolStatusRequestDie, *dieresourcev1alpha3.ResourcePoolStatusRequestDieMut]                = (*dieresourcev1alpha3.ResourcePoolStatusRequestDie)(nil)
+	_ die.DieObjectMutOf[dieresourcev1alpha3.ResourcePoolStatusRequest, *dieresourcev1alpha3.ResourcePoolStatusRequestDie, *dieresourcev1alpha3.ResourcePoolStatusRequestDieMut]             = (*dieresourcev1alpha3.ResourcePoolStatusRequestDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.ResourcePoolStatusRequestSpec, *dieresourcev1alpha3.ResourcePoolStatusRequestSpecDie, *dieresourcev1alpha3.ResourcePoolStatusRequestSpecDieMut]          = (*dieresourcev1alpha3.ResourcePoolStatusRequestSpecDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.ResourcePoolStatusRequestSpec, *dieresourcev1alpha3.ResourcePoolStatusRequestSpecDie, *dieresourcev1alpha3.ResourcePoolStatusRequestSpecDieMut]       = (*dieresourcev1alpha3.ResourcePoolStatusRequestSpecDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.ResourcePoolStatusRequestStatus, *dieresourcev1alpha3.ResourcePoolStatusRequestStatusDie, *dieresourcev1alpha3.ResourcePoolStatusRequestStatusDieMut]    = (*dieresourcev1alpha3.ResourcePoolStatusRequestStatusDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.ResourcePoolStatusRequestStatus, *dieresourcev1alpha3.ResourcePoolStatusRequestStatusDie, *dieresourcev1alpha3.ResourcePoolStatusRequestStatusDieMut] = (*dieresourcev1alpha3.ResourcePoolStatusRequestStatusDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.ShareableCapacityStatus, *dieresourcev1alpha3.ShareableCapacityStatusDie, *dieresourcev1alpha3.ShareableCapacityStatusDieMut]                            = (*dieresourcev1alpha3.ShareableCapacityStatusDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.ShareableCapacityStatus, *dieresourcev1alpha3.ShareableCapacityStatusDie, *dieresourcev1alpha3.ShareableCapacityStatusDieMut]                         = (*dieresourcev1alpha3.ShareableCapacityStatusDieMut)(nil)
+	_ die.DieOf[dieresourcev1alpha3.ShareableSummaryStatus, *dieresourcev1alpha3.ShareableSummaryStatusDie, *dieresourcev1alpha3.ShareableSummaryStatusDieMut]                               = (*dieresourcev1alpha3.ShareableSummaryStatusDie)(nil)
+	_ die.DieMutOf[dieresourcev1alpha3.ShareableSummaryStatus, *dieresourcev1alpha3.ShareableSummaryStatusDie, *dieresourcev1alpha3.ShareableSummaryStatusDieMut]                            = (*dieresourcev1alpha3.ShareableSummaryStatusDieMut)(nil)
+	_ die.DieListOf[*dieresourcev1alpha3.DeviceTaintRuleDie]                                                                                                                                 = (*dieresourcev1alpha3.DeviceTaintRuleListDie)(nil)
+	_ die.DieListOf[*dieresourcev1alpha3.DeviceTaintRuleDieMut]                                                                                                                              = (*dieresourcev1alpha3.DeviceTaintRuleListDieMut)(nil)
+	_ die.DieListOf[*dieresourcev1alpha3.ResourcePoolStatusRequestDie]                                                                                                                       = (*dieresourcev1alpha3.ResourcePoolStatusRequestListDie)(nil)
+	_ die.DieListOf[*dieresourcev1alpha3.ResourcePoolStatusRequestDieMut]                                                                                                                    = (*dieresourcev1alpha3.ResourcePoolStatusRequestListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {
