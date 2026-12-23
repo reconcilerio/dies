@@ -211,24 +211,32 @@ var builderFields = diefields.Table{Of: (*Builder)(nil), Annotated: &annotated, 
 	{Wire: "env", Kind: diefields.KeyedBy, Type: (*diecorev1.EnvVar)(nil), Die: (*diecorev1.EnvVarDie)(nil), DieMut: (*diecorev1.EnvVarDieMut)(nil)},
 }}
 
-func (d *BuilderDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &builderFields, 0)
+func (d *BuilderDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &builderFields, 0)
+	return v
 }
 
-func (d *BuilderDie) Image() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &builderFields, 1)
+func (d *BuilderDie) Image() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &builderFields, 1)
+	return v
 }
 
 func (d *BuilderDie) Env() *diecorev1.EnvVarListMap {
 	return &diecorev1.EnvVarListMap{ListMapBase: diefields.ListMapOf(d, &builderFields, 2)}
 }
 
-func (d *BuilderDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &builderFields, 0)
+func (d *BuilderDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &builderFields, 0)
+	return v
 }
 
-func (d *BuilderDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &builderFields, 1)
+func (d *BuilderDieMut) Image() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &builderFields, 1)
+	return v
 }
 
 func (d *BuilderDieMut) Env() *diecorev1.EnvVarListMapMut {
@@ -406,16 +414,20 @@ var containerImageFields = diefields.Table{Of: (*ContainerImage)(nil), Annotated
 	{Wire: "image", Kind: diefields.Struct, Die: (*ImageReferenceDie)(nil), DieMut: (*ImageReferenceDieMut)(nil)},
 }}
 
-func (d *ContainerImageDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerImageFields, 0)
+func (d *ContainerImageDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerImageFields, 0)
+	return v
 }
 
 func (d *ContainerImageDie) Image() *ImageReferenceDie {
 	return diefields.Child(d, &containerImageFields, 1).(*ImageReferenceDie)
 }
 
-func (d *ContainerImageDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerImageFields, 0)
+func (d *ContainerImageDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerImageFields, 0)
+	return v
 }
 
 func (d *ContainerImageDieMut) Image() *ImageReferenceDieMut {
@@ -506,28 +518,40 @@ var imageReferenceFields = diefields.Table{Of: (*ImageReference)(nil), Annotated
 	{Wire: "digest", Type: (*string)(nil)},
 }}
 
-func (d *ImageReferenceDie) Repository() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &imageReferenceFields, 0)
+func (d *ImageReferenceDie) Repository() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 0)
+	return v
 }
 
-func (d *ImageReferenceDie) Tag() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &imageReferenceFields, 1)
+func (d *ImageReferenceDie) Tag() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 1)
+	return v
 }
 
-func (d *ImageReferenceDie) Digest() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &imageReferenceFields, 2)
+func (d *ImageReferenceDie) Digest() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 2)
+	return v
 }
 
-func (d *ImageReferenceDieMut) Repository() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &imageReferenceFields, 0)
+func (d *ImageReferenceDieMut) Repository() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 0)
+	return v
 }
 
-func (d *ImageReferenceDieMut) Tag() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &imageReferenceFields, 1)
+func (d *ImageReferenceDieMut) Tag() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 1)
+	return v
 }
 
-func (d *ImageReferenceDieMut) Digest() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &imageReferenceFields, 2)
+func (d *ImageReferenceDieMut) Digest() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false

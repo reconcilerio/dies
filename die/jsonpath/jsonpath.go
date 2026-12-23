@@ -115,12 +115,12 @@ func matches[CD base.Die](d base.Die, expr string) ([]CD, error) {
 
 // FindValues returns the matches of an expression as handles to values of type V
 // within d. It fails if a match isn't a V.
-func FindValues[V any](d base.Die, expr string) ([]fields.Value[V], error) {
+func FindValues[V any](d base.Die, expr string) ([]*fields.AnyValue[V], error) {
 	paths, err := valuePaths[V](d, expr)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]fields.Value[V], len(paths))
+	out := make([]*fields.AnyValue[V], len(paths))
 	for i, p := range paths {
 		if out[i], err = fields.LocateValueAt[V](d, p); err != nil {
 			return nil, err
@@ -130,18 +130,18 @@ func FindValues[V any](d base.Die, expr string) ([]fields.Value[V], error) {
 }
 
 // MustFindValues is [FindValues], panicking rather than returning an error.
-func MustFindValues[V any](d base.Die, expr string) []fields.Value[V] {
+func MustFindValues[V any](d base.Die, expr string) []*fields.AnyValue[V] {
 	return core.Must(FindValues[V](d, expr))
 }
 
 // FindValuesMut returns the matches of an expression as handles to values of type
 // V within a mutable die. It fails if a match isn't a V.
-func FindValuesMut[V any](d base.MutableDie, expr string) ([]fields.ValueMut[V], error) {
+func FindValuesMut[V any](d base.MutableDie, expr string) ([]*fields.AnyValueMut[V], error) {
 	paths, err := valuePaths[V](d, expr)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]fields.ValueMut[V], len(paths))
+	out := make([]*fields.AnyValueMut[V], len(paths))
 	for i, p := range paths {
 		if out[i], err = fields.LocateValueMutAt[V](d, p); err != nil {
 			return nil, err
@@ -151,7 +151,7 @@ func FindValuesMut[V any](d base.MutableDie, expr string) ([]fields.ValueMut[V],
 }
 
 // MustFindValuesMut is [FindValuesMut], panicking rather than returning an error.
-func MustFindValuesMut[V any](d base.MutableDie, expr string) []fields.ValueMut[V] {
+func MustFindValuesMut[V any](d base.MutableDie, expr string) []*fields.AnyValueMut[V] {
 	return core.Must(FindValuesMut[V](d, expr))
 }
 

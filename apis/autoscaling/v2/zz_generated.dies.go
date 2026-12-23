@@ -137,8 +137,10 @@ var containerResourceMetricSourceFields = diefields.Table{Of: (*ContainerResourc
 }}
 
 // name is the name of the resource in question.
-func (d *ContainerResourceMetricSourceDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf[diecorev1.ResourceName](d, &containerResourceMetricSourceFields, 0)
+func (d *ContainerResourceMetricSourceDie) Name() *diecorev1.ResourceNameValue {
+	v := new(diecorev1.ResourceNameValue)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 0)
+	return v
 }
 
 // target specifies the target value for the given metric
@@ -147,13 +149,17 @@ func (d *ContainerResourceMetricSourceDie) Target() *MetricTargetDie {
 }
 
 // container is the name of the container in the pods of the scaling target
-func (d *ContainerResourceMetricSourceDie) Container() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerResourceMetricSourceFields, 2)
+func (d *ContainerResourceMetricSourceDie) Container() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 2)
+	return v
 }
 
 // name is the name of the resource in question.
-func (d *ContainerResourceMetricSourceDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf[diecorev1.ResourceName](d, &containerResourceMetricSourceFields, 0)
+func (d *ContainerResourceMetricSourceDieMut) Name() *diecorev1.ResourceNameValueMut {
+	v := new(diecorev1.ResourceNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 0)
+	return v
 }
 
 // target specifies the target value for the given metric
@@ -162,8 +168,10 @@ func (d *ContainerResourceMetricSourceDieMut) Target() *MetricTargetDieMut {
 }
 
 // container is the name of the container in the pods of the scaling target
-func (d *ContainerResourceMetricSourceDieMut) Container() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerResourceMetricSourceFields, 2)
+func (d *ContainerResourceMetricSourceDieMut) Container() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricSourceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -264,8 +272,10 @@ var containerResourceMetricStatusFields = diefields.Table{Of: (*ContainerResourc
 }}
 
 // name is the name of the resource in question.
-func (d *ContainerResourceMetricStatusDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf[diecorev1.ResourceName](d, &containerResourceMetricStatusFields, 0)
+func (d *ContainerResourceMetricStatusDie) Name() *diecorev1.ResourceNameValue {
+	v := new(diecorev1.ResourceNameValue)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 0)
+	return v
 }
 
 // current contains the current value for the given metric
@@ -274,13 +284,17 @@ func (d *ContainerResourceMetricStatusDie) Current() *MetricValueStatusDie {
 }
 
 // container is the name of the container in the pods of the scaling target
-func (d *ContainerResourceMetricStatusDie) Container() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerResourceMetricStatusFields, 2)
+func (d *ContainerResourceMetricStatusDie) Container() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 2)
+	return v
 }
 
 // name is the name of the resource in question.
-func (d *ContainerResourceMetricStatusDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf[diecorev1.ResourceName](d, &containerResourceMetricStatusFields, 0)
+func (d *ContainerResourceMetricStatusDieMut) Name() *diecorev1.ResourceNameValueMut {
+	v := new(diecorev1.ResourceNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 0)
+	return v
 }
 
 // current contains the current value for the given metric
@@ -289,8 +303,10 @@ func (d *ContainerResourceMetricStatusDieMut) Current() *MetricValueStatusDieMut
 }
 
 // container is the name of the container in the pods of the scaling target
-func (d *ContainerResourceMetricStatusDieMut) Container() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerResourceMetricStatusFields, 2)
+func (d *ContainerResourceMetricStatusDieMut) Container() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerResourceMetricStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -385,33 +401,45 @@ var crossVersionObjectReferenceFields = diefields.Table{Of: (*CrossVersionObject
 }}
 
 // kind is the kind of the referent; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CrossVersionObjectReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &crossVersionObjectReferenceFields, 0)
+func (d *CrossVersionObjectReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 0)
+	return v
 }
 
 // name is the name of the referent; More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *CrossVersionObjectReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &crossVersionObjectReferenceFields, 1)
+func (d *CrossVersionObjectReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 1)
+	return v
 }
 
 // apiVersion is the API version of the referent
-func (d *CrossVersionObjectReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &crossVersionObjectReferenceFields, 2)
+func (d *CrossVersionObjectReferenceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 2)
+	return v
 }
 
 // kind is the kind of the referent; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CrossVersionObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &crossVersionObjectReferenceFields, 0)
+func (d *CrossVersionObjectReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 0)
+	return v
 }
 
 // name is the name of the referent; More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *CrossVersionObjectReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &crossVersionObjectReferenceFields, 1)
+func (d *CrossVersionObjectReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 1)
+	return v
 }
 
 // apiVersion is the API version of the referent
-func (d *CrossVersionObjectReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &crossVersionObjectReferenceFields, 2)
+func (d *CrossVersionObjectReferenceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &crossVersionObjectReferenceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -713,37 +741,49 @@ var hPAScalingPolicyFields = diefields.Table{Of: (*HPAScalingPolicy)(nil), Annot
 }}
 
 // type is used to specify the scaling policy.
-func (d *HPAScalingPolicyDie) Type() diefields.Value[HPAScalingPolicyType] {
-	return diefields.ValueOf[HPAScalingPolicyType](d, &hPAScalingPolicyFields, 0)
+func (d *HPAScalingPolicyDie) Type() *HPAScalingPolicyTypeValue {
+	v := new(HPAScalingPolicyTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 0)
+	return v
 }
 
 // value contains the amount of change which is permitted by the policy.
 // It must be greater than zero
-func (d *HPAScalingPolicyDie) Value() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &hPAScalingPolicyFields, 1)
+func (d *HPAScalingPolicyDie) Value() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 1)
+	return v
 }
 
 // periodSeconds specifies the window of time for which the policy should hold true.
 // PeriodSeconds must be greater than zero and less than or equal to 1800 (30 min).
-func (d *HPAScalingPolicyDie) PeriodSeconds() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &hPAScalingPolicyFields, 2)
+func (d *HPAScalingPolicyDie) PeriodSeconds() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 2)
+	return v
 }
 
 // type is used to specify the scaling policy.
-func (d *HPAScalingPolicyDieMut) Type() diefields.ValueMut[HPAScalingPolicyType] {
-	return diefields.ValueMutOf[HPAScalingPolicyType](d, &hPAScalingPolicyFields, 0)
+func (d *HPAScalingPolicyDieMut) Type() *HPAScalingPolicyTypeValueMut {
+	v := new(HPAScalingPolicyTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 0)
+	return v
 }
 
 // value contains the amount of change which is permitted by the policy.
 // It must be greater than zero
-func (d *HPAScalingPolicyDieMut) Value() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &hPAScalingPolicyFields, 1)
+func (d *HPAScalingPolicyDieMut) Value() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 1)
+	return v
 }
 
 // periodSeconds specifies the window of time for which the policy should hold true.
 // PeriodSeconds must be greater than zero and less than or equal to 1800 (30 min).
-func (d *HPAScalingPolicyDieMut) PeriodSeconds() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &hPAScalingPolicyFields, 2)
+func (d *HPAScalingPolicyDieMut) PeriodSeconds() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingPolicyFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -846,14 +886,18 @@ var hPAScalingRulesFields = diefields.Table{Of: (*HPAScalingRules)(nil), Annotat
 // If not set, use the default values:
 // - For scale up: 0 (i.e. no stabilization is done).
 // - For scale down: 300 (i.e. the stabilization window is 300 seconds long).
-func (d *HPAScalingRulesDie) StabilizationWindowSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &hPAScalingRulesFields, 0)
+func (d *HPAScalingRulesDie) StabilizationWindowSeconds() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 0)
+	return v
 }
 
 // selectPolicy is used to specify which policy should be used.
 // If not set, the default value Max is used.
-func (d *HPAScalingRulesDie) SelectPolicy() diefields.Optional[ScalingPolicySelect] {
-	return diefields.OptionalOf[ScalingPolicySelect](d, &hPAScalingRulesFields, 1)
+func (d *HPAScalingRulesDie) SelectPolicy() *ScalingPolicySelectOptional {
+	v := new(ScalingPolicySelectOptional)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 1)
+	return v
 }
 
 // policies is a list of potential scaling polices which can be used during scaling.
@@ -872,8 +916,10 @@ func (d *HPAScalingRulesDie) Policies() *HPAScalingPolicyItems {
 // For example, if autoscaling is configured with a memory consumption target of 100Mi,
 // and scale-down and scale-up tolerances of 5% and 1% respectively, scaling will be
 // triggered when the actual consumption falls below 95Mi or exceeds 101Mi.
-func (d *HPAScalingRulesDie) Tolerance() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &hPAScalingRulesFields, 3)
+func (d *HPAScalingRulesDie) Tolerance() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 3)
+	return v
 }
 
 // stabilizationWindowSeconds is the number of seconds for which past recommendations should be
@@ -882,14 +928,18 @@ func (d *HPAScalingRulesDie) Tolerance() diefields.Optional[resource.Quantity] {
 // If not set, use the default values:
 // - For scale up: 0 (i.e. no stabilization is done).
 // - For scale down: 300 (i.e. the stabilization window is 300 seconds long).
-func (d *HPAScalingRulesDieMut) StabilizationWindowSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &hPAScalingRulesFields, 0)
+func (d *HPAScalingRulesDieMut) StabilizationWindowSeconds() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 0)
+	return v
 }
 
 // selectPolicy is used to specify which policy should be used.
 // If not set, the default value Max is used.
-func (d *HPAScalingRulesDieMut) SelectPolicy() diefields.OptionalMut[ScalingPolicySelect] {
-	return diefields.OptionalMutOf[ScalingPolicySelect](d, &hPAScalingRulesFields, 1)
+func (d *HPAScalingRulesDieMut) SelectPolicy() *ScalingPolicySelectOptionalMut {
+	v := new(ScalingPolicySelectOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 1)
+	return v
 }
 
 // policies is a list of potential scaling polices which can be used during scaling.
@@ -908,8 +958,10 @@ func (d *HPAScalingRulesDieMut) Policies() *HPAScalingPolicyItemsMut {
 // For example, if autoscaling is configured with a memory consumption target of 100Mi,
 // and scale-down and scale-up tolerances of 5% and 1% respectively, scaling will be
 // triggered when the actual consumption falls below 95Mi or exceeds 101Mi.
-func (d *HPAScalingRulesDieMut) Tolerance() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &hPAScalingRulesFields, 3)
+func (d *HPAScalingRulesDieMut) Tolerance() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hPAScalingRulesFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1188,16 +1240,20 @@ var horizontalPodAutoscalerFields = diefields.Table{Of: (*HorizontalPodAutoscale
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *HorizontalPodAutoscalerDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &horizontalPodAutoscalerFields, 0)
+func (d *HorizontalPodAutoscalerDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *HorizontalPodAutoscalerDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &horizontalPodAutoscalerFields, 1)
+func (d *HorizontalPodAutoscalerDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -1222,16 +1278,20 @@ func (d *HorizontalPodAutoscalerDie) Status() *HorizontalPodAutoscalerStatusDie 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *HorizontalPodAutoscalerDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &horizontalPodAutoscalerFields, 0)
+func (d *HorizontalPodAutoscalerDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *HorizontalPodAutoscalerDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &horizontalPodAutoscalerFields, 1)
+func (d *HorizontalPodAutoscalerDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -1480,71 +1540,95 @@ var horizontalPodAutoscalerConditionFields = diefields.Table{Of: (*HorizontalPod
 }}
 
 // type describes the current condition
-func (d *HorizontalPodAutoscalerConditionDie) Type() diefields.Value[HorizontalPodAutoscalerConditionType] {
-	return diefields.ValueOf[HorizontalPodAutoscalerConditionType](d, &horizontalPodAutoscalerConditionFields, 0)
+func (d *HorizontalPodAutoscalerConditionDie) Type() *HorizontalPodAutoscalerConditionTypeValue {
+	v := new(HorizontalPodAutoscalerConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, should be one of True, False, Unknown
-func (d *HorizontalPodAutoscalerConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf[diecorev1.ConditionStatus](d, &horizontalPodAutoscalerConditionFields, 1)
+func (d *HorizontalPodAutoscalerConditionDie) Status() *diecorev1.ConditionStatusValue {
+	v := new(diecorev1.ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from
 // one status to another
-func (d *HorizontalPodAutoscalerConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &horizontalPodAutoscalerConditionFields, 2)
+func (d *HorizontalPodAutoscalerConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 2)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *HorizontalPodAutoscalerConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &horizontalPodAutoscalerConditionFields, 3)
+func (d *HorizontalPodAutoscalerConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 3)
+	return v
 }
 
 // message is a human-readable explanation containing details about
 // the transition
-func (d *HorizontalPodAutoscalerConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &horizontalPodAutoscalerConditionFields, 4)
+func (d *HorizontalPodAutoscalerConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 4)
+	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
-func (d *HorizontalPodAutoscalerConditionDie) ObservedGeneration() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &horizontalPodAutoscalerConditionFields, 5)
+func (d *HorizontalPodAutoscalerConditionDie) ObservedGeneration() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 5)
+	return v
 }
 
 // type describes the current condition
-func (d *HorizontalPodAutoscalerConditionDieMut) Type() diefields.ValueMut[HorizontalPodAutoscalerConditionType] {
-	return diefields.ValueMutOf[HorizontalPodAutoscalerConditionType](d, &horizontalPodAutoscalerConditionFields, 0)
+func (d *HorizontalPodAutoscalerConditionDieMut) Type() *HorizontalPodAutoscalerConditionTypeValueMut {
+	v := new(HorizontalPodAutoscalerConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, should be one of True, False, Unknown
-func (d *HorizontalPodAutoscalerConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &horizontalPodAutoscalerConditionFields, 1)
+func (d *HorizontalPodAutoscalerConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
+	v := new(diecorev1.ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from
 // one status to another
-func (d *HorizontalPodAutoscalerConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &horizontalPodAutoscalerConditionFields, 2)
+func (d *HorizontalPodAutoscalerConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 2)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *HorizontalPodAutoscalerConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &horizontalPodAutoscalerConditionFields, 3)
+func (d *HorizontalPodAutoscalerConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 3)
+	return v
 }
 
 // message is a human-readable explanation containing details about
 // the transition
-func (d *HorizontalPodAutoscalerConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &horizontalPodAutoscalerConditionFields, 4)
+func (d *HorizontalPodAutoscalerConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 4)
+	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
-func (d *HorizontalPodAutoscalerConditionDieMut) ObservedGeneration() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &horizontalPodAutoscalerConditionFields, 5)
+func (d *HorizontalPodAutoscalerConditionDieMut) ObservedGeneration() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerConditionFields, 5)
+	return v
 }
 
 // HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects.
@@ -1673,14 +1757,18 @@ func (d *HorizontalPodAutoscalerSpecDie) ScaleTargetRef() *CrossVersionObjectRef
 // alpha feature gate HPAScaleToZero is enabled and at least one Object or External
 // metric is configured.  Scaling is active as long as at least one metric value is
 // available.
-func (d *HorizontalPodAutoscalerSpecDie) MinReplicas() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &horizontalPodAutoscalerSpecFields, 1)
+func (d *HorizontalPodAutoscalerSpecDie) MinReplicas() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 1)
+	return v
 }
 
 // maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up.
 // It cannot be less that minReplicas.
-func (d *HorizontalPodAutoscalerSpecDie) MaxReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &horizontalPodAutoscalerSpecFields, 2)
+func (d *HorizontalPodAutoscalerSpecDie) MaxReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 2)
+	return v
 }
 
 // metrics contains the specifications for which to use to calculate the
@@ -1713,14 +1801,18 @@ func (d *HorizontalPodAutoscalerSpecDieMut) ScaleTargetRef() *CrossVersionObject
 // alpha feature gate HPAScaleToZero is enabled and at least one Object or External
 // metric is configured.  Scaling is active as long as at least one metric value is
 // available.
-func (d *HorizontalPodAutoscalerSpecDieMut) MinReplicas() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &horizontalPodAutoscalerSpecFields, 1)
+func (d *HorizontalPodAutoscalerSpecDieMut) MinReplicas() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 1)
+	return v
 }
 
 // maxReplicas is the upper limit for the number of replicas to which the autoscaler can scale up.
 // It cannot be less that minReplicas.
-func (d *HorizontalPodAutoscalerSpecDieMut) MaxReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &horizontalPodAutoscalerSpecFields, 2)
+func (d *HorizontalPodAutoscalerSpecDieMut) MaxReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerSpecFields, 2)
+	return v
 }
 
 // metrics contains the specifications for which to use to calculate the
@@ -1839,26 +1931,34 @@ var horizontalPodAutoscalerStatusFields = diefields.Table{Of: (*HorizontalPodAut
 }}
 
 // observedGeneration is the most recent generation observed by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) ObservedGeneration() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &horizontalPodAutoscalerStatusFields, 0)
+func (d *HorizontalPodAutoscalerStatusDie) ObservedGeneration() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 0)
+	return v
 }
 
 // lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods,
 // used by the autoscaler to control how often the number of pods is changed.
-func (d *HorizontalPodAutoscalerStatusDie) LastScaleTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &horizontalPodAutoscalerStatusFields, 1)
+func (d *HorizontalPodAutoscalerStatusDie) LastScaleTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 1)
+	return v
 }
 
 // currentReplicas is current number of replicas of pods managed by this autoscaler,
 // as last seen by the autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) CurrentReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &horizontalPodAutoscalerStatusFields, 2)
+func (d *HorizontalPodAutoscalerStatusDie) CurrentReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 2)
+	return v
 }
 
 // desiredReplicas is the desired number of replicas of pods managed by this autoscaler,
 // as last calculated by the autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) DesiredReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &horizontalPodAutoscalerStatusFields, 3)
+func (d *HorizontalPodAutoscalerStatusDie) DesiredReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 3)
+	return v
 }
 
 // currentMetrics is the last read state of the metrics used by this autoscaler.
@@ -1873,26 +1973,34 @@ func (d *HorizontalPodAutoscalerStatusDie) Conditions() *HorizontalPodAutoscaler
 }
 
 // observedGeneration is the most recent generation observed by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) ObservedGeneration() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &horizontalPodAutoscalerStatusFields, 0)
+func (d *HorizontalPodAutoscalerStatusDieMut) ObservedGeneration() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 0)
+	return v
 }
 
 // lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods,
 // used by the autoscaler to control how often the number of pods is changed.
-func (d *HorizontalPodAutoscalerStatusDieMut) LastScaleTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &horizontalPodAutoscalerStatusFields, 1)
+func (d *HorizontalPodAutoscalerStatusDieMut) LastScaleTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 1)
+	return v
 }
 
 // currentReplicas is current number of replicas of pods managed by this autoscaler,
 // as last seen by the autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) CurrentReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &horizontalPodAutoscalerStatusFields, 2)
+func (d *HorizontalPodAutoscalerStatusDieMut) CurrentReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 2)
+	return v
 }
 
 // desiredReplicas is the desired number of replicas of pods managed by this autoscaler,
 // as last calculated by the autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) DesiredReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &horizontalPodAutoscalerStatusFields, 3)
+func (d *HorizontalPodAutoscalerStatusDieMut) DesiredReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &horizontalPodAutoscalerStatusFields, 3)
+	return v
 }
 
 // currentMetrics is the last read state of the metrics used by this autoscaler.
@@ -1989,8 +2097,10 @@ var metricIdentifierFields = diefields.Table{Of: (*MetricIdentifier)(nil), Annot
 }}
 
 // name is the name of the given metric
-func (d *MetricIdentifierDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &metricIdentifierFields, 0)
+func (d *MetricIdentifierDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &metricIdentifierFields, 0)
+	return v
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric
@@ -2001,8 +2111,10 @@ func (d *MetricIdentifierDie) Selector() *diemetav1.LabelSelectorDie {
 }
 
 // name is the name of the given metric
-func (d *MetricIdentifierDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &metricIdentifierFields, 0)
+func (d *MetricIdentifierDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &metricIdentifierFields, 0)
+	return v
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric
@@ -2101,8 +2213,10 @@ var metricSpecFields = diefields.Table{Of: (*MetricSpec)(nil), Annotated: &annot
 
 // type is the type of metric source.  It should be one of "ContainerResource", "External",
 // "Object", "Pods" or "Resource", each mapping to a matching field in the object.
-func (d *MetricSpecDie) Type() diefields.Value[MetricSourceType] {
-	return diefields.ValueOf[MetricSourceType](d, &metricSpecFields, 0)
+func (d *MetricSpecDie) Type() *MetricSourceTypeValue {
+	v := new(MetricSourceTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &metricSpecFields, 0)
+	return v
 }
 
 // object refers to a metric describing a single kubernetes object
@@ -2147,8 +2261,10 @@ func (d *MetricSpecDie) External() *ExternalMetricSourceDie {
 
 // type is the type of metric source.  It should be one of "ContainerResource", "External",
 // "Object", "Pods" or "Resource", each mapping to a matching field in the object.
-func (d *MetricSpecDieMut) Type() diefields.ValueMut[MetricSourceType] {
-	return diefields.ValueMutOf[MetricSourceType](d, &metricSpecFields, 0)
+func (d *MetricSpecDieMut) Type() *MetricSourceTypeValueMut {
+	v := new(MetricSourceTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &metricSpecFields, 0)
+	return v
 }
 
 // object refers to a metric describing a single kubernetes object
@@ -2279,8 +2395,10 @@ var metricStatusFields = diefields.Table{Of: (*MetricStatus)(nil), Annotated: &a
 
 // type is the type of metric source.  It will be one of "ContainerResource", "External",
 // "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
-func (d *MetricStatusDie) Type() diefields.Value[MetricSourceType] {
-	return diefields.ValueOf[MetricSourceType](d, &metricStatusFields, 0)
+func (d *MetricStatusDie) Type() *MetricSourceTypeValue {
+	v := new(MetricSourceTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &metricStatusFields, 0)
+	return v
 }
 
 // object refers to a metric describing a single kubernetes object
@@ -2325,8 +2443,10 @@ func (d *MetricStatusDie) External() *ExternalMetricStatusDie {
 
 // type is the type of metric source.  It will be one of "ContainerResource", "External",
 // "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
-func (d *MetricStatusDieMut) Type() diefields.ValueMut[MetricSourceType] {
-	return diefields.ValueMutOf[MetricSourceType](d, &metricStatusFields, 0)
+func (d *MetricStatusDieMut) Type() *MetricSourceTypeValueMut {
+	v := new(MetricSourceTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &metricStatusFields, 0)
+	return v
 }
 
 // object refers to a metric describing a single kubernetes object
@@ -2454,51 +2574,67 @@ var metricTargetFields = diefields.Table{Of: (*MetricTarget)(nil), Annotated: &a
 }}
 
 // type represents whether the metric type is Utilization, Value, or AverageValue
-func (d *MetricTargetDie) Type() diefields.Value[MetricTargetType] {
-	return diefields.ValueOf[MetricTargetType](d, &metricTargetFields, 0)
+func (d *MetricTargetDie) Type() *MetricTargetTypeValue {
+	v := new(MetricTargetTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 0)
+	return v
 }
 
 // value is the target value of the metric (as a quantity).
-func (d *MetricTargetDie) Value() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &metricTargetFields, 1)
+func (d *MetricTargetDie) Value() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 1)
+	return v
 }
 
 // averageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *MetricTargetDie) AverageValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &metricTargetFields, 2)
+func (d *MetricTargetDie) AverageValue() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 2)
+	return v
 }
 
 // averageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
 // Currently only valid for Resource metric source type
-func (d *MetricTargetDie) AverageUtilization() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &metricTargetFields, 3)
+func (d *MetricTargetDie) AverageUtilization() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 3)
+	return v
 }
 
 // type represents whether the metric type is Utilization, Value, or AverageValue
-func (d *MetricTargetDieMut) Type() diefields.ValueMut[MetricTargetType] {
-	return diefields.ValueMutOf[MetricTargetType](d, &metricTargetFields, 0)
+func (d *MetricTargetDieMut) Type() *MetricTargetTypeValueMut {
+	v := new(MetricTargetTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 0)
+	return v
 }
 
 // value is the target value of the metric (as a quantity).
-func (d *MetricTargetDieMut) Value() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &metricTargetFields, 1)
+func (d *MetricTargetDieMut) Value() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 1)
+	return v
 }
 
 // averageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *MetricTargetDieMut) AverageValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &metricTargetFields, 2)
+func (d *MetricTargetDieMut) AverageValue() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 2)
+	return v
 }
 
 // averageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
 // Currently only valid for Resource metric source type
-func (d *MetricTargetDieMut) AverageUtilization() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &metricTargetFields, 3)
+func (d *MetricTargetDieMut) AverageUtilization() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricTargetFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2585,39 +2721,51 @@ var metricValueStatusFields = diefields.Table{Of: (*MetricValueStatus)(nil), Ann
 }}
 
 // value is the current value of the metric (as a quantity).
-func (d *MetricValueStatusDie) Value() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &metricValueStatusFields, 0)
+func (d *MetricValueStatusDie) Value() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 0)
+	return v
 }
 
 // averageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *MetricValueStatusDie) AverageValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &metricValueStatusFields, 1)
+func (d *MetricValueStatusDie) AverageValue() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 1)
+	return v
 }
 
 // averageUtilization is the current value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
-func (d *MetricValueStatusDie) AverageUtilization() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &metricValueStatusFields, 2)
+func (d *MetricValueStatusDie) AverageUtilization() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 2)
+	return v
 }
 
 // value is the current value of the metric (as a quantity).
-func (d *MetricValueStatusDieMut) Value() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &metricValueStatusFields, 0)
+func (d *MetricValueStatusDieMut) Value() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 0)
+	return v
 }
 
 // averageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
-func (d *MetricValueStatusDieMut) AverageValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &metricValueStatusFields, 1)
+func (d *MetricValueStatusDieMut) AverageValue() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 1)
+	return v
 }
 
 // averageUtilization is the current value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
-func (d *MetricValueStatusDieMut) AverageUtilization() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &metricValueStatusFields, 2)
+func (d *MetricValueStatusDieMut) AverageUtilization() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &metricValueStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3157,8 +3305,10 @@ var resourceMetricSourceFields = diefields.Table{Of: (*ResourceMetricSource)(nil
 }}
 
 // name is the name of the resource in question.
-func (d *ResourceMetricSourceDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf[diecorev1.ResourceName](d, &resourceMetricSourceFields, 0)
+func (d *ResourceMetricSourceDie) Name() *diecorev1.ResourceNameValue {
+	v := new(diecorev1.ResourceNameValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceMetricSourceFields, 0)
+	return v
 }
 
 // target specifies the target value for the given metric
@@ -3167,8 +3317,10 @@ func (d *ResourceMetricSourceDie) Target() *MetricTargetDie {
 }
 
 // name is the name of the resource in question.
-func (d *ResourceMetricSourceDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf[diecorev1.ResourceName](d, &resourceMetricSourceFields, 0)
+func (d *ResourceMetricSourceDieMut) Name() *diecorev1.ResourceNameValueMut {
+	v := new(diecorev1.ResourceNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceMetricSourceFields, 0)
+	return v
 }
 
 // target specifies the target value for the given metric
@@ -3267,8 +3419,10 @@ var resourceMetricStatusFields = diefields.Table{Of: (*ResourceMetricStatus)(nil
 }}
 
 // name is the name of the resource in question.
-func (d *ResourceMetricStatusDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf[diecorev1.ResourceName](d, &resourceMetricStatusFields, 0)
+func (d *ResourceMetricStatusDie) Name() *diecorev1.ResourceNameValue {
+	v := new(diecorev1.ResourceNameValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceMetricStatusFields, 0)
+	return v
 }
 
 // current contains the current value for the given metric
@@ -3277,8 +3431,10 @@ func (d *ResourceMetricStatusDie) Current() *MetricValueStatusDie {
 }
 
 // name is the name of the resource in question.
-func (d *ResourceMetricStatusDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf[diecorev1.ResourceName](d, &resourceMetricStatusFields, 0)
+func (d *ResourceMetricStatusDieMut) Name() *diecorev1.ResourceNameValueMut {
+	v := new(diecorev1.ResourceNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceMetricStatusFields, 0)
+	return v
 }
 
 // current contains the current value for the given metric
@@ -3771,6 +3927,280 @@ func (l *MetricStatusItemsMut) AppendValue(items ...MetricStatus) {
 // absent, as intent.
 func (l *MetricStatusItemsMut) Replace(src diebase.LocatedAs[[]MetricStatus]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HPAScalingPolicyTypeValue is the handle of a leaf of type HPAScalingPolicyType of an immutable die: see
+// [diefields.Value].
+type HPAScalingPolicyTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HPAScalingPolicyTypeValue) DieValue(*HPAScalingPolicyType) {}
+
+// Get returns a copy of the current value.
+func (v *HPAScalingPolicyTypeValue) Get() HPAScalingPolicyType {
+	return diefields.ReadValue(&v.ValueBase).(HPAScalingPolicyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HPAScalingPolicyTypeValue) Lookup() (HPAScalingPolicyType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HPAScalingPolicyTypeValueMut is the handle of a leaf of type HPAScalingPolicyType of a mutable die: see
+// [diefields.ValueMut].
+type HPAScalingPolicyTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HPAScalingPolicyTypeValueMut) DieValue(*HPAScalingPolicyType) {}
+
+// Get returns a copy of the current value.
+func (v *HPAScalingPolicyTypeValueMut) Get() HPAScalingPolicyType {
+	return diefields.ReadValue(&v.ValueBase).(HPAScalingPolicyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HPAScalingPolicyTypeValueMut) Lookup() (HPAScalingPolicyType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *HPAScalingPolicyTypeValueMut) DieReadOnly() *HPAScalingPolicyTypeValue {
+	return &HPAScalingPolicyTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *HPAScalingPolicyTypeValueMut) Set(x HPAScalingPolicyType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *HPAScalingPolicyTypeValueMut) Replace(src diebase.LocatedAs[HPAScalingPolicyType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HorizontalPodAutoscalerConditionTypeValue is the handle of a leaf of type HorizontalPodAutoscalerConditionType of an immutable die: see
+// [diefields.Value].
+type HorizontalPodAutoscalerConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerConditionTypeValue) DieValue(*HorizontalPodAutoscalerConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *HorizontalPodAutoscalerConditionTypeValue) Get() HorizontalPodAutoscalerConditionType {
+	return diefields.ReadValue(&v.ValueBase).(HorizontalPodAutoscalerConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HorizontalPodAutoscalerConditionTypeValue) Lookup() (HorizontalPodAutoscalerConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HorizontalPodAutoscalerConditionTypeValueMut is the handle of a leaf of type HorizontalPodAutoscalerConditionType of a mutable die: see
+// [diefields.ValueMut].
+type HorizontalPodAutoscalerConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerConditionTypeValueMut) DieValue(*HorizontalPodAutoscalerConditionType) {
+}
+
+// Get returns a copy of the current value.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) Get() HorizontalPodAutoscalerConditionType {
+	return diefields.ReadValue(&v.ValueBase).(HorizontalPodAutoscalerConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) Lookup() (HorizontalPodAutoscalerConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) DieReadOnly() *HorizontalPodAutoscalerConditionTypeValue {
+	return &HorizontalPodAutoscalerConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) Set(x HorizontalPodAutoscalerConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) Replace(src diebase.LocatedAs[HorizontalPodAutoscalerConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricSourceTypeValue is the handle of a leaf of type MetricSourceType of an immutable die: see
+// [diefields.Value].
+type MetricSourceTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MetricSourceTypeValue) DieValue(*MetricSourceType) {}
+
+// Get returns a copy of the current value.
+func (v *MetricSourceTypeValue) Get() MetricSourceType {
+	return diefields.ReadValue(&v.ValueBase).(MetricSourceType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MetricSourceTypeValue) Lookup() (MetricSourceType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricSourceTypeValueMut is the handle of a leaf of type MetricSourceType of a mutable die: see
+// [diefields.ValueMut].
+type MetricSourceTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MetricSourceTypeValueMut) DieValue(*MetricSourceType) {}
+
+// Get returns a copy of the current value.
+func (v *MetricSourceTypeValueMut) Get() MetricSourceType {
+	return diefields.ReadValue(&v.ValueBase).(MetricSourceType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MetricSourceTypeValueMut) Lookup() (MetricSourceType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *MetricSourceTypeValueMut) DieReadOnly() *MetricSourceTypeValue {
+	return &MetricSourceTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *MetricSourceTypeValueMut) Set(x MetricSourceType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *MetricSourceTypeValueMut) Replace(src diebase.LocatedAs[MetricSourceType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricTargetTypeValue is the handle of a leaf of type MetricTargetType of an immutable die: see
+// [diefields.Value].
+type MetricTargetTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MetricTargetTypeValue) DieValue(*MetricTargetType) {}
+
+// Get returns a copy of the current value.
+func (v *MetricTargetTypeValue) Get() MetricTargetType {
+	return diefields.ReadValue(&v.ValueBase).(MetricTargetType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MetricTargetTypeValue) Lookup() (MetricTargetType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricTargetTypeValueMut is the handle of a leaf of type MetricTargetType of a mutable die: see
+// [diefields.ValueMut].
+type MetricTargetTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MetricTargetTypeValueMut) DieValue(*MetricTargetType) {}
+
+// Get returns a copy of the current value.
+func (v *MetricTargetTypeValueMut) Get() MetricTargetType {
+	return diefields.ReadValue(&v.ValueBase).(MetricTargetType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MetricTargetTypeValueMut) Lookup() (MetricTargetType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *MetricTargetTypeValueMut) DieReadOnly() *MetricTargetTypeValue {
+	return &MetricTargetTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *MetricTargetTypeValueMut) Set(x MetricTargetType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *MetricTargetTypeValueMut) Replace(src diebase.LocatedAs[MetricTargetType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ScalingPolicySelectOptional is the handle of a pointer leaf of type ScalingPolicySelect of an immutable die: see
+// [diefields.Optional].
+type ScalingPolicySelectOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ScalingPolicySelectOptional) DieValue(**ScalingPolicySelect) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ScalingPolicySelectOptional) Get() (x ScalingPolicySelect) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ScalingPolicySelectOptional) Ptr() *ScalingPolicySelect {
+	return diefields.ReadValue(&v.ValueBase).(*ScalingPolicySelect)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ScalingPolicySelectOptional) Lookup() (ScalingPolicySelect, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ScalingPolicySelectOptionalMut is the handle of a pointer leaf of type ScalingPolicySelect of a mutable die: see
+// [diefields.OptionalMut].
+type ScalingPolicySelectOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ScalingPolicySelectOptionalMut) DieValue(**ScalingPolicySelect) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ScalingPolicySelectOptionalMut) Get() (x ScalingPolicySelect) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ScalingPolicySelectOptionalMut) Ptr() *ScalingPolicySelect {
+	return diefields.ReadValue(&v.ValueBase).(*ScalingPolicySelect)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ScalingPolicySelectOptionalMut) Lookup() (ScalingPolicySelect, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ScalingPolicySelectOptionalMut) DieReadOnly() *ScalingPolicySelectOptional {
+	return &ScalingPolicySelectOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ScalingPolicySelectOptionalMut) Set(x ScalingPolicySelect) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ScalingPolicySelectOptionalMut) Replace(src diebase.LocatedAs[*ScalingPolicySelect]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

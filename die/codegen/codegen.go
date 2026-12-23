@@ -247,8 +247,8 @@ func TypedBlank[D base.ImmutableDie](d D, apiVersion, kind string) D {
 func typedBlank(d base.ImmutableDie, apiVersion, kind string) {
 	m := base.MutableOf(base.BlankOf(d, nil))
 	typed := m.(interface {
-		APIVersion() fields.ValueMut[string]
-		Kind() fields.ValueMut[string]
+		APIVersion() *fields.StringValueMut
+		Kind() *fields.StringValueMut
 	})
 	typed.APIVersion().Set(apiVersion)
 	typed.Kind().Set(kind)

@@ -144,8 +144,10 @@ func (d *EndpointDie) Conditions() *EndpointConditionsDie {
 // Multiple endpoints which use the same hostname should be considered
 // fungible (e.g. multiple A values in DNS). Must be lowercase and pass DNS
 // Label (RFC 1123) validation.
-func (d *EndpointDie) Hostname() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &endpointFields, 2)
+func (d *EndpointDie) Hostname() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 2)
+	return v
 }
 
 // targetRef is a reference to a Kubernetes object that represents this
@@ -166,13 +168,17 @@ func (d *EndpointDie) DeprecatedTopology() *diefields.Map[string, string] {
 
 // nodeName represents the name of the Node hosting this endpoint. This can
 // be used to determine endpoints local to a Node.
-func (d *EndpointDie) NodeName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &endpointFields, 5)
+func (d *EndpointDie) NodeName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 5)
+	return v
 }
 
 // zone is the name of the Zone this endpoint exists in.
-func (d *EndpointDie) Zone() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &endpointFields, 6)
+func (d *EndpointDie) Zone() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 6)
+	return v
 }
 
 // hints contains information associated with how an endpoint should be
@@ -201,8 +207,10 @@ func (d *EndpointDieMut) Conditions() *EndpointConditionsDieMut {
 // Multiple endpoints which use the same hostname should be considered
 // fungible (e.g. multiple A values in DNS). Must be lowercase and pass DNS
 // Label (RFC 1123) validation.
-func (d *EndpointDieMut) Hostname() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &endpointFields, 2)
+func (d *EndpointDieMut) Hostname() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 2)
+	return v
 }
 
 // targetRef is a reference to a Kubernetes object that represents this
@@ -223,13 +231,17 @@ func (d *EndpointDieMut) DeprecatedTopology() *diefields.MapMut[string, string] 
 
 // nodeName represents the name of the Node hosting this endpoint. This can
 // be used to determine endpoints local to a Node.
-func (d *EndpointDieMut) NodeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &endpointFields, 5)
+func (d *EndpointDieMut) NodeName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 5)
+	return v
 }
 
 // zone is the name of the Zone this endpoint exists in.
-func (d *EndpointDieMut) Zone() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &endpointFields, 6)
+func (d *EndpointDieMut) Zone() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointFields, 6)
+	return v
 }
 
 // hints contains information associated with how an endpoint should be
@@ -331,8 +343,10 @@ var endpointConditionsFields = diefields.Table{Of: (*EndpointConditions)(nil), A
 // marked ready if it is serving and not terminating, though this can
 // be overridden in some cases, such as when the associated Service has
 // set the publishNotReadyAddresses flag.
-func (d *EndpointConditionsDie) Ready() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &endpointConditionsFields, 0)
+func (d *EndpointConditionsDie) Ready() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 0)
+	return v
 }
 
 // serving indicates that this endpoint is able to receive traffic,
@@ -340,14 +354,18 @@ func (d *EndpointConditionsDie) Ready() diefields.Optional[bool] {
 // backed by pods, the EndpointSlice controller will mark the endpoint
 // as serving if the pod's Ready condition is True. A nil value should be
 // interpreted as "true".
-func (d *EndpointConditionsDie) Serving() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &endpointConditionsFields, 1)
+func (d *EndpointConditionsDie) Serving() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 1)
+	return v
 }
 
 // terminating indicates that this endpoint is terminating. A nil value
 // should be interpreted as "false".
-func (d *EndpointConditionsDie) Terminating() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &endpointConditionsFields, 2)
+func (d *EndpointConditionsDie) Terminating() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 2)
+	return v
 }
 
 // ready indicates that this endpoint is ready to receive traffic,
@@ -356,8 +374,10 @@ func (d *EndpointConditionsDie) Terminating() diefields.Optional[bool] {
 // marked ready if it is serving and not terminating, though this can
 // be overridden in some cases, such as when the associated Service has
 // set the publishNotReadyAddresses flag.
-func (d *EndpointConditionsDieMut) Ready() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &endpointConditionsFields, 0)
+func (d *EndpointConditionsDieMut) Ready() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 0)
+	return v
 }
 
 // serving indicates that this endpoint is able to receive traffic,
@@ -365,14 +385,18 @@ func (d *EndpointConditionsDieMut) Ready() diefields.OptionalMut[bool] {
 // backed by pods, the EndpointSlice controller will mark the endpoint
 // as serving if the pod's Ready condition is True. A nil value should be
 // interpreted as "true".
-func (d *EndpointConditionsDieMut) Serving() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &endpointConditionsFields, 1)
+func (d *EndpointConditionsDieMut) Serving() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 1)
+	return v
 }
 
 // terminating indicates that this endpoint is terminating. A nil value
 // should be interpreted as "false".
-func (d *EndpointConditionsDieMut) Terminating() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &endpointConditionsFields, 2)
+func (d *EndpointConditionsDieMut) Terminating() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointConditionsFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -572,23 +596,29 @@ var endpointPortFields = diefields.Table{Of: (*EndpointPort)(nil), Annotated: &a
 // * must consist of lower case alphanumeric characters or '-'.
 // * must start and end with an alphanumeric character.
 // Default is empty string.
-func (d *EndpointPortDie) Name() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &endpointPortFields, 0)
+func (d *EndpointPortDie) Name() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 0)
+	return v
 }
 
 // protocol represents the IP protocol for this port.
 // Must be UDP, TCP, or SCTP.
 // Default is TCP.
-func (d *EndpointPortDie) Protocol() diefields.Optional[diecorev1.Protocol] {
-	return diefields.OptionalOf[diecorev1.Protocol](d, &endpointPortFields, 1)
+func (d *EndpointPortDie) Protocol() *ProtocolOptional {
+	v := new(ProtocolOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 1)
+	return v
 }
 
 // port represents the port number of the endpoint.
 // If the EndpointSlice is derived from a Kubernetes service, this must be set
 // to the service's target port. EndpointSlices used for other purposes may have
 // a nil port.
-func (d *EndpointPortDie) Port() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &endpointPortFields, 2)
+func (d *EndpointPortDie) Port() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 2)
+	return v
 }
 
 // The application protocol for this port.
@@ -606,8 +636,10 @@ func (d *EndpointPortDie) Port() diefields.Optional[int32] {
 //
 // * Other protocols should use implementation-defined prefixed names such as
 // mycompany.com/my-custom-protocol.
-func (d *EndpointPortDie) AppProtocol() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &endpointPortFields, 3)
+func (d *EndpointPortDie) AppProtocol() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 3)
+	return v
 }
 
 // name represents the name of this port. All ports in an EndpointSlice must have a unique name.
@@ -617,23 +649,29 @@ func (d *EndpointPortDie) AppProtocol() diefields.Optional[string] {
 // * must consist of lower case alphanumeric characters or '-'.
 // * must start and end with an alphanumeric character.
 // Default is empty string.
-func (d *EndpointPortDieMut) Name() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &endpointPortFields, 0)
+func (d *EndpointPortDieMut) Name() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 0)
+	return v
 }
 
 // protocol represents the IP protocol for this port.
 // Must be UDP, TCP, or SCTP.
 // Default is TCP.
-func (d *EndpointPortDieMut) Protocol() diefields.OptionalMut[diecorev1.Protocol] {
-	return diefields.OptionalMutOf[diecorev1.Protocol](d, &endpointPortFields, 1)
+func (d *EndpointPortDieMut) Protocol() *ProtocolOptionalMut {
+	v := new(ProtocolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 1)
+	return v
 }
 
 // port represents the port number of the endpoint.
 // If the EndpointSlice is derived from a Kubernetes service, this must be set
 // to the service's target port. EndpointSlices used for other purposes may have
 // a nil port.
-func (d *EndpointPortDieMut) Port() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &endpointPortFields, 2)
+func (d *EndpointPortDieMut) Port() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 2)
+	return v
 }
 
 // The application protocol for this port.
@@ -651,8 +689,10 @@ func (d *EndpointPortDieMut) Port() diefields.OptionalMut[int32] {
 //
 // * Other protocols should use implementation-defined prefixed names such as
 // mycompany.com/my-custom-protocol.
-func (d *EndpointPortDieMut) AppProtocol() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &endpointPortFields, 3)
+func (d *EndpointPortDieMut) AppProtocol() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -887,16 +927,20 @@ var endpointSliceFields = diefields.Table{Of: (*EndpointSlice)(nil), Annotated: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EndpointSliceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &endpointSliceFields, 0)
+func (d *EndpointSliceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EndpointSliceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &endpointSliceFields, 1)
+func (d *EndpointSliceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 1)
+	return v
 }
 
 // Standard object's metadata.
@@ -914,8 +958,10 @@ func (d *EndpointSliceDie) Metadata() *diemetav1.ObjectMetaDie {
 // The EndpointSlice controller only generates, and kube-proxy only processes,
 // slices of addressType "IPv4" and "IPv6". No semantics are defined for
 // the "FQDN" type.
-func (d *EndpointSliceDie) AddressType() diefields.Value[AddressType] {
-	return diefields.ValueOf[AddressType](d, &endpointSliceFields, 3)
+func (d *EndpointSliceDie) AddressType() *AddressTypeValue {
+	v := new(AddressTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 3)
+	return v
 }
 
 // endpoints is a list of unique endpoints in this slice. Each slice may
@@ -939,16 +985,20 @@ func (d *EndpointSliceDie) Ports() *EndpointPortItems {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EndpointSliceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &endpointSliceFields, 0)
+func (d *EndpointSliceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EndpointSliceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &endpointSliceFields, 1)
+func (d *EndpointSliceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 1)
+	return v
 }
 
 // Standard object's metadata.
@@ -966,8 +1016,10 @@ func (d *EndpointSliceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // The EndpointSlice controller only generates, and kube-proxy only processes,
 // slices of addressType "IPv4" and "IPv6". No semantics are defined for
 // the "FQDN" type.
-func (d *EndpointSliceDieMut) AddressType() diefields.ValueMut[AddressType] {
-	return diefields.ValueMutOf[AddressType](d, &endpointSliceFields, 3)
+func (d *EndpointSliceDieMut) AddressType() *AddressTypeValueMut {
+	v := new(AddressTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointSliceFields, 3)
+	return v
 }
 
 // endpoints is a list of unique endpoints in this slice. Each slice may
@@ -1090,13 +1142,17 @@ var forNodeFields = diefields.Table{Of: (*ForNode)(nil), Annotated: &annotated, 
 }}
 
 // name represents the name of the node.
-func (d *ForNodeDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &forNodeFields, 0)
+func (d *ForNodeDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &forNodeFields, 0)
+	return v
 }
 
 // name represents the name of the node.
-func (d *ForNodeDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &forNodeFields, 0)
+func (d *ForNodeDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &forNodeFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1181,13 +1237,17 @@ var forZoneFields = diefields.Table{Of: (*ForZone)(nil), Annotated: &annotated, 
 }}
 
 // name represents the name of the zone.
-func (d *ForZoneDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &forZoneFields, 0)
+func (d *ForZoneDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &forZoneFields, 0)
+	return v
 }
 
 // name represents the name of the zone.
-func (d *ForZoneDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &forZoneFields, 0)
+func (d *ForZoneDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &forZoneFields, 0)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1621,6 +1681,120 @@ func (l *ForZoneItemsMut) AppendValue(items ...ForZone) {
 // absent, as intent.
 func (l *ForZoneItemsMut) Replace(src diebase.LocatedAs[[]ForZone]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AddressTypeValue is the handle of a leaf of type AddressType of an immutable die: see
+// [diefields.Value].
+type AddressTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AddressTypeValue) DieValue(*AddressType) {}
+
+// Get returns a copy of the current value.
+func (v *AddressTypeValue) Get() AddressType { return diefields.ReadValue(&v.ValueBase).(AddressType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AddressTypeValue) Lookup() (AddressType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AddressTypeValueMut is the handle of a leaf of type AddressType of a mutable die: see
+// [diefields.ValueMut].
+type AddressTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AddressTypeValueMut) DieValue(*AddressType) {}
+
+// Get returns a copy of the current value.
+func (v *AddressTypeValueMut) Get() AddressType {
+	return diefields.ReadValue(&v.ValueBase).(AddressType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AddressTypeValueMut) Lookup() (AddressType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *AddressTypeValueMut) DieReadOnly() *AddressTypeValue {
+	return &AddressTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *AddressTypeValueMut) Set(x AddressType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *AddressTypeValueMut) Replace(src diebase.LocatedAs[AddressType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ProtocolOptional is the handle of a pointer leaf of type diecorev1.Protocol of an immutable die: see
+// [diefields.Optional].
+type ProtocolOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ProtocolOptional) DieValue(**diecorev1.Protocol) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ProtocolOptional) Get() (x diecorev1.Protocol) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ProtocolOptional) Ptr() *diecorev1.Protocol {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.Protocol)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ProtocolOptional) Lookup() (diecorev1.Protocol, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ProtocolOptionalMut is the handle of a pointer leaf of type diecorev1.Protocol of a mutable die: see
+// [diefields.OptionalMut].
+type ProtocolOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ProtocolOptionalMut) DieValue(**diecorev1.Protocol) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ProtocolOptionalMut) Get() (x diecorev1.Protocol) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ProtocolOptionalMut) Ptr() *diecorev1.Protocol {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.Protocol)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ProtocolOptionalMut) Lookup() (diecorev1.Protocol, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ProtocolOptionalMut) DieReadOnly() *ProtocolOptional {
+	return &ProtocolOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ProtocolOptionalMut) Set(x diecorev1.Protocol) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ProtocolOptionalMut) Replace(src diebase.LocatedAs[*diecorev1.Protocol]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

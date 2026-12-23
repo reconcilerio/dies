@@ -239,16 +239,20 @@ var conditionFields = diefields.Table{Of: (*Condition)(nil), Annotated: &annotat
 // id uniquely identifies this condition within the scope of the authorizer
 // that authored it and ConditionsMap it is part of. Validated as a Kubernetes label key.
 // Any domain of form *.k8s.io or *.kubernetes.io is reserved for Kubernetes use.
-func (d *ConditionDie) ID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &conditionFields, 0)
+func (d *ConditionDie) ID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 0)
+	return v
 }
 
 // condition returns a string encoding of the condition to be evaluated.
 // It is a pure, deterministic function from ConditionsData to a boolean (or error).
 // Might or might not be human-readable.
 // Optional, if the ID alone is enough for the authorizer to know how to evaluate the condition.
-func (d *ConditionDie) Condition() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &conditionFields, 1)
+func (d *ConditionDie) Condition() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 1)
+	return v
 }
 
 // type describes the type of the condition, if there are multiple possibilities.
@@ -256,29 +260,37 @@ func (d *ConditionDie) Condition() diefields.Value[string] {
 // Any domain of form *.k8s.io or *.kubernetes.io is reserved for Kubernetes use.
 // authorizer.kubernetes.io/cel is a conditions type for CEL, handled by kube-apiserver.
 // Optional. Can be omitted if the authorizer already knows how to evaluate the condition.
-func (d *ConditionDie) Type() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &conditionFields, 2)
+func (d *ConditionDie) Type() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 2)
+	return v
 }
 
 // description is an optional human-friendly description that can be shown
 // as an error message or for debugging. Optional.
-func (d *ConditionDie) Description() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &conditionFields, 3)
+func (d *ConditionDie) Description() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 3)
+	return v
 }
 
 // id uniquely identifies this condition within the scope of the authorizer
 // that authored it and ConditionsMap it is part of. Validated as a Kubernetes label key.
 // Any domain of form *.k8s.io or *.kubernetes.io is reserved for Kubernetes use.
-func (d *ConditionDieMut) ID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &conditionFields, 0)
+func (d *ConditionDieMut) ID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 0)
+	return v
 }
 
 // condition returns a string encoding of the condition to be evaluated.
 // It is a pure, deterministic function from ConditionsData to a boolean (or error).
 // Might or might not be human-readable.
 // Optional, if the ID alone is enough for the authorizer to know how to evaluate the condition.
-func (d *ConditionDieMut) Condition() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &conditionFields, 1)
+func (d *ConditionDieMut) Condition() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 1)
+	return v
 }
 
 // type describes the type of the condition, if there are multiple possibilities.
@@ -286,14 +298,18 @@ func (d *ConditionDieMut) Condition() diefields.ValueMut[string] {
 // Any domain of form *.k8s.io or *.kubernetes.io is reserved for Kubernetes use.
 // authorizer.kubernetes.io/cel is a conditions type for CEL, handled by kube-apiserver.
 // Optional. Can be omitted if the authorizer already knows how to evaluate the condition.
-func (d *ConditionDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &conditionFields, 2)
+func (d *ConditionDieMut) Type() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 2)
+	return v
 }
 
 // description is an optional human-friendly description that can be shown
 // as an error message or for debugging. Optional.
-func (d *ConditionDieMut) Description() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &conditionFields, 3)
+func (d *ConditionDieMut) Description() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -392,8 +408,10 @@ var conditionsAwareDecisionFields = diefields.Table{Of: (*ConditionsAwareDecisio
 }}
 
 // type describes the type of the decision, and acts as an enum discriminator.
-func (d *ConditionsAwareDecisionDie) Type() diefields.Value[ConditionsAwareDecisionType] {
-	return diefields.ValueOf[ConditionsAwareDecisionType](d, &conditionsAwareDecisionFields, 0)
+func (d *ConditionsAwareDecisionDie) Type() *ConditionsAwareDecisionTypeValue {
+	v := new(ConditionsAwareDecisionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionsAwareDecisionFields, 0)
+	return v
 }
 
 // deny represents an unconditional Deny decision.
@@ -434,8 +452,10 @@ func (d *ConditionsAwareDecisionDie) Union() *NamedConditionsAwareDecisionListMa
 }
 
 // type describes the type of the decision, and acts as an enum discriminator.
-func (d *ConditionsAwareDecisionDieMut) Type() diefields.ValueMut[ConditionsAwareDecisionType] {
-	return diefields.ValueMutOf[ConditionsAwareDecisionType](d, &conditionsAwareDecisionFields, 0)
+func (d *ConditionsAwareDecisionDieMut) Type() *ConditionsAwareDecisionTypeValueMut {
+	v := new(ConditionsAwareDecisionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionsAwareDecisionFields, 0)
+	return v
 }
 
 // deny represents an unconditional Deny decision.
@@ -701,8 +721,10 @@ var fieldSelectorAttributesFields = diefields.Table{Of: (*FieldSelectorAttribute
 // rawSelector is the serialization of a field selector that would be included in a query parameter.
 // Webhook implementations are encouraged to ignore rawSelector.
 // The kube-apiserver's *SubjectAccessReview will parse the rawSelector as long as the requirements are not present.
-func (d *FieldSelectorAttributesDie) RawSelector() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &fieldSelectorAttributesFields, 0)
+func (d *FieldSelectorAttributesDie) RawSelector() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &fieldSelectorAttributesFields, 0)
+	return v
 }
 
 // requirements is the parsed interpretation of a field selector.
@@ -717,8 +739,10 @@ func (d *FieldSelectorAttributesDie) Requirements() *FieldSelectorRequirementIte
 // rawSelector is the serialization of a field selector that would be included in a query parameter.
 // Webhook implementations are encouraged to ignore rawSelector.
 // The kube-apiserver's *SubjectAccessReview will parse the rawSelector as long as the requirements are not present.
-func (d *FieldSelectorAttributesDieMut) RawSelector() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &fieldSelectorAttributesFields, 0)
+func (d *FieldSelectorAttributesDieMut) RawSelector() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &fieldSelectorAttributesFields, 0)
+	return v
 }
 
 // requirements is the parsed interpretation of a field selector.
@@ -832,8 +856,10 @@ var labelSelectorAttributesFields = diefields.Table{Of: (*LabelSelectorAttribute
 // rawSelector is the serialization of a field selector that would be included in a query parameter.
 // Webhook implementations are encouraged to ignore rawSelector.
 // The kube-apiserver's *SubjectAccessReview will parse the rawSelector as long as the requirements are not present.
-func (d *LabelSelectorAttributesDie) RawSelector() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &labelSelectorAttributesFields, 0)
+func (d *LabelSelectorAttributesDie) RawSelector() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &labelSelectorAttributesFields, 0)
+	return v
 }
 
 // requirements is the parsed interpretation of a label selector.
@@ -848,8 +874,10 @@ func (d *LabelSelectorAttributesDie) Requirements() *LabelSelectorRequirementIte
 // rawSelector is the serialization of a field selector that would be included in a query parameter.
 // Webhook implementations are encouraged to ignore rawSelector.
 // The kube-apiserver's *SubjectAccessReview will parse the rawSelector as long as the requirements are not present.
-func (d *LabelSelectorAttributesDieMut) RawSelector() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &labelSelectorAttributesFields, 0)
+func (d *LabelSelectorAttributesDieMut) RawSelector() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &labelSelectorAttributesFields, 0)
+	return v
 }
 
 // requirements is the parsed interpretation of a label selector.
@@ -1141,16 +1169,20 @@ var localSubjectAccessReviewFields = diefields.Table{Of: (*LocalSubjectAccessRev
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *LocalSubjectAccessReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &localSubjectAccessReviewFields, 0)
+func (d *LocalSubjectAccessReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &localSubjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *LocalSubjectAccessReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &localSubjectAccessReviewFields, 1)
+func (d *LocalSubjectAccessReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &localSubjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
@@ -1175,16 +1207,20 @@ func (d *LocalSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *LocalSubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &localSubjectAccessReviewFields, 0)
+func (d *LocalSubjectAccessReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &localSubjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *LocalSubjectAccessReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &localSubjectAccessReviewFields, 1)
+func (d *LocalSubjectAccessReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &localSubjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
@@ -1298,8 +1334,10 @@ var namedConditionsAwareDecisionFields = diefields.Table{Of: (*NamedConditionsAw
 // the right Decision can be paired with the right authorizer when evaluating the conditions,
 // even across API server replicas. The name must be stable over time.
 // This name must be unique within a given union authorizer, not necessarily globally.
-func (d *NamedConditionsAwareDecisionDie) AuthorizerName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &namedConditionsAwareDecisionFields, 0)
+func (d *NamedConditionsAwareDecisionDie) AuthorizerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &namedConditionsAwareDecisionFields, 0)
+	return v
 }
 
 // decision carries the inner decision returned from the authorizer.
@@ -1311,8 +1349,10 @@ func (d *NamedConditionsAwareDecisionDie) Decision() *ConditionsAwareDecisionDie
 // the right Decision can be paired with the right authorizer when evaluating the conditions,
 // even across API server replicas. The name must be stable over time.
 // This name must be unique within a given union authorizer, not necessarily globally.
-func (d *NamedConditionsAwareDecisionDieMut) AuthorizerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &namedConditionsAwareDecisionFields, 0)
+func (d *NamedConditionsAwareDecisionDieMut) AuthorizerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &namedConditionsAwareDecisionFields, 0)
+	return v
 }
 
 // decision carries the inner decision returned from the authorizer.
@@ -1411,23 +1451,31 @@ var nonResourceAttributesFields = diefields.Table{Of: (*NonResourceAttributes)(n
 }}
 
 // path is the URL path of the request
-func (d *NonResourceAttributesDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nonResourceAttributesFields, 0)
+func (d *NonResourceAttributesDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nonResourceAttributesFields, 0)
+	return v
 }
 
 // verb is the standard HTTP verb
-func (d *NonResourceAttributesDie) Verb() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nonResourceAttributesFields, 1)
+func (d *NonResourceAttributesDie) Verb() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nonResourceAttributesFields, 1)
+	return v
 }
 
 // path is the URL path of the request
-func (d *NonResourceAttributesDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nonResourceAttributesFields, 0)
+func (d *NonResourceAttributesDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nonResourceAttributesFields, 0)
+	return v
 }
 
 // verb is the standard HTTP verb
-func (d *NonResourceAttributesDieMut) Verb() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nonResourceAttributesFields, 1)
+func (d *NonResourceAttributesDieMut) Verb() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nonResourceAttributesFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1631,38 +1679,52 @@ var resourceAttributesFields = diefields.Table{Of: (*ResourceAttributes)(nil), A
 // "" (empty) is defaulted for LocalSubjectAccessReviews
 // "" (empty) is empty for cluster-scoped resources
 // "" (empty) means "all" for namespace scoped resources from a SubjectAccessReview or SelfSubjectAccessReview
-func (d *ResourceAttributesDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceAttributesFields, 0)
+func (d *ResourceAttributesDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 0)
+	return v
 }
 
 // verb is a kubernetes resource API verb, like: get, list, watch, create, update, delete, proxy.  "*" means all.
-func (d *ResourceAttributesDie) Verb() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceAttributesFields, 1)
+func (d *ResourceAttributesDie) Verb() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 1)
+	return v
 }
 
 // group is the API Group of the Resource.  "*" means all.
-func (d *ResourceAttributesDie) Group() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceAttributesFields, 2)
+func (d *ResourceAttributesDie) Group() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 2)
+	return v
 }
 
 // version is the API Version of the Resource.  "*" means all.
-func (d *ResourceAttributesDie) Version() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceAttributesFields, 3)
+func (d *ResourceAttributesDie) Version() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 3)
+	return v
 }
 
 // resource is one of the existing resource types.  "*" means all.
-func (d *ResourceAttributesDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceAttributesFields, 4)
+func (d *ResourceAttributesDie) Resource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 4)
+	return v
 }
 
 // subresource is one of the existing resource types.  "" means none.
-func (d *ResourceAttributesDie) Subresource() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceAttributesFields, 5)
+func (d *ResourceAttributesDie) Subresource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 5)
+	return v
 }
 
 // name is the name of the resource being requested for a "get" or deleted for a "delete". "" (empty) means all.
-func (d *ResourceAttributesDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceAttributesFields, 6)
+func (d *ResourceAttributesDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 6)
+	return v
 }
 
 // fieldSelector describes the limitation on access based on field.  It can only limit access, not broaden it.
@@ -1679,38 +1741,52 @@ func (d *ResourceAttributesDie) LabelSelector() *LabelSelectorAttributesDie {
 // "" (empty) is defaulted for LocalSubjectAccessReviews
 // "" (empty) is empty for cluster-scoped resources
 // "" (empty) means "all" for namespace scoped resources from a SubjectAccessReview or SelfSubjectAccessReview
-func (d *ResourceAttributesDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 0)
+func (d *ResourceAttributesDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 0)
+	return v
 }
 
 // verb is a kubernetes resource API verb, like: get, list, watch, create, update, delete, proxy.  "*" means all.
-func (d *ResourceAttributesDieMut) Verb() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 1)
+func (d *ResourceAttributesDieMut) Verb() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 1)
+	return v
 }
 
 // group is the API Group of the Resource.  "*" means all.
-func (d *ResourceAttributesDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 2)
+func (d *ResourceAttributesDieMut) Group() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 2)
+	return v
 }
 
 // version is the API Version of the Resource.  "*" means all.
-func (d *ResourceAttributesDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 3)
+func (d *ResourceAttributesDieMut) Version() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 3)
+	return v
 }
 
 // resource is one of the existing resource types.  "*" means all.
-func (d *ResourceAttributesDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 4)
+func (d *ResourceAttributesDieMut) Resource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 4)
+	return v
 }
 
 // subresource is one of the existing resource types.  "" means none.
-func (d *ResourceAttributesDieMut) Subresource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 5)
+func (d *ResourceAttributesDieMut) Subresource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 5)
+	return v
 }
 
 // name is the name of the resource being requested for a "get" or deleted for a "delete". "" (empty) means all.
-func (d *ResourceAttributesDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 6)
+func (d *ResourceAttributesDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceAttributesFields, 6)
+	return v
 }
 
 // fieldSelector describes the limitation on access based on field.  It can only limit access, not broaden it.
@@ -2130,16 +2206,20 @@ var selfSubjectAccessReviewFields = diefields.Table{Of: (*SelfSubjectAccessRevie
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectAccessReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &selfSubjectAccessReviewFields, 0)
+func (d *SelfSubjectAccessReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectAccessReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &selfSubjectAccessReviewFields, 1)
+func (d *SelfSubjectAccessReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
@@ -2163,16 +2243,20 @@ func (d *SelfSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &selfSubjectAccessReviewFields, 0)
+func (d *SelfSubjectAccessReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectAccessReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &selfSubjectAccessReviewFields, 1)
+func (d *SelfSubjectAccessReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
@@ -2590,16 +2674,20 @@ var selfSubjectRulesReviewFields = diefields.Table{Of: (*SelfSubjectRulesReview)
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectRulesReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &selfSubjectRulesReviewFields, 0)
+func (d *SelfSubjectRulesReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectRulesReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &selfSubjectRulesReviewFields, 1)
+func (d *SelfSubjectRulesReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
@@ -2623,16 +2711,20 @@ func (d *SelfSubjectRulesReviewDie) Status() *SubjectRulesReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectRulesReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &selfSubjectRulesReviewFields, 0)
+func (d *SelfSubjectRulesReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectRulesReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &selfSubjectRulesReviewFields, 1)
+func (d *SelfSubjectRulesReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
@@ -2741,13 +2833,17 @@ var selfSubjectRulesReviewSpecFields = diefields.Table{Of: (*SelfSubjectRulesRev
 }}
 
 // namespace to evaluate rules for. Required.
-func (d *SelfSubjectRulesReviewSpecDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &selfSubjectRulesReviewSpecFields, 0)
+func (d *SelfSubjectRulesReviewSpecDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewSpecFields, 0)
+	return v
 }
 
 // namespace to evaluate rules for. Required.
-func (d *SelfSubjectRulesReviewSpecDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &selfSubjectRulesReviewSpecFields, 0)
+func (d *SelfSubjectRulesReviewSpecDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectRulesReviewSpecFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3000,16 +3096,20 @@ var subjectAccessReviewFields = diefields.Table{Of: (*SubjectAccessReview)(nil),
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SubjectAccessReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectAccessReviewFields, 0)
+func (d *SubjectAccessReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SubjectAccessReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectAccessReviewFields, 1)
+func (d *SubjectAccessReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
@@ -3033,16 +3133,20 @@ func (d *SubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectAccessReviewFields, 0)
+func (d *SubjectAccessReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SubjectAccessReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectAccessReviewFields, 1)
+func (d *SubjectAccessReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
@@ -3169,8 +3273,10 @@ func (d *SubjectAccessReviewSpecDie) NonResourceAttributes() *NonResourceAttribu
 
 // user is the user you're testing for.
 // If you specify "User" but not "Groups", then is it interpreted as "What if User were not a member of any groups
-func (d *SubjectAccessReviewSpecDie) User() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectAccessReviewSpecFields, 2)
+func (d *SubjectAccessReviewSpecDie) User() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewSpecFields, 2)
+	return v
 }
 
 // groups is the groups you're testing for.
@@ -3185,8 +3291,10 @@ func (d *SubjectAccessReviewSpecDie) Extra() *diefields.Map[string, ExtraValue] 
 }
 
 // uid information about the requesting user.
-func (d *SubjectAccessReviewSpecDie) UID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectAccessReviewSpecFields, 5)
+func (d *SubjectAccessReviewSpecDie) UID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewSpecFields, 5)
+	return v
 }
 
 // authorizationOptions contains options for specifying the client's authorization abilities.
@@ -3208,8 +3316,10 @@ func (d *SubjectAccessReviewSpecDieMut) NonResourceAttributes() *NonResourceAttr
 
 // user is the user you're testing for.
 // If you specify "User" but not "Groups", then is it interpreted as "What if User were not a member of any groups
-func (d *SubjectAccessReviewSpecDieMut) User() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectAccessReviewSpecFields, 2)
+func (d *SubjectAccessReviewSpecDieMut) User() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewSpecFields, 2)
+	return v
 }
 
 // groups is the groups you're testing for.
@@ -3224,8 +3334,10 @@ func (d *SubjectAccessReviewSpecDieMut) Extra() *diefields.MapMut[string, ExtraV
 }
 
 // uid information about the requesting user.
-func (d *SubjectAccessReviewSpecDieMut) UID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectAccessReviewSpecFields, 5)
+func (d *SubjectAccessReviewSpecDieMut) UID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewSpecFields, 5)
+	return v
 }
 
 // authorizationOptions contains options for specifying the client's authorization abilities.
@@ -3330,28 +3442,36 @@ var subjectAccessReviewStatusFields = diefields.Table{Of: (*SubjectAccessReviewS
 
 // allowed is true if the action would be allowed, false otherwise.
 // allowed=true is mutually exclusive with denied=true and conditionalDecision != nil.
-func (d *SubjectAccessReviewStatusDie) Allowed() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &subjectAccessReviewStatusFields, 0)
+func (d *SubjectAccessReviewStatusDie) Allowed() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 0)
+	return v
 }
 
 // denied is optional. True if the action would be denied, otherwise false
 // If allowed is false, denied is false, and conditionalDecision is unset,
 // then the authorizer has no opinion on whether to authorize the action.
 // denied=true is mutually exclusive with allowed=true and conditionalDecision != nil.
-func (d *SubjectAccessReviewStatusDie) Denied() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &subjectAccessReviewStatusFields, 1)
+func (d *SubjectAccessReviewStatusDie) Denied() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 1)
+	return v
 }
 
 // reason is optional.  It indicates why a request was allowed or denied.
-func (d *SubjectAccessReviewStatusDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectAccessReviewStatusFields, 2)
+func (d *SubjectAccessReviewStatusDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 2)
+	return v
 }
 
 // evaluationError is an indication that some error occurred during the authorization check.
 // It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
-func (d *SubjectAccessReviewStatusDie) EvaluationError() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectAccessReviewStatusFields, 3)
+func (d *SubjectAccessReviewStatusDie) EvaluationError() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 3)
+	return v
 }
 
 // conditionalDecision represents a conditional decision returned by the authorizer.
@@ -3367,28 +3487,36 @@ func (d *SubjectAccessReviewStatusDie) ConditionalDecision() *ConditionsAwareDec
 
 // allowed is true if the action would be allowed, false otherwise.
 // allowed=true is mutually exclusive with denied=true and conditionalDecision != nil.
-func (d *SubjectAccessReviewStatusDieMut) Allowed() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &subjectAccessReviewStatusFields, 0)
+func (d *SubjectAccessReviewStatusDieMut) Allowed() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 0)
+	return v
 }
 
 // denied is optional. True if the action would be denied, otherwise false
 // If allowed is false, denied is false, and conditionalDecision is unset,
 // then the authorizer has no opinion on whether to authorize the action.
 // denied=true is mutually exclusive with allowed=true and conditionalDecision != nil.
-func (d *SubjectAccessReviewStatusDieMut) Denied() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &subjectAccessReviewStatusFields, 1)
+func (d *SubjectAccessReviewStatusDieMut) Denied() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 1)
+	return v
 }
 
 // reason is optional.  It indicates why a request was allowed or denied.
-func (d *SubjectAccessReviewStatusDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectAccessReviewStatusFields, 2)
+func (d *SubjectAccessReviewStatusDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 2)
+	return v
 }
 
 // evaluationError is an indication that some error occurred during the authorization check.
 // It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
-func (d *SubjectAccessReviewStatusDieMut) EvaluationError() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectAccessReviewStatusFields, 3)
+func (d *SubjectAccessReviewStatusDieMut) EvaluationError() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectAccessReviewStatusFields, 3)
+	return v
 }
 
 // conditionalDecision represents a conditional decision returned by the authorizer.
@@ -3511,15 +3639,19 @@ func (d *SubjectRulesReviewStatusDie) NonResourceRules() *NonResourceRuleItems {
 
 // incomplete is true when the rules returned by this call are incomplete. This is most commonly
 // encountered when an authorizer, such as an external authorizer, doesn't support rules evaluation.
-func (d *SubjectRulesReviewStatusDie) Incomplete() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &subjectRulesReviewStatusFields, 2)
+func (d *SubjectRulesReviewStatusDie) Incomplete() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectRulesReviewStatusFields, 2)
+	return v
 }
 
 // evaluationError can appear in combination with Rules. It indicates an error occurred during
 // rule evaluation, such as an authorizer that doesn't support rule evaluation, and that
 // ResourceRules and/or NonResourceRules may be incomplete.
-func (d *SubjectRulesReviewStatusDie) EvaluationError() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectRulesReviewStatusFields, 3)
+func (d *SubjectRulesReviewStatusDie) EvaluationError() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectRulesReviewStatusFields, 3)
+	return v
 }
 
 // resourceRules is the list of actions the subject is allowed to perform on resources.
@@ -3536,15 +3668,19 @@ func (d *SubjectRulesReviewStatusDieMut) NonResourceRules() *NonResourceRuleItem
 
 // incomplete is true when the rules returned by this call are incomplete. This is most commonly
 // encountered when an authorizer, such as an external authorizer, doesn't support rules evaluation.
-func (d *SubjectRulesReviewStatusDieMut) Incomplete() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &subjectRulesReviewStatusFields, 2)
+func (d *SubjectRulesReviewStatusDieMut) Incomplete() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectRulesReviewStatusFields, 2)
+	return v
 }
 
 // evaluationError can appear in combination with Rules. It indicates an error occurred during
 // rule evaluation, such as an authorizer that doesn't support rule evaluation, and that
 // ResourceRules and/or NonResourceRules may be incomplete.
-func (d *SubjectRulesReviewStatusDieMut) EvaluationError() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectRulesReviewStatusFields, 3)
+func (d *SubjectRulesReviewStatusDieMut) EvaluationError() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectRulesReviewStatusFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3638,27 +3774,35 @@ var unconditionalDecisionFields = diefields.Table{Of: (*UnconditionalDecision)(n
 }}
 
 // reason is optional. It indicates why a request was allowed or denied.
-func (d *UnconditionalDecisionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &unconditionalDecisionFields, 0)
+func (d *UnconditionalDecisionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &unconditionalDecisionFields, 0)
+	return v
 }
 
 // evaluationError is an indication that some error occurred during the authorization check.
 // It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
-func (d *UnconditionalDecisionDie) EvaluationError() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &unconditionalDecisionFields, 1)
+func (d *UnconditionalDecisionDie) EvaluationError() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &unconditionalDecisionFields, 1)
+	return v
 }
 
 // reason is optional. It indicates why a request was allowed or denied.
-func (d *UnconditionalDecisionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &unconditionalDecisionFields, 0)
+func (d *UnconditionalDecisionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &unconditionalDecisionFields, 0)
+	return v
 }
 
 // evaluationError is an indication that some error occurred during the authorization check.
 // It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
-func (d *UnconditionalDecisionDieMut) EvaluationError() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &unconditionalDecisionFields, 1)
+func (d *UnconditionalDecisionDieMut) EvaluationError() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &unconditionalDecisionFields, 1)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -3859,13 +4003,13 @@ func (l *ConditionsAwareDecisionTypeItems) Lookup() ([]ConditionsAwareDecisionTy
 }
 
 // At returns the handle of the element at index i.
-func (l *ConditionsAwareDecisionTypeItems) At(i int) diefields.Value[ConditionsAwareDecisionType] {
-	return diefields.ElemValueAt[ConditionsAwareDecisionType](&l.ListBase, i)
+func (l *ConditionsAwareDecisionTypeItems) At(i int) *ConditionsAwareDecisionTypeValue {
+	return &ConditionsAwareDecisionTypeValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ConditionsAwareDecisionTypeItems) All() iter.Seq2[int, diefields.Value[ConditionsAwareDecisionType]] {
-	return func(yield func(int, diefields.Value[ConditionsAwareDecisionType]) bool) {
+func (l *ConditionsAwareDecisionTypeItems) All() iter.Seq2[int, *ConditionsAwareDecisionTypeValue] {
+	return func(yield func(int, *ConditionsAwareDecisionTypeValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -3895,13 +4039,13 @@ func (l *ConditionsAwareDecisionTypeItemsMut) Lookup() ([]ConditionsAwareDecisio
 }
 
 // At returns the handle of the element at index i.
-func (l *ConditionsAwareDecisionTypeItemsMut) At(i int) diefields.ValueMut[ConditionsAwareDecisionType] {
-	return diefields.ElemValueMutAt[ConditionsAwareDecisionType](&l.ListBase, i)
+func (l *ConditionsAwareDecisionTypeItemsMut) At(i int) *ConditionsAwareDecisionTypeValueMut {
+	return &ConditionsAwareDecisionTypeValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ConditionsAwareDecisionTypeItemsMut) All() iter.Seq2[int, diefields.ValueMut[ConditionsAwareDecisionType]] {
-	return func(yield func(int, diefields.ValueMut[ConditionsAwareDecisionType]) bool) {
+func (l *ConditionsAwareDecisionTypeItemsMut) All() iter.Seq2[int, *ConditionsAwareDecisionTypeValueMut] {
+	return func(yield func(int, *ConditionsAwareDecisionTypeValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -4496,6 +4640,61 @@ func (l *ResourceRuleItemsMut) AppendValue(items ...ResourceRule) {
 // absent, as intent.
 func (l *ResourceRuleItemsMut) Replace(src diebase.LocatedAs[[]ResourceRule]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionsAwareDecisionTypeValue is the handle of a leaf of type ConditionsAwareDecisionType of an immutable die: see
+// [diefields.Value].
+type ConditionsAwareDecisionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionsAwareDecisionTypeValue) DieValue(*ConditionsAwareDecisionType) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionsAwareDecisionTypeValue) Get() ConditionsAwareDecisionType {
+	return diefields.ReadValue(&v.ValueBase).(ConditionsAwareDecisionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionsAwareDecisionTypeValue) Lookup() (ConditionsAwareDecisionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionsAwareDecisionTypeValueMut is the handle of a leaf of type ConditionsAwareDecisionType of a mutable die: see
+// [diefields.ValueMut].
+type ConditionsAwareDecisionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionsAwareDecisionTypeValueMut) DieValue(*ConditionsAwareDecisionType) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionsAwareDecisionTypeValueMut) Get() ConditionsAwareDecisionType {
+	return diefields.ReadValue(&v.ValueBase).(ConditionsAwareDecisionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionsAwareDecisionTypeValueMut) Lookup() (ConditionsAwareDecisionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionsAwareDecisionTypeValueMut) DieReadOnly() *ConditionsAwareDecisionTypeValue {
+	return &ConditionsAwareDecisionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionsAwareDecisionTypeValueMut) Set(x ConditionsAwareDecisionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionsAwareDecisionTypeValueMut) Replace(src diebase.LocatedAs[ConditionsAwareDecisionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

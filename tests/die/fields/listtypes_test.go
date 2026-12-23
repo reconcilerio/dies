@@ -33,8 +33,8 @@ var (
 	_ die.ListMap[corev1.ContainerPort, *diecorev1.ContainerPortDie, diecorev1.ContainerPortKey]    = (*diecorev1.ContainerPortListMap)(nil)
 	_ fields.List[corev1.Toleration, *diecorev1.TolerationDie]                                      = (*diecorev1.TolerationItems)(nil)
 	_ fields.ListMut[corev1.Toleration, *diecorev1.TolerationDieMut]                                = (*diecorev1.TolerationItemsMut)(nil)
-	_ fields.List[string, fields.Value[string]]                                                     = (*fields.StringItems)(nil)
-	_ fields.ListMut[string, fields.ValueMut[string]]                                               = (*fields.StringItemsMut)(nil)
+	_ fields.List[string, *fields.StringValue]                                                      = (*fields.StringItems)(nil)
+	_ fields.ListMut[string, *fields.StringValueMut]                                                = (*fields.StringItemsMut)(nil)
 )
 
 // keysOf and countOf are generic code that takes any package's lists.

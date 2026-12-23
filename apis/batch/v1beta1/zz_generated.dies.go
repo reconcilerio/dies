@@ -253,16 +253,20 @@ var cronJobFields = diefields.Table{Of: (*CronJob)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CronJobDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cronJobFields, 0)
+func (d *CronJobDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CronJobDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cronJobFields, 1)
+func (d *CronJobDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -288,16 +292,20 @@ func (d *CronJobDie) Status() *CronJobStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CronJobDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cronJobFields, 0)
+func (d *CronJobDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CronJobDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cronJobFields, 1)
+func (d *CronJobDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -429,8 +437,10 @@ var cronJobSpecFields = diefields.Table{Of: (*CronJobSpec)(nil), Annotated: &ann
 }}
 
 // schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
-func (d *CronJobSpecDie) Schedule() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cronJobSpecFields, 0)
+func (d *CronJobSpecDie) Schedule() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 0)
+	return v
 }
 
 // timeZone is the time zone name for the given schedule, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
@@ -442,14 +452,18 @@ func (d *CronJobSpecDie) Schedule() diefields.Value[string] {
 // configuration, the controller will stop creating new new Jobs and will create a system event with the
 // reason UnknownTimeZone.
 // More information can be found in https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones
-func (d *CronJobSpecDie) TimeZone() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &cronJobSpecFields, 1)
+func (d *CronJobSpecDie) TimeZone() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 1)
+	return v
 }
 
 // startingDeadlineSeconds is the optional deadline in seconds for starting the job if it misses scheduled
 // time for any reason.  Missed jobs executions will be counted as failed ones.
-func (d *CronJobSpecDie) StartingDeadlineSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &cronJobSpecFields, 2)
+func (d *CronJobSpecDie) StartingDeadlineSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 2)
+	return v
 }
 
 // concurrencyPolicy specifies how to treat concurrent executions of a Job.
@@ -458,14 +472,18 @@ func (d *CronJobSpecDie) StartingDeadlineSeconds() diefields.Optional[int64] {
 // - "Allow" (default): allows CronJobs to run concurrently;
 // - "Forbid": forbids concurrent runs, skipping next run if previous run hasn't finished yet;
 // - "Replace": cancels currently running job and replaces it with a new one
-func (d *CronJobSpecDie) ConcurrencyPolicy() diefields.Value[ConcurrencyPolicy] {
-	return diefields.ValueOf[ConcurrencyPolicy](d, &cronJobSpecFields, 3)
+func (d *CronJobSpecDie) ConcurrencyPolicy() *ConcurrencyPolicyValue {
+	v := new(ConcurrencyPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 3)
+	return v
 }
 
 // suspend is a flag that tells the controller to suspend subsequent executions, it does
 // not apply to already started executions.  Defaults to false.
-func (d *CronJobSpecDie) Suspend() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &cronJobSpecFields, 4)
+func (d *CronJobSpecDie) Suspend() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 4)
+	return v
 }
 
 // jobTemplate specifies the job that will be created when executing a CronJob.
@@ -476,20 +494,26 @@ func (d *CronJobSpecDie) JobTemplate() *JobTemplateSpecDie {
 // successfulJobsHistoryLimit is the number of successful finished jobs to retain.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 3.
-func (d *CronJobSpecDie) SuccessfulJobsHistoryLimit() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &cronJobSpecFields, 6)
+func (d *CronJobSpecDie) SuccessfulJobsHistoryLimit() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 6)
+	return v
 }
 
 // failedJobsHistoryLimit is the number of failed finished jobs to retain.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 1.
-func (d *CronJobSpecDie) FailedJobsHistoryLimit() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &cronJobSpecFields, 7)
+func (d *CronJobSpecDie) FailedJobsHistoryLimit() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 7)
+	return v
 }
 
 // schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
-func (d *CronJobSpecDieMut) Schedule() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cronJobSpecFields, 0)
+func (d *CronJobSpecDieMut) Schedule() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 0)
+	return v
 }
 
 // timeZone is the time zone name for the given schedule, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
@@ -501,14 +525,18 @@ func (d *CronJobSpecDieMut) Schedule() diefields.ValueMut[string] {
 // configuration, the controller will stop creating new new Jobs and will create a system event with the
 // reason UnknownTimeZone.
 // More information can be found in https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones
-func (d *CronJobSpecDieMut) TimeZone() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &cronJobSpecFields, 1)
+func (d *CronJobSpecDieMut) TimeZone() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 1)
+	return v
 }
 
 // startingDeadlineSeconds is the optional deadline in seconds for starting the job if it misses scheduled
 // time for any reason.  Missed jobs executions will be counted as failed ones.
-func (d *CronJobSpecDieMut) StartingDeadlineSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &cronJobSpecFields, 2)
+func (d *CronJobSpecDieMut) StartingDeadlineSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 2)
+	return v
 }
 
 // concurrencyPolicy specifies how to treat concurrent executions of a Job.
@@ -517,14 +545,18 @@ func (d *CronJobSpecDieMut) StartingDeadlineSeconds() diefields.OptionalMut[int6
 // - "Allow" (default): allows CronJobs to run concurrently;
 // - "Forbid": forbids concurrent runs, skipping next run if previous run hasn't finished yet;
 // - "Replace": cancels currently running job and replaces it with a new one
-func (d *CronJobSpecDieMut) ConcurrencyPolicy() diefields.ValueMut[ConcurrencyPolicy] {
-	return diefields.ValueMutOf[ConcurrencyPolicy](d, &cronJobSpecFields, 3)
+func (d *CronJobSpecDieMut) ConcurrencyPolicy() *ConcurrencyPolicyValueMut {
+	v := new(ConcurrencyPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 3)
+	return v
 }
 
 // suspend is a flag that tells the controller to suspend subsequent executions, it does
 // not apply to already started executions.  Defaults to false.
-func (d *CronJobSpecDieMut) Suspend() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &cronJobSpecFields, 4)
+func (d *CronJobSpecDieMut) Suspend() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 4)
+	return v
 }
 
 // jobTemplate specifies the job that will be created when executing a CronJob.
@@ -535,15 +567,19 @@ func (d *CronJobSpecDieMut) JobTemplate() *JobTemplateSpecDieMut {
 // successfulJobsHistoryLimit is the number of successful finished jobs to retain.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 3.
-func (d *CronJobSpecDieMut) SuccessfulJobsHistoryLimit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &cronJobSpecFields, 6)
+func (d *CronJobSpecDieMut) SuccessfulJobsHistoryLimit() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 6)
+	return v
 }
 
 // failedJobsHistoryLimit is the number of failed finished jobs to retain.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 1.
-func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &cronJobSpecFields, 7)
+func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 7)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -635,13 +671,17 @@ func (d *CronJobStatusDie) Active() *ObjectReferenceItems {
 }
 
 // Information when was the last time the job was successfully scheduled.
-func (d *CronJobStatusDie) LastScheduleTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &cronJobStatusFields, 1)
+func (d *CronJobStatusDie) LastScheduleTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 1)
+	return v
 }
 
 // Information when was the last time the job successfully completed.
-func (d *CronJobStatusDie) LastSuccessfulTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &cronJobStatusFields, 2)
+func (d *CronJobStatusDie) LastSuccessfulTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 2)
+	return v
 }
 
 // A list of pointers to currently running jobs.
@@ -650,13 +690,17 @@ func (d *CronJobStatusDieMut) Active() *ObjectReferenceItemsMut {
 }
 
 // Information when was the last time the job was successfully scheduled.
-func (d *CronJobStatusDieMut) LastScheduleTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &cronJobStatusFields, 1)
+func (d *CronJobStatusDieMut) LastScheduleTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 1)
+	return v
 }
 
 // Information when was the last time the job successfully completed.
-func (d *CronJobStatusDieMut) LastSuccessfulTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &cronJobStatusFields, 2)
+func (d *CronJobStatusDieMut) LastSuccessfulTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -911,6 +955,55 @@ func (l *ObjectReferenceItemsMut) AppendValue(items ...diecorev1.ObjectReference
 // absent, as intent.
 func (l *ObjectReferenceItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.ObjectReference]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConcurrencyPolicyValue is the handle of a leaf of type ConcurrencyPolicy of an immutable die: see
+// [diefields.Value].
+type ConcurrencyPolicyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConcurrencyPolicyValue) DieValue(*ConcurrencyPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *ConcurrencyPolicyValue) Get() ConcurrencyPolicy {
+	return diefields.ReadValue(&v.ValueBase).(ConcurrencyPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConcurrencyPolicyValue) Lookup() (ConcurrencyPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConcurrencyPolicyValueMut is the handle of a leaf of type ConcurrencyPolicy of a mutable die: see
+// [diefields.ValueMut].
+type ConcurrencyPolicyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConcurrencyPolicyValueMut) DieValue(*ConcurrencyPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *ConcurrencyPolicyValueMut) Get() ConcurrencyPolicy {
+	return diefields.ReadValue(&v.ValueBase).(ConcurrencyPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConcurrencyPolicyValueMut) Lookup() (ConcurrencyPolicy, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConcurrencyPolicyValueMut) DieReadOnly() *ConcurrencyPolicyValue {
+	return &ConcurrencyPolicyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConcurrencyPolicyValueMut) Set(x ConcurrencyPolicy) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConcurrencyPolicyValueMut) Replace(src diebase.LocatedAs[ConcurrencyPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

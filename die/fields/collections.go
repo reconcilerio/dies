@@ -79,15 +79,15 @@ func (m *Map[K, V]) At(k K) V {
 //			errs = append(errs, validation.Invalid(d.Metadata().Labels().Entry(k), "must be a valid label value"))
 //		}
 //	}
-func (m *Map[K, V]) Entry(k K) Value[V] {
-	return Value[V]{m.entryLeaf(k)}
+func (m *Map[K, V]) Entry(k K) *AnyValue[V] {
+	return &AnyValue[V]{ValueBase{m.entryLeaf(k)}}
 }
 
 // Entry returns the mutable handle of the value for key k, whether or not
 // the map has it, as [Map.Entry] does: its Set sets the key, and its Clear
 // removes it.
-func (m *MapMut[K, V]) Entry(k K) ValueMut[V] {
-	return ValueMut[V]{Value[V]{m.entryLeaf(k)}}
+func (m *MapMut[K, V]) Entry(k K) *AnyValueMut[V] {
+	return anyValueMut[V](m.entryLeaf(k))
 }
 
 func (m *Map[K, V]) entryLeaf(k K) leaf {

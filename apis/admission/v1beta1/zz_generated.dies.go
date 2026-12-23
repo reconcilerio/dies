@@ -133,8 +133,10 @@ var admissionRequestFields = diefields.Table{Of: (*AdmissionRequest)(nil), Annot
 // otherwise identical (parallel requests, requests when earlier requests did not modify etc)
 // The UID is meant to track the round trip (request/response) between the KAS and the WebHook, not the user request.
 // It is suitable for correlating log entries between the webhook and apiserver, for either auditing or debugging.
-func (d *AdmissionRequestDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf[types.UID](d, &admissionRequestFields, 0)
+func (d *AdmissionRequestDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 0)
+	return v
 }
 
 // kind is the fully-qualified type of object being submitted (for example, v1.Pod or autoscaling.v1.Scale)
@@ -148,8 +150,10 @@ func (d *AdmissionRequestDie) Resource() *diemetav1.GroupVersionResourceDie {
 }
 
 // subResource is the subresource being requested, if any (for example, "status" or "scale")
-func (d *AdmissionRequestDie) SubResource() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &admissionRequestFields, 3)
+func (d *AdmissionRequestDie) SubResource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 3)
+	return v
 }
 
 // requestKind is the fully-qualified type of the original API request (for example, v1.Pod or autoscaling.v1.Scale).
@@ -183,25 +187,33 @@ func (d *AdmissionRequestDie) RequestResource() *diemetav1.GroupVersionResourceD
 // requestSubResource is the name of the subresource of the original API request, if any (for example, "status" or "scale")
 // If this is specified and differs from the value in "subResource", an equivalent match and conversion was performed.
 // See documentation for the "matchPolicy" field in the webhook configuration type.
-func (d *AdmissionRequestDie) RequestSubResource() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &admissionRequestFields, 6)
+func (d *AdmissionRequestDie) RequestSubResource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 6)
+	return v
 }
 
 // name is the name of the object as presented in the request.  On a CREATE operation, the client may omit name and
 // rely on the server to generate the name.  If that is the case, this field will contain an empty string.
-func (d *AdmissionRequestDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &admissionRequestFields, 7)
+func (d *AdmissionRequestDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 7)
+	return v
 }
 
 // namespace is the namespace associated with the request (if any).
-func (d *AdmissionRequestDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &admissionRequestFields, 8)
+func (d *AdmissionRequestDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 8)
+	return v
 }
 
 // operation is the operation being performed. This may be different than the operation
 // requested. e.g. a patch can result in either a CREATE or UPDATE Operation.
-func (d *AdmissionRequestDie) Operation() diefields.Value[Operation] {
-	return diefields.ValueOf[Operation](d, &admissionRequestFields, 9)
+func (d *AdmissionRequestDie) Operation() *OperationValue {
+	v := new(OperationValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 9)
+	return v
 }
 
 // userInfo is information about the requesting user
@@ -210,19 +222,25 @@ func (d *AdmissionRequestDie) UserInfo() *dieauthenticationv1.UserInfoDie {
 }
 
 // object is the object from the incoming request.
-func (d *AdmissionRequestDie) Object() diefields.Value[runtime.RawExtension] {
-	return diefields.ValueOf[runtime.RawExtension](d, &admissionRequestFields, 11)
+func (d *AdmissionRequestDie) Object() *diefields.RawExtensionValue {
+	v := new(diefields.RawExtensionValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 11)
+	return v
 }
 
 // oldObject is the existing object. Only populated for DELETE and UPDATE requests.
-func (d *AdmissionRequestDie) OldObject() diefields.Value[runtime.RawExtension] {
-	return diefields.ValueOf[runtime.RawExtension](d, &admissionRequestFields, 12)
+func (d *AdmissionRequestDie) OldObject() *diefields.RawExtensionValue {
+	v := new(diefields.RawExtensionValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 12)
+	return v
 }
 
 // dryRun indicates that modifications will definitely not be persisted for this request.
 // Defaults to false.
-func (d *AdmissionRequestDie) DryRun() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &admissionRequestFields, 13)
+func (d *AdmissionRequestDie) DryRun() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 13)
+	return v
 }
 
 // options is the operation option structure of the operation being performed.
@@ -230,16 +248,20 @@ func (d *AdmissionRequestDie) DryRun() diefields.Optional[bool] {
 // different than the options the caller provided. e.g. for a patch request the performed
 // Operation might be a CREATE, in which case the Options will a
 // `meta.k8s.io/v1.CreateOptions` even though the caller provided `meta.k8s.io/v1.PatchOptions`.
-func (d *AdmissionRequestDie) Options() diefields.Value[runtime.RawExtension] {
-	return diefields.ValueOf[runtime.RawExtension](d, &admissionRequestFields, 14)
+func (d *AdmissionRequestDie) Options() *diefields.RawExtensionValue {
+	v := new(diefields.RawExtensionValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 14)
+	return v
 }
 
 // uid is an identifier for the individual request/response. It allows us to distinguish instances of requests which are
 // otherwise identical (parallel requests, requests when earlier requests did not modify etc)
 // The UID is meant to track the round trip (request/response) between the KAS and the WebHook, not the user request.
 // It is suitable for correlating log entries between the webhook and apiserver, for either auditing or debugging.
-func (d *AdmissionRequestDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf[types.UID](d, &admissionRequestFields, 0)
+func (d *AdmissionRequestDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 0)
+	return v
 }
 
 // kind is the fully-qualified type of object being submitted (for example, v1.Pod or autoscaling.v1.Scale)
@@ -253,8 +275,10 @@ func (d *AdmissionRequestDieMut) Resource() *diemetav1.GroupVersionResourceDieMu
 }
 
 // subResource is the subresource being requested, if any (for example, "status" or "scale")
-func (d *AdmissionRequestDieMut) SubResource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &admissionRequestFields, 3)
+func (d *AdmissionRequestDieMut) SubResource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 3)
+	return v
 }
 
 // requestKind is the fully-qualified type of the original API request (for example, v1.Pod or autoscaling.v1.Scale).
@@ -288,25 +312,33 @@ func (d *AdmissionRequestDieMut) RequestResource() *diemetav1.GroupVersionResour
 // requestSubResource is the name of the subresource of the original API request, if any (for example, "status" or "scale")
 // If this is specified and differs from the value in "subResource", an equivalent match and conversion was performed.
 // See documentation for the "matchPolicy" field in the webhook configuration type.
-func (d *AdmissionRequestDieMut) RequestSubResource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &admissionRequestFields, 6)
+func (d *AdmissionRequestDieMut) RequestSubResource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 6)
+	return v
 }
 
 // name is the name of the object as presented in the request.  On a CREATE operation, the client may omit name and
 // rely on the server to generate the name.  If that is the case, this field will contain an empty string.
-func (d *AdmissionRequestDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &admissionRequestFields, 7)
+func (d *AdmissionRequestDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 7)
+	return v
 }
 
 // namespace is the namespace associated with the request (if any).
-func (d *AdmissionRequestDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &admissionRequestFields, 8)
+func (d *AdmissionRequestDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 8)
+	return v
 }
 
 // operation is the operation being performed. This may be different than the operation
 // requested. e.g. a patch can result in either a CREATE or UPDATE Operation.
-func (d *AdmissionRequestDieMut) Operation() diefields.ValueMut[Operation] {
-	return diefields.ValueMutOf[Operation](d, &admissionRequestFields, 9)
+func (d *AdmissionRequestDieMut) Operation() *OperationValueMut {
+	v := new(OperationValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 9)
+	return v
 }
 
 // userInfo is information about the requesting user
@@ -315,19 +347,25 @@ func (d *AdmissionRequestDieMut) UserInfo() *dieauthenticationv1.UserInfoDieMut 
 }
 
 // object is the object from the incoming request.
-func (d *AdmissionRequestDieMut) Object() diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ValueMutOf[runtime.RawExtension](d, &admissionRequestFields, 11)
+func (d *AdmissionRequestDieMut) Object() *diefields.RawExtensionValueMut {
+	v := new(diefields.RawExtensionValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 11)
+	return v
 }
 
 // oldObject is the existing object. Only populated for DELETE and UPDATE requests.
-func (d *AdmissionRequestDieMut) OldObject() diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ValueMutOf[runtime.RawExtension](d, &admissionRequestFields, 12)
+func (d *AdmissionRequestDieMut) OldObject() *diefields.RawExtensionValueMut {
+	v := new(diefields.RawExtensionValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 12)
+	return v
 }
 
 // dryRun indicates that modifications will definitely not be persisted for this request.
 // Defaults to false.
-func (d *AdmissionRequestDieMut) DryRun() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &admissionRequestFields, 13)
+func (d *AdmissionRequestDieMut) DryRun() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 13)
+	return v
 }
 
 // options is the operation option structure of the operation being performed.
@@ -335,8 +373,10 @@ func (d *AdmissionRequestDieMut) DryRun() diefields.OptionalMut[bool] {
 // different than the options the caller provided. e.g. for a patch request the performed
 // Operation might be a CREATE, in which case the Options will a
 // `meta.k8s.io/v1.CreateOptions` even though the caller provided `meta.k8s.io/v1.PatchOptions`.
-func (d *AdmissionRequestDieMut) Options() diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ValueMutOf[runtime.RawExtension](d, &admissionRequestFields, 14)
+func (d *AdmissionRequestDieMut) Options() *diefields.RawExtensionValueMut {
+	v := new(diefields.RawExtensionValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionRequestFields, 14)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -428,13 +468,17 @@ var admissionResponseFields = diefields.Table{Of: (*AdmissionResponse)(nil), Ann
 
 // uid is an identifier for the individual request/response.
 // This should be copied over from the corresponding AdmissionRequest.
-func (d *AdmissionResponseDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf[types.UID](d, &admissionResponseFields, 0)
+func (d *AdmissionResponseDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionResponseFields, 0)
+	return v
 }
 
 // allowed indicates whether or not the admission request was permitted.
-func (d *AdmissionResponseDie) Allowed() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &admissionResponseFields, 1)
+func (d *AdmissionResponseDie) Allowed() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionResponseFields, 1)
+	return v
 }
 
 // status is the result contains extra details into why an admission request was denied.
@@ -444,13 +488,17 @@ func (d *AdmissionResponseDie) Result() *diemetav1.StatusDie {
 }
 
 // patch is the patch body. Currently we only support "JSONPatch" which implements RFC 6902.
-func (d *AdmissionResponseDie) Patch() diefields.Value[[]byte] {
-	return diefields.ValueOf[[]byte](d, &admissionResponseFields, 3)
+func (d *AdmissionResponseDie) Patch() *diefields.ByteSliceValue {
+	v := new(diefields.ByteSliceValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionResponseFields, 3)
+	return v
 }
 
 // patchType is the type of Patch. Currently we only allow "JSONPatch".
-func (d *AdmissionResponseDie) PatchType() diefields.Optional[PatchType] {
-	return diefields.OptionalOf[PatchType](d, &admissionResponseFields, 4)
+func (d *AdmissionResponseDie) PatchType() *PatchTypeOptional {
+	v := new(PatchTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &admissionResponseFields, 4)
+	return v
 }
 
 // auditAnnotations is an unstructured key value map set by remote admission controller (e.g. error=image-blacklisted).
@@ -471,13 +519,17 @@ func (d *AdmissionResponseDie) Warnings() *diefields.StringItems {
 
 // uid is an identifier for the individual request/response.
 // This should be copied over from the corresponding AdmissionRequest.
-func (d *AdmissionResponseDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf[types.UID](d, &admissionResponseFields, 0)
+func (d *AdmissionResponseDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionResponseFields, 0)
+	return v
 }
 
 // allowed indicates whether or not the admission request was permitted.
-func (d *AdmissionResponseDieMut) Allowed() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &admissionResponseFields, 1)
+func (d *AdmissionResponseDieMut) Allowed() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionResponseFields, 1)
+	return v
 }
 
 // status is the result contains extra details into why an admission request was denied.
@@ -487,13 +539,17 @@ func (d *AdmissionResponseDieMut) Result() *diemetav1.StatusDieMut {
 }
 
 // patch is the patch body. Currently we only support "JSONPatch" which implements RFC 6902.
-func (d *AdmissionResponseDieMut) Patch() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf[[]byte](d, &admissionResponseFields, 3)
+func (d *AdmissionResponseDieMut) Patch() *diefields.ByteSliceValueMut {
+	v := new(diefields.ByteSliceValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionResponseFields, 3)
+	return v
 }
 
 // patchType is the type of Patch. Currently we only allow "JSONPatch".
-func (d *AdmissionResponseDieMut) PatchType() diefields.OptionalMut[PatchType] {
-	return diefields.OptionalMutOf[PatchType](d, &admissionResponseFields, 4)
+func (d *AdmissionResponseDieMut) PatchType() *PatchTypeOptionalMut {
+	v := new(PatchTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionResponseFields, 4)
+	return v
 }
 
 // auditAnnotations is an unstructured key value map set by remote admission controller (e.g. error=image-blacklisted).
@@ -613,16 +669,20 @@ var admissionReviewFields = diefields.Table{Of: (*AdmissionReview)(nil), Annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AdmissionReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &admissionReviewFields, 0)
+func (d *AdmissionReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AdmissionReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &admissionReviewFields, 1)
+func (d *AdmissionReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &admissionReviewFields, 1)
+	return v
 }
 
 // request describes the attributes for the admission request.
@@ -640,16 +700,20 @@ func (d *AdmissionReviewDie) Response() *AdmissionResponseDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AdmissionReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &admissionReviewFields, 0)
+func (d *AdmissionReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AdmissionReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &admissionReviewFields, 1)
+func (d *AdmissionReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &admissionReviewFields, 1)
+	return v
 }
 
 // request describes the attributes for the admission request.
@@ -693,6 +757,114 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// OperationValue is the handle of a leaf of type Operation of an immutable die: see
+// [diefields.Value].
+type OperationValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*OperationValue) DieValue(*Operation) {}
+
+// Get returns a copy of the current value.
+func (v *OperationValue) Get() Operation { return diefields.ReadValue(&v.ValueBase).(Operation) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *OperationValue) Lookup() (Operation, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// OperationValueMut is the handle of a leaf of type Operation of a mutable die: see
+// [diefields.ValueMut].
+type OperationValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*OperationValueMut) DieValue(*Operation) {}
+
+// Get returns a copy of the current value.
+func (v *OperationValueMut) Get() Operation { return diefields.ReadValue(&v.ValueBase).(Operation) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *OperationValueMut) Lookup() (Operation, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *OperationValueMut) DieReadOnly() *OperationValue {
+	return &OperationValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *OperationValueMut) Set(x Operation) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *OperationValueMut) Replace(src diebase.LocatedAs[Operation]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PatchTypeOptional is the handle of a pointer leaf of type PatchType of an immutable die: see
+// [diefields.Optional].
+type PatchTypeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PatchTypeOptional) DieValue(**PatchType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PatchTypeOptional) Get() (x PatchType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PatchTypeOptional) Ptr() *PatchType { return diefields.ReadValue(&v.ValueBase).(*PatchType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PatchTypeOptional) Lookup() (PatchType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PatchTypeOptionalMut is the handle of a pointer leaf of type PatchType of a mutable die: see
+// [diefields.OptionalMut].
+type PatchTypeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PatchTypeOptionalMut) DieValue(**PatchType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PatchTypeOptionalMut) Get() (x PatchType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PatchTypeOptionalMut) Ptr() *PatchType {
+	return diefields.ReadValue(&v.ValueBase).(*PatchType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PatchTypeOptionalMut) Lookup() (PatchType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PatchTypeOptionalMut) DieReadOnly() *PatchTypeOptional {
+	return &PatchTypeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PatchTypeOptionalMut) Set(x PatchType) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PatchTypeOptionalMut) Replace(src diebase.LocatedAs[*PatchType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

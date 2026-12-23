@@ -202,16 +202,20 @@ var versionSelectionSemverFields = diefields.Table{Of: (*VersionSelectionSemver)
 	{Wire: "prereleases", Kind: diefields.Struct, Die: (*VersionSelectionSemverPrereleasesDie)(nil), DieMut: (*VersionSelectionSemverPrereleasesDieMut)(nil)},
 }}
 
-func (d *VersionSelectionSemverDie) Constraints() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &versionSelectionSemverFields, 0)
+func (d *VersionSelectionSemverDie) Constraints() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &versionSelectionSemverFields, 0)
+	return v
 }
 
 func (d *VersionSelectionSemverDie) Prereleases() *VersionSelectionSemverPrereleasesDie {
 	return diefields.Child(d, &versionSelectionSemverFields, 1).(*VersionSelectionSemverPrereleasesDie)
 }
 
-func (d *VersionSelectionSemverDieMut) Constraints() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &versionSelectionSemverFields, 0)
+func (d *VersionSelectionSemverDieMut) Constraints() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &versionSelectionSemverFields, 0)
+	return v
 }
 
 func (d *VersionSelectionSemverDieMut) Prereleases() *VersionSelectionSemverPrereleasesDieMut {

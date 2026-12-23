@@ -32,7 +32,7 @@ import (
 	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
-func minReady(m *dieappsv1.DeploymentDieMut) fields.ValueMut[int32] {
+func minReady(m *dieappsv1.DeploymentDieMut) *fields.Int32ValueMut {
 	return m.Spec().MinReadySeconds()
 }
 
@@ -45,7 +45,7 @@ func annotations(m *dieappsv1.DeploymentDieMut) *fields.MapMut[string, string] {
 }
 
 // show formats a change of an int32 as {before after had has}.
-func show(c die.Change[fields.Value[int32]]) string {
+func show(c die.Change[*fields.Int32Value]) string {
 	return fmt.Sprintf("{%d %d %t %t}", c.Before.Get(), c.After.Get(), c.Before.Has(), c.After.Has())
 }
 
@@ -57,7 +57,7 @@ func root(l die.Located) *dieappsv1.DeploymentDieMut {
 func TestObserverIsCalledWithTheChange(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	var changes []string
-	die.ObserveAt(d, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
+	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		changes = append(changes, show(c))
 		// the handle is of the die as the mutation left it
 		if r.Get() != c.After.Get() {
@@ -81,7 +81,7 @@ func TestObserverIsCalledWithTheChange(t *testing.T) {
 func TestObserversCascade(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	// minReadySeconds -> a label -> an annotation
-	die.ObserveAt(d, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
+	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		root(r).Metadata().Labels().Set("size", fmt.Sprint(c.After.Get()))
 	})
 	die.ObserveAt(d, labels, func(l *fields.MapMut[string, string], c die.Change[*fields.Map[string, string]]) {
@@ -99,7 +99,7 @@ func TestObserversSettle(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	calls := 0
 	// minReadySeconds are rounded up to an even number
-	die.ObserveAt(d, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
+	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		calls++
 		if c.After.Get()%2 == 1 {
 			r.Set(c.After.Get() + 1)
@@ -133,7 +133,7 @@ func TestObserversOfAnImmutableDie(t *testing.T) {
 	calls := 0
 	blank := dieappsv1.DeploymentBlank
 	observed := blank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		die.ObserveAt(m, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
+		die.ObserveAt(m, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 			calls++
 			root(r).Metadata().Labels().Set("size", fmt.Sprint(c.After.Get()))
 		})
@@ -173,11 +173,11 @@ func TestObserversOfAnImmutableDie(t *testing.T) {
 func TestObserversOfACopyOfAChild(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	paused := 0
-	die.ObserveAt(d.Spec(), func(m *dieappsv1.DeploymentSpecDieMut) fields.ValueMut[bool] { return m.Paused() },
-		func(p fields.ValueMut[bool], c die.Change[fields.Value[bool]]) {
+	die.ObserveAt(d.Spec(), func(m *dieappsv1.DeploymentSpecDieMut) *fields.BoolValueMut { return m.Paused() },
+		func(p *fields.BoolValueMut, c die.Change[*fields.BoolValue]) {
 			paused++
 		})
-	die.ObserveAt(d, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
+	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		t.Error("the deployment's observer is called within a copy of its spec")
 	})
 
@@ -200,7 +200,7 @@ func TestObserversOfACopyOfAChild(t *testing.T) {
 func changesOf(t *testing.T, d *dieappsv1.DeploymentDieMut, fail int32) *[]string {
 	t.Helper()
 	var changes []string
-	die.ObserveAt(d, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
+	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		if c.After.Get() == fail {
 			panic(fmt.Errorf("%d is refused", fail))
 		}
@@ -237,7 +237,7 @@ func TestStampAtomicNotifiesAfterEachFunc(t *testing.T) {
 // written.
 func TestStampAtomicObserversWriteImmediately(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
-	die.ObserveAt(d, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
+	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		m := root(r)
 		m.Metadata().Labels().Set("min-ready", fmt.Sprint(c.After.Get()))
 		// the label's observer has run
@@ -374,7 +374,7 @@ func TestStampAtomicNests(t *testing.T) {
 func TestStampAtomicOfAnImmutableDie(t *testing.T) {
 	calls := 0
 	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		die.ObserveAt(m, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
+		die.ObserveAt(m, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 			calls++
 		})
 	})
@@ -610,7 +610,7 @@ func TestObservers(t *testing.T) {
 		t.Fatalf("observers %v, want none", got)
 	}
 	var running []bool
-	die.ObserveAt(d, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
+	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		for _, o := range die.Observers(r.DieRoot()) {
 			running = append(running, o.Running)
 		}

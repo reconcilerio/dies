@@ -309,16 +309,20 @@ var storageVersionMigrationFields = diefields.Table{Of: (*StorageVersionMigratio
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageVersionMigrationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageVersionMigrationFields, 0)
+func (d *StorageVersionMigrationDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageVersionMigrationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageVersionMigrationFields, 1)
+func (d *StorageVersionMigrationDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -342,16 +346,20 @@ func (d *StorageVersionMigrationDie) Status() *StorageVersionMigrationStatusDie 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageVersionMigrationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageVersionMigrationFields, 0)
+func (d *StorageVersionMigrationDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageVersionMigrationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageVersionMigrationFields, 1)
+func (d *StorageVersionMigrationDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -595,8 +603,10 @@ func (d *StorageVersionMigrationStatusDie) Conditions() *diemetav1.ConditionList
 // resourceVersion is the resource version to compare with the GC cache for performing the migration.
 // This is the current resource version of given group, version and resource when
 // kube-controller-manager first observes this StorageVersionMigration resource.
-func (d *StorageVersionMigrationStatusDie) ResourceVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageVersionMigrationStatusFields, 1)
+func (d *StorageVersionMigrationStatusDie) ResourceVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationStatusFields, 1)
+	return v
 }
 
 // conditions is the latest available observations of the migration's current state.
@@ -607,8 +617,10 @@ func (d *StorageVersionMigrationStatusDieMut) Conditions() *diemetav1.ConditionL
 // resourceVersion is the resource version to compare with the GC cache for performing the migration.
 // This is the current resource version of given group, version and resource when
 // kube-controller-manager first observes this StorageVersionMigration resource.
-func (d *StorageVersionMigrationStatusDieMut) ResourceVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageVersionMigrationStatusFields, 1)
+func (d *StorageVersionMigrationStatusDieMut) ResourceVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationStatusFields, 1)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

@@ -140,8 +140,10 @@ var aWSElasticBlockStoreVolumeSourceFields = diefields.Table{Of: (*AWSElasticBlo
 
 // volumeID is unique ID of the persistent disk resource in AWS (Amazon EBS volume).
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
-func (d *AWSElasticBlockStoreVolumeSourceDie) VolumeID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aWSElasticBlockStoreVolumeSourceFields, 0)
+func (d *AWSElasticBlockStoreVolumeSourceDie) VolumeID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aWSElasticBlockStoreVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the filesystem type of the volume that you want to mount.
@@ -149,28 +151,36 @@ func (d *AWSElasticBlockStoreVolumeSourceDie) VolumeID() diefields.Value[string]
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *AWSElasticBlockStoreVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aWSElasticBlockStoreVolumeSourceFields, 1)
+func (d *AWSElasticBlockStoreVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aWSElasticBlockStoreVolumeSourceFields, 1)
+	return v
 }
 
 // partition is the partition in the volume that you want to mount.
 // If omitted, the default is to mount by volume name.
 // Examples: For volume /dev/sda1, you specify the partition as "1".
 // Similarly, the volume partition for /dev/sda is "0" (or you can leave the property empty).
-func (d *AWSElasticBlockStoreVolumeSourceDie) Partition() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &aWSElasticBlockStoreVolumeSourceFields, 2)
+func (d *AWSElasticBlockStoreVolumeSourceDie) Partition() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &aWSElasticBlockStoreVolumeSourceFields, 2)
+	return v
 }
 
 // readOnly value true will force the readOnly setting in VolumeMounts.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
-func (d *AWSElasticBlockStoreVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &aWSElasticBlockStoreVolumeSourceFields, 3)
+func (d *AWSElasticBlockStoreVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &aWSElasticBlockStoreVolumeSourceFields, 3)
+	return v
 }
 
 // volumeID is unique ID of the persistent disk resource in AWS (Amazon EBS volume).
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
-func (d *AWSElasticBlockStoreVolumeSourceDieMut) VolumeID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aWSElasticBlockStoreVolumeSourceFields, 0)
+func (d *AWSElasticBlockStoreVolumeSourceDieMut) VolumeID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aWSElasticBlockStoreVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the filesystem type of the volume that you want to mount.
@@ -178,22 +188,28 @@ func (d *AWSElasticBlockStoreVolumeSourceDieMut) VolumeID() diefields.ValueMut[s
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *AWSElasticBlockStoreVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aWSElasticBlockStoreVolumeSourceFields, 1)
+func (d *AWSElasticBlockStoreVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aWSElasticBlockStoreVolumeSourceFields, 1)
+	return v
 }
 
 // partition is the partition in the volume that you want to mount.
 // If omitted, the default is to mount by volume name.
 // Examples: For volume /dev/sda1, you specify the partition as "1".
 // Similarly, the volume partition for /dev/sda is "0" (or you can leave the property empty).
-func (d *AWSElasticBlockStoreVolumeSourceDieMut) Partition() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &aWSElasticBlockStoreVolumeSourceFields, 2)
+func (d *AWSElasticBlockStoreVolumeSourceDieMut) Partition() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aWSElasticBlockStoreVolumeSourceFields, 2)
+	return v
 }
 
 // readOnly value true will force the readOnly setting in VolumeMounts.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
-func (d *AWSElasticBlockStoreVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &aWSElasticBlockStoreVolumeSourceFields, 3)
+func (d *AWSElasticBlockStoreVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aWSElasticBlockStoreVolumeSourceFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -397,16 +413,20 @@ var appArmorProfileFields = diefields.Table{Of: (*AppArmorProfile)(nil), Annotat
 //	Localhost - a profile pre-loaded on the node.
 //	RuntimeDefault - the container runtime's default profile.
 //	Unconfined - no AppArmor enforcement.
-func (d *AppArmorProfileDie) Type() diefields.Value[AppArmorProfileType] {
-	return diefields.ValueOf[AppArmorProfileType](d, &appArmorProfileFields, 0)
+func (d *AppArmorProfileDie) Type() *AppArmorProfileTypeValue {
+	v := new(AppArmorProfileTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &appArmorProfileFields, 0)
+	return v
 }
 
 // localhostProfile indicates a profile loaded on the node that should be used.
 // The profile must be preconfigured on the node to work.
 // Must match the loaded name of the profile.
 // Must be set if and only if type is "Localhost".
-func (d *AppArmorProfileDie) LocalhostProfile() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &appArmorProfileFields, 1)
+func (d *AppArmorProfileDie) LocalhostProfile() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &appArmorProfileFields, 1)
+	return v
 }
 
 // type indicates which kind of AppArmor profile will be applied.
@@ -415,16 +435,20 @@ func (d *AppArmorProfileDie) LocalhostProfile() diefields.Optional[string] {
 //	Localhost - a profile pre-loaded on the node.
 //	RuntimeDefault - the container runtime's default profile.
 //	Unconfined - no AppArmor enforcement.
-func (d *AppArmorProfileDieMut) Type() diefields.ValueMut[AppArmorProfileType] {
-	return diefields.ValueMutOf[AppArmorProfileType](d, &appArmorProfileFields, 0)
+func (d *AppArmorProfileDieMut) Type() *AppArmorProfileTypeValueMut {
+	v := new(AppArmorProfileTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &appArmorProfileFields, 0)
+	return v
 }
 
 // localhostProfile indicates a profile loaded on the node that should be used.
 // The profile must be preconfigured on the node to work.
 // Must match the loaded name of the profile.
 // Must be set if and only if type is "Localhost".
-func (d *AppArmorProfileDieMut) LocalhostProfile() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &appArmorProfileFields, 1)
+func (d *AppArmorProfileDieMut) LocalhostProfile() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &appArmorProfileFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -510,8 +534,10 @@ var attachedVolumeFields = diefields.Table{Of: (*AttachedVolume)(nil), Annotated
 }}
 
 // name of the attached volume
-func (d *AttachedVolumeDie) Name() diefields.Value[UniqueVolumeName] {
-	return diefields.ValueOf[UniqueVolumeName](d, &attachedVolumeFields, 0)
+func (d *AttachedVolumeDie) Name() *UniqueVolumeNameValue {
+	v := new(UniqueVolumeNameValue)
+	diefields.LocateField(&v.ValueBase, d, &attachedVolumeFields, 0)
+	return v
 }
 
 // devicePath represents the path where the attached volume is available on
@@ -519,13 +545,17 @@ func (d *AttachedVolumeDie) Name() diefields.Value[UniqueVolumeName] {
 // that the kubelet uses to mount and format the volume. On Windows nodes there
 // is no /dev device tree, so this carries the CSI VolumeID (the attach identity
 // reported by the CSI driver) instead of a device path.
-func (d *AttachedVolumeDie) DevicePath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &attachedVolumeFields, 1)
+func (d *AttachedVolumeDie) DevicePath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &attachedVolumeFields, 1)
+	return v
 }
 
 // name of the attached volume
-func (d *AttachedVolumeDieMut) Name() diefields.ValueMut[UniqueVolumeName] {
-	return diefields.ValueMutOf[UniqueVolumeName](d, &attachedVolumeFields, 0)
+func (d *AttachedVolumeDieMut) Name() *UniqueVolumeNameValueMut {
+	v := new(UniqueVolumeNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &attachedVolumeFields, 0)
+	return v
 }
 
 // devicePath represents the path where the attached volume is available on
@@ -533,8 +563,10 @@ func (d *AttachedVolumeDieMut) Name() diefields.ValueMut[UniqueVolumeName] {
 // that the kubelet uses to mount and format the volume. On Windows nodes there
 // is no /dev device tree, so this carries the CSI VolumeID (the attach identity
 // reported by the CSI driver) instead of a device path.
-func (d *AttachedVolumeDieMut) DevicePath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &attachedVolumeFields, 1)
+func (d *AttachedVolumeDieMut) DevicePath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &attachedVolumeFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -727,69 +759,93 @@ var azureDiskVolumeSourceFields = diefields.Table{Of: (*AzureDiskVolumeSource)(n
 }}
 
 // diskName is the Name of the data disk in the blob storage
-func (d *AzureDiskVolumeSourceDie) DiskName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &azureDiskVolumeSourceFields, 0)
+func (d *AzureDiskVolumeSourceDie) DiskName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 0)
+	return v
 }
 
 // diskURI is the URI of data disk in the blob storage
-func (d *AzureDiskVolumeSourceDie) DataDiskURI() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &azureDiskVolumeSourceFields, 1)
+func (d *AzureDiskVolumeSourceDie) DataDiskURI() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 1)
+	return v
 }
 
 // cachingMode is the Host Caching mode: None, Read Only, Read Write.
-func (d *AzureDiskVolumeSourceDie) CachingMode() diefields.Optional[AzureDataDiskCachingMode] {
-	return diefields.OptionalOf[AzureDataDiskCachingMode](d, &azureDiskVolumeSourceFields, 2)
+func (d *AzureDiskVolumeSourceDie) CachingMode() *AzureDataDiskCachingModeOptional {
+	v := new(AzureDataDiskCachingModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 2)
+	return v
 }
 
 // fsType is Filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *AzureDiskVolumeSourceDie) FSType() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &azureDiskVolumeSourceFields, 3)
+func (d *AzureDiskVolumeSourceDie) FSType() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 3)
+	return v
 }
 
 // readOnly Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *AzureDiskVolumeSourceDie) ReadOnly() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &azureDiskVolumeSourceFields, 4)
+func (d *AzureDiskVolumeSourceDie) ReadOnly() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 4)
+	return v
 }
 
 // kind expected values are Shared: multiple blob disks per storage account  Dedicated: single blob disk per storage account  Managed: azure managed data disk (only in managed availability set). defaults to shared
-func (d *AzureDiskVolumeSourceDie) Kind() diefields.Optional[AzureDataDiskKind] {
-	return diefields.OptionalOf[AzureDataDiskKind](d, &azureDiskVolumeSourceFields, 5)
+func (d *AzureDiskVolumeSourceDie) Kind() *AzureDataDiskKindOptional {
+	v := new(AzureDataDiskKindOptional)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 5)
+	return v
 }
 
 // diskName is the Name of the data disk in the blob storage
-func (d *AzureDiskVolumeSourceDieMut) DiskName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &azureDiskVolumeSourceFields, 0)
+func (d *AzureDiskVolumeSourceDieMut) DiskName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 0)
+	return v
 }
 
 // diskURI is the URI of data disk in the blob storage
-func (d *AzureDiskVolumeSourceDieMut) DataDiskURI() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &azureDiskVolumeSourceFields, 1)
+func (d *AzureDiskVolumeSourceDieMut) DataDiskURI() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 1)
+	return v
 }
 
 // cachingMode is the Host Caching mode: None, Read Only, Read Write.
-func (d *AzureDiskVolumeSourceDieMut) CachingMode() diefields.OptionalMut[AzureDataDiskCachingMode] {
-	return diefields.OptionalMutOf[AzureDataDiskCachingMode](d, &azureDiskVolumeSourceFields, 2)
+func (d *AzureDiskVolumeSourceDieMut) CachingMode() *AzureDataDiskCachingModeOptionalMut {
+	v := new(AzureDataDiskCachingModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 2)
+	return v
 }
 
 // fsType is Filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *AzureDiskVolumeSourceDieMut) FSType() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &azureDiskVolumeSourceFields, 3)
+func (d *AzureDiskVolumeSourceDieMut) FSType() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 3)
+	return v
 }
 
 // readOnly Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *AzureDiskVolumeSourceDieMut) ReadOnly() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &azureDiskVolumeSourceFields, 4)
+func (d *AzureDiskVolumeSourceDieMut) ReadOnly() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 4)
+	return v
 }
 
 // kind expected values are Shared: multiple blob disks per storage account  Dedicated: single blob disk per storage account  Managed: azure managed data disk (only in managed availability set). defaults to shared
-func (d *AzureDiskVolumeSourceDieMut) Kind() diefields.OptionalMut[AzureDataDiskKind] {
-	return diefields.OptionalMutOf[AzureDataDiskKind](d, &azureDiskVolumeSourceFields, 5)
+func (d *AzureDiskVolumeSourceDieMut) Kind() *AzureDataDiskKindOptionalMut {
+	v := new(AzureDataDiskKindOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &azureDiskVolumeSourceFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -887,47 +943,63 @@ var azureFilePersistentVolumeSourceFields = diefields.Table{Of: (*AzureFilePersi
 }}
 
 // secretName is the name of secret that contains Azure Storage Account Name and Key
-func (d *AzureFilePersistentVolumeSourceDie) SecretName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &azureFilePersistentVolumeSourceFields, 0)
+func (d *AzureFilePersistentVolumeSourceDie) SecretName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &azureFilePersistentVolumeSourceFields, 0)
+	return v
 }
 
 // shareName is the azure Share Name
-func (d *AzureFilePersistentVolumeSourceDie) ShareName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &azureFilePersistentVolumeSourceFields, 1)
+func (d *AzureFilePersistentVolumeSourceDie) ShareName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &azureFilePersistentVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *AzureFilePersistentVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &azureFilePersistentVolumeSourceFields, 2)
+func (d *AzureFilePersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &azureFilePersistentVolumeSourceFields, 2)
+	return v
 }
 
 // secretNamespace is the namespace of the secret that contains Azure Storage Account Name and Key
 // default is the same as the Pod
-func (d *AzureFilePersistentVolumeSourceDie) SecretNamespace() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &azureFilePersistentVolumeSourceFields, 3)
+func (d *AzureFilePersistentVolumeSourceDie) SecretNamespace() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &azureFilePersistentVolumeSourceFields, 3)
+	return v
 }
 
 // secretName is the name of secret that contains Azure Storage Account Name and Key
-func (d *AzureFilePersistentVolumeSourceDieMut) SecretName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &azureFilePersistentVolumeSourceFields, 0)
+func (d *AzureFilePersistentVolumeSourceDieMut) SecretName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &azureFilePersistentVolumeSourceFields, 0)
+	return v
 }
 
 // shareName is the azure Share Name
-func (d *AzureFilePersistentVolumeSourceDieMut) ShareName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &azureFilePersistentVolumeSourceFields, 1)
+func (d *AzureFilePersistentVolumeSourceDieMut) ShareName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &azureFilePersistentVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *AzureFilePersistentVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &azureFilePersistentVolumeSourceFields, 2)
+func (d *AzureFilePersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &azureFilePersistentVolumeSourceFields, 2)
+	return v
 }
 
 // secretNamespace is the namespace of the secret that contains Azure Storage Account Name and Key
 // default is the same as the Pod
-func (d *AzureFilePersistentVolumeSourceDieMut) SecretNamespace() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &azureFilePersistentVolumeSourceFields, 3)
+func (d *AzureFilePersistentVolumeSourceDieMut) SecretNamespace() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &azureFilePersistentVolumeSourceFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1022,35 +1094,47 @@ var azureFileVolumeSourceFields = diefields.Table{Of: (*AzureFileVolumeSource)(n
 }}
 
 // secretName is the  name of secret that contains Azure Storage Account Name and Key
-func (d *AzureFileVolumeSourceDie) SecretName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &azureFileVolumeSourceFields, 0)
+func (d *AzureFileVolumeSourceDie) SecretName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &azureFileVolumeSourceFields, 0)
+	return v
 }
 
 // shareName is the azure share Name
-func (d *AzureFileVolumeSourceDie) ShareName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &azureFileVolumeSourceFields, 1)
+func (d *AzureFileVolumeSourceDie) ShareName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &azureFileVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *AzureFileVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &azureFileVolumeSourceFields, 2)
+func (d *AzureFileVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &azureFileVolumeSourceFields, 2)
+	return v
 }
 
 // secretName is the  name of secret that contains Azure Storage Account Name and Key
-func (d *AzureFileVolumeSourceDieMut) SecretName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &azureFileVolumeSourceFields, 0)
+func (d *AzureFileVolumeSourceDieMut) SecretName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &azureFileVolumeSourceFields, 0)
+	return v
 }
 
 // shareName is the azure share Name
-func (d *AzureFileVolumeSourceDieMut) ShareName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &azureFileVolumeSourceFields, 1)
+func (d *AzureFileVolumeSourceDieMut) ShareName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &azureFileVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *AzureFileVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &azureFileVolumeSourceFields, 2)
+func (d *AzureFileVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &azureFileVolumeSourceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1268,16 +1352,20 @@ var bindingFields = diefields.Table{Of: (*Binding)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *BindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &bindingFields, 0)
+func (d *BindingDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *BindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &bindingFields, 1)
+func (d *BindingDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bindingFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -1296,16 +1384,20 @@ func (d *BindingDie) Target() *ObjectReferenceDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *BindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &bindingFields, 0)
+func (d *BindingDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *BindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &bindingFields, 1)
+func (d *BindingDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bindingFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -1419,27 +1511,35 @@ var cSIPersistentVolumeSourceFields = diefields.Table{Of: (*CSIPersistentVolumeS
 
 // driver is the name of the driver to use for this volume.
 // Required.
-func (d *CSIPersistentVolumeSourceDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSIPersistentVolumeSourceFields, 0)
+func (d *CSIPersistentVolumeSourceDie) Driver() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // volumeHandle is the unique volume name returned by the CSI volume
 // plugin’s CreateVolume to refer to the volume on all subsequent calls.
 // Required.
-func (d *CSIPersistentVolumeSourceDie) VolumeHandle() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSIPersistentVolumeSourceFields, 1)
+func (d *CSIPersistentVolumeSourceDie) VolumeHandle() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly value to pass to ControllerPublishVolumeRequest.
 // Defaults to false (read/write).
-func (d *CSIPersistentVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &cSIPersistentVolumeSourceFields, 2)
+func (d *CSIPersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // fsType to mount. Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs".
-func (d *CSIPersistentVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSIPersistentVolumeSourceFields, 3)
+func (d *CSIPersistentVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // volumeAttributes of the volume to publish.
@@ -1494,27 +1594,35 @@ func (d *CSIPersistentVolumeSourceDie) NodeExpandSecretRef() *SecretReferenceDie
 
 // driver is the name of the driver to use for this volume.
 // Required.
-func (d *CSIPersistentVolumeSourceDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSIPersistentVolumeSourceFields, 0)
+func (d *CSIPersistentVolumeSourceDieMut) Driver() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // volumeHandle is the unique volume name returned by the CSI volume
 // plugin’s CreateVolume to refer to the volume on all subsequent calls.
 // Required.
-func (d *CSIPersistentVolumeSourceDieMut) VolumeHandle() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSIPersistentVolumeSourceFields, 1)
+func (d *CSIPersistentVolumeSourceDieMut) VolumeHandle() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly value to pass to ControllerPublishVolumeRequest.
 // Defaults to false (read/write).
-func (d *CSIPersistentVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &cSIPersistentVolumeSourceFields, 2)
+func (d *CSIPersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // fsType to mount. Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs".
-func (d *CSIPersistentVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSIPersistentVolumeSourceFields, 3)
+func (d *CSIPersistentVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // volumeAttributes of the volume to publish.
@@ -1654,21 +1762,27 @@ var cSIVolumeSourceFields = diefields.Table{Of: (*CSIVolumeSource)(nil), Annotat
 
 // driver is the name of the CSI driver that handles this volume.
 // Consult with your admin for the correct name as registered in the cluster.
-func (d *CSIVolumeSourceDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSIVolumeSourceFields, 0)
+func (d *CSIVolumeSourceDie) Driver() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIVolumeSourceFields, 0)
+	return v
 }
 
 // readOnly specifies a read-only configuration for the volume.
 // Defaults to false (read/write).
-func (d *CSIVolumeSourceDie) ReadOnly() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &cSIVolumeSourceFields, 1)
+func (d *CSIVolumeSourceDie) ReadOnly() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIVolumeSourceFields, 1)
+	return v
 }
 
 // fsType to mount. Ex. "ext4", "xfs", "ntfs".
 // If not provided, the empty value is passed to the associated CSI driver
 // which will determine the default filesystem to apply.
-func (d *CSIVolumeSourceDie) FSType() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &cSIVolumeSourceFields, 2)
+func (d *CSIVolumeSourceDie) FSType() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIVolumeSourceFields, 2)
+	return v
 }
 
 // volumeAttributes stores driver-specific properties that are passed to the CSI
@@ -1688,21 +1802,27 @@ func (d *CSIVolumeSourceDie) NodePublishSecretRef() *LocalObjectReferenceDie {
 
 // driver is the name of the CSI driver that handles this volume.
 // Consult with your admin for the correct name as registered in the cluster.
-func (d *CSIVolumeSourceDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSIVolumeSourceFields, 0)
+func (d *CSIVolumeSourceDieMut) Driver() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIVolumeSourceFields, 0)
+	return v
 }
 
 // readOnly specifies a read-only configuration for the volume.
 // Defaults to false (read/write).
-func (d *CSIVolumeSourceDieMut) ReadOnly() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &cSIVolumeSourceFields, 1)
+func (d *CSIVolumeSourceDieMut) ReadOnly() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIVolumeSourceFields, 1)
+	return v
 }
 
 // fsType to mount. Ex. "ext4", "xfs", "ntfs".
 // If not provided, the empty value is passed to the associated CSI driver
 // which will determine the default filesystem to apply.
-func (d *CSIVolumeSourceDieMut) FSType() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &cSIVolumeSourceFields, 2)
+func (d *CSIVolumeSourceDieMut) FSType() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIVolumeSourceFields, 2)
+	return v
 }
 
 // volumeAttributes stores driver-specific properties that are passed to the CSI
@@ -1924,20 +2044,26 @@ func (d *CephFSPersistentVolumeSourceDie) Monitors() *diefields.StringItems {
 }
 
 // path is Optional: Used as the mounted root, rather than the full Ceph tree, default is /
-func (d *CephFSPersistentVolumeSourceDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cephFSPersistentVolumeSourceFields, 1)
+func (d *CephFSPersistentVolumeSourceDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cephFSPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // user is Optional: User is the rados user name, default is admin
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSPersistentVolumeSourceDie) User() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cephFSPersistentVolumeSourceFields, 2)
+func (d *CephFSPersistentVolumeSourceDie) User() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cephFSPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // secretFile is Optional: SecretFile is the path to key ring for User, default is /etc/ceph/user.secret
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSPersistentVolumeSourceDie) SecretFile() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cephFSPersistentVolumeSourceFields, 3)
+func (d *CephFSPersistentVolumeSourceDie) SecretFile() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cephFSPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // secretRef is Optional: SecretRef is reference to the authentication secret for User, default is empty.
@@ -1949,8 +2075,10 @@ func (d *CephFSPersistentVolumeSourceDie) SecretRef() *SecretReferenceDie {
 // readOnly is Optional: Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSPersistentVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &cephFSPersistentVolumeSourceFields, 5)
+func (d *CephFSPersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &cephFSPersistentVolumeSourceFields, 5)
+	return v
 }
 
 // monitors is Required: Monitors is a collection of Ceph monitors
@@ -1960,20 +2088,26 @@ func (d *CephFSPersistentVolumeSourceDieMut) Monitors() *diefields.StringItemsMu
 }
 
 // path is Optional: Used as the mounted root, rather than the full Ceph tree, default is /
-func (d *CephFSPersistentVolumeSourceDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cephFSPersistentVolumeSourceFields, 1)
+func (d *CephFSPersistentVolumeSourceDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cephFSPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // user is Optional: User is the rados user name, default is admin
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSPersistentVolumeSourceDieMut) User() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cephFSPersistentVolumeSourceFields, 2)
+func (d *CephFSPersistentVolumeSourceDieMut) User() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cephFSPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // secretFile is Optional: SecretFile is the path to key ring for User, default is /etc/ceph/user.secret
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSPersistentVolumeSourceDieMut) SecretFile() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cephFSPersistentVolumeSourceFields, 3)
+func (d *CephFSPersistentVolumeSourceDieMut) SecretFile() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cephFSPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // secretRef is Optional: SecretRef is reference to the authentication secret for User, default is empty.
@@ -1985,8 +2119,10 @@ func (d *CephFSPersistentVolumeSourceDieMut) SecretRef() *SecretReferenceDieMut 
 // readOnly is Optional: Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSPersistentVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &cephFSPersistentVolumeSourceFields, 5)
+func (d *CephFSPersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cephFSPersistentVolumeSourceFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2087,20 +2223,26 @@ func (d *CephFSVolumeSourceDie) Monitors() *diefields.StringItems {
 }
 
 // path is Optional: Used as the mounted root, rather than the full Ceph tree, default is /
-func (d *CephFSVolumeSourceDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cephFSVolumeSourceFields, 1)
+func (d *CephFSVolumeSourceDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cephFSVolumeSourceFields, 1)
+	return v
 }
 
 // user is optional: User is the rados user name, default is admin
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSVolumeSourceDie) User() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cephFSVolumeSourceFields, 2)
+func (d *CephFSVolumeSourceDie) User() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cephFSVolumeSourceFields, 2)
+	return v
 }
 
 // secretFile is Optional: SecretFile is the path to key ring for User, default is /etc/ceph/user.secret
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSVolumeSourceDie) SecretFile() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cephFSVolumeSourceFields, 3)
+func (d *CephFSVolumeSourceDie) SecretFile() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cephFSVolumeSourceFields, 3)
+	return v
 }
 
 // secretRef is Optional: SecretRef is reference to the authentication secret for User, default is empty.
@@ -2112,8 +2254,10 @@ func (d *CephFSVolumeSourceDie) SecretRef() *LocalObjectReferenceDie {
 // readOnly is Optional: Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &cephFSVolumeSourceFields, 5)
+func (d *CephFSVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &cephFSVolumeSourceFields, 5)
+	return v
 }
 
 // monitors is Required: Monitors is a collection of Ceph monitors
@@ -2123,20 +2267,26 @@ func (d *CephFSVolumeSourceDieMut) Monitors() *diefields.StringItemsMut {
 }
 
 // path is Optional: Used as the mounted root, rather than the full Ceph tree, default is /
-func (d *CephFSVolumeSourceDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cephFSVolumeSourceFields, 1)
+func (d *CephFSVolumeSourceDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cephFSVolumeSourceFields, 1)
+	return v
 }
 
 // user is optional: User is the rados user name, default is admin
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSVolumeSourceDieMut) User() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cephFSVolumeSourceFields, 2)
+func (d *CephFSVolumeSourceDieMut) User() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cephFSVolumeSourceFields, 2)
+	return v
 }
 
 // secretFile is Optional: SecretFile is the path to key ring for User, default is /etc/ceph/user.secret
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSVolumeSourceDieMut) SecretFile() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cephFSVolumeSourceFields, 3)
+func (d *CephFSVolumeSourceDieMut) SecretFile() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cephFSVolumeSourceFields, 3)
+	return v
 }
 
 // secretRef is Optional: SecretRef is reference to the authentication secret for User, default is empty.
@@ -2148,8 +2298,10 @@ func (d *CephFSVolumeSourceDieMut) SecretRef() *LocalObjectReferenceDieMut {
 // readOnly is Optional: Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
-func (d *CephFSVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &cephFSVolumeSourceFields, 5)
+func (d *CephFSVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cephFSVolumeSourceFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2240,8 +2392,10 @@ var cgroupOptionsFields = diefields.Table{Of: (*CgroupOptions)(nil), Annotated: 
 // "ReadOnly" cannot be set when the container's privileged field is true.
 // "ReadWrite" cannot be set when spec.hostNetwork is true and
 // spec.hostUsers is false.
-func (d *CgroupOptionsDie) MountMode() diefields.Optional[CgroupMountMode] {
-	return diefields.OptionalOf[CgroupMountMode](d, &cgroupOptionsFields, 0)
+func (d *CgroupOptionsDie) MountMode() *CgroupMountModeOptional {
+	v := new(CgroupMountModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &cgroupOptionsFields, 0)
+	return v
 }
 
 // mountMode controls how the cgroup filesystem is mounted in the container.
@@ -2251,8 +2405,10 @@ func (d *CgroupOptionsDie) MountMode() diefields.Optional[CgroupMountMode] {
 // "ReadOnly" cannot be set when the container's privileged field is true.
 // "ReadWrite" cannot be set when spec.hostNetwork is true and
 // spec.hostUsers is false.
-func (d *CgroupOptionsDieMut) MountMode() diefields.OptionalMut[CgroupMountMode] {
-	return diefields.OptionalMutOf[CgroupMountMode](d, &cgroupOptionsFields, 0)
+func (d *CgroupOptionsDieMut) MountMode() *CgroupMountModeOptionalMut {
+	v := new(CgroupMountModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cgroupOptionsFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2352,23 +2508,29 @@ var cinderPersistentVolumeSourceFields = diefields.Table{Of: (*CinderPersistentV
 
 // volumeID used to identify the volume in cinder.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderPersistentVolumeSourceDie) VolumeID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cinderPersistentVolumeSourceFields, 0)
+func (d *CinderPersistentVolumeSourceDie) VolumeID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cinderPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // fsType Filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderPersistentVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cinderPersistentVolumeSourceFields, 1)
+func (d *CinderPersistentVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cinderPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly is Optional: Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderPersistentVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &cinderPersistentVolumeSourceFields, 2)
+func (d *CinderPersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &cinderPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // secretRef is Optional: points to a secret object containing parameters used to connect
@@ -2379,23 +2541,29 @@ func (d *CinderPersistentVolumeSourceDie) SecretRef() *SecretReferenceDie {
 
 // volumeID used to identify the volume in cinder.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderPersistentVolumeSourceDieMut) VolumeID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cinderPersistentVolumeSourceFields, 0)
+func (d *CinderPersistentVolumeSourceDieMut) VolumeID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cinderPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // fsType Filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderPersistentVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cinderPersistentVolumeSourceFields, 1)
+func (d *CinderPersistentVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cinderPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly is Optional: Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderPersistentVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &cinderPersistentVolumeSourceFields, 2)
+func (d *CinderPersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cinderPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // secretRef is Optional: points to a secret object containing parameters used to connect
@@ -2497,23 +2665,29 @@ var cinderVolumeSourceFields = diefields.Table{Of: (*CinderVolumeSource)(nil), A
 
 // volumeID used to identify the volume in cinder.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderVolumeSourceDie) VolumeID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cinderVolumeSourceFields, 0)
+func (d *CinderVolumeSourceDie) VolumeID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cinderVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cinderVolumeSourceFields, 1)
+func (d *CinderVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cinderVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &cinderVolumeSourceFields, 2)
+func (d *CinderVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &cinderVolumeSourceFields, 2)
+	return v
 }
 
 // secretRef is optional: points to a secret object containing parameters used to connect
@@ -2524,23 +2698,29 @@ func (d *CinderVolumeSourceDie) SecretRef() *LocalObjectReferenceDie {
 
 // volumeID used to identify the volume in cinder.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderVolumeSourceDieMut) VolumeID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cinderVolumeSourceFields, 0)
+func (d *CinderVolumeSourceDieMut) VolumeID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cinderVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cinderVolumeSourceFields, 1)
+func (d *CinderVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cinderVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
-func (d *CinderVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &cinderVolumeSourceFields, 2)
+func (d *CinderVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cinderVolumeSourceFields, 2)
+	return v
 }
 
 // secretRef is optional: points to a secret object containing parameters used to connect
@@ -2633,15 +2813,19 @@ var clientIPConfigFields = diefields.Table{Of: (*ClientIPConfig)(nil), Annotated
 // timeoutSeconds specifies the seconds of ClientIP type session sticky time.
 // The value must be >0 && <=86400(for 1 day) if ServiceAffinity == "ClientIP".
 // Default value is 10800(for 3 hours).
-func (d *ClientIPConfigDie) TimeoutSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &clientIPConfigFields, 0)
+func (d *ClientIPConfigDie) TimeoutSeconds() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &clientIPConfigFields, 0)
+	return v
 }
 
 // timeoutSeconds specifies the seconds of ClientIP type session sticky time.
 // The value must be >0 && <=86400(for 1 day) if ServiceAffinity == "ClientIP".
 // Default value is 10800(for 3 hours).
-func (d *ClientIPConfigDieMut) TimeoutSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &clientIPConfigFields, 0)
+func (d *ClientIPConfigDieMut) TimeoutSeconds() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &clientIPConfigFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2742,15 +2926,19 @@ var clusterTrustBundleProjectionFields = diefields.Table{Of: (*ClusterTrustBundl
 
 // name selects a single ClusterTrustBundle by object name.  Mutually-exclusive
 // with signerName and labelSelector.
-func (d *ClusterTrustBundleProjectionDie) Name() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &clusterTrustBundleProjectionFields, 0)
+func (d *ClusterTrustBundleProjectionDie) Name() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleProjectionFields, 0)
+	return v
 }
 
 // signerName selects all ClusterTrustBundles that match this signer name.
 // Mutually-exclusive with name.  The contents of all selected
 // ClusterTrustBundles will be unified and deduplicated.
-func (d *ClusterTrustBundleProjectionDie) SignerName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &clusterTrustBundleProjectionFields, 1)
+func (d *ClusterTrustBundleProjectionDie) SignerName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleProjectionFields, 1)
+	return v
 }
 
 // labelSelector selects all ClusterTrustBundles that match this label selector.  Only has
@@ -2766,33 +2954,43 @@ func (d *ClusterTrustBundleProjectionDie) LabelSelector() *diemetav1.LabelSelect
 // allowed not to exist.  If using signerName, then the combination of
 // signerName and labelSelector is allowed to match zero
 // ClusterTrustBundles.
-func (d *ClusterTrustBundleProjectionDie) Optional() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &clusterTrustBundleProjectionFields, 3)
+func (d *ClusterTrustBundleProjectionDie) Optional() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleProjectionFields, 3)
+	return v
 }
 
 // path is the relative path from the volume root to write the bundle.
-func (d *ClusterTrustBundleProjectionDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &clusterTrustBundleProjectionFields, 4)
+func (d *ClusterTrustBundleProjectionDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleProjectionFields, 4)
+	return v
 }
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *ClusterTrustBundleProjectionDie) User() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &clusterTrustBundleProjectionFields, 5)
+func (d *ClusterTrustBundleProjectionDie) User() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleProjectionFields, 5)
+	return v
 }
 
 // name selects a single ClusterTrustBundle by object name.  Mutually-exclusive
 // with signerName and labelSelector.
-func (d *ClusterTrustBundleProjectionDieMut) Name() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &clusterTrustBundleProjectionFields, 0)
+func (d *ClusterTrustBundleProjectionDieMut) Name() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleProjectionFields, 0)
+	return v
 }
 
 // signerName selects all ClusterTrustBundles that match this signer name.
 // Mutually-exclusive with name.  The contents of all selected
 // ClusterTrustBundles will be unified and deduplicated.
-func (d *ClusterTrustBundleProjectionDieMut) SignerName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &clusterTrustBundleProjectionFields, 1)
+func (d *ClusterTrustBundleProjectionDieMut) SignerName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleProjectionFields, 1)
+	return v
 }
 
 // labelSelector selects all ClusterTrustBundles that match this label selector.  Only has
@@ -2808,20 +3006,26 @@ func (d *ClusterTrustBundleProjectionDieMut) LabelSelector() *diemetav1.LabelSel
 // allowed not to exist.  If using signerName, then the combination of
 // signerName and labelSelector is allowed to match zero
 // ClusterTrustBundles.
-func (d *ClusterTrustBundleProjectionDieMut) Optional() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &clusterTrustBundleProjectionFields, 3)
+func (d *ClusterTrustBundleProjectionDieMut) Optional() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleProjectionFields, 3)
+	return v
 }
 
 // path is the relative path from the volume root to write the bundle.
-func (d *ClusterTrustBundleProjectionDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &clusterTrustBundleProjectionFields, 4)
+func (d *ClusterTrustBundleProjectionDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleProjectionFields, 4)
+	return v
 }
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *ClusterTrustBundleProjectionDieMut) User() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &clusterTrustBundleProjectionFields, 5)
+func (d *ClusterTrustBundleProjectionDieMut) User() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleProjectionFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2914,50 +3118,66 @@ var componentConditionFields = diefields.Table{Of: (*ComponentCondition)(nil), A
 
 // type of condition for a component.
 // Valid value: "Healthy"
-func (d *ComponentConditionDie) Type() diefields.Value[ComponentConditionType] {
-	return diefields.ValueOf[ComponentConditionType](d, &componentConditionFields, 0)
+func (d *ComponentConditionDie) Type() *ComponentConditionTypeValue {
+	v := new(ComponentConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &componentConditionFields, 0)
+	return v
 }
 
 // status of the condition for a component.
 // Valid values for "Healthy": "True", "False", or "Unknown".
-func (d *ComponentConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &componentConditionFields, 1)
+func (d *ComponentConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &componentConditionFields, 1)
+	return v
 }
 
 // message about the condition for a component.
 // For example, information about a health check.
-func (d *ComponentConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &componentConditionFields, 2)
+func (d *ComponentConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &componentConditionFields, 2)
+	return v
 }
 
 // error is the condition error code for a component.
 // For example, a health check error code.
-func (d *ComponentConditionDie) Error() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &componentConditionFields, 3)
+func (d *ComponentConditionDie) Error() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &componentConditionFields, 3)
+	return v
 }
 
 // type of condition for a component.
 // Valid value: "Healthy"
-func (d *ComponentConditionDieMut) Type() diefields.ValueMut[ComponentConditionType] {
-	return diefields.ValueMutOf[ComponentConditionType](d, &componentConditionFields, 0)
+func (d *ComponentConditionDieMut) Type() *ComponentConditionTypeValueMut {
+	v := new(ComponentConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &componentConditionFields, 0)
+	return v
 }
 
 // status of the condition for a component.
 // Valid values for "Healthy": "True", "False", or "Unknown".
-func (d *ComponentConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &componentConditionFields, 1)
+func (d *ComponentConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &componentConditionFields, 1)
+	return v
 }
 
 // message about the condition for a component.
 // For example, information about a health check.
-func (d *ComponentConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &componentConditionFields, 2)
+func (d *ComponentConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &componentConditionFields, 2)
+	return v
 }
 
 // error is the condition error code for a component.
 // For example, a health check error code.
-func (d *ComponentConditionDieMut) Error() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &componentConditionFields, 3)
+func (d *ComponentConditionDieMut) Error() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &componentConditionFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3191,16 +3411,20 @@ var componentStatusFields = diefields.Table{Of: (*ComponentStatus)(nil), Annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ComponentStatusDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &componentStatusFields, 0)
+func (d *ComponentStatusDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &componentStatusFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ComponentStatusDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &componentStatusFields, 1)
+func (d *ComponentStatusDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &componentStatusFields, 1)
+	return v
 }
 
 // Standard object's metadata.
@@ -3219,16 +3443,20 @@ func (d *ComponentStatusDie) Conditions() *ComponentConditionListMap {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ComponentStatusDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &componentStatusFields, 0)
+func (d *ComponentStatusDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &componentStatusFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ComponentStatusDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &componentStatusFields, 1)
+func (d *ComponentStatusDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &componentStatusFields, 1)
+	return v
 }
 
 // Standard object's metadata.
@@ -3483,16 +3711,20 @@ var configMapFields = diefields.Table{Of: (*ConfigMap)(nil), Annotated: &annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ConfigMapDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapFields, 0)
+func (d *ConfigMapDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ConfigMapDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapFields, 1)
+func (d *ConfigMapDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -3505,8 +3737,10 @@ func (d *ConfigMapDie) Metadata() *diemetav1.ObjectMetaDie {
 // be updated (only object metadata can be modified).
 // If not set to true, the field can be modified at any time.
 // Defaulted to nil.
-func (d *ConfigMapDie) Immutable() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &configMapFields, 3)
+func (d *ConfigMapDie) Immutable() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &configMapFields, 3)
+	return v
 }
 
 // data contains the configuration data.
@@ -3536,16 +3770,20 @@ func (d *ConfigMapDie) BinaryData() *diefields.Map[string, []byte] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ConfigMapDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapFields, 0)
+func (d *ConfigMapDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ConfigMapDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapFields, 1)
+func (d *ConfigMapDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -3558,8 +3796,10 @@ func (d *ConfigMapDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // be updated (only object metadata can be modified).
 // If not set to true, the field can be modified at any time.
 // Defaulted to nil.
-func (d *ConfigMapDieMut) Immutable() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &configMapFields, 3)
+func (d *ConfigMapDieMut) Immutable() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapFields, 3)
+	return v
 }
 
 // data contains the configuration data.
@@ -3682,13 +3922,17 @@ var configMapEnvSourceFields = diefields.Table{Of: (*ConfigMapEnvSource)(nil), A
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *ConfigMapEnvSourceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapEnvSourceFields, 0)
+func (d *ConfigMapEnvSourceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapEnvSourceFields, 0)
+	return v
 }
 
 // optional specifies whether the ConfigMap must be defined
-func (d *ConfigMapEnvSourceDie) Optional() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &configMapEnvSourceFields, 1)
+func (d *ConfigMapEnvSourceDie) Optional() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &configMapEnvSourceFields, 1)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -3703,13 +3947,17 @@ func (d *ConfigMapEnvSourceDie) LocalObjectReference() *LocalObjectReferenceDie 
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *ConfigMapEnvSourceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapEnvSourceFields, 0)
+func (d *ConfigMapEnvSourceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapEnvSourceFields, 0)
+	return v
 }
 
 // optional specifies whether the ConfigMap must be defined
-func (d *ConfigMapEnvSourceDieMut) Optional() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &configMapEnvSourceFields, 1)
+func (d *ConfigMapEnvSourceDieMut) Optional() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapEnvSourceFields, 1)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -3812,19 +4060,25 @@ var configMapKeySelectorFields = diefields.Table{Of: (*ConfigMapKeySelector)(nil
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *ConfigMapKeySelectorDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapKeySelectorFields, 0)
+func (d *ConfigMapKeySelectorDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapKeySelectorFields, 0)
+	return v
 }
 
 // key is the key to select from the ConfigMap's Data field.
 // Keys in the BinaryData field are not currently propagated to container env vars.
-func (d *ConfigMapKeySelectorDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapKeySelectorFields, 1)
+func (d *ConfigMapKeySelectorDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapKeySelectorFields, 1)
+	return v
 }
 
 // optional specifies whether the ConfigMap or its key must be defined
-func (d *ConfigMapKeySelectorDie) Optional() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &configMapKeySelectorFields, 2)
+func (d *ConfigMapKeySelectorDie) Optional() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &configMapKeySelectorFields, 2)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -3839,19 +4093,25 @@ func (d *ConfigMapKeySelectorDie) LocalObjectReference() *LocalObjectReferenceDi
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *ConfigMapKeySelectorDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapKeySelectorFields, 0)
+func (d *ConfigMapKeySelectorDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapKeySelectorFields, 0)
+	return v
 }
 
 // key is the key to select from the ConfigMap's Data field.
 // Keys in the BinaryData field are not currently propagated to container env vars.
-func (d *ConfigMapKeySelectorDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapKeySelectorFields, 1)
+func (d *ConfigMapKeySelectorDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapKeySelectorFields, 1)
+	return v
 }
 
 // optional specifies whether the ConfigMap or its key must be defined
-func (d *ConfigMapKeySelectorDieMut) Optional() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &configMapKeySelectorFields, 2)
+func (d *ConfigMapKeySelectorDieMut) Optional() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapKeySelectorFields, 2)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -3978,62 +4238,82 @@ var configMapNodeConfigSourceFields = diefields.Table{Of: (*ConfigMapNodeConfigS
 
 // namespace is the metadata.namespace of the referenced ConfigMap.
 // This field is required in all cases.
-func (d *ConfigMapNodeConfigSourceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapNodeConfigSourceFields, 0)
+func (d *ConfigMapNodeConfigSourceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapNodeConfigSourceFields, 0)
+	return v
 }
 
 // name is the metadata.name of the referenced ConfigMap.
 // This field is required in all cases.
-func (d *ConfigMapNodeConfigSourceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapNodeConfigSourceFields, 1)
+func (d *ConfigMapNodeConfigSourceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapNodeConfigSourceFields, 1)
+	return v
 }
 
 // uid is the metadata.UID of the referenced ConfigMap.
 // This field is forbidden in Node.Spec, and required in Node.Status.
-func (d *ConfigMapNodeConfigSourceDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf[types.UID](d, &configMapNodeConfigSourceFields, 2)
+func (d *ConfigMapNodeConfigSourceDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapNodeConfigSourceFields, 2)
+	return v
 }
 
 // resourceVersion is the metadata.ResourceVersion of the referenced ConfigMap.
 // This field is forbidden in Node.Spec, and required in Node.Status.
-func (d *ConfigMapNodeConfigSourceDie) ResourceVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapNodeConfigSourceFields, 3)
+func (d *ConfigMapNodeConfigSourceDie) ResourceVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapNodeConfigSourceFields, 3)
+	return v
 }
 
 // kubeletConfigKey declares which key of the referenced ConfigMap corresponds to the KubeletConfiguration structure
 // This field is required in all cases.
-func (d *ConfigMapNodeConfigSourceDie) KubeletConfigKey() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapNodeConfigSourceFields, 4)
+func (d *ConfigMapNodeConfigSourceDie) KubeletConfigKey() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapNodeConfigSourceFields, 4)
+	return v
 }
 
 // namespace is the metadata.namespace of the referenced ConfigMap.
 // This field is required in all cases.
-func (d *ConfigMapNodeConfigSourceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapNodeConfigSourceFields, 0)
+func (d *ConfigMapNodeConfigSourceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapNodeConfigSourceFields, 0)
+	return v
 }
 
 // name is the metadata.name of the referenced ConfigMap.
 // This field is required in all cases.
-func (d *ConfigMapNodeConfigSourceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapNodeConfigSourceFields, 1)
+func (d *ConfigMapNodeConfigSourceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapNodeConfigSourceFields, 1)
+	return v
 }
 
 // uid is the metadata.UID of the referenced ConfigMap.
 // This field is forbidden in Node.Spec, and required in Node.Status.
-func (d *ConfigMapNodeConfigSourceDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf[types.UID](d, &configMapNodeConfigSourceFields, 2)
+func (d *ConfigMapNodeConfigSourceDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapNodeConfigSourceFields, 2)
+	return v
 }
 
 // resourceVersion is the metadata.ResourceVersion of the referenced ConfigMap.
 // This field is forbidden in Node.Spec, and required in Node.Status.
-func (d *ConfigMapNodeConfigSourceDieMut) ResourceVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapNodeConfigSourceFields, 3)
+func (d *ConfigMapNodeConfigSourceDieMut) ResourceVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapNodeConfigSourceFields, 3)
+	return v
 }
 
 // kubeletConfigKey declares which key of the referenced ConfigMap corresponds to the KubeletConfiguration structure
 // This field is required in all cases.
-func (d *ConfigMapNodeConfigSourceDieMut) KubeletConfigKey() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapNodeConfigSourceFields, 4)
+func (d *ConfigMapNodeConfigSourceDieMut) KubeletConfigKey() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapNodeConfigSourceFields, 4)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -4136,8 +4416,10 @@ var configMapProjectionFields = diefields.Table{Of: (*ConfigMapProjection)(nil),
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *ConfigMapProjectionDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapProjectionFields, 0)
+func (d *ConfigMapProjectionDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapProjectionFields, 0)
+	return v
 }
 
 // items if unspecified, each key-value pair in the Data field of the referenced
@@ -4152,8 +4434,10 @@ func (d *ConfigMapProjectionDie) Items() *KeyToPathItems {
 }
 
 // optional specify whether the ConfigMap or its keys must be defined
-func (d *ConfigMapProjectionDie) Optional() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &configMapProjectionFields, 2)
+func (d *ConfigMapProjectionDie) Optional() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &configMapProjectionFields, 2)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -4167,8 +4451,10 @@ func (d *ConfigMapProjectionDie) LocalObjectReference() *LocalObjectReferenceDie
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *ConfigMapProjectionDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapProjectionFields, 0)
+func (d *ConfigMapProjectionDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapProjectionFields, 0)
+	return v
 }
 
 // items if unspecified, each key-value pair in the Data field of the referenced
@@ -4183,8 +4469,10 @@ func (d *ConfigMapProjectionDieMut) Items() *KeyToPathItemsMut {
 }
 
 // optional specify whether the ConfigMap or its keys must be defined
-func (d *ConfigMapProjectionDieMut) Optional() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &configMapProjectionFields, 2)
+func (d *ConfigMapProjectionDieMut) Optional() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapProjectionFields, 2)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -4297,8 +4585,10 @@ var configMapVolumeSourceFields = diefields.Table{Of: (*ConfigMapVolumeSource)(n
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *ConfigMapVolumeSourceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &configMapVolumeSourceFields, 0)
+func (d *ConfigMapVolumeSourceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &configMapVolumeSourceFields, 0)
+	return v
 }
 
 // items if unspecified, each key-value pair in the Data field of the referenced
@@ -4319,20 +4609,26 @@ func (d *ConfigMapVolumeSourceDie) Items() *KeyToPathItems {
 // Directories within the path are not affected by this setting.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *ConfigMapVolumeSourceDie) DefaultMode() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &configMapVolumeSourceFields, 2)
+func (d *ConfigMapVolumeSourceDie) DefaultMode() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &configMapVolumeSourceFields, 2)
+	return v
 }
 
 // optional specify whether the ConfigMap or its keys must be defined
-func (d *ConfigMapVolumeSourceDie) Optional() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &configMapVolumeSourceFields, 3)
+func (d *ConfigMapVolumeSourceDie) Optional() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &configMapVolumeSourceFields, 3)
+	return v
 }
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *ConfigMapVolumeSourceDie) DefaultUser() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &configMapVolumeSourceFields, 4)
+func (d *ConfigMapVolumeSourceDie) DefaultUser() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &configMapVolumeSourceFields, 4)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -4346,8 +4642,10 @@ func (d *ConfigMapVolumeSourceDie) LocalObjectReference() *LocalObjectReferenceD
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *ConfigMapVolumeSourceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &configMapVolumeSourceFields, 0)
+func (d *ConfigMapVolumeSourceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapVolumeSourceFields, 0)
+	return v
 }
 
 // items if unspecified, each key-value pair in the Data field of the referenced
@@ -4368,20 +4666,26 @@ func (d *ConfigMapVolumeSourceDieMut) Items() *KeyToPathItemsMut {
 // Directories within the path are not affected by this setting.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *ConfigMapVolumeSourceDieMut) DefaultMode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &configMapVolumeSourceFields, 2)
+func (d *ConfigMapVolumeSourceDieMut) DefaultMode() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapVolumeSourceFields, 2)
+	return v
 }
 
 // optional specify whether the ConfigMap or its keys must be defined
-func (d *ConfigMapVolumeSourceDieMut) Optional() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &configMapVolumeSourceFields, 3)
+func (d *ConfigMapVolumeSourceDieMut) Optional() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapVolumeSourceFields, 3)
+	return v
 }
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *ConfigMapVolumeSourceDieMut) DefaultUser() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &configMapVolumeSourceFields, 4)
+func (d *ConfigMapVolumeSourceDieMut) DefaultUser() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &configMapVolumeSourceFields, 4)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -4498,16 +4802,20 @@ var containerFields = diefields.Table{Of: (*Container)(nil), Annotated: &annotat
 // name of the container specified as a DNS_LABEL.
 // Each container in a pod must have a unique name (DNS_LABEL).
 // Cannot be updated.
-func (d *ContainerDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerFields, 0)
+func (d *ContainerDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 0)
+	return v
 }
 
 // image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
 // This field is optional to allow higher level config management to default or override
 // container images in workload controllers like Deployments and StatefulSets.
-func (d *ContainerDie) Image() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerFields, 1)
+func (d *ContainerDie) Image() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 1)
+	return v
 }
 
 // command is the entrypoint array. Not executed within a shell.
@@ -4538,8 +4846,10 @@ func (d *ContainerDie) Args() *diefields.StringItems {
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
-func (d *ContainerDie) WorkingDir() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerFields, 4)
+func (d *ContainerDie) WorkingDir() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 4)
+	return v
 }
 
 // ports is the list of ports to expose from the container. Not specifying a port here
@@ -4597,8 +4907,10 @@ func (d *ContainerDie) ResizePolicy() *ContainerResizePolicyItems {
 // container. Instead, the next init container starts immediately after this
 // init container is started, or after any startupProbe has successfully
 // completed.
-func (d *ContainerDie) RestartPolicy() diefields.Optional[ContainerRestartPolicy] {
-	return diefields.OptionalOf[ContainerRestartPolicy](d, &containerFields, 10)
+func (d *ContainerDie) RestartPolicy() *ContainerRestartPolicyOptional {
+	v := new(ContainerRestartPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 10)
+	return v
 }
 
 // restartPolicyRules represents a list of rules to be checked to determine if the
@@ -4667,8 +4979,10 @@ func (d *ContainerDie) Lifecycle() *LifecycleDie {
 // all containers will be limited to 12kb.
 // Defaults to /dev/termination-log.
 // Cannot be updated.
-func (d *ContainerDie) TerminationMessagePath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerFields, 18)
+func (d *ContainerDie) TerminationMessagePath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 18)
+	return v
 }
 
 // terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
@@ -4678,8 +4992,10 @@ func (d *ContainerDie) TerminationMessagePath() diefields.Value[string] {
 // The log output is limited to 2048 bytes or 80 lines, whichever is smaller.
 // Defaults to File.
 // Cannot be updated.
-func (d *ContainerDie) TerminationMessagePolicy() diefields.Value[TerminationMessagePolicy] {
-	return diefields.ValueOf[TerminationMessagePolicy](d, &containerFields, 19)
+func (d *ContainerDie) TerminationMessagePolicy() *TerminationMessagePolicyValue {
+	v := new(TerminationMessagePolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 19)
+	return v
 }
 
 // imagePullPolicy is the image pull policy.
@@ -4687,8 +5003,10 @@ func (d *ContainerDie) TerminationMessagePolicy() diefields.Value[TerminationMes
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/containers/images#updating-images
-func (d *ContainerDie) ImagePullPolicy() diefields.Value[PullPolicy] {
-	return diefields.ValueOf[PullPolicy](d, &containerFields, 20)
+func (d *ContainerDie) ImagePullPolicy() *PullPolicyValue {
+	v := new(PullPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 20)
+	return v
 }
 
 // securityContext defines the security options the container should be run with.
@@ -4711,15 +5029,19 @@ func (d *ContainerDie) SecurityContext() *SecurityContextDie {
 // The runtime handler must support cgroup namespaces, otherwise the container will
 // fail to start.
 // Cannot be updated.
-func (d *ContainerDie) HostCgroupNamespace() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &containerFields, 22)
+func (d *ContainerDie) HostCgroupNamespace() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 22)
+	return v
 }
 
 // stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
-func (d *ContainerDie) Stdin() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &containerFields, 23)
+func (d *ContainerDie) Stdin() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 23)
+	return v
 }
 
 // stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
@@ -4729,29 +5051,37 @@ func (d *ContainerDie) Stdin() diefields.Value[bool] {
 // at which time stdin is closed and remains closed until the container is restarted. If this
 // flag is false, a container processes that reads from stdin will never receive an EOF.
 // Default is false
-func (d *ContainerDie) StdinOnce() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &containerFields, 24)
+func (d *ContainerDie) StdinOnce() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 24)
+	return v
 }
 
 // tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
-func (d *ContainerDie) TTY() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &containerFields, 25)
+func (d *ContainerDie) TTY() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 25)
+	return v
 }
 
 // name of the container specified as a DNS_LABEL.
 // Each container in a pod must have a unique name (DNS_LABEL).
 // Cannot be updated.
-func (d *ContainerDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerFields, 0)
+func (d *ContainerDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 0)
+	return v
 }
 
 // image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
 // This field is optional to allow higher level config management to default or override
 // container images in workload controllers like Deployments and StatefulSets.
-func (d *ContainerDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerFields, 1)
+func (d *ContainerDieMut) Image() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 1)
+	return v
 }
 
 // command is the entrypoint array. Not executed within a shell.
@@ -4782,8 +5112,10 @@ func (d *ContainerDieMut) Args() *diefields.StringItemsMut {
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
-func (d *ContainerDieMut) WorkingDir() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerFields, 4)
+func (d *ContainerDieMut) WorkingDir() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 4)
+	return v
 }
 
 // ports is the list of ports to expose from the container. Not specifying a port here
@@ -4841,8 +5173,10 @@ func (d *ContainerDieMut) ResizePolicy() *ContainerResizePolicyItemsMut {
 // container. Instead, the next init container starts immediately after this
 // init container is started, or after any startupProbe has successfully
 // completed.
-func (d *ContainerDieMut) RestartPolicy() diefields.OptionalMut[ContainerRestartPolicy] {
-	return diefields.OptionalMutOf[ContainerRestartPolicy](d, &containerFields, 10)
+func (d *ContainerDieMut) RestartPolicy() *ContainerRestartPolicyOptionalMut {
+	v := new(ContainerRestartPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 10)
+	return v
 }
 
 // restartPolicyRules represents a list of rules to be checked to determine if the
@@ -4911,8 +5245,10 @@ func (d *ContainerDieMut) Lifecycle() *LifecycleDieMut {
 // all containers will be limited to 12kb.
 // Defaults to /dev/termination-log.
 // Cannot be updated.
-func (d *ContainerDieMut) TerminationMessagePath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerFields, 18)
+func (d *ContainerDieMut) TerminationMessagePath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 18)
+	return v
 }
 
 // terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
@@ -4922,8 +5258,10 @@ func (d *ContainerDieMut) TerminationMessagePath() diefields.ValueMut[string] {
 // The log output is limited to 2048 bytes or 80 lines, whichever is smaller.
 // Defaults to File.
 // Cannot be updated.
-func (d *ContainerDieMut) TerminationMessagePolicy() diefields.ValueMut[TerminationMessagePolicy] {
-	return diefields.ValueMutOf[TerminationMessagePolicy](d, &containerFields, 19)
+func (d *ContainerDieMut) TerminationMessagePolicy() *TerminationMessagePolicyValueMut {
+	v := new(TerminationMessagePolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 19)
+	return v
 }
 
 // imagePullPolicy is the image pull policy.
@@ -4931,8 +5269,10 @@ func (d *ContainerDieMut) TerminationMessagePolicy() diefields.ValueMut[Terminat
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/containers/images#updating-images
-func (d *ContainerDieMut) ImagePullPolicy() diefields.ValueMut[PullPolicy] {
-	return diefields.ValueMutOf[PullPolicy](d, &containerFields, 20)
+func (d *ContainerDieMut) ImagePullPolicy() *PullPolicyValueMut {
+	v := new(PullPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 20)
+	return v
 }
 
 // securityContext defines the security options the container should be run with.
@@ -4955,15 +5295,19 @@ func (d *ContainerDieMut) SecurityContext() *SecurityContextDieMut {
 // The runtime handler must support cgroup namespaces, otherwise the container will
 // fail to start.
 // Cannot be updated.
-func (d *ContainerDieMut) HostCgroupNamespace() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &containerFields, 22)
+func (d *ContainerDieMut) HostCgroupNamespace() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 22)
+	return v
 }
 
 // stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
-func (d *ContainerDieMut) Stdin() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &containerFields, 23)
+func (d *ContainerDieMut) Stdin() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 23)
+	return v
 }
 
 // stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
@@ -4973,14 +5317,18 @@ func (d *ContainerDieMut) Stdin() diefields.ValueMut[bool] {
 // at which time stdin is closed and remains closed until the container is restarted. If this
 // flag is false, a container processes that reads from stdin will never receive an EOF.
 // Default is false
-func (d *ContainerDieMut) StdinOnce() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &containerFields, 24)
+func (d *ContainerDieMut) StdinOnce() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 24)
+	return v
 }
 
 // tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
-func (d *ContainerDieMut) TTY() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &containerFields, 25)
+func (d *ContainerDieMut) TTY() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerFields, 25)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -5080,33 +5428,45 @@ var containerExtendedResourceRequestFields = diefields.Table{Of: (*ContainerExte
 }}
 
 // containerName is the name of the container requesting resources.
-func (d *ContainerExtendedResourceRequestDie) ContainerName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerExtendedResourceRequestFields, 0)
+func (d *ContainerExtendedResourceRequestDie) ContainerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerExtendedResourceRequestFields, 0)
+	return v
 }
 
 // resourceName is the name of the extended resource in that container which gets backed by DRA.
-func (d *ContainerExtendedResourceRequestDie) ResourceName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerExtendedResourceRequestFields, 1)
+func (d *ContainerExtendedResourceRequestDie) ResourceName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerExtendedResourceRequestFields, 1)
+	return v
 }
 
 // requestName is the name of the request in the special ResourceClaim which corresponds to the extended resource.
-func (d *ContainerExtendedResourceRequestDie) RequestName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerExtendedResourceRequestFields, 2)
+func (d *ContainerExtendedResourceRequestDie) RequestName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerExtendedResourceRequestFields, 2)
+	return v
 }
 
 // containerName is the name of the container requesting resources.
-func (d *ContainerExtendedResourceRequestDieMut) ContainerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerExtendedResourceRequestFields, 0)
+func (d *ContainerExtendedResourceRequestDieMut) ContainerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerExtendedResourceRequestFields, 0)
+	return v
 }
 
 // resourceName is the name of the extended resource in that container which gets backed by DRA.
-func (d *ContainerExtendedResourceRequestDieMut) ResourceName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerExtendedResourceRequestFields, 1)
+func (d *ContainerExtendedResourceRequestDieMut) ResourceName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerExtendedResourceRequestFields, 1)
+	return v
 }
 
 // requestName is the name of the request in the special ResourceClaim which corresponds to the extended resource.
-func (d *ContainerExtendedResourceRequestDieMut) RequestName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerExtendedResourceRequestFields, 2)
+func (d *ContainerExtendedResourceRequestDieMut) RequestName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerExtendedResourceRequestFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -5198,8 +5558,10 @@ func (d *ContainerImageDie) Names() *diefields.StringItems {
 }
 
 // sizeBytes is the size of the image in bytes.
-func (d *ContainerImageDie) SizeBytes() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &containerImageFields, 1)
+func (d *ContainerImageDie) SizeBytes() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &containerImageFields, 1)
+	return v
 }
 
 // names by which this image is known.
@@ -5209,8 +5571,10 @@ func (d *ContainerImageDieMut) Names() *diefields.StringItemsMut {
 }
 
 // sizeBytes is the size of the image in bytes.
-func (d *ContainerImageDieMut) SizeBytes() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &containerImageFields, 1)
+func (d *ContainerImageDieMut) SizeBytes() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerImageFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -5301,65 +5665,85 @@ var containerPortFields = diefields.Table{Of: (*ContainerPort)(nil), Annotated: 
 // name is the name of the port. If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
 // named port in a pod must have a unique name. Name for the port that can be
 // referred to by services.
-func (d *ContainerPortDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerPortFields, 0)
+func (d *ContainerPortDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerPortFields, 0)
+	return v
 }
 
 // hostPort is the number of port to expose on the host.
 // If specified, this must be a valid port number, 0 < x < 65536.
 // If HostNetwork is specified, this must match ContainerPort.
 // Most containers do not need this.
-func (d *ContainerPortDie) HostPort() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &containerPortFields, 1)
+func (d *ContainerPortDie) HostPort() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &containerPortFields, 1)
+	return v
 }
 
 // containerPort is the number of port to expose on the pod's IP address.
 // This must be a valid port number, 0 < x < 65536.
-func (d *ContainerPortDie) ContainerPort() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &containerPortFields, 2)
+func (d *ContainerPortDie) ContainerPort() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &containerPortFields, 2)
+	return v
 }
 
 // protocol is the protocol for port. Must be UDP, TCP, or SCTP.
 // Defaults to "TCP".
-func (d *ContainerPortDie) Protocol() diefields.Value[Protocol] {
-	return diefields.ValueOf[Protocol](d, &containerPortFields, 3)
+func (d *ContainerPortDie) Protocol() *ProtocolValue {
+	v := new(ProtocolValue)
+	diefields.LocateField(&v.ValueBase, d, &containerPortFields, 3)
+	return v
 }
 
 // hostIP is the host IP to bind the external port to.
-func (d *ContainerPortDie) HostIP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerPortFields, 4)
+func (d *ContainerPortDie) HostIP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerPortFields, 4)
+	return v
 }
 
 // name is the name of the port. If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
 // named port in a pod must have a unique name. Name for the port that can be
 // referred to by services.
-func (d *ContainerPortDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerPortFields, 0)
+func (d *ContainerPortDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerPortFields, 0)
+	return v
 }
 
 // hostPort is the number of port to expose on the host.
 // If specified, this must be a valid port number, 0 < x < 65536.
 // If HostNetwork is specified, this must match ContainerPort.
 // Most containers do not need this.
-func (d *ContainerPortDieMut) HostPort() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &containerPortFields, 1)
+func (d *ContainerPortDieMut) HostPort() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerPortFields, 1)
+	return v
 }
 
 // containerPort is the number of port to expose on the pod's IP address.
 // This must be a valid port number, 0 < x < 65536.
-func (d *ContainerPortDieMut) ContainerPort() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &containerPortFields, 2)
+func (d *ContainerPortDieMut) ContainerPort() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerPortFields, 2)
+	return v
 }
 
 // protocol is the protocol for port. Must be UDP, TCP, or SCTP.
 // Defaults to "TCP".
-func (d *ContainerPortDieMut) Protocol() diefields.ValueMut[Protocol] {
-	return diefields.ValueMutOf[Protocol](d, &containerPortFields, 3)
+func (d *ContainerPortDieMut) Protocol() *ProtocolValueMut {
+	v := new(ProtocolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerPortFields, 3)
+	return v
 }
 
 // hostIP is the host IP to bind the external port to.
-func (d *ContainerPortDieMut) HostIP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerPortFields, 4)
+func (d *ContainerPortDieMut) HostIP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerPortFields, 4)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -5454,26 +5838,34 @@ var containerResizePolicyFields = diefields.Table{Of: (*ContainerResizePolicy)(n
 
 // resourceName is the name of the resource to which this resource resize policy applies.
 // Supported values: cpu, memory.
-func (d *ContainerResizePolicyDie) ResourceName() diefields.Value[ResourceName] {
-	return diefields.ValueOf[ResourceName](d, &containerResizePolicyFields, 0)
+func (d *ContainerResizePolicyDie) ResourceName() *ResourceNameValue {
+	v := new(ResourceNameValue)
+	diefields.LocateField(&v.ValueBase, d, &containerResizePolicyFields, 0)
+	return v
 }
 
 // restartPolicy is the restart policy to apply when specified resource is resized.
 // If not specified, it defaults to NotRequired.
-func (d *ContainerResizePolicyDie) RestartPolicy() diefields.Value[ResourceResizeRestartPolicy] {
-	return diefields.ValueOf[ResourceResizeRestartPolicy](d, &containerResizePolicyFields, 1)
+func (d *ContainerResizePolicyDie) RestartPolicy() *ResourceResizeRestartPolicyValue {
+	v := new(ResourceResizeRestartPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &containerResizePolicyFields, 1)
+	return v
 }
 
 // resourceName is the name of the resource to which this resource resize policy applies.
 // Supported values: cpu, memory.
-func (d *ContainerResizePolicyDieMut) ResourceName() diefields.ValueMut[ResourceName] {
-	return diefields.ValueMutOf[ResourceName](d, &containerResizePolicyFields, 0)
+func (d *ContainerResizePolicyDieMut) ResourceName() *ResourceNameValueMut {
+	v := new(ResourceNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerResizePolicyFields, 0)
+	return v
 }
 
 // restartPolicy is the restart policy to apply when specified resource is resized.
 // If not specified, it defaults to NotRequired.
-func (d *ContainerResizePolicyDieMut) RestartPolicy() diefields.ValueMut[ResourceResizeRestartPolicy] {
-	return diefields.ValueMutOf[ResourceResizeRestartPolicy](d, &containerResizePolicyFields, 1)
+func (d *ContainerResizePolicyDieMut) RestartPolicy() *ResourceResizeRestartPolicyValueMut {
+	v := new(ResourceResizeRestartPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerResizePolicyFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -5565,8 +5957,10 @@ var containerRestartRuleFields = diefields.Table{Of: (*ContainerRestartRule)(nil
 // action specifies the action taken on a container exit if the requirements
 // are satisfied. The only possible value is "Restart" to restart the
 // container.
-func (d *ContainerRestartRuleDie) Action() diefields.Value[ContainerRestartRuleAction] {
-	return diefields.ValueOf[ContainerRestartRuleAction](d, &containerRestartRuleFields, 0)
+func (d *ContainerRestartRuleDie) Action() *ContainerRestartRuleActionValue {
+	v := new(ContainerRestartRuleActionValue)
+	diefields.LocateField(&v.ValueBase, d, &containerRestartRuleFields, 0)
+	return v
 }
 
 // exitCodes represents the exit codes to check on container exits.
@@ -5577,8 +5971,10 @@ func (d *ContainerRestartRuleDie) ExitCodes() *ContainerRestartRuleOnExitCodesDi
 // action specifies the action taken on a container exit if the requirements
 // are satisfied. The only possible value is "Restart" to restart the
 // container.
-func (d *ContainerRestartRuleDieMut) Action() diefields.ValueMut[ContainerRestartRuleAction] {
-	return diefields.ValueMutOf[ContainerRestartRuleAction](d, &containerRestartRuleFields, 0)
+func (d *ContainerRestartRuleDieMut) Action() *ContainerRestartRuleActionValueMut {
+	v := new(ContainerRestartRuleActionValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerRestartRuleFields, 0)
+	return v
 }
 
 // exitCodes represents the exit codes to check on container exits.
@@ -5685,8 +6081,10 @@ var containerRestartRuleOnExitCodesFields = diefields.Table{Of: (*ContainerResta
 //     set of specified values.
 //   - NotIn: the requirement is satisfied if the container exit code is
 //     not in the set of specified values.
-func (d *ContainerRestartRuleOnExitCodesDie) Operator() diefields.Value[ContainerRestartRuleOnExitCodesOperator] {
-	return diefields.ValueOf[ContainerRestartRuleOnExitCodesOperator](d, &containerRestartRuleOnExitCodesFields, 0)
+func (d *ContainerRestartRuleOnExitCodesDie) Operator() *ContainerRestartRuleOnExitCodesOperatorValue {
+	v := new(ContainerRestartRuleOnExitCodesOperatorValue)
+	diefields.LocateField(&v.ValueBase, d, &containerRestartRuleOnExitCodesFields, 0)
+	return v
 }
 
 // values specifies the set of values to check for container exit codes.
@@ -5701,8 +6099,10 @@ func (d *ContainerRestartRuleOnExitCodesDie) Values() *Int32Items {
 //     set of specified values.
 //   - NotIn: the requirement is satisfied if the container exit code is
 //     not in the set of specified values.
-func (d *ContainerRestartRuleOnExitCodesDieMut) Operator() diefields.ValueMut[ContainerRestartRuleOnExitCodesOperator] {
-	return diefields.ValueMutOf[ContainerRestartRuleOnExitCodesOperator](d, &containerRestartRuleOnExitCodesFields, 0)
+func (d *ContainerRestartRuleOnExitCodesDieMut) Operator() *ContainerRestartRuleOnExitCodesOperatorValueMut {
+	v := new(ContainerRestartRuleOnExitCodesOperatorValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerRestartRuleOnExitCodesFields, 0)
+	return v
 }
 
 // values specifies the set of values to check for container exit codes.
@@ -5916,13 +6316,17 @@ var containerStateRunningFields = diefields.Table{Of: (*ContainerStateRunning)(n
 }}
 
 // startedAt is the time at which the container was last (re-)started
-func (d *ContainerStateRunningDie) StartedAt() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &containerStateRunningFields, 0)
+func (d *ContainerStateRunningDie) StartedAt() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStateRunningFields, 0)
+	return v
 }
 
 // startedAt is the time at which the container was last (re-)started
-func (d *ContainerStateRunningDieMut) StartedAt() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &containerStateRunningFields, 0)
+func (d *ContainerStateRunningDieMut) StartedAt() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStateRunningFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6021,73 +6425,101 @@ var containerStateTerminatedFields = diefields.Table{Of: (*ContainerStateTermina
 }}
 
 // exitCode is the exit status from the last termination of the container
-func (d *ContainerStateTerminatedDie) ExitCode() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &containerStateTerminatedFields, 0)
+func (d *ContainerStateTerminatedDie) ExitCode() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 0)
+	return v
 }
 
 // signal from the last termination of the container
-func (d *ContainerStateTerminatedDie) Signal() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &containerStateTerminatedFields, 1)
+func (d *ContainerStateTerminatedDie) Signal() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 1)
+	return v
 }
 
 // reason from the last termination of the container
-func (d *ContainerStateTerminatedDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerStateTerminatedFields, 2)
+func (d *ContainerStateTerminatedDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 2)
+	return v
 }
 
 // message regarding the last termination of the container
-func (d *ContainerStateTerminatedDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerStateTerminatedFields, 3)
+func (d *ContainerStateTerminatedDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 3)
+	return v
 }
 
 // startedAt is the time at which previous execution of the container started
-func (d *ContainerStateTerminatedDie) StartedAt() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &containerStateTerminatedFields, 4)
+func (d *ContainerStateTerminatedDie) StartedAt() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 4)
+	return v
 }
 
 // finishedAt is the time at which the container last terminated
-func (d *ContainerStateTerminatedDie) FinishedAt() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &containerStateTerminatedFields, 5)
+func (d *ContainerStateTerminatedDie) FinishedAt() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 5)
+	return v
 }
 
 // containerID is the container's ID in the format '<type>://<container_id>'
-func (d *ContainerStateTerminatedDie) ContainerID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerStateTerminatedFields, 6)
+func (d *ContainerStateTerminatedDie) ContainerID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 6)
+	return v
 }
 
 // exitCode is the exit status from the last termination of the container
-func (d *ContainerStateTerminatedDieMut) ExitCode() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &containerStateTerminatedFields, 0)
+func (d *ContainerStateTerminatedDieMut) ExitCode() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 0)
+	return v
 }
 
 // signal from the last termination of the container
-func (d *ContainerStateTerminatedDieMut) Signal() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &containerStateTerminatedFields, 1)
+func (d *ContainerStateTerminatedDieMut) Signal() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 1)
+	return v
 }
 
 // reason from the last termination of the container
-func (d *ContainerStateTerminatedDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerStateTerminatedFields, 2)
+func (d *ContainerStateTerminatedDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 2)
+	return v
 }
 
 // message regarding the last termination of the container
-func (d *ContainerStateTerminatedDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerStateTerminatedFields, 3)
+func (d *ContainerStateTerminatedDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 3)
+	return v
 }
 
 // startedAt is the time at which previous execution of the container started
-func (d *ContainerStateTerminatedDieMut) StartedAt() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &containerStateTerminatedFields, 4)
+func (d *ContainerStateTerminatedDieMut) StartedAt() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 4)
+	return v
 }
 
 // finishedAt is the time at which the container last terminated
-func (d *ContainerStateTerminatedDieMut) FinishedAt() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &containerStateTerminatedFields, 5)
+func (d *ContainerStateTerminatedDieMut) FinishedAt() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 5)
+	return v
 }
 
 // containerID is the container's ID in the format '<type>://<container_id>'
-func (d *ContainerStateTerminatedDieMut) ContainerID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerStateTerminatedFields, 6)
+func (d *ContainerStateTerminatedDieMut) ContainerID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStateTerminatedFields, 6)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6181,23 +6613,31 @@ var containerStateWaitingFields = diefields.Table{Of: (*ContainerStateWaiting)(n
 }}
 
 // reason the container is not yet running.
-func (d *ContainerStateWaitingDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerStateWaitingFields, 0)
+func (d *ContainerStateWaitingDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStateWaitingFields, 0)
+	return v
 }
 
 // message regarding why the container is not yet running.
-func (d *ContainerStateWaitingDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerStateWaitingFields, 1)
+func (d *ContainerStateWaitingDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStateWaitingFields, 1)
+	return v
 }
 
 // reason the container is not yet running.
-func (d *ContainerStateWaitingDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerStateWaitingFields, 0)
+func (d *ContainerStateWaitingDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStateWaitingFields, 0)
+	return v
 }
 
 // message regarding why the container is not yet running.
-func (d *ContainerStateWaitingDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerStateWaitingFields, 1)
+func (d *ContainerStateWaitingDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStateWaitingFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6298,8 +6738,10 @@ var containerStatusFields = diefields.Table{Of: (*ContainerStatus)(nil), Annotat
 // name is a DNS_LABEL representing the unique name of the container.
 // Each container in a pod must have a unique name across all container types.
 // Cannot be updated.
-func (d *ContainerStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerStatusFields, 0)
+func (d *ContainerStatusDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 0)
+	return v
 }
 
 // state holds details about the container's current condition.
@@ -6321,38 +6763,48 @@ func (d *ContainerStatusDie) LastTerminationState() *ContainerStateDie {
 //
 // The value is typically used to determine whether a container is ready to
 // accept traffic.
-func (d *ContainerStatusDie) Ready() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &containerStatusFields, 3)
+func (d *ContainerStatusDie) Ready() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 3)
+	return v
 }
 
 // restartCount holds the number of times the container has been restarted.
 // Kubelet makes an effort to always increment the value, but there
 // are cases when the state may be lost due to node restarts and then the value
 // may be reset to 0. The value is never negative.
-func (d *ContainerStatusDie) RestartCount() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &containerStatusFields, 4)
+func (d *ContainerStatusDie) RestartCount() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 4)
+	return v
 }
 
 // image is the name of container image that the container is running.
 // The container image may not match the image used in the PodSpec,
 // as it may have been resolved by the runtime.
 // More info: https://kubernetes.io/docs/concepts/containers/images.
-func (d *ContainerStatusDie) Image() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerStatusFields, 5)
+func (d *ContainerStatusDie) Image() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 5)
+	return v
 }
 
 // imageID is the image ID of the container's image. The image ID may not
 // match the image ID of the image used in the PodSpec, as it may have been
 // resolved by the runtime.
-func (d *ContainerStatusDie) ImageID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerStatusFields, 6)
+func (d *ContainerStatusDie) ImageID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 6)
+	return v
 }
 
 // containerID is the ID of the container in the format '<type>://<container_id>'.
 // Where type is a container runtime identifier, returned from Version call of CRI API
 // (for example "containerd").
-func (d *ContainerStatusDie) ContainerID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &containerStatusFields, 7)
+func (d *ContainerStatusDie) ContainerID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 7)
+	return v
 }
 
 // started indicates whether the container has finished its postStart lifecycle hook
@@ -6363,8 +6815,10 @@ func (d *ContainerStatusDie) ContainerID() diefields.Value[string] {
 // Is always true when no startupProbe is defined and container is running and
 // has passed the postStart lifecycle hook. The null value must be treated the
 // same as false.
-func (d *ContainerStatusDie) Started() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &containerStatusFields, 8)
+func (d *ContainerStatusDie) Started() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 8)
+	return v
 }
 
 // allocatedResources represents the compute resources allocated for this container by the
@@ -6397,15 +6851,19 @@ func (d *ContainerStatusDie) AllocatedResourcesStatus() *ResourceStatusListMap {
 }
 
 // stopSignal reports the effective stop signal for this container
-func (d *ContainerStatusDie) StopSignal() diefields.Optional[Signal] {
-	return diefields.OptionalOf[Signal](d, &containerStatusFields, 14)
+func (d *ContainerStatusDie) StopSignal() *SignalOptional {
+	v := new(SignalOptional)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 14)
+	return v
 }
 
 // name is a DNS_LABEL representing the unique name of the container.
 // Each container in a pod must have a unique name across all container types.
 // Cannot be updated.
-func (d *ContainerStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerStatusFields, 0)
+func (d *ContainerStatusDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 0)
+	return v
 }
 
 // state holds details about the container's current condition.
@@ -6427,38 +6885,48 @@ func (d *ContainerStatusDieMut) LastTerminationState() *ContainerStateDieMut {
 //
 // The value is typically used to determine whether a container is ready to
 // accept traffic.
-func (d *ContainerStatusDieMut) Ready() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &containerStatusFields, 3)
+func (d *ContainerStatusDieMut) Ready() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 3)
+	return v
 }
 
 // restartCount holds the number of times the container has been restarted.
 // Kubelet makes an effort to always increment the value, but there
 // are cases when the state may be lost due to node restarts and then the value
 // may be reset to 0. The value is never negative.
-func (d *ContainerStatusDieMut) RestartCount() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &containerStatusFields, 4)
+func (d *ContainerStatusDieMut) RestartCount() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 4)
+	return v
 }
 
 // image is the name of container image that the container is running.
 // The container image may not match the image used in the PodSpec,
 // as it may have been resolved by the runtime.
 // More info: https://kubernetes.io/docs/concepts/containers/images.
-func (d *ContainerStatusDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerStatusFields, 5)
+func (d *ContainerStatusDieMut) Image() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 5)
+	return v
 }
 
 // imageID is the image ID of the container's image. The image ID may not
 // match the image ID of the image used in the PodSpec, as it may have been
 // resolved by the runtime.
-func (d *ContainerStatusDieMut) ImageID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerStatusFields, 6)
+func (d *ContainerStatusDieMut) ImageID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 6)
+	return v
 }
 
 // containerID is the ID of the container in the format '<type>://<container_id>'.
 // Where type is a container runtime identifier, returned from Version call of CRI API
 // (for example "containerd").
-func (d *ContainerStatusDieMut) ContainerID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &containerStatusFields, 7)
+func (d *ContainerStatusDieMut) ContainerID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 7)
+	return v
 }
 
 // started indicates whether the container has finished its postStart lifecycle hook
@@ -6469,8 +6937,10 @@ func (d *ContainerStatusDieMut) ContainerID() diefields.ValueMut[string] {
 // Is always true when no startupProbe is defined and container is running and
 // has passed the postStart lifecycle hook. The null value must be treated the
 // same as false.
-func (d *ContainerStatusDieMut) Started() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &containerStatusFields, 8)
+func (d *ContainerStatusDieMut) Started() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 8)
+	return v
 }
 
 // allocatedResources represents the compute resources allocated for this container by the
@@ -6503,8 +6973,10 @@ func (d *ContainerStatusDieMut) AllocatedResourcesStatus() *ResourceStatusListMa
 }
 
 // stopSignal reports the effective stop signal for this container
-func (d *ContainerStatusDieMut) StopSignal() diefields.OptionalMut[Signal] {
-	return diefields.OptionalMutOf[Signal](d, &containerStatusFields, 14)
+func (d *ContainerStatusDieMut) StopSignal() *SignalOptionalMut {
+	v := new(SignalOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &containerStatusFields, 14)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6682,13 +7154,17 @@ var daemonEndpointFields = diefields.Table{Of: (*DaemonEndpoint)(nil), Annotated
 }}
 
 // Port number of the given endpoint.
-func (d *DaemonEndpointDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &daemonEndpointFields, 0)
+func (d *DaemonEndpointDie) Port() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonEndpointFields, 0)
+	return v
 }
 
 // Port number of the given endpoint.
-func (d *DaemonEndpointDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &daemonEndpointFields, 0)
+func (d *DaemonEndpointDieMut) Port() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonEndpointFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6886,8 +7362,10 @@ var downwardAPIVolumeFileFields = diefields.Table{Of: (*DownwardAPIVolumeFile)(n
 }}
 
 // path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'
-func (d *DownwardAPIVolumeFileDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &downwardAPIVolumeFileFields, 0)
+func (d *DownwardAPIVolumeFileDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &downwardAPIVolumeFileFields, 0)
+	return v
 }
 
 // fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.
@@ -6907,20 +7385,26 @@ func (d *DownwardAPIVolumeFileDie) ResourceFieldRef() *ResourceFieldSelectorDie 
 // If not specified, the volume defaultMode will be used.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *DownwardAPIVolumeFileDie) Mode() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &downwardAPIVolumeFileFields, 3)
+func (d *DownwardAPIVolumeFileDie) Mode() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &downwardAPIVolumeFileFields, 3)
+	return v
 }
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *DownwardAPIVolumeFileDie) User() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &downwardAPIVolumeFileFields, 4)
+func (d *DownwardAPIVolumeFileDie) User() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &downwardAPIVolumeFileFields, 4)
+	return v
 }
 
 // path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'
-func (d *DownwardAPIVolumeFileDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &downwardAPIVolumeFileFields, 0)
+func (d *DownwardAPIVolumeFileDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &downwardAPIVolumeFileFields, 0)
+	return v
 }
 
 // fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.
@@ -6940,15 +7424,19 @@ func (d *DownwardAPIVolumeFileDieMut) ResourceFieldRef() *ResourceFieldSelectorD
 // If not specified, the volume defaultMode will be used.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *DownwardAPIVolumeFileDieMut) Mode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &downwardAPIVolumeFileFields, 3)
+func (d *DownwardAPIVolumeFileDieMut) Mode() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &downwardAPIVolumeFileFields, 3)
+	return v
 }
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *DownwardAPIVolumeFileDieMut) User() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &downwardAPIVolumeFileFields, 4)
+func (d *DownwardAPIVolumeFileDieMut) User() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &downwardAPIVolumeFileFields, 4)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -7056,15 +7544,19 @@ func (d *DownwardAPIVolumeSourceDie) Items() *DownwardAPIVolumeFileItems {
 // Directories within the path are not affected by this setting.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *DownwardAPIVolumeSourceDie) DefaultMode() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &downwardAPIVolumeSourceFields, 1)
+func (d *DownwardAPIVolumeSourceDie) DefaultMode() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &downwardAPIVolumeSourceFields, 1)
+	return v
 }
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *DownwardAPIVolumeSourceDie) DefaultUser() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &downwardAPIVolumeSourceFields, 2)
+func (d *DownwardAPIVolumeSourceDie) DefaultUser() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &downwardAPIVolumeSourceFields, 2)
+	return v
 }
 
 // items is a list of downward API volume file
@@ -7080,15 +7572,19 @@ func (d *DownwardAPIVolumeSourceDieMut) Items() *DownwardAPIVolumeFileItemsMut {
 // Directories within the path are not affected by this setting.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *DownwardAPIVolumeSourceDieMut) DefaultMode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &downwardAPIVolumeSourceFields, 1)
+func (d *DownwardAPIVolumeSourceDieMut) DefaultMode() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &downwardAPIVolumeSourceFields, 1)
+	return v
 }
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *DownwardAPIVolumeSourceDieMut) DefaultUser() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &downwardAPIVolumeSourceFields, 2)
+func (d *DownwardAPIVolumeSourceDieMut) DefaultUser() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &downwardAPIVolumeSourceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -7183,8 +7679,10 @@ var emptyDirVolumeSourceFields = diefields.Table{Of: (*EmptyDirVolumeSource)(nil
 // The default is "" which means to use the node's default medium.
 // Must be an empty string (default) or Memory.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#emptydir
-func (d *EmptyDirVolumeSourceDie) Medium() diefields.Value[StorageMedium] {
-	return diefields.ValueOf[StorageMedium](d, &emptyDirVolumeSourceFields, 0)
+func (d *EmptyDirVolumeSourceDie) Medium() *StorageMediumValue {
+	v := new(StorageMediumValue)
+	diefields.LocateField(&v.ValueBase, d, &emptyDirVolumeSourceFields, 0)
+	return v
 }
 
 // sizeLimit is the total amount of local storage required for this EmptyDir volume.
@@ -7193,8 +7691,10 @@ func (d *EmptyDirVolumeSourceDie) Medium() diefields.Value[StorageMedium] {
 // the SizeLimit specified here and the sum of memory limits of all containers in a pod.
 // The default is nil which means that the limit is undefined.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#emptydir
-func (d *EmptyDirVolumeSourceDie) SizeLimit() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &emptyDirVolumeSourceFields, 1)
+func (d *EmptyDirVolumeSourceDie) SizeLimit() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &emptyDirVolumeSourceFields, 1)
+	return v
 }
 
 // mode specifies the permission bits for the emptyDir directory, in numeric
@@ -7205,16 +7705,20 @@ func (d *EmptyDirVolumeSourceDie) SizeLimit() diefields.Optional[resource.Quanti
 // will override the mode specified here.
 // This field has no effect on Windows.
 // This field is alpha and requires EmptyDirVolumeMode featuregate to be enabled.
-func (d *EmptyDirVolumeSourceDie) Mode() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &emptyDirVolumeSourceFields, 2)
+func (d *EmptyDirVolumeSourceDie) Mode() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &emptyDirVolumeSourceFields, 2)
+	return v
 }
 
 // medium represents what type of storage medium should back this directory.
 // The default is "" which means to use the node's default medium.
 // Must be an empty string (default) or Memory.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#emptydir
-func (d *EmptyDirVolumeSourceDieMut) Medium() diefields.ValueMut[StorageMedium] {
-	return diefields.ValueMutOf[StorageMedium](d, &emptyDirVolumeSourceFields, 0)
+func (d *EmptyDirVolumeSourceDieMut) Medium() *StorageMediumValueMut {
+	v := new(StorageMediumValueMut)
+	diefields.LocateField(&v.ValueBase, d, &emptyDirVolumeSourceFields, 0)
+	return v
 }
 
 // sizeLimit is the total amount of local storage required for this EmptyDir volume.
@@ -7223,8 +7727,10 @@ func (d *EmptyDirVolumeSourceDieMut) Medium() diefields.ValueMut[StorageMedium] 
 // the SizeLimit specified here and the sum of memory limits of all containers in a pod.
 // The default is nil which means that the limit is undefined.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#emptydir
-func (d *EmptyDirVolumeSourceDieMut) SizeLimit() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &emptyDirVolumeSourceFields, 1)
+func (d *EmptyDirVolumeSourceDieMut) SizeLimit() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &emptyDirVolumeSourceFields, 1)
+	return v
 }
 
 // mode specifies the permission bits for the emptyDir directory, in numeric
@@ -7235,8 +7741,10 @@ func (d *EmptyDirVolumeSourceDieMut) SizeLimit() diefields.OptionalMut[resource.
 // will override the mode specified here.
 // This field has no effect on Windows.
 // This field is alpha and requires EmptyDirVolumeMode featuregate to be enabled.
-func (d *EmptyDirVolumeSourceDieMut) Mode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &emptyDirVolumeSourceFields, 2)
+func (d *EmptyDirVolumeSourceDieMut) Mode() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &emptyDirVolumeSourceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -7326,18 +7834,24 @@ var endpointAddressFields = diefields.Table{Of: (*EndpointAddress)(nil), Annotat
 // The IP of this endpoint.
 // May not be loopback (127.0.0.0/8 or ::1), link-local (169.254.0.0/16 or fe80::/10),
 // or link-local multicast (224.0.0.0/24 or ff02::/16).
-func (d *EndpointAddressDie) IP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &endpointAddressFields, 0)
+func (d *EndpointAddressDie) IP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointAddressFields, 0)
+	return v
 }
 
 // The Hostname of this endpoint
-func (d *EndpointAddressDie) Hostname() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &endpointAddressFields, 1)
+func (d *EndpointAddressDie) Hostname() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointAddressFields, 1)
+	return v
 }
 
 // Optional: Node hosting this endpoint. This can be used to determine endpoints local to a node.
-func (d *EndpointAddressDie) NodeName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &endpointAddressFields, 2)
+func (d *EndpointAddressDie) NodeName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointAddressFields, 2)
+	return v
 }
 
 // Reference to object providing the endpoint.
@@ -7348,18 +7862,24 @@ func (d *EndpointAddressDie) TargetRef() *ObjectReferenceDie {
 // The IP of this endpoint.
 // May not be loopback (127.0.0.0/8 or ::1), link-local (169.254.0.0/16 or fe80::/10),
 // or link-local multicast (224.0.0.0/24 or ff02::/16).
-func (d *EndpointAddressDieMut) IP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &endpointAddressFields, 0)
+func (d *EndpointAddressDieMut) IP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointAddressFields, 0)
+	return v
 }
 
 // The Hostname of this endpoint
-func (d *EndpointAddressDieMut) Hostname() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &endpointAddressFields, 1)
+func (d *EndpointAddressDieMut) Hostname() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointAddressFields, 1)
+	return v
 }
 
 // Optional: Node hosting this endpoint. This can be used to determine endpoints local to a node.
-func (d *EndpointAddressDieMut) NodeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &endpointAddressFields, 2)
+func (d *EndpointAddressDieMut) NodeName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointAddressFields, 2)
+	return v
 }
 
 // Reference to object providing the endpoint.
@@ -7455,20 +7975,26 @@ var endpointPortFields = diefields.Table{Of: (*EndpointPort)(nil), Annotated: &a
 // corresponding ServicePort.
 // Must be a DNS_LABEL.
 // Optional only if one port is defined.
-func (d *EndpointPortDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &endpointPortFields, 0)
+func (d *EndpointPortDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 0)
+	return v
 }
 
 // The port number of the endpoint.
-func (d *EndpointPortDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &endpointPortFields, 1)
+func (d *EndpointPortDie) Port() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 1)
+	return v
 }
 
 // The IP protocol for this port.
 // Must be UDP, TCP, or SCTP.
 // Default is TCP.
-func (d *EndpointPortDie) Protocol() diefields.Value[Protocol] {
-	return diefields.ValueOf[Protocol](d, &endpointPortFields, 2)
+func (d *EndpointPortDie) Protocol() *ProtocolValue {
+	v := new(ProtocolValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 2)
+	return v
 }
 
 // The application protocol for this port.
@@ -7486,28 +8012,36 @@ func (d *EndpointPortDie) Protocol() diefields.Value[Protocol] {
 //
 // * Other protocols should use implementation-defined prefixed names such as
 // mycompany.com/my-custom-protocol.
-func (d *EndpointPortDie) AppProtocol() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &endpointPortFields, 3)
+func (d *EndpointPortDie) AppProtocol() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 3)
+	return v
 }
 
 // The name of this port.  This must match the 'name' field in the
 // corresponding ServicePort.
 // Must be a DNS_LABEL.
 // Optional only if one port is defined.
-func (d *EndpointPortDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &endpointPortFields, 0)
+func (d *EndpointPortDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 0)
+	return v
 }
 
 // The port number of the endpoint.
-func (d *EndpointPortDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &endpointPortFields, 1)
+func (d *EndpointPortDieMut) Port() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 1)
+	return v
 }
 
 // The IP protocol for this port.
 // Must be UDP, TCP, or SCTP.
 // Default is TCP.
-func (d *EndpointPortDieMut) Protocol() diefields.ValueMut[Protocol] {
-	return diefields.ValueMutOf[Protocol](d, &endpointPortFields, 2)
+func (d *EndpointPortDieMut) Protocol() *ProtocolValueMut {
+	v := new(ProtocolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 2)
+	return v
 }
 
 // The application protocol for this port.
@@ -7525,8 +8059,10 @@ func (d *EndpointPortDieMut) Protocol() diefields.ValueMut[Protocol] {
 //
 // * Other protocols should use implementation-defined prefixed names such as
 // mycompany.com/my-custom-protocol.
-func (d *EndpointPortDieMut) AppProtocol() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &endpointPortFields, 3)
+func (d *EndpointPortDieMut) AppProtocol() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointPortFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -7892,16 +8428,20 @@ var endpointsFields = diefields.Table{Of: (*Endpoints)(nil), Annotated: &annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EndpointsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &endpointsFields, 0)
+func (d *EndpointsDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EndpointsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &endpointsFields, 1)
+func (d *EndpointsDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &endpointsFields, 1)
+	return v
 }
 
 // Standard object's metadata.
@@ -7926,16 +8466,20 @@ func (d *EndpointsDie) Subsets() *EndpointSubsetItems {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EndpointsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &endpointsFields, 0)
+func (d *EndpointsDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EndpointsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &endpointsFields, 1)
+func (d *EndpointsDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &endpointsFields, 1)
+	return v
 }
 
 // Standard object's metadata.
@@ -8062,8 +8606,10 @@ var envFromSourceFields = diefields.Table{Of: (*EnvFromSource)(nil), Annotated: 
 
 // prefix is the text to prepend to the name of each environment variable.
 // May consist of any printable ASCII characters except '='.
-func (d *EnvFromSourceDie) Prefix() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &envFromSourceFields, 0)
+func (d *EnvFromSourceDie) Prefix() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &envFromSourceFields, 0)
+	return v
 }
 
 // configMapRef is the ConfigMap to select from
@@ -8078,8 +8624,10 @@ func (d *EnvFromSourceDie) SecretRef() *SecretEnvSourceDie {
 
 // prefix is the text to prepend to the name of each environment variable.
 // May consist of any printable ASCII characters except '='.
-func (d *EnvFromSourceDieMut) Prefix() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &envFromSourceFields, 0)
+func (d *EnvFromSourceDieMut) Prefix() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &envFromSourceFields, 0)
+	return v
 }
 
 // configMapRef is the ConfigMap to select from
@@ -8177,8 +8725,10 @@ var envVarFields = diefields.Table{Of: (*EnvVar)(nil), Annotated: &annotated, Fi
 
 // name is the name of the environment variable.
 // May consist of any printable ASCII characters except '='.
-func (d *EnvVarDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &envVarFields, 0)
+func (d *EnvVarDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &envVarFields, 0)
+	return v
 }
 
 // value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
@@ -8190,8 +8740,10 @@ func (d *EnvVarDie) Name() diefields.Value[string] {
 // Escaped references will never be expanded, regardless of whether the variable
 // exists or not.
 // Defaults to "".
-func (d *EnvVarDie) Value() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &envVarFields, 1)
+func (d *EnvVarDie) Value() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &envVarFields, 1)
+	return v
 }
 
 // valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
@@ -8201,8 +8753,10 @@ func (d *EnvVarDie) ValueFrom() *EnvVarSourceDie {
 
 // name is the name of the environment variable.
 // May consist of any printable ASCII characters except '='.
-func (d *EnvVarDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &envVarFields, 0)
+func (d *EnvVarDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &envVarFields, 0)
+	return v
 }
 
 // value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
@@ -8214,8 +8768,10 @@ func (d *EnvVarDieMut) Name() diefields.ValueMut[string] {
 // Escaped references will never be expanded, regardless of whether the variable
 // exists or not.
 // Defaults to "".
-func (d *EnvVarDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &envVarFields, 1)
+func (d *EnvVarDieMut) Value() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &envVarFields, 1)
+	return v
 }
 
 // valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
@@ -8485,14 +9041,18 @@ var ephemeralContainerFields = diefields.Table{Of: (*EphemeralContainer)(nil), A
 
 // name of the ephemeral container specified as a DNS_LABEL.
 // This name must be unique among all containers, init containers and ephemeral containers.
-func (d *EphemeralContainerDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ephemeralContainerFields, 0)
+func (d *EphemeralContainerDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 0)
+	return v
 }
 
 // image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
-func (d *EphemeralContainerDie) Image() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ephemeralContainerFields, 1)
+func (d *EphemeralContainerDie) Image() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 1)
+	return v
 }
 
 // command is the entrypoint array. Not executed within a shell.
@@ -8523,8 +9083,10 @@ func (d *EphemeralContainerDie) Args() *diefields.StringItems {
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
-func (d *EphemeralContainerDie) WorkingDir() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ephemeralContainerFields, 4)
+func (d *EphemeralContainerDie) WorkingDir() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 4)
+	return v
 }
 
 // ports are not allowed for ephemeral containers.
@@ -8562,8 +9124,10 @@ func (d *EphemeralContainerDie) ResizePolicy() *ContainerResizePolicyItems {
 // restartPolicy is the restart policy for the container to manage the restart behavior of each
 // container within a pod.
 // You cannot set this field on ephemeral containers.
-func (d *EphemeralContainerDie) RestartPolicy() diefields.Optional[ContainerRestartPolicy] {
-	return diefields.OptionalOf[ContainerRestartPolicy](d, &ephemeralContainerFields, 10)
+func (d *EphemeralContainerDie) RestartPolicy() *ContainerRestartPolicyOptional {
+	v := new(ContainerRestartPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 10)
+	return v
 }
 
 // restartPolicyRules represents a list of rules to be checked to determine if the
@@ -8611,8 +9175,10 @@ func (d *EphemeralContainerDie) Lifecycle() *LifecycleDie {
 // all containers will be limited to 12kb.
 // Defaults to /dev/termination-log.
 // Cannot be updated.
-func (d *EphemeralContainerDie) TerminationMessagePath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ephemeralContainerFields, 18)
+func (d *EphemeralContainerDie) TerminationMessagePath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 18)
+	return v
 }
 
 // terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
@@ -8622,8 +9188,10 @@ func (d *EphemeralContainerDie) TerminationMessagePath() diefields.Value[string]
 // The log output is limited to 2048 bytes or 80 lines, whichever is smaller.
 // Defaults to File.
 // Cannot be updated.
-func (d *EphemeralContainerDie) TerminationMessagePolicy() diefields.Value[TerminationMessagePolicy] {
-	return diefields.ValueOf[TerminationMessagePolicy](d, &ephemeralContainerFields, 19)
+func (d *EphemeralContainerDie) TerminationMessagePolicy() *TerminationMessagePolicyValue {
+	v := new(TerminationMessagePolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 19)
+	return v
 }
 
 // imagePullPolicy is the image pull policy.
@@ -8631,8 +9199,10 @@ func (d *EphemeralContainerDie) TerminationMessagePolicy() diefields.Value[Termi
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/containers/images#updating-images
-func (d *EphemeralContainerDie) ImagePullPolicy() diefields.Value[PullPolicy] {
-	return diefields.ValueOf[PullPolicy](d, &ephemeralContainerFields, 20)
+func (d *EphemeralContainerDie) ImagePullPolicy() *PullPolicyValue {
+	v := new(PullPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 20)
+	return v
 }
 
 // securityContext is optional: SecurityContext defines the security options the ephemeral container should be run with.
@@ -8642,15 +9212,19 @@ func (d *EphemeralContainerDie) SecurityContext() *SecurityContextDie {
 }
 
 // hostCgroupNamespace is not allowed for ephemeral containers.
-func (d *EphemeralContainerDie) HostCgroupNamespace() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &ephemeralContainerFields, 22)
+func (d *EphemeralContainerDie) HostCgroupNamespace() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 22)
+	return v
 }
 
 // stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
-func (d *EphemeralContainerDie) Stdin() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &ephemeralContainerFields, 23)
+func (d *EphemeralContainerDie) Stdin() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 23)
+	return v
 }
 
 // stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
@@ -8660,14 +9234,18 @@ func (d *EphemeralContainerDie) Stdin() diefields.Value[bool] {
 // at which time stdin is closed and remains closed until the container is restarted. If this
 // flag is false, a container processes that reads from stdin will never receive an EOF.
 // Default is false
-func (d *EphemeralContainerDie) StdinOnce() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &ephemeralContainerFields, 24)
+func (d *EphemeralContainerDie) StdinOnce() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 24)
+	return v
 }
 
 // tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
-func (d *EphemeralContainerDie) TTY() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &ephemeralContainerFields, 25)
+func (d *EphemeralContainerDie) TTY() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 25)
+	return v
 }
 
 // targetContainerName if set, the name of the container from PodSpec that this ephemeral container targets.
@@ -8676,8 +9254,10 @@ func (d *EphemeralContainerDie) TTY() diefields.Value[bool] {
 //
 // The container runtime must implement support for this feature. If the runtime does not
 // support namespace targeting then the result of setting this field is undefined.
-func (d *EphemeralContainerDie) TargetContainerName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ephemeralContainerFields, 26)
+func (d *EphemeralContainerDie) TargetContainerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 26)
+	return v
 }
 
 // EphemeralContainerCommon is the EphemeralContainerCommon this inlines, whose fields are this one's, on the wire.
@@ -8691,14 +9271,18 @@ func (d *EphemeralContainerDie) EphemeralContainerCommon() *EphemeralContainerCo
 
 // name of the ephemeral container specified as a DNS_LABEL.
 // This name must be unique among all containers, init containers and ephemeral containers.
-func (d *EphemeralContainerDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ephemeralContainerFields, 0)
+func (d *EphemeralContainerDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 0)
+	return v
 }
 
 // image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
-func (d *EphemeralContainerDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ephemeralContainerFields, 1)
+func (d *EphemeralContainerDieMut) Image() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 1)
+	return v
 }
 
 // command is the entrypoint array. Not executed within a shell.
@@ -8729,8 +9313,10 @@ func (d *EphemeralContainerDieMut) Args() *diefields.StringItemsMut {
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
-func (d *EphemeralContainerDieMut) WorkingDir() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ephemeralContainerFields, 4)
+func (d *EphemeralContainerDieMut) WorkingDir() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 4)
+	return v
 }
 
 // ports are not allowed for ephemeral containers.
@@ -8768,8 +9354,10 @@ func (d *EphemeralContainerDieMut) ResizePolicy() *ContainerResizePolicyItemsMut
 // restartPolicy is the restart policy for the container to manage the restart behavior of each
 // container within a pod.
 // You cannot set this field on ephemeral containers.
-func (d *EphemeralContainerDieMut) RestartPolicy() diefields.OptionalMut[ContainerRestartPolicy] {
-	return diefields.OptionalMutOf[ContainerRestartPolicy](d, &ephemeralContainerFields, 10)
+func (d *EphemeralContainerDieMut) RestartPolicy() *ContainerRestartPolicyOptionalMut {
+	v := new(ContainerRestartPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 10)
+	return v
 }
 
 // restartPolicyRules represents a list of rules to be checked to determine if the
@@ -8817,8 +9405,10 @@ func (d *EphemeralContainerDieMut) Lifecycle() *LifecycleDieMut {
 // all containers will be limited to 12kb.
 // Defaults to /dev/termination-log.
 // Cannot be updated.
-func (d *EphemeralContainerDieMut) TerminationMessagePath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ephemeralContainerFields, 18)
+func (d *EphemeralContainerDieMut) TerminationMessagePath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 18)
+	return v
 }
 
 // terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
@@ -8828,8 +9418,10 @@ func (d *EphemeralContainerDieMut) TerminationMessagePath() diefields.ValueMut[s
 // The log output is limited to 2048 bytes or 80 lines, whichever is smaller.
 // Defaults to File.
 // Cannot be updated.
-func (d *EphemeralContainerDieMut) TerminationMessagePolicy() diefields.ValueMut[TerminationMessagePolicy] {
-	return diefields.ValueMutOf[TerminationMessagePolicy](d, &ephemeralContainerFields, 19)
+func (d *EphemeralContainerDieMut) TerminationMessagePolicy() *TerminationMessagePolicyValueMut {
+	v := new(TerminationMessagePolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 19)
+	return v
 }
 
 // imagePullPolicy is the image pull policy.
@@ -8837,8 +9429,10 @@ func (d *EphemeralContainerDieMut) TerminationMessagePolicy() diefields.ValueMut
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/containers/images#updating-images
-func (d *EphemeralContainerDieMut) ImagePullPolicy() diefields.ValueMut[PullPolicy] {
-	return diefields.ValueMutOf[PullPolicy](d, &ephemeralContainerFields, 20)
+func (d *EphemeralContainerDieMut) ImagePullPolicy() *PullPolicyValueMut {
+	v := new(PullPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 20)
+	return v
 }
 
 // securityContext is optional: SecurityContext defines the security options the ephemeral container should be run with.
@@ -8848,15 +9442,19 @@ func (d *EphemeralContainerDieMut) SecurityContext() *SecurityContextDieMut {
 }
 
 // hostCgroupNamespace is not allowed for ephemeral containers.
-func (d *EphemeralContainerDieMut) HostCgroupNamespace() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &ephemeralContainerFields, 22)
+func (d *EphemeralContainerDieMut) HostCgroupNamespace() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 22)
+	return v
 }
 
 // stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
-func (d *EphemeralContainerDieMut) Stdin() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &ephemeralContainerFields, 23)
+func (d *EphemeralContainerDieMut) Stdin() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 23)
+	return v
 }
 
 // stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
@@ -8866,14 +9464,18 @@ func (d *EphemeralContainerDieMut) Stdin() diefields.ValueMut[bool] {
 // at which time stdin is closed and remains closed until the container is restarted. If this
 // flag is false, a container processes that reads from stdin will never receive an EOF.
 // Default is false
-func (d *EphemeralContainerDieMut) StdinOnce() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &ephemeralContainerFields, 24)
+func (d *EphemeralContainerDieMut) StdinOnce() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 24)
+	return v
 }
 
 // tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
-func (d *EphemeralContainerDieMut) TTY() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &ephemeralContainerFields, 25)
+func (d *EphemeralContainerDieMut) TTY() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 25)
+	return v
 }
 
 // targetContainerName if set, the name of the container from PodSpec that this ephemeral container targets.
@@ -8882,8 +9484,10 @@ func (d *EphemeralContainerDieMut) TTY() diefields.ValueMut[bool] {
 //
 // The container runtime must implement support for this feature. If the runtime does not
 // support namespace targeting then the result of setting this field is undefined.
-func (d *EphemeralContainerDieMut) TargetContainerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ephemeralContainerFields, 26)
+func (d *EphemeralContainerDieMut) TargetContainerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerFields, 26)
+	return v
 }
 
 // EphemeralContainerCommon is the EphemeralContainerCommon this inlines, whose fields are this one's, on the wire.
@@ -9014,14 +9618,18 @@ var ephemeralContainerCommonFields = diefields.Table{Of: (*EphemeralContainerCom
 
 // name of the ephemeral container specified as a DNS_LABEL.
 // This name must be unique among all containers, init containers and ephemeral containers.
-func (d *EphemeralContainerCommonDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ephemeralContainerCommonFields, 0)
+func (d *EphemeralContainerCommonDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 0)
+	return v
 }
 
 // image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
-func (d *EphemeralContainerCommonDie) Image() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ephemeralContainerCommonFields, 1)
+func (d *EphemeralContainerCommonDie) Image() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 1)
+	return v
 }
 
 // command is the entrypoint array. Not executed within a shell.
@@ -9052,8 +9660,10 @@ func (d *EphemeralContainerCommonDie) Args() *diefields.StringItems {
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
-func (d *EphemeralContainerCommonDie) WorkingDir() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ephemeralContainerCommonFields, 4)
+func (d *EphemeralContainerCommonDie) WorkingDir() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 4)
+	return v
 }
 
 // ports are not allowed for ephemeral containers.
@@ -9091,8 +9701,10 @@ func (d *EphemeralContainerCommonDie) ResizePolicy() *ContainerResizePolicyItems
 // restartPolicy is the restart policy for the container to manage the restart behavior of each
 // container within a pod.
 // You cannot set this field on ephemeral containers.
-func (d *EphemeralContainerCommonDie) RestartPolicy() diefields.Optional[ContainerRestartPolicy] {
-	return diefields.OptionalOf[ContainerRestartPolicy](d, &ephemeralContainerCommonFields, 10)
+func (d *EphemeralContainerCommonDie) RestartPolicy() *ContainerRestartPolicyOptional {
+	v := new(ContainerRestartPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 10)
+	return v
 }
 
 // restartPolicyRules represents a list of rules to be checked to determine if the
@@ -9140,8 +9752,10 @@ func (d *EphemeralContainerCommonDie) Lifecycle() *LifecycleDie {
 // all containers will be limited to 12kb.
 // Defaults to /dev/termination-log.
 // Cannot be updated.
-func (d *EphemeralContainerCommonDie) TerminationMessagePath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ephemeralContainerCommonFields, 18)
+func (d *EphemeralContainerCommonDie) TerminationMessagePath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 18)
+	return v
 }
 
 // terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
@@ -9151,8 +9765,10 @@ func (d *EphemeralContainerCommonDie) TerminationMessagePath() diefields.Value[s
 // The log output is limited to 2048 bytes or 80 lines, whichever is smaller.
 // Defaults to File.
 // Cannot be updated.
-func (d *EphemeralContainerCommonDie) TerminationMessagePolicy() diefields.Value[TerminationMessagePolicy] {
-	return diefields.ValueOf[TerminationMessagePolicy](d, &ephemeralContainerCommonFields, 19)
+func (d *EphemeralContainerCommonDie) TerminationMessagePolicy() *TerminationMessagePolicyValue {
+	v := new(TerminationMessagePolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 19)
+	return v
 }
 
 // imagePullPolicy is the image pull policy.
@@ -9160,8 +9776,10 @@ func (d *EphemeralContainerCommonDie) TerminationMessagePolicy() diefields.Value
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/containers/images#updating-images
-func (d *EphemeralContainerCommonDie) ImagePullPolicy() diefields.Value[PullPolicy] {
-	return diefields.ValueOf[PullPolicy](d, &ephemeralContainerCommonFields, 20)
+func (d *EphemeralContainerCommonDie) ImagePullPolicy() *PullPolicyValue {
+	v := new(PullPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 20)
+	return v
 }
 
 // securityContext is optional: SecurityContext defines the security options the ephemeral container should be run with.
@@ -9171,15 +9789,19 @@ func (d *EphemeralContainerCommonDie) SecurityContext() *SecurityContextDie {
 }
 
 // hostCgroupNamespace is not allowed for ephemeral containers.
-func (d *EphemeralContainerCommonDie) HostCgroupNamespace() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &ephemeralContainerCommonFields, 22)
+func (d *EphemeralContainerCommonDie) HostCgroupNamespace() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 22)
+	return v
 }
 
 // stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
-func (d *EphemeralContainerCommonDie) Stdin() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &ephemeralContainerCommonFields, 23)
+func (d *EphemeralContainerCommonDie) Stdin() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 23)
+	return v
 }
 
 // stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
@@ -9189,26 +9811,34 @@ func (d *EphemeralContainerCommonDie) Stdin() diefields.Value[bool] {
 // at which time stdin is closed and remains closed until the container is restarted. If this
 // flag is false, a container processes that reads from stdin will never receive an EOF.
 // Default is false
-func (d *EphemeralContainerCommonDie) StdinOnce() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &ephemeralContainerCommonFields, 24)
+func (d *EphemeralContainerCommonDie) StdinOnce() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 24)
+	return v
 }
 
 // tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
-func (d *EphemeralContainerCommonDie) TTY() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &ephemeralContainerCommonFields, 25)
+func (d *EphemeralContainerCommonDie) TTY() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 25)
+	return v
 }
 
 // name of the ephemeral container specified as a DNS_LABEL.
 // This name must be unique among all containers, init containers and ephemeral containers.
-func (d *EphemeralContainerCommonDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ephemeralContainerCommonFields, 0)
+func (d *EphemeralContainerCommonDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 0)
+	return v
 }
 
 // image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
-func (d *EphemeralContainerCommonDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ephemeralContainerCommonFields, 1)
+func (d *EphemeralContainerCommonDieMut) Image() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 1)
+	return v
 }
 
 // command is the entrypoint array. Not executed within a shell.
@@ -9239,8 +9869,10 @@ func (d *EphemeralContainerCommonDieMut) Args() *diefields.StringItemsMut {
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
-func (d *EphemeralContainerCommonDieMut) WorkingDir() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ephemeralContainerCommonFields, 4)
+func (d *EphemeralContainerCommonDieMut) WorkingDir() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 4)
+	return v
 }
 
 // ports are not allowed for ephemeral containers.
@@ -9278,8 +9910,10 @@ func (d *EphemeralContainerCommonDieMut) ResizePolicy() *ContainerResizePolicyIt
 // restartPolicy is the restart policy for the container to manage the restart behavior of each
 // container within a pod.
 // You cannot set this field on ephemeral containers.
-func (d *EphemeralContainerCommonDieMut) RestartPolicy() diefields.OptionalMut[ContainerRestartPolicy] {
-	return diefields.OptionalMutOf[ContainerRestartPolicy](d, &ephemeralContainerCommonFields, 10)
+func (d *EphemeralContainerCommonDieMut) RestartPolicy() *ContainerRestartPolicyOptionalMut {
+	v := new(ContainerRestartPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 10)
+	return v
 }
 
 // restartPolicyRules represents a list of rules to be checked to determine if the
@@ -9327,8 +9961,10 @@ func (d *EphemeralContainerCommonDieMut) Lifecycle() *LifecycleDieMut {
 // all containers will be limited to 12kb.
 // Defaults to /dev/termination-log.
 // Cannot be updated.
-func (d *EphemeralContainerCommonDieMut) TerminationMessagePath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ephemeralContainerCommonFields, 18)
+func (d *EphemeralContainerCommonDieMut) TerminationMessagePath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 18)
+	return v
 }
 
 // terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
@@ -9338,8 +9974,10 @@ func (d *EphemeralContainerCommonDieMut) TerminationMessagePath() diefields.Valu
 // The log output is limited to 2048 bytes or 80 lines, whichever is smaller.
 // Defaults to File.
 // Cannot be updated.
-func (d *EphemeralContainerCommonDieMut) TerminationMessagePolicy() diefields.ValueMut[TerminationMessagePolicy] {
-	return diefields.ValueMutOf[TerminationMessagePolicy](d, &ephemeralContainerCommonFields, 19)
+func (d *EphemeralContainerCommonDieMut) TerminationMessagePolicy() *TerminationMessagePolicyValueMut {
+	v := new(TerminationMessagePolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 19)
+	return v
 }
 
 // imagePullPolicy is the image pull policy.
@@ -9347,8 +9985,10 @@ func (d *EphemeralContainerCommonDieMut) TerminationMessagePolicy() diefields.Va
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/containers/images#updating-images
-func (d *EphemeralContainerCommonDieMut) ImagePullPolicy() diefields.ValueMut[PullPolicy] {
-	return diefields.ValueMutOf[PullPolicy](d, &ephemeralContainerCommonFields, 20)
+func (d *EphemeralContainerCommonDieMut) ImagePullPolicy() *PullPolicyValueMut {
+	v := new(PullPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 20)
+	return v
 }
 
 // securityContext is optional: SecurityContext defines the security options the ephemeral container should be run with.
@@ -9358,15 +9998,19 @@ func (d *EphemeralContainerCommonDieMut) SecurityContext() *SecurityContextDieMu
 }
 
 // hostCgroupNamespace is not allowed for ephemeral containers.
-func (d *EphemeralContainerCommonDieMut) HostCgroupNamespace() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &ephemeralContainerCommonFields, 22)
+func (d *EphemeralContainerCommonDieMut) HostCgroupNamespace() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 22)
+	return v
 }
 
 // stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
-func (d *EphemeralContainerCommonDieMut) Stdin() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &ephemeralContainerCommonFields, 23)
+func (d *EphemeralContainerCommonDieMut) Stdin() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 23)
+	return v
 }
 
 // stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
@@ -9376,14 +10020,18 @@ func (d *EphemeralContainerCommonDieMut) Stdin() diefields.ValueMut[bool] {
 // at which time stdin is closed and remains closed until the container is restarted. If this
 // flag is false, a container processes that reads from stdin will never receive an EOF.
 // Default is false
-func (d *EphemeralContainerCommonDieMut) StdinOnce() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &ephemeralContainerCommonFields, 24)
+func (d *EphemeralContainerCommonDieMut) StdinOnce() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 24)
+	return v
 }
 
 // tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
-func (d *EphemeralContainerCommonDieMut) TTY() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &ephemeralContainerCommonFields, 25)
+func (d *EphemeralContainerCommonDieMut) TTY() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ephemeralContainerCommonFields, 25)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -9752,16 +10400,20 @@ var eventFields = diefields.Table{Of: (*Event)(nil), Annotated: &annotated, Fiel
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EventDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &eventFields, 0)
+func (d *EventDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EventDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &eventFields, 1)
+func (d *EventDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -9778,14 +10430,18 @@ func (d *EventDie) InvolvedObject() *ObjectReferenceDie {
 // reason is a short, machine understandable string that gives the reason
 // for the transition into the object's current status.
 // TODO: provide exact specification for format.
-func (d *EventDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &eventFields, 4)
+func (d *EventDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 4)
+	return v
 }
 
 // message is a human-readable description of the status of this operation.
 // TODO: decide on maximum length.
-func (d *EventDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &eventFields, 5)
+func (d *EventDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 5)
+	return v
 }
 
 // source is the component reporting this event. Should be a short machine understandable string.
@@ -9794,28 +10450,38 @@ func (d *EventDie) Source() *EventSourceDie {
 }
 
 // firstTimestamp is the time at which the event was first recorded. (Time of server receipt is in TypeMeta.)
-func (d *EventDie) FirstTimestamp() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &eventFields, 7)
+func (d *EventDie) FirstTimestamp() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 7)
+	return v
 }
 
 // lastTimestamp is the time at which the most recent occurrence of this event was recorded.
-func (d *EventDie) LastTimestamp() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &eventFields, 8)
+func (d *EventDie) LastTimestamp() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 8)
+	return v
 }
 
 // count is the number of times this event has occurred.
-func (d *EventDie) Count() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &eventFields, 9)
+func (d *EventDie) Count() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 9)
+	return v
 }
 
 // type is the type of this event (Normal, Warning), new types could be added in the future
-func (d *EventDie) Type() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &eventFields, 10)
+func (d *EventDie) Type() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 10)
+	return v
 }
 
 // eventTime is the time when this Event was first observed.
-func (d *EventDie) EventTime() diefields.Value[diemetav1.MicroTime] {
-	return diefields.ValueOf[diemetav1.MicroTime](d, &eventFields, 11)
+func (d *EventDie) EventTime() *MicroTimeValue {
+	v := new(MicroTimeValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 11)
+	return v
 }
 
 // series is data about the Event series this event represents or nil if it's a singleton Event.
@@ -9824,8 +10490,10 @@ func (d *EventDie) Series() *EventSeriesDie {
 }
 
 // action is what action was taken/failed regarding to the Regarding object.
-func (d *EventDie) Action() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &eventFields, 13)
+func (d *EventDie) Action() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 13)
+	return v
 }
 
 // related is an optional secondary object for more complex actions.
@@ -9834,13 +10502,17 @@ func (d *EventDie) Related() *ObjectReferenceDie {
 }
 
 // reportingComponent is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
-func (d *EventDie) ReportingController() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &eventFields, 15)
+func (d *EventDie) ReportingController() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 15)
+	return v
 }
 
 // reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`.
-func (d *EventDie) ReportingInstance() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &eventFields, 16)
+func (d *EventDie) ReportingInstance() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 16)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -9848,16 +10520,20 @@ func (d *EventDie) ReportingInstance() diefields.Value[string] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EventDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &eventFields, 0)
+func (d *EventDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EventDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &eventFields, 1)
+func (d *EventDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -9874,14 +10550,18 @@ func (d *EventDieMut) InvolvedObject() *ObjectReferenceDieMut {
 // reason is a short, machine understandable string that gives the reason
 // for the transition into the object's current status.
 // TODO: provide exact specification for format.
-func (d *EventDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &eventFields, 4)
+func (d *EventDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 4)
+	return v
 }
 
 // message is a human-readable description of the status of this operation.
 // TODO: decide on maximum length.
-func (d *EventDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &eventFields, 5)
+func (d *EventDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 5)
+	return v
 }
 
 // source is the component reporting this event. Should be a short machine understandable string.
@@ -9890,28 +10570,38 @@ func (d *EventDieMut) Source() *EventSourceDieMut {
 }
 
 // firstTimestamp is the time at which the event was first recorded. (Time of server receipt is in TypeMeta.)
-func (d *EventDieMut) FirstTimestamp() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &eventFields, 7)
+func (d *EventDieMut) FirstTimestamp() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 7)
+	return v
 }
 
 // lastTimestamp is the time at which the most recent occurrence of this event was recorded.
-func (d *EventDieMut) LastTimestamp() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &eventFields, 8)
+func (d *EventDieMut) LastTimestamp() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 8)
+	return v
 }
 
 // count is the number of times this event has occurred.
-func (d *EventDieMut) Count() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &eventFields, 9)
+func (d *EventDieMut) Count() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 9)
+	return v
 }
 
 // type is the type of this event (Normal, Warning), new types could be added in the future
-func (d *EventDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &eventFields, 10)
+func (d *EventDieMut) Type() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 10)
+	return v
 }
 
 // eventTime is the time when this Event was first observed.
-func (d *EventDieMut) EventTime() diefields.ValueMut[diemetav1.MicroTime] {
-	return diefields.ValueMutOf[diemetav1.MicroTime](d, &eventFields, 11)
+func (d *EventDieMut) EventTime() *MicroTimeValueMut {
+	v := new(MicroTimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 11)
+	return v
 }
 
 // series is data about the Event series this event represents or nil if it's a singleton Event.
@@ -9920,8 +10610,10 @@ func (d *EventDieMut) Series() *EventSeriesDieMut {
 }
 
 // action is what action was taken/failed regarding to the Regarding object.
-func (d *EventDieMut) Action() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &eventFields, 13)
+func (d *EventDieMut) Action() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 13)
+	return v
 }
 
 // related is an optional secondary object for more complex actions.
@@ -9930,13 +10622,17 @@ func (d *EventDieMut) Related() *ObjectReferenceDieMut {
 }
 
 // reportingComponent is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
-func (d *EventDieMut) ReportingController() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &eventFields, 15)
+func (d *EventDieMut) ReportingController() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 15)
+	return v
 }
 
 // reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`.
-func (d *EventDieMut) ReportingInstance() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &eventFields, 16)
+func (d *EventDieMut) ReportingInstance() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventFields, 16)
+	return v
 }
 
 // EventList is a list of events.
@@ -10045,23 +10741,31 @@ var eventSeriesFields = diefields.Table{Of: (*EventSeries)(nil), Annotated: &ann
 }}
 
 // count is the number of occurrences in this series up to the last heartbeat time
-func (d *EventSeriesDie) Count() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &eventSeriesFields, 0)
+func (d *EventSeriesDie) Count() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 0)
+	return v
 }
 
 // lastObservedTime is the time of the last occurrence observed
-func (d *EventSeriesDie) LastObservedTime() diefields.Value[diemetav1.MicroTime] {
-	return diefields.ValueOf[diemetav1.MicroTime](d, &eventSeriesFields, 1)
+func (d *EventSeriesDie) LastObservedTime() *MicroTimeValue {
+	v := new(MicroTimeValue)
+	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 1)
+	return v
 }
 
 // count is the number of occurrences in this series up to the last heartbeat time
-func (d *EventSeriesDieMut) Count() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &eventSeriesFields, 0)
+func (d *EventSeriesDieMut) Count() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 0)
+	return v
 }
 
 // lastObservedTime is the time of the last occurrence observed
-func (d *EventSeriesDieMut) LastObservedTime() diefields.ValueMut[diemetav1.MicroTime] {
-	return diefields.ValueMutOf[diemetav1.MicroTime](d, &eventSeriesFields, 1)
+func (d *EventSeriesDieMut) LastObservedTime() *MicroTimeValueMut {
+	v := new(MicroTimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -10147,23 +10851,31 @@ var eventSourceFields = diefields.Table{Of: (*EventSource)(nil), Annotated: &ann
 }}
 
 // component from which the event is generated.
-func (d *EventSourceDie) Component() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &eventSourceFields, 0)
+func (d *EventSourceDie) Component() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventSourceFields, 0)
+	return v
 }
 
 // host name on which the event is generated.
-func (d *EventSourceDie) Host() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &eventSourceFields, 1)
+func (d *EventSourceDie) Host() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &eventSourceFields, 1)
+	return v
 }
 
 // component from which the event is generated.
-func (d *EventSourceDieMut) Component() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &eventSourceFields, 0)
+func (d *EventSourceDieMut) Component() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventSourceFields, 0)
+	return v
 }
 
 // host name on which the event is generated.
-func (d *EventSourceDieMut) Host() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &eventSourceFields, 1)
+func (d *EventSourceDieMut) Host() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &eventSourceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -10256,8 +10968,10 @@ var evictionResponderFields = diefields.Table{Of: (*EvictionResponder)(nil), Ann
 // Domain names *.k8s.io and *.kubernetes.io are reserved.
 // This field must be unique for each responder.
 // This field is required.
-func (d *EvictionResponderDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &evictionResponderFields, 0)
+func (d *EvictionResponderDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionResponderFields, 0)
+	return v
 }
 
 // priority for this responder. Higher priorities are selected first by the evictionrequest-controller.
@@ -10272,8 +10986,10 @@ func (d *EvictionResponderDie) Name() diefields.Value[string] {
 // The minimum value is 0 and the maximum value is 100000.
 // The interval 0-999 is reserved for responders with *.k8s.io suffix.
 // This field is required.
-func (d *EvictionResponderDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &evictionResponderFields, 1)
+func (d *EvictionResponderDie) Priority() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &evictionResponderFields, 1)
+	return v
 }
 
 // name allows you to identify the responder responding to the Eviction.
@@ -10282,8 +10998,10 @@ func (d *EvictionResponderDie) Priority() diefields.Optional[int32] {
 // Domain names *.k8s.io and *.kubernetes.io are reserved.
 // This field must be unique for each responder.
 // This field is required.
-func (d *EvictionResponderDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &evictionResponderFields, 0)
+func (d *EvictionResponderDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionResponderFields, 0)
+	return v
 }
 
 // priority for this responder. Higher priorities are selected first by the evictionrequest-controller.
@@ -10298,8 +11016,10 @@ func (d *EvictionResponderDieMut) Name() diefields.ValueMut[string] {
 // The minimum value is 0 and the maximum value is 100000.
 // The interval 0-999 is reserved for responders with *.k8s.io suffix.
 // This field is required.
-func (d *EvictionResponderDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &evictionResponderFields, 1)
+func (d *EvictionResponderDieMut) Priority() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionResponderFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -10519,8 +11239,10 @@ var extraNodeAllocatableResourceFields = diefields.Table{Of: (*ExtraNodeAllocata
 
 // containerName is the name of the init or regular container that these resources are added to.
 // An empty name marks the pod entry, whose requests and limits apply to the entire pod.
-func (d *ExtraNodeAllocatableResourceDie) ContainerName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &extraNodeAllocatableResourceFields, 0)
+func (d *ExtraNodeAllocatableResourceDie) ContainerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &extraNodeAllocatableResourceFields, 0)
+	return v
 }
 
 // requests are added to the requests of the pod or container, as described in containerName.
@@ -10551,8 +11273,10 @@ func (d *ExtraNodeAllocatableResourceDie) Limits() *diefields.Map[ResourceName, 
 
 // containerName is the name of the init or regular container that these resources are added to.
 // An empty name marks the pod entry, whose requests and limits apply to the entire pod.
-func (d *ExtraNodeAllocatableResourceDieMut) ContainerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &extraNodeAllocatableResourceFields, 0)
+func (d *ExtraNodeAllocatableResourceDieMut) ContainerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &extraNodeAllocatableResourceFields, 0)
+	return v
 }
 
 // requests are added to the requests of the pod or container, as described in containerName.
@@ -10674,22 +11398,28 @@ func (d *FCVolumeSourceDie) TargetWWNs() *diefields.StringItems {
 }
 
 // lun is Optional: FC target lun number
-func (d *FCVolumeSourceDie) Lun() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &fCVolumeSourceFields, 1)
+func (d *FCVolumeSourceDie) Lun() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &fCVolumeSourceFields, 1)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *FCVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &fCVolumeSourceFields, 2)
+func (d *FCVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &fCVolumeSourceFields, 2)
+	return v
 }
 
 // readOnly is Optional: Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *FCVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &fCVolumeSourceFields, 3)
+func (d *FCVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &fCVolumeSourceFields, 3)
+	return v
 }
 
 // wwids Optional: FC volume world wide identifiers (wwids)
@@ -10704,22 +11434,28 @@ func (d *FCVolumeSourceDieMut) TargetWWNs() *diefields.StringItemsMut {
 }
 
 // lun is Optional: FC target lun number
-func (d *FCVolumeSourceDieMut) Lun() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &fCVolumeSourceFields, 1)
+func (d *FCVolumeSourceDieMut) Lun() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &fCVolumeSourceFields, 1)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *FCVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &fCVolumeSourceFields, 2)
+func (d *FCVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &fCVolumeSourceFields, 2)
+	return v
 }
 
 // readOnly is Optional: Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *FCVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &fCVolumeSourceFields, 3)
+func (d *FCVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &fCVolumeSourceFields, 3)
+	return v
 }
 
 // wwids Optional: FC volume world wide identifiers (wwids)
@@ -10813,21 +11549,27 @@ var fileKeySelectorFields = diefields.Table{Of: (*FileKeySelector)(nil), Annotat
 }}
 
 // volumeName is the name of the volume mount containing the env file.
-func (d *FileKeySelectorDie) VolumeName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &fileKeySelectorFields, 0)
+func (d *FileKeySelectorDie) VolumeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &fileKeySelectorFields, 0)
+	return v
 }
 
 // path is the path within the volume from which to select the file.
 // Must be relative and may not contain the '..' path or start with '..'.
-func (d *FileKeySelectorDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &fileKeySelectorFields, 1)
+func (d *FileKeySelectorDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &fileKeySelectorFields, 1)
+	return v
 }
 
 // key is the key within the env file. An invalid key will prevent the pod from starting.
 // The keys defined within a source may consist of any printable ASCII characters except '='.
 // During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.
-func (d *FileKeySelectorDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &fileKeySelectorFields, 2)
+func (d *FileKeySelectorDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &fileKeySelectorFields, 2)
+	return v
 }
 
 // optional specifies whether the file or its key must be defined. If the file or key
@@ -10837,26 +11579,34 @@ func (d *FileKeySelectorDie) Key() diefields.Value[string] {
 //
 // If optional is set to false and the specified key does not exist,
 // an error will be returned during Pod creation.
-func (d *FileKeySelectorDie) Optional() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &fileKeySelectorFields, 3)
+func (d *FileKeySelectorDie) Optional() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &fileKeySelectorFields, 3)
+	return v
 }
 
 // volumeName is the name of the volume mount containing the env file.
-func (d *FileKeySelectorDieMut) VolumeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &fileKeySelectorFields, 0)
+func (d *FileKeySelectorDieMut) VolumeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &fileKeySelectorFields, 0)
+	return v
 }
 
 // path is the path within the volume from which to select the file.
 // Must be relative and may not contain the '..' path or start with '..'.
-func (d *FileKeySelectorDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &fileKeySelectorFields, 1)
+func (d *FileKeySelectorDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &fileKeySelectorFields, 1)
+	return v
 }
 
 // key is the key within the env file. An invalid key will prevent the pod from starting.
 // The keys defined within a source may consist of any printable ASCII characters except '='.
 // During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.
-func (d *FileKeySelectorDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &fileKeySelectorFields, 2)
+func (d *FileKeySelectorDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &fileKeySelectorFields, 2)
+	return v
 }
 
 // optional specifies whether the file or its key must be defined. If the file or key
@@ -10866,8 +11616,10 @@ func (d *FileKeySelectorDieMut) Key() diefields.ValueMut[string] {
 //
 // If optional is set to false and the specified key does not exist,
 // an error will be returned during Pod creation.
-func (d *FileKeySelectorDieMut) Optional() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &fileKeySelectorFields, 3)
+func (d *FileKeySelectorDieMut) Optional() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &fileKeySelectorFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -10965,15 +11717,19 @@ var flexPersistentVolumeSourceFields = diefields.Table{Of: (*FlexPersistentVolum
 }}
 
 // driver is the name of the driver to use for this volume.
-func (d *FlexPersistentVolumeSourceDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &flexPersistentVolumeSourceFields, 0)
+func (d *FlexPersistentVolumeSourceDie) Driver() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flexPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the Filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". The default filesystem depends on FlexVolume script.
-func (d *FlexPersistentVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &flexPersistentVolumeSourceFields, 1)
+func (d *FlexPersistentVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flexPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // secretRef is Optional: SecretRef is reference to the secret object containing
@@ -10987,8 +11743,10 @@ func (d *FlexPersistentVolumeSourceDie) SecretRef() *SecretReferenceDie {
 
 // readOnly is Optional: defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *FlexPersistentVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &flexPersistentVolumeSourceFields, 3)
+func (d *FlexPersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &flexPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // options is Optional: this field holds extra command options if any.
@@ -10997,15 +11755,19 @@ func (d *FlexPersistentVolumeSourceDie) Options() *diefields.Map[string, string]
 }
 
 // driver is the name of the driver to use for this volume.
-func (d *FlexPersistentVolumeSourceDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &flexPersistentVolumeSourceFields, 0)
+func (d *FlexPersistentVolumeSourceDieMut) Driver() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flexPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the Filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". The default filesystem depends on FlexVolume script.
-func (d *FlexPersistentVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &flexPersistentVolumeSourceFields, 1)
+func (d *FlexPersistentVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flexPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // secretRef is Optional: SecretRef is reference to the secret object containing
@@ -11019,8 +11781,10 @@ func (d *FlexPersistentVolumeSourceDieMut) SecretRef() *SecretReferenceDieMut {
 
 // readOnly is Optional: defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *FlexPersistentVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &flexPersistentVolumeSourceFields, 3)
+func (d *FlexPersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flexPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // options is Optional: this field holds extra command options if any.
@@ -11115,15 +11879,19 @@ var flexVolumeSourceFields = diefields.Table{Of: (*FlexVolumeSource)(nil), Annot
 }}
 
 // driver is the name of the driver to use for this volume.
-func (d *FlexVolumeSourceDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &flexVolumeSourceFields, 0)
+func (d *FlexVolumeSourceDie) Driver() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flexVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". The default filesystem depends on FlexVolume script.
-func (d *FlexVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &flexVolumeSourceFields, 1)
+func (d *FlexVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flexVolumeSourceFields, 1)
+	return v
 }
 
 // secretRef is Optional: secretRef is reference to the secret object containing
@@ -11137,8 +11905,10 @@ func (d *FlexVolumeSourceDie) SecretRef() *LocalObjectReferenceDie {
 
 // readOnly is Optional: defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *FlexVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &flexVolumeSourceFields, 3)
+func (d *FlexVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &flexVolumeSourceFields, 3)
+	return v
 }
 
 // options is Optional: this field holds extra command options if any.
@@ -11147,15 +11917,19 @@ func (d *FlexVolumeSourceDie) Options() *diefields.Map[string, string] {
 }
 
 // driver is the name of the driver to use for this volume.
-func (d *FlexVolumeSourceDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &flexVolumeSourceFields, 0)
+func (d *FlexVolumeSourceDieMut) Driver() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flexVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". The default filesystem depends on FlexVolume script.
-func (d *FlexVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &flexVolumeSourceFields, 1)
+func (d *FlexVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flexVolumeSourceFields, 1)
+	return v
 }
 
 // secretRef is Optional: secretRef is reference to the secret object containing
@@ -11169,8 +11943,10 @@ func (d *FlexVolumeSourceDieMut) SecretRef() *LocalObjectReferenceDieMut {
 
 // readOnly is Optional: defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *FlexVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &flexVolumeSourceFields, 3)
+func (d *FlexVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flexVolumeSourceFields, 3)
+	return v
 }
 
 // options is Optional: this field holds extra command options if any.
@@ -11268,24 +12044,32 @@ var flockerVolumeSourceFields = diefields.Table{Of: (*FlockerVolumeSource)(nil),
 
 // datasetName is Name of the dataset stored as metadata -> name on the dataset for Flocker
 // should be considered as deprecated
-func (d *FlockerVolumeSourceDie) DatasetName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &flockerVolumeSourceFields, 0)
+func (d *FlockerVolumeSourceDie) DatasetName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flockerVolumeSourceFields, 0)
+	return v
 }
 
 // datasetUUID is the UUID of the dataset. This is unique identifier of a Flocker dataset
-func (d *FlockerVolumeSourceDie) DatasetUUID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &flockerVolumeSourceFields, 1)
+func (d *FlockerVolumeSourceDie) DatasetUUID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flockerVolumeSourceFields, 1)
+	return v
 }
 
 // datasetName is Name of the dataset stored as metadata -> name on the dataset for Flocker
 // should be considered as deprecated
-func (d *FlockerVolumeSourceDieMut) DatasetName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &flockerVolumeSourceFields, 0)
+func (d *FlockerVolumeSourceDieMut) DatasetName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flockerVolumeSourceFields, 0)
+	return v
 }
 
 // datasetUUID is the UUID of the dataset. This is unique identifier of a Flocker dataset
-func (d *FlockerVolumeSourceDieMut) DatasetUUID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &flockerVolumeSourceFields, 1)
+func (d *FlockerVolumeSourceDieMut) DatasetUUID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flockerVolumeSourceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -11389,8 +12173,10 @@ var gCEPersistentDiskVolumeSourceFields = diefields.Table{Of: (*GCEPersistentDis
 
 // pdName is unique name of the PD resource in GCE. Used to identify the disk in GCE.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
-func (d *GCEPersistentDiskVolumeSourceDie) PDName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &gCEPersistentDiskVolumeSourceFields, 0)
+func (d *GCEPersistentDiskVolumeSourceDie) PDName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gCEPersistentDiskVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is filesystem type of the volume that you want to mount.
@@ -11398,8 +12184,10 @@ func (d *GCEPersistentDiskVolumeSourceDie) PDName() diefields.Value[string] {
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *GCEPersistentDiskVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &gCEPersistentDiskVolumeSourceFields, 1)
+func (d *GCEPersistentDiskVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gCEPersistentDiskVolumeSourceFields, 1)
+	return v
 }
 
 // partition is the partition in the volume that you want to mount.
@@ -11407,21 +12195,27 @@ func (d *GCEPersistentDiskVolumeSourceDie) FSType() diefields.Value[string] {
 // Examples: For volume /dev/sda1, you specify the partition as "1".
 // Similarly, the volume partition for /dev/sda is "0" (or you can leave the property empty).
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
-func (d *GCEPersistentDiskVolumeSourceDie) Partition() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &gCEPersistentDiskVolumeSourceFields, 2)
+func (d *GCEPersistentDiskVolumeSourceDie) Partition() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &gCEPersistentDiskVolumeSourceFields, 2)
+	return v
 }
 
 // readOnly here will force the ReadOnly setting in VolumeMounts.
 // Defaults to false.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
-func (d *GCEPersistentDiskVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &gCEPersistentDiskVolumeSourceFields, 3)
+func (d *GCEPersistentDiskVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &gCEPersistentDiskVolumeSourceFields, 3)
+	return v
 }
 
 // pdName is unique name of the PD resource in GCE. Used to identify the disk in GCE.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
-func (d *GCEPersistentDiskVolumeSourceDieMut) PDName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &gCEPersistentDiskVolumeSourceFields, 0)
+func (d *GCEPersistentDiskVolumeSourceDieMut) PDName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gCEPersistentDiskVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is filesystem type of the volume that you want to mount.
@@ -11429,8 +12223,10 @@ func (d *GCEPersistentDiskVolumeSourceDieMut) PDName() diefields.ValueMut[string
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *GCEPersistentDiskVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &gCEPersistentDiskVolumeSourceFields, 1)
+func (d *GCEPersistentDiskVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gCEPersistentDiskVolumeSourceFields, 1)
+	return v
 }
 
 // partition is the partition in the volume that you want to mount.
@@ -11438,15 +12234,19 @@ func (d *GCEPersistentDiskVolumeSourceDieMut) FSType() diefields.ValueMut[string
 // Examples: For volume /dev/sda1, you specify the partition as "1".
 // Similarly, the volume partition for /dev/sda is "0" (or you can leave the property empty).
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
-func (d *GCEPersistentDiskVolumeSourceDieMut) Partition() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &gCEPersistentDiskVolumeSourceFields, 2)
+func (d *GCEPersistentDiskVolumeSourceDieMut) Partition() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gCEPersistentDiskVolumeSourceFields, 2)
+	return v
 }
 
 // readOnly here will force the ReadOnly setting in VolumeMounts.
 // Defaults to false.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
-func (d *GCEPersistentDiskVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &gCEPersistentDiskVolumeSourceFields, 3)
+func (d *GCEPersistentDiskVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gCEPersistentDiskVolumeSourceFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -11533,45 +12333,57 @@ var gRPCActionFields = diefields.Table{Of: (*GRPCAction)(nil), Annotated: &annot
 }}
 
 // port is the number of the gRPC service. Number must be in the range 1 to 65535.
-func (d *GRPCActionDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &gRPCActionFields, 0)
+func (d *GRPCActionDie) Port() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &gRPCActionFields, 0)
+	return v
 }
 
 // service is the name of the service to place in the gRPC HealthCheckRequest
 // (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 //
 // If this is not specified, the default behavior is defined by gRPC.
-func (d *GRPCActionDie) Service() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &gRPCActionFields, 1)
+func (d *GRPCActionDie) Service() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &gRPCActionFields, 1)
+	return v
 }
 
 // mode specifies the connection mode for the gRPC health probe.
 // Set to "TLS" to use TLS without certificate verification.
 // Set to "Plaintext" to use a plaintext (insecure) connection explicitly.
 // If not specified, the probe uses a plaintext (insecure) connection.
-func (d *GRPCActionDie) Mode() diefields.Optional[GRPCProbeMode] {
-	return diefields.OptionalOf[GRPCProbeMode](d, &gRPCActionFields, 2)
+func (d *GRPCActionDie) Mode() *GRPCProbeModeOptional {
+	v := new(GRPCProbeModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &gRPCActionFields, 2)
+	return v
 }
 
 // port is the number of the gRPC service. Number must be in the range 1 to 65535.
-func (d *GRPCActionDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &gRPCActionFields, 0)
+func (d *GRPCActionDieMut) Port() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gRPCActionFields, 0)
+	return v
 }
 
 // service is the name of the service to place in the gRPC HealthCheckRequest
 // (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 //
 // If this is not specified, the default behavior is defined by gRPC.
-func (d *GRPCActionDieMut) Service() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &gRPCActionFields, 1)
+func (d *GRPCActionDieMut) Service() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &gRPCActionFields, 1)
+	return v
 }
 
 // mode specifies the connection mode for the gRPC health probe.
 // Set to "TLS" to use TLS without certificate verification.
 // Set to "Plaintext" to use a plaintext (insecure) connection explicitly.
 // If not specified, the probe uses a plaintext (insecure) connection.
-func (d *GRPCActionDieMut) Mode() diefields.OptionalMut[GRPCProbeMode] {
-	return diefields.OptionalMutOf[GRPCProbeMode](d, &gRPCActionFields, 2)
+func (d *GRPCActionDieMut) Mode() *GRPCProbeModeOptionalMut {
+	v := new(GRPCProbeModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &gRPCActionFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -11672,39 +12484,51 @@ var gitRepoVolumeSourceFields = diefields.Table{Of: (*GitRepoVolumeSource)(nil),
 }}
 
 // repository is the URL
-func (d *GitRepoVolumeSourceDie) Repository() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &gitRepoVolumeSourceFields, 0)
+func (d *GitRepoVolumeSourceDie) Repository() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gitRepoVolumeSourceFields, 0)
+	return v
 }
 
 // revision is the commit hash for the specified revision.
-func (d *GitRepoVolumeSourceDie) Revision() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &gitRepoVolumeSourceFields, 1)
+func (d *GitRepoVolumeSourceDie) Revision() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gitRepoVolumeSourceFields, 1)
+	return v
 }
 
 // directory is the target directory name.
 // Must not contain or start with '..'.  If '.' is supplied, the volume directory will be the
 // git repository.  Otherwise, if specified, the volume will contain the git repository in
 // the subdirectory with the given name.
-func (d *GitRepoVolumeSourceDie) Directory() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &gitRepoVolumeSourceFields, 2)
+func (d *GitRepoVolumeSourceDie) Directory() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gitRepoVolumeSourceFields, 2)
+	return v
 }
 
 // repository is the URL
-func (d *GitRepoVolumeSourceDieMut) Repository() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &gitRepoVolumeSourceFields, 0)
+func (d *GitRepoVolumeSourceDieMut) Repository() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gitRepoVolumeSourceFields, 0)
+	return v
 }
 
 // revision is the commit hash for the specified revision.
-func (d *GitRepoVolumeSourceDieMut) Revision() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &gitRepoVolumeSourceFields, 1)
+func (d *GitRepoVolumeSourceDieMut) Revision() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gitRepoVolumeSourceFields, 1)
+	return v
 }
 
 // directory is the target directory name.
 // Must not contain or start with '..'.  If '.' is supplied, the volume directory will be the
 // git repository.  Otherwise, if specified, the volume will contain the git repository in
 // the subdirectory with the given name.
-func (d *GitRepoVolumeSourceDieMut) Directory() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &gitRepoVolumeSourceFields, 2)
+func (d *GitRepoVolumeSourceDieMut) Directory() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gitRepoVolumeSourceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -11804,54 +12628,70 @@ var glusterfsPersistentVolumeSourceFields = diefields.Table{Of: (*GlusterfsPersi
 
 // endpoints is the endpoint name that details Glusterfs topology.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsPersistentVolumeSourceDie) EndpointsName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &glusterfsPersistentVolumeSourceFields, 0)
+func (d *GlusterfsPersistentVolumeSourceDie) EndpointsName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // path is the Glusterfs volume path.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsPersistentVolumeSourceDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &glusterfsPersistentVolumeSourceFields, 1)
+func (d *GlusterfsPersistentVolumeSourceDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly here will force the Glusterfs volume to be mounted with read-only permissions.
 // Defaults to false.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsPersistentVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &glusterfsPersistentVolumeSourceFields, 2)
+func (d *GlusterfsPersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // endpointsNamespace is the namespace that contains Glusterfs endpoint.
 // If this field is empty, the EndpointNamespace defaults to the same namespace as the bound PVC.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsPersistentVolumeSourceDie) EndpointsNamespace() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &glusterfsPersistentVolumeSourceFields, 3)
+func (d *GlusterfsPersistentVolumeSourceDie) EndpointsNamespace() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // endpoints is the endpoint name that details Glusterfs topology.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsPersistentVolumeSourceDieMut) EndpointsName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &glusterfsPersistentVolumeSourceFields, 0)
+func (d *GlusterfsPersistentVolumeSourceDieMut) EndpointsName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // path is the Glusterfs volume path.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsPersistentVolumeSourceDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &glusterfsPersistentVolumeSourceFields, 1)
+func (d *GlusterfsPersistentVolumeSourceDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly here will force the Glusterfs volume to be mounted with read-only permissions.
 // Defaults to false.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsPersistentVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &glusterfsPersistentVolumeSourceFields, 2)
+func (d *GlusterfsPersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // endpointsNamespace is the namespace that contains Glusterfs endpoint.
 // If this field is empty, the EndpointNamespace defaults to the same namespace as the bound PVC.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsPersistentVolumeSourceDieMut) EndpointsNamespace() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &glusterfsPersistentVolumeSourceFields, 3)
+func (d *GlusterfsPersistentVolumeSourceDieMut) EndpointsNamespace() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -11947,39 +12787,51 @@ var glusterfsVolumeSourceFields = diefields.Table{Of: (*GlusterfsVolumeSource)(n
 }}
 
 // endpoints is the endpoint name that details Glusterfs topology.
-func (d *GlusterfsVolumeSourceDie) EndpointsName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &glusterfsVolumeSourceFields, 0)
+func (d *GlusterfsVolumeSourceDie) EndpointsName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsVolumeSourceFields, 0)
+	return v
 }
 
 // path is the Glusterfs volume path.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsVolumeSourceDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &glusterfsVolumeSourceFields, 1)
+func (d *GlusterfsVolumeSourceDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly here will force the Glusterfs volume to be mounted with read-only permissions.
 // Defaults to false.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &glusterfsVolumeSourceFields, 2)
+func (d *GlusterfsVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsVolumeSourceFields, 2)
+	return v
 }
 
 // endpoints is the endpoint name that details Glusterfs topology.
-func (d *GlusterfsVolumeSourceDieMut) EndpointsName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &glusterfsVolumeSourceFields, 0)
+func (d *GlusterfsVolumeSourceDieMut) EndpointsName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsVolumeSourceFields, 0)
+	return v
 }
 
 // path is the Glusterfs volume path.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsVolumeSourceDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &glusterfsVolumeSourceFields, 1)
+func (d *GlusterfsVolumeSourceDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly here will force the Glusterfs volume to be mounted with read-only permissions.
 // Defaults to false.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md#create-a-pod
-func (d *GlusterfsVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &glusterfsVolumeSourceFields, 2)
+func (d *GlusterfsVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &glusterfsVolumeSourceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -12069,27 +12921,35 @@ var hTTPGetActionFields = diefields.Table{Of: (*HTTPGetAction)(nil), Annotated: 
 }}
 
 // path is the path to access on the HTTP server.
-func (d *HTTPGetActionDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &hTTPGetActionFields, 0)
+func (d *HTTPGetActionDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &hTTPGetActionFields, 0)
+	return v
 }
 
 // port is the name or number of the port to access on the container.
 // Number must be in the range 1 to 65535.
 // Name must be an IANA_SVC_NAME.
-func (d *HTTPGetActionDie) Port() diefields.Value[intstr.IntOrString] {
-	return diefields.ValueOf[intstr.IntOrString](d, &hTTPGetActionFields, 1)
+func (d *HTTPGetActionDie) Port() *diefields.IntOrStringValue {
+	v := new(diefields.IntOrStringValue)
+	diefields.LocateField(&v.ValueBase, d, &hTTPGetActionFields, 1)
+	return v
 }
 
 // host is the host name to connect to, defaults to the pod IP. You probably want to set
 // "Host" in httpHeaders instead.
-func (d *HTTPGetActionDie) Host() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &hTTPGetActionFields, 2)
+func (d *HTTPGetActionDie) Host() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &hTTPGetActionFields, 2)
+	return v
 }
 
 // scheme is the scheme to use for connecting to the host.
 // Defaults to HTTP.
-func (d *HTTPGetActionDie) Scheme() diefields.Value[URIScheme] {
-	return diefields.ValueOf[URIScheme](d, &hTTPGetActionFields, 3)
+func (d *HTTPGetActionDie) Scheme() *URISchemeValue {
+	v := new(URISchemeValue)
+	diefields.LocateField(&v.ValueBase, d, &hTTPGetActionFields, 3)
+	return v
 }
 
 // httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.
@@ -12099,32 +12959,42 @@ func (d *HTTPGetActionDie) HTTPHeaders() *HTTPHeaderItems {
 
 // protocol selects the wire protocol for the probe connection.
 // Nil defaults to HTTP/1.1.
-func (d *HTTPGetActionDie) Protocol() diefields.Optional[HTTPProtocol] {
-	return diefields.OptionalOf[HTTPProtocol](d, &hTTPGetActionFields, 5)
+func (d *HTTPGetActionDie) Protocol() *HTTPProtocolOptional {
+	v := new(HTTPProtocolOptional)
+	diefields.LocateField(&v.ValueBase, d, &hTTPGetActionFields, 5)
+	return v
 }
 
 // path is the path to access on the HTTP server.
-func (d *HTTPGetActionDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &hTTPGetActionFields, 0)
+func (d *HTTPGetActionDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPGetActionFields, 0)
+	return v
 }
 
 // port is the name or number of the port to access on the container.
 // Number must be in the range 1 to 65535.
 // Name must be an IANA_SVC_NAME.
-func (d *HTTPGetActionDieMut) Port() diefields.ValueMut[intstr.IntOrString] {
-	return diefields.ValueMutOf[intstr.IntOrString](d, &hTTPGetActionFields, 1)
+func (d *HTTPGetActionDieMut) Port() *diefields.IntOrStringValueMut {
+	v := new(diefields.IntOrStringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPGetActionFields, 1)
+	return v
 }
 
 // host is the host name to connect to, defaults to the pod IP. You probably want to set
 // "Host" in httpHeaders instead.
-func (d *HTTPGetActionDieMut) Host() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &hTTPGetActionFields, 2)
+func (d *HTTPGetActionDieMut) Host() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPGetActionFields, 2)
+	return v
 }
 
 // scheme is the scheme to use for connecting to the host.
 // Defaults to HTTP.
-func (d *HTTPGetActionDieMut) Scheme() diefields.ValueMut[URIScheme] {
-	return diefields.ValueMutOf[URIScheme](d, &hTTPGetActionFields, 3)
+func (d *HTTPGetActionDieMut) Scheme() *URISchemeValueMut {
+	v := new(URISchemeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPGetActionFields, 3)
+	return v
 }
 
 // httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.
@@ -12134,8 +13004,10 @@ func (d *HTTPGetActionDieMut) HTTPHeaders() *HTTPHeaderItemsMut {
 
 // protocol selects the wire protocol for the probe connection.
 // Nil defaults to HTTP/1.1.
-func (d *HTTPGetActionDieMut) Protocol() diefields.OptionalMut[HTTPProtocol] {
-	return diefields.OptionalMutOf[HTTPProtocol](d, &hTTPGetActionFields, 5)
+func (d *HTTPGetActionDieMut) Protocol() *HTTPProtocolOptionalMut {
+	v := new(HTTPProtocolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPGetActionFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -12222,24 +13094,32 @@ var hTTPHeaderFields = diefields.Table{Of: (*HTTPHeader)(nil), Annotated: &annot
 
 // name is the header field name.
 // This will be canonicalized upon output, so case-variant names will be understood as the same header.
-func (d *HTTPHeaderDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &hTTPHeaderFields, 0)
+func (d *HTTPHeaderDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &hTTPHeaderFields, 0)
+	return v
 }
 
 // value is the header field value
-func (d *HTTPHeaderDie) Value() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &hTTPHeaderFields, 1)
+func (d *HTTPHeaderDie) Value() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &hTTPHeaderFields, 1)
+	return v
 }
 
 // name is the header field name.
 // This will be canonicalized upon output, so case-variant names will be understood as the same header.
-func (d *HTTPHeaderDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &hTTPHeaderFields, 0)
+func (d *HTTPHeaderDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPHeaderFields, 0)
+	return v
 }
 
 // value is the header field value
-func (d *HTTPHeaderDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &hTTPHeaderFields, 1)
+func (d *HTTPHeaderDieMut) Value() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPHeaderFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -12326,8 +13206,10 @@ var hostAliasFields = diefields.Table{Of: (*HostAlias)(nil), Annotated: &annotat
 }}
 
 // ip address of the host file entry.
-func (d *HostAliasDie) IP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &hostAliasFields, 0)
+func (d *HostAliasDie) IP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &hostAliasFields, 0)
+	return v
 }
 
 // hostnames for the above IP address.
@@ -12336,8 +13218,10 @@ func (d *HostAliasDie) Hostnames() *diefields.StringItems {
 }
 
 // ip address of the host file entry.
-func (d *HostAliasDieMut) IP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &hostAliasFields, 0)
+func (d *HostAliasDieMut) IP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hostAliasFields, 0)
+	return v
 }
 
 // hostnames for the above IP address.
@@ -12427,13 +13311,17 @@ var hostIPFields = diefields.Table{Of: (*HostIP)(nil), Annotated: &annotated, Fi
 }}
 
 // ip is the IP address assigned to the host
-func (d *HostIPDie) IP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &hostIPFields, 0)
+func (d *HostIPDie) IP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &hostIPFields, 0)
+	return v
 }
 
 // ip is the IP address assigned to the host
-func (d *HostIPDieMut) IP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &hostIPFields, 0)
+func (d *HostIPDieMut) IP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hostIPFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -12526,29 +13414,37 @@ var hostPathVolumeSourceFields = diefields.Table{Of: (*HostPathVolumeSource)(nil
 // path of the directory on the host.
 // If the path is a symlink, it will follow the link to the real path.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#hostpath
-func (d *HostPathVolumeSourceDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &hostPathVolumeSourceFields, 0)
+func (d *HostPathVolumeSourceDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &hostPathVolumeSourceFields, 0)
+	return v
 }
 
 // type for HostPath Volume
 // Defaults to ""
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#hostpath
-func (d *HostPathVolumeSourceDie) Type() diefields.Optional[HostPathType] {
-	return diefields.OptionalOf[HostPathType](d, &hostPathVolumeSourceFields, 1)
+func (d *HostPathVolumeSourceDie) Type() *HostPathTypeOptional {
+	v := new(HostPathTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &hostPathVolumeSourceFields, 1)
+	return v
 }
 
 // path of the directory on the host.
 // If the path is a symlink, it will follow the link to the real path.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#hostpath
-func (d *HostPathVolumeSourceDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &hostPathVolumeSourceFields, 0)
+func (d *HostPathVolumeSourceDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hostPathVolumeSourceFields, 0)
+	return v
 }
 
 // type for HostPath Volume
 // Defaults to ""
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#hostpath
-func (d *HostPathVolumeSourceDieMut) Type() diefields.OptionalMut[HostPathType] {
-	return diefields.OptionalMutOf[HostPathType](d, &hostPathVolumeSourceFields, 1)
+func (d *HostPathVolumeSourceDieMut) Type() *HostPathTypeOptionalMut {
+	v := new(HostPathTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hostPathVolumeSourceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -12654,24 +13550,32 @@ var iSCSIPersistentVolumeSourceFields = diefields.Table{Of: (*ISCSIPersistentVol
 
 // targetPortal is iSCSI Target Portal. The Portal is either an IP or ip_addr:port if the port
 // is other than default (typically TCP ports 860 and 3260).
-func (d *ISCSIPersistentVolumeSourceDie) TargetPortal() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iSCSIPersistentVolumeSourceFields, 0)
+func (d *ISCSIPersistentVolumeSourceDie) TargetPortal() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // iqn is Target iSCSI Qualified Name.
-func (d *ISCSIPersistentVolumeSourceDie) IQN() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iSCSIPersistentVolumeSourceFields, 1)
+func (d *ISCSIPersistentVolumeSourceDie) IQN() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // lun is iSCSI Target Lun number.
-func (d *ISCSIPersistentVolumeSourceDie) Lun() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &iSCSIPersistentVolumeSourceFields, 2)
+func (d *ISCSIPersistentVolumeSourceDie) Lun() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // iscsiInterface is the interface Name that uses an iSCSI transport.
 // Defaults to 'default' (tcp).
-func (d *ISCSIPersistentVolumeSourceDie) ISCSIInterface() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iSCSIPersistentVolumeSourceFields, 3)
+func (d *ISCSIPersistentVolumeSourceDie) ISCSIInterface() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // fsType is the filesystem type of the volume that you want to mount.
@@ -12679,14 +13583,18 @@ func (d *ISCSIPersistentVolumeSourceDie) ISCSIInterface() diefields.Value[string
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#iscsi
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *ISCSIPersistentVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iSCSIPersistentVolumeSourceFields, 4)
+func (d *ISCSIPersistentVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 4)
+	return v
 }
 
 // readOnly here will force the ReadOnly setting in VolumeMounts.
 // Defaults to false.
-func (d *ISCSIPersistentVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &iSCSIPersistentVolumeSourceFields, 5)
+func (d *ISCSIPersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 5)
+	return v
 }
 
 // portals is the iSCSI Target Portal List. The Portal is either an IP or ip_addr:port if the port
@@ -12696,13 +13604,17 @@ func (d *ISCSIPersistentVolumeSourceDie) Portals() *diefields.StringItems {
 }
 
 // chapAuthDiscovery defines whether support iSCSI Discovery CHAP authentication
-func (d *ISCSIPersistentVolumeSourceDie) DiscoveryCHAPAuth() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &iSCSIPersistentVolumeSourceFields, 7)
+func (d *ISCSIPersistentVolumeSourceDie) DiscoveryCHAPAuth() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 7)
+	return v
 }
 
 // chapAuthSession defines whether support iSCSI Session CHAP authentication
-func (d *ISCSIPersistentVolumeSourceDie) SessionCHAPAuth() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &iSCSIPersistentVolumeSourceFields, 8)
+func (d *ISCSIPersistentVolumeSourceDie) SessionCHAPAuth() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 8)
+	return v
 }
 
 // secretRef is the CHAP Secret for iSCSI target and initiator authentication
@@ -12713,30 +13625,40 @@ func (d *ISCSIPersistentVolumeSourceDie) SecretRef() *SecretReferenceDie {
 // initiatorName is the custom iSCSI Initiator Name.
 // If initiatorName is specified with iscsiInterface simultaneously, new iSCSI interface
 // <target portal>:<volume name> will be created for the connection.
-func (d *ISCSIPersistentVolumeSourceDie) InitiatorName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &iSCSIPersistentVolumeSourceFields, 10)
+func (d *ISCSIPersistentVolumeSourceDie) InitiatorName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 10)
+	return v
 }
 
 // targetPortal is iSCSI Target Portal. The Portal is either an IP or ip_addr:port if the port
 // is other than default (typically TCP ports 860 and 3260).
-func (d *ISCSIPersistentVolumeSourceDieMut) TargetPortal() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iSCSIPersistentVolumeSourceFields, 0)
+func (d *ISCSIPersistentVolumeSourceDieMut) TargetPortal() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // iqn is Target iSCSI Qualified Name.
-func (d *ISCSIPersistentVolumeSourceDieMut) IQN() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iSCSIPersistentVolumeSourceFields, 1)
+func (d *ISCSIPersistentVolumeSourceDieMut) IQN() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // lun is iSCSI Target Lun number.
-func (d *ISCSIPersistentVolumeSourceDieMut) Lun() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &iSCSIPersistentVolumeSourceFields, 2)
+func (d *ISCSIPersistentVolumeSourceDieMut) Lun() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // iscsiInterface is the interface Name that uses an iSCSI transport.
 // Defaults to 'default' (tcp).
-func (d *ISCSIPersistentVolumeSourceDieMut) ISCSIInterface() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iSCSIPersistentVolumeSourceFields, 3)
+func (d *ISCSIPersistentVolumeSourceDieMut) ISCSIInterface() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // fsType is the filesystem type of the volume that you want to mount.
@@ -12744,14 +13666,18 @@ func (d *ISCSIPersistentVolumeSourceDieMut) ISCSIInterface() diefields.ValueMut[
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#iscsi
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *ISCSIPersistentVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iSCSIPersistentVolumeSourceFields, 4)
+func (d *ISCSIPersistentVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 4)
+	return v
 }
 
 // readOnly here will force the ReadOnly setting in VolumeMounts.
 // Defaults to false.
-func (d *ISCSIPersistentVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &iSCSIPersistentVolumeSourceFields, 5)
+func (d *ISCSIPersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 5)
+	return v
 }
 
 // portals is the iSCSI Target Portal List. The Portal is either an IP or ip_addr:port if the port
@@ -12761,13 +13687,17 @@ func (d *ISCSIPersistentVolumeSourceDieMut) Portals() *diefields.StringItemsMut 
 }
 
 // chapAuthDiscovery defines whether support iSCSI Discovery CHAP authentication
-func (d *ISCSIPersistentVolumeSourceDieMut) DiscoveryCHAPAuth() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &iSCSIPersistentVolumeSourceFields, 7)
+func (d *ISCSIPersistentVolumeSourceDieMut) DiscoveryCHAPAuth() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 7)
+	return v
 }
 
 // chapAuthSession defines whether support iSCSI Session CHAP authentication
-func (d *ISCSIPersistentVolumeSourceDieMut) SessionCHAPAuth() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &iSCSIPersistentVolumeSourceFields, 8)
+func (d *ISCSIPersistentVolumeSourceDieMut) SessionCHAPAuth() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 8)
+	return v
 }
 
 // secretRef is the CHAP Secret for iSCSI target and initiator authentication
@@ -12778,8 +13708,10 @@ func (d *ISCSIPersistentVolumeSourceDieMut) SecretRef() *SecretReferenceDieMut {
 // initiatorName is the custom iSCSI Initiator Name.
 // If initiatorName is specified with iscsiInterface simultaneously, new iSCSI interface
 // <target portal>:<volume name> will be created for the connection.
-func (d *ISCSIPersistentVolumeSourceDieMut) InitiatorName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &iSCSIPersistentVolumeSourceFields, 10)
+func (d *ISCSIPersistentVolumeSourceDieMut) InitiatorName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIPersistentVolumeSourceFields, 10)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -12877,24 +13809,32 @@ var iSCSIVolumeSourceFields = diefields.Table{Of: (*ISCSIVolumeSource)(nil), Ann
 
 // targetPortal is iSCSI Target Portal. The Portal is either an IP or ip_addr:port if the port
 // is other than default (typically TCP ports 860 and 3260).
-func (d *ISCSIVolumeSourceDie) TargetPortal() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iSCSIVolumeSourceFields, 0)
+func (d *ISCSIVolumeSourceDie) TargetPortal() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 0)
+	return v
 }
 
 // iqn is the target iSCSI Qualified Name.
-func (d *ISCSIVolumeSourceDie) IQN() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iSCSIVolumeSourceFields, 1)
+func (d *ISCSIVolumeSourceDie) IQN() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 1)
+	return v
 }
 
 // lun represents iSCSI Target Lun number.
-func (d *ISCSIVolumeSourceDie) Lun() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &iSCSIVolumeSourceFields, 2)
+func (d *ISCSIVolumeSourceDie) Lun() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 2)
+	return v
 }
 
 // iscsiInterface is the interface Name that uses an iSCSI transport.
 // Defaults to 'default' (tcp).
-func (d *ISCSIVolumeSourceDie) ISCSIInterface() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iSCSIVolumeSourceFields, 3)
+func (d *ISCSIVolumeSourceDie) ISCSIInterface() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 3)
+	return v
 }
 
 // fsType is the filesystem type of the volume that you want to mount.
@@ -12902,14 +13842,18 @@ func (d *ISCSIVolumeSourceDie) ISCSIInterface() diefields.Value[string] {
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#iscsi
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *ISCSIVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iSCSIVolumeSourceFields, 4)
+func (d *ISCSIVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 4)
+	return v
 }
 
 // readOnly here will force the ReadOnly setting in VolumeMounts.
 // Defaults to false.
-func (d *ISCSIVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &iSCSIVolumeSourceFields, 5)
+func (d *ISCSIVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 5)
+	return v
 }
 
 // portals is the iSCSI Target Portal List. The portal is either an IP or ip_addr:port if the port
@@ -12919,13 +13863,17 @@ func (d *ISCSIVolumeSourceDie) Portals() *diefields.StringItems {
 }
 
 // chapAuthDiscovery defines whether support iSCSI Discovery CHAP authentication
-func (d *ISCSIVolumeSourceDie) DiscoveryCHAPAuth() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &iSCSIVolumeSourceFields, 7)
+func (d *ISCSIVolumeSourceDie) DiscoveryCHAPAuth() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 7)
+	return v
 }
 
 // chapAuthSession defines whether support iSCSI Session CHAP authentication
-func (d *ISCSIVolumeSourceDie) SessionCHAPAuth() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &iSCSIVolumeSourceFields, 8)
+func (d *ISCSIVolumeSourceDie) SessionCHAPAuth() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 8)
+	return v
 }
 
 // secretRef is the CHAP Secret for iSCSI target and initiator authentication
@@ -12936,30 +13884,40 @@ func (d *ISCSIVolumeSourceDie) SecretRef() *LocalObjectReferenceDie {
 // initiatorName is the custom iSCSI Initiator Name.
 // If initiatorName is specified with iscsiInterface simultaneously, new iSCSI interface
 // <target portal>:<volume name> will be created for the connection.
-func (d *ISCSIVolumeSourceDie) InitiatorName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &iSCSIVolumeSourceFields, 10)
+func (d *ISCSIVolumeSourceDie) InitiatorName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 10)
+	return v
 }
 
 // targetPortal is iSCSI Target Portal. The Portal is either an IP or ip_addr:port if the port
 // is other than default (typically TCP ports 860 and 3260).
-func (d *ISCSIVolumeSourceDieMut) TargetPortal() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iSCSIVolumeSourceFields, 0)
+func (d *ISCSIVolumeSourceDieMut) TargetPortal() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 0)
+	return v
 }
 
 // iqn is the target iSCSI Qualified Name.
-func (d *ISCSIVolumeSourceDieMut) IQN() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iSCSIVolumeSourceFields, 1)
+func (d *ISCSIVolumeSourceDieMut) IQN() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 1)
+	return v
 }
 
 // lun represents iSCSI Target Lun number.
-func (d *ISCSIVolumeSourceDieMut) Lun() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &iSCSIVolumeSourceFields, 2)
+func (d *ISCSIVolumeSourceDieMut) Lun() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 2)
+	return v
 }
 
 // iscsiInterface is the interface Name that uses an iSCSI transport.
 // Defaults to 'default' (tcp).
-func (d *ISCSIVolumeSourceDieMut) ISCSIInterface() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iSCSIVolumeSourceFields, 3)
+func (d *ISCSIVolumeSourceDieMut) ISCSIInterface() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 3)
+	return v
 }
 
 // fsType is the filesystem type of the volume that you want to mount.
@@ -12967,14 +13925,18 @@ func (d *ISCSIVolumeSourceDieMut) ISCSIInterface() diefields.ValueMut[string] {
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#iscsi
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *ISCSIVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iSCSIVolumeSourceFields, 4)
+func (d *ISCSIVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 4)
+	return v
 }
 
 // readOnly here will force the ReadOnly setting in VolumeMounts.
 // Defaults to false.
-func (d *ISCSIVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &iSCSIVolumeSourceFields, 5)
+func (d *ISCSIVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 5)
+	return v
 }
 
 // portals is the iSCSI Target Portal List. The portal is either an IP or ip_addr:port if the port
@@ -12984,13 +13946,17 @@ func (d *ISCSIVolumeSourceDieMut) Portals() *diefields.StringItemsMut {
 }
 
 // chapAuthDiscovery defines whether support iSCSI Discovery CHAP authentication
-func (d *ISCSIVolumeSourceDieMut) DiscoveryCHAPAuth() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &iSCSIVolumeSourceFields, 7)
+func (d *ISCSIVolumeSourceDieMut) DiscoveryCHAPAuth() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 7)
+	return v
 }
 
 // chapAuthSession defines whether support iSCSI Session CHAP authentication
-func (d *ISCSIVolumeSourceDieMut) SessionCHAPAuth() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &iSCSIVolumeSourceFields, 8)
+func (d *ISCSIVolumeSourceDieMut) SessionCHAPAuth() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 8)
+	return v
 }
 
 // secretRef is the CHAP Secret for iSCSI target and initiator authentication
@@ -13001,8 +13967,10 @@ func (d *ISCSIVolumeSourceDieMut) SecretRef() *LocalObjectReferenceDieMut {
 // initiatorName is the custom iSCSI Initiator Name.
 // If initiatorName is specified with iscsiInterface simultaneously, new iSCSI interface
 // <target portal>:<volume name> will be created for the connection.
-func (d *ISCSIVolumeSourceDieMut) InitiatorName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &iSCSIVolumeSourceFields, 10)
+func (d *ISCSIVolumeSourceDieMut) InitiatorName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &iSCSIVolumeSourceFields, 10)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -13093,8 +14061,10 @@ var imageVolumeSourceFields = diefields.Table{Of: (*ImageVolumeSource)(nil), Ann
 // More info: https://kubernetes.io/docs/concepts/containers/images
 // This field is optional to allow higher level config management to default or override
 // container images in workload controllers like Deployments and StatefulSets.
-func (d *ImageVolumeSourceDie) Reference() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &imageVolumeSourceFields, 0)
+func (d *ImageVolumeSourceDie) Reference() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &imageVolumeSourceFields, 0)
+	return v
 }
 
 // pullPolicy is the policy for pulling OCI objects. Possible values are:
@@ -13102,8 +14072,10 @@ func (d *ImageVolumeSourceDie) Reference() diefields.Value[string] {
 // Never: the kubelet never pulls the reference and only uses a local image or artifact. Container creation will fail if the reference isn't present.
 // IfNotPresent: the kubelet pulls if the reference isn't already present on disk. Container creation will fail if the reference isn't present and the pull fails.
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
-func (d *ImageVolumeSourceDie) PullPolicy() diefields.Value[PullPolicy] {
-	return diefields.ValueOf[PullPolicy](d, &imageVolumeSourceFields, 1)
+func (d *ImageVolumeSourceDie) PullPolicy() *PullPolicyValue {
+	v := new(PullPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &imageVolumeSourceFields, 1)
+	return v
 }
 
 // reference is required: Image or artifact reference to be used.
@@ -13112,8 +14084,10 @@ func (d *ImageVolumeSourceDie) PullPolicy() diefields.Value[PullPolicy] {
 // More info: https://kubernetes.io/docs/concepts/containers/images
 // This field is optional to allow higher level config management to default or override
 // container images in workload controllers like Deployments and StatefulSets.
-func (d *ImageVolumeSourceDieMut) Reference() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &imageVolumeSourceFields, 0)
+func (d *ImageVolumeSourceDieMut) Reference() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageVolumeSourceFields, 0)
+	return v
 }
 
 // pullPolicy is the policy for pulling OCI objects. Possible values are:
@@ -13121,8 +14095,10 @@ func (d *ImageVolumeSourceDieMut) Reference() diefields.ValueMut[string] {
 // Never: the kubelet never pulls the reference and only uses a local image or artifact. Container creation will fail if the reference isn't present.
 // IfNotPresent: the kubelet pulls if the reference isn't already present on disk. Container creation will fail if the reference isn't present and the pull fails.
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
-func (d *ImageVolumeSourceDieMut) PullPolicy() diefields.ValueMut[PullPolicy] {
-	return diefields.ValueMutOf[PullPolicy](d, &imageVolumeSourceFields, 1)
+func (d *ImageVolumeSourceDieMut) PullPolicy() *PullPolicyValueMut {
+	v := new(PullPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageVolumeSourceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -13209,15 +14185,19 @@ var imageVolumeStatusFields = diefields.Table{Of: (*ImageVolumeStatus)(nil), Ann
 // imageRef is the digest of the image used for this volume.
 // It should have a value that's similar to the pod's status.containerStatuses[i].imageID.
 // The ImageRef length should not exceed 256 characters.
-func (d *ImageVolumeStatusDie) ImageRef() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &imageVolumeStatusFields, 0)
+func (d *ImageVolumeStatusDie) ImageRef() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &imageVolumeStatusFields, 0)
+	return v
 }
 
 // imageRef is the digest of the image used for this volume.
 // It should have a value that's similar to the pod's status.containerStatuses[i].imageID.
 // The ImageRef length should not exceed 256 characters.
-func (d *ImageVolumeStatusDieMut) ImageRef() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &imageVolumeStatusFields, 0)
+func (d *ImageVolumeStatusDieMut) ImageRef() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageVolumeStatusFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -13305,16 +14285,20 @@ var keyToPathFields = diefields.Table{Of: (*KeyToPath)(nil), Annotated: &annotat
 }}
 
 // key is the key to project.
-func (d *KeyToPathDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &keyToPathFields, 0)
+func (d *KeyToPathDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &keyToPathFields, 0)
+	return v
 }
 
 // path is the relative path of the file to map the key to.
 // May not be an absolute path.
 // May not contain the path element '..'.
 // May not start with the string '..'.
-func (d *KeyToPathDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &keyToPathFields, 1)
+func (d *KeyToPathDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &keyToPathFields, 1)
+	return v
 }
 
 // mode is Optional: mode bits used to set permissions on this file.
@@ -13323,28 +14307,36 @@ func (d *KeyToPathDie) Path() diefields.Value[string] {
 // If not specified, the volume defaultMode will be used.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *KeyToPathDie) Mode() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &keyToPathFields, 2)
+func (d *KeyToPathDie) Mode() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &keyToPathFields, 2)
+	return v
 }
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *KeyToPathDie) User() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &keyToPathFields, 3)
+func (d *KeyToPathDie) User() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &keyToPathFields, 3)
+	return v
 }
 
 // key is the key to project.
-func (d *KeyToPathDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &keyToPathFields, 0)
+func (d *KeyToPathDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &keyToPathFields, 0)
+	return v
 }
 
 // path is the relative path of the file to map the key to.
 // May not be an absolute path.
 // May not contain the path element '..'.
 // May not start with the string '..'.
-func (d *KeyToPathDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &keyToPathFields, 1)
+func (d *KeyToPathDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &keyToPathFields, 1)
+	return v
 }
 
 // mode is Optional: mode bits used to set permissions on this file.
@@ -13353,15 +14345,19 @@ func (d *KeyToPathDieMut) Path() diefields.ValueMut[string] {
 // If not specified, the volume defaultMode will be used.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *KeyToPathDieMut) Mode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &keyToPathFields, 2)
+func (d *KeyToPathDieMut) Mode() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &keyToPathFields, 2)
+	return v
 }
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *KeyToPathDieMut) User() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &keyToPathFields, 3)
+func (d *KeyToPathDieMut) User() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &keyToPathFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -13473,8 +14469,10 @@ func (d *LifecycleDie) PreStop() *LifecycleHandlerDie {
 // stopSignal defines which signal will be sent to a container when it is being stopped.
 // If not specified, the default is defined by the container runtime in use.
 // StopSignal can only be set for Pods with a non-empty .spec.os.name
-func (d *LifecycleDie) StopSignal() diefields.Optional[Signal] {
-	return diefields.OptionalOf[Signal](d, &lifecycleFields, 2)
+func (d *LifecycleDie) StopSignal() *SignalOptional {
+	v := new(SignalOptional)
+	diefields.LocateField(&v.ValueBase, d, &lifecycleFields, 2)
+	return v
 }
 
 // postStart is called immediately after a container is created. If the handler fails,
@@ -13501,8 +14499,10 @@ func (d *LifecycleDieMut) PreStop() *LifecycleHandlerDieMut {
 // stopSignal defines which signal will be sent to a container when it is being stopped.
 // If not specified, the default is defined by the container runtime in use.
 // StopSignal can only be set for Pods with a non-empty .spec.os.name
-func (d *LifecycleDieMut) StopSignal() diefields.OptionalMut[Signal] {
-	return diefields.OptionalMutOf[Signal](d, &lifecycleFields, 2)
+func (d *LifecycleDieMut) StopSignal() *SignalOptionalMut {
+	v := new(SignalOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &lifecycleFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -13853,16 +14853,20 @@ var limitRangeFields = diefields.Table{Of: (*LimitRange)(nil), Annotated: &annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *LimitRangeDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &limitRangeFields, 0)
+func (d *LimitRangeDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &limitRangeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *LimitRangeDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &limitRangeFields, 1)
+func (d *LimitRangeDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &limitRangeFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -13882,16 +14886,20 @@ func (d *LimitRangeDie) Spec() *LimitRangeSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *LimitRangeDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &limitRangeFields, 0)
+func (d *LimitRangeDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &limitRangeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *LimitRangeDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &limitRangeFields, 1)
+func (d *LimitRangeDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &limitRangeFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -13993,8 +15001,10 @@ var limitRangeItemFields = diefields.Table{Of: (*LimitRangeItem)(nil), Annotated
 }}
 
 // type of resource that this limit applies to.
-func (d *LimitRangeItemDie) Type() diefields.Value[LimitType] {
-	return diefields.ValueOf[LimitType](d, &limitRangeItemFields, 0)
+func (d *LimitRangeItemDie) Type() *LimitTypeValue {
+	v := new(LimitTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &limitRangeItemFields, 0)
+	return v
 }
 
 // max usage constraints on this kind by resource name.
@@ -14023,8 +15033,10 @@ func (d *LimitRangeItemDie) MaxLimitRequestRatio() *diefields.Map[ResourceName, 
 }
 
 // type of resource that this limit applies to.
-func (d *LimitRangeItemDieMut) Type() diefields.ValueMut[LimitType] {
-	return diefields.ValueMutOf[LimitType](d, &limitRangeItemFields, 0)
+func (d *LimitRangeItemDieMut) Type() *LimitTypeValueMut {
+	v := new(LimitTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &limitRangeItemFields, 0)
+	return v
 }
 
 // max usage constraints on this kind by resource name.
@@ -14253,13 +15265,17 @@ var linuxContainerUserFields = diefields.Table{Of: (*LinuxContainerUser)(nil), A
 }}
 
 // uid is the primary uid initially attached to the first process in the container
-func (d *LinuxContainerUserDie) UID() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &linuxContainerUserFields, 0)
+func (d *LinuxContainerUserDie) UID() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &linuxContainerUserFields, 0)
+	return v
 }
 
 // gid is the primary gid initially attached to the first process in the container
-func (d *LinuxContainerUserDie) GID() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &linuxContainerUserFields, 1)
+func (d *LinuxContainerUserDie) GID() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &linuxContainerUserFields, 1)
+	return v
 }
 
 // supplementalGroups are the supplemental groups initially attached to the first process in the container
@@ -14268,13 +15284,17 @@ func (d *LinuxContainerUserDie) SupplementalGroups() *Int64Items {
 }
 
 // uid is the primary uid initially attached to the first process in the container
-func (d *LinuxContainerUserDieMut) UID() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &linuxContainerUserFields, 0)
+func (d *LinuxContainerUserDieMut) UID() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &linuxContainerUserFields, 0)
+	return v
 }
 
 // gid is the primary gid initially attached to the first process in the container
-func (d *LinuxContainerUserDieMut) GID() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &linuxContainerUserFields, 1)
+func (d *LinuxContainerUserDieMut) GID() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &linuxContainerUserFields, 1)
+	return v
 }
 
 // supplementalGroups are the supplemental groups initially attached to the first process in the container
@@ -14383,14 +15403,20 @@ var listFields = diefields.Table{Of: (*List)(nil), Annotated: &annotated, Fields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ListDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &listFields, 0) }
+func (d *ListDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &listFields, 0)
+	return v
+}
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ListDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &listFields, 1)
+func (d *ListDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &listFields, 1)
+	return v
 }
 
 // Standard list metadata.
@@ -14409,16 +15435,20 @@ func (d *ListDie) Items() *RawExtensionItems {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ListDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &listFields, 0)
+func (d *ListDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &listFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ListDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &listFields, 1)
+func (d *ListDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &listFields, 1)
+	return v
 }
 
 // Standard list metadata.
@@ -14523,14 +15553,18 @@ var loadBalancerIngressFields = diefields.Table{Of: (*LoadBalancerIngress)(nil),
 
 // ip is set for load-balancer ingress points that are IP based
 // (typically GCE or OpenStack load-balancers)
-func (d *LoadBalancerIngressDie) IP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &loadBalancerIngressFields, 0)
+func (d *LoadBalancerIngressDie) IP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &loadBalancerIngressFields, 0)
+	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based
 // (typically AWS load-balancers)
-func (d *LoadBalancerIngressDie) Hostname() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &loadBalancerIngressFields, 1)
+func (d *LoadBalancerIngressDie) Hostname() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &loadBalancerIngressFields, 1)
+	return v
 }
 
 // ipMode specifies how the load-balancer IP behaves, and may only be specified when the ip field is specified.
@@ -14539,8 +15573,10 @@ func (d *LoadBalancerIngressDie) Hostname() diefields.Value[string] {
 // Setting this to "Proxy" indicates that traffic is delivered to the node or pod with
 // the destination set to the node's IP and node port or the pod's IP and port.
 // Service implementations may use this information to adjust traffic routing.
-func (d *LoadBalancerIngressDie) IPMode() diefields.Optional[LoadBalancerIPMode] {
-	return diefields.OptionalOf[LoadBalancerIPMode](d, &loadBalancerIngressFields, 2)
+func (d *LoadBalancerIngressDie) IPMode() *LoadBalancerIPModeOptional {
+	v := new(LoadBalancerIPModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &loadBalancerIngressFields, 2)
+	return v
 }
 
 // ports is a list of records of service ports
@@ -14551,14 +15587,18 @@ func (d *LoadBalancerIngressDie) Ports() *PortStatusItems {
 
 // ip is set for load-balancer ingress points that are IP based
 // (typically GCE or OpenStack load-balancers)
-func (d *LoadBalancerIngressDieMut) IP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &loadBalancerIngressFields, 0)
+func (d *LoadBalancerIngressDieMut) IP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &loadBalancerIngressFields, 0)
+	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based
 // (typically AWS load-balancers)
-func (d *LoadBalancerIngressDieMut) Hostname() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &loadBalancerIngressFields, 1)
+func (d *LoadBalancerIngressDieMut) Hostname() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &loadBalancerIngressFields, 1)
+	return v
 }
 
 // ipMode specifies how the load-balancer IP behaves, and may only be specified when the ip field is specified.
@@ -14567,8 +15607,10 @@ func (d *LoadBalancerIngressDieMut) Hostname() diefields.ValueMut[string] {
 // Setting this to "Proxy" indicates that traffic is delivered to the node or pod with
 // the destination set to the node's IP and node port or the pod's IP and port.
 // Service implementations may use this information to adjust traffic routing.
-func (d *LoadBalancerIngressDieMut) IPMode() diefields.OptionalMut[LoadBalancerIPMode] {
-	return diefields.OptionalMutOf[LoadBalancerIPMode](d, &loadBalancerIngressFields, 2)
+func (d *LoadBalancerIngressDieMut) IPMode() *LoadBalancerIPModeOptionalMut {
+	v := new(LoadBalancerIPModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &loadBalancerIngressFields, 2)
+	return v
 }
 
 // ports is a list of records of service ports
@@ -14777,8 +15819,10 @@ var localObjectReferenceFields = diefields.Table{Of: (*LocalObjectReference)(nil
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *LocalObjectReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &localObjectReferenceFields, 0)
+func (d *LocalObjectReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &localObjectReferenceFields, 0)
+	return v
 }
 
 // name of the referent.
@@ -14787,8 +15831,10 @@ func (d *LocalObjectReferenceDie) Name() diefields.Value[string] {
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *LocalObjectReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &localObjectReferenceFields, 0)
+func (d *LocalObjectReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &localObjectReferenceFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -14875,30 +15921,38 @@ var localVolumeSourceFields = diefields.Table{Of: (*LocalVolumeSource)(nil), Ann
 
 // path of the full path to the volume on the node.
 // It can be either a directory or block device (disk, partition, ...).
-func (d *LocalVolumeSourceDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &localVolumeSourceFields, 0)
+func (d *LocalVolumeSourceDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &localVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // It applies only when the Path is a block device.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". The default value is to auto-select a filesystem if unspecified.
-func (d *LocalVolumeSourceDie) FSType() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &localVolumeSourceFields, 1)
+func (d *LocalVolumeSourceDie) FSType() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &localVolumeSourceFields, 1)
+	return v
 }
 
 // path of the full path to the volume on the node.
 // It can be either a directory or block device (disk, partition, ...).
-func (d *LocalVolumeSourceDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &localVolumeSourceFields, 0)
+func (d *LocalVolumeSourceDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &localVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // It applies only when the Path is a block device.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". The default value is to auto-select a filesystem if unspecified.
-func (d *LocalVolumeSourceDieMut) FSType() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &localVolumeSourceFields, 1)
+func (d *LocalVolumeSourceDieMut) FSType() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &localVolumeSourceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -14988,8 +16042,10 @@ var modifyVolumeStatusFields = diefields.Table{Of: (*ModifyVolumeStatus)(nil), A
 }}
 
 // targetVolumeAttributesClassName is the name of the VolumeAttributesClass the PVC currently being reconciled
-func (d *ModifyVolumeStatusDie) TargetVolumeAttributesClassName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &modifyVolumeStatusFields, 0)
+func (d *ModifyVolumeStatusDie) TargetVolumeAttributesClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &modifyVolumeStatusFields, 0)
+	return v
 }
 
 // status is the status of the ControllerModifyVolume operation. It can be in any of following states:
@@ -15003,13 +16059,17 @@ func (d *ModifyVolumeStatusDie) TargetVolumeAttributesClassName() diefields.Valu
 //     resolve the error, a valid VolumeAttributesClass needs to be specified.
 //
 // Note: New statuses can be added in the future. Consumers should check for unknown statuses and fail appropriately.
-func (d *ModifyVolumeStatusDie) Status() diefields.Value[PersistentVolumeClaimModifyVolumeStatus] {
-	return diefields.ValueOf[PersistentVolumeClaimModifyVolumeStatus](d, &modifyVolumeStatusFields, 1)
+func (d *ModifyVolumeStatusDie) Status() *PersistentVolumeClaimModifyVolumeStatusValue {
+	v := new(PersistentVolumeClaimModifyVolumeStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &modifyVolumeStatusFields, 1)
+	return v
 }
 
 // targetVolumeAttributesClassName is the name of the VolumeAttributesClass the PVC currently being reconciled
-func (d *ModifyVolumeStatusDieMut) TargetVolumeAttributesClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &modifyVolumeStatusFields, 0)
+func (d *ModifyVolumeStatusDieMut) TargetVolumeAttributesClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &modifyVolumeStatusFields, 0)
+	return v
 }
 
 // status is the status of the ControllerModifyVolume operation. It can be in any of following states:
@@ -15023,8 +16083,10 @@ func (d *ModifyVolumeStatusDieMut) TargetVolumeAttributesClassName() diefields.V
 //     resolve the error, a valid VolumeAttributesClass needs to be specified.
 //
 // Note: New statuses can be added in the future. Consumers should check for unknown statuses and fail appropriately.
-func (d *ModifyVolumeStatusDieMut) Status() diefields.ValueMut[PersistentVolumeClaimModifyVolumeStatus] {
-	return diefields.ValueMutOf[PersistentVolumeClaimModifyVolumeStatus](d, &modifyVolumeStatusFields, 1)
+func (d *ModifyVolumeStatusDieMut) Status() *PersistentVolumeClaimModifyVolumeStatusValueMut {
+	v := new(PersistentVolumeClaimModifyVolumeStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &modifyVolumeStatusFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -15113,40 +16175,52 @@ var nFSVolumeSourceFields = diefields.Table{Of: (*NFSVolumeSource)(nil), Annotat
 
 // server is the hostname or IP address of the NFS server.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#nfs
-func (d *NFSVolumeSourceDie) Server() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nFSVolumeSourceFields, 0)
+func (d *NFSVolumeSourceDie) Server() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nFSVolumeSourceFields, 0)
+	return v
 }
 
 // path that is exported by the NFS server.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#nfs
-func (d *NFSVolumeSourceDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nFSVolumeSourceFields, 1)
+func (d *NFSVolumeSourceDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nFSVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly here will force the NFS export to be mounted with read-only permissions.
 // Defaults to false.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#nfs
-func (d *NFSVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &nFSVolumeSourceFields, 2)
+func (d *NFSVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &nFSVolumeSourceFields, 2)
+	return v
 }
 
 // server is the hostname or IP address of the NFS server.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#nfs
-func (d *NFSVolumeSourceDieMut) Server() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nFSVolumeSourceFields, 0)
+func (d *NFSVolumeSourceDieMut) Server() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nFSVolumeSourceFields, 0)
+	return v
 }
 
 // path that is exported by the NFS server.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#nfs
-func (d *NFSVolumeSourceDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nFSVolumeSourceFields, 1)
+func (d *NFSVolumeSourceDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nFSVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly here will force the NFS export to be mounted with read-only permissions.
 // Defaults to false.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#nfs
-func (d *NFSVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &nFSVolumeSourceFields, 2)
+func (d *NFSVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nFSVolumeSourceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -15368,16 +16442,20 @@ var namespaceFields = diefields.Table{Of: (*Namespace)(nil), Annotated: &annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *NamespaceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &namespaceFields, 0)
+func (d *NamespaceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &namespaceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *NamespaceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &namespaceFields, 1)
+func (d *NamespaceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &namespaceFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -15403,16 +16481,20 @@ func (d *NamespaceDie) Status() *NamespaceStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *NamespaceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &namespaceFields, 0)
+func (d *NamespaceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &namespaceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *NamespaceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &namespaceFields, 1)
+func (d *NamespaceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &namespaceFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -15523,53 +16605,73 @@ var namespaceConditionFields = diefields.Table{Of: (*NamespaceCondition)(nil), A
 }}
 
 // type of namespace controller condition.
-func (d *NamespaceConditionDie) Type() diefields.Value[NamespaceConditionType] {
-	return diefields.ValueOf[NamespaceConditionType](d, &namespaceConditionFields, 0)
+func (d *NamespaceConditionDie) Type() *NamespaceConditionTypeValue {
+	v := new(NamespaceConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &namespaceConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
-func (d *NamespaceConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &namespaceConditionFields, 1)
+func (d *NamespaceConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &namespaceConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *NamespaceConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &namespaceConditionFields, 2)
+func (d *NamespaceConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &namespaceConditionFields, 2)
+	return v
 }
 
 // reason is the unique, one-word, CamelCase reason for the condition's last transition.
-func (d *NamespaceConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &namespaceConditionFields, 3)
+func (d *NamespaceConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &namespaceConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *NamespaceConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &namespaceConditionFields, 4)
+func (d *NamespaceConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &namespaceConditionFields, 4)
+	return v
 }
 
 // type of namespace controller condition.
-func (d *NamespaceConditionDieMut) Type() diefields.ValueMut[NamespaceConditionType] {
-	return diefields.ValueMutOf[NamespaceConditionType](d, &namespaceConditionFields, 0)
+func (d *NamespaceConditionDieMut) Type() *NamespaceConditionTypeValueMut {
+	v := new(NamespaceConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &namespaceConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
-func (d *NamespaceConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &namespaceConditionFields, 1)
+func (d *NamespaceConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &namespaceConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *NamespaceConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &namespaceConditionFields, 2)
+func (d *NamespaceConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &namespaceConditionFields, 2)
+	return v
 }
 
 // reason is the unique, one-word, CamelCase reason for the condition's last transition.
-func (d *NamespaceConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &namespaceConditionFields, 3)
+func (d *NamespaceConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &namespaceConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *NamespaceConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &namespaceConditionFields, 4)
+func (d *NamespaceConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &namespaceConditionFields, 4)
+	return v
 }
 
 // NamespaceList is a list of Namespaces.
@@ -15771,8 +16873,10 @@ var namespaceStatusFields = diefields.Table{Of: (*NamespaceStatus)(nil), Annotat
 
 // Phase is the current lifecycle phase of the namespace.
 // More info: https://kubernetes.io/docs/tasks/administer-cluster/namespaces/
-func (d *NamespaceStatusDie) Phase() diefields.Value[NamespacePhase] {
-	return diefields.ValueOf[NamespacePhase](d, &namespaceStatusFields, 0)
+func (d *NamespaceStatusDie) Phase() *NamespacePhaseValue {
+	v := new(NamespacePhaseValue)
+	diefields.LocateField(&v.ValueBase, d, &namespaceStatusFields, 0)
+	return v
 }
 
 // Represents the latest available observations of a namespace's current state.
@@ -15782,8 +16886,10 @@ func (d *NamespaceStatusDie) Conditions() *NamespaceConditionListMap {
 
 // Phase is the current lifecycle phase of the namespace.
 // More info: https://kubernetes.io/docs/tasks/administer-cluster/namespaces/
-func (d *NamespaceStatusDieMut) Phase() diefields.ValueMut[NamespacePhase] {
-	return diefields.ValueMutOf[NamespacePhase](d, &namespaceStatusFields, 0)
+func (d *NamespaceStatusDieMut) Phase() *NamespacePhaseValueMut {
+	v := new(NamespacePhaseValueMut)
+	diefields.LocateField(&v.ValueBase, d, &namespaceStatusFields, 0)
+	return v
 }
 
 // Represents the latest available observations of a namespace's current state.
@@ -16000,14 +17106,20 @@ var nodeFields = diefields.Table{Of: (*Node)(nil), Annotated: &annotated, Fields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *NodeDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &nodeFields, 0) }
+func (d *NodeDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeFields, 0)
+	return v
+}
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *NodeDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeFields, 1)
+func (d *NodeDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -16031,16 +17143,20 @@ func (d *NodeDie) Status() *NodeStatusDie { return diefields.Child(d, &nodeField
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *NodeDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeFields, 0)
+func (d *NodeDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *NodeDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeFields, 1)
+func (d *NodeDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -16146,23 +17262,31 @@ var nodeAddressFields = diefields.Table{Of: (*NodeAddress)(nil), Annotated: &ann
 }}
 
 // type is the node address type, one of Hostname, ExternalIP or InternalIP.
-func (d *NodeAddressDie) Type() diefields.Value[NodeAddressType] {
-	return diefields.ValueOf[NodeAddressType](d, &nodeAddressFields, 0)
+func (d *NodeAddressDie) Type() *NodeAddressTypeValue {
+	v := new(NodeAddressTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeAddressFields, 0)
+	return v
 }
 
 // address is the node address.
-func (d *NodeAddressDie) Address() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeAddressFields, 1)
+func (d *NodeAddressDie) Address() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeAddressFields, 1)
+	return v
 }
 
 // type is the node address type, one of Hostname, ExternalIP or InternalIP.
-func (d *NodeAddressDieMut) Type() diefields.ValueMut[NodeAddressType] {
-	return diefields.ValueMutOf[NodeAddressType](d, &nodeAddressFields, 0)
+func (d *NodeAddressDieMut) Type() *NodeAddressTypeValueMut {
+	v := new(NodeAddressTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeAddressFields, 0)
+	return v
 }
 
 // address is the node address.
-func (d *NodeAddressDieMut) Address() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeAddressFields, 1)
+func (d *NodeAddressDieMut) Address() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeAddressFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -16378,63 +17502,87 @@ var nodeConditionFields = diefields.Table{Of: (*NodeCondition)(nil), Annotated: 
 }}
 
 // type is the type of node condition.
-func (d *NodeConditionDie) Type() diefields.Value[NodeConditionType] {
-	return diefields.ValueOf[NodeConditionType](d, &nodeConditionFields, 0)
+func (d *NodeConditionDie) Type() *NodeConditionTypeValue {
+	v := new(NodeConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
-func (d *NodeConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &nodeConditionFields, 1)
+func (d *NodeConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 1)
+	return v
 }
 
 // lastHeartbeatTime is the last time we got an update on a given condition.
-func (d *NodeConditionDie) LastHeartbeatTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &nodeConditionFields, 2)
+func (d *NodeConditionDie) LastHeartbeatTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transit from one status to another.
-func (d *NodeConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &nodeConditionFields, 3)
+func (d *NodeConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 3)
+	return v
 }
 
 // reason is the (brief) reason for the condition's last transition.
-func (d *NodeConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeConditionFields, 4)
+func (d *NodeConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 4)
+	return v
 }
 
 // message is a human readable message indicating details about last transition.
-func (d *NodeConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeConditionFields, 5)
+func (d *NodeConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 5)
+	return v
 }
 
 // type is the type of node condition.
-func (d *NodeConditionDieMut) Type() diefields.ValueMut[NodeConditionType] {
-	return diefields.ValueMutOf[NodeConditionType](d, &nodeConditionFields, 0)
+func (d *NodeConditionDieMut) Type() *NodeConditionTypeValueMut {
+	v := new(NodeConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
-func (d *NodeConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &nodeConditionFields, 1)
+func (d *NodeConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 1)
+	return v
 }
 
 // lastHeartbeatTime is the last time we got an update on a given condition.
-func (d *NodeConditionDieMut) LastHeartbeatTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &nodeConditionFields, 2)
+func (d *NodeConditionDieMut) LastHeartbeatTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transit from one status to another.
-func (d *NodeConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &nodeConditionFields, 3)
+func (d *NodeConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 3)
+	return v
 }
 
 // reason is the (brief) reason for the condition's last transition.
-func (d *NodeConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeConditionFields, 4)
+func (d *NodeConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 4)
+	return v
 }
 
 // message is a human readable message indicating details about last transition.
-func (d *NodeConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeConditionFields, 5)
+func (d *NodeConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeConditionFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -16660,8 +17808,10 @@ func (d *NodeConfigStatusDie) LastKnownGood() *NodeConfigSourceDie {
 // You can find additional information for debugging by searching the error message in the Kubelet log.
 // Error is a human-readable description of the error state; machines can check whether or not Error
 // is empty, but should not rely on the stability of the Error text across Kubelet versions.
-func (d *NodeConfigStatusDie) Error() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeConfigStatusFields, 3)
+func (d *NodeConfigStatusDie) Error() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeConfigStatusFields, 3)
+	return v
 }
 
 // assigned reports the checkpointed config the node will try to use.
@@ -16711,8 +17861,10 @@ func (d *NodeConfigStatusDieMut) LastKnownGood() *NodeConfigSourceDieMut {
 // You can find additional information for debugging by searching the error message in the Kubelet log.
 // Error is a human-readable description of the error state; machines can check whether or not Error
 // is empty, but should not rely on the stability of the Error text across Kubelet versions.
-func (d *NodeConfigStatusDieMut) Error() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeConfigStatusFields, 3)
+func (d *NodeConfigStatusDieMut) Error() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeConfigStatusFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -16894,13 +18046,17 @@ var nodeFeaturesFields = diefields.Table{Of: (*NodeFeatures)(nil), Annotated: &a
 }}
 
 // supplementalGroupsPolicy is set to true if the runtime supports SupplementalGroupsPolicy and ContainerUser.
-func (d *NodeFeaturesDie) SupplementalGroupsPolicy() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &nodeFeaturesFields, 0)
+func (d *NodeFeaturesDie) SupplementalGroupsPolicy() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &nodeFeaturesFields, 0)
+	return v
 }
 
 // supplementalGroupsPolicy is set to true if the runtime supports SupplementalGroupsPolicy and ContainerUser.
-func (d *NodeFeaturesDieMut) SupplementalGroupsPolicy() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &nodeFeaturesFields, 0)
+func (d *NodeFeaturesDieMut) SupplementalGroupsPolicy() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeFeaturesFields, 0)
+	return v
 }
 
 // NodeList is the whole list of all Nodes which have been registered with master.
@@ -17130,21 +18286,27 @@ var nodeProxyOptionsFields = diefields.Table{Of: (*NodeProxyOptions)(nil), Annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *NodeProxyOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeProxyOptionsFields, 0)
+func (d *NodeProxyOptionsDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeProxyOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *NodeProxyOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeProxyOptionsFields, 1)
+func (d *NodeProxyOptionsDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeProxyOptionsFields, 1)
+	return v
 }
 
 // path is the URL path to use for the current proxy request to node.
-func (d *NodeProxyOptionsDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeProxyOptionsFields, 2)
+func (d *NodeProxyOptionsDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeProxyOptionsFields, 2)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -17152,21 +18314,27 @@ func (d *NodeProxyOptionsDie) Path() diefields.Value[string] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *NodeProxyOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeProxyOptionsFields, 0)
+func (d *NodeProxyOptionsDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeProxyOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *NodeProxyOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeProxyOptionsFields, 1)
+func (d *NodeProxyOptionsDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeProxyOptionsFields, 1)
+	return v
 }
 
 // path is the URL path to use for the current proxy request to node.
-func (d *NodeProxyOptionsDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeProxyOptionsFields, 2)
+func (d *NodeProxyOptionsDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeProxyOptionsFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -17257,8 +18425,10 @@ var nodeRuntimeHandlerFields = diefields.Table{Of: (*NodeRuntimeHandler)(nil), A
 
 // name is the runtime handler name.
 // Empty for the default runtime handler.
-func (d *NodeRuntimeHandlerDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeRuntimeHandlerFields, 0)
+func (d *NodeRuntimeHandlerDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeRuntimeHandlerFields, 0)
+	return v
 }
 
 // features is the set of supported features.
@@ -17268,8 +18438,10 @@ func (d *NodeRuntimeHandlerDie) Features() *NodeRuntimeHandlerFeaturesDie {
 
 // name is the runtime handler name.
 // Empty for the default runtime handler.
-func (d *NodeRuntimeHandlerDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeRuntimeHandlerFields, 0)
+func (d *NodeRuntimeHandlerDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeRuntimeHandlerFields, 0)
+	return v
 }
 
 // features is the set of supported features.
@@ -17369,35 +18541,47 @@ var nodeRuntimeHandlerFeaturesFields = diefields.Table{Of: (*NodeRuntimeHandlerF
 }}
 
 // recursiveReadOnlyMounts is set to true if the runtime handler supports RecursiveReadOnlyMounts.
-func (d *NodeRuntimeHandlerFeaturesDie) RecursiveReadOnlyMounts() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &nodeRuntimeHandlerFeaturesFields, 0)
+func (d *NodeRuntimeHandlerFeaturesDie) RecursiveReadOnlyMounts() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &nodeRuntimeHandlerFeaturesFields, 0)
+	return v
 }
 
 // userNamespaces is set to true if the runtime handler supports UserNamespaces, including for volumes.
-func (d *NodeRuntimeHandlerFeaturesDie) UserNamespaces() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &nodeRuntimeHandlerFeaturesFields, 1)
+func (d *NodeRuntimeHandlerFeaturesDie) UserNamespaces() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &nodeRuntimeHandlerFeaturesFields, 1)
+	return v
 }
 
 // cgroupNamespaces is set to true if the runtime handler supports specifying
 // whether to use the host cgroup namespace for privileged and non-privileged containers.
-func (d *NodeRuntimeHandlerFeaturesDie) CgroupNamespaces() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &nodeRuntimeHandlerFeaturesFields, 2)
+func (d *NodeRuntimeHandlerFeaturesDie) CgroupNamespaces() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &nodeRuntimeHandlerFeaturesFields, 2)
+	return v
 }
 
 // recursiveReadOnlyMounts is set to true if the runtime handler supports RecursiveReadOnlyMounts.
-func (d *NodeRuntimeHandlerFeaturesDieMut) RecursiveReadOnlyMounts() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &nodeRuntimeHandlerFeaturesFields, 0)
+func (d *NodeRuntimeHandlerFeaturesDieMut) RecursiveReadOnlyMounts() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeRuntimeHandlerFeaturesFields, 0)
+	return v
 }
 
 // userNamespaces is set to true if the runtime handler supports UserNamespaces, including for volumes.
-func (d *NodeRuntimeHandlerFeaturesDieMut) UserNamespaces() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &nodeRuntimeHandlerFeaturesFields, 1)
+func (d *NodeRuntimeHandlerFeaturesDieMut) UserNamespaces() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeRuntimeHandlerFeaturesFields, 1)
+	return v
 }
 
 // cgroupNamespaces is set to true if the runtime handler supports specifying
 // whether to use the host cgroup namespace for privileged and non-privileged containers.
-func (d *NodeRuntimeHandlerFeaturesDieMut) CgroupNamespaces() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &nodeRuntimeHandlerFeaturesFields, 2)
+func (d *NodeRuntimeHandlerFeaturesDieMut) CgroupNamespaces() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeRuntimeHandlerFeaturesFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -17588,14 +18772,18 @@ var nodeSelectorRequirementFields = diefields.Table{Of: (*NodeSelectorRequiremen
 }}
 
 // key is the label key that the selector applies to.
-func (d *NodeSelectorRequirementDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSelectorRequirementFields, 0)
+func (d *NodeSelectorRequirementDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSelectorRequirementFields, 0)
+	return v
 }
 
 // operator represents a key's relationship to a set of values.
 // Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.
-func (d *NodeSelectorRequirementDie) Operator() diefields.Value[NodeSelectorOperator] {
-	return diefields.ValueOf[NodeSelectorOperator](d, &nodeSelectorRequirementFields, 1)
+func (d *NodeSelectorRequirementDie) Operator() *NodeSelectorOperatorValue {
+	v := new(NodeSelectorOperatorValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSelectorRequirementFields, 1)
+	return v
 }
 
 // values is an array of string values. If the operator is In or NotIn,
@@ -17608,14 +18796,18 @@ func (d *NodeSelectorRequirementDie) Values() *diefields.StringItems {
 }
 
 // key is the label key that the selector applies to.
-func (d *NodeSelectorRequirementDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSelectorRequirementFields, 0)
+func (d *NodeSelectorRequirementDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSelectorRequirementFields, 0)
+	return v
 }
 
 // operator represents a key's relationship to a set of values.
 // Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.
-func (d *NodeSelectorRequirementDieMut) Operator() diefields.ValueMut[NodeSelectorOperator] {
-	return diefields.ValueMutOf[NodeSelectorOperator](d, &nodeSelectorRequirementFields, 1)
+func (d *NodeSelectorRequirementDieMut) Operator() *NodeSelectorOperatorValueMut {
+	v := new(NodeSelectorOperatorValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSelectorRequirementFields, 1)
+	return v
 }
 
 // values is an array of string values. If the operator is In or NotIn,
@@ -17820,8 +19012,10 @@ var nodeSpecFields = diefields.Table{Of: (*NodeSpec)(nil), Annotated: &annotated
 }}
 
 // podCIDR represents the pod IP range assigned to the node.
-func (d *NodeSpecDie) PodCIDR() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSpecFields, 0)
+func (d *NodeSpecDie) PodCIDR() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSpecFields, 0)
+	return v
 }
 
 // podCIDRs represents the IP ranges assigned to the node for usage by Pods on that node. If this
@@ -17832,14 +19026,18 @@ func (d *NodeSpecDie) PodCIDRs() *diefields.StringItems {
 }
 
 // providerID is the ID of the node assigned by the cloud provider in the format: <ProviderName>://<ProviderSpecificNodeID>
-func (d *NodeSpecDie) ProviderID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSpecFields, 2)
+func (d *NodeSpecDie) ProviderID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSpecFields, 2)
+	return v
 }
 
 // unschedulable controls node schedulability of new pods. By default, node is schedulable.
 // More info: https://kubernetes.io/docs/concepts/nodes/node/#manual-node-administration
-func (d *NodeSpecDie) Unschedulable() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &nodeSpecFields, 3)
+func (d *NodeSpecDie) Unschedulable() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSpecFields, 3)
+	return v
 }
 
 // taints if specified, is the node's taints.
@@ -17854,8 +19052,10 @@ func (d *NodeSpecDie) ConfigSource() *NodeConfigSourceDie {
 
 // externalID is deprecated. Not all kubelets will set this field. Remove field after 1.13.
 // see: https://issues.k8s.io/61966
-func (d *NodeSpecDie) DoNotUseExternalID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSpecFields, 6)
+func (d *NodeSpecDie) DoNotUseExternalID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSpecFields, 6)
+	return v
 }
 
 // podPreemptionPolicy controls the node-level preemption behaviors for pods on this node.
@@ -17865,8 +19065,10 @@ func (d *NodeSpecDie) PodPreemptionPolicy() *NodePodPreemptionPolicyDie {
 }
 
 // podCIDR represents the pod IP range assigned to the node.
-func (d *NodeSpecDieMut) PodCIDR() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSpecFields, 0)
+func (d *NodeSpecDieMut) PodCIDR() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSpecFields, 0)
+	return v
 }
 
 // podCIDRs represents the IP ranges assigned to the node for usage by Pods on that node. If this
@@ -17877,14 +19079,18 @@ func (d *NodeSpecDieMut) PodCIDRs() *diefields.StringItemsMut {
 }
 
 // providerID is the ID of the node assigned by the cloud provider in the format: <ProviderName>://<ProviderSpecificNodeID>
-func (d *NodeSpecDieMut) ProviderID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSpecFields, 2)
+func (d *NodeSpecDieMut) ProviderID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSpecFields, 2)
+	return v
 }
 
 // unschedulable controls node schedulability of new pods. By default, node is schedulable.
 // More info: https://kubernetes.io/docs/concepts/nodes/node/#manual-node-administration
-func (d *NodeSpecDieMut) Unschedulable() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &nodeSpecFields, 3)
+func (d *NodeSpecDieMut) Unschedulable() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSpecFields, 3)
+	return v
 }
 
 // taints if specified, is the node's taints.
@@ -17899,8 +19105,10 @@ func (d *NodeSpecDieMut) ConfigSource() *NodeConfigSourceDieMut {
 
 // externalID is deprecated. Not all kubelets will set this field. Remove field after 1.13.
 // see: https://issues.k8s.io/61966
-func (d *NodeSpecDieMut) DoNotUseExternalID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSpecFields, 6)
+func (d *NodeSpecDieMut) DoNotUseExternalID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSpecFields, 6)
+	return v
 }
 
 // podPreemptionPolicy controls the node-level preemption behaviors for pods on this node.
@@ -18018,8 +19226,10 @@ func (d *NodeStatusDie) Allocatable() *diefields.Map[ResourceName, resource.Quan
 // NodePhase is the recently observed lifecycle phase of the node.
 // More info: https://kubernetes.io/docs/concepts/nodes/node/#phase
 // The field is never populated, and now is deprecated.
-func (d *NodeStatusDie) Phase() diefields.Value[NodePhase] {
-	return diefields.ValueOf[NodePhase](d, &nodeStatusFields, 2)
+func (d *NodeStatusDie) Phase() *NodePhaseValue {
+	v := new(NodePhaseValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeStatusFields, 2)
+	return v
 }
 
 // Conditions is an array of current observed node conditions.
@@ -18103,8 +19313,10 @@ func (d *NodeStatusDieMut) Allocatable() *diefields.MapMut[ResourceName, resourc
 // NodePhase is the recently observed lifecycle phase of the node.
 // More info: https://kubernetes.io/docs/concepts/nodes/node/#phase
 // The field is never populated, and now is deprecated.
-func (d *NodeStatusDieMut) Phase() diefields.ValueMut[NodePhase] {
-	return diefields.ValueMutOf[NodePhase](d, &nodeStatusFields, 2)
+func (d *NodeStatusDieMut) Phase() *NodePhaseValueMut {
+	v := new(NodePhaseValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeStatusFields, 2)
+	return v
 }
 
 // Conditions is an array of current observed node conditions.
@@ -18255,13 +19467,17 @@ var nodeSwapStatusFields = diefields.Table{Of: (*NodeSwapStatus)(nil), Annotated
 }}
 
 // capacity is the total amount of swap memory in bytes.
-func (d *NodeSwapStatusDie) Capacity() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &nodeSwapStatusFields, 0)
+func (d *NodeSwapStatusDie) Capacity() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &nodeSwapStatusFields, 0)
+	return v
 }
 
 // capacity is the total amount of swap memory in bytes.
-func (d *NodeSwapStatusDieMut) Capacity() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &nodeSwapStatusFields, 0)
+func (d *NodeSwapStatusDieMut) Capacity() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSwapStatusFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -18359,55 +19575,75 @@ var nodeSystemInfoFields = diefields.Table{Of: (*NodeSystemInfo)(nil), Annotated
 // machineID reported by the node. For unique machine identification
 // in the cluster this field is preferred. Learn more from man(5)
 // machine-id: http://man7.org/linux/man-pages/man5/machine-id.5.html
-func (d *NodeSystemInfoDie) MachineID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSystemInfoFields, 0)
+func (d *NodeSystemInfoDie) MachineID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 0)
+	return v
 }
 
 // systemUUID reported by the node. For unique machine identification
 // MachineID is preferred. This field is specific to Red Hat hosts
 // https://access.redhat.com/documentation/en-us/red_hat_subscription_management/1/html/rhsm/uuid
-func (d *NodeSystemInfoDie) SystemUUID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSystemInfoFields, 1)
+func (d *NodeSystemInfoDie) SystemUUID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 1)
+	return v
 }
 
 // bootID reported by the node.
-func (d *NodeSystemInfoDie) BootID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSystemInfoFields, 2)
+func (d *NodeSystemInfoDie) BootID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 2)
+	return v
 }
 
 // kernelVersion is kernel Version reported by the node from 'uname -r' (e.g. 3.16.0-0.bpo.4-amd64).
-func (d *NodeSystemInfoDie) KernelVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSystemInfoFields, 3)
+func (d *NodeSystemInfoDie) KernelVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 3)
+	return v
 }
 
 // osImage reported by the node from /etc/os-release (e.g. Debian GNU/Linux 7 (wheezy)).
-func (d *NodeSystemInfoDie) OSImage() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSystemInfoFields, 4)
+func (d *NodeSystemInfoDie) OSImage() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 4)
+	return v
 }
 
 // containerRuntimeVersion reported by the node through runtime remote API (e.g. containerd://1.4.2).
-func (d *NodeSystemInfoDie) ContainerRuntimeVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSystemInfoFields, 5)
+func (d *NodeSystemInfoDie) ContainerRuntimeVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 5)
+	return v
 }
 
 // kubeletVersion reported by the node.
-func (d *NodeSystemInfoDie) KubeletVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSystemInfoFields, 6)
+func (d *NodeSystemInfoDie) KubeletVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 6)
+	return v
 }
 
 // kubeProxyVersion reported by the node, deprecated.
-func (d *NodeSystemInfoDie) KubeProxyVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSystemInfoFields, 7)
+func (d *NodeSystemInfoDie) KubeProxyVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 7)
+	return v
 }
 
 // operatingSystem reported by the node.
-func (d *NodeSystemInfoDie) OperatingSystem() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSystemInfoFields, 8)
+func (d *NodeSystemInfoDie) OperatingSystem() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 8)
+	return v
 }
 
 // architecture reported by the node.
-func (d *NodeSystemInfoDie) Architecture() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &nodeSystemInfoFields, 9)
+func (d *NodeSystemInfoDie) Architecture() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 9)
+	return v
 }
 
 // swap reported by the node.
@@ -18416,62 +19652,84 @@ func (d *NodeSystemInfoDie) Swap() *NodeSwapStatusDie {
 }
 
 // runningInUserNamespace indicates whether the node is running in a user namespace.
-func (d *NodeSystemInfoDie) RunningInUserNamespace() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &nodeSystemInfoFields, 11)
+func (d *NodeSystemInfoDie) RunningInUserNamespace() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 11)
+	return v
 }
 
 // machineID reported by the node. For unique machine identification
 // in the cluster this field is preferred. Learn more from man(5)
 // machine-id: http://man7.org/linux/man-pages/man5/machine-id.5.html
-func (d *NodeSystemInfoDieMut) MachineID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSystemInfoFields, 0)
+func (d *NodeSystemInfoDieMut) MachineID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 0)
+	return v
 }
 
 // systemUUID reported by the node. For unique machine identification
 // MachineID is preferred. This field is specific to Red Hat hosts
 // https://access.redhat.com/documentation/en-us/red_hat_subscription_management/1/html/rhsm/uuid
-func (d *NodeSystemInfoDieMut) SystemUUID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSystemInfoFields, 1)
+func (d *NodeSystemInfoDieMut) SystemUUID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 1)
+	return v
 }
 
 // bootID reported by the node.
-func (d *NodeSystemInfoDieMut) BootID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSystemInfoFields, 2)
+func (d *NodeSystemInfoDieMut) BootID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 2)
+	return v
 }
 
 // kernelVersion is kernel Version reported by the node from 'uname -r' (e.g. 3.16.0-0.bpo.4-amd64).
-func (d *NodeSystemInfoDieMut) KernelVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSystemInfoFields, 3)
+func (d *NodeSystemInfoDieMut) KernelVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 3)
+	return v
 }
 
 // osImage reported by the node from /etc/os-release (e.g. Debian GNU/Linux 7 (wheezy)).
-func (d *NodeSystemInfoDieMut) OSImage() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSystemInfoFields, 4)
+func (d *NodeSystemInfoDieMut) OSImage() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 4)
+	return v
 }
 
 // containerRuntimeVersion reported by the node through runtime remote API (e.g. containerd://1.4.2).
-func (d *NodeSystemInfoDieMut) ContainerRuntimeVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSystemInfoFields, 5)
+func (d *NodeSystemInfoDieMut) ContainerRuntimeVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 5)
+	return v
 }
 
 // kubeletVersion reported by the node.
-func (d *NodeSystemInfoDieMut) KubeletVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSystemInfoFields, 6)
+func (d *NodeSystemInfoDieMut) KubeletVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 6)
+	return v
 }
 
 // kubeProxyVersion reported by the node, deprecated.
-func (d *NodeSystemInfoDieMut) KubeProxyVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSystemInfoFields, 7)
+func (d *NodeSystemInfoDieMut) KubeProxyVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 7)
+	return v
 }
 
 // operatingSystem reported by the node.
-func (d *NodeSystemInfoDieMut) OperatingSystem() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSystemInfoFields, 8)
+func (d *NodeSystemInfoDieMut) OperatingSystem() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 8)
+	return v
 }
 
 // architecture reported by the node.
-func (d *NodeSystemInfoDieMut) Architecture() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &nodeSystemInfoFields, 9)
+func (d *NodeSystemInfoDieMut) Architecture() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 9)
+	return v
 }
 
 // swap reported by the node.
@@ -18480,8 +19738,10 @@ func (d *NodeSystemInfoDieMut) Swap() *NodeSwapStatusDieMut {
 }
 
 // runningInUserNamespace indicates whether the node is running in a user namespace.
-func (d *NodeSystemInfoDieMut) RunningInUserNamespace() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &nodeSystemInfoFields, 11)
+func (d *NodeSystemInfoDieMut) RunningInUserNamespace() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeSystemInfoFields, 11)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -18571,23 +19831,31 @@ var objectFieldSelectorFields = diefields.Table{Of: (*ObjectFieldSelector)(nil),
 }}
 
 // apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".
-func (d *ObjectFieldSelectorDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &objectFieldSelectorFields, 0)
+func (d *ObjectFieldSelectorDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &objectFieldSelectorFields, 0)
+	return v
 }
 
 // fieldPath is the path of the field to select in the specified API version.
-func (d *ObjectFieldSelectorDie) FieldPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &objectFieldSelectorFields, 1)
+func (d *ObjectFieldSelectorDie) FieldPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &objectFieldSelectorFields, 1)
+	return v
 }
 
 // apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".
-func (d *ObjectFieldSelectorDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &objectFieldSelectorFields, 0)
+func (d *ObjectFieldSelectorDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &objectFieldSelectorFields, 0)
+	return v
 }
 
 // fieldPath is the path of the field to select in the specified API version.
-func (d *ObjectFieldSelectorDieMut) FieldPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &objectFieldSelectorFields, 1)
+func (d *ObjectFieldSelectorDieMut) FieldPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &objectFieldSelectorFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -18694,37 +19962,49 @@ var objectReferenceFields = diefields.Table{Of: (*ObjectReference)(nil), Annotat
 
 // kind of the referent.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ObjectReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &objectReferenceFields, 0)
+func (d *ObjectReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 0)
+	return v
 }
 
 // namespace of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
-func (d *ObjectReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &objectReferenceFields, 1)
+func (d *ObjectReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 1)
+	return v
 }
 
 // name of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *ObjectReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &objectReferenceFields, 2)
+func (d *ObjectReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 2)
+	return v
 }
 
 // uid of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#uids
-func (d *ObjectReferenceDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf[types.UID](d, &objectReferenceFields, 3)
+func (d *ObjectReferenceDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 3)
+	return v
 }
 
 // apiVersion is API version of the referent.
-func (d *ObjectReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &objectReferenceFields, 4)
+func (d *ObjectReferenceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 4)
+	return v
 }
 
 // resourceVersion is the specific resourceVersion to which this reference is made, if any.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
-func (d *ObjectReferenceDie) ResourceVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &objectReferenceFields, 5)
+func (d *ObjectReferenceDie) ResourceVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 5)
+	return v
 }
 
 // fieldPath if referring to a piece of an object instead of an entire object, this string
@@ -18735,43 +20015,57 @@ func (d *ObjectReferenceDie) ResourceVersion() diefields.Value[string] {
 // index 2 in this pod). This syntax is chosen only to have some well-defined way of
 // referencing a part of an object.
 // TODO: this design is not final and this field is subject to change in the future.
-func (d *ObjectReferenceDie) FieldPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &objectReferenceFields, 6)
+func (d *ObjectReferenceDie) FieldPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 6)
+	return v
 }
 
 // kind of the referent.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &objectReferenceFields, 0)
+func (d *ObjectReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 0)
+	return v
 }
 
 // namespace of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
-func (d *ObjectReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &objectReferenceFields, 1)
+func (d *ObjectReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 1)
+	return v
 }
 
 // name of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *ObjectReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &objectReferenceFields, 2)
+func (d *ObjectReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 2)
+	return v
 }
 
 // uid of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#uids
-func (d *ObjectReferenceDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf[types.UID](d, &objectReferenceFields, 3)
+func (d *ObjectReferenceDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 3)
+	return v
 }
 
 // apiVersion is API version of the referent.
-func (d *ObjectReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &objectReferenceFields, 4)
+func (d *ObjectReferenceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 4)
+	return v
 }
 
 // resourceVersion is the specific resourceVersion to which this reference is made, if any.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
-func (d *ObjectReferenceDieMut) ResourceVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &objectReferenceFields, 5)
+func (d *ObjectReferenceDieMut) ResourceVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 5)
+	return v
 }
 
 // fieldPath if referring to a piece of an object instead of an entire object, this string
@@ -18782,8 +20076,10 @@ func (d *ObjectReferenceDieMut) ResourceVersion() diefields.ValueMut[string] {
 // index 2 in this pod). This syntax is chosen only to have some well-defined way of
 // referencing a part of an object.
 // TODO: this design is not final and this field is subject to change in the future.
-func (d *ObjectReferenceDieMut) FieldPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &objectReferenceFields, 6)
+func (d *ObjectReferenceDieMut) FieldPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &objectReferenceFields, 6)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -19022,16 +20318,20 @@ var persistentVolumeFields = diefields.Table{Of: (*PersistentVolume)(nil), Annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PersistentVolumeDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeFields, 0)
+func (d *PersistentVolumeDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PersistentVolumeDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeFields, 1)
+func (d *PersistentVolumeDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -19060,16 +20360,20 @@ func (d *PersistentVolumeDie) Status() *PersistentVolumeStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PersistentVolumeDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeFields, 0)
+func (d *PersistentVolumeDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PersistentVolumeDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeFields, 1)
+func (d *PersistentVolumeDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -19357,16 +20661,20 @@ var persistentVolumeClaimFields = diefields.Table{Of: (*PersistentVolumeClaim)(n
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PersistentVolumeClaimDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeClaimFields, 0)
+func (d *PersistentVolumeClaimDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PersistentVolumeClaimDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeClaimFields, 1)
+func (d *PersistentVolumeClaimDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -19393,16 +20701,20 @@ func (d *PersistentVolumeClaimDie) Status() *PersistentVolumeClaimStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PersistentVolumeClaimDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeClaimFields, 0)
+func (d *PersistentVolumeClaimDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PersistentVolumeClaimDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeClaimFields, 1)
+func (d *PersistentVolumeClaimDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -19522,72 +20834,96 @@ var persistentVolumeClaimConditionFields = diefields.Table{Of: (*PersistentVolum
 
 // type is the type of the condition.
 // More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=set%20to%20%27ResizeStarted%27.-,PersistentVolumeClaimCondition,-contains%20details%20about
-func (d *PersistentVolumeClaimConditionDie) Type() diefields.Value[PersistentVolumeClaimConditionType] {
-	return diefields.ValueOf[PersistentVolumeClaimConditionType](d, &persistentVolumeClaimConditionFields, 0)
+func (d *PersistentVolumeClaimConditionDie) Type() *PersistentVolumeClaimConditionTypeValue {
+	v := new(PersistentVolumeClaimConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Can be True, False, Unknown.
 // More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=state%20of%20pvc-,conditions.status,-(string)%2C%20required
-func (d *PersistentVolumeClaimConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &persistentVolumeClaimConditionFields, 1)
+func (d *PersistentVolumeClaimConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 1)
+	return v
 }
 
 // lastProbeTime is the time we probed the condition.
-func (d *PersistentVolumeClaimConditionDie) LastProbeTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &persistentVolumeClaimConditionFields, 2)
+func (d *PersistentVolumeClaimConditionDie) LastProbeTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the time the condition transitioned from one status to another.
-func (d *PersistentVolumeClaimConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &persistentVolumeClaimConditionFields, 3)
+func (d *PersistentVolumeClaimConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 3)
+	return v
 }
 
 // reason is a unique, this should be a short, machine understandable string that gives the reason
 // for condition's last transition. If it reports "Resizing" that means the underlying
 // persistent volume is being resized.
-func (d *PersistentVolumeClaimConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeClaimConditionFields, 4)
+func (d *PersistentVolumeClaimConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 4)
+	return v
 }
 
 // message is the human-readable message indicating details about last transition.
-func (d *PersistentVolumeClaimConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeClaimConditionFields, 5)
+func (d *PersistentVolumeClaimConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 5)
+	return v
 }
 
 // type is the type of the condition.
 // More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=set%20to%20%27ResizeStarted%27.-,PersistentVolumeClaimCondition,-contains%20details%20about
-func (d *PersistentVolumeClaimConditionDieMut) Type() diefields.ValueMut[PersistentVolumeClaimConditionType] {
-	return diefields.ValueMutOf[PersistentVolumeClaimConditionType](d, &persistentVolumeClaimConditionFields, 0)
+func (d *PersistentVolumeClaimConditionDieMut) Type() *PersistentVolumeClaimConditionTypeValueMut {
+	v := new(PersistentVolumeClaimConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Can be True, False, Unknown.
 // More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=state%20of%20pvc-,conditions.status,-(string)%2C%20required
-func (d *PersistentVolumeClaimConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &persistentVolumeClaimConditionFields, 1)
+func (d *PersistentVolumeClaimConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 1)
+	return v
 }
 
 // lastProbeTime is the time we probed the condition.
-func (d *PersistentVolumeClaimConditionDieMut) LastProbeTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &persistentVolumeClaimConditionFields, 2)
+func (d *PersistentVolumeClaimConditionDieMut) LastProbeTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the time the condition transitioned from one status to another.
-func (d *PersistentVolumeClaimConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &persistentVolumeClaimConditionFields, 3)
+func (d *PersistentVolumeClaimConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 3)
+	return v
 }
 
 // reason is a unique, this should be a short, machine understandable string that gives the reason
 // for condition's last transition. If it reports "Resizing" that means the underlying
 // persistent volume is being resized.
-func (d *PersistentVolumeClaimConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeClaimConditionFields, 4)
+func (d *PersistentVolumeClaimConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 4)
+	return v
 }
 
 // message is the human-readable message indicating details about last transition.
-func (d *PersistentVolumeClaimConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeClaimConditionFields, 5)
+func (d *PersistentVolumeClaimConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimConditionFields, 5)
+	return v
 }
 
 // PersistentVolumeClaimList is a list of PersistentVolumeClaim items.
@@ -19731,20 +21067,26 @@ func (d *PersistentVolumeClaimSpecDie) Resources() *VolumeResourceRequirementsDi
 }
 
 // volumeName is the binding reference to the PersistentVolume backing this claim.
-func (d *PersistentVolumeClaimSpecDie) VolumeName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeClaimSpecFields, 3)
+func (d *PersistentVolumeClaimSpecDie) VolumeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimSpecFields, 3)
+	return v
 }
 
 // storageClassName is the name of the StorageClass required by the claim.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#class-1
-func (d *PersistentVolumeClaimSpecDie) StorageClassName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &persistentVolumeClaimSpecFields, 4)
+func (d *PersistentVolumeClaimSpecDie) StorageClassName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimSpecFields, 4)
+	return v
 }
 
 // volumeMode defines what type of volume is required by the claim.
 // Value of Filesystem is implied when not included in claim spec.
-func (d *PersistentVolumeClaimSpecDie) VolumeMode() diefields.Optional[PersistentVolumeMode] {
-	return diefields.OptionalOf[PersistentVolumeMode](d, &persistentVolumeClaimSpecFields, 5)
+func (d *PersistentVolumeClaimSpecDie) VolumeMode() *PersistentVolumeModeOptional {
+	v := new(PersistentVolumeModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimSpecFields, 5)
+	return v
 }
 
 // dataSource field can be used to specify either:
@@ -19796,8 +21138,10 @@ func (d *PersistentVolumeClaimSpecDie) DataSourceRef() *TypedObjectReferenceDie 
 // set to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource
 // exists.
 // More info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/
-func (d *PersistentVolumeClaimSpecDie) VolumeAttributesClassName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &persistentVolumeClaimSpecFields, 8)
+func (d *PersistentVolumeClaimSpecDie) VolumeAttributesClassName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimSpecFields, 8)
+	return v
 }
 
 // accessModes contains the desired access modes the volume should have.
@@ -19821,20 +21165,26 @@ func (d *PersistentVolumeClaimSpecDieMut) Resources() *VolumeResourceRequirement
 }
 
 // volumeName is the binding reference to the PersistentVolume backing this claim.
-func (d *PersistentVolumeClaimSpecDieMut) VolumeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeClaimSpecFields, 3)
+func (d *PersistentVolumeClaimSpecDieMut) VolumeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimSpecFields, 3)
+	return v
 }
 
 // storageClassName is the name of the StorageClass required by the claim.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#class-1
-func (d *PersistentVolumeClaimSpecDieMut) StorageClassName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &persistentVolumeClaimSpecFields, 4)
+func (d *PersistentVolumeClaimSpecDieMut) StorageClassName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimSpecFields, 4)
+	return v
 }
 
 // volumeMode defines what type of volume is required by the claim.
 // Value of Filesystem is implied when not included in claim spec.
-func (d *PersistentVolumeClaimSpecDieMut) VolumeMode() diefields.OptionalMut[PersistentVolumeMode] {
-	return diefields.OptionalMutOf[PersistentVolumeMode](d, &persistentVolumeClaimSpecFields, 5)
+func (d *PersistentVolumeClaimSpecDieMut) VolumeMode() *PersistentVolumeModeOptionalMut {
+	v := new(PersistentVolumeModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimSpecFields, 5)
+	return v
 }
 
 // dataSource field can be used to specify either:
@@ -19886,8 +21236,10 @@ func (d *PersistentVolumeClaimSpecDieMut) DataSourceRef() *TypedObjectReferenceD
 // set to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource
 // exists.
 // More info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/
-func (d *PersistentVolumeClaimSpecDieMut) VolumeAttributesClassName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &persistentVolumeClaimSpecFields, 8)
+func (d *PersistentVolumeClaimSpecDieMut) VolumeAttributesClassName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimSpecFields, 8)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -19988,8 +21340,10 @@ var persistentVolumeClaimStatusFields = diefields.Table{Of: (*PersistentVolumeCl
 }}
 
 // phase represents the current phase of PersistentVolumeClaim.
-func (d *PersistentVolumeClaimStatusDie) Phase() diefields.Value[PersistentVolumeClaimPhase] {
-	return diefields.ValueOf[PersistentVolumeClaimPhase](d, &persistentVolumeClaimStatusFields, 0)
+func (d *PersistentVolumeClaimStatusDie) Phase() *PersistentVolumeClaimPhaseValue {
+	v := new(PersistentVolumeClaimPhaseValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimStatusFields, 0)
+	return v
 }
 
 // accessModes contains the actual access modes the volume backing the PVC has.
@@ -20076,8 +21430,10 @@ func (d *PersistentVolumeClaimStatusDie) AllocatedResourceStatuses() *diefields.
 
 // currentVolumeAttributesClassName is the current name of the VolumeAttributesClass the PVC is using.
 // When unset, there is no VolumeAttributeClass applied to this PersistentVolumeClaim
-func (d *PersistentVolumeClaimStatusDie) CurrentVolumeAttributesClassName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &persistentVolumeClaimStatusFields, 6)
+func (d *PersistentVolumeClaimStatusDie) CurrentVolumeAttributesClassName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimStatusFields, 6)
+	return v
 }
 
 // ModifyVolumeStatus represents the status object of ControllerModifyVolume operation.
@@ -20094,8 +21450,10 @@ func (d *PersistentVolumeClaimStatusDie) HealthStatus() *VolumeHealthStatusDie {
 }
 
 // phase represents the current phase of PersistentVolumeClaim.
-func (d *PersistentVolumeClaimStatusDieMut) Phase() diefields.ValueMut[PersistentVolumeClaimPhase] {
-	return diefields.ValueMutOf[PersistentVolumeClaimPhase](d, &persistentVolumeClaimStatusFields, 0)
+func (d *PersistentVolumeClaimStatusDieMut) Phase() *PersistentVolumeClaimPhaseValueMut {
+	v := new(PersistentVolumeClaimPhaseValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimStatusFields, 0)
+	return v
 }
 
 // accessModes contains the actual access modes the volume backing the PVC has.
@@ -20182,8 +21540,10 @@ func (d *PersistentVolumeClaimStatusDieMut) AllocatedResourceStatuses() *diefiel
 
 // currentVolumeAttributesClassName is the current name of the VolumeAttributesClass the PVC is using.
 // When unset, there is no VolumeAttributeClass applied to this PersistentVolumeClaim
-func (d *PersistentVolumeClaimStatusDieMut) CurrentVolumeAttributesClassName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &persistentVolumeClaimStatusFields, 6)
+func (d *PersistentVolumeClaimStatusDieMut) CurrentVolumeAttributesClassName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimStatusFields, 6)
+	return v
 }
 
 // ModifyVolumeStatus represents the status object of ControllerModifyVolume operation.
@@ -20421,26 +21781,34 @@ var persistentVolumeClaimVolumeSourceFields = diefields.Table{Of: (*PersistentVo
 
 // claimName is the name of a PersistentVolumeClaim in the same namespace as the pod using this volume.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
-func (d *PersistentVolumeClaimVolumeSourceDie) ClaimName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeClaimVolumeSourceFields, 0)
+func (d *PersistentVolumeClaimVolumeSourceDie) ClaimName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimVolumeSourceFields, 0)
+	return v
 }
 
 // readOnly Will force the ReadOnly setting in VolumeMounts.
 // Default false.
-func (d *PersistentVolumeClaimVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &persistentVolumeClaimVolumeSourceFields, 1)
+func (d *PersistentVolumeClaimVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimVolumeSourceFields, 1)
+	return v
 }
 
 // claimName is the name of a PersistentVolumeClaim in the same namespace as the pod using this volume.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
-func (d *PersistentVolumeClaimVolumeSourceDieMut) ClaimName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeClaimVolumeSourceFields, 0)
+func (d *PersistentVolumeClaimVolumeSourceDieMut) ClaimName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimVolumeSourceFields, 0)
+	return v
 }
 
 // readOnly Will force the ReadOnly setting in VolumeMounts.
 // Default false.
-func (d *PersistentVolumeClaimVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &persistentVolumeClaimVolumeSourceFields, 1)
+func (d *PersistentVolumeClaimVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeClaimVolumeSourceFields, 1)
+	return v
 }
 
 // PersistentVolumeList is a list of PersistentVolume items.
@@ -21212,14 +22580,18 @@ func (d *PersistentVolumeSpecDie) ClaimRef() *ObjectReferenceDie {
 // for dynamically provisioned PersistentVolumes), and Recycle (deprecated).
 // Recycle must be supported by the volume plugin underlying this PersistentVolume.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#reclaiming
-func (d *PersistentVolumeSpecDie) PersistentVolumeReclaimPolicy() diefields.Value[PersistentVolumeReclaimPolicy] {
-	return diefields.ValueOf[PersistentVolumeReclaimPolicy](d, &persistentVolumeSpecFields, 25)
+func (d *PersistentVolumeSpecDie) PersistentVolumeReclaimPolicy() *PersistentVolumeReclaimPolicyValue {
+	v := new(PersistentVolumeReclaimPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeSpecFields, 25)
+	return v
 }
 
 // storageClassName is the name of StorageClass to which this persistent volume belongs. Empty value
 // means that this volume does not belong to any StorageClass.
-func (d *PersistentVolumeSpecDie) StorageClassName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeSpecFields, 26)
+func (d *PersistentVolumeSpecDie) StorageClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeSpecFields, 26)
+	return v
 }
 
 // mountOptions is the list of mount options, e.g. ["ro", "soft"]. Not validated - mount will
@@ -21231,8 +22603,10 @@ func (d *PersistentVolumeSpecDie) MountOptions() *diefields.StringItems {
 
 // volumeMode defines if a volume is intended to be used with a formatted filesystem
 // or to remain in raw block state. Value of Filesystem is implied when not included in spec.
-func (d *PersistentVolumeSpecDie) VolumeMode() diefields.Optional[PersistentVolumeMode] {
-	return diefields.OptionalOf[PersistentVolumeMode](d, &persistentVolumeSpecFields, 28)
+func (d *PersistentVolumeSpecDie) VolumeMode() *PersistentVolumeModeOptional {
+	v := new(PersistentVolumeModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeSpecFields, 28)
+	return v
 }
 
 // nodeAffinity defines constraints that limit what nodes this volume can be accessed from.
@@ -21248,8 +22622,10 @@ func (d *PersistentVolumeSpecDie) NodeAffinity() *VolumeNodeAffinityDie {
 // after a volume has been updated successfully to a new class.
 // For an unbound PersistentVolume, the volumeAttributesClassName will be matched with unbound
 // PersistentVolumeClaims during the binding process.
-func (d *PersistentVolumeSpecDie) VolumeAttributesClassName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &persistentVolumeSpecFields, 30)
+func (d *PersistentVolumeSpecDie) VolumeAttributesClassName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeSpecFields, 30)
+	return v
 }
 
 // PersistentVolumeSource is the PersistentVolumeSource this inlines, whose fields are this one's, on the wire.
@@ -21448,14 +22824,18 @@ func (d *PersistentVolumeSpecDieMut) ClaimRef() *ObjectReferenceDieMut {
 // for dynamically provisioned PersistentVolumes), and Recycle (deprecated).
 // Recycle must be supported by the volume plugin underlying this PersistentVolume.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#reclaiming
-func (d *PersistentVolumeSpecDieMut) PersistentVolumeReclaimPolicy() diefields.ValueMut[PersistentVolumeReclaimPolicy] {
-	return diefields.ValueMutOf[PersistentVolumeReclaimPolicy](d, &persistentVolumeSpecFields, 25)
+func (d *PersistentVolumeSpecDieMut) PersistentVolumeReclaimPolicy() *PersistentVolumeReclaimPolicyValueMut {
+	v := new(PersistentVolumeReclaimPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeSpecFields, 25)
+	return v
 }
 
 // storageClassName is the name of StorageClass to which this persistent volume belongs. Empty value
 // means that this volume does not belong to any StorageClass.
-func (d *PersistentVolumeSpecDieMut) StorageClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeSpecFields, 26)
+func (d *PersistentVolumeSpecDieMut) StorageClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeSpecFields, 26)
+	return v
 }
 
 // mountOptions is the list of mount options, e.g. ["ro", "soft"]. Not validated - mount will
@@ -21467,8 +22847,10 @@ func (d *PersistentVolumeSpecDieMut) MountOptions() *diefields.StringItemsMut {
 
 // volumeMode defines if a volume is intended to be used with a formatted filesystem
 // or to remain in raw block state. Value of Filesystem is implied when not included in spec.
-func (d *PersistentVolumeSpecDieMut) VolumeMode() diefields.OptionalMut[PersistentVolumeMode] {
-	return diefields.OptionalMutOf[PersistentVolumeMode](d, &persistentVolumeSpecFields, 28)
+func (d *PersistentVolumeSpecDieMut) VolumeMode() *PersistentVolumeModeOptionalMut {
+	v := new(PersistentVolumeModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeSpecFields, 28)
+	return v
 }
 
 // nodeAffinity defines constraints that limit what nodes this volume can be accessed from.
@@ -21484,8 +22866,10 @@ func (d *PersistentVolumeSpecDieMut) NodeAffinity() *VolumeNodeAffinityDieMut {
 // after a volume has been updated successfully to a new class.
 // For an unbound PersistentVolume, the volumeAttributesClassName will be matched with unbound
 // PersistentVolumeClaims during the binding process.
-func (d *PersistentVolumeSpecDieMut) VolumeAttributesClassName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &persistentVolumeSpecFields, 30)
+func (d *PersistentVolumeSpecDieMut) VolumeAttributesClassName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeSpecFields, 30)
+	return v
 }
 
 // PersistentVolumeSource is the PersistentVolumeSource this inlines, whose fields are this one's, on the wire.
@@ -21588,48 +22972,64 @@ var persistentVolumeStatusFields = diefields.Table{Of: (*PersistentVolumeStatus)
 
 // phase indicates if a volume is available, bound to a claim, or released by a claim.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#phase
-func (d *PersistentVolumeStatusDie) Phase() diefields.Value[PersistentVolumePhase] {
-	return diefields.ValueOf[PersistentVolumePhase](d, &persistentVolumeStatusFields, 0)
+func (d *PersistentVolumeStatusDie) Phase() *PersistentVolumePhaseValue {
+	v := new(PersistentVolumePhaseValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeStatusFields, 0)
+	return v
 }
 
 // message is a human-readable message indicating details about why the volume is in this state.
-func (d *PersistentVolumeStatusDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeStatusFields, 1)
+func (d *PersistentVolumeStatusDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeStatusFields, 1)
+	return v
 }
 
 // reason is a brief CamelCase string that describes any failure and is meant
 // for machine parsing and tidy display in the CLI.
-func (d *PersistentVolumeStatusDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &persistentVolumeStatusFields, 2)
+func (d *PersistentVolumeStatusDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeStatusFields, 2)
+	return v
 }
 
 // lastPhaseTransitionTime is the time the phase transitioned from one to another
 // and automatically resets to current time everytime a volume phase transitions.
-func (d *PersistentVolumeStatusDie) LastPhaseTransitionTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &persistentVolumeStatusFields, 3)
+func (d *PersistentVolumeStatusDie) LastPhaseTransitionTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeStatusFields, 3)
+	return v
 }
 
 // phase indicates if a volume is available, bound to a claim, or released by a claim.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#phase
-func (d *PersistentVolumeStatusDieMut) Phase() diefields.ValueMut[PersistentVolumePhase] {
-	return diefields.ValueMutOf[PersistentVolumePhase](d, &persistentVolumeStatusFields, 0)
+func (d *PersistentVolumeStatusDieMut) Phase() *PersistentVolumePhaseValueMut {
+	v := new(PersistentVolumePhaseValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeStatusFields, 0)
+	return v
 }
 
 // message is a human-readable message indicating details about why the volume is in this state.
-func (d *PersistentVolumeStatusDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeStatusFields, 1)
+func (d *PersistentVolumeStatusDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeStatusFields, 1)
+	return v
 }
 
 // reason is a brief CamelCase string that describes any failure and is meant
 // for machine parsing and tidy display in the CLI.
-func (d *PersistentVolumeStatusDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &persistentVolumeStatusFields, 2)
+func (d *PersistentVolumeStatusDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeStatusFields, 2)
+	return v
 }
 
 // lastPhaseTransitionTime is the time the phase transitioned from one to another
 // and automatically resets to current time everytime a volume phase transitions.
-func (d *PersistentVolumeStatusDieMut) LastPhaseTransitionTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &persistentVolumeStatusFields, 3)
+func (d *PersistentVolumeStatusDieMut) LastPhaseTransitionTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &persistentVolumeStatusFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -21727,27 +23127,35 @@ var photonPersistentDiskVolumeSourceFields = diefields.Table{Of: (*PhotonPersist
 }}
 
 // pdID is the ID that identifies Photon Controller persistent disk
-func (d *PhotonPersistentDiskVolumeSourceDie) PdID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &photonPersistentDiskVolumeSourceFields, 0)
+func (d *PhotonPersistentDiskVolumeSourceDie) PdID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &photonPersistentDiskVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *PhotonPersistentDiskVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &photonPersistentDiskVolumeSourceFields, 1)
+func (d *PhotonPersistentDiskVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &photonPersistentDiskVolumeSourceFields, 1)
+	return v
 }
 
 // pdID is the ID that identifies Photon Controller persistent disk
-func (d *PhotonPersistentDiskVolumeSourceDieMut) PdID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &photonPersistentDiskVolumeSourceFields, 0)
+func (d *PhotonPersistentDiskVolumeSourceDieMut) PdID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &photonPersistentDiskVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *PhotonPersistentDiskVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &photonPersistentDiskVolumeSourceFields, 1)
+func (d *PhotonPersistentDiskVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &photonPersistentDiskVolumeSourceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -21957,14 +23365,20 @@ var podFields = diefields.Table{Of: (*Pod)(nil), Annotated: &annotated, Fields: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &podFields, 0) }
+func (d *PodDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podFields, 0)
+	return v
+}
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podFields, 1)
+func (d *PodDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -21989,16 +23403,20 @@ func (d *PodDie) Status() *PodStatusDie { return diefields.Child(d, &podFields, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podFields, 0)
+func (d *PodDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podFields, 1)
+func (d *PodDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -22263,8 +23681,10 @@ func (d *PodAffinityTermDie) Namespaces() *diefields.StringItems {
 // whose value of the label with key topologyKey matches that of any node on which any of the
 // selected pods is running.
 // Empty topologyKey is not allowed.
-func (d *PodAffinityTermDie) TopologyKey() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podAffinityTermFields, 2)
+func (d *PodAffinityTermDie) TopologyKey() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podAffinityTermFields, 2)
+	return v
 }
 
 // namespaceSelector is a label query over the set of namespaces that the term applies to.
@@ -22320,8 +23740,10 @@ func (d *PodAffinityTermDieMut) Namespaces() *diefields.StringItemsMut {
 // whose value of the label with key topologyKey matches that of any node on which any of the
 // selected pods is running.
 // Empty topologyKey is not allowed.
-func (d *PodAffinityTermDieMut) TopologyKey() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podAffinityTermFields, 2)
+func (d *PodAffinityTermDieMut) TopologyKey() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podAffinityTermFields, 2)
+	return v
 }
 
 // namespaceSelector is a label query over the set of namespaces that the term applies to.
@@ -22594,48 +24016,62 @@ var podAttachOptionsFields = diefields.Table{Of: (*PodAttachOptions)(nil), Annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodAttachOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podAttachOptionsFields, 0)
+func (d *PodAttachOptionsDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodAttachOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podAttachOptionsFields, 1)
+func (d *PodAttachOptionsDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 1)
+	return v
 }
 
 // stdin if true, redirects the standard input stream of the pod for this call.
 // Defaults to false.
-func (d *PodAttachOptionsDie) Stdin() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podAttachOptionsFields, 2)
+func (d *PodAttachOptionsDie) Stdin() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 2)
+	return v
 }
 
 // stdout if true indicates that stdout is to be redirected for the attach call.
 // Defaults to true.
-func (d *PodAttachOptionsDie) Stdout() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podAttachOptionsFields, 3)
+func (d *PodAttachOptionsDie) Stdout() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 3)
+	return v
 }
 
 // stderr if true indicates that stderr is to be redirected for the attach call.
 // Defaults to true.
-func (d *PodAttachOptionsDie) Stderr() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podAttachOptionsFields, 4)
+func (d *PodAttachOptionsDie) Stderr() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 4)
+	return v
 }
 
 // tty if true indicates that a tty will be allocated for the attach call.
 // This is passed through the container runtime so the tty
 // is allocated on the worker node by the container runtime.
 // Defaults to false.
-func (d *PodAttachOptionsDie) TTY() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podAttachOptionsFields, 5)
+func (d *PodAttachOptionsDie) TTY() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 5)
+	return v
 }
 
 // container is the container in which to execute the command.
 // Defaults to only container if there is only one container in the pod.
-func (d *PodAttachOptionsDie) Container() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podAttachOptionsFields, 6)
+func (d *PodAttachOptionsDie) Container() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 6)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -22643,48 +24079,62 @@ func (d *PodAttachOptionsDie) Container() diefields.Value[string] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodAttachOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podAttachOptionsFields, 0)
+func (d *PodAttachOptionsDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodAttachOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podAttachOptionsFields, 1)
+func (d *PodAttachOptionsDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 1)
+	return v
 }
 
 // stdin if true, redirects the standard input stream of the pod for this call.
 // Defaults to false.
-func (d *PodAttachOptionsDieMut) Stdin() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podAttachOptionsFields, 2)
+func (d *PodAttachOptionsDieMut) Stdin() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 2)
+	return v
 }
 
 // stdout if true indicates that stdout is to be redirected for the attach call.
 // Defaults to true.
-func (d *PodAttachOptionsDieMut) Stdout() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podAttachOptionsFields, 3)
+func (d *PodAttachOptionsDieMut) Stdout() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 3)
+	return v
 }
 
 // stderr if true indicates that stderr is to be redirected for the attach call.
 // Defaults to true.
-func (d *PodAttachOptionsDieMut) Stderr() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podAttachOptionsFields, 4)
+func (d *PodAttachOptionsDieMut) Stderr() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 4)
+	return v
 }
 
 // tty if true indicates that a tty will be allocated for the attach call.
 // This is passed through the container runtime so the tty
 // is allocated on the worker node by the container runtime.
 // Defaults to false.
-func (d *PodAttachOptionsDieMut) TTY() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podAttachOptionsFields, 5)
+func (d *PodAttachOptionsDieMut) TTY() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 5)
+	return v
 }
 
 // container is the container in which to execute the command.
 // Defaults to only container if there is only one container in the pod.
-func (d *PodAttachOptionsDieMut) Container() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podAttachOptionsFields, 6)
+func (d *PodAttachOptionsDieMut) Container() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podAttachOptionsFields, 6)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -22785,8 +24235,10 @@ var podCertificateProjectionFields = diefields.Table{Of: (*PodCertificateProject
 }}
 
 // signerName is the name of the signer. Kubelet's generated CSRs will be addressed to this signer.
-func (d *PodCertificateProjectionDie) SignerName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podCertificateProjectionFields, 0)
+func (d *PodCertificateProjectionDie) SignerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 0)
+	return v
 }
 
 // keyType is the type of keypair Kubelet will generate for the pod.
@@ -22795,8 +24247,10 @@ func (d *PodCertificateProjectionDie) SignerName() diefields.Value[string] {
 // "ECDSAP521", "ED25519", "MLDSA44", "MLDSA65", and "MLDSA87".
 //
 // MLDSA key types are only allowed when the PodCertificateMLDSA feature gate is enabled.
-func (d *PodCertificateProjectionDie) KeyType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podCertificateProjectionFields, 1)
+func (d *PodCertificateProjectionDie) KeyType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 1)
+	return v
 }
 
 // maxExpirationSeconds is the maximum lifetime permitted for the
@@ -22814,8 +24268,10 @@ func (d *PodCertificateProjectionDie) KeyType() diefields.Value[string] {
 // seconds (1 hour).  This constraint is enforced by kube-apiserver.
 // `kubernetes.io` signers will never issue certificates with a lifetime
 // longer than 24 hours.
-func (d *PodCertificateProjectionDie) MaxExpirationSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &podCertificateProjectionFields, 2)
+func (d *PodCertificateProjectionDie) MaxExpirationSeconds() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 2)
+	return v
 }
 
 // credentialBundlePath is the path to write the credential bundle at in the projected volume.
@@ -22831,8 +24287,10 @@ func (d *PodCertificateProjectionDie) MaxExpirationSeconds() diefields.Optional[
 // atomic read that retrieves a consistent key and certificate chain.  If you
 // project them to separate files, your application code will need to
 // additionally check that the leaf certificate was issued to the key.
-func (d *PodCertificateProjectionDie) CredentialBundlePath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podCertificateProjectionFields, 3)
+func (d *PodCertificateProjectionDie) CredentialBundlePath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 3)
+	return v
 }
 
 // keyPath is the path to write the key at in the projected volume.
@@ -22841,8 +24299,10 @@ func (d *PodCertificateProjectionDie) CredentialBundlePath() diefields.Value[str
 // and certificateChainPath, your application needs to check that the key
 // and leaf certificate are consistent, because it is possible to read the
 // files mid-rotation.
-func (d *PodCertificateProjectionDie) KeyPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podCertificateProjectionFields, 4)
+func (d *PodCertificateProjectionDie) KeyPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 4)
+	return v
 }
 
 // certificateChainPath is the path to write the certificate chain at this path in the projected volume.
@@ -22851,8 +24311,10 @@ func (d *PodCertificateProjectionDie) KeyPath() diefields.Value[string] {
 // and certificateChainPath, your application needs to check that the key
 // and leaf certificate are consistent, because it is possible to read the
 // files mid-rotation.
-func (d *PodCertificateProjectionDie) CertificateChainPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podCertificateProjectionFields, 5)
+func (d *PodCertificateProjectionDie) CertificateChainPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 5)
+	return v
 }
 
 // userAnnotations allow pod authors to pass additional information to
@@ -22875,13 +24337,17 @@ func (d *PodCertificateProjectionDie) UserAnnotations() *diefields.Map[string, s
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *PodCertificateProjectionDie) User() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &podCertificateProjectionFields, 7)
+func (d *PodCertificateProjectionDie) User() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 7)
+	return v
 }
 
 // signerName is the name of the signer. Kubelet's generated CSRs will be addressed to this signer.
-func (d *PodCertificateProjectionDieMut) SignerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podCertificateProjectionFields, 0)
+func (d *PodCertificateProjectionDieMut) SignerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 0)
+	return v
 }
 
 // keyType is the type of keypair Kubelet will generate for the pod.
@@ -22890,8 +24356,10 @@ func (d *PodCertificateProjectionDieMut) SignerName() diefields.ValueMut[string]
 // "ECDSAP521", "ED25519", "MLDSA44", "MLDSA65", and "MLDSA87".
 //
 // MLDSA key types are only allowed when the PodCertificateMLDSA feature gate is enabled.
-func (d *PodCertificateProjectionDieMut) KeyType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podCertificateProjectionFields, 1)
+func (d *PodCertificateProjectionDieMut) KeyType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 1)
+	return v
 }
 
 // maxExpirationSeconds is the maximum lifetime permitted for the
@@ -22909,8 +24377,10 @@ func (d *PodCertificateProjectionDieMut) KeyType() diefields.ValueMut[string] {
 // seconds (1 hour).  This constraint is enforced by kube-apiserver.
 // `kubernetes.io` signers will never issue certificates with a lifetime
 // longer than 24 hours.
-func (d *PodCertificateProjectionDieMut) MaxExpirationSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &podCertificateProjectionFields, 2)
+func (d *PodCertificateProjectionDieMut) MaxExpirationSeconds() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 2)
+	return v
 }
 
 // credentialBundlePath is the path to write the credential bundle at in the projected volume.
@@ -22926,8 +24396,10 @@ func (d *PodCertificateProjectionDieMut) MaxExpirationSeconds() diefields.Option
 // atomic read that retrieves a consistent key and certificate chain.  If you
 // project them to separate files, your application code will need to
 // additionally check that the leaf certificate was issued to the key.
-func (d *PodCertificateProjectionDieMut) CredentialBundlePath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podCertificateProjectionFields, 3)
+func (d *PodCertificateProjectionDieMut) CredentialBundlePath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 3)
+	return v
 }
 
 // keyPath is the path to write the key at in the projected volume.
@@ -22936,8 +24408,10 @@ func (d *PodCertificateProjectionDieMut) CredentialBundlePath() diefields.ValueM
 // and certificateChainPath, your application needs to check that the key
 // and leaf certificate are consistent, because it is possible to read the
 // files mid-rotation.
-func (d *PodCertificateProjectionDieMut) KeyPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podCertificateProjectionFields, 4)
+func (d *PodCertificateProjectionDieMut) KeyPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 4)
+	return v
 }
 
 // certificateChainPath is the path to write the certificate chain at this path in the projected volume.
@@ -22946,8 +24420,10 @@ func (d *PodCertificateProjectionDieMut) KeyPath() diefields.ValueMut[string] {
 // and certificateChainPath, your application needs to check that the key
 // and leaf certificate are consistent, because it is possible to read the
 // files mid-rotation.
-func (d *PodCertificateProjectionDieMut) CertificateChainPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podCertificateProjectionFields, 5)
+func (d *PodCertificateProjectionDieMut) CertificateChainPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 5)
+	return v
 }
 
 // userAnnotations allow pod authors to pass additional information to
@@ -22970,8 +24446,10 @@ func (d *PodCertificateProjectionDieMut) UserAnnotations() *diefields.MapMut[str
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *PodCertificateProjectionDieMut) User() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &podCertificateProjectionFields, 7)
+func (d *PodCertificateProjectionDieMut) User() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podCertificateProjectionFields, 7)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -23063,78 +24541,106 @@ var podConditionFields = diefields.Table{Of: (*PodCondition)(nil), Annotated: &a
 
 // type is the type of the condition.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#pod-conditions
-func (d *PodConditionDie) Type() diefields.Value[PodConditionType] {
-	return diefields.ValueOf[PodConditionType](d, &podConditionFields, 0)
+func (d *PodConditionDie) Type() *PodConditionTypeValue {
+	v := new(PodConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 0)
+	return v
 }
 
 // observedGeneration if set, this represents the .metadata.generation that the pod condition was set based upon.
-func (d *PodConditionDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &podConditionFields, 1)
+func (d *PodConditionDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 1)
+	return v
 }
 
 // status is the status of the condition.
 // Can be True, False, Unknown.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#pod-conditions
-func (d *PodConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &podConditionFields, 2)
+func (d *PodConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 2)
+	return v
 }
 
 // lastProbeTime is the last time we probed the condition.
-func (d *PodConditionDie) LastProbeTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &podConditionFields, 3)
+func (d *PodConditionDie) LastProbeTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 3)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *PodConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &podConditionFields, 4)
+func (d *PodConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 4)
+	return v
 }
 
 // reason is the unique, one-word, CamelCase reason for the condition's last transition.
-func (d *PodConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podConditionFields, 5)
+func (d *PodConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 5)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *PodConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podConditionFields, 6)
+func (d *PodConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 6)
+	return v
 }
 
 // type is the type of the condition.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#pod-conditions
-func (d *PodConditionDieMut) Type() diefields.ValueMut[PodConditionType] {
-	return diefields.ValueMutOf[PodConditionType](d, &podConditionFields, 0)
+func (d *PodConditionDieMut) Type() *PodConditionTypeValueMut {
+	v := new(PodConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 0)
+	return v
 }
 
 // observedGeneration if set, this represents the .metadata.generation that the pod condition was set based upon.
-func (d *PodConditionDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &podConditionFields, 1)
+func (d *PodConditionDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 1)
+	return v
 }
 
 // status is the status of the condition.
 // Can be True, False, Unknown.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#pod-conditions
-func (d *PodConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &podConditionFields, 2)
+func (d *PodConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 2)
+	return v
 }
 
 // lastProbeTime is the last time we probed the condition.
-func (d *PodConditionDieMut) LastProbeTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &podConditionFields, 3)
+func (d *PodConditionDieMut) LastProbeTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 3)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *PodConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &podConditionFields, 4)
+func (d *PodConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 4)
+	return v
 }
 
 // reason is the unique, one-word, CamelCase reason for the condition's last transition.
-func (d *PodConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podConditionFields, 5)
+func (d *PodConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 5)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *PodConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podConditionFields, 6)
+func (d *PodConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podConditionFields, 6)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -23353,24 +24859,32 @@ var podDNSConfigOptionFields = diefields.Table{Of: (*PodDNSConfigOption)(nil), A
 
 // name is this DNS resolver option's name.
 // Required.
-func (d *PodDNSConfigOptionDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podDNSConfigOptionFields, 0)
+func (d *PodDNSConfigOptionDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podDNSConfigOptionFields, 0)
+	return v
 }
 
 // value is this DNS resolver option's value.
-func (d *PodDNSConfigOptionDie) Value() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podDNSConfigOptionFields, 1)
+func (d *PodDNSConfigOptionDie) Value() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podDNSConfigOptionFields, 1)
+	return v
 }
 
 // name is this DNS resolver option's name.
 // Required.
-func (d *PodDNSConfigOptionDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podDNSConfigOptionFields, 0)
+func (d *PodDNSConfigOptionDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podDNSConfigOptionFields, 0)
+	return v
 }
 
 // value is this DNS resolver option's value.
-func (d *PodDNSConfigOptionDieMut) Value() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podDNSConfigOptionFields, 1)
+func (d *PodDNSConfigOptionDieMut) Value() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podDNSConfigOptionFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -23481,44 +24995,58 @@ var podExecOptionsFields = diefields.Table{Of: (*PodExecOptions)(nil), Annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodExecOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podExecOptionsFields, 0)
+func (d *PodExecOptionsDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodExecOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podExecOptionsFields, 1)
+func (d *PodExecOptionsDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 1)
+	return v
 }
 
 // stdin redirects the standard input stream of the pod for this call.
 // Defaults to false.
-func (d *PodExecOptionsDie) Stdin() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podExecOptionsFields, 2)
+func (d *PodExecOptionsDie) Stdin() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 2)
+	return v
 }
 
 // stdout redirects the standard output stream of the pod for this call.
-func (d *PodExecOptionsDie) Stdout() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podExecOptionsFields, 3)
+func (d *PodExecOptionsDie) Stdout() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 3)
+	return v
 }
 
 // stderr redirects the standard error stream of the pod for this call.
-func (d *PodExecOptionsDie) Stderr() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podExecOptionsFields, 4)
+func (d *PodExecOptionsDie) Stderr() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 4)
+	return v
 }
 
 // tty if true indicates that a tty will be allocated for the exec call.
 // Defaults to false.
-func (d *PodExecOptionsDie) TTY() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podExecOptionsFields, 5)
+func (d *PodExecOptionsDie) TTY() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 5)
+	return v
 }
 
 // container in which to execute the command.
 // Defaults to only container if there is only one container in the pod.
-func (d *PodExecOptionsDie) Container() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podExecOptionsFields, 6)
+func (d *PodExecOptionsDie) Container() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 6)
+	return v
 }
 
 // command is the remote command to execute. argv array. Not executed within a shell.
@@ -23531,44 +25059,58 @@ func (d *PodExecOptionsDie) Command() *diefields.StringItems {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodExecOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podExecOptionsFields, 0)
+func (d *PodExecOptionsDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodExecOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podExecOptionsFields, 1)
+func (d *PodExecOptionsDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 1)
+	return v
 }
 
 // stdin redirects the standard input stream of the pod for this call.
 // Defaults to false.
-func (d *PodExecOptionsDieMut) Stdin() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podExecOptionsFields, 2)
+func (d *PodExecOptionsDieMut) Stdin() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 2)
+	return v
 }
 
 // stdout redirects the standard output stream of the pod for this call.
-func (d *PodExecOptionsDieMut) Stdout() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podExecOptionsFields, 3)
+func (d *PodExecOptionsDieMut) Stdout() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 3)
+	return v
 }
 
 // stderr redirects the standard error stream of the pod for this call.
-func (d *PodExecOptionsDieMut) Stderr() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podExecOptionsFields, 4)
+func (d *PodExecOptionsDieMut) Stderr() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 4)
+	return v
 }
 
 // tty if true indicates that a tty will be allocated for the exec call.
 // Defaults to false.
-func (d *PodExecOptionsDieMut) TTY() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podExecOptionsFields, 5)
+func (d *PodExecOptionsDieMut) TTY() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 5)
+	return v
 }
 
 // container in which to execute the command.
 // Defaults to only container if there is only one container in the pod.
-func (d *PodExecOptionsDieMut) Container() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podExecOptionsFields, 6)
+func (d *PodExecOptionsDieMut) Container() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podExecOptionsFields, 6)
+	return v
 }
 
 // command is the remote command to execute. argv array. Not executed within a shell.
@@ -23678,8 +25220,10 @@ func (d *PodExtendedResourceClaimStatusDie) RequestMappings() *ContainerExtended
 
 // resourceClaimName is the name of the ResourceClaim that was
 // generated for the Pod in the namespace of the Pod.
-func (d *PodExtendedResourceClaimStatusDie) ResourceClaimName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podExtendedResourceClaimStatusFields, 1)
+func (d *PodExtendedResourceClaimStatusDie) ResourceClaimName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podExtendedResourceClaimStatusFields, 1)
+	return v
 }
 
 // requestMappings identifies the mapping of <container, extended resource backed by DRA> to  device request
@@ -23690,8 +25234,10 @@ func (d *PodExtendedResourceClaimStatusDieMut) RequestMappings() *ContainerExten
 
 // resourceClaimName is the name of the ResourceClaim that was
 // generated for the Pod in the namespace of the Pod.
-func (d *PodExtendedResourceClaimStatusDieMut) ResourceClaimName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podExtendedResourceClaimStatusFields, 1)
+func (d *PodExtendedResourceClaimStatusDieMut) ResourceClaimName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podExtendedResourceClaimStatusFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -23776,11 +25322,17 @@ var podIPFields = diefields.Table{Of: (*PodIP)(nil), Annotated: &annotated, Fiel
 }}
 
 // ip is the IP address assigned to the pod
-func (d *PodIPDie) IP() diefields.Value[string] { return diefields.ValueOf[string](d, &podIPFields, 0) }
+func (d *PodIPDie) IP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podIPFields, 0)
+	return v
+}
 
 // ip is the IP address assigned to the pod
-func (d *PodIPDieMut) IP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podIPFields, 0)
+func (d *PodIPDieMut) IP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podIPFields, 0)
+	return v
 }
 
 // PodList is a list of Pods.
@@ -23914,67 +25466,87 @@ var podLogOptionsFields = diefields.Table{Of: (*PodLogOptions)(nil), Annotated: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodLogOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podLogOptionsFields, 0)
+func (d *PodLogOptionsDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodLogOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podLogOptionsFields, 1)
+func (d *PodLogOptionsDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 1)
+	return v
 }
 
 // container is the container for which to stream logs. Defaults to only container if there is one container in the pod.
-func (d *PodLogOptionsDie) Container() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podLogOptionsFields, 2)
+func (d *PodLogOptionsDie) Container() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 2)
+	return v
 }
 
 // follow indicates whether to follow the log stream of the pod. Defaults to false.
-func (d *PodLogOptionsDie) Follow() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podLogOptionsFields, 3)
+func (d *PodLogOptionsDie) Follow() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 3)
+	return v
 }
 
 // previous indicates whether to return previous terminated container logs. Defaults to false.
-func (d *PodLogOptionsDie) Previous() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podLogOptionsFields, 4)
+func (d *PodLogOptionsDie) Previous() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 4)
+	return v
 }
 
 // sinceSeconds is a relative time in seconds before the current time from which to show logs. If this value
 // precedes the time a pod was started, only logs since the pod start will be returned.
 // If this value is in the future, no logs will be returned.
 // Only one of sinceSeconds or sinceTime may be specified.
-func (d *PodLogOptionsDie) SinceSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &podLogOptionsFields, 5)
+func (d *PodLogOptionsDie) SinceSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 5)
+	return v
 }
 
 // sinceTime is an RFC3339 timestamp from which to show logs. If this value
 // precedes the time a pod was started, only logs since the pod start will be returned.
 // If this value is in the future, no logs will be returned.
 // Only one of sinceSeconds or sinceTime may be specified.
-func (d *PodLogOptionsDie) SinceTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &podLogOptionsFields, 6)
+func (d *PodLogOptionsDie) SinceTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 6)
+	return v
 }
 
 // timestamps indicates whether to add an RFC3339 or RFC3339Nano timestamp at the beginning of every line
 // of log output. Defaults to false.
-func (d *PodLogOptionsDie) Timestamps() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podLogOptionsFields, 7)
+func (d *PodLogOptionsDie) Timestamps() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 7)
+	return v
 }
 
 // tailLines is the number of lines from the end of the logs to show. If not specified,
 // logs are shown from the creation of the container or sinceSeconds or sinceTime.
 // Note that when "TailLines" is specified, "Stream" can only be set to nil or "All".
-func (d *PodLogOptionsDie) TailLines() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &podLogOptionsFields, 8)
+func (d *PodLogOptionsDie) TailLines() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 8)
+	return v
 }
 
 // limitBytes is the number of bytes to read from the server before terminating the
 // log output. This may not display a complete final line of logging, and may return
 // slightly more or slightly less than the specified limit.
-func (d *PodLogOptionsDie) LimitBytes() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &podLogOptionsFields, 9)
+func (d *PodLogOptionsDie) LimitBytes() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 9)
+	return v
 }
 
 // insecureSkipTLSVerifyBackend indicates that the apiserver should not confirm the validity of the
@@ -23983,16 +25555,20 @@ func (d *PodLogOptionsDie) LimitBytes() diefields.Optional[int64] {
 // kubelet.  If the kubelet is configured to verify the apiserver's TLS credentials, it does not mean the
 // connection to the real kubelet is vulnerable to a man in the middle attack (e.g. an attacker could not intercept
 // the actual log data coming from the real kubelet).
-func (d *PodLogOptionsDie) InsecureSkipTLSVerifyBackend() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podLogOptionsFields, 10)
+func (d *PodLogOptionsDie) InsecureSkipTLSVerifyBackend() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 10)
+	return v
 }
 
 // stream specifies which container log stream to return to the client.
 // Acceptable values are "All", "Stdout" and "Stderr". If not specified, "All" is used, and both stdout and stderr
 // are returned interleaved.
 // Note that when "TailLines" is specified, "Stream" can only be set to nil or "All".
-func (d *PodLogOptionsDie) Stream() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podLogOptionsFields, 11)
+func (d *PodLogOptionsDie) Stream() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 11)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -24000,67 +25576,87 @@ func (d *PodLogOptionsDie) Stream() diefields.Optional[string] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodLogOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podLogOptionsFields, 0)
+func (d *PodLogOptionsDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodLogOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podLogOptionsFields, 1)
+func (d *PodLogOptionsDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 1)
+	return v
 }
 
 // container is the container for which to stream logs. Defaults to only container if there is one container in the pod.
-func (d *PodLogOptionsDieMut) Container() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podLogOptionsFields, 2)
+func (d *PodLogOptionsDieMut) Container() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 2)
+	return v
 }
 
 // follow indicates whether to follow the log stream of the pod. Defaults to false.
-func (d *PodLogOptionsDieMut) Follow() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podLogOptionsFields, 3)
+func (d *PodLogOptionsDieMut) Follow() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 3)
+	return v
 }
 
 // previous indicates whether to return previous terminated container logs. Defaults to false.
-func (d *PodLogOptionsDieMut) Previous() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podLogOptionsFields, 4)
+func (d *PodLogOptionsDieMut) Previous() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 4)
+	return v
 }
 
 // sinceSeconds is a relative time in seconds before the current time from which to show logs. If this value
 // precedes the time a pod was started, only logs since the pod start will be returned.
 // If this value is in the future, no logs will be returned.
 // Only one of sinceSeconds or sinceTime may be specified.
-func (d *PodLogOptionsDieMut) SinceSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &podLogOptionsFields, 5)
+func (d *PodLogOptionsDieMut) SinceSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 5)
+	return v
 }
 
 // sinceTime is an RFC3339 timestamp from which to show logs. If this value
 // precedes the time a pod was started, only logs since the pod start will be returned.
 // If this value is in the future, no logs will be returned.
 // Only one of sinceSeconds or sinceTime may be specified.
-func (d *PodLogOptionsDieMut) SinceTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &podLogOptionsFields, 6)
+func (d *PodLogOptionsDieMut) SinceTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 6)
+	return v
 }
 
 // timestamps indicates whether to add an RFC3339 or RFC3339Nano timestamp at the beginning of every line
 // of log output. Defaults to false.
-func (d *PodLogOptionsDieMut) Timestamps() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podLogOptionsFields, 7)
+func (d *PodLogOptionsDieMut) Timestamps() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 7)
+	return v
 }
 
 // tailLines is the number of lines from the end of the logs to show. If not specified,
 // logs are shown from the creation of the container or sinceSeconds or sinceTime.
 // Note that when "TailLines" is specified, "Stream" can only be set to nil or "All".
-func (d *PodLogOptionsDieMut) TailLines() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &podLogOptionsFields, 8)
+func (d *PodLogOptionsDieMut) TailLines() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 8)
+	return v
 }
 
 // limitBytes is the number of bytes to read from the server before terminating the
 // log output. This may not display a complete final line of logging, and may return
 // slightly more or slightly less than the specified limit.
-func (d *PodLogOptionsDieMut) LimitBytes() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &podLogOptionsFields, 9)
+func (d *PodLogOptionsDieMut) LimitBytes() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 9)
+	return v
 }
 
 // insecureSkipTLSVerifyBackend indicates that the apiserver should not confirm the validity of the
@@ -24069,16 +25665,20 @@ func (d *PodLogOptionsDieMut) LimitBytes() diefields.OptionalMut[int64] {
 // kubelet.  If the kubelet is configured to verify the apiserver's TLS credentials, it does not mean the
 // connection to the real kubelet is vulnerable to a man in the middle attack (e.g. an attacker could not intercept
 // the actual log data coming from the real kubelet).
-func (d *PodLogOptionsDieMut) InsecureSkipTLSVerifyBackend() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podLogOptionsFields, 10)
+func (d *PodLogOptionsDieMut) InsecureSkipTLSVerifyBackend() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 10)
+	return v
 }
 
 // stream specifies which container log stream to return to the client.
 // Acceptable values are "All", "Stdout" and "Stderr". If not specified, "All" is used, and both stdout and stderr
 // are returned interleaved.
 // Note that when "TailLines" is specified, "Stream" can only be set to nil or "All".
-func (d *PodLogOptionsDieMut) Stream() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podLogOptionsFields, 11)
+func (d *PodLogOptionsDieMut) Stream() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podLogOptionsFields, 11)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -24166,16 +25766,20 @@ var podOSFields = diefields.Table{Of: (*PodOS)(nil), Annotated: &annotated, Fiel
 // Additional value may be defined in future and can be one of:
 // https://github.com/opencontainers/runtime-spec/blob/master/config.md#platform-specific-configuration
 // Clients should expect to handle additional values and treat unrecognized values in this field as os: null
-func (d *PodOSDie) Name() diefields.Value[OSName] {
-	return diefields.ValueOf[OSName](d, &podOSFields, 0)
+func (d *PodOSDie) Name() *OSNameValue {
+	v := new(OSNameValue)
+	diefields.LocateField(&v.ValueBase, d, &podOSFields, 0)
+	return v
 }
 
 // name is the name of the operating system. The currently supported values are linux and windows.
 // Additional value may be defined in future and can be one of:
 // https://github.com/opencontainers/runtime-spec/blob/master/config.md#platform-specific-configuration
 // Clients should expect to handle additional values and treat unrecognized values in this field as os: null
-func (d *PodOSDieMut) Name() diefields.ValueMut[OSName] {
-	return diefields.ValueMutOf[OSName](d, &podOSFields, 0)
+func (d *PodOSDieMut) Name() *OSNameValueMut {
+	v := new(OSNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podOSFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -24293,16 +25897,20 @@ var podPortForwardOptionsFields = diefields.Table{Of: (*PodPortForwardOptions)(n
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodPortForwardOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podPortForwardOptionsFields, 0)
+func (d *PodPortForwardOptionsDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podPortForwardOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodPortForwardOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podPortForwardOptionsFields, 1)
+func (d *PodPortForwardOptionsDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podPortForwardOptionsFields, 1)
+	return v
 }
 
 // ports is the list of ports to forward
@@ -24316,16 +25924,20 @@ func (d *PodPortForwardOptionsDie) Ports() *Int32Items {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodPortForwardOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podPortForwardOptionsFields, 0)
+func (d *PodPortForwardOptionsDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podPortForwardOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodPortForwardOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podPortForwardOptionsFields, 1)
+func (d *PodPortForwardOptionsDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podPortForwardOptionsFields, 1)
+	return v
 }
 
 // ports is the list of ports to forward
@@ -24434,21 +26046,27 @@ var podProxyOptionsFields = diefields.Table{Of: (*PodProxyOptions)(nil), Annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodProxyOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podProxyOptionsFields, 0)
+func (d *PodProxyOptionsDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podProxyOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodProxyOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podProxyOptionsFields, 1)
+func (d *PodProxyOptionsDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podProxyOptionsFields, 1)
+	return v
 }
 
 // path is the URL path to use for the current proxy request to pod.
-func (d *PodProxyOptionsDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podProxyOptionsFields, 2)
+func (d *PodProxyOptionsDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podProxyOptionsFields, 2)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -24456,21 +26074,27 @@ func (d *PodProxyOptionsDie) Path() diefields.Value[string] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodProxyOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podProxyOptionsFields, 0)
+func (d *PodProxyOptionsDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podProxyOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodProxyOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podProxyOptionsFields, 1)
+func (d *PodProxyOptionsDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podProxyOptionsFields, 1)
+	return v
 }
 
 // path is the URL path to use for the current proxy request to pod.
-func (d *PodProxyOptionsDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podProxyOptionsFields, 2)
+func (d *PodProxyOptionsDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podProxyOptionsFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -24555,13 +26179,17 @@ var podReadinessGateFields = diefields.Table{Of: (*PodReadinessGate)(nil), Annot
 }}
 
 // conditionType refers to a condition in the pod's condition list with matching type.
-func (d *PodReadinessGateDie) ConditionType() diefields.Value[PodConditionType] {
-	return diefields.ValueOf[PodConditionType](d, &podReadinessGateFields, 0)
+func (d *PodReadinessGateDie) ConditionType() *PodConditionTypeValue {
+	v := new(PodConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &podReadinessGateFields, 0)
+	return v
 }
 
 // conditionType refers to a condition in the pod's condition list with matching type.
-func (d *PodReadinessGateDieMut) ConditionType() diefields.ValueMut[PodConditionType] {
-	return diefields.ValueMutOf[PodConditionType](d, &podReadinessGateFields, 0)
+func (d *PodReadinessGateDieMut) ConditionType() *PodConditionTypeValueMut {
+	v := new(PodConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podReadinessGateFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -24662,8 +26290,10 @@ var podResourceClaimFields = diefields.Table{Of: (*PodResourceClaim)(nil), Annot
 
 // name uniquely identifies this resource claim inside the pod.
 // This must be a DNS_LABEL.
-func (d *PodResourceClaimDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podResourceClaimFields, 0)
+func (d *PodResourceClaimDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podResourceClaimFields, 0)
+	return v
 }
 
 // resourceClaimName is the name of a ResourceClaim object in the same
@@ -24671,8 +26301,10 @@ func (d *PodResourceClaimDie) Name() diefields.Value[string] {
 //
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
-func (d *PodResourceClaimDie) ResourceClaimName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podResourceClaimFields, 1)
+func (d *PodResourceClaimDie) ResourceClaimName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podResourceClaimFields, 1)
+	return v
 }
 
 // resourceClaimTemplateName is the name of a ResourceClaimTemplate
@@ -24700,14 +26332,18 @@ func (d *PodResourceClaimDie) ResourceClaimName() diefields.Optional[string] {
 //
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
-func (d *PodResourceClaimDie) ResourceClaimTemplateName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podResourceClaimFields, 2)
+func (d *PodResourceClaimDie) ResourceClaimTemplateName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podResourceClaimFields, 2)
+	return v
 }
 
 // name uniquely identifies this resource claim inside the pod.
 // This must be a DNS_LABEL.
-func (d *PodResourceClaimDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podResourceClaimFields, 0)
+func (d *PodResourceClaimDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podResourceClaimFields, 0)
+	return v
 }
 
 // resourceClaimName is the name of a ResourceClaim object in the same
@@ -24715,8 +26351,10 @@ func (d *PodResourceClaimDieMut) Name() diefields.ValueMut[string] {
 //
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
-func (d *PodResourceClaimDieMut) ResourceClaimName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podResourceClaimFields, 1)
+func (d *PodResourceClaimDieMut) ResourceClaimName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podResourceClaimFields, 1)
+	return v
 }
 
 // resourceClaimTemplateName is the name of a ResourceClaimTemplate
@@ -24744,8 +26382,10 @@ func (d *PodResourceClaimDieMut) ResourceClaimName() diefields.OptionalMut[strin
 //
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
-func (d *PodResourceClaimDieMut) ResourceClaimTemplateName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podResourceClaimFields, 2)
+func (d *PodResourceClaimDieMut) ResourceClaimTemplateName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podResourceClaimFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -24843,8 +26483,10 @@ var podResourceClaimStatusFields = diefields.Table{Of: (*PodResourceClaimStatus)
 // name uniquely identifies this resource claim inside the pod.
 // This must match the name of an entry in pod.spec.resourceClaims,
 // which implies that the string must be a DNS_LABEL.
-func (d *PodResourceClaimStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podResourceClaimStatusFields, 0)
+func (d *PodResourceClaimStatusDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podResourceClaimStatusFields, 0)
+	return v
 }
 
 // resourceClaimName is the name of the ResourceClaim that was
@@ -24858,15 +26500,19 @@ func (d *PodResourceClaimStatusDie) Name() diefields.Value[string] {
 // If this is unset, then generating a ResourceClaim was not
 // necessary. The pod.spec.resourceClaims entry can be ignored in
 // this case.
-func (d *PodResourceClaimStatusDie) ResourceClaimName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podResourceClaimStatusFields, 1)
+func (d *PodResourceClaimStatusDie) ResourceClaimName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podResourceClaimStatusFields, 1)
+	return v
 }
 
 // name uniquely identifies this resource claim inside the pod.
 // This must match the name of an entry in pod.spec.resourceClaims,
 // which implies that the string must be a DNS_LABEL.
-func (d *PodResourceClaimStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podResourceClaimStatusFields, 0)
+func (d *PodResourceClaimStatusDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podResourceClaimStatusFields, 0)
+	return v
 }
 
 // resourceClaimName is the name of the ResourceClaim that was
@@ -24880,8 +26526,10 @@ func (d *PodResourceClaimStatusDieMut) Name() diefields.ValueMut[string] {
 // If this is unset, then generating a ResourceClaim was not
 // necessary. The pod.spec.resourceClaims entry can be ignored in
 // this case.
-func (d *PodResourceClaimStatusDieMut) ResourceClaimName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podResourceClaimStatusFields, 1)
+func (d *PodResourceClaimStatusDieMut) ResourceClaimName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podResourceClaimStatusFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -24967,14 +26615,18 @@ var podSchedulingGateFields = diefields.Table{Of: (*PodSchedulingGate)(nil), Ann
 
 // name of the scheduling gate.
 // Each scheduling gate must have a unique name field.
-func (d *PodSchedulingGateDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podSchedulingGateFields, 0)
+func (d *PodSchedulingGateDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podSchedulingGateFields, 0)
+	return v
 }
 
 // name of the scheduling gate.
 // Each scheduling gate must have a unique name field.
-func (d *PodSchedulingGateDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podSchedulingGateFields, 0)
+func (d *PodSchedulingGateDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSchedulingGateFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -25067,15 +26719,19 @@ var podSchedulingGroupFields = diefields.Table{Of: (*PodSchedulingGroup)(nil), A
 // podGroupName specifies the name of the standalone PodGroup object
 // that represents the runtime instance of this group.
 // Must be a DNS subdomain.
-func (d *PodSchedulingGroupDie) PodGroupName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podSchedulingGroupFields, 0)
+func (d *PodSchedulingGroupDie) PodGroupName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSchedulingGroupFields, 0)
+	return v
 }
 
 // podGroupName specifies the name of the standalone PodGroup object
 // that represents the runtime instance of this group.
 // Must be a DNS subdomain.
-func (d *PodSchedulingGroupDieMut) PodGroupName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podSchedulingGroupFields, 0)
+func (d *PodSchedulingGroupDieMut) PodGroupName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSchedulingGroupFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -25201,8 +26857,10 @@ func (d *PodSecurityContextDie) WindowsOptions() *WindowsSecurityContextOptionsD
 // PodSecurityContext, the value specified in SecurityContext takes precedence
 // for that container.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDie) RunAsUser() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &podSecurityContextFields, 2)
+func (d *PodSecurityContextDie) RunAsUser() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 2)
+	return v
 }
 
 // runAsGroup is the GID to run the entrypoint of the container process.
@@ -25211,8 +26869,10 @@ func (d *PodSecurityContextDie) RunAsUser() diefields.Optional[int64] {
 // PodSecurityContext, the value specified in SecurityContext takes precedence
 // for that container.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDie) RunAsGroup() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &podSecurityContextFields, 3)
+func (d *PodSecurityContextDie) RunAsGroup() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 3)
+	return v
 }
 
 // runAsNonRoot indicates that the container must run as a non-root user.
@@ -25221,8 +26881,10 @@ func (d *PodSecurityContextDie) RunAsGroup() diefields.Optional[int64] {
 // If unset or false, no such validation will be performed.
 // May also be set in SecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
-func (d *PodSecurityContextDie) RunAsNonRoot() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &podSecurityContextFields, 4)
+func (d *PodSecurityContextDie) RunAsNonRoot() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 4)
+	return v
 }
 
 // supplementalGroups is a list of groups applied to the first process run in each container, in
@@ -25242,8 +26904,10 @@ func (d *PodSecurityContextDie) SupplementalGroups() *Int64Items {
 // Valid values are "Merge" and "Strict". If not specified, "Merge" is used.
 // The container runtime must implement support for this feature.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDie) SupplementalGroupsPolicy() diefields.Optional[SupplementalGroupsPolicy] {
-	return diefields.OptionalOf[SupplementalGroupsPolicy](d, &podSecurityContextFields, 6)
+func (d *PodSecurityContextDie) SupplementalGroupsPolicy() *SupplementalGroupsPolicyOptional {
+	v := new(SupplementalGroupsPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 6)
+	return v
 }
 
 // fsGroup is a special supplemental group that applies to all containers in a pod.
@@ -25256,8 +26920,10 @@ func (d *PodSecurityContextDie) SupplementalGroupsPolicy() diefields.Optional[Su
 //
 // If unset, the Kubelet will not modify the ownership and permissions of any volume.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDie) FSGroup() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &podSecurityContextFields, 7)
+func (d *PodSecurityContextDie) FSGroup() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 7)
+	return v
 }
 
 // sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
@@ -25274,8 +26940,10 @@ func (d *PodSecurityContextDie) Sysctls() *SysctlItems {
 // and emptydir.
 // Valid values are "OnRootMismatch" and "Always". If not specified, "Always" is used.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDie) FSGroupChangePolicy() diefields.Optional[PodFSGroupChangePolicy] {
-	return diefields.OptionalOf[PodFSGroupChangePolicy](d, &podSecurityContextFields, 9)
+func (d *PodSecurityContextDie) FSGroupChangePolicy() *PodFSGroupChangePolicyOptional {
+	v := new(PodFSGroupChangePolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 9)
+	return v
 }
 
 // seccompProfile is the seccomp options to use by the containers in this pod.
@@ -25310,8 +26978,10 @@ func (d *PodSecurityContextDie) AppArmorProfile() *AppArmorProfileDie {
 //
 // All Pods that use the same volume should use the same seLinuxChangePolicy, otherwise some pods can get stuck in ContainerCreating state.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDie) SELinuxChangePolicy() diefields.Optional[PodSELinuxChangePolicy] {
-	return diefields.OptionalOf[PodSELinuxChangePolicy](d, &podSecurityContextFields, 12)
+func (d *PodSecurityContextDie) SELinuxChangePolicy() *PodSELinuxChangePolicyOptional {
+	v := new(PodSELinuxChangePolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 12)
+	return v
 }
 
 // seLinuxOptions is the SELinux context to be applied to all containers.
@@ -25338,8 +27008,10 @@ func (d *PodSecurityContextDieMut) WindowsOptions() *WindowsSecurityContextOptio
 // PodSecurityContext, the value specified in SecurityContext takes precedence
 // for that container.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDieMut) RunAsUser() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &podSecurityContextFields, 2)
+func (d *PodSecurityContextDieMut) RunAsUser() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 2)
+	return v
 }
 
 // runAsGroup is the GID to run the entrypoint of the container process.
@@ -25348,8 +27020,10 @@ func (d *PodSecurityContextDieMut) RunAsUser() diefields.OptionalMut[int64] {
 // PodSecurityContext, the value specified in SecurityContext takes precedence
 // for that container.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDieMut) RunAsGroup() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &podSecurityContextFields, 3)
+func (d *PodSecurityContextDieMut) RunAsGroup() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 3)
+	return v
 }
 
 // runAsNonRoot indicates that the container must run as a non-root user.
@@ -25358,8 +27032,10 @@ func (d *PodSecurityContextDieMut) RunAsGroup() diefields.OptionalMut[int64] {
 // If unset or false, no such validation will be performed.
 // May also be set in SecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
-func (d *PodSecurityContextDieMut) RunAsNonRoot() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &podSecurityContextFields, 4)
+func (d *PodSecurityContextDieMut) RunAsNonRoot() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 4)
+	return v
 }
 
 // supplementalGroups is a list of groups applied to the first process run in each container, in
@@ -25379,8 +27055,10 @@ func (d *PodSecurityContextDieMut) SupplementalGroups() *Int64ItemsMut {
 // Valid values are "Merge" and "Strict". If not specified, "Merge" is used.
 // The container runtime must implement support for this feature.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDieMut) SupplementalGroupsPolicy() diefields.OptionalMut[SupplementalGroupsPolicy] {
-	return diefields.OptionalMutOf[SupplementalGroupsPolicy](d, &podSecurityContextFields, 6)
+func (d *PodSecurityContextDieMut) SupplementalGroupsPolicy() *SupplementalGroupsPolicyOptionalMut {
+	v := new(SupplementalGroupsPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 6)
+	return v
 }
 
 // fsGroup is a special supplemental group that applies to all containers in a pod.
@@ -25393,8 +27071,10 @@ func (d *PodSecurityContextDieMut) SupplementalGroupsPolicy() diefields.Optional
 //
 // If unset, the Kubelet will not modify the ownership and permissions of any volume.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDieMut) FSGroup() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &podSecurityContextFields, 7)
+func (d *PodSecurityContextDieMut) FSGroup() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 7)
+	return v
 }
 
 // sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
@@ -25411,8 +27091,10 @@ func (d *PodSecurityContextDieMut) Sysctls() *SysctlItemsMut {
 // and emptydir.
 // Valid values are "OnRootMismatch" and "Always". If not specified, "Always" is used.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDieMut) FSGroupChangePolicy() diefields.OptionalMut[PodFSGroupChangePolicy] {
-	return diefields.OptionalMutOf[PodFSGroupChangePolicy](d, &podSecurityContextFields, 9)
+func (d *PodSecurityContextDieMut) FSGroupChangePolicy() *PodFSGroupChangePolicyOptionalMut {
+	v := new(PodFSGroupChangePolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 9)
+	return v
 }
 
 // seccompProfile is the seccomp options to use by the containers in this pod.
@@ -25447,8 +27129,10 @@ func (d *PodSecurityContextDieMut) AppArmorProfile() *AppArmorProfileDieMut {
 //
 // All Pods that use the same volume should use the same seLinuxChangePolicy, otherwise some pods can get stuck in ContainerCreating state.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *PodSecurityContextDieMut) SELinuxChangePolicy() diefields.OptionalMut[PodSELinuxChangePolicy] {
-	return diefields.OptionalMutOf[PodSELinuxChangePolicy](d, &podSecurityContextFields, 12)
+func (d *PodSecurityContextDieMut) SELinuxChangePolicy() *PodSELinuxChangePolicyOptionalMut {
+	v := new(PodSELinuxChangePolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSecurityContextFields, 12)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -25710,8 +27394,10 @@ func (d *PodSpecDie) EphemeralContainers() *EphemeralContainerListMap {
 // One of Always, OnFailure, Never. In some contexts, only a subset of those values may be permitted.
 // Default to Always.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy
-func (d *PodSpecDie) RestartPolicy() diefields.Value[RestartPolicy] {
-	return diefields.ValueOf[RestartPolicy](d, &podSpecFields, 4)
+func (d *PodSpecDie) RestartPolicy() *RestartPolicyValue {
+	v := new(RestartPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 4)
+	return v
 }
 
 // terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
@@ -25722,15 +27408,19 @@ func (d *PodSpecDie) RestartPolicy() diefields.Value[RestartPolicy] {
 // a termination signal and the time when the processes are forcibly halted with a kill signal.
 // Set this value longer than the expected cleanup time for your process.
 // Defaults to 30 seconds.
-func (d *PodSpecDie) TerminationGracePeriodSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &podSpecFields, 5)
+func (d *PodSpecDie) TerminationGracePeriodSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 5)
+	return v
 }
 
 // activeDeadlineSeconds is the optional duration in seconds the pod may be active on the node relative to
 // StartTime before the system will actively try to mark it failed and kill associated containers.
 // Value must be a positive integer.
-func (d *PodSpecDie) ActiveDeadlineSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &podSpecFields, 6)
+func (d *PodSpecDie) ActiveDeadlineSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 6)
+	return v
 }
 
 // dnsPolicy sets the DNS policy for the pod.
@@ -25739,33 +27429,43 @@ func (d *PodSpecDie) ActiveDeadlineSeconds() diefields.Optional[int64] {
 // DNS parameters given in DNSConfig will be merged with the policy selected with DNSPolicy.
 // To have DNS options set along with hostNetwork, you have to specify DNS policy
 // explicitly to 'ClusterFirstWithHostNet'.
-func (d *PodSpecDie) DNSPolicy() diefields.Value[DNSPolicy] {
-	return diefields.ValueOf[DNSPolicy](d, &podSpecFields, 7)
+func (d *PodSpecDie) DNSPolicy() *DNSPolicyValue {
+	v := new(DNSPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 7)
+	return v
 }
 
 // nodeSelector is a selector which must be true for the pod to fit on a node.
 // Selector which must match a node's labels for the pod to be scheduled on that node.
 // More info: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
-func (d *PodSpecDie) NodeSelector() diefields.Value[map[string]string] {
-	return diefields.ValueOf[map[string]string](d, &podSpecFields, 8)
+func (d *PodSpecDie) NodeSelector() *diefields.StringMapValue {
+	v := new(diefields.StringMapValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 8)
+	return v
 }
 
 // serviceAccountName is the name of the ServiceAccount to use to run this pod.
 // More info: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
-func (d *PodSpecDie) ServiceAccountName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podSpecFields, 9)
+func (d *PodSpecDie) ServiceAccountName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 9)
+	return v
 }
 
 // serviceAccount is a deprecated alias for ServiceAccountName.
 //
 // Deprecated: Use serviceAccountName instead.
-func (d *PodSpecDie) DeprecatedServiceAccount() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podSpecFields, 10)
+func (d *PodSpecDie) DeprecatedServiceAccount() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 10)
+	return v
 }
 
 // automountServiceAccountToken indicates whether a service account token should be automatically mounted.
-func (d *PodSpecDie) AutomountServiceAccountToken() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &podSpecFields, 11)
+func (d *PodSpecDie) AutomountServiceAccountToken() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 11)
+	return v
 }
 
 // nodeName indicates in which node this pod is scheduled.
@@ -25773,8 +27473,10 @@ func (d *PodSpecDie) AutomountServiceAccountToken() diefields.Optional[bool] {
 // Once this field is set, the kubelet for this node becomes responsible for the lifecycle of this pod.
 // This field should not be used to express a desire for the pod to be scheduled on a specific node.
 // https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodename
-func (d *PodSpecDie) NodeName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podSpecFields, 12)
+func (d *PodSpecDie) NodeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 12)
+	return v
 }
 
 // hostNetwork indicates that the pod should use the host's network namespace.
@@ -25784,20 +27486,26 @@ func (d *PodSpecDie) NodeName() diefields.Value[string] {
 // Default to false.
 // When true, podNetwork may not be set: the pod has no network namespace
 // of its own.
-func (d *PodSpecDie) HostNetwork() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podSpecFields, 13)
+func (d *PodSpecDie) HostNetwork() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 13)
+	return v
 }
 
 // hostPID uses the host's pid namespace.
 // Optional: Default to false.
-func (d *PodSpecDie) HostPID() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podSpecFields, 14)
+func (d *PodSpecDie) HostPID() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 14)
+	return v
 }
 
 // hostIPC uses the host's ipc namespace.
 // Optional: Default to false.
-func (d *PodSpecDie) HostIPC() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &podSpecFields, 15)
+func (d *PodSpecDie) HostIPC() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 15)
+	return v
 }
 
 // shareProcessNamespace indicates whether to share a single process namespace between all of the containers in a pod.
@@ -25805,8 +27513,10 @@ func (d *PodSpecDie) HostIPC() diefields.Value[bool] {
 // in the same pod, and the first process in each container will not be assigned PID 1.
 // HostPID and ShareProcessNamespace cannot both be set.
 // Optional: Default to false.
-func (d *PodSpecDie) ShareProcessNamespace() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &podSpecFields, 16)
+func (d *PodSpecDie) ShareProcessNamespace() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 16)
+	return v
 }
 
 // securityContext holds pod-level security attributes and common container settings.
@@ -25824,15 +27534,19 @@ func (d *PodSpecDie) ImagePullSecrets() *LocalObjectReferenceListMap {
 
 // hostname specifies the hostname of the Pod
 // If not specified, the pod's hostname will be set to a system-defined value.
-func (d *PodSpecDie) Hostname() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podSpecFields, 19)
+func (d *PodSpecDie) Hostname() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 19)
+	return v
 }
 
 // subdomain specifies the subdomain of the Pod.
 // If specified, the fully qualified Pod hostname will be "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>".
 // If not specified, the pod will not have a domainname at all.
-func (d *PodSpecDie) Subdomain() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podSpecFields, 20)
+func (d *PodSpecDie) Subdomain() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 20)
+	return v
 }
 
 // affinity specifies the pod's scheduling constraints
@@ -25842,8 +27556,10 @@ func (d *PodSpecDie) Affinity() *AffinityDie {
 
 // schedulerName specifies the scheduler to dispatch the pod.
 // If not specified, the pod will be dispatched by default scheduler.
-func (d *PodSpecDie) SchedulerName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podSpecFields, 22)
+func (d *PodSpecDie) SchedulerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 22)
+	return v
 }
 
 // tolerations specifies the pod's tolerations.
@@ -25863,8 +27579,10 @@ func (d *PodSpecDie) HostAliases() *HostAliasListMap {
 // name must be defined by creating a PriorityClass object with that name.
 // If not specified, the pod priority will be default or zero if there is no
 // default.
-func (d *PodSpecDie) PriorityClassName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podSpecFields, 25)
+func (d *PodSpecDie) PriorityClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 25)
+	return v
 }
 
 // priority specifies the priority value. Various system components use this field to find the
@@ -25872,8 +27590,10 @@ func (d *PodSpecDie) PriorityClassName() diefields.Value[string] {
 // prevents users from setting this field. The admission controller populates
 // this field from PriorityClassName.
 // The higher the value, the higher the priority.
-func (d *PodSpecDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &podSpecFields, 26)
+func (d *PodSpecDie) Priority() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 26)
+	return v
 }
 
 // dnsConfig specifies the DNS parameters of a pod.
@@ -25896,15 +27616,19 @@ func (d *PodSpecDie) ReadinessGates() *PodReadinessGateItems {
 // If unset or empty, the "legacy" RuntimeClass will be used, which is an implicit class with an
 // empty definition that uses the default runtime handler.
 // More info: https://git.k8s.io/enhancements/keps/sig-node/585-runtime-class
-func (d *PodSpecDie) RuntimeClassName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podSpecFields, 29)
+func (d *PodSpecDie) RuntimeClassName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 29)
+	return v
 }
 
 // enableServiceLinks indicates whether information about services should be injected into pod's
 // environment variables, matching the syntax of Docker links.
 // Optional: Defaults to true.
-func (d *PodSpecDie) EnableServiceLinks() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &podSpecFields, 30)
+func (d *PodSpecDie) EnableServiceLinks() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 30)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods with lower priority.
@@ -25912,8 +27636,10 @@ func (d *PodSpecDie) EnableServiceLinks() diefields.Optional[bool] {
 // When Priority Admission Controller is enabled, it prevents users from setting
 // this field. The admission controller populates this field from PriorityClassName.
 // Defaults to PreemptLowerPriority if unset.
-func (d *PodSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
-	return diefields.OptionalOf[PreemptionPolicy](d, &podSpecFields, 31)
+func (d *PodSpecDie) PreemptionPolicy() *PreemptionPolicyOptional {
+	v := new(PreemptionPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 31)
+	return v
 }
 
 // overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
@@ -25939,8 +27665,10 @@ func (d *PodSpecDie) TopologySpreadConstraints() *TopologySpreadConstraintListMa
 // In Windows containers, this means setting the registry value of hostname for the registry key HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters to FQDN.
 // If a pod does not have FQDN, this has no effect.
 // Default to false.
-func (d *PodSpecDie) SetHostnameAsFQDN() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &podSpecFields, 34)
+func (d *PodSpecDie) SetHostnameAsFQDN() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 34)
+	return v
 }
 
 // os specifies the OS of the containers in the pod.
@@ -25986,8 +27714,10 @@ func (d *PodSpecDie) OS() *PodOSDie { return diefields.Child(d, &podSpecFields, 
 // When set to false, a new userns is created for the pod. Setting false is useful for
 // mitigating container breakout vulnerabilities even allowing users to run their
 // containers as root without actually having root privileges on the host.
-func (d *PodSpecDie) HostUsers() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &podSpecFields, 36)
+func (d *PodSpecDie) HostUsers() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 36)
+	return v
 }
 
 // schedulingGates is an opaque list of values that if specified will block scheduling the pod.
@@ -26035,8 +27765,10 @@ func (d *PodSpecDie) Resources() *ResourceRequirementsDie {
 // - `hostNetwork` must be set to false.
 //
 // This field must be a valid DNS subdomain as defined in RFC 1123 and contain at most 64 characters.
-func (d *PodSpecDie) HostnameOverride() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podSpecFields, 40)
+func (d *PodSpecDie) HostnameOverride() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 40)
+	return v
 }
 
 // schedulingGroup provides a reference to the immediate scheduling runtime
@@ -26085,8 +27817,10 @@ func (d *PodSpecDie) EvictionResponders() *EvictionResponderListMap {
 // If a pod is "Isolated", hostPort and network-based probes and lifecycle
 // handlers are not allowed.
 // This field is immutable on Pods.
-func (d *PodSpecDie) PodNetwork() diefields.Optional[PodNetwork] {
-	return diefields.OptionalOf[PodNetwork](d, &podSpecFields, 43)
+func (d *PodSpecDie) PodNetwork() *PodNetworkOptional {
+	v := new(PodNetworkOptional)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 43)
+	return v
 }
 
 // volumes is the list of volumes that can be mounted by containers belonging to the pod.
@@ -26132,8 +27866,10 @@ func (d *PodSpecDieMut) EphemeralContainers() *EphemeralContainerListMapMut {
 // One of Always, OnFailure, Never. In some contexts, only a subset of those values may be permitted.
 // Default to Always.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy
-func (d *PodSpecDieMut) RestartPolicy() diefields.ValueMut[RestartPolicy] {
-	return diefields.ValueMutOf[RestartPolicy](d, &podSpecFields, 4)
+func (d *PodSpecDieMut) RestartPolicy() *RestartPolicyValueMut {
+	v := new(RestartPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 4)
+	return v
 }
 
 // terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
@@ -26144,15 +27880,19 @@ func (d *PodSpecDieMut) RestartPolicy() diefields.ValueMut[RestartPolicy] {
 // a termination signal and the time when the processes are forcibly halted with a kill signal.
 // Set this value longer than the expected cleanup time for your process.
 // Defaults to 30 seconds.
-func (d *PodSpecDieMut) TerminationGracePeriodSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &podSpecFields, 5)
+func (d *PodSpecDieMut) TerminationGracePeriodSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 5)
+	return v
 }
 
 // activeDeadlineSeconds is the optional duration in seconds the pod may be active on the node relative to
 // StartTime before the system will actively try to mark it failed and kill associated containers.
 // Value must be a positive integer.
-func (d *PodSpecDieMut) ActiveDeadlineSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &podSpecFields, 6)
+func (d *PodSpecDieMut) ActiveDeadlineSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 6)
+	return v
 }
 
 // dnsPolicy sets the DNS policy for the pod.
@@ -26161,33 +27901,43 @@ func (d *PodSpecDieMut) ActiveDeadlineSeconds() diefields.OptionalMut[int64] {
 // DNS parameters given in DNSConfig will be merged with the policy selected with DNSPolicy.
 // To have DNS options set along with hostNetwork, you have to specify DNS policy
 // explicitly to 'ClusterFirstWithHostNet'.
-func (d *PodSpecDieMut) DNSPolicy() diefields.ValueMut[DNSPolicy] {
-	return diefields.ValueMutOf[DNSPolicy](d, &podSpecFields, 7)
+func (d *PodSpecDieMut) DNSPolicy() *DNSPolicyValueMut {
+	v := new(DNSPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 7)
+	return v
 }
 
 // nodeSelector is a selector which must be true for the pod to fit on a node.
 // Selector which must match a node's labels for the pod to be scheduled on that node.
 // More info: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
-func (d *PodSpecDieMut) NodeSelector() diefields.ValueMut[map[string]string] {
-	return diefields.ValueMutOf[map[string]string](d, &podSpecFields, 8)
+func (d *PodSpecDieMut) NodeSelector() *diefields.StringMapValueMut {
+	v := new(diefields.StringMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 8)
+	return v
 }
 
 // serviceAccountName is the name of the ServiceAccount to use to run this pod.
 // More info: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
-func (d *PodSpecDieMut) ServiceAccountName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podSpecFields, 9)
+func (d *PodSpecDieMut) ServiceAccountName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 9)
+	return v
 }
 
 // serviceAccount is a deprecated alias for ServiceAccountName.
 //
 // Deprecated: Use serviceAccountName instead.
-func (d *PodSpecDieMut) DeprecatedServiceAccount() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podSpecFields, 10)
+func (d *PodSpecDieMut) DeprecatedServiceAccount() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 10)
+	return v
 }
 
 // automountServiceAccountToken indicates whether a service account token should be automatically mounted.
-func (d *PodSpecDieMut) AutomountServiceAccountToken() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &podSpecFields, 11)
+func (d *PodSpecDieMut) AutomountServiceAccountToken() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 11)
+	return v
 }
 
 // nodeName indicates in which node this pod is scheduled.
@@ -26195,8 +27945,10 @@ func (d *PodSpecDieMut) AutomountServiceAccountToken() diefields.OptionalMut[boo
 // Once this field is set, the kubelet for this node becomes responsible for the lifecycle of this pod.
 // This field should not be used to express a desire for the pod to be scheduled on a specific node.
 // https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodename
-func (d *PodSpecDieMut) NodeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podSpecFields, 12)
+func (d *PodSpecDieMut) NodeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 12)
+	return v
 }
 
 // hostNetwork indicates that the pod should use the host's network namespace.
@@ -26206,20 +27958,26 @@ func (d *PodSpecDieMut) NodeName() diefields.ValueMut[string] {
 // Default to false.
 // When true, podNetwork may not be set: the pod has no network namespace
 // of its own.
-func (d *PodSpecDieMut) HostNetwork() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podSpecFields, 13)
+func (d *PodSpecDieMut) HostNetwork() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 13)
+	return v
 }
 
 // hostPID uses the host's pid namespace.
 // Optional: Default to false.
-func (d *PodSpecDieMut) HostPID() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podSpecFields, 14)
+func (d *PodSpecDieMut) HostPID() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 14)
+	return v
 }
 
 // hostIPC uses the host's ipc namespace.
 // Optional: Default to false.
-func (d *PodSpecDieMut) HostIPC() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &podSpecFields, 15)
+func (d *PodSpecDieMut) HostIPC() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 15)
+	return v
 }
 
 // shareProcessNamespace indicates whether to share a single process namespace between all of the containers in a pod.
@@ -26227,8 +27985,10 @@ func (d *PodSpecDieMut) HostIPC() diefields.ValueMut[bool] {
 // in the same pod, and the first process in each container will not be assigned PID 1.
 // HostPID and ShareProcessNamespace cannot both be set.
 // Optional: Default to false.
-func (d *PodSpecDieMut) ShareProcessNamespace() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &podSpecFields, 16)
+func (d *PodSpecDieMut) ShareProcessNamespace() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 16)
+	return v
 }
 
 // securityContext holds pod-level security attributes and common container settings.
@@ -26246,15 +28006,19 @@ func (d *PodSpecDieMut) ImagePullSecrets() *LocalObjectReferenceListMapMut {
 
 // hostname specifies the hostname of the Pod
 // If not specified, the pod's hostname will be set to a system-defined value.
-func (d *PodSpecDieMut) Hostname() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podSpecFields, 19)
+func (d *PodSpecDieMut) Hostname() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 19)
+	return v
 }
 
 // subdomain specifies the subdomain of the Pod.
 // If specified, the fully qualified Pod hostname will be "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>".
 // If not specified, the pod will not have a domainname at all.
-func (d *PodSpecDieMut) Subdomain() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podSpecFields, 20)
+func (d *PodSpecDieMut) Subdomain() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 20)
+	return v
 }
 
 // affinity specifies the pod's scheduling constraints
@@ -26264,8 +28028,10 @@ func (d *PodSpecDieMut) Affinity() *AffinityDieMut {
 
 // schedulerName specifies the scheduler to dispatch the pod.
 // If not specified, the pod will be dispatched by default scheduler.
-func (d *PodSpecDieMut) SchedulerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podSpecFields, 22)
+func (d *PodSpecDieMut) SchedulerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 22)
+	return v
 }
 
 // tolerations specifies the pod's tolerations.
@@ -26285,8 +28051,10 @@ func (d *PodSpecDieMut) HostAliases() *HostAliasListMapMut {
 // name must be defined by creating a PriorityClass object with that name.
 // If not specified, the pod priority will be default or zero if there is no
 // default.
-func (d *PodSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podSpecFields, 25)
+func (d *PodSpecDieMut) PriorityClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 25)
+	return v
 }
 
 // priority specifies the priority value. Various system components use this field to find the
@@ -26294,8 +28062,10 @@ func (d *PodSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
 // prevents users from setting this field. The admission controller populates
 // this field from PriorityClassName.
 // The higher the value, the higher the priority.
-func (d *PodSpecDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &podSpecFields, 26)
+func (d *PodSpecDieMut) Priority() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 26)
+	return v
 }
 
 // dnsConfig specifies the DNS parameters of a pod.
@@ -26318,15 +28088,19 @@ func (d *PodSpecDieMut) ReadinessGates() *PodReadinessGateItemsMut {
 // If unset or empty, the "legacy" RuntimeClass will be used, which is an implicit class with an
 // empty definition that uses the default runtime handler.
 // More info: https://git.k8s.io/enhancements/keps/sig-node/585-runtime-class
-func (d *PodSpecDieMut) RuntimeClassName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podSpecFields, 29)
+func (d *PodSpecDieMut) RuntimeClassName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 29)
+	return v
 }
 
 // enableServiceLinks indicates whether information about services should be injected into pod's
 // environment variables, matching the syntax of Docker links.
 // Optional: Defaults to true.
-func (d *PodSpecDieMut) EnableServiceLinks() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &podSpecFields, 30)
+func (d *PodSpecDieMut) EnableServiceLinks() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 30)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods with lower priority.
@@ -26334,8 +28108,10 @@ func (d *PodSpecDieMut) EnableServiceLinks() diefields.OptionalMut[bool] {
 // When Priority Admission Controller is enabled, it prevents users from setting
 // this field. The admission controller populates this field from PriorityClassName.
 // Defaults to PreemptLowerPriority if unset.
-func (d *PodSpecDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
-	return diefields.OptionalMutOf[PreemptionPolicy](d, &podSpecFields, 31)
+func (d *PodSpecDieMut) PreemptionPolicy() *PreemptionPolicyOptionalMut {
+	v := new(PreemptionPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 31)
+	return v
 }
 
 // overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
@@ -26361,8 +28137,10 @@ func (d *PodSpecDieMut) TopologySpreadConstraints() *TopologySpreadConstraintLis
 // In Windows containers, this means setting the registry value of hostname for the registry key HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters to FQDN.
 // If a pod does not have FQDN, this has no effect.
 // Default to false.
-func (d *PodSpecDieMut) SetHostnameAsFQDN() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &podSpecFields, 34)
+func (d *PodSpecDieMut) SetHostnameAsFQDN() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 34)
+	return v
 }
 
 // os specifies the OS of the containers in the pod.
@@ -26410,8 +28188,10 @@ func (d *PodSpecDieMut) OS() *PodOSDieMut {
 // When set to false, a new userns is created for the pod. Setting false is useful for
 // mitigating container breakout vulnerabilities even allowing users to run their
 // containers as root without actually having root privileges on the host.
-func (d *PodSpecDieMut) HostUsers() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &podSpecFields, 36)
+func (d *PodSpecDieMut) HostUsers() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 36)
+	return v
 }
 
 // schedulingGates is an opaque list of values that if specified will block scheduling the pod.
@@ -26459,8 +28239,10 @@ func (d *PodSpecDieMut) Resources() *ResourceRequirementsDieMut {
 // - `hostNetwork` must be set to false.
 //
 // This field must be a valid DNS subdomain as defined in RFC 1123 and contain at most 64 characters.
-func (d *PodSpecDieMut) HostnameOverride() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podSpecFields, 40)
+func (d *PodSpecDieMut) HostnameOverride() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 40)
+	return v
 }
 
 // schedulingGroup provides a reference to the immediate scheduling runtime
@@ -26509,8 +28291,10 @@ func (d *PodSpecDieMut) EvictionResponders() *EvictionResponderListMapMut {
 // If a pod is "Isolated", hostPort and network-based probes and lifecycle
 // handlers are not allowed.
 // This field is immutable on Pods.
-func (d *PodSpecDieMut) PodNetwork() diefields.OptionalMut[PodNetwork] {
-	return diefields.OptionalMutOf[PodNetwork](d, &podSpecFields, 43)
+func (d *PodSpecDieMut) PodNetwork() *PodNetworkOptionalMut {
+	v := new(PodNetworkOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podSpecFields, 43)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -26619,8 +28403,10 @@ var podStatusFields = diefields.Table{Of: (*PodStatus)(nil), Annotated: &annotat
 
 // If set, this represents the .metadata.generation that the pod status was set based upon.
 // The PodObservedGenerationTracking feature gate must be enabled to use this field.
-func (d *PodStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &podStatusFields, 0)
+func (d *PodStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 0)
+	return v
 }
 
 // The phase of a Pod is a simple, high-level summary of where the Pod is in its lifecycle.
@@ -26641,8 +28427,10 @@ func (d *PodStatusDie) ObservedGeneration() diefields.Value[int64] {
 // error in communicating with the host of the pod.
 //
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#pod-phase
-func (d *PodStatusDie) Phase() diefields.Value[PodPhase] {
-	return diefields.ValueOf[PodPhase](d, &podStatusFields, 1)
+func (d *PodStatusDie) Phase() *PodPhaseValue {
+	v := new(PodPhaseValue)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 1)
+	return v
 }
 
 // Current service state of pod.
@@ -26652,14 +28440,18 @@ func (d *PodStatusDie) Conditions() *PodConditionListMap {
 }
 
 // A human readable message indicating details about why the pod is in this condition.
-func (d *PodStatusDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podStatusFields, 3)
+func (d *PodStatusDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 3)
+	return v
 }
 
 // A brief CamelCase message indicating details about why the pod is in this state.
 // e.g. 'Evicted'
-func (d *PodStatusDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podStatusFields, 4)
+func (d *PodStatusDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 4)
+	return v
 }
 
 // nominatedNodeName is set only when this pod preempts other pods on the node, but it cannot be
@@ -26669,15 +28461,19 @@ func (d *PodStatusDie) Reason() diefields.Value[string] {
 // give the resources on this node to a higher priority pod that is created after preemption.
 // As a result, this field may be different than PodSpec.nodeName when the pod is
 // scheduled.
-func (d *PodStatusDie) NominatedNodeName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podStatusFields, 5)
+func (d *PodStatusDie) NominatedNodeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 5)
+	return v
 }
 
 // hostIP holds the IP address of the host to which the pod is assigned. Empty if the pod has not started yet.
 // A pod can be assigned to a node that has a problem in kubelet which in turns mean that HostIP will
 // not be updated even if there is a node is assigned to pod
-func (d *PodStatusDie) HostIP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podStatusFields, 6)
+func (d *PodStatusDie) HostIP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 6)
+	return v
 }
 
 // hostIPs holds the IP addresses allocated to the host. If this field is specified, the first entry must
@@ -26690,8 +28486,10 @@ func (d *PodStatusDie) HostIPs() *HostIPItems {
 
 // podIP address allocated to the pod. Routable at least within the cluster.
 // Empty if not yet allocated.
-func (d *PodStatusDie) PodIP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podStatusFields, 8)
+func (d *PodStatusDie) PodIP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 8)
+	return v
 }
 
 // podIPs holds the IP addresses allocated to the pod. If this field is specified, the 0th entry must
@@ -26703,8 +28501,10 @@ func (d *PodStatusDie) PodIPs() *PodIPListMap {
 
 // RFC 3339 date and time at which the object was acknowledged by the Kubelet.
 // This is before the Kubelet pulled the container image(s) for the pod.
-func (d *PodStatusDie) StartTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &podStatusFields, 10)
+func (d *PodStatusDie) StartTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 10)
+	return v
 }
 
 // Statuses of init containers in this pod. The most recent successful non-restartable
@@ -26736,8 +28536,10 @@ func (d *PodStatusDie) ContainerStatuses() *ContainerStatusItems {
 // The Quality of Service (QOS) classification assigned to the pod based on resource requirements
 // See PodQOSClass type for available QOS classes
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/#quality-of-service-classes
-func (d *PodStatusDie) QOSClass() diefields.Value[PodQOSClass] {
-	return diefields.ValueOf[PodQOSClass](d, &podStatusFields, 13)
+func (d *PodStatusDie) QOSClass() *PodQOSClassValue {
+	v := new(PodQOSClassValue)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 13)
+	return v
 }
 
 // Statuses for any ephemeral containers that have run in this pod.
@@ -26759,8 +28561,10 @@ func (d *PodStatusDie) EphemeralContainerStatuses() *ContainerStatusItems {
 // Deprecated: Resize status is moved to two pod conditions PodResizePending and PodResizeInProgress.
 // PodResizePending will track states where the spec has been resized, but the Kubelet has not yet allocated the resources.
 // PodResizeInProgress will track in-progress resizes, and should be present whenever allocated resources != acknowledged resources.
-func (d *PodStatusDie) Resize() diefields.Value[PodResizeStatus] {
-	return diefields.ValueOf[PodResizeStatus](d, &podStatusFields, 15)
+func (d *PodStatusDie) Resize() *PodResizeStatusValue {
+	v := new(PodResizeStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 15)
+	return v
 }
 
 // Status of resource claims.
@@ -26813,8 +28617,10 @@ func (d *PodStatusDie) VolumeStatuses() *PodVolumeStatusListMap {
 
 // If set, this represents the .metadata.generation that the pod status was set based upon.
 // The PodObservedGenerationTracking feature gate must be enabled to use this field.
-func (d *PodStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &podStatusFields, 0)
+func (d *PodStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 0)
+	return v
 }
 
 // The phase of a Pod is a simple, high-level summary of where the Pod is in its lifecycle.
@@ -26835,8 +28641,10 @@ func (d *PodStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 // error in communicating with the host of the pod.
 //
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#pod-phase
-func (d *PodStatusDieMut) Phase() diefields.ValueMut[PodPhase] {
-	return diefields.ValueMutOf[PodPhase](d, &podStatusFields, 1)
+func (d *PodStatusDieMut) Phase() *PodPhaseValueMut {
+	v := new(PodPhaseValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 1)
+	return v
 }
 
 // Current service state of pod.
@@ -26846,14 +28654,18 @@ func (d *PodStatusDieMut) Conditions() *PodConditionListMapMut {
 }
 
 // A human readable message indicating details about why the pod is in this condition.
-func (d *PodStatusDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podStatusFields, 3)
+func (d *PodStatusDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 3)
+	return v
 }
 
 // A brief CamelCase message indicating details about why the pod is in this state.
 // e.g. 'Evicted'
-func (d *PodStatusDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podStatusFields, 4)
+func (d *PodStatusDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 4)
+	return v
 }
 
 // nominatedNodeName is set only when this pod preempts other pods on the node, but it cannot be
@@ -26863,15 +28675,19 @@ func (d *PodStatusDieMut) Reason() diefields.ValueMut[string] {
 // give the resources on this node to a higher priority pod that is created after preemption.
 // As a result, this field may be different than PodSpec.nodeName when the pod is
 // scheduled.
-func (d *PodStatusDieMut) NominatedNodeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podStatusFields, 5)
+func (d *PodStatusDieMut) NominatedNodeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 5)
+	return v
 }
 
 // hostIP holds the IP address of the host to which the pod is assigned. Empty if the pod has not started yet.
 // A pod can be assigned to a node that has a problem in kubelet which in turns mean that HostIP will
 // not be updated even if there is a node is assigned to pod
-func (d *PodStatusDieMut) HostIP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podStatusFields, 6)
+func (d *PodStatusDieMut) HostIP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 6)
+	return v
 }
 
 // hostIPs holds the IP addresses allocated to the host. If this field is specified, the first entry must
@@ -26884,8 +28700,10 @@ func (d *PodStatusDieMut) HostIPs() *HostIPItemsMut {
 
 // podIP address allocated to the pod. Routable at least within the cluster.
 // Empty if not yet allocated.
-func (d *PodStatusDieMut) PodIP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podStatusFields, 8)
+func (d *PodStatusDieMut) PodIP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 8)
+	return v
 }
 
 // podIPs holds the IP addresses allocated to the pod. If this field is specified, the 0th entry must
@@ -26897,8 +28715,10 @@ func (d *PodStatusDieMut) PodIPs() *PodIPListMapMut {
 
 // RFC 3339 date and time at which the object was acknowledged by the Kubelet.
 // This is before the Kubelet pulled the container image(s) for the pod.
-func (d *PodStatusDieMut) StartTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &podStatusFields, 10)
+func (d *PodStatusDieMut) StartTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 10)
+	return v
 }
 
 // Statuses of init containers in this pod. The most recent successful non-restartable
@@ -26930,8 +28750,10 @@ func (d *PodStatusDieMut) ContainerStatuses() *ContainerStatusItemsMut {
 // The Quality of Service (QOS) classification assigned to the pod based on resource requirements
 // See PodQOSClass type for available QOS classes
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/#quality-of-service-classes
-func (d *PodStatusDieMut) QOSClass() diefields.ValueMut[PodQOSClass] {
-	return diefields.ValueMutOf[PodQOSClass](d, &podStatusFields, 13)
+func (d *PodStatusDieMut) QOSClass() *PodQOSClassValueMut {
+	v := new(PodQOSClassValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 13)
+	return v
 }
 
 // Statuses for any ephemeral containers that have run in this pod.
@@ -26953,8 +28775,10 @@ func (d *PodStatusDieMut) EphemeralContainerStatuses() *ContainerStatusItemsMut 
 // Deprecated: Resize status is moved to two pod conditions PodResizePending and PodResizeInProgress.
 // PodResizePending will track states where the spec has been resized, but the Kubelet has not yet allocated the resources.
 // PodResizeInProgress will track in-progress resizes, and should be present whenever allocated resources != acknowledged resources.
-func (d *PodStatusDieMut) Resize() diefields.ValueMut[PodResizeStatus] {
-	return diefields.ValueMutOf[PodResizeStatus](d, &podStatusFields, 15)
+func (d *PodStatusDieMut) Resize() *PodResizeStatusValueMut {
+	v := new(PodResizeStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podStatusFields, 15)
+	return v
 }
 
 // Status of resource claims.
@@ -27224,16 +29048,20 @@ var podTemplateFields = diefields.Table{Of: (*PodTemplate)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodTemplateDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podTemplateFields, 0)
+func (d *PodTemplateDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podTemplateFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodTemplateDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podTemplateFields, 1)
+func (d *PodTemplateDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podTemplateFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -27253,16 +29081,20 @@ func (d *PodTemplateDie) Template() *PodTemplateSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodTemplateDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podTemplateFields, 0)
+func (d *PodTemplateDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podTemplateFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodTemplateDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podTemplateFields, 1)
+func (d *PodTemplateDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podTemplateFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -27490,8 +29322,10 @@ var podVolumeStatusFields = diefields.Table{Of: (*PodVolumeStatus)(nil), Annotat
 
 // name matches an entry in pod.spec.volumes, or the name of a dynamically removed
 // volume that is still unmounting on the node.
-func (d *PodVolumeStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podVolumeStatusFields, 0)
+func (d *PodVolumeStatusDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podVolumeStatusFields, 0)
+	return v
 }
 
 // healthStatus contains health reported by the CSI node plugin for this volume
@@ -27506,14 +29340,18 @@ func (d *PodVolumeStatusDie) HealthStatus() *VolumeHealthStatusDie {
 // ephemeral volume types supported for dynamic updates (configMap, secret,
 // projected, emptyDir, and image).
 // This is an alpha field and requires enabling the DynamicNodeLocalEphemeralVolumes feature gate.
-func (d *PodVolumeStatusDie) HostPhase() diefields.Value[PodVolumeHostPhase] {
-	return diefields.ValueOf[PodVolumeHostPhase](d, &podVolumeStatusFields, 2)
+func (d *PodVolumeStatusDie) HostPhase() *PodVolumeHostPhaseValue {
+	v := new(PodVolumeHostPhaseValue)
+	diefields.LocateField(&v.ValueBase, d, &podVolumeStatusFields, 2)
+	return v
 }
 
 // name matches an entry in pod.spec.volumes, or the name of a dynamically removed
 // volume that is still unmounting on the node.
-func (d *PodVolumeStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podVolumeStatusFields, 0)
+func (d *PodVolumeStatusDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podVolumeStatusFields, 0)
+	return v
 }
 
 // healthStatus contains health reported by the CSI node plugin for this volume
@@ -27528,8 +29366,10 @@ func (d *PodVolumeStatusDieMut) HealthStatus() *VolumeHealthStatusDieMut {
 // ephemeral volume types supported for dynamic updates (configMap, secret,
 // projected, emptyDir, and image).
 // This is an alpha field and requires enabling the DynamicNodeLocalEphemeralVolumes feature gate.
-func (d *PodVolumeStatusDieMut) HostPhase() diefields.ValueMut[PodVolumeHostPhase] {
-	return diefields.ValueMutOf[PodVolumeHostPhase](d, &podVolumeStatusFields, 2)
+func (d *PodVolumeStatusDieMut) HostPhase() *PodVolumeHostPhaseValueMut {
+	v := new(PodVolumeHostPhaseValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podVolumeStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -27616,14 +29456,18 @@ var portStatusFields = diefields.Table{Of: (*PortStatus)(nil), Annotated: &annot
 }}
 
 // port is the port number of the service port of which status is recorded here
-func (d *PortStatusDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &portStatusFields, 0)
+func (d *PortStatusDie) Port() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &portStatusFields, 0)
+	return v
 }
 
 // protocol is the protocol of the service port of which status is recorded here
 // The supported values are: "TCP", "UDP", "SCTP"
-func (d *PortStatusDie) Protocol() diefields.Value[Protocol] {
-	return diefields.ValueOf[Protocol](d, &portStatusFields, 1)
+func (d *PortStatusDie) Protocol() *ProtocolValue {
+	v := new(ProtocolValue)
+	diefields.LocateField(&v.ValueBase, d, &portStatusFields, 1)
+	return v
 }
 
 // error is to record the problem with the service port
@@ -27635,19 +29479,25 @@ func (d *PortStatusDie) Protocol() diefields.Value[Protocol] {
 //
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
-func (d *PortStatusDie) Error() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &portStatusFields, 2)
+func (d *PortStatusDie) Error() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &portStatusFields, 2)
+	return v
 }
 
 // port is the port number of the service port of which status is recorded here
-func (d *PortStatusDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &portStatusFields, 0)
+func (d *PortStatusDieMut) Port() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &portStatusFields, 0)
+	return v
 }
 
 // protocol is the protocol of the service port of which status is recorded here
 // The supported values are: "TCP", "UDP", "SCTP"
-func (d *PortStatusDieMut) Protocol() diefields.ValueMut[Protocol] {
-	return diefields.ValueMutOf[Protocol](d, &portStatusFields, 1)
+func (d *PortStatusDieMut) Protocol() *ProtocolValueMut {
+	v := new(ProtocolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &portStatusFields, 1)
+	return v
 }
 
 // error is to record the problem with the service port
@@ -27659,8 +29509,10 @@ func (d *PortStatusDieMut) Protocol() diefields.ValueMut[Protocol] {
 //
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
-func (d *PortStatusDieMut) Error() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &portStatusFields, 2)
+func (d *PortStatusDieMut) Error() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &portStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -27751,39 +29603,51 @@ var portworxVolumeSourceFields = diefields.Table{Of: (*PortworxVolumeSource)(nil
 }}
 
 // volumeID uniquely identifies a Portworx volume
-func (d *PortworxVolumeSourceDie) VolumeID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &portworxVolumeSourceFields, 0)
+func (d *PortworxVolumeSourceDie) VolumeID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &portworxVolumeSourceFields, 0)
+	return v
 }
 
 // fsType represents the filesystem type to mount
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *PortworxVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &portworxVolumeSourceFields, 1)
+func (d *PortworxVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &portworxVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *PortworxVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &portworxVolumeSourceFields, 2)
+func (d *PortworxVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &portworxVolumeSourceFields, 2)
+	return v
 }
 
 // volumeID uniquely identifies a Portworx volume
-func (d *PortworxVolumeSourceDieMut) VolumeID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &portworxVolumeSourceFields, 0)
+func (d *PortworxVolumeSourceDieMut) VolumeID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &portworxVolumeSourceFields, 0)
+	return v
 }
 
 // fsType represents the filesystem type to mount
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *PortworxVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &portworxVolumeSourceFields, 1)
+func (d *PortworxVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &portworxVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *PortworxVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &portworxVolumeSourceFields, 2)
+func (d *PortworxVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &portworxVolumeSourceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -27868,13 +29732,17 @@ var preconditionsFields = diefields.Table{Of: (*Preconditions)(nil), Annotated: 
 }}
 
 // uid specifies the target UID.
-func (d *PreconditionsDie) UID() diefields.Optional[types.UID] {
-	return diefields.OptionalOf[types.UID](d, &preconditionsFields, 0)
+func (d *PreconditionsDie) UID() *diefields.UIDOptional {
+	v := new(diefields.UIDOptional)
+	diefields.LocateField(&v.ValueBase, d, &preconditionsFields, 0)
+	return v
 }
 
 // uid specifies the target UID.
-func (d *PreconditionsDieMut) UID() diefields.OptionalMut[types.UID] {
-	return diefields.OptionalMutOf[types.UID](d, &preconditionsFields, 0)
+func (d *PreconditionsDieMut) UID() *diefields.UIDOptionalMut {
+	v := new(diefields.UIDOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &preconditionsFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -27971,18 +29839,24 @@ func (d *PreferAvoidPodsEntryDie) PodSignature() *PodSignatureDie {
 }
 
 // evictionTime is the time at which this entry was added to the list.
-func (d *PreferAvoidPodsEntryDie) EvictionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &preferAvoidPodsEntryFields, 1)
+func (d *PreferAvoidPodsEntryDie) EvictionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &preferAvoidPodsEntryFields, 1)
+	return v
 }
 
 // reason is the (brief) reason why this entry was added to the list.
-func (d *PreferAvoidPodsEntryDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &preferAvoidPodsEntryFields, 2)
+func (d *PreferAvoidPodsEntryDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &preferAvoidPodsEntryFields, 2)
+	return v
 }
 
 // message is a human readable message indicating why this entry was added to the list.
-func (d *PreferAvoidPodsEntryDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &preferAvoidPodsEntryFields, 3)
+func (d *PreferAvoidPodsEntryDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &preferAvoidPodsEntryFields, 3)
+	return v
 }
 
 // podSignature represents the class of pods.
@@ -27991,18 +29865,24 @@ func (d *PreferAvoidPodsEntryDieMut) PodSignature() *PodSignatureDieMut {
 }
 
 // evictionTime is the time at which this entry was added to the list.
-func (d *PreferAvoidPodsEntryDieMut) EvictionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &preferAvoidPodsEntryFields, 1)
+func (d *PreferAvoidPodsEntryDieMut) EvictionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &preferAvoidPodsEntryFields, 1)
+	return v
 }
 
 // reason is the (brief) reason why this entry was added to the list.
-func (d *PreferAvoidPodsEntryDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &preferAvoidPodsEntryFields, 2)
+func (d *PreferAvoidPodsEntryDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &preferAvoidPodsEntryFields, 2)
+	return v
 }
 
 // message is a human readable message indicating why this entry was added to the list.
-func (d *PreferAvoidPodsEntryDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &preferAvoidPodsEntryFields, 3)
+func (d *PreferAvoidPodsEntryDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &preferAvoidPodsEntryFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -28097,8 +29977,10 @@ var preferredSchedulingTermFields = diefields.Table{Of: (*PreferredSchedulingTer
 }}
 
 // weight is the weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.
-func (d *PreferredSchedulingTermDie) Weight() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &preferredSchedulingTermFields, 0)
+func (d *PreferredSchedulingTermDie) Weight() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &preferredSchedulingTermFields, 0)
+	return v
 }
 
 // preference is a node selector term, associated with the corresponding weight.
@@ -28107,8 +29989,10 @@ func (d *PreferredSchedulingTermDie) Preference() *NodeSelectorTermDie {
 }
 
 // weight is the weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.
-func (d *PreferredSchedulingTermDieMut) Weight() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &preferredSchedulingTermFields, 0)
+func (d *PreferredSchedulingTermDieMut) Weight() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &preferredSchedulingTermFields, 0)
+	return v
 }
 
 // preference is a node selector term, associated with the corresponding weight.
@@ -28226,33 +30110,43 @@ func (d *ProbeDie) GRPC() *GRPCActionDie { return diefields.Child(d, &probeField
 
 // initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
-func (d *ProbeDie) InitialDelaySeconds() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &probeFields, 4)
+func (d *ProbeDie) InitialDelaySeconds() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 4)
+	return v
 }
 
 // timeoutSeconds is the number of seconds after which the probe times out.
 // Defaults to 1 second. Minimum value is 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
-func (d *ProbeDie) TimeoutSeconds() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &probeFields, 5)
+func (d *ProbeDie) TimeoutSeconds() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 5)
+	return v
 }
 
 // periodSeconds is how often (in seconds) to perform the probe.
 // Default to 10 seconds. Minimum value is 1.
-func (d *ProbeDie) PeriodSeconds() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &probeFields, 6)
+func (d *ProbeDie) PeriodSeconds() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 6)
+	return v
 }
 
 // successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 // Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.
-func (d *ProbeDie) SuccessThreshold() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &probeFields, 7)
+func (d *ProbeDie) SuccessThreshold() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 7)
+	return v
 }
 
 // failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 // Defaults to 3. Minimum value is 1.
-func (d *ProbeDie) FailureThreshold() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &probeFields, 8)
+func (d *ProbeDie) FailureThreshold() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 8)
+	return v
 }
 
 // terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
@@ -28265,8 +30159,10 @@ func (d *ProbeDie) FailureThreshold() diefields.Value[int32] {
 // the kill signal (no opportunity to shut down).
 // This is a beta field and requires enabling ProbeTerminationGracePeriod feature gate.
 // Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.
-func (d *ProbeDie) TerminationGracePeriodSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &probeFields, 9)
+func (d *ProbeDie) TerminationGracePeriodSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 9)
+	return v
 }
 
 // ProbeHandler is the ProbeHandler this inlines, whose fields are this one's, on the wire.
@@ -28297,33 +30193,43 @@ func (d *ProbeDieMut) GRPC() *GRPCActionDieMut {
 
 // initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
-func (d *ProbeDieMut) InitialDelaySeconds() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &probeFields, 4)
+func (d *ProbeDieMut) InitialDelaySeconds() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 4)
+	return v
 }
 
 // timeoutSeconds is the number of seconds after which the probe times out.
 // Defaults to 1 second. Minimum value is 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
-func (d *ProbeDieMut) TimeoutSeconds() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &probeFields, 5)
+func (d *ProbeDieMut) TimeoutSeconds() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 5)
+	return v
 }
 
 // periodSeconds is how often (in seconds) to perform the probe.
 // Default to 10 seconds. Minimum value is 1.
-func (d *ProbeDieMut) PeriodSeconds() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &probeFields, 6)
+func (d *ProbeDieMut) PeriodSeconds() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 6)
+	return v
 }
 
 // successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 // Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.
-func (d *ProbeDieMut) SuccessThreshold() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &probeFields, 7)
+func (d *ProbeDieMut) SuccessThreshold() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 7)
+	return v
 }
 
 // failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 // Defaults to 3. Minimum value is 1.
-func (d *ProbeDieMut) FailureThreshold() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &probeFields, 8)
+func (d *ProbeDieMut) FailureThreshold() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 8)
+	return v
 }
 
 // terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
@@ -28336,8 +30242,10 @@ func (d *ProbeDieMut) FailureThreshold() diefields.ValueMut[int32] {
 // the kill signal (no opportunity to shut down).
 // This is a beta field and requires enabling ProbeTerminationGracePeriod feature gate.
 // Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.
-func (d *ProbeDieMut) TerminationGracePeriodSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &probeFields, 9)
+func (d *ProbeDieMut) TerminationGracePeriodSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &probeFields, 9)
+	return v
 }
 
 // ProbeHandler is the ProbeHandler this inlines, whose fields are this one's, on the wire.
@@ -28574,15 +30482,19 @@ func (d *ProjectedVolumeSourceDie) Sources() *VolumeProjectionItems {
 // Directories within the path are not affected by this setting.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *ProjectedVolumeSourceDie) DefaultMode() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &projectedVolumeSourceFields, 1)
+func (d *ProjectedVolumeSourceDie) DefaultMode() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &projectedVolumeSourceFields, 1)
+	return v
 }
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *ProjectedVolumeSourceDie) DefaultUser() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &projectedVolumeSourceFields, 2)
+func (d *ProjectedVolumeSourceDie) DefaultUser() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &projectedVolumeSourceFields, 2)
+	return v
 }
 
 // sources is the list of volume projections. Each entry in this list
@@ -28597,15 +30509,19 @@ func (d *ProjectedVolumeSourceDieMut) Sources() *VolumeProjectionItemsMut {
 // Directories within the path are not affected by this setting.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *ProjectedVolumeSourceDieMut) DefaultMode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &projectedVolumeSourceFields, 1)
+func (d *ProjectedVolumeSourceDieMut) DefaultMode() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &projectedVolumeSourceFields, 1)
+	return v
 }
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *ProjectedVolumeSourceDieMut) DefaultUser() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &projectedVolumeSourceFields, 2)
+func (d *ProjectedVolumeSourceDieMut) DefaultUser() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &projectedVolumeSourceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -28702,73 +30618,97 @@ var quobyteVolumeSourceFields = diefields.Table{Of: (*QuobyteVolumeSource)(nil),
 // registry represents a single or multiple Quobyte Registry services
 // specified as a string as host:port pair (multiple entries are separated with commas)
 // which acts as the central registry for volumes
-func (d *QuobyteVolumeSourceDie) Registry() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &quobyteVolumeSourceFields, 0)
+func (d *QuobyteVolumeSourceDie) Registry() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 0)
+	return v
 }
 
 // volume is a string that references an already created Quobyte volume by name.
-func (d *QuobyteVolumeSourceDie) Volume() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &quobyteVolumeSourceFields, 1)
+func (d *QuobyteVolumeSourceDie) Volume() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly here will force the Quobyte volume to be mounted with read-only permissions.
 // Defaults to false.
-func (d *QuobyteVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &quobyteVolumeSourceFields, 2)
+func (d *QuobyteVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 2)
+	return v
 }
 
 // user to map volume access to
 // Defaults to serivceaccount user
-func (d *QuobyteVolumeSourceDie) User() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &quobyteVolumeSourceFields, 3)
+func (d *QuobyteVolumeSourceDie) User() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 3)
+	return v
 }
 
 // group to map volume access to
 // Default is no group
-func (d *QuobyteVolumeSourceDie) Group() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &quobyteVolumeSourceFields, 4)
+func (d *QuobyteVolumeSourceDie) Group() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 4)
+	return v
 }
 
 // tenant owning the given Quobyte volume in the Backend
 // Used with dynamically provisioned Quobyte volumes, value is set by the plugin
-func (d *QuobyteVolumeSourceDie) Tenant() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &quobyteVolumeSourceFields, 5)
+func (d *QuobyteVolumeSourceDie) Tenant() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 5)
+	return v
 }
 
 // registry represents a single or multiple Quobyte Registry services
 // specified as a string as host:port pair (multiple entries are separated with commas)
 // which acts as the central registry for volumes
-func (d *QuobyteVolumeSourceDieMut) Registry() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &quobyteVolumeSourceFields, 0)
+func (d *QuobyteVolumeSourceDieMut) Registry() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 0)
+	return v
 }
 
 // volume is a string that references an already created Quobyte volume by name.
-func (d *QuobyteVolumeSourceDieMut) Volume() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &quobyteVolumeSourceFields, 1)
+func (d *QuobyteVolumeSourceDieMut) Volume() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 1)
+	return v
 }
 
 // readOnly here will force the Quobyte volume to be mounted with read-only permissions.
 // Defaults to false.
-func (d *QuobyteVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &quobyteVolumeSourceFields, 2)
+func (d *QuobyteVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 2)
+	return v
 }
 
 // user to map volume access to
 // Defaults to serivceaccount user
-func (d *QuobyteVolumeSourceDieMut) User() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &quobyteVolumeSourceFields, 3)
+func (d *QuobyteVolumeSourceDieMut) User() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 3)
+	return v
 }
 
 // group to map volume access to
 // Default is no group
-func (d *QuobyteVolumeSourceDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &quobyteVolumeSourceFields, 4)
+func (d *QuobyteVolumeSourceDieMut) Group() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 4)
+	return v
 }
 
 // tenant owning the given Quobyte volume in the Backend
 // Used with dynamically provisioned Quobyte volumes, value is set by the plugin
-func (d *QuobyteVolumeSourceDieMut) Tenant() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &quobyteVolumeSourceFields, 5)
+func (d *QuobyteVolumeSourceDieMut) Tenant() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &quobyteVolumeSourceFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -28876,8 +30816,10 @@ func (d *RBDPersistentVolumeSourceDie) CephMonitors() *diefields.StringItems {
 
 // image is the rados image name.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDPersistentVolumeSourceDie) RBDImage() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rBDPersistentVolumeSourceFields, 1)
+func (d *RBDPersistentVolumeSourceDie) RBDImage() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // fsType is the filesystem type of the volume that you want to mount.
@@ -28885,29 +30827,37 @@ func (d *RBDPersistentVolumeSourceDie) RBDImage() diefields.Value[string] {
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#rbd
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *RBDPersistentVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rBDPersistentVolumeSourceFields, 2)
+func (d *RBDPersistentVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // pool is the rados pool name.
 // Default is rbd.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDPersistentVolumeSourceDie) RBDPool() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rBDPersistentVolumeSourceFields, 3)
+func (d *RBDPersistentVolumeSourceDie) RBDPool() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // user is the rados user name.
 // Default is admin.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDPersistentVolumeSourceDie) RadosUser() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rBDPersistentVolumeSourceFields, 4)
+func (d *RBDPersistentVolumeSourceDie) RadosUser() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 4)
+	return v
 }
 
 // keyring is the path to key ring for RBDUser.
 // Default is /etc/ceph/keyring.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDPersistentVolumeSourceDie) Keyring() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rBDPersistentVolumeSourceFields, 5)
+func (d *RBDPersistentVolumeSourceDie) Keyring() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 5)
+	return v
 }
 
 // secretRef is name of the authentication secret for RBDUser. If provided
@@ -28921,8 +30871,10 @@ func (d *RBDPersistentVolumeSourceDie) SecretRef() *SecretReferenceDie {
 // readOnly here will force the ReadOnly setting in VolumeMounts.
 // Defaults to false.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDPersistentVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &rBDPersistentVolumeSourceFields, 7)
+func (d *RBDPersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 7)
+	return v
 }
 
 // monitors is a collection of Ceph monitors.
@@ -28933,8 +30885,10 @@ func (d *RBDPersistentVolumeSourceDieMut) CephMonitors() *diefields.StringItemsM
 
 // image is the rados image name.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDPersistentVolumeSourceDieMut) RBDImage() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rBDPersistentVolumeSourceFields, 1)
+func (d *RBDPersistentVolumeSourceDieMut) RBDImage() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // fsType is the filesystem type of the volume that you want to mount.
@@ -28942,29 +30896,37 @@ func (d *RBDPersistentVolumeSourceDieMut) RBDImage() diefields.ValueMut[string] 
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#rbd
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *RBDPersistentVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rBDPersistentVolumeSourceFields, 2)
+func (d *RBDPersistentVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // pool is the rados pool name.
 // Default is rbd.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDPersistentVolumeSourceDieMut) RBDPool() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rBDPersistentVolumeSourceFields, 3)
+func (d *RBDPersistentVolumeSourceDieMut) RBDPool() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // user is the rados user name.
 // Default is admin.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDPersistentVolumeSourceDieMut) RadosUser() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rBDPersistentVolumeSourceFields, 4)
+func (d *RBDPersistentVolumeSourceDieMut) RadosUser() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 4)
+	return v
 }
 
 // keyring is the path to key ring for RBDUser.
 // Default is /etc/ceph/keyring.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDPersistentVolumeSourceDieMut) Keyring() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rBDPersistentVolumeSourceFields, 5)
+func (d *RBDPersistentVolumeSourceDieMut) Keyring() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 5)
+	return v
 }
 
 // secretRef is name of the authentication secret for RBDUser. If provided
@@ -28978,8 +30940,10 @@ func (d *RBDPersistentVolumeSourceDieMut) SecretRef() *SecretReferenceDieMut {
 // readOnly here will force the ReadOnly setting in VolumeMounts.
 // Defaults to false.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDPersistentVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &rBDPersistentVolumeSourceFields, 7)
+func (d *RBDPersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDPersistentVolumeSourceFields, 7)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -29079,8 +31043,10 @@ func (d *RBDVolumeSourceDie) CephMonitors() *diefields.StringItems {
 
 // image is the rados image name.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDVolumeSourceDie) RBDImage() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rBDVolumeSourceFields, 1)
+func (d *RBDVolumeSourceDie) RBDImage() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 1)
+	return v
 }
 
 // fsType is the filesystem type of the volume that you want to mount.
@@ -29088,29 +31054,37 @@ func (d *RBDVolumeSourceDie) RBDImage() diefields.Value[string] {
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#rbd
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *RBDVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rBDVolumeSourceFields, 2)
+func (d *RBDVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 2)
+	return v
 }
 
 // pool is the rados pool name.
 // Default is rbd.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDVolumeSourceDie) RBDPool() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rBDVolumeSourceFields, 3)
+func (d *RBDVolumeSourceDie) RBDPool() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 3)
+	return v
 }
 
 // user is the rados user name.
 // Default is admin.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDVolumeSourceDie) RadosUser() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rBDVolumeSourceFields, 4)
+func (d *RBDVolumeSourceDie) RadosUser() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 4)
+	return v
 }
 
 // keyring is the path to key ring for RBDUser.
 // Default is /etc/ceph/keyring.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDVolumeSourceDie) Keyring() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rBDVolumeSourceFields, 5)
+func (d *RBDVolumeSourceDie) Keyring() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 5)
+	return v
 }
 
 // secretRef is name of the authentication secret for RBDUser. If provided
@@ -29124,8 +31098,10 @@ func (d *RBDVolumeSourceDie) SecretRef() *LocalObjectReferenceDie {
 // readOnly here will force the ReadOnly setting in VolumeMounts.
 // Defaults to false.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &rBDVolumeSourceFields, 7)
+func (d *RBDVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 7)
+	return v
 }
 
 // monitors is a collection of Ceph monitors.
@@ -29136,8 +31112,10 @@ func (d *RBDVolumeSourceDieMut) CephMonitors() *diefields.StringItemsMut {
 
 // image is the rados image name.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDVolumeSourceDieMut) RBDImage() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rBDVolumeSourceFields, 1)
+func (d *RBDVolumeSourceDieMut) RBDImage() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 1)
+	return v
 }
 
 // fsType is the filesystem type of the volume that you want to mount.
@@ -29145,29 +31123,37 @@ func (d *RBDVolumeSourceDieMut) RBDImage() diefields.ValueMut[string] {
 // Examples: "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#rbd
 // TODO: how do we prevent errors in the filesystem from compromising the machine
-func (d *RBDVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rBDVolumeSourceFields, 2)
+func (d *RBDVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 2)
+	return v
 }
 
 // pool is the rados pool name.
 // Default is rbd.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDVolumeSourceDieMut) RBDPool() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rBDVolumeSourceFields, 3)
+func (d *RBDVolumeSourceDieMut) RBDPool() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 3)
+	return v
 }
 
 // user is the rados user name.
 // Default is admin.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDVolumeSourceDieMut) RadosUser() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rBDVolumeSourceFields, 4)
+func (d *RBDVolumeSourceDieMut) RadosUser() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 4)
+	return v
 }
 
 // keyring is the path to key ring for RBDUser.
 // Default is /etc/ceph/keyring.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDVolumeSourceDieMut) Keyring() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rBDVolumeSourceFields, 5)
+func (d *RBDVolumeSourceDieMut) Keyring() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 5)
+	return v
 }
 
 // secretRef is name of the authentication secret for RBDUser. If provided
@@ -29181,8 +31167,10 @@ func (d *RBDVolumeSourceDieMut) SecretRef() *LocalObjectReferenceDieMut {
 // readOnly here will force the ReadOnly setting in VolumeMounts.
 // Defaults to false.
 // More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
-func (d *RBDVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &rBDVolumeSourceFields, 7)
+func (d *RBDVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rBDVolumeSourceFields, 7)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -29417,16 +31405,20 @@ var rangeAllocationFields = diefields.Table{Of: (*RangeAllocation)(nil), Annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RangeAllocationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rangeAllocationFields, 0)
+func (d *RangeAllocationDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rangeAllocationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RangeAllocationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rangeAllocationFields, 1)
+func (d *RangeAllocationDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rangeAllocationFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -29436,13 +31428,17 @@ func (d *RangeAllocationDie) Metadata() *diemetav1.ObjectMetaDie {
 }
 
 // range is string that identifies the range represented by 'data'.
-func (d *RangeAllocationDie) Range() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &rangeAllocationFields, 3)
+func (d *RangeAllocationDie) Range() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rangeAllocationFields, 3)
+	return v
 }
 
 // data is a bit array containing all allocated addresses in the previous segment.
-func (d *RangeAllocationDie) Data() diefields.Value[[]byte] {
-	return diefields.ValueOf[[]byte](d, &rangeAllocationFields, 4)
+func (d *RangeAllocationDie) Data() *diefields.ByteSliceValue {
+	v := new(diefields.ByteSliceValue)
+	diefields.LocateField(&v.ValueBase, d, &rangeAllocationFields, 4)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -29450,16 +31446,20 @@ func (d *RangeAllocationDie) Data() diefields.Value[[]byte] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RangeAllocationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rangeAllocationFields, 0)
+func (d *RangeAllocationDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rangeAllocationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RangeAllocationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rangeAllocationFields, 1)
+func (d *RangeAllocationDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rangeAllocationFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -29469,13 +31469,17 @@ func (d *RangeAllocationDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 }
 
 // range is string that identifies the range represented by 'data'.
-func (d *RangeAllocationDieMut) Range() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rangeAllocationFields, 3)
+func (d *RangeAllocationDieMut) Range() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rangeAllocationFields, 3)
+	return v
 }
 
 // data is a bit array containing all allocated addresses in the previous segment.
-func (d *RangeAllocationDieMut) Data() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf[[]byte](d, &rangeAllocationFields, 4)
+func (d *RangeAllocationDieMut) Data() *diefields.ByteSliceValueMut {
+	v := new(diefields.ByteSliceValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rangeAllocationFields, 4)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -29742,16 +31746,20 @@ var replicationControllerFields = diefields.Table{Of: (*ReplicationController)(n
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ReplicationControllerDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &replicationControllerFields, 0)
+func (d *ReplicationControllerDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ReplicationControllerDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &replicationControllerFields, 1)
+func (d *ReplicationControllerDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata. If the Labels of a ReplicationController are empty, they are defaulted to
@@ -29781,16 +31789,20 @@ func (d *ReplicationControllerDie) Status() *ReplicationControllerStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ReplicationControllerDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &replicationControllerFields, 0)
+func (d *ReplicationControllerDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ReplicationControllerDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &replicationControllerFields, 1)
+func (d *ReplicationControllerDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata. If the Labels of a ReplicationController are empty, they are defaulted to
@@ -29911,53 +31923,73 @@ var replicationControllerConditionFields = diefields.Table{Of: (*ReplicationCont
 }}
 
 // type is the type of replication controller condition.
-func (d *ReplicationControllerConditionDie) Type() diefields.Value[ReplicationControllerConditionType] {
-	return diefields.ValueOf[ReplicationControllerConditionType](d, &replicationControllerConditionFields, 0)
+func (d *ReplicationControllerConditionDie) Type() *ReplicationControllerConditionTypeValue {
+	v := new(ReplicationControllerConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
-func (d *ReplicationControllerConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &replicationControllerConditionFields, 1)
+func (d *ReplicationControllerConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *ReplicationControllerConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &replicationControllerConditionFields, 2)
+func (d *ReplicationControllerConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerConditionFields, 2)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *ReplicationControllerConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &replicationControllerConditionFields, 3)
+func (d *ReplicationControllerConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerConditionFields, 3)
+	return v
 }
 
 // message is a human readable message indicating details about the transition.
-func (d *ReplicationControllerConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &replicationControllerConditionFields, 4)
+func (d *ReplicationControllerConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerConditionFields, 4)
+	return v
 }
 
 // type is the type of replication controller condition.
-func (d *ReplicationControllerConditionDieMut) Type() diefields.ValueMut[ReplicationControllerConditionType] {
-	return diefields.ValueMutOf[ReplicationControllerConditionType](d, &replicationControllerConditionFields, 0)
+func (d *ReplicationControllerConditionDieMut) Type() *ReplicationControllerConditionTypeValueMut {
+	v := new(ReplicationControllerConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
-func (d *ReplicationControllerConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &replicationControllerConditionFields, 1)
+func (d *ReplicationControllerConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *ReplicationControllerConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &replicationControllerConditionFields, 2)
+func (d *ReplicationControllerConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerConditionFields, 2)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *ReplicationControllerConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &replicationControllerConditionFields, 3)
+func (d *ReplicationControllerConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerConditionFields, 3)
+	return v
 }
 
 // message is a human readable message indicating details about the transition.
-func (d *ReplicationControllerConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &replicationControllerConditionFields, 4)
+func (d *ReplicationControllerConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerConditionFields, 4)
+	return v
 }
 
 // ReplicationControllerList is a collection of replication controllers.
@@ -30078,15 +32110,19 @@ var replicationControllerSpecFields = diefields.Table{Of: (*ReplicationControlle
 // This is a pointer to distinguish between explicit zero and unspecified.
 // Defaults to 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller
-func (d *ReplicationControllerSpecDie) Replicas() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &replicationControllerSpecFields, 0)
+func (d *ReplicationControllerSpecDie) Replicas() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerSpecFields, 0)
+	return v
 }
 
 // minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
-func (d *ReplicationControllerSpecDie) MinReadySeconds() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &replicationControllerSpecFields, 1)
+func (d *ReplicationControllerSpecDie) MinReadySeconds() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerSpecFields, 1)
+	return v
 }
 
 // selector is a label query over pods that should match the Replicas count.
@@ -30094,8 +32130,10 @@ func (d *ReplicationControllerSpecDie) MinReadySeconds() diefields.Value[int32] 
 // Label keys and values that must match in order to be controlled by this replication
 // controller, if empty defaulted to labels on Pod template.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
-func (d *ReplicationControllerSpecDie) Selector() diefields.Value[map[string]string] {
-	return diefields.ValueOf[map[string]string](d, &replicationControllerSpecFields, 2)
+func (d *ReplicationControllerSpecDie) Selector() *diefields.StringMapValue {
+	v := new(diefields.StringMapValue)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerSpecFields, 2)
+	return v
 }
 
 // template is the object that describes the pod that will be created if
@@ -30110,15 +32148,19 @@ func (d *ReplicationControllerSpecDie) Template() *PodTemplateSpecDie {
 // This is a pointer to distinguish between explicit zero and unspecified.
 // Defaults to 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller
-func (d *ReplicationControllerSpecDieMut) Replicas() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &replicationControllerSpecFields, 0)
+func (d *ReplicationControllerSpecDieMut) Replicas() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerSpecFields, 0)
+	return v
 }
 
 // minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
-func (d *ReplicationControllerSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &replicationControllerSpecFields, 1)
+func (d *ReplicationControllerSpecDieMut) MinReadySeconds() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerSpecFields, 1)
+	return v
 }
 
 // selector is a label query over pods that should match the Replicas count.
@@ -30126,8 +32168,10 @@ func (d *ReplicationControllerSpecDieMut) MinReadySeconds() diefields.ValueMut[i
 // Label keys and values that must match in order to be controlled by this replication
 // controller, if empty defaulted to labels on Pod template.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
-func (d *ReplicationControllerSpecDieMut) Selector() diefields.ValueMut[map[string]string] {
-	return diefields.ValueMutOf[map[string]string](d, &replicationControllerSpecFields, 2)
+func (d *ReplicationControllerSpecDieMut) Selector() *diefields.StringMapValueMut {
+	v := new(diefields.StringMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerSpecFields, 2)
+	return v
 }
 
 // template is the object that describes the pod that will be created if
@@ -30235,28 +32279,38 @@ var replicationControllerStatusFields = diefields.Table{Of: (*ReplicationControl
 
 // Replicas is the most recently observed number of replicas.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller
-func (d *ReplicationControllerStatusDie) Replicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &replicationControllerStatusFields, 0)
+func (d *ReplicationControllerStatusDie) Replicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerStatusFields, 0)
+	return v
 }
 
 // The number of pods that have labels matching the labels of the pod template of the replication controller.
-func (d *ReplicationControllerStatusDie) FullyLabeledReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &replicationControllerStatusFields, 1)
+func (d *ReplicationControllerStatusDie) FullyLabeledReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerStatusFields, 1)
+	return v
 }
 
 // The number of ready replicas for this replication controller.
-func (d *ReplicationControllerStatusDie) ReadyReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &replicationControllerStatusFields, 2)
+func (d *ReplicationControllerStatusDie) ReadyReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerStatusFields, 2)
+	return v
 }
 
 // The number of available replicas (ready for at least minReadySeconds) for this replication controller.
-func (d *ReplicationControllerStatusDie) AvailableReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &replicationControllerStatusFields, 3)
+func (d *ReplicationControllerStatusDie) AvailableReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerStatusFields, 3)
+	return v
 }
 
 // ObservedGeneration reflects the generation of the most recently observed replication controller.
-func (d *ReplicationControllerStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &replicationControllerStatusFields, 4)
+func (d *ReplicationControllerStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerStatusFields, 4)
+	return v
 }
 
 // Represents the latest available observations of a replication controller's current state.
@@ -30266,28 +32320,38 @@ func (d *ReplicationControllerStatusDie) Conditions() *ReplicationControllerCond
 
 // Replicas is the most recently observed number of replicas.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller
-func (d *ReplicationControllerStatusDieMut) Replicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &replicationControllerStatusFields, 0)
+func (d *ReplicationControllerStatusDieMut) Replicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerStatusFields, 0)
+	return v
 }
 
 // The number of pods that have labels matching the labels of the pod template of the replication controller.
-func (d *ReplicationControllerStatusDieMut) FullyLabeledReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &replicationControllerStatusFields, 1)
+func (d *ReplicationControllerStatusDieMut) FullyLabeledReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerStatusFields, 1)
+	return v
 }
 
 // The number of ready replicas for this replication controller.
-func (d *ReplicationControllerStatusDieMut) ReadyReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &replicationControllerStatusFields, 2)
+func (d *ReplicationControllerStatusDieMut) ReadyReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerStatusFields, 2)
+	return v
 }
 
 // The number of available replicas (ready for at least minReadySeconds) for this replication controller.
-func (d *ReplicationControllerStatusDieMut) AvailableReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &replicationControllerStatusFields, 3)
+func (d *ReplicationControllerStatusDieMut) AvailableReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerStatusFields, 3)
+	return v
 }
 
 // ObservedGeneration reflects the generation of the most recently observed replication controller.
-func (d *ReplicationControllerStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &replicationControllerStatusFields, 4)
+func (d *ReplicationControllerStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicationControllerStatusFields, 4)
+	return v
 }
 
 // Represents the latest available observations of a replication controller's current state.
@@ -30380,29 +32444,37 @@ var resourceClaimFields = diefields.Table{Of: (*ResourceClaim)(nil), Annotated: 
 // name must match the name of one entry in pod.spec.resourceClaims of
 // the Pod where this field is used. It makes that resource available
 // inside a container.
-func (d *ResourceClaimDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceClaimFields, 0)
+func (d *ResourceClaimDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimFields, 0)
+	return v
 }
 
 // request is the name chosen for a request in the referenced claim.
 // If empty, everything from the claim is made available, otherwise
 // only the result of this request.
-func (d *ResourceClaimDie) Request() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceClaimFields, 1)
+func (d *ResourceClaimDie) Request() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimFields, 1)
+	return v
 }
 
 // name must match the name of one entry in pod.spec.resourceClaims of
 // the Pod where this field is used. It makes that resource available
 // inside a container.
-func (d *ResourceClaimDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceClaimFields, 0)
+func (d *ResourceClaimDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimFields, 0)
+	return v
 }
 
 // request is the name chosen for a request in the referenced claim.
 // If empty, everything from the claim is made available, otherwise
 // only the result of this request.
-func (d *ResourceClaimDieMut) Request() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceClaimFields, 1)
+func (d *ResourceClaimDieMut) Request() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -30497,35 +32569,47 @@ var resourceFieldSelectorFields = diefields.Table{Of: (*ResourceFieldSelector)(n
 }}
 
 // containerName is the name of the container: required for volumes, optional for env vars
-func (d *ResourceFieldSelectorDie) ContainerName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceFieldSelectorFields, 0)
+func (d *ResourceFieldSelectorDie) ContainerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceFieldSelectorFields, 0)
+	return v
 }
 
 // resource is the resource to select
-func (d *ResourceFieldSelectorDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceFieldSelectorFields, 1)
+func (d *ResourceFieldSelectorDie) Resource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceFieldSelectorFields, 1)
+	return v
 }
 
 // divisor optionally indicates how the resource from the container should be scaled.
 // If unset or 0, the resource is not scaled (divisor is treated as 1).
-func (d *ResourceFieldSelectorDie) Divisor() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf[resource.Quantity](d, &resourceFieldSelectorFields, 2)
+func (d *ResourceFieldSelectorDie) Divisor() *diefields.QuantityValue {
+	v := new(diefields.QuantityValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceFieldSelectorFields, 2)
+	return v
 }
 
 // containerName is the name of the container: required for volumes, optional for env vars
-func (d *ResourceFieldSelectorDieMut) ContainerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceFieldSelectorFields, 0)
+func (d *ResourceFieldSelectorDieMut) ContainerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceFieldSelectorFields, 0)
+	return v
 }
 
 // resource is the resource to select
-func (d *ResourceFieldSelectorDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceFieldSelectorFields, 1)
+func (d *ResourceFieldSelectorDieMut) Resource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceFieldSelectorFields, 1)
+	return v
 }
 
 // divisor optionally indicates how the resource from the container should be scaled.
 // If unset or 0, the resource is not scaled (divisor is treated as 1).
-func (d *ResourceFieldSelectorDieMut) Divisor() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf[resource.Quantity](d, &resourceFieldSelectorFields, 2)
+func (d *ResourceFieldSelectorDieMut) Divisor() *diefields.QuantityValueMut {
+	v := new(diefields.QuantityValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceFieldSelectorFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -30613,8 +32697,10 @@ var resourceHealthFields = diefields.Table{Of: (*ResourceHealth)(nil), Annotated
 }}
 
 // resourceID is the unique identifier of the resource. See the ResourceID type for more information.
-func (d *ResourceHealthDie) ResourceID() diefields.Value[ResourceID] {
-	return diefields.ValueOf[ResourceID](d, &resourceHealthFields, 0)
+func (d *ResourceHealthDie) ResourceID() *ResourceIDValue {
+	v := new(ResourceIDValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceHealthFields, 0)
+	return v
 }
 
 // health of the resource.
@@ -30627,19 +32713,25 @@ func (d *ResourceHealthDie) ResourceID() diefields.Value[ResourceID] {
 //     For example, Device Plugin got unregistered and hasn't been re-registered since.
 //
 // In future we may want to introduce the PermanentlyUnhealthy Status.
-func (d *ResourceHealthDie) Health() diefields.Value[ResourceHealthStatus] {
-	return diefields.ValueOf[ResourceHealthStatus](d, &resourceHealthFields, 1)
+func (d *ResourceHealthDie) Health() *ResourceHealthStatusValue {
+	v := new(ResourceHealthStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceHealthFields, 1)
+	return v
 }
 
 // message provides human-readable context for Health (e.g. "ECC error count exceeded threshold").
 // This field is populated by the kubelet when ResourceHealthStatusMessage is enabled if the DRA plugin returns a message, and is null otherwise.
-func (d *ResourceHealthDie) Message() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &resourceHealthFields, 2)
+func (d *ResourceHealthDie) Message() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &resourceHealthFields, 2)
+	return v
 }
 
 // resourceID is the unique identifier of the resource. See the ResourceID type for more information.
-func (d *ResourceHealthDieMut) ResourceID() diefields.ValueMut[ResourceID] {
-	return diefields.ValueMutOf[ResourceID](d, &resourceHealthFields, 0)
+func (d *ResourceHealthDieMut) ResourceID() *ResourceIDValueMut {
+	v := new(ResourceIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceHealthFields, 0)
+	return v
 }
 
 // health of the resource.
@@ -30652,14 +32744,18 @@ func (d *ResourceHealthDieMut) ResourceID() diefields.ValueMut[ResourceID] {
 //     For example, Device Plugin got unregistered and hasn't been re-registered since.
 //
 // In future we may want to introduce the PermanentlyUnhealthy Status.
-func (d *ResourceHealthDieMut) Health() diefields.ValueMut[ResourceHealthStatus] {
-	return diefields.ValueMutOf[ResourceHealthStatus](d, &resourceHealthFields, 1)
+func (d *ResourceHealthDieMut) Health() *ResourceHealthStatusValueMut {
+	v := new(ResourceHealthStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceHealthFields, 1)
+	return v
 }
 
 // message provides human-readable context for Health (e.g. "ECC error count exceeded threshold").
 // This field is populated by the kubelet when ResourceHealthStatusMessage is enabled if the DRA plugin returns a message, and is null otherwise.
-func (d *ResourceHealthDieMut) Message() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &resourceHealthFields, 2)
+func (d *ResourceHealthDieMut) Message() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceHealthFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -30888,16 +32984,20 @@ var resourceQuotaFields = diefields.Table{Of: (*ResourceQuota)(nil), Annotated: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ResourceQuotaDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceQuotaFields, 0)
+func (d *ResourceQuotaDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceQuotaFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ResourceQuotaDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceQuotaFields, 1)
+func (d *ResourceQuotaDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceQuotaFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -30923,16 +33023,20 @@ func (d *ResourceQuotaDie) Status() *ResourceQuotaStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ResourceQuotaDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceQuotaFields, 0)
+func (d *ResourceQuotaDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceQuotaFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ResourceQuotaDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceQuotaFields, 1)
+func (d *ResourceQuotaDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceQuotaFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -31435,8 +33539,10 @@ var resourceStatusFields = diefields.Table{Of: (*ResourceStatus)(nil), Annotated
 // when the claim name and request name are recorded in pod.status.extendedResourceClaimStatus.
 // When this status is reported about a container, the "claim_name" and "request"
 // must match one of the claims of this container.
-func (d *ResourceStatusDie) Name() diefields.Value[ResourceName] {
-	return diefields.ValueOf[ResourceName](d, &resourceStatusFields, 0)
+func (d *ResourceStatusDie) Name() *ResourceNameValue {
+	v := new(ResourceNameValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceStatusFields, 0)
+	return v
 }
 
 // resources is the list of unique resources health. Each element in the list contains an unique resource ID and its health.
@@ -31455,8 +33561,10 @@ func (d *ResourceStatusDie) Resources() *ResourceHealthListMap {
 // when the claim name and request name are recorded in pod.status.extendedResourceClaimStatus.
 // When this status is reported about a container, the "claim_name" and "request"
 // must match one of the claims of this container.
-func (d *ResourceStatusDieMut) Name() diefields.ValueMut[ResourceName] {
-	return diefields.ValueMutOf[ResourceName](d, &resourceStatusFields, 0)
+func (d *ResourceStatusDieMut) Name() *ResourceNameValueMut {
+	v := new(ResourceNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceStatusFields, 0)
+	return v
 }
 
 // resources is the list of unique resources health. Each element in the list contains an unique resource ID and its health.
@@ -31552,43 +33660,59 @@ var sELinuxOptionsFields = diefields.Table{Of: (*SELinuxOptions)(nil), Annotated
 }}
 
 // user is a SELinux user label that applies to the container.
-func (d *SELinuxOptionsDie) User() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sELinuxOptionsFields, 0)
+func (d *SELinuxOptionsDie) User() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sELinuxOptionsFields, 0)
+	return v
 }
 
 // role is a SELinux role label that applies to the container.
-func (d *SELinuxOptionsDie) Role() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sELinuxOptionsFields, 1)
+func (d *SELinuxOptionsDie) Role() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sELinuxOptionsFields, 1)
+	return v
 }
 
 // type is a SELinux type label that applies to the container.
-func (d *SELinuxOptionsDie) Type() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sELinuxOptionsFields, 2)
+func (d *SELinuxOptionsDie) Type() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sELinuxOptionsFields, 2)
+	return v
 }
 
 // level is SELinux level label that applies to the container.
-func (d *SELinuxOptionsDie) Level() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sELinuxOptionsFields, 3)
+func (d *SELinuxOptionsDie) Level() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sELinuxOptionsFields, 3)
+	return v
 }
 
 // user is a SELinux user label that applies to the container.
-func (d *SELinuxOptionsDieMut) User() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sELinuxOptionsFields, 0)
+func (d *SELinuxOptionsDieMut) User() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sELinuxOptionsFields, 0)
+	return v
 }
 
 // role is a SELinux role label that applies to the container.
-func (d *SELinuxOptionsDieMut) Role() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sELinuxOptionsFields, 1)
+func (d *SELinuxOptionsDieMut) Role() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sELinuxOptionsFields, 1)
+	return v
 }
 
 // type is a SELinux type label that applies to the container.
-func (d *SELinuxOptionsDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sELinuxOptionsFields, 2)
+func (d *SELinuxOptionsDieMut) Type() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sELinuxOptionsFields, 2)
+	return v
 }
 
 // level is SELinux level label that applies to the container.
-func (d *SELinuxOptionsDieMut) Level() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sELinuxOptionsFields, 3)
+func (d *SELinuxOptionsDieMut) Level() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sELinuxOptionsFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -31692,13 +33816,17 @@ var scaleIOPersistentVolumeSourceFields = diefields.Table{Of: (*ScaleIOPersisten
 }}
 
 // gateway is the host address of the ScaleIO API Gateway.
-func (d *ScaleIOPersistentVolumeSourceDie) Gateway() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOPersistentVolumeSourceFields, 0)
+func (d *ScaleIOPersistentVolumeSourceDie) Gateway() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // system is the name of the storage system as configured in ScaleIO.
-func (d *ScaleIOPersistentVolumeSourceDie) System() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOPersistentVolumeSourceFields, 1)
+func (d *ScaleIOPersistentVolumeSourceDie) System() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // secretRef references to the secret for ScaleIO user and other
@@ -31708,54 +33836,72 @@ func (d *ScaleIOPersistentVolumeSourceDie) SecretRef() *SecretReferenceDie {
 }
 
 // sslEnabled is the flag to enable/disable SSL communication with Gateway, default false
-func (d *ScaleIOPersistentVolumeSourceDie) SSLEnabled() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &scaleIOPersistentVolumeSourceFields, 3)
+func (d *ScaleIOPersistentVolumeSourceDie) SSLEnabled() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // protectionDomain is the name of the ScaleIO Protection Domain for the configured storage.
-func (d *ScaleIOPersistentVolumeSourceDie) ProtectionDomain() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOPersistentVolumeSourceFields, 4)
+func (d *ScaleIOPersistentVolumeSourceDie) ProtectionDomain() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 4)
+	return v
 }
 
 // storagePool is the ScaleIO Storage Pool associated with the protection domain.
-func (d *ScaleIOPersistentVolumeSourceDie) StoragePool() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOPersistentVolumeSourceFields, 5)
+func (d *ScaleIOPersistentVolumeSourceDie) StoragePool() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 5)
+	return v
 }
 
 // storageMode indicates whether the storage for a volume should be ThickProvisioned or ThinProvisioned.
 // Default is ThinProvisioned.
-func (d *ScaleIOPersistentVolumeSourceDie) StorageMode() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOPersistentVolumeSourceFields, 6)
+func (d *ScaleIOPersistentVolumeSourceDie) StorageMode() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 6)
+	return v
 }
 
 // volumeName is the name of a volume already created in the ScaleIO system
 // that is associated with this volume source.
-func (d *ScaleIOPersistentVolumeSourceDie) VolumeName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOPersistentVolumeSourceFields, 7)
+func (d *ScaleIOPersistentVolumeSourceDie) VolumeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 7)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs".
 // Default is "xfs"
-func (d *ScaleIOPersistentVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOPersistentVolumeSourceFields, 8)
+func (d *ScaleIOPersistentVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 8)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *ScaleIOPersistentVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &scaleIOPersistentVolumeSourceFields, 9)
+func (d *ScaleIOPersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 9)
+	return v
 }
 
 // gateway is the host address of the ScaleIO API Gateway.
-func (d *ScaleIOPersistentVolumeSourceDieMut) Gateway() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOPersistentVolumeSourceFields, 0)
+func (d *ScaleIOPersistentVolumeSourceDieMut) Gateway() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // system is the name of the storage system as configured in ScaleIO.
-func (d *ScaleIOPersistentVolumeSourceDieMut) System() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOPersistentVolumeSourceFields, 1)
+func (d *ScaleIOPersistentVolumeSourceDieMut) System() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // secretRef references to the secret for ScaleIO user and other
@@ -31765,44 +33911,58 @@ func (d *ScaleIOPersistentVolumeSourceDieMut) SecretRef() *SecretReferenceDieMut
 }
 
 // sslEnabled is the flag to enable/disable SSL communication with Gateway, default false
-func (d *ScaleIOPersistentVolumeSourceDieMut) SSLEnabled() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &scaleIOPersistentVolumeSourceFields, 3)
+func (d *ScaleIOPersistentVolumeSourceDieMut) SSLEnabled() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // protectionDomain is the name of the ScaleIO Protection Domain for the configured storage.
-func (d *ScaleIOPersistentVolumeSourceDieMut) ProtectionDomain() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOPersistentVolumeSourceFields, 4)
+func (d *ScaleIOPersistentVolumeSourceDieMut) ProtectionDomain() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 4)
+	return v
 }
 
 // storagePool is the ScaleIO Storage Pool associated with the protection domain.
-func (d *ScaleIOPersistentVolumeSourceDieMut) StoragePool() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOPersistentVolumeSourceFields, 5)
+func (d *ScaleIOPersistentVolumeSourceDieMut) StoragePool() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 5)
+	return v
 }
 
 // storageMode indicates whether the storage for a volume should be ThickProvisioned or ThinProvisioned.
 // Default is ThinProvisioned.
-func (d *ScaleIOPersistentVolumeSourceDieMut) StorageMode() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOPersistentVolumeSourceFields, 6)
+func (d *ScaleIOPersistentVolumeSourceDieMut) StorageMode() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 6)
+	return v
 }
 
 // volumeName is the name of a volume already created in the ScaleIO system
 // that is associated with this volume source.
-func (d *ScaleIOPersistentVolumeSourceDieMut) VolumeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOPersistentVolumeSourceFields, 7)
+func (d *ScaleIOPersistentVolumeSourceDieMut) VolumeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 7)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs".
 // Default is "xfs"
-func (d *ScaleIOPersistentVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOPersistentVolumeSourceFields, 8)
+func (d *ScaleIOPersistentVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 8)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *ScaleIOPersistentVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &scaleIOPersistentVolumeSourceFields, 9)
+func (d *ScaleIOPersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOPersistentVolumeSourceFields, 9)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -31900,13 +34060,17 @@ var scaleIOVolumeSourceFields = diefields.Table{Of: (*ScaleIOVolumeSource)(nil),
 }}
 
 // gateway is the host address of the ScaleIO API Gateway.
-func (d *ScaleIOVolumeSourceDie) Gateway() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOVolumeSourceFields, 0)
+func (d *ScaleIOVolumeSourceDie) Gateway() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 0)
+	return v
 }
 
 // system is the name of the storage system as configured in ScaleIO.
-func (d *ScaleIOVolumeSourceDie) System() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOVolumeSourceFields, 1)
+func (d *ScaleIOVolumeSourceDie) System() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 1)
+	return v
 }
 
 // secretRef references to the secret for ScaleIO user and other
@@ -31916,54 +34080,72 @@ func (d *ScaleIOVolumeSourceDie) SecretRef() *LocalObjectReferenceDie {
 }
 
 // sslEnabled Flag enable/disable SSL communication with Gateway, default false
-func (d *ScaleIOVolumeSourceDie) SSLEnabled() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &scaleIOVolumeSourceFields, 3)
+func (d *ScaleIOVolumeSourceDie) SSLEnabled() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 3)
+	return v
 }
 
 // protectionDomain is the name of the ScaleIO Protection Domain for the configured storage.
-func (d *ScaleIOVolumeSourceDie) ProtectionDomain() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOVolumeSourceFields, 4)
+func (d *ScaleIOVolumeSourceDie) ProtectionDomain() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 4)
+	return v
 }
 
 // storagePool is the ScaleIO Storage Pool associated with the protection domain.
-func (d *ScaleIOVolumeSourceDie) StoragePool() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOVolumeSourceFields, 5)
+func (d *ScaleIOVolumeSourceDie) StoragePool() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 5)
+	return v
 }
 
 // storageMode indicates whether the storage for a volume should be ThickProvisioned or ThinProvisioned.
 // Default is ThinProvisioned.
-func (d *ScaleIOVolumeSourceDie) StorageMode() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOVolumeSourceFields, 6)
+func (d *ScaleIOVolumeSourceDie) StorageMode() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 6)
+	return v
 }
 
 // volumeName is the name of a volume already created in the ScaleIO system
 // that is associated with this volume source.
-func (d *ScaleIOVolumeSourceDie) VolumeName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOVolumeSourceFields, 7)
+func (d *ScaleIOVolumeSourceDie) VolumeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 7)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs".
 // Default is "xfs".
-func (d *ScaleIOVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleIOVolumeSourceFields, 8)
+func (d *ScaleIOVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 8)
+	return v
 }
 
 // readOnly Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *ScaleIOVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &scaleIOVolumeSourceFields, 9)
+func (d *ScaleIOVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 9)
+	return v
 }
 
 // gateway is the host address of the ScaleIO API Gateway.
-func (d *ScaleIOVolumeSourceDieMut) Gateway() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOVolumeSourceFields, 0)
+func (d *ScaleIOVolumeSourceDieMut) Gateway() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 0)
+	return v
 }
 
 // system is the name of the storage system as configured in ScaleIO.
-func (d *ScaleIOVolumeSourceDieMut) System() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOVolumeSourceFields, 1)
+func (d *ScaleIOVolumeSourceDieMut) System() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 1)
+	return v
 }
 
 // secretRef references to the secret for ScaleIO user and other
@@ -31973,44 +34155,58 @@ func (d *ScaleIOVolumeSourceDieMut) SecretRef() *LocalObjectReferenceDieMut {
 }
 
 // sslEnabled Flag enable/disable SSL communication with Gateway, default false
-func (d *ScaleIOVolumeSourceDieMut) SSLEnabled() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &scaleIOVolumeSourceFields, 3)
+func (d *ScaleIOVolumeSourceDieMut) SSLEnabled() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 3)
+	return v
 }
 
 // protectionDomain is the name of the ScaleIO Protection Domain for the configured storage.
-func (d *ScaleIOVolumeSourceDieMut) ProtectionDomain() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOVolumeSourceFields, 4)
+func (d *ScaleIOVolumeSourceDieMut) ProtectionDomain() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 4)
+	return v
 }
 
 // storagePool is the ScaleIO Storage Pool associated with the protection domain.
-func (d *ScaleIOVolumeSourceDieMut) StoragePool() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOVolumeSourceFields, 5)
+func (d *ScaleIOVolumeSourceDieMut) StoragePool() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 5)
+	return v
 }
 
 // storageMode indicates whether the storage for a volume should be ThickProvisioned or ThinProvisioned.
 // Default is ThinProvisioned.
-func (d *ScaleIOVolumeSourceDieMut) StorageMode() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOVolumeSourceFields, 6)
+func (d *ScaleIOVolumeSourceDieMut) StorageMode() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 6)
+	return v
 }
 
 // volumeName is the name of a volume already created in the ScaleIO system
 // that is associated with this volume source.
-func (d *ScaleIOVolumeSourceDieMut) VolumeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOVolumeSourceFields, 7)
+func (d *ScaleIOVolumeSourceDieMut) VolumeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 7)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs".
 // Default is "xfs".
-func (d *ScaleIOVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleIOVolumeSourceFields, 8)
+func (d *ScaleIOVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 8)
+	return v
 }
 
 // readOnly Defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *ScaleIOVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &scaleIOVolumeSourceFields, 9)
+func (d *ScaleIOVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleIOVolumeSourceFields, 9)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -32202,14 +34398,18 @@ var scopedResourceSelectorRequirementFields = diefields.Table{Of: (*ScopedResour
 }}
 
 // scopeName is the name of the scope that the selector applies to.
-func (d *ScopedResourceSelectorRequirementDie) ScopeName() diefields.Value[ResourceQuotaScope] {
-	return diefields.ValueOf[ResourceQuotaScope](d, &scopedResourceSelectorRequirementFields, 0)
+func (d *ScopedResourceSelectorRequirementDie) ScopeName() *ResourceQuotaScopeValue {
+	v := new(ResourceQuotaScopeValue)
+	diefields.LocateField(&v.ValueBase, d, &scopedResourceSelectorRequirementFields, 0)
+	return v
 }
 
 // operator represents a scope's relationship to a set of values.
 // Valid operators are In, NotIn, Exists, DoesNotExist.
-func (d *ScopedResourceSelectorRequirementDie) Operator() diefields.Value[ScopeSelectorOperator] {
-	return diefields.ValueOf[ScopeSelectorOperator](d, &scopedResourceSelectorRequirementFields, 1)
+func (d *ScopedResourceSelectorRequirementDie) Operator() *ScopeSelectorOperatorValue {
+	v := new(ScopeSelectorOperatorValue)
+	diefields.LocateField(&v.ValueBase, d, &scopedResourceSelectorRequirementFields, 1)
+	return v
 }
 
 // values is an array of string values. If the operator is In or NotIn,
@@ -32221,14 +34421,18 @@ func (d *ScopedResourceSelectorRequirementDie) Values() *diefields.StringItems {
 }
 
 // scopeName is the name of the scope that the selector applies to.
-func (d *ScopedResourceSelectorRequirementDieMut) ScopeName() diefields.ValueMut[ResourceQuotaScope] {
-	return diefields.ValueMutOf[ResourceQuotaScope](d, &scopedResourceSelectorRequirementFields, 0)
+func (d *ScopedResourceSelectorRequirementDieMut) ScopeName() *ResourceQuotaScopeValueMut {
+	v := new(ResourceQuotaScopeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scopedResourceSelectorRequirementFields, 0)
+	return v
 }
 
 // operator represents a scope's relationship to a set of values.
 // Valid operators are In, NotIn, Exists, DoesNotExist.
-func (d *ScopedResourceSelectorRequirementDieMut) Operator() diefields.ValueMut[ScopeSelectorOperator] {
-	return diefields.ValueMutOf[ScopeSelectorOperator](d, &scopedResourceSelectorRequirementFields, 1)
+func (d *ScopedResourceSelectorRequirementDieMut) Operator() *ScopeSelectorOperatorValueMut {
+	v := new(ScopeSelectorOperatorValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scopedResourceSelectorRequirementFields, 1)
+	return v
 }
 
 // values is an array of string values. If the operator is In or NotIn,
@@ -32333,16 +34537,20 @@ var seccompProfileFields = diefields.Table{Of: (*SeccompProfile)(nil), Annotated
 // base profile (see oci.baseProfile). Privileged containers cannot use it,
 // whether it is set on the container or inherited from the pod. This is an
 // alpha value and requires enabling the SecurityProfileOCI feature gate.
-func (d *SeccompProfileDie) Type() diefields.Value[SeccompProfileType] {
-	return diefields.ValueOf[SeccompProfileType](d, &seccompProfileFields, 0)
+func (d *SeccompProfileDie) Type() *SeccompProfileTypeValue {
+	v := new(SeccompProfileTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &seccompProfileFields, 0)
+	return v
 }
 
 // localhostProfile indicates a profile defined in a file on the node should be used.
 // The profile must be preconfigured on the node to work.
 // Must be a descending path, relative to the kubelet's configured seccomp profile location.
 // Must be set if type is "Localhost". Must NOT be set for any other type.
-func (d *SeccompProfileDie) LocalhostProfile() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &seccompProfileFields, 1)
+func (d *SeccompProfileDie) LocalhostProfile() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &seccompProfileFields, 1)
+	return v
 }
 
 // oci specifies a seccomp profile stored as an artifact in an OCI registry.
@@ -32364,16 +34572,20 @@ func (d *SeccompProfileDie) OCI() *SecurityProfileOCIDie {
 // base profile (see oci.baseProfile). Privileged containers cannot use it,
 // whether it is set on the container or inherited from the pod. This is an
 // alpha value and requires enabling the SecurityProfileOCI feature gate.
-func (d *SeccompProfileDieMut) Type() diefields.ValueMut[SeccompProfileType] {
-	return diefields.ValueMutOf[SeccompProfileType](d, &seccompProfileFields, 0)
+func (d *SeccompProfileDieMut) Type() *SeccompProfileTypeValueMut {
+	v := new(SeccompProfileTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &seccompProfileFields, 0)
+	return v
 }
 
 // localhostProfile indicates a profile defined in a file on the node should be used.
 // The profile must be preconfigured on the node to work.
 // Must be a descending path, relative to the kubelet's configured seccomp profile location.
 // Must be set if type is "Localhost". Must NOT be set for any other type.
-func (d *SeccompProfileDieMut) LocalhostProfile() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &seccompProfileFields, 1)
+func (d *SeccompProfileDieMut) LocalhostProfile() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &seccompProfileFields, 1)
+	return v
 }
 
 // oci specifies a seccomp profile stored as an artifact in an OCI registry.
@@ -32600,16 +34812,20 @@ var secretFields = diefields.Table{Of: (*Secret)(nil), Annotated: &annotated, Fi
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SecretDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &secretFields, 0)
+func (d *SecretDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &secretFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SecretDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &secretFields, 1)
+func (d *SecretDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &secretFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -32622,8 +34838,10 @@ func (d *SecretDie) Metadata() *diemetav1.ObjectMetaDie {
 // be updated (only object metadata can be modified).
 // If not set to true, the field can be modified at any time.
 // Defaulted to nil.
-func (d *SecretDie) Immutable() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &secretFields, 3)
+func (d *SecretDie) Immutable() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &secretFields, 3)
+	return v
 }
 
 // data contains the secret data. Each key must consist of alphanumeric
@@ -32644,8 +34862,10 @@ func (d *SecretDie) StringData() *diefields.Map[string, string] {
 
 // type is used to facilitate programmatic handling of secret data.
 // More info: https://kubernetes.io/docs/concepts/configuration/secret/#secret-types
-func (d *SecretDie) Type() diefields.Value[SecretType] {
-	return diefields.ValueOf[SecretType](d, &secretFields, 6)
+func (d *SecretDie) Type() *SecretTypeValue {
+	v := new(SecretTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &secretFields, 6)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -32653,16 +34873,20 @@ func (d *SecretDie) Type() diefields.Value[SecretType] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SecretDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &secretFields, 0)
+func (d *SecretDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &secretFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SecretDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &secretFields, 1)
+func (d *SecretDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &secretFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -32675,8 +34899,10 @@ func (d *SecretDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // be updated (only object metadata can be modified).
 // If not set to true, the field can be modified at any time.
 // Defaulted to nil.
-func (d *SecretDieMut) Immutable() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &secretFields, 3)
+func (d *SecretDieMut) Immutable() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &secretFields, 3)
+	return v
 }
 
 // data contains the secret data. Each key must consist of alphanumeric
@@ -32697,8 +34923,10 @@ func (d *SecretDieMut) StringData() *diefields.MapMut[string, string] {
 
 // type is used to facilitate programmatic handling of secret data.
 // More info: https://kubernetes.io/docs/concepts/configuration/secret/#secret-types
-func (d *SecretDieMut) Type() diefields.ValueMut[SecretType] {
-	return diefields.ValueMutOf[SecretType](d, &secretFields, 6)
+func (d *SecretDieMut) Type() *SecretTypeValueMut {
+	v := new(SecretTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &secretFields, 6)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -32794,13 +35022,17 @@ var secretEnvSourceFields = diefields.Table{Of: (*SecretEnvSource)(nil), Annotat
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *SecretEnvSourceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &secretEnvSourceFields, 0)
+func (d *SecretEnvSourceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &secretEnvSourceFields, 0)
+	return v
 }
 
 // optional specifies whether the Secret must be defined
-func (d *SecretEnvSourceDie) Optional() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &secretEnvSourceFields, 1)
+func (d *SecretEnvSourceDie) Optional() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &secretEnvSourceFields, 1)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -32815,13 +35047,17 @@ func (d *SecretEnvSourceDie) LocalObjectReference() *LocalObjectReferenceDie {
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *SecretEnvSourceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &secretEnvSourceFields, 0)
+func (d *SecretEnvSourceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &secretEnvSourceFields, 0)
+	return v
 }
 
 // optional specifies whether the Secret must be defined
-func (d *SecretEnvSourceDieMut) Optional() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &secretEnvSourceFields, 1)
+func (d *SecretEnvSourceDieMut) Optional() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &secretEnvSourceFields, 1)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -32920,18 +35156,24 @@ var secretKeySelectorFields = diefields.Table{Of: (*SecretKeySelector)(nil), Ann
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *SecretKeySelectorDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &secretKeySelectorFields, 0)
+func (d *SecretKeySelectorDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &secretKeySelectorFields, 0)
+	return v
 }
 
 // key is the key of the secret to select from.  Must be a valid secret key.
-func (d *SecretKeySelectorDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &secretKeySelectorFields, 1)
+func (d *SecretKeySelectorDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &secretKeySelectorFields, 1)
+	return v
 }
 
 // optional specifies whether the Secret or its key must be defined
-func (d *SecretKeySelectorDie) Optional() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &secretKeySelectorFields, 2)
+func (d *SecretKeySelectorDie) Optional() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &secretKeySelectorFields, 2)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -32946,18 +35188,24 @@ func (d *SecretKeySelectorDie) LocalObjectReference() *LocalObjectReferenceDie {
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *SecretKeySelectorDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &secretKeySelectorFields, 0)
+func (d *SecretKeySelectorDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &secretKeySelectorFields, 0)
+	return v
 }
 
 // key is the key of the secret to select from.  Must be a valid secret key.
-func (d *SecretKeySelectorDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &secretKeySelectorFields, 1)
+func (d *SecretKeySelectorDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &secretKeySelectorFields, 1)
+	return v
 }
 
 // optional specifies whether the Secret or its key must be defined
-func (d *SecretKeySelectorDieMut) Optional() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &secretKeySelectorFields, 2)
+func (d *SecretKeySelectorDieMut) Optional() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &secretKeySelectorFields, 2)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -33083,8 +35331,10 @@ var secretProjectionFields = diefields.Table{Of: (*SecretProjection)(nil), Annot
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *SecretProjectionDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &secretProjectionFields, 0)
+func (d *SecretProjectionDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &secretProjectionFields, 0)
+	return v
 }
 
 // items if unspecified, each key-value pair in the Data field of the referenced
@@ -33099,8 +35349,10 @@ func (d *SecretProjectionDie) Items() *KeyToPathItems {
 }
 
 // optional field specify whether the Secret or its key must be defined
-func (d *SecretProjectionDie) Optional() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &secretProjectionFields, 2)
+func (d *SecretProjectionDie) Optional() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &secretProjectionFields, 2)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -33114,8 +35366,10 @@ func (d *SecretProjectionDie) LocalObjectReference() *LocalObjectReferenceDie {
 // almost certainly wrong.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 // TODO: Drop `kubebuilder:default` when controller-gen doesn't need it https://github.com/kubernetes-sigs/kubebuilder/issues/3896.
-func (d *SecretProjectionDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &secretProjectionFields, 0)
+func (d *SecretProjectionDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &secretProjectionFields, 0)
+	return v
 }
 
 // items if unspecified, each key-value pair in the Data field of the referenced
@@ -33130,8 +35384,10 @@ func (d *SecretProjectionDieMut) Items() *KeyToPathItemsMut {
 }
 
 // optional field specify whether the Secret or its key must be defined
-func (d *SecretProjectionDieMut) Optional() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &secretProjectionFields, 2)
+func (d *SecretProjectionDieMut) Optional() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &secretProjectionFields, 2)
+	return v
 }
 
 // LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
@@ -33223,23 +35479,31 @@ var secretReferenceFields = diefields.Table{Of: (*SecretReference)(nil), Annotat
 }}
 
 // name is unique within a namespace to reference a secret resource.
-func (d *SecretReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &secretReferenceFields, 0)
+func (d *SecretReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &secretReferenceFields, 0)
+	return v
 }
 
 // namespace defines the space within which the secret name must be unique.
-func (d *SecretReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &secretReferenceFields, 1)
+func (d *SecretReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &secretReferenceFields, 1)
+	return v
 }
 
 // name is unique within a namespace to reference a secret resource.
-func (d *SecretReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &secretReferenceFields, 0)
+func (d *SecretReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &secretReferenceFields, 0)
+	return v
 }
 
 // namespace defines the space within which the secret name must be unique.
-func (d *SecretReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &secretReferenceFields, 1)
+func (d *SecretReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &secretReferenceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -33337,8 +35601,10 @@ var secretVolumeSourceFields = diefields.Table{Of: (*SecretVolumeSource)(nil), A
 
 // secretName is the name of the secret in the pod's namespace to use.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#secret
-func (d *SecretVolumeSourceDie) SecretName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &secretVolumeSourceFields, 0)
+func (d *SecretVolumeSourceDie) SecretName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &secretVolumeSourceFields, 0)
+	return v
 }
 
 // items If unspecified, each key-value pair in the Data field of the referenced
@@ -33359,26 +35625,34 @@ func (d *SecretVolumeSourceDie) Items() *KeyToPathItems {
 // Directories within the path are not affected by this setting.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *SecretVolumeSourceDie) DefaultMode() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &secretVolumeSourceFields, 2)
+func (d *SecretVolumeSourceDie) DefaultMode() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &secretVolumeSourceFields, 2)
+	return v
 }
 
 // optional field specify whether the Secret or its keys must be defined
-func (d *SecretVolumeSourceDie) Optional() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &secretVolumeSourceFields, 3)
+func (d *SecretVolumeSourceDie) Optional() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &secretVolumeSourceFields, 3)
+	return v
 }
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *SecretVolumeSourceDie) DefaultUser() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &secretVolumeSourceFields, 4)
+func (d *SecretVolumeSourceDie) DefaultUser() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &secretVolumeSourceFields, 4)
+	return v
 }
 
 // secretName is the name of the secret in the pod's namespace to use.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#secret
-func (d *SecretVolumeSourceDieMut) SecretName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &secretVolumeSourceFields, 0)
+func (d *SecretVolumeSourceDieMut) SecretName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &secretVolumeSourceFields, 0)
+	return v
 }
 
 // items If unspecified, each key-value pair in the Data field of the referenced
@@ -33399,20 +35673,26 @@ func (d *SecretVolumeSourceDieMut) Items() *KeyToPathItemsMut {
 // Directories within the path are not affected by this setting.
 // This might be in conflict with other options that affect the file
 // mode, like fsGroup, and the result can be other mode bits set.
-func (d *SecretVolumeSourceDieMut) DefaultMode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &secretVolumeSourceFields, 2)
+func (d *SecretVolumeSourceDieMut) DefaultMode() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &secretVolumeSourceFields, 2)
+	return v
 }
 
 // optional field specify whether the Secret or its keys must be defined
-func (d *SecretVolumeSourceDieMut) Optional() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &secretVolumeSourceFields, 3)
+func (d *SecretVolumeSourceDieMut) Optional() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &secretVolumeSourceFields, 3)
+	return v
 }
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *SecretVolumeSourceDieMut) DefaultUser() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &secretVolumeSourceFields, 4)
+func (d *SecretVolumeSourceDieMut) DefaultUser() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &secretVolumeSourceFields, 4)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -33521,8 +35801,10 @@ func (d *SecurityContextDie) Capabilities() *CapabilitiesDie {
 // Processes in privileged containers are essentially equivalent to root on the host.
 // Defaults to false.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDie) Privileged() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &securityContextFields, 1)
+func (d *SecurityContextDie) Privileged() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 1)
+	return v
 }
 
 // seLinuxOptions is the SELinux context to be applied to the container.
@@ -33547,8 +35829,10 @@ func (d *SecurityContextDie) WindowsOptions() *WindowsSecurityContextOptionsDie 
 // May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDie) RunAsUser() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &securityContextFields, 4)
+func (d *SecurityContextDie) RunAsUser() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 4)
+	return v
 }
 
 // runAsGroup is the GID to run the entrypoint of the container process.
@@ -33556,8 +35840,10 @@ func (d *SecurityContextDie) RunAsUser() diefields.Optional[int64] {
 // May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDie) RunAsGroup() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &securityContextFields, 5)
+func (d *SecurityContextDie) RunAsGroup() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 5)
+	return v
 }
 
 // runAsNonRoot indicates that the container must run as a non-root user.
@@ -33566,15 +35852,19 @@ func (d *SecurityContextDie) RunAsGroup() diefields.Optional[int64] {
 // If unset or false, no such validation will be performed.
 // May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
-func (d *SecurityContextDie) RunAsNonRoot() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &securityContextFields, 6)
+func (d *SecurityContextDie) RunAsNonRoot() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 6)
+	return v
 }
 
 // readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 // Default is false.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDie) ReadOnlyRootFilesystem() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &securityContextFields, 7)
+func (d *SecurityContextDie) ReadOnlyRootFilesystem() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 7)
+	return v
 }
 
 // allowPrivilegeEscalation controls whether a process can gain more
@@ -33584,16 +35874,20 @@ func (d *SecurityContextDie) ReadOnlyRootFilesystem() diefields.Optional[bool] {
 // 1) run as Privileged
 // 2) has CAP_SYS_ADMIN
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDie) AllowPrivilegeEscalation() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &securityContextFields, 8)
+func (d *SecurityContextDie) AllowPrivilegeEscalation() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 8)
+	return v
 }
 
 // procMount denotes the type of proc mount to use for the containers.
 // The default value is Default which uses the container runtime defaults for
 // readonly paths and masked paths.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDie) ProcMount() diefields.Optional[ProcMountType] {
-	return diefields.OptionalOf[ProcMountType](d, &securityContextFields, 9)
+func (d *SecurityContextDie) ProcMount() *ProcMountTypeOptional {
+	v := new(ProcMountTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 9)
+	return v
 }
 
 // seccompProfile is the seccomp options to use by this container. If seccomp options are
@@ -33631,8 +35925,10 @@ func (d *SecurityContextDieMut) Capabilities() *CapabilitiesDieMut {
 // Processes in privileged containers are essentially equivalent to root on the host.
 // Defaults to false.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDieMut) Privileged() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &securityContextFields, 1)
+func (d *SecurityContextDieMut) Privileged() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 1)
+	return v
 }
 
 // seLinuxOptions is the SELinux context to be applied to the container.
@@ -33657,8 +35953,10 @@ func (d *SecurityContextDieMut) WindowsOptions() *WindowsSecurityContextOptionsD
 // May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDieMut) RunAsUser() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &securityContextFields, 4)
+func (d *SecurityContextDieMut) RunAsUser() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 4)
+	return v
 }
 
 // runAsGroup is the GID to run the entrypoint of the container process.
@@ -33666,8 +35964,10 @@ func (d *SecurityContextDieMut) RunAsUser() diefields.OptionalMut[int64] {
 // May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDieMut) RunAsGroup() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &securityContextFields, 5)
+func (d *SecurityContextDieMut) RunAsGroup() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 5)
+	return v
 }
 
 // runAsNonRoot indicates that the container must run as a non-root user.
@@ -33676,15 +35976,19 @@ func (d *SecurityContextDieMut) RunAsGroup() diefields.OptionalMut[int64] {
 // If unset or false, no such validation will be performed.
 // May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
-func (d *SecurityContextDieMut) RunAsNonRoot() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &securityContextFields, 6)
+func (d *SecurityContextDieMut) RunAsNonRoot() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 6)
+	return v
 }
 
 // readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 // Default is false.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDieMut) ReadOnlyRootFilesystem() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &securityContextFields, 7)
+func (d *SecurityContextDieMut) ReadOnlyRootFilesystem() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 7)
+	return v
 }
 
 // allowPrivilegeEscalation controls whether a process can gain more
@@ -33694,16 +35998,20 @@ func (d *SecurityContextDieMut) ReadOnlyRootFilesystem() diefields.OptionalMut[b
 // 1) run as Privileged
 // 2) has CAP_SYS_ADMIN
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDieMut) AllowPrivilegeEscalation() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &securityContextFields, 8)
+func (d *SecurityContextDieMut) AllowPrivilegeEscalation() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 8)
+	return v
 }
 
 // procMount denotes the type of proc mount to use for the containers.
 // The default value is Default which uses the container runtime defaults for
 // readonly paths and masked paths.
 // Note that this field cannot be set when spec.os.name is windows.
-func (d *SecurityContextDieMut) ProcMount() diefields.OptionalMut[ProcMountType] {
-	return diefields.OptionalMutOf[ProcMountType](d, &securityContextFields, 9)
+func (d *SecurityContextDieMut) ProcMount() *ProcMountTypeOptionalMut {
+	v := new(ProcMountTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &securityContextFields, 9)
+	return v
 }
 
 // seccompProfile is the seccomp options to use by this container. If seccomp options are
@@ -33825,8 +36133,10 @@ var securityProfileOCIFields = diefields.Table{Of: (*SecurityProfileOCI)(nil), A
 // The maximum length is 1024 characters.
 // Pull secrets are assembled in the same way as for the container image by
 // looking up node credentials, service account image pull secrets, and pod spec image pull secrets.
-func (d *SecurityProfileOCIDie) Ref() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &securityProfileOCIFields, 0)
+func (d *SecurityProfileOCIDie) Ref() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &securityProfileOCIFields, 0)
+	return v
 }
 
 // baseProfile optionally specifies the base profile that the container
@@ -33845,8 +36155,10 @@ func (d *SecurityProfileOCIDie) BaseProfile() *SecurityProfileOCIBaseDie {
 // The maximum length is 1024 characters.
 // Pull secrets are assembled in the same way as for the container image by
 // looking up node credentials, service account image pull secrets, and pod spec image pull secrets.
-func (d *SecurityProfileOCIDieMut) Ref() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &securityProfileOCIFields, 0)
+func (d *SecurityProfileOCIDieMut) Ref() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &securityProfileOCIFields, 0)
+	return v
 }
 
 // baseProfile optionally specifies the base profile that the container
@@ -33952,8 +36264,10 @@ var securityProfileOCIBaseFields = diefields.Table{Of: (*SecurityProfileOCIBase)
 //
 // Localhost - a profile defined in a file on the node should be used.
 // RuntimeDefault - the container runtime default profile should be used.
-func (d *SecurityProfileOCIBaseDie) Type() diefields.Value[SecurityProfileOCIBaseType] {
-	return diefields.ValueOf[SecurityProfileOCIBaseType](d, &securityProfileOCIBaseFields, 0)
+func (d *SecurityProfileOCIBaseDie) Type() *SecurityProfileOCIBaseTypeValue {
+	v := new(SecurityProfileOCIBaseTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &securityProfileOCIBaseFields, 0)
+	return v
 }
 
 // localhostProfile indicates a base profile defined in a file on the node
@@ -33961,8 +36275,10 @@ func (d *SecurityProfileOCIBaseDie) Type() diefields.Value[SecurityProfileOCIBas
 // Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
 // of at most 4096 characters.
 // Must be set if type is "Localhost". Must NOT be set for any other type.
-func (d *SecurityProfileOCIBaseDie) LocalhostProfile() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &securityProfileOCIBaseFields, 1)
+func (d *SecurityProfileOCIBaseDie) LocalhostProfile() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &securityProfileOCIBaseFields, 1)
+	return v
 }
 
 // type indicates which kind of base profile will be applied.
@@ -33970,8 +36286,10 @@ func (d *SecurityProfileOCIBaseDie) LocalhostProfile() diefields.Optional[string
 //
 // Localhost - a profile defined in a file on the node should be used.
 // RuntimeDefault - the container runtime default profile should be used.
-func (d *SecurityProfileOCIBaseDieMut) Type() diefields.ValueMut[SecurityProfileOCIBaseType] {
-	return diefields.ValueMutOf[SecurityProfileOCIBaseType](d, &securityProfileOCIBaseFields, 0)
+func (d *SecurityProfileOCIBaseDieMut) Type() *SecurityProfileOCIBaseTypeValueMut {
+	v := new(SecurityProfileOCIBaseTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &securityProfileOCIBaseFields, 0)
+	return v
 }
 
 // localhostProfile indicates a base profile defined in a file on the node
@@ -33979,8 +36297,10 @@ func (d *SecurityProfileOCIBaseDieMut) Type() diefields.ValueMut[SecurityProfile
 // Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
 // of at most 4096 characters.
 // Must be set if type is "Localhost". Must NOT be set for any other type.
-func (d *SecurityProfileOCIBaseDieMut) LocalhostProfile() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &securityProfileOCIBaseFields, 1)
+func (d *SecurityProfileOCIBaseDieMut) LocalhostProfile() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &securityProfileOCIBaseFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -34087,16 +36407,20 @@ var serializedReferenceFields = diefields.Table{Of: (*SerializedReference)(nil),
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SerializedReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serializedReferenceFields, 0)
+func (d *SerializedReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serializedReferenceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SerializedReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serializedReferenceFields, 1)
+func (d *SerializedReferenceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serializedReferenceFields, 1)
+	return v
 }
 
 // reference is the reference to an object in the system.
@@ -34109,16 +36433,20 @@ func (d *SerializedReferenceDie) Reference() *ObjectReferenceDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SerializedReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serializedReferenceFields, 0)
+func (d *SerializedReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serializedReferenceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SerializedReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serializedReferenceFields, 1)
+func (d *SerializedReferenceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serializedReferenceFields, 1)
+	return v
 }
 
 // reference is the reference to an object in the system.
@@ -34344,16 +36672,20 @@ var serviceFields = diefields.Table{Of: (*Service)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceFields, 0)
+func (d *ServiceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceFields, 1)
+func (d *ServiceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -34381,16 +36713,20 @@ func (d *ServiceDie) Status() *ServiceStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceFields, 0)
+func (d *ServiceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceFields, 1)
+func (d *ServiceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -34645,16 +36981,20 @@ var serviceAccountFields = diefields.Table{Of: (*ServiceAccount)(nil), Annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceAccountDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceAccountFields, 0)
+func (d *ServiceAccountDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceAccountDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceAccountFields, 1)
+func (d *ServiceAccountDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -34684,8 +37024,10 @@ func (d *ServiceAccountDie) ImagePullSecrets() *LocalObjectReferenceItems {
 
 // automountServiceAccountToken indicates whether pods running as this service account should have an API token automatically mounted.
 // Can be overridden at the pod level.
-func (d *ServiceAccountDie) AutomountServiceAccountToken() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &serviceAccountFields, 5)
+func (d *ServiceAccountDie) AutomountServiceAccountToken() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountFields, 5)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -34693,16 +37035,20 @@ func (d *ServiceAccountDie) AutomountServiceAccountToken() diefields.Optional[bo
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceAccountDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceAccountFields, 0)
+func (d *ServiceAccountDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceAccountDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceAccountFields, 1)
+func (d *ServiceAccountDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -34732,8 +37078,10 @@ func (d *ServiceAccountDieMut) ImagePullSecrets() *LocalObjectReferenceItemsMut 
 
 // automountServiceAccountToken indicates whether pods running as this service account should have an API token automatically mounted.
 // Can be overridden at the pod level.
-func (d *ServiceAccountDieMut) AutomountServiceAccountToken() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &serviceAccountFields, 5)
+func (d *ServiceAccountDieMut) AutomountServiceAccountToken() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountFields, 5)
+	return v
 }
 
 // ServiceAccountList is a list of ServiceAccount objects
@@ -34859,8 +37207,10 @@ var serviceAccountTokenProjectionFields = diefields.Table{Of: (*ServiceAccountTo
 // must identify itself with an identifier specified in the audience of the
 // token, and otherwise should reject the token. The audience defaults to the
 // identifier of the apiserver.
-func (d *ServiceAccountTokenProjectionDie) Audience() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceAccountTokenProjectionFields, 0)
+func (d *ServiceAccountTokenProjectionDie) Audience() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountTokenProjectionFields, 0)
+	return v
 }
 
 // expirationSeconds is the requested duration of validity of the service
@@ -34869,29 +37219,37 @@ func (d *ServiceAccountTokenProjectionDie) Audience() diefields.Value[string] {
 // start trying to rotate the token if the token is older than 80 percent of
 // its time to live or if the token is older than 24 hours.Defaults to 1 hour
 // and must be at least 10 minutes.
-func (d *ServiceAccountTokenProjectionDie) ExpirationSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &serviceAccountTokenProjectionFields, 1)
+func (d *ServiceAccountTokenProjectionDie) ExpirationSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountTokenProjectionFields, 1)
+	return v
 }
 
 // path is the path relative to the mount point of the file to project the
 // token into.
-func (d *ServiceAccountTokenProjectionDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceAccountTokenProjectionFields, 2)
+func (d *ServiceAccountTokenProjectionDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountTokenProjectionFields, 2)
+	return v
 }
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *ServiceAccountTokenProjectionDie) User() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &serviceAccountTokenProjectionFields, 3)
+func (d *ServiceAccountTokenProjectionDie) User() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountTokenProjectionFields, 3)
+	return v
 }
 
 // audience is the intended audience of the token. A recipient of a token
 // must identify itself with an identifier specified in the audience of the
 // token, and otherwise should reject the token. The audience defaults to the
 // identifier of the apiserver.
-func (d *ServiceAccountTokenProjectionDieMut) Audience() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceAccountTokenProjectionFields, 0)
+func (d *ServiceAccountTokenProjectionDieMut) Audience() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountTokenProjectionFields, 0)
+	return v
 }
 
 // expirationSeconds is the requested duration of validity of the service
@@ -34900,21 +37258,27 @@ func (d *ServiceAccountTokenProjectionDieMut) Audience() diefields.ValueMut[stri
 // start trying to rotate the token if the token is older than 80 percent of
 // its time to live or if the token is older than 24 hours.Defaults to 1 hour
 // and must be at least 10 minutes.
-func (d *ServiceAccountTokenProjectionDieMut) ExpirationSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &serviceAccountTokenProjectionFields, 1)
+func (d *ServiceAccountTokenProjectionDieMut) ExpirationSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountTokenProjectionFields, 1)
+	return v
 }
 
 // path is the path relative to the mount point of the file to project the
 // token into.
-func (d *ServiceAccountTokenProjectionDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceAccountTokenProjectionFields, 2)
+func (d *ServiceAccountTokenProjectionDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountTokenProjectionFields, 2)
+	return v
 }
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
 // (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
-func (d *ServiceAccountTokenProjectionDieMut) User() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &serviceAccountTokenProjectionFields, 3)
+func (d *ServiceAccountTokenProjectionDieMut) User() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountTokenProjectionFields, 3)
+	return v
 }
 
 // ServiceList holds a list of services.
@@ -35030,14 +37394,18 @@ var servicePortFields = diefields.Table{Of: (*ServicePort)(nil), Annotated: &ann
 // the endpoints for a Service, this must match the 'name' field in the
 // EndpointPort.
 // Optional if only one ServicePort is defined on this service.
-func (d *ServicePortDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &servicePortFields, 0)
+func (d *ServicePortDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 0)
+	return v
 }
 
 // protocol is the IP protocol for this port. Supports "TCP", "UDP", and "SCTP".
 // Default is TCP.
-func (d *ServicePortDie) Protocol() diefields.Value[Protocol] {
-	return diefields.ValueOf[Protocol](d, &servicePortFields, 1)
+func (d *ServicePortDie) Protocol() *ProtocolValue {
+	v := new(ProtocolValue)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 1)
+	return v
 }
 
 // appProtocol is the application protocol for this port.
@@ -35055,13 +37423,17 @@ func (d *ServicePortDie) Protocol() diefields.Value[Protocol] {
 //
 // * Other protocols should use implementation-defined prefixed names such as
 // mycompany.com/my-custom-protocol.
-func (d *ServicePortDie) AppProtocol() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &servicePortFields, 2)
+func (d *ServicePortDie) AppProtocol() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 2)
+	return v
 }
 
 // port is the port that will be exposed by this service.
-func (d *ServicePortDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &servicePortFields, 3)
+func (d *ServicePortDie) Port() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 3)
+	return v
 }
 
 // targetPort is the number or name of the port to access on the pods targeted by the service.
@@ -35072,8 +37444,10 @@ func (d *ServicePortDie) Port() diefields.Value[int32] {
 // This field is ignored for services with clusterIP=None, and should be
 // omitted or set equal to the 'port' field.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#defining-a-service
-func (d *ServicePortDie) TargetPort() diefields.Value[intstr.IntOrString] {
-	return diefields.ValueOf[intstr.IntOrString](d, &servicePortFields, 4)
+func (d *ServicePortDie) TargetPort() *diefields.IntOrStringValue {
+	v := new(diefields.IntOrStringValue)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 4)
+	return v
 }
 
 // nodePort is the port on each node on which this service is exposed when type is
@@ -35085,8 +37459,10 @@ func (d *ServicePortDie) TargetPort() diefields.Value[intstr.IntOrString] {
 // wiped when updating a Service to no longer need it (e.g. changing type
 // from NodePort to ClusterIP).
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport
-func (d *ServicePortDie) NodePort() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &servicePortFields, 5)
+func (d *ServicePortDie) NodePort() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 5)
+	return v
 }
 
 // name is the name of this port within the service. This must be a DNS_LABEL.
@@ -35094,14 +37470,18 @@ func (d *ServicePortDie) NodePort() diefields.Value[int32] {
 // the endpoints for a Service, this must match the 'name' field in the
 // EndpointPort.
 // Optional if only one ServicePort is defined on this service.
-func (d *ServicePortDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &servicePortFields, 0)
+func (d *ServicePortDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 0)
+	return v
 }
 
 // protocol is the IP protocol for this port. Supports "TCP", "UDP", and "SCTP".
 // Default is TCP.
-func (d *ServicePortDieMut) Protocol() diefields.ValueMut[Protocol] {
-	return diefields.ValueMutOf[Protocol](d, &servicePortFields, 1)
+func (d *ServicePortDieMut) Protocol() *ProtocolValueMut {
+	v := new(ProtocolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 1)
+	return v
 }
 
 // appProtocol is the application protocol for this port.
@@ -35119,13 +37499,17 @@ func (d *ServicePortDieMut) Protocol() diefields.ValueMut[Protocol] {
 //
 // * Other protocols should use implementation-defined prefixed names such as
 // mycompany.com/my-custom-protocol.
-func (d *ServicePortDieMut) AppProtocol() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &servicePortFields, 2)
+func (d *ServicePortDieMut) AppProtocol() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 2)
+	return v
 }
 
 // port is the port that will be exposed by this service.
-func (d *ServicePortDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &servicePortFields, 3)
+func (d *ServicePortDieMut) Port() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 3)
+	return v
 }
 
 // targetPort is the number or name of the port to access on the pods targeted by the service.
@@ -35136,8 +37520,10 @@ func (d *ServicePortDieMut) Port() diefields.ValueMut[int32] {
 // This field is ignored for services with clusterIP=None, and should be
 // omitted or set equal to the 'port' field.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#defining-a-service
-func (d *ServicePortDieMut) TargetPort() diefields.ValueMut[intstr.IntOrString] {
-	return diefields.ValueMutOf[intstr.IntOrString](d, &servicePortFields, 4)
+func (d *ServicePortDieMut) TargetPort() *diefields.IntOrStringValueMut {
+	v := new(diefields.IntOrStringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 4)
+	return v
 }
 
 // nodePort is the port on each node on which this service is exposed when type is
@@ -35149,8 +37535,10 @@ func (d *ServicePortDieMut) TargetPort() diefields.ValueMut[intstr.IntOrString] 
 // wiped when updating a Service to no longer need it (e.g. changing type
 // from NodePort to ClusterIP).
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport
-func (d *ServicePortDieMut) NodePort() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &servicePortFields, 5)
+func (d *ServicePortDieMut) NodePort() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &servicePortFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -35257,16 +37645,20 @@ var serviceProxyOptionsFields = diefields.Table{Of: (*ServiceProxyOptions)(nil),
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceProxyOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceProxyOptionsFields, 0)
+func (d *ServiceProxyOptionsDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceProxyOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceProxyOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceProxyOptionsFields, 1)
+func (d *ServiceProxyOptionsDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceProxyOptionsFields, 1)
+	return v
 }
 
 // path is the part of URLs that include service endpoints, suffixes,
@@ -35274,8 +37666,10 @@ func (d *ServiceProxyOptionsDie) APIVersion() diefields.Value[string] {
 // For example, the whole request URL is
 // http://localhost/api/v1/namespaces/kube-system/services/elasticsearch-logging/_search?q=user:kimchy.
 // Path is _search?q=user:kimchy.
-func (d *ServiceProxyOptionsDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceProxyOptionsFields, 2)
+func (d *ServiceProxyOptionsDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceProxyOptionsFields, 2)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -35283,16 +37677,20 @@ func (d *ServiceProxyOptionsDie) Path() diefields.Value[string] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceProxyOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceProxyOptionsFields, 0)
+func (d *ServiceProxyOptionsDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceProxyOptionsFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceProxyOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceProxyOptionsFields, 1)
+func (d *ServiceProxyOptionsDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceProxyOptionsFields, 1)
+	return v
 }
 
 // path is the part of URLs that include service endpoints, suffixes,
@@ -35300,8 +37698,10 @@ func (d *ServiceProxyOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 // For example, the whole request URL is
 // http://localhost/api/v1/namespaces/kube-system/services/elasticsearch-logging/_search?q=user:kimchy.
 // Path is _search?q=user:kimchy.
-func (d *ServiceProxyOptionsDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceProxyOptionsFields, 2)
+func (d *ServiceProxyOptionsDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceProxyOptionsFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -35416,8 +37816,10 @@ func (d *ServiceSpecDie) Ports() *ServicePortListMap {
 // modify. Only applies to types ClusterIP, NodePort, and LoadBalancer.
 // Ignored if type is ExternalName.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/
-func (d *ServiceSpecDie) Selector() diefields.Value[map[string]string] {
-	return diefields.ValueOf[map[string]string](d, &serviceSpecFields, 1)
+func (d *ServiceSpecDie) Selector() *diefields.StringMapValue {
+	v := new(diefields.StringMapValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 1)
+	return v
 }
 
 // clusterIP is the IP address of the service and is usually assigned
@@ -35435,8 +37837,10 @@ func (d *ServiceSpecDie) Selector() diefields.Value[map[string]string] {
 // when creating a Service of type ExternalName, creation will fail. This
 // field will be wiped when updating a Service to type ExternalName.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#virtual-ips-and-service-proxies
-func (d *ServiceSpecDie) ClusterIP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceSpecFields, 2)
+func (d *ServiceSpecDie) ClusterIP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 2)
+	return v
 }
 
 // clusterIPs is a list of IP addresses assigned to this service, and are
@@ -35482,8 +37886,10 @@ func (d *ServiceSpecDie) ClusterIPs() *diefields.StringItems {
 // "ExternalName" aliases this service to the specified externalName.
 // Several other fields do not apply to ExternalName services.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
-func (d *ServiceSpecDie) Type() diefields.Value[ServiceType] {
-	return diefields.ValueOf[ServiceType](d, &serviceSpecFields, 4)
+func (d *ServiceSpecDie) Type() *ServiceTypeValue {
+	v := new(ServiceTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 4)
+	return v
 }
 
 // externalIPs is a list of IP addresses for which nodes in the cluster
@@ -35500,8 +37906,10 @@ func (d *ServiceSpecDie) ExternalIPs() *diefields.StringItems {
 // Must be ClientIP or None.
 // Defaults to None.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#virtual-ips-and-service-proxies
-func (d *ServiceSpecDie) SessionAffinity() diefields.Value[ServiceAffinity] {
-	return diefields.ValueOf[ServiceAffinity](d, &serviceSpecFields, 6)
+func (d *ServiceSpecDie) SessionAffinity() *ServiceAffinityValue {
+	v := new(ServiceAffinityValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 6)
+	return v
 }
 
 // loadBalancerIP only applies to Service Type: LoadBalancer.
@@ -35512,8 +37920,10 @@ func (d *ServiceSpecDie) SessionAffinity() diefields.Value[ServiceAffinity] {
 // Deprecated: This field was under-specified and its meaning varies across implementations.
 // Using it is non-portable and it may not support dual-stack.
 // Users are encouraged to use implementation-specific annotations when available.
-func (d *ServiceSpecDie) LoadBalancerIP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceSpecFields, 7)
+func (d *ServiceSpecDie) LoadBalancerIP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 7)
+	return v
 }
 
 // loadBalancerSourceRanges If specified and supported by the platform, this will restrict traffic through the cloud-provider
@@ -35528,8 +37938,10 @@ func (d *ServiceSpecDie) LoadBalancerSourceRanges() *diefields.StringItems {
 // return as an alias for this service (e.g. a DNS CNAME record). No
 // proxying will be involved.  Must be a lowercase RFC-1123 hostname
 // (https://tools.ietf.org/html/rfc1123) and requires `type` to be "ExternalName".
-func (d *ServiceSpecDie) ExternalName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceSpecFields, 9)
+func (d *ServiceSpecDie) ExternalName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 9)
+	return v
 }
 
 // externalTrafficPolicy describes how nodes distribute service traffic they
@@ -35545,8 +37957,10 @@ func (d *ServiceSpecDie) ExternalName() diefields.Value[string] {
 // within the cluster will always get "Cluster" semantics, but clients sending to
 // a NodePort from within the cluster may need to take traffic policy into account
 // when picking a node.
-func (d *ServiceSpecDie) ExternalTrafficPolicy() diefields.Value[ServiceExternalTrafficPolicy] {
-	return diefields.ValueOf[ServiceExternalTrafficPolicy](d, &serviceSpecFields, 10)
+func (d *ServiceSpecDie) ExternalTrafficPolicy() *ServiceExternalTrafficPolicyValue {
+	v := new(ServiceExternalTrafficPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 10)
+	return v
 }
 
 // healthCheckNodePort specifies the healthcheck nodePort for the service.
@@ -35559,8 +37973,10 @@ func (d *ServiceSpecDie) ExternalTrafficPolicy() diefields.Value[ServiceExternal
 // which does not need it, creation will fail. This field will be wiped
 // when updating a Service to no longer need it (e.g. changing type).
 // This field cannot be updated once set.
-func (d *ServiceSpecDie) HealthCheckNodePort() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &serviceSpecFields, 11)
+func (d *ServiceSpecDie) HealthCheckNodePort() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 11)
+	return v
 }
 
 // publishNotReadyAddresses indicates that any agent which deals with endpoints for this
@@ -35571,8 +37987,10 @@ func (d *ServiceSpecDie) HealthCheckNodePort() diefields.Value[int32] {
 // Services interpret this to mean that all endpoints are considered "ready" even if the
 // Pods themselves are not. Agents which consume only Kubernetes generated endpoints
 // through the Endpoints or EndpointSlice resources can safely assume this behavior.
-func (d *ServiceSpecDie) PublishNotReadyAddresses() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &serviceSpecFields, 12)
+func (d *ServiceSpecDie) PublishNotReadyAddresses() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 12)
+	return v
 }
 
 // sessionAffinityConfig contains the configurations of session affinity.
@@ -35608,8 +38026,10 @@ func (d *ServiceSpecDie) IPFamilies() *IPFamilyItems {
 // (two IP families on dual-stack configured clusters, otherwise fail). The
 // ipFamilies and clusterIPs fields depend on the value of this field. This
 // field will be wiped when updating a service to type ExternalName.
-func (d *ServiceSpecDie) IPFamilyPolicy() diefields.Optional[IPFamilyPolicy] {
-	return diefields.OptionalOf[IPFamilyPolicy](d, &serviceSpecFields, 15)
+func (d *ServiceSpecDie) IPFamilyPolicy() *IPFamilyPolicyOptional {
+	v := new(IPFamilyPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 15)
+	return v
 }
 
 // allocateLoadBalancerNodePorts defines if NodePorts will be automatically
@@ -35619,8 +38039,10 @@ func (d *ServiceSpecDie) IPFamilyPolicy() diefields.Optional[IPFamilyPolicy] {
 // value), those requests will be respected, regardless of this field.
 // This field may only be set for services with type LoadBalancer and will
 // be cleared if the type is changed to any other type.
-func (d *ServiceSpecDie) AllocateLoadBalancerNodePorts() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &serviceSpecFields, 16)
+func (d *ServiceSpecDie) AllocateLoadBalancerNodePorts() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 16)
+	return v
 }
 
 // loadBalancerClass is the class of the load balancer implementation this Service belongs to.
@@ -35633,8 +38055,10 @@ func (d *ServiceSpecDie) AllocateLoadBalancerNodePorts() diefields.Optional[bool
 // implementation (e.g. cloud providers) should ignore Services that set this field.
 // This field can only be set when creating or updating a Service to type 'LoadBalancer'.
 // Once set, it can not be changed. This field will be wiped when a service is updated to a non 'LoadBalancer' type.
-func (d *ServiceSpecDie) LoadBalancerClass() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &serviceSpecFields, 17)
+func (d *ServiceSpecDie) LoadBalancerClass() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 17)
+	return v
 }
 
 // internalTrafficPolicy describes how nodes distribute service traffic they
@@ -35643,8 +38067,10 @@ func (d *ServiceSpecDie) LoadBalancerClass() diefields.Optional[string] {
 // dropping the traffic if there are no local endpoints. The default value,
 // "Cluster", uses the standard behavior of routing to all endpoints evenly
 // (possibly modified by topology and other features).
-func (d *ServiceSpecDie) InternalTrafficPolicy() diefields.Optional[ServiceInternalTrafficPolicy] {
-	return diefields.OptionalOf[ServiceInternalTrafficPolicy](d, &serviceSpecFields, 18)
+func (d *ServiceSpecDie) InternalTrafficPolicy() *ServiceInternalTrafficPolicyOptional {
+	v := new(ServiceInternalTrafficPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 18)
+	return v
 }
 
 // trafficDistribution offers a way to express preferences for how traffic
@@ -35653,8 +38079,10 @@ func (d *ServiceSpecDie) InternalTrafficPolicy() diefields.Optional[ServiceInter
 // field is not set, the implementation will apply its default routing
 // strategy. If set to "PreferClose", implementations should prioritize
 // endpoints that are in the same zone.
-func (d *ServiceSpecDie) TrafficDistribution() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &serviceSpecFields, 19)
+func (d *ServiceSpecDie) TrafficDistribution() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 19)
+	return v
 }
 
 // ports is the list of ports that are exposed by this service.
@@ -35669,8 +38097,10 @@ func (d *ServiceSpecDieMut) Ports() *ServicePortListMapMut {
 // modify. Only applies to types ClusterIP, NodePort, and LoadBalancer.
 // Ignored if type is ExternalName.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/
-func (d *ServiceSpecDieMut) Selector() diefields.ValueMut[map[string]string] {
-	return diefields.ValueMutOf[map[string]string](d, &serviceSpecFields, 1)
+func (d *ServiceSpecDieMut) Selector() *diefields.StringMapValueMut {
+	v := new(diefields.StringMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 1)
+	return v
 }
 
 // clusterIP is the IP address of the service and is usually assigned
@@ -35688,8 +38118,10 @@ func (d *ServiceSpecDieMut) Selector() diefields.ValueMut[map[string]string] {
 // when creating a Service of type ExternalName, creation will fail. This
 // field will be wiped when updating a Service to type ExternalName.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#virtual-ips-and-service-proxies
-func (d *ServiceSpecDieMut) ClusterIP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceSpecFields, 2)
+func (d *ServiceSpecDieMut) ClusterIP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 2)
+	return v
 }
 
 // clusterIPs is a list of IP addresses assigned to this service, and are
@@ -35735,8 +38167,10 @@ func (d *ServiceSpecDieMut) ClusterIPs() *diefields.StringItemsMut {
 // "ExternalName" aliases this service to the specified externalName.
 // Several other fields do not apply to ExternalName services.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
-func (d *ServiceSpecDieMut) Type() diefields.ValueMut[ServiceType] {
-	return diefields.ValueMutOf[ServiceType](d, &serviceSpecFields, 4)
+func (d *ServiceSpecDieMut) Type() *ServiceTypeValueMut {
+	v := new(ServiceTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 4)
+	return v
 }
 
 // externalIPs is a list of IP addresses for which nodes in the cluster
@@ -35753,8 +38187,10 @@ func (d *ServiceSpecDieMut) ExternalIPs() *diefields.StringItemsMut {
 // Must be ClientIP or None.
 // Defaults to None.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#virtual-ips-and-service-proxies
-func (d *ServiceSpecDieMut) SessionAffinity() diefields.ValueMut[ServiceAffinity] {
-	return diefields.ValueMutOf[ServiceAffinity](d, &serviceSpecFields, 6)
+func (d *ServiceSpecDieMut) SessionAffinity() *ServiceAffinityValueMut {
+	v := new(ServiceAffinityValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 6)
+	return v
 }
 
 // loadBalancerIP only applies to Service Type: LoadBalancer.
@@ -35765,8 +38201,10 @@ func (d *ServiceSpecDieMut) SessionAffinity() diefields.ValueMut[ServiceAffinity
 // Deprecated: This field was under-specified and its meaning varies across implementations.
 // Using it is non-portable and it may not support dual-stack.
 // Users are encouraged to use implementation-specific annotations when available.
-func (d *ServiceSpecDieMut) LoadBalancerIP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceSpecFields, 7)
+func (d *ServiceSpecDieMut) LoadBalancerIP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 7)
+	return v
 }
 
 // loadBalancerSourceRanges If specified and supported by the platform, this will restrict traffic through the cloud-provider
@@ -35781,8 +38219,10 @@ func (d *ServiceSpecDieMut) LoadBalancerSourceRanges() *diefields.StringItemsMut
 // return as an alias for this service (e.g. a DNS CNAME record). No
 // proxying will be involved.  Must be a lowercase RFC-1123 hostname
 // (https://tools.ietf.org/html/rfc1123) and requires `type` to be "ExternalName".
-func (d *ServiceSpecDieMut) ExternalName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceSpecFields, 9)
+func (d *ServiceSpecDieMut) ExternalName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 9)
+	return v
 }
 
 // externalTrafficPolicy describes how nodes distribute service traffic they
@@ -35798,8 +38238,10 @@ func (d *ServiceSpecDieMut) ExternalName() diefields.ValueMut[string] {
 // within the cluster will always get "Cluster" semantics, but clients sending to
 // a NodePort from within the cluster may need to take traffic policy into account
 // when picking a node.
-func (d *ServiceSpecDieMut) ExternalTrafficPolicy() diefields.ValueMut[ServiceExternalTrafficPolicy] {
-	return diefields.ValueMutOf[ServiceExternalTrafficPolicy](d, &serviceSpecFields, 10)
+func (d *ServiceSpecDieMut) ExternalTrafficPolicy() *ServiceExternalTrafficPolicyValueMut {
+	v := new(ServiceExternalTrafficPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 10)
+	return v
 }
 
 // healthCheckNodePort specifies the healthcheck nodePort for the service.
@@ -35812,8 +38254,10 @@ func (d *ServiceSpecDieMut) ExternalTrafficPolicy() diefields.ValueMut[ServiceEx
 // which does not need it, creation will fail. This field will be wiped
 // when updating a Service to no longer need it (e.g. changing type).
 // This field cannot be updated once set.
-func (d *ServiceSpecDieMut) HealthCheckNodePort() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &serviceSpecFields, 11)
+func (d *ServiceSpecDieMut) HealthCheckNodePort() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 11)
+	return v
 }
 
 // publishNotReadyAddresses indicates that any agent which deals with endpoints for this
@@ -35824,8 +38268,10 @@ func (d *ServiceSpecDieMut) HealthCheckNodePort() diefields.ValueMut[int32] {
 // Services interpret this to mean that all endpoints are considered "ready" even if the
 // Pods themselves are not. Agents which consume only Kubernetes generated endpoints
 // through the Endpoints or EndpointSlice resources can safely assume this behavior.
-func (d *ServiceSpecDieMut) PublishNotReadyAddresses() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &serviceSpecFields, 12)
+func (d *ServiceSpecDieMut) PublishNotReadyAddresses() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 12)
+	return v
 }
 
 // sessionAffinityConfig contains the configurations of session affinity.
@@ -35861,8 +38307,10 @@ func (d *ServiceSpecDieMut) IPFamilies() *IPFamilyItemsMut {
 // (two IP families on dual-stack configured clusters, otherwise fail). The
 // ipFamilies and clusterIPs fields depend on the value of this field. This
 // field will be wiped when updating a service to type ExternalName.
-func (d *ServiceSpecDieMut) IPFamilyPolicy() diefields.OptionalMut[IPFamilyPolicy] {
-	return diefields.OptionalMutOf[IPFamilyPolicy](d, &serviceSpecFields, 15)
+func (d *ServiceSpecDieMut) IPFamilyPolicy() *IPFamilyPolicyOptionalMut {
+	v := new(IPFamilyPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 15)
+	return v
 }
 
 // allocateLoadBalancerNodePorts defines if NodePorts will be automatically
@@ -35872,8 +38320,10 @@ func (d *ServiceSpecDieMut) IPFamilyPolicy() diefields.OptionalMut[IPFamilyPolic
 // value), those requests will be respected, regardless of this field.
 // This field may only be set for services with type LoadBalancer and will
 // be cleared if the type is changed to any other type.
-func (d *ServiceSpecDieMut) AllocateLoadBalancerNodePorts() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &serviceSpecFields, 16)
+func (d *ServiceSpecDieMut) AllocateLoadBalancerNodePorts() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 16)
+	return v
 }
 
 // loadBalancerClass is the class of the load balancer implementation this Service belongs to.
@@ -35886,8 +38336,10 @@ func (d *ServiceSpecDieMut) AllocateLoadBalancerNodePorts() diefields.OptionalMu
 // implementation (e.g. cloud providers) should ignore Services that set this field.
 // This field can only be set when creating or updating a Service to type 'LoadBalancer'.
 // Once set, it can not be changed. This field will be wiped when a service is updated to a non 'LoadBalancer' type.
-func (d *ServiceSpecDieMut) LoadBalancerClass() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &serviceSpecFields, 17)
+func (d *ServiceSpecDieMut) LoadBalancerClass() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 17)
+	return v
 }
 
 // internalTrafficPolicy describes how nodes distribute service traffic they
@@ -35896,8 +38348,10 @@ func (d *ServiceSpecDieMut) LoadBalancerClass() diefields.OptionalMut[string] {
 // dropping the traffic if there are no local endpoints. The default value,
 // "Cluster", uses the standard behavior of routing to all endpoints evenly
 // (possibly modified by topology and other features).
-func (d *ServiceSpecDieMut) InternalTrafficPolicy() diefields.OptionalMut[ServiceInternalTrafficPolicy] {
-	return diefields.OptionalMutOf[ServiceInternalTrafficPolicy](d, &serviceSpecFields, 18)
+func (d *ServiceSpecDieMut) InternalTrafficPolicy() *ServiceInternalTrafficPolicyOptionalMut {
+	v := new(ServiceInternalTrafficPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 18)
+	return v
 }
 
 // trafficDistribution offers a way to express preferences for how traffic
@@ -35906,8 +38360,10 @@ func (d *ServiceSpecDieMut) InternalTrafficPolicy() diefields.OptionalMut[Servic
 // field is not set, the implementation will apply its default routing
 // strategy. If set to "PreferClose", implementations should prioritize
 // endpoints that are in the same zone.
-func (d *ServiceSpecDieMut) TrafficDistribution() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &serviceSpecFields, 19)
+func (d *ServiceSpecDieMut) TrafficDistribution() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceSpecFields, 19)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -36195,13 +38651,17 @@ var sleepActionFields = diefields.Table{Of: (*SleepAction)(nil), Annotated: &ann
 }}
 
 // seconds is the number of seconds to sleep.
-func (d *SleepActionDie) Seconds() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &sleepActionFields, 0)
+func (d *SleepActionDie) Seconds() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &sleepActionFields, 0)
+	return v
 }
 
 // seconds is the number of seconds to sleep.
-func (d *SleepActionDieMut) Seconds() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &sleepActionFields, 0)
+func (d *SleepActionDieMut) Seconds() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sleepActionFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -36301,8 +38761,10 @@ var storageOSPersistentVolumeSourceFields = diefields.Table{Of: (*StorageOSPersi
 
 // volumeName is the human-readable name of the StorageOS volume.  Volume
 // names are only unique within a namespace.
-func (d *StorageOSPersistentVolumeSourceDie) VolumeName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageOSPersistentVolumeSourceFields, 0)
+func (d *StorageOSPersistentVolumeSourceDie) VolumeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageOSPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // volumeNamespace specifies the scope of the volume within StorageOS.  If no
@@ -36311,21 +38773,27 @@ func (d *StorageOSPersistentVolumeSourceDie) VolumeName() diefields.Value[string
 // Set VolumeName to any name to override the default behaviour.
 // Set to "default" if you are not using namespaces within StorageOS.
 // Namespaces that do not pre-exist within StorageOS will be created.
-func (d *StorageOSPersistentVolumeSourceDie) VolumeNamespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageOSPersistentVolumeSourceFields, 1)
+func (d *StorageOSPersistentVolumeSourceDie) VolumeNamespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageOSPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *StorageOSPersistentVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageOSPersistentVolumeSourceFields, 2)
+func (d *StorageOSPersistentVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageOSPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *StorageOSPersistentVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &storageOSPersistentVolumeSourceFields, 3)
+func (d *StorageOSPersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &storageOSPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // secretRef specifies the secret to use for obtaining the StorageOS API
@@ -36336,8 +38804,10 @@ func (d *StorageOSPersistentVolumeSourceDie) SecretRef() *ObjectReferenceDie {
 
 // volumeName is the human-readable name of the StorageOS volume.  Volume
 // names are only unique within a namespace.
-func (d *StorageOSPersistentVolumeSourceDieMut) VolumeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageOSPersistentVolumeSourceFields, 0)
+func (d *StorageOSPersistentVolumeSourceDieMut) VolumeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageOSPersistentVolumeSourceFields, 0)
+	return v
 }
 
 // volumeNamespace specifies the scope of the volume within StorageOS.  If no
@@ -36346,21 +38816,27 @@ func (d *StorageOSPersistentVolumeSourceDieMut) VolumeName() diefields.ValueMut[
 // Set VolumeName to any name to override the default behaviour.
 // Set to "default" if you are not using namespaces within StorageOS.
 // Namespaces that do not pre-exist within StorageOS will be created.
-func (d *StorageOSPersistentVolumeSourceDieMut) VolumeNamespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageOSPersistentVolumeSourceFields, 1)
+func (d *StorageOSPersistentVolumeSourceDieMut) VolumeNamespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageOSPersistentVolumeSourceFields, 1)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *StorageOSPersistentVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageOSPersistentVolumeSourceFields, 2)
+func (d *StorageOSPersistentVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageOSPersistentVolumeSourceFields, 2)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *StorageOSPersistentVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &storageOSPersistentVolumeSourceFields, 3)
+func (d *StorageOSPersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageOSPersistentVolumeSourceFields, 3)
+	return v
 }
 
 // secretRef specifies the secret to use for obtaining the StorageOS API
@@ -36464,8 +38940,10 @@ var storageOSVolumeSourceFields = diefields.Table{Of: (*StorageOSVolumeSource)(n
 
 // volumeName is the human-readable name of the StorageOS volume.  Volume
 // names are only unique within a namespace.
-func (d *StorageOSVolumeSourceDie) VolumeName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageOSVolumeSourceFields, 0)
+func (d *StorageOSVolumeSourceDie) VolumeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageOSVolumeSourceFields, 0)
+	return v
 }
 
 // volumeNamespace specifies the scope of the volume within StorageOS.  If no
@@ -36474,21 +38952,27 @@ func (d *StorageOSVolumeSourceDie) VolumeName() diefields.Value[string] {
 // Set VolumeName to any name to override the default behaviour.
 // Set to "default" if you are not using namespaces within StorageOS.
 // Namespaces that do not pre-exist within StorageOS will be created.
-func (d *StorageOSVolumeSourceDie) VolumeNamespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageOSVolumeSourceFields, 1)
+func (d *StorageOSVolumeSourceDie) VolumeNamespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageOSVolumeSourceFields, 1)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *StorageOSVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageOSVolumeSourceFields, 2)
+func (d *StorageOSVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageOSVolumeSourceFields, 2)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *StorageOSVolumeSourceDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &storageOSVolumeSourceFields, 3)
+func (d *StorageOSVolumeSourceDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &storageOSVolumeSourceFields, 3)
+	return v
 }
 
 // secretRef specifies the secret to use for obtaining the StorageOS API
@@ -36499,8 +38983,10 @@ func (d *StorageOSVolumeSourceDie) SecretRef() *LocalObjectReferenceDie {
 
 // volumeName is the human-readable name of the StorageOS volume.  Volume
 // names are only unique within a namespace.
-func (d *StorageOSVolumeSourceDieMut) VolumeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageOSVolumeSourceFields, 0)
+func (d *StorageOSVolumeSourceDieMut) VolumeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageOSVolumeSourceFields, 0)
+	return v
 }
 
 // volumeNamespace specifies the scope of the volume within StorageOS.  If no
@@ -36509,21 +38995,27 @@ func (d *StorageOSVolumeSourceDieMut) VolumeName() diefields.ValueMut[string] {
 // Set VolumeName to any name to override the default behaviour.
 // Set to "default" if you are not using namespaces within StorageOS.
 // Namespaces that do not pre-exist within StorageOS will be created.
-func (d *StorageOSVolumeSourceDieMut) VolumeNamespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageOSVolumeSourceFields, 1)
+func (d *StorageOSVolumeSourceDieMut) VolumeNamespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageOSVolumeSourceFields, 1)
+	return v
 }
 
 // fsType is the filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *StorageOSVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageOSVolumeSourceFields, 2)
+func (d *StorageOSVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageOSVolumeSourceFields, 2)
+	return v
 }
 
 // readOnly defaults to false (read/write). ReadOnly here will force
 // the ReadOnly setting in VolumeMounts.
-func (d *StorageOSVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &storageOSVolumeSourceFields, 3)
+func (d *StorageOSVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageOSVolumeSourceFields, 3)
+	return v
 }
 
 // secretRef specifies the secret to use for obtaining the StorageOS API
@@ -36615,23 +39107,31 @@ var sysctlFields = diefields.Table{Of: (*Sysctl)(nil), Annotated: &annotated, Fi
 }}
 
 // name of a property to set
-func (d *SysctlDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sysctlFields, 0)
+func (d *SysctlDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sysctlFields, 0)
+	return v
 }
 
 // value of a property to set
-func (d *SysctlDie) Value() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sysctlFields, 1)
+func (d *SysctlDie) Value() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sysctlFields, 1)
+	return v
 }
 
 // name of a property to set
-func (d *SysctlDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sysctlFields, 0)
+func (d *SysctlDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sysctlFields, 0)
+	return v
 }
 
 // value of a property to set
-func (d *SysctlDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sysctlFields, 1)
+func (d *SysctlDieMut) Value() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sysctlFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -36719,25 +39219,33 @@ var tCPSocketActionFields = diefields.Table{Of: (*TCPSocketAction)(nil), Annotat
 // port is the number or name of the port to access on the container.
 // Number must be in the range 1 to 65535.
 // Name must be an IANA_SVC_NAME.
-func (d *TCPSocketActionDie) Port() diefields.Value[intstr.IntOrString] {
-	return diefields.ValueOf[intstr.IntOrString](d, &tCPSocketActionFields, 0)
+func (d *TCPSocketActionDie) Port() *diefields.IntOrStringValue {
+	v := new(diefields.IntOrStringValue)
+	diefields.LocateField(&v.ValueBase, d, &tCPSocketActionFields, 0)
+	return v
 }
 
 // host is the optional host name to connect to, defaults to the pod IP.
-func (d *TCPSocketActionDie) Host() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &tCPSocketActionFields, 1)
+func (d *TCPSocketActionDie) Host() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &tCPSocketActionFields, 1)
+	return v
 }
 
 // port is the number or name of the port to access on the container.
 // Number must be in the range 1 to 65535.
 // Name must be an IANA_SVC_NAME.
-func (d *TCPSocketActionDieMut) Port() diefields.ValueMut[intstr.IntOrString] {
-	return diefields.ValueMutOf[intstr.IntOrString](d, &tCPSocketActionFields, 0)
+func (d *TCPSocketActionDieMut) Port() *diefields.IntOrStringValueMut {
+	v := new(diefields.IntOrStringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tCPSocketActionFields, 0)
+	return v
 }
 
 // host is the optional host name to connect to, defaults to the pod IP.
-func (d *TCPSocketActionDieMut) Host() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &tCPSocketActionFields, 1)
+func (d *TCPSocketActionDieMut) Host() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tCPSocketActionFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -36827,48 +39335,64 @@ var taintFields = diefields.Table{Of: (*Taint)(nil), Annotated: &annotated, Fiel
 
 // key is the taint key to be applied to a node. Required.
 // The taint key to be applied to a node.
-func (d *TaintDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &taintFields, 0)
+func (d *TaintDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &taintFields, 0)
+	return v
 }
 
 // value is the taint value corresponding to the taint key.
-func (d *TaintDie) Value() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &taintFields, 1)
+func (d *TaintDie) Value() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &taintFields, 1)
+	return v
 }
 
 // effect is the effect of the taint on pods
 // that do not tolerate the taint. Required.
 // Valid effects are NoSchedule, PreferNoSchedule and NoExecute.
-func (d *TaintDie) Effect() diefields.Value[TaintEffect] {
-	return diefields.ValueOf[TaintEffect](d, &taintFields, 2)
+func (d *TaintDie) Effect() *TaintEffectValue {
+	v := new(TaintEffectValue)
+	diefields.LocateField(&v.ValueBase, d, &taintFields, 2)
+	return v
 }
 
 // timeAdded represents the time at which the taint was added.
-func (d *TaintDie) TimeAdded() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &taintFields, 3)
+func (d *TaintDie) TimeAdded() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &taintFields, 3)
+	return v
 }
 
 // key is the taint key to be applied to a node. Required.
 // The taint key to be applied to a node.
-func (d *TaintDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &taintFields, 0)
+func (d *TaintDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &taintFields, 0)
+	return v
 }
 
 // value is the taint value corresponding to the taint key.
-func (d *TaintDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &taintFields, 1)
+func (d *TaintDieMut) Value() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &taintFields, 1)
+	return v
 }
 
 // effect is the effect of the taint on pods
 // that do not tolerate the taint. Required.
 // Valid effects are NoSchedule, PreferNoSchedule and NoExecute.
-func (d *TaintDieMut) Effect() diefields.ValueMut[TaintEffect] {
-	return diefields.ValueMutOf[TaintEffect](d, &taintFields, 2)
+func (d *TaintDieMut) Effect() *TaintEffectValueMut {
+	v := new(TaintEffectValueMut)
+	diefields.LocateField(&v.ValueBase, d, &taintFields, 2)
+	return v
 }
 
 // timeAdded represents the time at which the taint was added.
-func (d *TaintDieMut) TimeAdded() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &taintFields, 3)
+func (d *TaintDieMut) TimeAdded() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &taintFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -36959,8 +39483,10 @@ var tolerationFields = diefields.Table{Of: (*Toleration)(nil), Annotated: &annot
 
 // key is the taint key that the toleration applies to. Empty means match all taint keys.
 // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
-func (d *TolerationDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &tolerationFields, 0)
+func (d *TolerationDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &tolerationFields, 0)
+	return v
 }
 
 // operator represents a key's relationship to the value.
@@ -36968,34 +39494,44 @@ func (d *TolerationDie) Key() diefields.Value[string] {
 // Exists is equivalent to wildcard for value, so that a pod can
 // tolerate all taints of a particular category.
 // Lt and Gt perform numeric comparisons (requires feature gate TaintTolerationComparisonOperators).
-func (d *TolerationDie) Operator() diefields.Value[TolerationOperator] {
-	return diefields.ValueOf[TolerationOperator](d, &tolerationFields, 1)
+func (d *TolerationDie) Operator() *TolerationOperatorValue {
+	v := new(TolerationOperatorValue)
+	diefields.LocateField(&v.ValueBase, d, &tolerationFields, 1)
+	return v
 }
 
 // value is the taint value the toleration matches to.
 // If the operator is Exists, the value should be empty, otherwise just a regular string.
-func (d *TolerationDie) Value() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &tolerationFields, 2)
+func (d *TolerationDie) Value() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &tolerationFields, 2)
+	return v
 }
 
 // effect indicates the taint effect to match. Empty means match all taint effects.
 // When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.
-func (d *TolerationDie) Effect() diefields.Value[TaintEffect] {
-	return diefields.ValueOf[TaintEffect](d, &tolerationFields, 3)
+func (d *TolerationDie) Effect() *TaintEffectValue {
+	v := new(TaintEffectValue)
+	diefields.LocateField(&v.ValueBase, d, &tolerationFields, 3)
+	return v
 }
 
 // tolerationSeconds represents the period of time the toleration (which must be
 // of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
 // it is not set, which means tolerate the taint forever (do not evict). Zero and
 // negative values will be treated as 0 (evict immediately) by the system.
-func (d *TolerationDie) TolerationSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &tolerationFields, 4)
+func (d *TolerationDie) TolerationSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &tolerationFields, 4)
+	return v
 }
 
 // key is the taint key that the toleration applies to. Empty means match all taint keys.
 // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
-func (d *TolerationDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &tolerationFields, 0)
+func (d *TolerationDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tolerationFields, 0)
+	return v
 }
 
 // operator represents a key's relationship to the value.
@@ -37003,28 +39539,36 @@ func (d *TolerationDieMut) Key() diefields.ValueMut[string] {
 // Exists is equivalent to wildcard for value, so that a pod can
 // tolerate all taints of a particular category.
 // Lt and Gt perform numeric comparisons (requires feature gate TaintTolerationComparisonOperators).
-func (d *TolerationDieMut) Operator() diefields.ValueMut[TolerationOperator] {
-	return diefields.ValueMutOf[TolerationOperator](d, &tolerationFields, 1)
+func (d *TolerationDieMut) Operator() *TolerationOperatorValueMut {
+	v := new(TolerationOperatorValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tolerationFields, 1)
+	return v
 }
 
 // value is the taint value the toleration matches to.
 // If the operator is Exists, the value should be empty, otherwise just a regular string.
-func (d *TolerationDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &tolerationFields, 2)
+func (d *TolerationDieMut) Value() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tolerationFields, 2)
+	return v
 }
 
 // effect indicates the taint effect to match. Empty means match all taint effects.
 // When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.
-func (d *TolerationDieMut) Effect() diefields.ValueMut[TaintEffect] {
-	return diefields.ValueMutOf[TaintEffect](d, &tolerationFields, 3)
+func (d *TolerationDieMut) Effect() *TaintEffectValueMut {
+	v := new(TaintEffectValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tolerationFields, 3)
+	return v
 }
 
 // tolerationSeconds represents the period of time the toleration (which must be
 // of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
 // it is not set, which means tolerate the taint forever (do not evict). Zero and
 // negative values will be treated as 0 (evict immediately) by the system.
-func (d *TolerationDieMut) TolerationSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &tolerationFields, 4)
+func (d *TolerationDieMut) TolerationSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &tolerationFields, 4)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -37123,8 +39667,10 @@ var topologySelectorLabelRequirementFields = diefields.Table{Of: (*TopologySelec
 }}
 
 // key is the label key that the selector applies to.
-func (d *TopologySelectorLabelRequirementDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &topologySelectorLabelRequirementFields, 0)
+func (d *TopologySelectorLabelRequirementDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &topologySelectorLabelRequirementFields, 0)
+	return v
 }
 
 // values is an array of string values. One value must match the label to be selected.
@@ -37134,8 +39680,10 @@ func (d *TopologySelectorLabelRequirementDie) Values() *diefields.StringItems {
 }
 
 // key is the label key that the selector applies to.
-func (d *TopologySelectorLabelRequirementDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &topologySelectorLabelRequirementFields, 0)
+func (d *TopologySelectorLabelRequirementDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &topologySelectorLabelRequirementFields, 0)
+	return v
 }
 
 // values is an array of string values. One value must match the label to be selected.
@@ -37360,8 +39908,10 @@ var topologySpreadConstraintFields = diefields.Table{Of: (*TopologySpreadConstra
 // When `whenUnsatisfiable=ScheduleAnyway`, it is used to give higher precedence
 // to topologies that satisfy it.
 // It's a required field. Default value is 1 and 0 is not allowed.
-func (d *TopologySpreadConstraintDie) MaxSkew() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &topologySpreadConstraintFields, 0)
+func (d *TopologySpreadConstraintDie) MaxSkew() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 0)
+	return v
 }
 
 // topologyKey is the key of node labels. Nodes that have a label with this key
@@ -37374,8 +39924,10 @@ func (d *TopologySpreadConstraintDie) MaxSkew() diefields.Value[int32] {
 // e.g. If TopologyKey is "kubernetes.io/hostname", each Node is a domain of that topology.
 // And, if TopologyKey is "topology.kubernetes.io/zone", each zone is a domain of that topology.
 // It's a required field.
-func (d *TopologySpreadConstraintDie) TopologyKey() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &topologySpreadConstraintFields, 1)
+func (d *TopologySpreadConstraintDie) TopologyKey() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 1)
+	return v
 }
 
 // whenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
@@ -37397,8 +39949,10 @@ func (d *TopologySpreadConstraintDie) TopologyKey() diefields.Value[string] {
 // MaxSkew(1). In other words, the cluster can still be imbalanced, but scheduler
 // won't make it *more* imbalanced.
 // It's a required field.
-func (d *TopologySpreadConstraintDie) WhenUnsatisfiable() diefields.Value[UnsatisfiableConstraintAction] {
-	return diefields.ValueOf[UnsatisfiableConstraintAction](d, &topologySpreadConstraintFields, 2)
+func (d *TopologySpreadConstraintDie) WhenUnsatisfiable() *UnsatisfiableConstraintActionValue {
+	v := new(UnsatisfiableConstraintActionValue)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 2)
+	return v
 }
 
 // labelSelector is used to find matching pods.
@@ -37427,8 +39981,10 @@ func (d *TopologySpreadConstraintDie) LabelSelector() *diemetav1.LabelSelectorDi
 // In this situation, new pod with the same labelSelector cannot be scheduled,
 // because computed skew will be 3(3 - 0) if new Pod is scheduled to any of the three zones,
 // it will violate MaxSkew.
-func (d *TopologySpreadConstraintDie) MinDomains() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &topologySpreadConstraintFields, 4)
+func (d *TopologySpreadConstraintDie) MinDomains() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 4)
+	return v
 }
 
 // nodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
@@ -37437,8 +39993,10 @@ func (d *TopologySpreadConstraintDie) MinDomains() diefields.Optional[int32] {
 // - Ignore: nodeAffinity/nodeSelector are ignored. All nodes are included in the calculations.
 //
 // If this value is nil, the behavior is equivalent to the Honor policy.
-func (d *TopologySpreadConstraintDie) NodeAffinityPolicy() diefields.Optional[NodeInclusionPolicy] {
-	return diefields.OptionalOf[NodeInclusionPolicy](d, &topologySpreadConstraintFields, 5)
+func (d *TopologySpreadConstraintDie) NodeAffinityPolicy() *NodeInclusionPolicyOptional {
+	v := new(NodeInclusionPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 5)
+	return v
 }
 
 // nodeTaintsPolicy indicates how we will treat node taints when calculating
@@ -37448,8 +40006,10 @@ func (d *TopologySpreadConstraintDie) NodeAffinityPolicy() diefields.Optional[No
 // - Ignore: node taints are ignored. All nodes are included.
 //
 // If this value is nil, the behavior is equivalent to the Ignore policy.
-func (d *TopologySpreadConstraintDie) NodeTaintsPolicy() diefields.Optional[NodeInclusionPolicy] {
-	return diefields.OptionalOf[NodeInclusionPolicy](d, &topologySpreadConstraintFields, 6)
+func (d *TopologySpreadConstraintDie) NodeTaintsPolicy() *NodeInclusionPolicyOptional {
+	v := new(NodeInclusionPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 6)
+	return v
 }
 
 // matchLabelKeys is a set of pod label keys to select the pods over which
@@ -37483,8 +40043,10 @@ func (d *TopologySpreadConstraintDie) MatchLabelKeys() *diefields.StringItems {
 // When `whenUnsatisfiable=ScheduleAnyway`, it is used to give higher precedence
 // to topologies that satisfy it.
 // It's a required field. Default value is 1 and 0 is not allowed.
-func (d *TopologySpreadConstraintDieMut) MaxSkew() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &topologySpreadConstraintFields, 0)
+func (d *TopologySpreadConstraintDieMut) MaxSkew() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 0)
+	return v
 }
 
 // topologyKey is the key of node labels. Nodes that have a label with this key
@@ -37497,8 +40059,10 @@ func (d *TopologySpreadConstraintDieMut) MaxSkew() diefields.ValueMut[int32] {
 // e.g. If TopologyKey is "kubernetes.io/hostname", each Node is a domain of that topology.
 // And, if TopologyKey is "topology.kubernetes.io/zone", each zone is a domain of that topology.
 // It's a required field.
-func (d *TopologySpreadConstraintDieMut) TopologyKey() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &topologySpreadConstraintFields, 1)
+func (d *TopologySpreadConstraintDieMut) TopologyKey() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 1)
+	return v
 }
 
 // whenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
@@ -37520,8 +40084,10 @@ func (d *TopologySpreadConstraintDieMut) TopologyKey() diefields.ValueMut[string
 // MaxSkew(1). In other words, the cluster can still be imbalanced, but scheduler
 // won't make it *more* imbalanced.
 // It's a required field.
-func (d *TopologySpreadConstraintDieMut) WhenUnsatisfiable() diefields.ValueMut[UnsatisfiableConstraintAction] {
-	return diefields.ValueMutOf[UnsatisfiableConstraintAction](d, &topologySpreadConstraintFields, 2)
+func (d *TopologySpreadConstraintDieMut) WhenUnsatisfiable() *UnsatisfiableConstraintActionValueMut {
+	v := new(UnsatisfiableConstraintActionValueMut)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 2)
+	return v
 }
 
 // labelSelector is used to find matching pods.
@@ -37550,8 +40116,10 @@ func (d *TopologySpreadConstraintDieMut) LabelSelector() *diemetav1.LabelSelecto
 // In this situation, new pod with the same labelSelector cannot be scheduled,
 // because computed skew will be 3(3 - 0) if new Pod is scheduled to any of the three zones,
 // it will violate MaxSkew.
-func (d *TopologySpreadConstraintDieMut) MinDomains() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &topologySpreadConstraintFields, 4)
+func (d *TopologySpreadConstraintDieMut) MinDomains() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 4)
+	return v
 }
 
 // nodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
@@ -37560,8 +40128,10 @@ func (d *TopologySpreadConstraintDieMut) MinDomains() diefields.OptionalMut[int3
 // - Ignore: nodeAffinity/nodeSelector are ignored. All nodes are included in the calculations.
 //
 // If this value is nil, the behavior is equivalent to the Honor policy.
-func (d *TopologySpreadConstraintDieMut) NodeAffinityPolicy() diefields.OptionalMut[NodeInclusionPolicy] {
-	return diefields.OptionalMutOf[NodeInclusionPolicy](d, &topologySpreadConstraintFields, 5)
+func (d *TopologySpreadConstraintDieMut) NodeAffinityPolicy() *NodeInclusionPolicyOptionalMut {
+	v := new(NodeInclusionPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 5)
+	return v
 }
 
 // nodeTaintsPolicy indicates how we will treat node taints when calculating
@@ -37571,8 +40141,10 @@ func (d *TopologySpreadConstraintDieMut) NodeAffinityPolicy() diefields.Optional
 // - Ignore: node taints are ignored. All nodes are included.
 //
 // If this value is nil, the behavior is equivalent to the Ignore policy.
-func (d *TopologySpreadConstraintDieMut) NodeTaintsPolicy() diefields.OptionalMut[NodeInclusionPolicy] {
-	return diefields.OptionalMutOf[NodeInclusionPolicy](d, &topologySpreadConstraintFields, 6)
+func (d *TopologySpreadConstraintDieMut) NodeTaintsPolicy() *NodeInclusionPolicyOptionalMut {
+	v := new(NodeInclusionPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &topologySpreadConstraintFields, 6)
+	return v
 }
 
 // matchLabelKeys is a set of pod label keys to select the pods over which
@@ -37698,35 +40270,47 @@ var typedLocalObjectReferenceFields = diefields.Table{Of: (*TypedLocalObjectRefe
 // apiGroup is the group for the resource being referenced.
 // If APIGroup is not specified, the specified Kind must be in the core API group.
 // For any other third-party types, APIGroup is required.
-func (d *TypedLocalObjectReferenceDie) APIGroup() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &typedLocalObjectReferenceFields, 0)
+func (d *TypedLocalObjectReferenceDie) APIGroup() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced
-func (d *TypedLocalObjectReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &typedLocalObjectReferenceFields, 1)
+func (d *TypedLocalObjectReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced
-func (d *TypedLocalObjectReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &typedLocalObjectReferenceFields, 2)
+func (d *TypedLocalObjectReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 2)
+	return v
 }
 
 // apiGroup is the group for the resource being referenced.
 // If APIGroup is not specified, the specified Kind must be in the core API group.
 // For any other third-party types, APIGroup is required.
-func (d *TypedLocalObjectReferenceDieMut) APIGroup() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &typedLocalObjectReferenceFields, 0)
+func (d *TypedLocalObjectReferenceDieMut) APIGroup() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced
-func (d *TypedLocalObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &typedLocalObjectReferenceFields, 1)
+func (d *TypedLocalObjectReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced
-func (d *TypedLocalObjectReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &typedLocalObjectReferenceFields, 2)
+func (d *TypedLocalObjectReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -37820,49 +40404,65 @@ var typedObjectReferenceFields = diefields.Table{Of: (*TypedObjectReference)(nil
 // apiGroup is the group for the resource being referenced.
 // If APIGroup is not specified, the specified Kind must be in the core API group.
 // For any other third-party types, APIGroup is required.
-func (d *TypedObjectReferenceDie) APIGroup() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &typedObjectReferenceFields, 0)
+func (d *TypedObjectReferenceDie) APIGroup() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &typedObjectReferenceFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced
-func (d *TypedObjectReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &typedObjectReferenceFields, 1)
+func (d *TypedObjectReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &typedObjectReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced
-func (d *TypedObjectReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &typedObjectReferenceFields, 2)
+func (d *TypedObjectReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &typedObjectReferenceFields, 2)
+	return v
 }
 
 // namespace is the namespace of resource being referenced
 // Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 // (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.
-func (d *TypedObjectReferenceDie) Namespace() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &typedObjectReferenceFields, 3)
+func (d *TypedObjectReferenceDie) Namespace() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &typedObjectReferenceFields, 3)
+	return v
 }
 
 // apiGroup is the group for the resource being referenced.
 // If APIGroup is not specified, the specified Kind must be in the core API group.
 // For any other third-party types, APIGroup is required.
-func (d *TypedObjectReferenceDieMut) APIGroup() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &typedObjectReferenceFields, 0)
+func (d *TypedObjectReferenceDieMut) APIGroup() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &typedObjectReferenceFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced
-func (d *TypedObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &typedObjectReferenceFields, 1)
+func (d *TypedObjectReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &typedObjectReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced
-func (d *TypedObjectReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &typedObjectReferenceFields, 2)
+func (d *TypedObjectReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &typedObjectReferenceFields, 2)
+	return v
 }
 
 // namespace is the namespace of resource being referenced
 // Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 // (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.
-func (d *TypedObjectReferenceDieMut) Namespace() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &typedObjectReferenceFields, 3)
+func (d *TypedObjectReferenceDieMut) Namespace() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &typedObjectReferenceFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -37980,8 +40580,10 @@ var volumeFields = diefields.Table{Of: (*Volume)(nil), Annotated: &annotated, Fi
 // name of the volume.
 // Must be a DNS_LABEL and unique within the pod.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *VolumeDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeFields, 0)
+func (d *VolumeDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeFields, 0)
+	return v
 }
 
 // hostPath represents a pre-existing file or directory on the host
@@ -38247,8 +40849,10 @@ func (d *VolumeDie) VolumeSource() *VolumeSourceDie {
 // name of the volume.
 // Must be a DNS_LABEL and unique within the pod.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *VolumeDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeFields, 0)
+func (d *VolumeDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeFields, 0)
+	return v
 }
 
 // hostPath represents a pre-existing file or directory on the host
@@ -38594,23 +41198,31 @@ var volumeDeviceFields = diefields.Table{Of: (*VolumeDevice)(nil), Annotated: &a
 }}
 
 // name must match the name of a persistentVolumeClaim in the pod
-func (d *VolumeDeviceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeDeviceFields, 0)
+func (d *VolumeDeviceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeDeviceFields, 0)
+	return v
 }
 
 // devicePath is the path inside of the container that the device will be mapped to.
-func (d *VolumeDeviceDie) DevicePath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeDeviceFields, 1)
+func (d *VolumeDeviceDie) DevicePath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeDeviceFields, 1)
+	return v
 }
 
 // name must match the name of a persistentVolumeClaim in the pod
-func (d *VolumeDeviceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeDeviceFields, 0)
+func (d *VolumeDeviceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeDeviceFields, 0)
+	return v
 }
 
 // devicePath is the path inside of the container that the device will be mapped to.
-func (d *VolumeDeviceDieMut) DevicePath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeDeviceFields, 1)
+func (d *VolumeDeviceDieMut) DevicePath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeDeviceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -38721,21 +41333,27 @@ var volumeHealthConditionFields = diefields.Table{Of: (*VolumeHealthCondition)(n
 //
 // A reader which does not know how to handle new VolumeHealthStatusType MUST only use it for health reporting
 // purposes.
-func (d *VolumeHealthConditionDie) Status() diefields.Value[VolumeHealthStatusType] {
-	return diefields.ValueOf[VolumeHealthStatusType](d, &volumeHealthConditionFields, 0)
+func (d *VolumeHealthConditionDie) Status() *VolumeHealthStatusTypeValue {
+	v := new(VolumeHealthStatusTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeHealthConditionFields, 0)
+	return v
 }
 
 // reason is a brief CamelCase machine-parseable reason.
 // Together with status it forms the unique identity of a condition entry.
 // Maximum permitted length of a reason is 256 bytes.
-func (d *VolumeHealthConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeHealthConditionFields, 1)
+func (d *VolumeHealthConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeHealthConditionFields, 1)
+	return v
 }
 
 // message is a human-readable description.
 // Maximum permitted length of a message is 1024 bytes.
-func (d *VolumeHealthConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeHealthConditionFields, 2)
+func (d *VolumeHealthConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeHealthConditionFields, 2)
+	return v
 }
 
 // status is the machine-parseable health category.
@@ -38754,21 +41372,27 @@ func (d *VolumeHealthConditionDie) Message() diefields.Value[string] {
 //
 // A reader which does not know how to handle new VolumeHealthStatusType MUST only use it for health reporting
 // purposes.
-func (d *VolumeHealthConditionDieMut) Status() diefields.ValueMut[VolumeHealthStatusType] {
-	return diefields.ValueMutOf[VolumeHealthStatusType](d, &volumeHealthConditionFields, 0)
+func (d *VolumeHealthConditionDieMut) Status() *VolumeHealthStatusTypeValueMut {
+	v := new(VolumeHealthStatusTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeHealthConditionFields, 0)
+	return v
 }
 
 // reason is a brief CamelCase machine-parseable reason.
 // Together with status it forms the unique identity of a condition entry.
 // Maximum permitted length of a reason is 256 bytes.
-func (d *VolumeHealthConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeHealthConditionFields, 1)
+func (d *VolumeHealthConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeHealthConditionFields, 1)
+	return v
 }
 
 // message is a human-readable description.
 // Maximum permitted length of a message is 1024 bytes.
-func (d *VolumeHealthConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeHealthConditionFields, 2)
+func (d *VolumeHealthConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeHealthConditionFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -38869,8 +41493,10 @@ func (d *VolumeHealthStatusDie) HealthConditions() *VolumeHealthConditionListMap
 
 // lastTransitionTime is when the current set of (status, reason) pairs first appeared.
 // lastTransitionTime remains unchanged when only message associated with healthConditions change.
-func (d *VolumeHealthStatusDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &volumeHealthStatusFields, 1)
+func (d *VolumeHealthStatusDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeHealthStatusFields, 1)
+	return v
 }
 
 // healthConditions is the set of health conditions reported by
@@ -38884,8 +41510,10 @@ func (d *VolumeHealthStatusDieMut) HealthConditions() *VolumeHealthConditionList
 
 // lastTransitionTime is when the current set of (status, reason) pairs first appeared.
 // lastTransitionTime remains unchanged when only message associated with healthConditions change.
-func (d *VolumeHealthStatusDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &volumeHealthStatusFields, 1)
+func (d *VolumeHealthStatusDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeHealthStatusFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -38977,14 +41605,18 @@ var volumeMountFields = diefields.Table{Of: (*VolumeMount)(nil), Annotated: &ann
 }}
 
 // name must match the Name of a Volume.
-func (d *VolumeMountDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeMountFields, 0)
+func (d *VolumeMountDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 0)
+	return v
 }
 
 // readOnly mounted read-only if true, read-write otherwise (false or unspecified).
 // Defaults to false.
-func (d *VolumeMountDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &volumeMountFields, 1)
+func (d *VolumeMountDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 1)
+	return v
 }
 
 // recursiveReadOnly specifies whether read-only mounts should be handled
@@ -39003,19 +41635,25 @@ func (d *VolumeMountDie) ReadOnly() diefields.Value[bool] {
 // None (or be unspecified, which defaults to None).
 //
 // If this field is not specified, it is treated as an equivalent of Disabled.
-func (d *VolumeMountDie) RecursiveReadOnly() diefields.Optional[RecursiveReadOnlyMode] {
-	return diefields.OptionalOf[RecursiveReadOnlyMode](d, &volumeMountFields, 2)
+func (d *VolumeMountDie) RecursiveReadOnly() *RecursiveReadOnlyModeOptional {
+	v := new(RecursiveReadOnlyModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 2)
+	return v
 }
 
 // mountPath is the path within the container at which the volume should be mounted.
-func (d *VolumeMountDie) MountPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeMountFields, 3)
+func (d *VolumeMountDie) MountPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 3)
+	return v
 }
 
 // subPath is the path within the volume from which the container's volume should be mounted.
 // Defaults to "" (volume's root).
-func (d *VolumeMountDie) SubPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeMountFields, 4)
+func (d *VolumeMountDie) SubPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 4)
+	return v
 }
 
 // mountPropagation determines how mounts are propagated from the host
@@ -39024,16 +41662,20 @@ func (d *VolumeMountDie) SubPath() diefields.Value[string] {
 // This field is beta in 1.10.
 // When RecursiveReadOnly is set to IfPossible or to Enabled, MountPropagation must be None or unspecified
 // (which defaults to None).
-func (d *VolumeMountDie) MountPropagation() diefields.Optional[MountPropagationMode] {
-	return diefields.OptionalOf[MountPropagationMode](d, &volumeMountFields, 5)
+func (d *VolumeMountDie) MountPropagation() *MountPropagationModeOptional {
+	v := new(MountPropagationModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 5)
+	return v
 }
 
 // subPathExpr is the expanded path within the volume from which the container's volume should be mounted.
 // Behaves similarly to SubPath but environment variable references $(VAR_NAME) are expanded using the container's environment.
 // Defaults to "" (volume's root).
 // SubPathExpr and SubPath are mutually exclusive.
-func (d *VolumeMountDie) SubPathExpr() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeMountFields, 6)
+func (d *VolumeMountDie) SubPathExpr() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 6)
+	return v
 }
 
 // bindMountOptions is the list of additional bind mount options to apply when
@@ -39047,14 +41689,18 @@ func (d *VolumeMountDie) BindMountOptions() *diefields.StringItems {
 }
 
 // name must match the Name of a Volume.
-func (d *VolumeMountDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeMountFields, 0)
+func (d *VolumeMountDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 0)
+	return v
 }
 
 // readOnly mounted read-only if true, read-write otherwise (false or unspecified).
 // Defaults to false.
-func (d *VolumeMountDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &volumeMountFields, 1)
+func (d *VolumeMountDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 1)
+	return v
 }
 
 // recursiveReadOnly specifies whether read-only mounts should be handled
@@ -39073,19 +41719,25 @@ func (d *VolumeMountDieMut) ReadOnly() diefields.ValueMut[bool] {
 // None (or be unspecified, which defaults to None).
 //
 // If this field is not specified, it is treated as an equivalent of Disabled.
-func (d *VolumeMountDieMut) RecursiveReadOnly() diefields.OptionalMut[RecursiveReadOnlyMode] {
-	return diefields.OptionalMutOf[RecursiveReadOnlyMode](d, &volumeMountFields, 2)
+func (d *VolumeMountDieMut) RecursiveReadOnly() *RecursiveReadOnlyModeOptionalMut {
+	v := new(RecursiveReadOnlyModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 2)
+	return v
 }
 
 // mountPath is the path within the container at which the volume should be mounted.
-func (d *VolumeMountDieMut) MountPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeMountFields, 3)
+func (d *VolumeMountDieMut) MountPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 3)
+	return v
 }
 
 // subPath is the path within the volume from which the container's volume should be mounted.
 // Defaults to "" (volume's root).
-func (d *VolumeMountDieMut) SubPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeMountFields, 4)
+func (d *VolumeMountDieMut) SubPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 4)
+	return v
 }
 
 // mountPropagation determines how mounts are propagated from the host
@@ -39094,16 +41746,20 @@ func (d *VolumeMountDieMut) SubPath() diefields.ValueMut[string] {
 // This field is beta in 1.10.
 // When RecursiveReadOnly is set to IfPossible or to Enabled, MountPropagation must be None or unspecified
 // (which defaults to None).
-func (d *VolumeMountDieMut) MountPropagation() diefields.OptionalMut[MountPropagationMode] {
-	return diefields.OptionalMutOf[MountPropagationMode](d, &volumeMountFields, 5)
+func (d *VolumeMountDieMut) MountPropagation() *MountPropagationModeOptionalMut {
+	v := new(MountPropagationModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 5)
+	return v
 }
 
 // subPathExpr is the expanded path within the volume from which the container's volume should be mounted.
 // Behaves similarly to SubPath but environment variable references $(VAR_NAME) are expanded using the container's environment.
 // Defaults to "" (volume's root).
 // SubPathExpr and SubPath are mutually exclusive.
-func (d *VolumeMountDieMut) SubPathExpr() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeMountFields, 6)
+func (d *VolumeMountDieMut) SubPathExpr() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountFields, 6)
+	return v
 }
 
 // bindMountOptions is the list of additional bind mount options to apply when
@@ -39202,25 +41858,33 @@ var volumeMountStatusFields = diefields.Table{Of: (*VolumeMountStatus)(nil), Ann
 }}
 
 // name corresponds to the name of the original VolumeMount.
-func (d *VolumeMountStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeMountStatusFields, 0)
+func (d *VolumeMountStatusDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountStatusFields, 0)
+	return v
 }
 
 // mountPath corresponds to the original VolumeMount.
-func (d *VolumeMountStatusDie) MountPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeMountStatusFields, 1)
+func (d *VolumeMountStatusDie) MountPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountStatusFields, 1)
+	return v
 }
 
 // readOnly corresponds to the original VolumeMount.
-func (d *VolumeMountStatusDie) ReadOnly() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &volumeMountStatusFields, 2)
+func (d *VolumeMountStatusDie) ReadOnly() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountStatusFields, 2)
+	return v
 }
 
 // recursiveReadOnly must be set to Disabled, Enabled, or unspecified (for non-readonly mounts).
 // An IfPossible value in the original VolumeMount must be translated to Disabled or Enabled,
 // depending on the mount result.
-func (d *VolumeMountStatusDie) RecursiveReadOnly() diefields.Optional[RecursiveReadOnlyMode] {
-	return diefields.OptionalOf[RecursiveReadOnlyMode](d, &volumeMountStatusFields, 3)
+func (d *VolumeMountStatusDie) RecursiveReadOnly() *RecursiveReadOnlyModeOptional {
+	v := new(RecursiveReadOnlyModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountStatusFields, 3)
+	return v
 }
 
 // volumeStatus represents volume-type-specific status about the mounted
@@ -39230,25 +41894,33 @@ func (d *VolumeMountStatusDie) VolumeStatus() *VolumeStatusDie {
 }
 
 // name corresponds to the name of the original VolumeMount.
-func (d *VolumeMountStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeMountStatusFields, 0)
+func (d *VolumeMountStatusDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountStatusFields, 0)
+	return v
 }
 
 // mountPath corresponds to the original VolumeMount.
-func (d *VolumeMountStatusDieMut) MountPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeMountStatusFields, 1)
+func (d *VolumeMountStatusDieMut) MountPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountStatusFields, 1)
+	return v
 }
 
 // readOnly corresponds to the original VolumeMount.
-func (d *VolumeMountStatusDieMut) ReadOnly() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &volumeMountStatusFields, 2)
+func (d *VolumeMountStatusDieMut) ReadOnly() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountStatusFields, 2)
+	return v
 }
 
 // recursiveReadOnly must be set to Disabled, Enabled, or unspecified (for non-readonly mounts).
 // An IfPossible value in the original VolumeMount must be translated to Disabled or Enabled,
 // depending on the mount result.
-func (d *VolumeMountStatusDieMut) RecursiveReadOnly() diefields.OptionalMut[RecursiveReadOnlyMode] {
-	return diefields.OptionalMutOf[RecursiveReadOnlyMode](d, &volumeMountStatusFields, 3)
+func (d *VolumeMountStatusDieMut) RecursiveReadOnly() *RecursiveReadOnlyModeOptionalMut {
+	v := new(RecursiveReadOnlyModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeMountStatusFields, 3)
+	return v
 }
 
 // volumeStatus represents volume-type-specific status about the mounted
@@ -40509,47 +43181,63 @@ var vsphereVirtualDiskVolumeSourceFields = diefields.Table{Of: (*VsphereVirtualD
 }}
 
 // volumePath is the path that identifies vSphere volume vmdk
-func (d *VsphereVirtualDiskVolumeSourceDie) VolumePath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &vsphereVirtualDiskVolumeSourceFields, 0)
+func (d *VsphereVirtualDiskVolumeSourceDie) VolumePath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &vsphereVirtualDiskVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *VsphereVirtualDiskVolumeSourceDie) FSType() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &vsphereVirtualDiskVolumeSourceFields, 1)
+func (d *VsphereVirtualDiskVolumeSourceDie) FSType() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &vsphereVirtualDiskVolumeSourceFields, 1)
+	return v
 }
 
 // storagePolicyName is the storage Policy Based Management (SPBM) profile name.
-func (d *VsphereVirtualDiskVolumeSourceDie) StoragePolicyName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &vsphereVirtualDiskVolumeSourceFields, 2)
+func (d *VsphereVirtualDiskVolumeSourceDie) StoragePolicyName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &vsphereVirtualDiskVolumeSourceFields, 2)
+	return v
 }
 
 // storagePolicyID is the storage Policy Based Management (SPBM) profile ID associated with the StoragePolicyName.
-func (d *VsphereVirtualDiskVolumeSourceDie) StoragePolicyID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &vsphereVirtualDiskVolumeSourceFields, 3)
+func (d *VsphereVirtualDiskVolumeSourceDie) StoragePolicyID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &vsphereVirtualDiskVolumeSourceFields, 3)
+	return v
 }
 
 // volumePath is the path that identifies vSphere volume vmdk
-func (d *VsphereVirtualDiskVolumeSourceDieMut) VolumePath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &vsphereVirtualDiskVolumeSourceFields, 0)
+func (d *VsphereVirtualDiskVolumeSourceDieMut) VolumePath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &vsphereVirtualDiskVolumeSourceFields, 0)
+	return v
 }
 
 // fsType is filesystem type to mount.
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.
-func (d *VsphereVirtualDiskVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &vsphereVirtualDiskVolumeSourceFields, 1)
+func (d *VsphereVirtualDiskVolumeSourceDieMut) FSType() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &vsphereVirtualDiskVolumeSourceFields, 1)
+	return v
 }
 
 // storagePolicyName is the storage Policy Based Management (SPBM) profile name.
-func (d *VsphereVirtualDiskVolumeSourceDieMut) StoragePolicyName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &vsphereVirtualDiskVolumeSourceFields, 2)
+func (d *VsphereVirtualDiskVolumeSourceDieMut) StoragePolicyName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &vsphereVirtualDiskVolumeSourceFields, 2)
+	return v
 }
 
 // storagePolicyID is the storage Policy Based Management (SPBM) profile ID associated with the StoragePolicyName.
-func (d *VsphereVirtualDiskVolumeSourceDieMut) StoragePolicyID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &vsphereVirtualDiskVolumeSourceFields, 3)
+func (d *VsphereVirtualDiskVolumeSourceDieMut) StoragePolicyID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &vsphereVirtualDiskVolumeSourceFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -40644,8 +43332,10 @@ var weightedPodAffinityTermFields = diefields.Table{Of: (*WeightedPodAffinityTer
 
 // weight associated with matching the corresponding podAffinityTerm,
 // in the range 1-100.
-func (d *WeightedPodAffinityTermDie) Weight() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &weightedPodAffinityTermFields, 0)
+func (d *WeightedPodAffinityTermDie) Weight() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &weightedPodAffinityTermFields, 0)
+	return v
 }
 
 // podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
@@ -40655,8 +43345,10 @@ func (d *WeightedPodAffinityTermDie) PodAffinityTerm() *PodAffinityTermDie {
 
 // weight associated with matching the corresponding podAffinityTerm,
 // in the range 1-100.
-func (d *WeightedPodAffinityTermDieMut) Weight() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &weightedPodAffinityTermFields, 0)
+func (d *WeightedPodAffinityTermDieMut) Weight() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &weightedPodAffinityTermFields, 0)
+	return v
 }
 
 // podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
@@ -40759,59 +43451,75 @@ var windowsSecurityContextOptionsFields = diefields.Table{Of: (*WindowsSecurityC
 }}
 
 // gmsaCredentialSpecName is the name of the GMSA credential spec to use.
-func (d *WindowsSecurityContextOptionsDie) GMSACredentialSpecName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &windowsSecurityContextOptionsFields, 0)
+func (d *WindowsSecurityContextOptionsDie) GMSACredentialSpecName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &windowsSecurityContextOptionsFields, 0)
+	return v
 }
 
 // gmsaCredentialSpec is where the GMSA admission webhook
 // (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 // GMSA credential spec named by the GMSACredentialSpecName field.
-func (d *WindowsSecurityContextOptionsDie) GMSACredentialSpec() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &windowsSecurityContextOptionsFields, 1)
+func (d *WindowsSecurityContextOptionsDie) GMSACredentialSpec() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &windowsSecurityContextOptionsFields, 1)
+	return v
 }
 
 // runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 // Defaults to the user specified in image metadata if unspecified.
 // May also be set in PodSecurityContext. If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
-func (d *WindowsSecurityContextOptionsDie) RunAsUserName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &windowsSecurityContextOptionsFields, 2)
+func (d *WindowsSecurityContextOptionsDie) RunAsUserName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &windowsSecurityContextOptionsFields, 2)
+	return v
 }
 
 // hostProcess determines if a container should be run as a 'Host Process' container.
 // All of a Pod's containers must have the same effective HostProcess value
 // (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 // In addition, if HostProcess is true then HostNetwork must also be set to true.
-func (d *WindowsSecurityContextOptionsDie) HostProcess() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &windowsSecurityContextOptionsFields, 3)
+func (d *WindowsSecurityContextOptionsDie) HostProcess() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &windowsSecurityContextOptionsFields, 3)
+	return v
 }
 
 // gmsaCredentialSpecName is the name of the GMSA credential spec to use.
-func (d *WindowsSecurityContextOptionsDieMut) GMSACredentialSpecName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &windowsSecurityContextOptionsFields, 0)
+func (d *WindowsSecurityContextOptionsDieMut) GMSACredentialSpecName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &windowsSecurityContextOptionsFields, 0)
+	return v
 }
 
 // gmsaCredentialSpec is where the GMSA admission webhook
 // (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 // GMSA credential spec named by the GMSACredentialSpecName field.
-func (d *WindowsSecurityContextOptionsDieMut) GMSACredentialSpec() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &windowsSecurityContextOptionsFields, 1)
+func (d *WindowsSecurityContextOptionsDieMut) GMSACredentialSpec() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &windowsSecurityContextOptionsFields, 1)
+	return v
 }
 
 // runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 // Defaults to the user specified in image metadata if unspecified.
 // May also be set in PodSecurityContext. If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
-func (d *WindowsSecurityContextOptionsDieMut) RunAsUserName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &windowsSecurityContextOptionsFields, 2)
+func (d *WindowsSecurityContextOptionsDieMut) RunAsUserName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &windowsSecurityContextOptionsFields, 2)
+	return v
 }
 
 // hostProcess determines if a container should be run as a 'Host Process' container.
 // All of a Pod's containers must have the same effective HostProcess value
 // (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 // In addition, if HostProcess is true then HostNetwork must also be set to true.
-func (d *WindowsSecurityContextOptionsDieMut) HostProcess() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &windowsSecurityContextOptionsFields, 3)
+func (d *WindowsSecurityContextOptionsDieMut) HostProcess() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &windowsSecurityContextOptionsFields, 3)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -41117,13 +43825,13 @@ func (l *CapabilityItems) Get() []Capability { return diefields.ListValue(&l.Lis
 func (l *CapabilityItems) Lookup() ([]Capability, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *CapabilityItems) At(i int) diefields.Value[Capability] {
-	return diefields.ElemValueAt[Capability](&l.ListBase, i)
+func (l *CapabilityItems) At(i int) *CapabilityValue {
+	return &CapabilityValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *CapabilityItems) All() iter.Seq2[int, diefields.Value[Capability]] {
-	return func(yield func(int, diefields.Value[Capability]) bool) {
+func (l *CapabilityItems) All() iter.Seq2[int, *CapabilityValue] {
+	return func(yield func(int, *CapabilityValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -41151,13 +43859,13 @@ func (l *CapabilityItemsMut) Get() []Capability {
 func (l *CapabilityItemsMut) Lookup() ([]Capability, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *CapabilityItemsMut) At(i int) diefields.ValueMut[Capability] {
-	return diefields.ElemValueMutAt[Capability](&l.ListBase, i)
+func (l *CapabilityItemsMut) At(i int) *CapabilityValueMut {
+	return &CapabilityValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *CapabilityItemsMut) All() iter.Seq2[int, diefields.ValueMut[Capability]] {
-	return func(yield func(int, diefields.ValueMut[Capability]) bool) {
+func (l *CapabilityItemsMut) All() iter.Seq2[int, *CapabilityValueMut] {
+	return func(yield func(int, *CapabilityValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -43177,13 +45885,13 @@ func (l *FinalizerNameItems) Get() []FinalizerName {
 func (l *FinalizerNameItems) Lookup() ([]FinalizerName, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *FinalizerNameItems) At(i int) diefields.Value[FinalizerName] {
-	return diefields.ElemValueAt[FinalizerName](&l.ListBase, i)
+func (l *FinalizerNameItems) At(i int) *FinalizerNameValue {
+	return &FinalizerNameValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *FinalizerNameItems) All() iter.Seq2[int, diefields.Value[FinalizerName]] {
-	return func(yield func(int, diefields.Value[FinalizerName]) bool) {
+func (l *FinalizerNameItems) All() iter.Seq2[int, *FinalizerNameValue] {
+	return func(yield func(int, *FinalizerNameValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -43211,13 +45919,13 @@ func (l *FinalizerNameItemsMut) Get() []FinalizerName {
 func (l *FinalizerNameItemsMut) Lookup() ([]FinalizerName, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *FinalizerNameItemsMut) At(i int) diefields.ValueMut[FinalizerName] {
-	return diefields.ElemValueMutAt[FinalizerName](&l.ListBase, i)
+func (l *FinalizerNameItemsMut) At(i int) *FinalizerNameValueMut {
+	return &FinalizerNameValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *FinalizerNameItemsMut) All() iter.Seq2[int, diefields.ValueMut[FinalizerName]] {
-	return func(yield func(int, diefields.ValueMut[FinalizerName]) bool) {
+func (l *FinalizerNameItemsMut) All() iter.Seq2[int, *FinalizerNameValueMut] {
+	return func(yield func(int, *FinalizerNameValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -43595,13 +46303,13 @@ func (l *IPFamilyItems) Get() []IPFamily { return diefields.ListValue(&l.ListBas
 func (l *IPFamilyItems) Lookup() ([]IPFamily, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *IPFamilyItems) At(i int) diefields.Value[IPFamily] {
-	return diefields.ElemValueAt[IPFamily](&l.ListBase, i)
+func (l *IPFamilyItems) At(i int) *IPFamilyValue {
+	return &IPFamilyValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *IPFamilyItems) All() iter.Seq2[int, diefields.Value[IPFamily]] {
-	return func(yield func(int, diefields.Value[IPFamily]) bool) {
+func (l *IPFamilyItems) All() iter.Seq2[int, *IPFamilyValue] {
+	return func(yield func(int, *IPFamilyValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -43627,13 +46335,13 @@ func (l *IPFamilyItemsMut) Get() []IPFamily { return diefields.ListValue(&l.List
 func (l *IPFamilyItemsMut) Lookup() ([]IPFamily, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *IPFamilyItemsMut) At(i int) diefields.ValueMut[IPFamily] {
-	return diefields.ElemValueMutAt[IPFamily](&l.ListBase, i)
+func (l *IPFamilyItemsMut) At(i int) *IPFamilyValueMut {
+	return &IPFamilyValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *IPFamilyItemsMut) All() iter.Seq2[int, diefields.ValueMut[IPFamily]] {
-	return func(yield func(int, diefields.ValueMut[IPFamily]) bool) {
+func (l *IPFamilyItemsMut) All() iter.Seq2[int, *IPFamilyValueMut] {
+	return func(yield func(int, *IPFamilyValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -43688,13 +46396,13 @@ func (l *Int32Items) Get() []int32 { return diefields.ListValue(&l.ListBase).([]
 func (l *Int32Items) Lookup() ([]int32, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *Int32Items) At(i int) diefields.Value[int32] {
-	return diefields.ElemValueAt[int32](&l.ListBase, i)
+func (l *Int32Items) At(i int) *diefields.Int32Value {
+	return &diefields.Int32Value{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *Int32Items) All() iter.Seq2[int, diefields.Value[int32]] {
-	return func(yield func(int, diefields.Value[int32]) bool) {
+func (l *Int32Items) All() iter.Seq2[int, *diefields.Int32Value] {
+	return func(yield func(int, *diefields.Int32Value) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -43720,13 +46428,13 @@ func (l *Int32ItemsMut) Get() []int32 { return diefields.ListValue(&l.ListBase).
 func (l *Int32ItemsMut) Lookup() ([]int32, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *Int32ItemsMut) At(i int) diefields.ValueMut[int32] {
-	return diefields.ElemValueMutAt[int32](&l.ListBase, i)
+func (l *Int32ItemsMut) At(i int) *diefields.Int32ValueMut {
+	return &diefields.Int32ValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *Int32ItemsMut) All() iter.Seq2[int, diefields.ValueMut[int32]] {
-	return func(yield func(int, diefields.ValueMut[int32]) bool) {
+func (l *Int32ItemsMut) All() iter.Seq2[int, *diefields.Int32ValueMut] {
+	return func(yield func(int, *diefields.Int32ValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -43779,13 +46487,13 @@ func (l *Int64Items) Get() []int64 { return diefields.ListValue(&l.ListBase).([]
 func (l *Int64Items) Lookup() ([]int64, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *Int64Items) At(i int) diefields.Value[int64] {
-	return diefields.ElemValueAt[int64](&l.ListBase, i)
+func (l *Int64Items) At(i int) *diefields.Int64Value {
+	return &diefields.Int64Value{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *Int64Items) All() iter.Seq2[int, diefields.Value[int64]] {
-	return func(yield func(int, diefields.Value[int64]) bool) {
+func (l *Int64Items) All() iter.Seq2[int, *diefields.Int64Value] {
+	return func(yield func(int, *diefields.Int64Value) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -43811,13 +46519,13 @@ func (l *Int64ItemsMut) Get() []int64 { return diefields.ListValue(&l.ListBase).
 func (l *Int64ItemsMut) Lookup() ([]int64, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *Int64ItemsMut) At(i int) diefields.ValueMut[int64] {
-	return diefields.ElemValueMutAt[int64](&l.ListBase, i)
+func (l *Int64ItemsMut) At(i int) *diefields.Int64ValueMut {
+	return &diefields.Int64ValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *Int64ItemsMut) All() iter.Seq2[int, diefields.ValueMut[int64]] {
-	return func(yield func(int, diefields.ValueMut[int64]) bool) {
+func (l *Int64ItemsMut) All() iter.Seq2[int, *diefields.Int64ValueMut] {
+	return func(yield func(int, *diefields.Int64ValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -45262,13 +47970,13 @@ func (l *PersistentVolumeAccessModeItems) Lookup() ([]PersistentVolumeAccessMode
 }
 
 // At returns the handle of the element at index i.
-func (l *PersistentVolumeAccessModeItems) At(i int) diefields.Value[PersistentVolumeAccessMode] {
-	return diefields.ElemValueAt[PersistentVolumeAccessMode](&l.ListBase, i)
+func (l *PersistentVolumeAccessModeItems) At(i int) *PersistentVolumeAccessModeValue {
+	return &PersistentVolumeAccessModeValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *PersistentVolumeAccessModeItems) All() iter.Seq2[int, diefields.Value[PersistentVolumeAccessMode]] {
-	return func(yield func(int, diefields.Value[PersistentVolumeAccessMode]) bool) {
+func (l *PersistentVolumeAccessModeItems) All() iter.Seq2[int, *PersistentVolumeAccessModeValue] {
+	return func(yield func(int, *PersistentVolumeAccessModeValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -45298,13 +48006,13 @@ func (l *PersistentVolumeAccessModeItemsMut) Lookup() ([]PersistentVolumeAccessM
 }
 
 // At returns the handle of the element at index i.
-func (l *PersistentVolumeAccessModeItemsMut) At(i int) diefields.ValueMut[PersistentVolumeAccessMode] {
-	return diefields.ElemValueMutAt[PersistentVolumeAccessMode](&l.ListBase, i)
+func (l *PersistentVolumeAccessModeItemsMut) At(i int) *PersistentVolumeAccessModeValueMut {
+	return &PersistentVolumeAccessModeValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *PersistentVolumeAccessModeItemsMut) All() iter.Seq2[int, diefields.ValueMut[PersistentVolumeAccessMode]] {
-	return func(yield func(int, diefields.ValueMut[PersistentVolumeAccessMode]) bool) {
+func (l *PersistentVolumeAccessModeItemsMut) All() iter.Seq2[int, *PersistentVolumeAccessModeValueMut] {
+	return func(yield func(int, *PersistentVolumeAccessModeValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -46906,13 +49614,13 @@ func (l *RawExtensionItems) Get() []runtime.RawExtension {
 func (l *RawExtensionItems) Lookup() ([]runtime.RawExtension, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *RawExtensionItems) At(i int) diefields.Value[runtime.RawExtension] {
-	return diefields.ElemValueAt[runtime.RawExtension](&l.ListBase, i)
+func (l *RawExtensionItems) At(i int) *diefields.RawExtensionValue {
+	return &diefields.RawExtensionValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *RawExtensionItems) All() iter.Seq2[int, diefields.Value[runtime.RawExtension]] {
-	return func(yield func(int, diefields.Value[runtime.RawExtension]) bool) {
+func (l *RawExtensionItems) All() iter.Seq2[int, *diefields.RawExtensionValue] {
+	return func(yield func(int, *diefields.RawExtensionValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -46940,13 +49648,13 @@ func (l *RawExtensionItemsMut) Get() []runtime.RawExtension {
 func (l *RawExtensionItemsMut) Lookup() ([]runtime.RawExtension, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *RawExtensionItemsMut) At(i int) diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ElemValueMutAt[runtime.RawExtension](&l.ListBase, i)
+func (l *RawExtensionItemsMut) At(i int) *diefields.RawExtensionValueMut {
+	return &diefields.RawExtensionValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *RawExtensionItemsMut) All() iter.Seq2[int, diefields.ValueMut[runtime.RawExtension]] {
-	return func(yield func(int, diefields.ValueMut[runtime.RawExtension]) bool) {
+func (l *RawExtensionItemsMut) All() iter.Seq2[int, *diefields.RawExtensionValueMut] {
+	return func(yield func(int, *diefields.RawExtensionValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -47398,13 +50106,13 @@ func (l *ResourceQuotaScopeItems) Get() []ResourceQuotaScope {
 func (l *ResourceQuotaScopeItems) Lookup() ([]ResourceQuotaScope, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ResourceQuotaScopeItems) At(i int) diefields.Value[ResourceQuotaScope] {
-	return diefields.ElemValueAt[ResourceQuotaScope](&l.ListBase, i)
+func (l *ResourceQuotaScopeItems) At(i int) *ResourceQuotaScopeValue {
+	return &ResourceQuotaScopeValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ResourceQuotaScopeItems) All() iter.Seq2[int, diefields.Value[ResourceQuotaScope]] {
-	return func(yield func(int, diefields.Value[ResourceQuotaScope]) bool) {
+func (l *ResourceQuotaScopeItems) All() iter.Seq2[int, *ResourceQuotaScopeValue] {
+	return func(yield func(int, *ResourceQuotaScopeValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -47432,13 +50140,13 @@ func (l *ResourceQuotaScopeItemsMut) Get() []ResourceQuotaScope {
 func (l *ResourceQuotaScopeItemsMut) Lookup() ([]ResourceQuotaScope, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ResourceQuotaScopeItemsMut) At(i int) diefields.ValueMut[ResourceQuotaScope] {
-	return diefields.ElemValueMutAt[ResourceQuotaScope](&l.ListBase, i)
+func (l *ResourceQuotaScopeItemsMut) At(i int) *ResourceQuotaScopeValueMut {
+	return &ResourceQuotaScopeValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ResourceQuotaScopeItemsMut) All() iter.Seq2[int, diefields.ValueMut[ResourceQuotaScope]] {
-	return func(yield func(int, diefields.ValueMut[ResourceQuotaScope]) bool) {
+func (l *ResourceQuotaScopeItemsMut) All() iter.Seq2[int, *ResourceQuotaScopeValueMut] {
+	return func(yield func(int, *ResourceQuotaScopeValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -48405,13 +51113,13 @@ func (l *UniqueVolumeNameItems) Get() []UniqueVolumeName {
 func (l *UniqueVolumeNameItems) Lookup() ([]UniqueVolumeName, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *UniqueVolumeNameItems) At(i int) diefields.Value[UniqueVolumeName] {
-	return diefields.ElemValueAt[UniqueVolumeName](&l.ListBase, i)
+func (l *UniqueVolumeNameItems) At(i int) *UniqueVolumeNameValue {
+	return &UniqueVolumeNameValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *UniqueVolumeNameItems) All() iter.Seq2[int, diefields.Value[UniqueVolumeName]] {
-	return func(yield func(int, diefields.Value[UniqueVolumeName]) bool) {
+func (l *UniqueVolumeNameItems) All() iter.Seq2[int, *UniqueVolumeNameValue] {
+	return func(yield func(int, *UniqueVolumeNameValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -48439,13 +51147,13 @@ func (l *UniqueVolumeNameItemsMut) Get() []UniqueVolumeName {
 func (l *UniqueVolumeNameItemsMut) Lookup() ([]UniqueVolumeName, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *UniqueVolumeNameItemsMut) At(i int) diefields.ValueMut[UniqueVolumeName] {
-	return diefields.ElemValueMutAt[UniqueVolumeName](&l.ListBase, i)
+func (l *UniqueVolumeNameItemsMut) At(i int) *UniqueVolumeNameValueMut {
+	return &UniqueVolumeNameValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *UniqueVolumeNameItemsMut) All() iter.Seq2[int, diefields.ValueMut[UniqueVolumeName]] {
-	return func(yield func(int, diefields.ValueMut[UniqueVolumeName]) bool) {
+func (l *UniqueVolumeNameItemsMut) All() iter.Seq2[int, *UniqueVolumeNameValueMut] {
+	return func(yield func(int, *UniqueVolumeNameValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -49334,6 +52042,4098 @@ func (l *WeightedPodAffinityTermItemsMut) AppendValue(items ...WeightedPodAffini
 // absent, as intent.
 func (l *WeightedPodAffinityTermItemsMut) Replace(src diebase.LocatedAs[[]WeightedPodAffinityTerm]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppArmorProfileTypeValue is the handle of a leaf of type AppArmorProfileType of an immutable die: see
+// [diefields.Value].
+type AppArmorProfileTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AppArmorProfileTypeValue) DieValue(*AppArmorProfileType) {}
+
+// Get returns a copy of the current value.
+func (v *AppArmorProfileTypeValue) Get() AppArmorProfileType {
+	return diefields.ReadValue(&v.ValueBase).(AppArmorProfileType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AppArmorProfileTypeValue) Lookup() (AppArmorProfileType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppArmorProfileTypeValueMut is the handle of a leaf of type AppArmorProfileType of a mutable die: see
+// [diefields.ValueMut].
+type AppArmorProfileTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AppArmorProfileTypeValueMut) DieValue(*AppArmorProfileType) {}
+
+// Get returns a copy of the current value.
+func (v *AppArmorProfileTypeValueMut) Get() AppArmorProfileType {
+	return diefields.ReadValue(&v.ValueBase).(AppArmorProfileType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AppArmorProfileTypeValueMut) Lookup() (AppArmorProfileType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *AppArmorProfileTypeValueMut) DieReadOnly() *AppArmorProfileTypeValue {
+	return &AppArmorProfileTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *AppArmorProfileTypeValueMut) Set(x AppArmorProfileType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *AppArmorProfileTypeValueMut) Replace(src diebase.LocatedAs[AppArmorProfileType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AzureDataDiskCachingModeOptional is the handle of a pointer leaf of type AzureDataDiskCachingMode of an immutable die: see
+// [diefields.Optional].
+type AzureDataDiskCachingModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AzureDataDiskCachingModeOptional) DieValue(**AzureDataDiskCachingMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *AzureDataDiskCachingModeOptional) Get() (x AzureDataDiskCachingMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *AzureDataDiskCachingModeOptional) Ptr() *AzureDataDiskCachingMode {
+	return diefields.ReadValue(&v.ValueBase).(*AzureDataDiskCachingMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AzureDataDiskCachingModeOptional) Lookup() (AzureDataDiskCachingMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AzureDataDiskCachingModeOptionalMut is the handle of a pointer leaf of type AzureDataDiskCachingMode of a mutable die: see
+// [diefields.OptionalMut].
+type AzureDataDiskCachingModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AzureDataDiskCachingModeOptionalMut) DieValue(**AzureDataDiskCachingMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *AzureDataDiskCachingModeOptionalMut) Get() (x AzureDataDiskCachingMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *AzureDataDiskCachingModeOptionalMut) Ptr() *AzureDataDiskCachingMode {
+	return diefields.ReadValue(&v.ValueBase).(*AzureDataDiskCachingMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AzureDataDiskCachingModeOptionalMut) Lookup() (AzureDataDiskCachingMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *AzureDataDiskCachingModeOptionalMut) DieReadOnly() *AzureDataDiskCachingModeOptional {
+	return &AzureDataDiskCachingModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *AzureDataDiskCachingModeOptionalMut) Set(x AzureDataDiskCachingMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *AzureDataDiskCachingModeOptionalMut) Replace(src diebase.LocatedAs[*AzureDataDiskCachingMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AzureDataDiskKindOptional is the handle of a pointer leaf of type AzureDataDiskKind of an immutable die: see
+// [diefields.Optional].
+type AzureDataDiskKindOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AzureDataDiskKindOptional) DieValue(**AzureDataDiskKind) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *AzureDataDiskKindOptional) Get() (x AzureDataDiskKind) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *AzureDataDiskKindOptional) Ptr() *AzureDataDiskKind {
+	return diefields.ReadValue(&v.ValueBase).(*AzureDataDiskKind)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AzureDataDiskKindOptional) Lookup() (AzureDataDiskKind, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AzureDataDiskKindOptionalMut is the handle of a pointer leaf of type AzureDataDiskKind of a mutable die: see
+// [diefields.OptionalMut].
+type AzureDataDiskKindOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AzureDataDiskKindOptionalMut) DieValue(**AzureDataDiskKind) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *AzureDataDiskKindOptionalMut) Get() (x AzureDataDiskKind) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *AzureDataDiskKindOptionalMut) Ptr() *AzureDataDiskKind {
+	return diefields.ReadValue(&v.ValueBase).(*AzureDataDiskKind)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AzureDataDiskKindOptionalMut) Lookup() (AzureDataDiskKind, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *AzureDataDiskKindOptionalMut) DieReadOnly() *AzureDataDiskKindOptional {
+	return &AzureDataDiskKindOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *AzureDataDiskKindOptionalMut) Set(x AzureDataDiskKind) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *AzureDataDiskKindOptionalMut) Replace(src diebase.LocatedAs[*AzureDataDiskKind]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CapabilityValue is the handle of a leaf of type Capability of an immutable die: see
+// [diefields.Value].
+type CapabilityValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CapabilityValue) DieValue(*Capability) {}
+
+// Get returns a copy of the current value.
+func (v *CapabilityValue) Get() Capability { return diefields.ReadValue(&v.ValueBase).(Capability) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CapabilityValue) Lookup() (Capability, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CapabilityValueMut is the handle of a leaf of type Capability of a mutable die: see
+// [diefields.ValueMut].
+type CapabilityValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CapabilityValueMut) DieValue(*Capability) {}
+
+// Get returns a copy of the current value.
+func (v *CapabilityValueMut) Get() Capability { return diefields.ReadValue(&v.ValueBase).(Capability) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CapabilityValueMut) Lookup() (Capability, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *CapabilityValueMut) DieReadOnly() *CapabilityValue {
+	return &CapabilityValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *CapabilityValueMut) Set(x Capability) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *CapabilityValueMut) Replace(src diebase.LocatedAs[Capability]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CgroupMountModeOptional is the handle of a pointer leaf of type CgroupMountMode of an immutable die: see
+// [diefields.Optional].
+type CgroupMountModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CgroupMountModeOptional) DieValue(**CgroupMountMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *CgroupMountModeOptional) Get() (x CgroupMountMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *CgroupMountModeOptional) Ptr() *CgroupMountMode {
+	return diefields.ReadValue(&v.ValueBase).(*CgroupMountMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CgroupMountModeOptional) Lookup() (CgroupMountMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CgroupMountModeOptionalMut is the handle of a pointer leaf of type CgroupMountMode of a mutable die: see
+// [diefields.OptionalMut].
+type CgroupMountModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CgroupMountModeOptionalMut) DieValue(**CgroupMountMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *CgroupMountModeOptionalMut) Get() (x CgroupMountMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *CgroupMountModeOptionalMut) Ptr() *CgroupMountMode {
+	return diefields.ReadValue(&v.ValueBase).(*CgroupMountMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CgroupMountModeOptionalMut) Lookup() (CgroupMountMode, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *CgroupMountModeOptionalMut) DieReadOnly() *CgroupMountModeOptional {
+	return &CgroupMountModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *CgroupMountModeOptionalMut) Set(x CgroupMountMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *CgroupMountModeOptionalMut) Replace(src diebase.LocatedAs[*CgroupMountMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ComponentConditionTypeValue is the handle of a leaf of type ComponentConditionType of an immutable die: see
+// [diefields.Value].
+type ComponentConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ComponentConditionTypeValue) DieValue(*ComponentConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *ComponentConditionTypeValue) Get() ComponentConditionType {
+	return diefields.ReadValue(&v.ValueBase).(ComponentConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ComponentConditionTypeValue) Lookup() (ComponentConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ComponentConditionTypeValueMut is the handle of a leaf of type ComponentConditionType of a mutable die: see
+// [diefields.ValueMut].
+type ComponentConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ComponentConditionTypeValueMut) DieValue(*ComponentConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *ComponentConditionTypeValueMut) Get() ComponentConditionType {
+	return diefields.ReadValue(&v.ValueBase).(ComponentConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ComponentConditionTypeValueMut) Lookup() (ComponentConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ComponentConditionTypeValueMut) DieReadOnly() *ComponentConditionTypeValue {
+	return &ComponentConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ComponentConditionTypeValueMut) Set(x ComponentConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ComponentConditionTypeValueMut) Replace(src diebase.LocatedAs[ComponentConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValue is the handle of a leaf of type ConditionStatus of an immutable die: see
+// [diefields.Value].
+type ConditionStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValue) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValue) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValue) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValueMut is the handle of a leaf of type ConditionStatus of a mutable die: see
+// [diefields.ValueMut].
+type ConditionStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValueMut) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValueMut) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
+	return &ConditionStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionStatusValueMut) Set(x ConditionStatus) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionStatusValueMut) Replace(src diebase.LocatedAs[ConditionStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ContainerRestartPolicyOptional is the handle of a pointer leaf of type ContainerRestartPolicy of an immutable die: see
+// [diefields.Optional].
+type ContainerRestartPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ContainerRestartPolicyOptional) DieValue(**ContainerRestartPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ContainerRestartPolicyOptional) Get() (x ContainerRestartPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ContainerRestartPolicyOptional) Ptr() *ContainerRestartPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*ContainerRestartPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ContainerRestartPolicyOptional) Lookup() (ContainerRestartPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ContainerRestartPolicyOptionalMut is the handle of a pointer leaf of type ContainerRestartPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type ContainerRestartPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ContainerRestartPolicyOptionalMut) DieValue(**ContainerRestartPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ContainerRestartPolicyOptionalMut) Get() (x ContainerRestartPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ContainerRestartPolicyOptionalMut) Ptr() *ContainerRestartPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*ContainerRestartPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ContainerRestartPolicyOptionalMut) Lookup() (ContainerRestartPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ContainerRestartPolicyOptionalMut) DieReadOnly() *ContainerRestartPolicyOptional {
+	return &ContainerRestartPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ContainerRestartPolicyOptionalMut) Set(x ContainerRestartPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ContainerRestartPolicyOptionalMut) Replace(src diebase.LocatedAs[*ContainerRestartPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ContainerRestartRuleActionValue is the handle of a leaf of type ContainerRestartRuleAction of an immutable die: see
+// [diefields.Value].
+type ContainerRestartRuleActionValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ContainerRestartRuleActionValue) DieValue(*ContainerRestartRuleAction) {}
+
+// Get returns a copy of the current value.
+func (v *ContainerRestartRuleActionValue) Get() ContainerRestartRuleAction {
+	return diefields.ReadValue(&v.ValueBase).(ContainerRestartRuleAction)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ContainerRestartRuleActionValue) Lookup() (ContainerRestartRuleAction, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ContainerRestartRuleActionValueMut is the handle of a leaf of type ContainerRestartRuleAction of a mutable die: see
+// [diefields.ValueMut].
+type ContainerRestartRuleActionValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ContainerRestartRuleActionValueMut) DieValue(*ContainerRestartRuleAction) {}
+
+// Get returns a copy of the current value.
+func (v *ContainerRestartRuleActionValueMut) Get() ContainerRestartRuleAction {
+	return diefields.ReadValue(&v.ValueBase).(ContainerRestartRuleAction)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ContainerRestartRuleActionValueMut) Lookup() (ContainerRestartRuleAction, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ContainerRestartRuleActionValueMut) DieReadOnly() *ContainerRestartRuleActionValue {
+	return &ContainerRestartRuleActionValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ContainerRestartRuleActionValueMut) Set(x ContainerRestartRuleAction) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ContainerRestartRuleActionValueMut) Replace(src diebase.LocatedAs[ContainerRestartRuleAction]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ContainerRestartRuleOnExitCodesOperatorValue is the handle of a leaf of type ContainerRestartRuleOnExitCodesOperator of an immutable die: see
+// [diefields.Value].
+type ContainerRestartRuleOnExitCodesOperatorValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ContainerRestartRuleOnExitCodesOperatorValue) DieValue(*ContainerRestartRuleOnExitCodesOperator) {
+}
+
+// Get returns a copy of the current value.
+func (v *ContainerRestartRuleOnExitCodesOperatorValue) Get() ContainerRestartRuleOnExitCodesOperator {
+	return diefields.ReadValue(&v.ValueBase).(ContainerRestartRuleOnExitCodesOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ContainerRestartRuleOnExitCodesOperatorValue) Lookup() (ContainerRestartRuleOnExitCodesOperator, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ContainerRestartRuleOnExitCodesOperatorValueMut is the handle of a leaf of type ContainerRestartRuleOnExitCodesOperator of a mutable die: see
+// [diefields.ValueMut].
+type ContainerRestartRuleOnExitCodesOperatorValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ContainerRestartRuleOnExitCodesOperatorValueMut) DieValue(*ContainerRestartRuleOnExitCodesOperator) {
+}
+
+// Get returns a copy of the current value.
+func (v *ContainerRestartRuleOnExitCodesOperatorValueMut) Get() ContainerRestartRuleOnExitCodesOperator {
+	return diefields.ReadValue(&v.ValueBase).(ContainerRestartRuleOnExitCodesOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ContainerRestartRuleOnExitCodesOperatorValueMut) Lookup() (ContainerRestartRuleOnExitCodesOperator, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ContainerRestartRuleOnExitCodesOperatorValueMut) DieReadOnly() *ContainerRestartRuleOnExitCodesOperatorValue {
+	return &ContainerRestartRuleOnExitCodesOperatorValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ContainerRestartRuleOnExitCodesOperatorValueMut) Set(x ContainerRestartRuleOnExitCodesOperator) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ContainerRestartRuleOnExitCodesOperatorValueMut) Replace(src diebase.LocatedAs[ContainerRestartRuleOnExitCodesOperator]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DNSPolicyValue is the handle of a leaf of type DNSPolicy of an immutable die: see
+// [diefields.Value].
+type DNSPolicyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DNSPolicyValue) DieValue(*DNSPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *DNSPolicyValue) Get() DNSPolicy { return diefields.ReadValue(&v.ValueBase).(DNSPolicy) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DNSPolicyValue) Lookup() (DNSPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DNSPolicyValueMut is the handle of a leaf of type DNSPolicy of a mutable die: see
+// [diefields.ValueMut].
+type DNSPolicyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DNSPolicyValueMut) DieValue(*DNSPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *DNSPolicyValueMut) Get() DNSPolicy { return diefields.ReadValue(&v.ValueBase).(DNSPolicy) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DNSPolicyValueMut) Lookup() (DNSPolicy, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DNSPolicyValueMut) DieReadOnly() *DNSPolicyValue {
+	return &DNSPolicyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DNSPolicyValueMut) Set(x DNSPolicy) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DNSPolicyValueMut) Replace(src diebase.LocatedAs[DNSPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FinalizerNameValue is the handle of a leaf of type FinalizerName of an immutable die: see
+// [diefields.Value].
+type FinalizerNameValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FinalizerNameValue) DieValue(*FinalizerName) {}
+
+// Get returns a copy of the current value.
+func (v *FinalizerNameValue) Get() FinalizerName {
+	return diefields.ReadValue(&v.ValueBase).(FinalizerName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FinalizerNameValue) Lookup() (FinalizerName, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FinalizerNameValueMut is the handle of a leaf of type FinalizerName of a mutable die: see
+// [diefields.ValueMut].
+type FinalizerNameValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FinalizerNameValueMut) DieValue(*FinalizerName) {}
+
+// Get returns a copy of the current value.
+func (v *FinalizerNameValueMut) Get() FinalizerName {
+	return diefields.ReadValue(&v.ValueBase).(FinalizerName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FinalizerNameValueMut) Lookup() (FinalizerName, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FinalizerNameValueMut) DieReadOnly() *FinalizerNameValue {
+	return &FinalizerNameValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FinalizerNameValueMut) Set(x FinalizerName) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FinalizerNameValueMut) Replace(src diebase.LocatedAs[FinalizerName]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GRPCProbeModeOptional is the handle of a pointer leaf of type GRPCProbeMode of an immutable die: see
+// [diefields.Optional].
+type GRPCProbeModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*GRPCProbeModeOptional) DieValue(**GRPCProbeMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *GRPCProbeModeOptional) Get() (x GRPCProbeMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *GRPCProbeModeOptional) Ptr() *GRPCProbeMode {
+	return diefields.ReadValue(&v.ValueBase).(*GRPCProbeMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *GRPCProbeModeOptional) Lookup() (GRPCProbeMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GRPCProbeModeOptionalMut is the handle of a pointer leaf of type GRPCProbeMode of a mutable die: see
+// [diefields.OptionalMut].
+type GRPCProbeModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*GRPCProbeModeOptionalMut) DieValue(**GRPCProbeMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *GRPCProbeModeOptionalMut) Get() (x GRPCProbeMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *GRPCProbeModeOptionalMut) Ptr() *GRPCProbeMode {
+	return diefields.ReadValue(&v.ValueBase).(*GRPCProbeMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *GRPCProbeModeOptionalMut) Lookup() (GRPCProbeMode, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *GRPCProbeModeOptionalMut) DieReadOnly() *GRPCProbeModeOptional {
+	return &GRPCProbeModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *GRPCProbeModeOptionalMut) Set(x GRPCProbeMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *GRPCProbeModeOptionalMut) Replace(src diebase.LocatedAs[*GRPCProbeMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HTTPProtocolOptional is the handle of a pointer leaf of type HTTPProtocol of an immutable die: see
+// [diefields.Optional].
+type HTTPProtocolOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HTTPProtocolOptional) DieValue(**HTTPProtocol) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *HTTPProtocolOptional) Get() (x HTTPProtocol) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *HTTPProtocolOptional) Ptr() *HTTPProtocol {
+	return diefields.ReadValue(&v.ValueBase).(*HTTPProtocol)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HTTPProtocolOptional) Lookup() (HTTPProtocol, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HTTPProtocolOptionalMut is the handle of a pointer leaf of type HTTPProtocol of a mutable die: see
+// [diefields.OptionalMut].
+type HTTPProtocolOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HTTPProtocolOptionalMut) DieValue(**HTTPProtocol) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *HTTPProtocolOptionalMut) Get() (x HTTPProtocol) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *HTTPProtocolOptionalMut) Ptr() *HTTPProtocol {
+	return diefields.ReadValue(&v.ValueBase).(*HTTPProtocol)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HTTPProtocolOptionalMut) Lookup() (HTTPProtocol, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *HTTPProtocolOptionalMut) DieReadOnly() *HTTPProtocolOptional {
+	return &HTTPProtocolOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *HTTPProtocolOptionalMut) Set(x HTTPProtocol) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *HTTPProtocolOptionalMut) Replace(src diebase.LocatedAs[*HTTPProtocol]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HostPathTypeOptional is the handle of a pointer leaf of type HostPathType of an immutable die: see
+// [diefields.Optional].
+type HostPathTypeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HostPathTypeOptional) DieValue(**HostPathType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *HostPathTypeOptional) Get() (x HostPathType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *HostPathTypeOptional) Ptr() *HostPathType {
+	return diefields.ReadValue(&v.ValueBase).(*HostPathType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HostPathTypeOptional) Lookup() (HostPathType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HostPathTypeOptionalMut is the handle of a pointer leaf of type HostPathType of a mutable die: see
+// [diefields.OptionalMut].
+type HostPathTypeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*HostPathTypeOptionalMut) DieValue(**HostPathType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *HostPathTypeOptionalMut) Get() (x HostPathType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *HostPathTypeOptionalMut) Ptr() *HostPathType {
+	return diefields.ReadValue(&v.ValueBase).(*HostPathType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *HostPathTypeOptionalMut) Lookup() (HostPathType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *HostPathTypeOptionalMut) DieReadOnly() *HostPathTypeOptional {
+	return &HostPathTypeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *HostPathTypeOptionalMut) Set(x HostPathType) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *HostPathTypeOptionalMut) Replace(src diebase.LocatedAs[*HostPathType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IPFamilyPolicyOptional is the handle of a pointer leaf of type IPFamilyPolicy of an immutable die: see
+// [diefields.Optional].
+type IPFamilyPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*IPFamilyPolicyOptional) DieValue(**IPFamilyPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *IPFamilyPolicyOptional) Get() (x IPFamilyPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *IPFamilyPolicyOptional) Ptr() *IPFamilyPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*IPFamilyPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *IPFamilyPolicyOptional) Lookup() (IPFamilyPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IPFamilyPolicyOptionalMut is the handle of a pointer leaf of type IPFamilyPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type IPFamilyPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*IPFamilyPolicyOptionalMut) DieValue(**IPFamilyPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *IPFamilyPolicyOptionalMut) Get() (x IPFamilyPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *IPFamilyPolicyOptionalMut) Ptr() *IPFamilyPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*IPFamilyPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *IPFamilyPolicyOptionalMut) Lookup() (IPFamilyPolicy, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *IPFamilyPolicyOptionalMut) DieReadOnly() *IPFamilyPolicyOptional {
+	return &IPFamilyPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *IPFamilyPolicyOptionalMut) Set(x IPFamilyPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *IPFamilyPolicyOptionalMut) Replace(src diebase.LocatedAs[*IPFamilyPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IPFamilyValue is the handle of a leaf of type IPFamily of an immutable die: see
+// [diefields.Value].
+type IPFamilyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*IPFamilyValue) DieValue(*IPFamily) {}
+
+// Get returns a copy of the current value.
+func (v *IPFamilyValue) Get() IPFamily { return diefields.ReadValue(&v.ValueBase).(IPFamily) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *IPFamilyValue) Lookup() (IPFamily, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IPFamilyValueMut is the handle of a leaf of type IPFamily of a mutable die: see
+// [diefields.ValueMut].
+type IPFamilyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*IPFamilyValueMut) DieValue(*IPFamily) {}
+
+// Get returns a copy of the current value.
+func (v *IPFamilyValueMut) Get() IPFamily { return diefields.ReadValue(&v.ValueBase).(IPFamily) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *IPFamilyValueMut) Lookup() (IPFamily, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *IPFamilyValueMut) DieReadOnly() *IPFamilyValue {
+	return &IPFamilyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *IPFamilyValueMut) Set(x IPFamily) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *IPFamilyValueMut) Replace(src diebase.LocatedAs[IPFamily]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LimitTypeValue is the handle of a leaf of type LimitType of an immutable die: see
+// [diefields.Value].
+type LimitTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*LimitTypeValue) DieValue(*LimitType) {}
+
+// Get returns a copy of the current value.
+func (v *LimitTypeValue) Get() LimitType { return diefields.ReadValue(&v.ValueBase).(LimitType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *LimitTypeValue) Lookup() (LimitType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LimitTypeValueMut is the handle of a leaf of type LimitType of a mutable die: see
+// [diefields.ValueMut].
+type LimitTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*LimitTypeValueMut) DieValue(*LimitType) {}
+
+// Get returns a copy of the current value.
+func (v *LimitTypeValueMut) Get() LimitType { return diefields.ReadValue(&v.ValueBase).(LimitType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *LimitTypeValueMut) Lookup() (LimitType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *LimitTypeValueMut) DieReadOnly() *LimitTypeValue {
+	return &LimitTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *LimitTypeValueMut) Set(x LimitType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *LimitTypeValueMut) Replace(src diebase.LocatedAs[LimitType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LoadBalancerIPModeOptional is the handle of a pointer leaf of type LoadBalancerIPMode of an immutable die: see
+// [diefields.Optional].
+type LoadBalancerIPModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*LoadBalancerIPModeOptional) DieValue(**LoadBalancerIPMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *LoadBalancerIPModeOptional) Get() (x LoadBalancerIPMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *LoadBalancerIPModeOptional) Ptr() *LoadBalancerIPMode {
+	return diefields.ReadValue(&v.ValueBase).(*LoadBalancerIPMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *LoadBalancerIPModeOptional) Lookup() (LoadBalancerIPMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LoadBalancerIPModeOptionalMut is the handle of a pointer leaf of type LoadBalancerIPMode of a mutable die: see
+// [diefields.OptionalMut].
+type LoadBalancerIPModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*LoadBalancerIPModeOptionalMut) DieValue(**LoadBalancerIPMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *LoadBalancerIPModeOptionalMut) Get() (x LoadBalancerIPMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *LoadBalancerIPModeOptionalMut) Ptr() *LoadBalancerIPMode {
+	return diefields.ReadValue(&v.ValueBase).(*LoadBalancerIPMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *LoadBalancerIPModeOptionalMut) Lookup() (LoadBalancerIPMode, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *LoadBalancerIPModeOptionalMut) DieReadOnly() *LoadBalancerIPModeOptional {
+	return &LoadBalancerIPModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *LoadBalancerIPModeOptionalMut) Set(x LoadBalancerIPMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *LoadBalancerIPModeOptionalMut) Replace(src diebase.LocatedAs[*LoadBalancerIPMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MicroTimeValue is the handle of a leaf of type diemetav1.MicroTime of an immutable die: see
+// [diefields.Value].
+type MicroTimeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MicroTimeValue) DieValue(*diemetav1.MicroTime) {}
+
+// Get returns a copy of the current value.
+func (v *MicroTimeValue) Get() diemetav1.MicroTime {
+	return diefields.ReadValue(&v.ValueBase).(diemetav1.MicroTime)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MicroTimeValue) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MicroTimeValueMut is the handle of a leaf of type diemetav1.MicroTime of a mutable die: see
+// [diefields.ValueMut].
+type MicroTimeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MicroTimeValueMut) DieValue(*diemetav1.MicroTime) {}
+
+// Get returns a copy of the current value.
+func (v *MicroTimeValueMut) Get() diemetav1.MicroTime {
+	return diefields.ReadValue(&v.ValueBase).(diemetav1.MicroTime)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MicroTimeValueMut) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *MicroTimeValueMut) DieReadOnly() *MicroTimeValue {
+	return &MicroTimeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *MicroTimeValueMut) Set(x diemetav1.MicroTime) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *MicroTimeValueMut) Replace(src diebase.LocatedAs[diemetav1.MicroTime]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MountPropagationModeOptional is the handle of a pointer leaf of type MountPropagationMode of an immutable die: see
+// [diefields.Optional].
+type MountPropagationModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MountPropagationModeOptional) DieValue(**MountPropagationMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *MountPropagationModeOptional) Get() (x MountPropagationMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *MountPropagationModeOptional) Ptr() *MountPropagationMode {
+	return diefields.ReadValue(&v.ValueBase).(*MountPropagationMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MountPropagationModeOptional) Lookup() (MountPropagationMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MountPropagationModeOptionalMut is the handle of a pointer leaf of type MountPropagationMode of a mutable die: see
+// [diefields.OptionalMut].
+type MountPropagationModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MountPropagationModeOptionalMut) DieValue(**MountPropagationMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *MountPropagationModeOptionalMut) Get() (x MountPropagationMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *MountPropagationModeOptionalMut) Ptr() *MountPropagationMode {
+	return diefields.ReadValue(&v.ValueBase).(*MountPropagationMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MountPropagationModeOptionalMut) Lookup() (MountPropagationMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *MountPropagationModeOptionalMut) DieReadOnly() *MountPropagationModeOptional {
+	return &MountPropagationModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *MountPropagationModeOptionalMut) Set(x MountPropagationMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *MountPropagationModeOptionalMut) Replace(src diebase.LocatedAs[*MountPropagationMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NamespaceConditionTypeValue is the handle of a leaf of type NamespaceConditionType of an immutable die: see
+// [diefields.Value].
+type NamespaceConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NamespaceConditionTypeValue) DieValue(*NamespaceConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *NamespaceConditionTypeValue) Get() NamespaceConditionType {
+	return diefields.ReadValue(&v.ValueBase).(NamespaceConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NamespaceConditionTypeValue) Lookup() (NamespaceConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NamespaceConditionTypeValueMut is the handle of a leaf of type NamespaceConditionType of a mutable die: see
+// [diefields.ValueMut].
+type NamespaceConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NamespaceConditionTypeValueMut) DieValue(*NamespaceConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *NamespaceConditionTypeValueMut) Get() NamespaceConditionType {
+	return diefields.ReadValue(&v.ValueBase).(NamespaceConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NamespaceConditionTypeValueMut) Lookup() (NamespaceConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *NamespaceConditionTypeValueMut) DieReadOnly() *NamespaceConditionTypeValue {
+	return &NamespaceConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *NamespaceConditionTypeValueMut) Set(x NamespaceConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *NamespaceConditionTypeValueMut) Replace(src diebase.LocatedAs[NamespaceConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NamespacePhaseValue is the handle of a leaf of type NamespacePhase of an immutable die: see
+// [diefields.Value].
+type NamespacePhaseValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NamespacePhaseValue) DieValue(*NamespacePhase) {}
+
+// Get returns a copy of the current value.
+func (v *NamespacePhaseValue) Get() NamespacePhase {
+	return diefields.ReadValue(&v.ValueBase).(NamespacePhase)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NamespacePhaseValue) Lookup() (NamespacePhase, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NamespacePhaseValueMut is the handle of a leaf of type NamespacePhase of a mutable die: see
+// [diefields.ValueMut].
+type NamespacePhaseValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NamespacePhaseValueMut) DieValue(*NamespacePhase) {}
+
+// Get returns a copy of the current value.
+func (v *NamespacePhaseValueMut) Get() NamespacePhase {
+	return diefields.ReadValue(&v.ValueBase).(NamespacePhase)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NamespacePhaseValueMut) Lookup() (NamespacePhase, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *NamespacePhaseValueMut) DieReadOnly() *NamespacePhaseValue {
+	return &NamespacePhaseValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *NamespacePhaseValueMut) Set(x NamespacePhase) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *NamespacePhaseValueMut) Replace(src diebase.LocatedAs[NamespacePhase]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeAddressTypeValue is the handle of a leaf of type NodeAddressType of an immutable die: see
+// [diefields.Value].
+type NodeAddressTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeAddressTypeValue) DieValue(*NodeAddressType) {}
+
+// Get returns a copy of the current value.
+func (v *NodeAddressTypeValue) Get() NodeAddressType {
+	return diefields.ReadValue(&v.ValueBase).(NodeAddressType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeAddressTypeValue) Lookup() (NodeAddressType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeAddressTypeValueMut is the handle of a leaf of type NodeAddressType of a mutable die: see
+// [diefields.ValueMut].
+type NodeAddressTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeAddressTypeValueMut) DieValue(*NodeAddressType) {}
+
+// Get returns a copy of the current value.
+func (v *NodeAddressTypeValueMut) Get() NodeAddressType {
+	return diefields.ReadValue(&v.ValueBase).(NodeAddressType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeAddressTypeValueMut) Lookup() (NodeAddressType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *NodeAddressTypeValueMut) DieReadOnly() *NodeAddressTypeValue {
+	return &NodeAddressTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *NodeAddressTypeValueMut) Set(x NodeAddressType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *NodeAddressTypeValueMut) Replace(src diebase.LocatedAs[NodeAddressType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeConditionTypeValue is the handle of a leaf of type NodeConditionType of an immutable die: see
+// [diefields.Value].
+type NodeConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeConditionTypeValue) DieValue(*NodeConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *NodeConditionTypeValue) Get() NodeConditionType {
+	return diefields.ReadValue(&v.ValueBase).(NodeConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeConditionTypeValue) Lookup() (NodeConditionType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeConditionTypeValueMut is the handle of a leaf of type NodeConditionType of a mutable die: see
+// [diefields.ValueMut].
+type NodeConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeConditionTypeValueMut) DieValue(*NodeConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *NodeConditionTypeValueMut) Get() NodeConditionType {
+	return diefields.ReadValue(&v.ValueBase).(NodeConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeConditionTypeValueMut) Lookup() (NodeConditionType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *NodeConditionTypeValueMut) DieReadOnly() *NodeConditionTypeValue {
+	return &NodeConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *NodeConditionTypeValueMut) Set(x NodeConditionType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *NodeConditionTypeValueMut) Replace(src diebase.LocatedAs[NodeConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeInclusionPolicyOptional is the handle of a pointer leaf of type NodeInclusionPolicy of an immutable die: see
+// [diefields.Optional].
+type NodeInclusionPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeInclusionPolicyOptional) DieValue(**NodeInclusionPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *NodeInclusionPolicyOptional) Get() (x NodeInclusionPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *NodeInclusionPolicyOptional) Ptr() *NodeInclusionPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*NodeInclusionPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeInclusionPolicyOptional) Lookup() (NodeInclusionPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeInclusionPolicyOptionalMut is the handle of a pointer leaf of type NodeInclusionPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type NodeInclusionPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeInclusionPolicyOptionalMut) DieValue(**NodeInclusionPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *NodeInclusionPolicyOptionalMut) Get() (x NodeInclusionPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *NodeInclusionPolicyOptionalMut) Ptr() *NodeInclusionPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*NodeInclusionPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeInclusionPolicyOptionalMut) Lookup() (NodeInclusionPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *NodeInclusionPolicyOptionalMut) DieReadOnly() *NodeInclusionPolicyOptional {
+	return &NodeInclusionPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *NodeInclusionPolicyOptionalMut) Set(x NodeInclusionPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *NodeInclusionPolicyOptionalMut) Replace(src diebase.LocatedAs[*NodeInclusionPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodePhaseValue is the handle of a leaf of type NodePhase of an immutable die: see
+// [diefields.Value].
+type NodePhaseValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodePhaseValue) DieValue(*NodePhase) {}
+
+// Get returns a copy of the current value.
+func (v *NodePhaseValue) Get() NodePhase { return diefields.ReadValue(&v.ValueBase).(NodePhase) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodePhaseValue) Lookup() (NodePhase, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodePhaseValueMut is the handle of a leaf of type NodePhase of a mutable die: see
+// [diefields.ValueMut].
+type NodePhaseValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodePhaseValueMut) DieValue(*NodePhase) {}
+
+// Get returns a copy of the current value.
+func (v *NodePhaseValueMut) Get() NodePhase { return diefields.ReadValue(&v.ValueBase).(NodePhase) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodePhaseValueMut) Lookup() (NodePhase, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *NodePhaseValueMut) DieReadOnly() *NodePhaseValue {
+	return &NodePhaseValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *NodePhaseValueMut) Set(x NodePhase) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *NodePhaseValueMut) Replace(src diebase.LocatedAs[NodePhase]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeSelectorOperatorValue is the handle of a leaf of type NodeSelectorOperator of an immutable die: see
+// [diefields.Value].
+type NodeSelectorOperatorValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeSelectorOperatorValue) DieValue(*NodeSelectorOperator) {}
+
+// Get returns a copy of the current value.
+func (v *NodeSelectorOperatorValue) Get() NodeSelectorOperator {
+	return diefields.ReadValue(&v.ValueBase).(NodeSelectorOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeSelectorOperatorValue) Lookup() (NodeSelectorOperator, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeSelectorOperatorValueMut is the handle of a leaf of type NodeSelectorOperator of a mutable die: see
+// [diefields.ValueMut].
+type NodeSelectorOperatorValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeSelectorOperatorValueMut) DieValue(*NodeSelectorOperator) {}
+
+// Get returns a copy of the current value.
+func (v *NodeSelectorOperatorValueMut) Get() NodeSelectorOperator {
+	return diefields.ReadValue(&v.ValueBase).(NodeSelectorOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeSelectorOperatorValueMut) Lookup() (NodeSelectorOperator, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *NodeSelectorOperatorValueMut) DieReadOnly() *NodeSelectorOperatorValue {
+	return &NodeSelectorOperatorValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *NodeSelectorOperatorValueMut) Set(x NodeSelectorOperator) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *NodeSelectorOperatorValueMut) Replace(src diebase.LocatedAs[NodeSelectorOperator]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// OSNameValue is the handle of a leaf of type OSName of an immutable die: see
+// [diefields.Value].
+type OSNameValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*OSNameValue) DieValue(*OSName) {}
+
+// Get returns a copy of the current value.
+func (v *OSNameValue) Get() OSName { return diefields.ReadValue(&v.ValueBase).(OSName) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *OSNameValue) Lookup() (OSName, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// OSNameValueMut is the handle of a leaf of type OSName of a mutable die: see
+// [diefields.ValueMut].
+type OSNameValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*OSNameValueMut) DieValue(*OSName) {}
+
+// Get returns a copy of the current value.
+func (v *OSNameValueMut) Get() OSName { return diefields.ReadValue(&v.ValueBase).(OSName) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *OSNameValueMut) Lookup() (OSName, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *OSNameValueMut) DieReadOnly() *OSNameValue { return &OSNameValue{ValueBase: v.ValueBase} }
+
+// Set records the value as intent, even when it is the zero value.
+func (v *OSNameValueMut) Set(x OSName) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *OSNameValueMut) Replace(src diebase.LocatedAs[OSName]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeAccessModeValue is the handle of a leaf of type PersistentVolumeAccessMode of an immutable die: see
+// [diefields.Value].
+type PersistentVolumeAccessModeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeAccessModeValue) DieValue(*PersistentVolumeAccessMode) {}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumeAccessModeValue) Get() PersistentVolumeAccessMode {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumeAccessMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeAccessModeValue) Lookup() (PersistentVolumeAccessMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeAccessModeValueMut is the handle of a leaf of type PersistentVolumeAccessMode of a mutable die: see
+// [diefields.ValueMut].
+type PersistentVolumeAccessModeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeAccessModeValueMut) DieValue(*PersistentVolumeAccessMode) {}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumeAccessModeValueMut) Get() PersistentVolumeAccessMode {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumeAccessMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeAccessModeValueMut) Lookup() (PersistentVolumeAccessMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumeAccessModeValueMut) DieReadOnly() *PersistentVolumeAccessModeValue {
+	return &PersistentVolumeAccessModeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumeAccessModeValueMut) Set(x PersistentVolumeAccessMode) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumeAccessModeValueMut) Replace(src diebase.LocatedAs[PersistentVolumeAccessMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeClaimConditionTypeValue is the handle of a leaf of type PersistentVolumeClaimConditionType of an immutable die: see
+// [diefields.Value].
+type PersistentVolumeClaimConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeClaimConditionTypeValue) DieValue(*PersistentVolumeClaimConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumeClaimConditionTypeValue) Get() PersistentVolumeClaimConditionType {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumeClaimConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeClaimConditionTypeValue) Lookup() (PersistentVolumeClaimConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeClaimConditionTypeValueMut is the handle of a leaf of type PersistentVolumeClaimConditionType of a mutable die: see
+// [diefields.ValueMut].
+type PersistentVolumeClaimConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeClaimConditionTypeValueMut) DieValue(*PersistentVolumeClaimConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumeClaimConditionTypeValueMut) Get() PersistentVolumeClaimConditionType {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumeClaimConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeClaimConditionTypeValueMut) Lookup() (PersistentVolumeClaimConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumeClaimConditionTypeValueMut) DieReadOnly() *PersistentVolumeClaimConditionTypeValue {
+	return &PersistentVolumeClaimConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumeClaimConditionTypeValueMut) Set(x PersistentVolumeClaimConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumeClaimConditionTypeValueMut) Replace(src diebase.LocatedAs[PersistentVolumeClaimConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeClaimModifyVolumeStatusValue is the handle of a leaf of type PersistentVolumeClaimModifyVolumeStatus of an immutable die: see
+// [diefields.Value].
+type PersistentVolumeClaimModifyVolumeStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeClaimModifyVolumeStatusValue) DieValue(*PersistentVolumeClaimModifyVolumeStatus) {
+}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumeClaimModifyVolumeStatusValue) Get() PersistentVolumeClaimModifyVolumeStatus {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumeClaimModifyVolumeStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeClaimModifyVolumeStatusValue) Lookup() (PersistentVolumeClaimModifyVolumeStatus, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeClaimModifyVolumeStatusValueMut is the handle of a leaf of type PersistentVolumeClaimModifyVolumeStatus of a mutable die: see
+// [diefields.ValueMut].
+type PersistentVolumeClaimModifyVolumeStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeClaimModifyVolumeStatusValueMut) DieValue(*PersistentVolumeClaimModifyVolumeStatus) {
+}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumeClaimModifyVolumeStatusValueMut) Get() PersistentVolumeClaimModifyVolumeStatus {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumeClaimModifyVolumeStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeClaimModifyVolumeStatusValueMut) Lookup() (PersistentVolumeClaimModifyVolumeStatus, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumeClaimModifyVolumeStatusValueMut) DieReadOnly() *PersistentVolumeClaimModifyVolumeStatusValue {
+	return &PersistentVolumeClaimModifyVolumeStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumeClaimModifyVolumeStatusValueMut) Set(x PersistentVolumeClaimModifyVolumeStatus) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumeClaimModifyVolumeStatusValueMut) Replace(src diebase.LocatedAs[PersistentVolumeClaimModifyVolumeStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeClaimPhaseValue is the handle of a leaf of type PersistentVolumeClaimPhase of an immutable die: see
+// [diefields.Value].
+type PersistentVolumeClaimPhaseValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeClaimPhaseValue) DieValue(*PersistentVolumeClaimPhase) {}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumeClaimPhaseValue) Get() PersistentVolumeClaimPhase {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumeClaimPhase)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeClaimPhaseValue) Lookup() (PersistentVolumeClaimPhase, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeClaimPhaseValueMut is the handle of a leaf of type PersistentVolumeClaimPhase of a mutable die: see
+// [diefields.ValueMut].
+type PersistentVolumeClaimPhaseValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeClaimPhaseValueMut) DieValue(*PersistentVolumeClaimPhase) {}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumeClaimPhaseValueMut) Get() PersistentVolumeClaimPhase {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumeClaimPhase)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeClaimPhaseValueMut) Lookup() (PersistentVolumeClaimPhase, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumeClaimPhaseValueMut) DieReadOnly() *PersistentVolumeClaimPhaseValue {
+	return &PersistentVolumeClaimPhaseValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumeClaimPhaseValueMut) Set(x PersistentVolumeClaimPhase) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumeClaimPhaseValueMut) Replace(src diebase.LocatedAs[PersistentVolumeClaimPhase]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeModeOptional is the handle of a pointer leaf of type PersistentVolumeMode of an immutable die: see
+// [diefields.Optional].
+type PersistentVolumeModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeModeOptional) DieValue(**PersistentVolumeMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PersistentVolumeModeOptional) Get() (x PersistentVolumeMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PersistentVolumeModeOptional) Ptr() *PersistentVolumeMode {
+	return diefields.ReadValue(&v.ValueBase).(*PersistentVolumeMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeModeOptional) Lookup() (PersistentVolumeMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeModeOptionalMut is the handle of a pointer leaf of type PersistentVolumeMode of a mutable die: see
+// [diefields.OptionalMut].
+type PersistentVolumeModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeModeOptionalMut) DieValue(**PersistentVolumeMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PersistentVolumeModeOptionalMut) Get() (x PersistentVolumeMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PersistentVolumeModeOptionalMut) Ptr() *PersistentVolumeMode {
+	return diefields.ReadValue(&v.ValueBase).(*PersistentVolumeMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeModeOptionalMut) Lookup() (PersistentVolumeMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumeModeOptionalMut) DieReadOnly() *PersistentVolumeModeOptional {
+	return &PersistentVolumeModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumeModeOptionalMut) Set(x PersistentVolumeMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumeModeOptionalMut) Replace(src diebase.LocatedAs[*PersistentVolumeMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumePhaseValue is the handle of a leaf of type PersistentVolumePhase of an immutable die: see
+// [diefields.Value].
+type PersistentVolumePhaseValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumePhaseValue) DieValue(*PersistentVolumePhase) {}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumePhaseValue) Get() PersistentVolumePhase {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumePhase)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumePhaseValue) Lookup() (PersistentVolumePhase, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumePhaseValueMut is the handle of a leaf of type PersistentVolumePhase of a mutable die: see
+// [diefields.ValueMut].
+type PersistentVolumePhaseValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumePhaseValueMut) DieValue(*PersistentVolumePhase) {}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumePhaseValueMut) Get() PersistentVolumePhase {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumePhase)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumePhaseValueMut) Lookup() (PersistentVolumePhase, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumePhaseValueMut) DieReadOnly() *PersistentVolumePhaseValue {
+	return &PersistentVolumePhaseValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumePhaseValueMut) Set(x PersistentVolumePhase) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumePhaseValueMut) Replace(src diebase.LocatedAs[PersistentVolumePhase]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeReclaimPolicyValue is the handle of a leaf of type PersistentVolumeReclaimPolicy of an immutable die: see
+// [diefields.Value].
+type PersistentVolumeReclaimPolicyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeReclaimPolicyValue) DieValue(*PersistentVolumeReclaimPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumeReclaimPolicyValue) Get() PersistentVolumeReclaimPolicy {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumeReclaimPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeReclaimPolicyValue) Lookup() (PersistentVolumeReclaimPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeReclaimPolicyValueMut is the handle of a leaf of type PersistentVolumeReclaimPolicy of a mutable die: see
+// [diefields.ValueMut].
+type PersistentVolumeReclaimPolicyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeReclaimPolicyValueMut) DieValue(*PersistentVolumeReclaimPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *PersistentVolumeReclaimPolicyValueMut) Get() PersistentVolumeReclaimPolicy {
+	return diefields.ReadValue(&v.ValueBase).(PersistentVolumeReclaimPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeReclaimPolicyValueMut) Lookup() (PersistentVolumeReclaimPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumeReclaimPolicyValueMut) DieReadOnly() *PersistentVolumeReclaimPolicyValue {
+	return &PersistentVolumeReclaimPolicyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumeReclaimPolicyValueMut) Set(x PersistentVolumeReclaimPolicy) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumeReclaimPolicyValueMut) Replace(src diebase.LocatedAs[PersistentVolumeReclaimPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodConditionTypeValue is the handle of a leaf of type PodConditionType of an immutable die: see
+// [diefields.Value].
+type PodConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodConditionTypeValue) DieValue(*PodConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *PodConditionTypeValue) Get() PodConditionType {
+	return diefields.ReadValue(&v.ValueBase).(PodConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodConditionTypeValue) Lookup() (PodConditionType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodConditionTypeValueMut is the handle of a leaf of type PodConditionType of a mutable die: see
+// [diefields.ValueMut].
+type PodConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodConditionTypeValueMut) DieValue(*PodConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *PodConditionTypeValueMut) Get() PodConditionType {
+	return diefields.ReadValue(&v.ValueBase).(PodConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodConditionTypeValueMut) Lookup() (PodConditionType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodConditionTypeValueMut) DieReadOnly() *PodConditionTypeValue {
+	return &PodConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodConditionTypeValueMut) Set(x PodConditionType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodConditionTypeValueMut) Replace(src diebase.LocatedAs[PodConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodFSGroupChangePolicyOptional is the handle of a pointer leaf of type PodFSGroupChangePolicy of an immutable die: see
+// [diefields.Optional].
+type PodFSGroupChangePolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodFSGroupChangePolicyOptional) DieValue(**PodFSGroupChangePolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PodFSGroupChangePolicyOptional) Get() (x PodFSGroupChangePolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PodFSGroupChangePolicyOptional) Ptr() *PodFSGroupChangePolicy {
+	return diefields.ReadValue(&v.ValueBase).(*PodFSGroupChangePolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodFSGroupChangePolicyOptional) Lookup() (PodFSGroupChangePolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodFSGroupChangePolicyOptionalMut is the handle of a pointer leaf of type PodFSGroupChangePolicy of a mutable die: see
+// [diefields.OptionalMut].
+type PodFSGroupChangePolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodFSGroupChangePolicyOptionalMut) DieValue(**PodFSGroupChangePolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PodFSGroupChangePolicyOptionalMut) Get() (x PodFSGroupChangePolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PodFSGroupChangePolicyOptionalMut) Ptr() *PodFSGroupChangePolicy {
+	return diefields.ReadValue(&v.ValueBase).(*PodFSGroupChangePolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodFSGroupChangePolicyOptionalMut) Lookup() (PodFSGroupChangePolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodFSGroupChangePolicyOptionalMut) DieReadOnly() *PodFSGroupChangePolicyOptional {
+	return &PodFSGroupChangePolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodFSGroupChangePolicyOptionalMut) Set(x PodFSGroupChangePolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodFSGroupChangePolicyOptionalMut) Replace(src diebase.LocatedAs[*PodFSGroupChangePolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodNetworkOptional is the handle of a pointer leaf of type PodNetwork of an immutable die: see
+// [diefields.Optional].
+type PodNetworkOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodNetworkOptional) DieValue(**PodNetwork) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PodNetworkOptional) Get() (x PodNetwork) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PodNetworkOptional) Ptr() *PodNetwork {
+	return diefields.ReadValue(&v.ValueBase).(*PodNetwork)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodNetworkOptional) Lookup() (PodNetwork, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodNetworkOptionalMut is the handle of a pointer leaf of type PodNetwork of a mutable die: see
+// [diefields.OptionalMut].
+type PodNetworkOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodNetworkOptionalMut) DieValue(**PodNetwork) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PodNetworkOptionalMut) Get() (x PodNetwork) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PodNetworkOptionalMut) Ptr() *PodNetwork {
+	return diefields.ReadValue(&v.ValueBase).(*PodNetwork)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodNetworkOptionalMut) Lookup() (PodNetwork, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodNetworkOptionalMut) DieReadOnly() *PodNetworkOptional {
+	return &PodNetworkOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodNetworkOptionalMut) Set(x PodNetwork) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodNetworkOptionalMut) Replace(src diebase.LocatedAs[*PodNetwork]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodPhaseValue is the handle of a leaf of type PodPhase of an immutable die: see
+// [diefields.Value].
+type PodPhaseValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodPhaseValue) DieValue(*PodPhase) {}
+
+// Get returns a copy of the current value.
+func (v *PodPhaseValue) Get() PodPhase { return diefields.ReadValue(&v.ValueBase).(PodPhase) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodPhaseValue) Lookup() (PodPhase, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodPhaseValueMut is the handle of a leaf of type PodPhase of a mutable die: see
+// [diefields.ValueMut].
+type PodPhaseValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodPhaseValueMut) DieValue(*PodPhase) {}
+
+// Get returns a copy of the current value.
+func (v *PodPhaseValueMut) Get() PodPhase { return diefields.ReadValue(&v.ValueBase).(PodPhase) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodPhaseValueMut) Lookup() (PodPhase, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodPhaseValueMut) DieReadOnly() *PodPhaseValue {
+	return &PodPhaseValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodPhaseValueMut) Set(x PodPhase) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodPhaseValueMut) Replace(src diebase.LocatedAs[PodPhase]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodQOSClassValue is the handle of a leaf of type PodQOSClass of an immutable die: see
+// [diefields.Value].
+type PodQOSClassValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodQOSClassValue) DieValue(*PodQOSClass) {}
+
+// Get returns a copy of the current value.
+func (v *PodQOSClassValue) Get() PodQOSClass { return diefields.ReadValue(&v.ValueBase).(PodQOSClass) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodQOSClassValue) Lookup() (PodQOSClass, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodQOSClassValueMut is the handle of a leaf of type PodQOSClass of a mutable die: see
+// [diefields.ValueMut].
+type PodQOSClassValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodQOSClassValueMut) DieValue(*PodQOSClass) {}
+
+// Get returns a copy of the current value.
+func (v *PodQOSClassValueMut) Get() PodQOSClass {
+	return diefields.ReadValue(&v.ValueBase).(PodQOSClass)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodQOSClassValueMut) Lookup() (PodQOSClass, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodQOSClassValueMut) DieReadOnly() *PodQOSClassValue {
+	return &PodQOSClassValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodQOSClassValueMut) Set(x PodQOSClass) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodQOSClassValueMut) Replace(src diebase.LocatedAs[PodQOSClass]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodResizeStatusValue is the handle of a leaf of type PodResizeStatus of an immutable die: see
+// [diefields.Value].
+type PodResizeStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodResizeStatusValue) DieValue(*PodResizeStatus) {}
+
+// Get returns a copy of the current value.
+func (v *PodResizeStatusValue) Get() PodResizeStatus {
+	return diefields.ReadValue(&v.ValueBase).(PodResizeStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodResizeStatusValue) Lookup() (PodResizeStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodResizeStatusValueMut is the handle of a leaf of type PodResizeStatus of a mutable die: see
+// [diefields.ValueMut].
+type PodResizeStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodResizeStatusValueMut) DieValue(*PodResizeStatus) {}
+
+// Get returns a copy of the current value.
+func (v *PodResizeStatusValueMut) Get() PodResizeStatus {
+	return diefields.ReadValue(&v.ValueBase).(PodResizeStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodResizeStatusValueMut) Lookup() (PodResizeStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodResizeStatusValueMut) DieReadOnly() *PodResizeStatusValue {
+	return &PodResizeStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodResizeStatusValueMut) Set(x PodResizeStatus) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodResizeStatusValueMut) Replace(src diebase.LocatedAs[PodResizeStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodSELinuxChangePolicyOptional is the handle of a pointer leaf of type PodSELinuxChangePolicy of an immutable die: see
+// [diefields.Optional].
+type PodSELinuxChangePolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodSELinuxChangePolicyOptional) DieValue(**PodSELinuxChangePolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PodSELinuxChangePolicyOptional) Get() (x PodSELinuxChangePolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PodSELinuxChangePolicyOptional) Ptr() *PodSELinuxChangePolicy {
+	return diefields.ReadValue(&v.ValueBase).(*PodSELinuxChangePolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodSELinuxChangePolicyOptional) Lookup() (PodSELinuxChangePolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodSELinuxChangePolicyOptionalMut is the handle of a pointer leaf of type PodSELinuxChangePolicy of a mutable die: see
+// [diefields.OptionalMut].
+type PodSELinuxChangePolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodSELinuxChangePolicyOptionalMut) DieValue(**PodSELinuxChangePolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PodSELinuxChangePolicyOptionalMut) Get() (x PodSELinuxChangePolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PodSELinuxChangePolicyOptionalMut) Ptr() *PodSELinuxChangePolicy {
+	return diefields.ReadValue(&v.ValueBase).(*PodSELinuxChangePolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodSELinuxChangePolicyOptionalMut) Lookup() (PodSELinuxChangePolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodSELinuxChangePolicyOptionalMut) DieReadOnly() *PodSELinuxChangePolicyOptional {
+	return &PodSELinuxChangePolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodSELinuxChangePolicyOptionalMut) Set(x PodSELinuxChangePolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodSELinuxChangePolicyOptionalMut) Replace(src diebase.LocatedAs[*PodSELinuxChangePolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodVolumeHostPhaseValue is the handle of a leaf of type PodVolumeHostPhase of an immutable die: see
+// [diefields.Value].
+type PodVolumeHostPhaseValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodVolumeHostPhaseValue) DieValue(*PodVolumeHostPhase) {}
+
+// Get returns a copy of the current value.
+func (v *PodVolumeHostPhaseValue) Get() PodVolumeHostPhase {
+	return diefields.ReadValue(&v.ValueBase).(PodVolumeHostPhase)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodVolumeHostPhaseValue) Lookup() (PodVolumeHostPhase, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodVolumeHostPhaseValueMut is the handle of a leaf of type PodVolumeHostPhase of a mutable die: see
+// [diefields.ValueMut].
+type PodVolumeHostPhaseValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodVolumeHostPhaseValueMut) DieValue(*PodVolumeHostPhase) {}
+
+// Get returns a copy of the current value.
+func (v *PodVolumeHostPhaseValueMut) Get() PodVolumeHostPhase {
+	return diefields.ReadValue(&v.ValueBase).(PodVolumeHostPhase)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodVolumeHostPhaseValueMut) Lookup() (PodVolumeHostPhase, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodVolumeHostPhaseValueMut) DieReadOnly() *PodVolumeHostPhaseValue {
+	return &PodVolumeHostPhaseValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodVolumeHostPhaseValueMut) Set(x PodVolumeHostPhase) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodVolumeHostPhaseValueMut) Replace(src diebase.LocatedAs[PodVolumeHostPhase]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PreemptionPolicyOptional is the handle of a pointer leaf of type PreemptionPolicy of an immutable die: see
+// [diefields.Optional].
+type PreemptionPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PreemptionPolicyOptional) DieValue(**PreemptionPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PreemptionPolicyOptional) Get() (x PreemptionPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PreemptionPolicyOptional) Ptr() *PreemptionPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*PreemptionPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PreemptionPolicyOptional) Lookup() (PreemptionPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PreemptionPolicyOptionalMut is the handle of a pointer leaf of type PreemptionPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type PreemptionPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PreemptionPolicyOptionalMut) DieValue(**PreemptionPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PreemptionPolicyOptionalMut) Get() (x PreemptionPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PreemptionPolicyOptionalMut) Ptr() *PreemptionPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*PreemptionPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PreemptionPolicyOptionalMut) Lookup() (PreemptionPolicy, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PreemptionPolicyOptionalMut) DieReadOnly() *PreemptionPolicyOptional {
+	return &PreemptionPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PreemptionPolicyOptionalMut) Set(x PreemptionPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PreemptionPolicyOptionalMut) Replace(src diebase.LocatedAs[*PreemptionPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ProcMountTypeOptional is the handle of a pointer leaf of type ProcMountType of an immutable die: see
+// [diefields.Optional].
+type ProcMountTypeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ProcMountTypeOptional) DieValue(**ProcMountType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ProcMountTypeOptional) Get() (x ProcMountType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ProcMountTypeOptional) Ptr() *ProcMountType {
+	return diefields.ReadValue(&v.ValueBase).(*ProcMountType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ProcMountTypeOptional) Lookup() (ProcMountType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ProcMountTypeOptionalMut is the handle of a pointer leaf of type ProcMountType of a mutable die: see
+// [diefields.OptionalMut].
+type ProcMountTypeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ProcMountTypeOptionalMut) DieValue(**ProcMountType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ProcMountTypeOptionalMut) Get() (x ProcMountType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ProcMountTypeOptionalMut) Ptr() *ProcMountType {
+	return diefields.ReadValue(&v.ValueBase).(*ProcMountType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ProcMountTypeOptionalMut) Lookup() (ProcMountType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ProcMountTypeOptionalMut) DieReadOnly() *ProcMountTypeOptional {
+	return &ProcMountTypeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ProcMountTypeOptionalMut) Set(x ProcMountType) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ProcMountTypeOptionalMut) Replace(src diebase.LocatedAs[*ProcMountType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ProtocolValue is the handle of a leaf of type Protocol of an immutable die: see
+// [diefields.Value].
+type ProtocolValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ProtocolValue) DieValue(*Protocol) {}
+
+// Get returns a copy of the current value.
+func (v *ProtocolValue) Get() Protocol { return diefields.ReadValue(&v.ValueBase).(Protocol) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ProtocolValue) Lookup() (Protocol, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ProtocolValueMut is the handle of a leaf of type Protocol of a mutable die: see
+// [diefields.ValueMut].
+type ProtocolValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ProtocolValueMut) DieValue(*Protocol) {}
+
+// Get returns a copy of the current value.
+func (v *ProtocolValueMut) Get() Protocol { return diefields.ReadValue(&v.ValueBase).(Protocol) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ProtocolValueMut) Lookup() (Protocol, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ProtocolValueMut) DieReadOnly() *ProtocolValue {
+	return &ProtocolValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ProtocolValueMut) Set(x Protocol) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ProtocolValueMut) Replace(src diebase.LocatedAs[Protocol]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PullPolicyValue is the handle of a leaf of type PullPolicy of an immutable die: see
+// [diefields.Value].
+type PullPolicyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PullPolicyValue) DieValue(*PullPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *PullPolicyValue) Get() PullPolicy { return diefields.ReadValue(&v.ValueBase).(PullPolicy) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PullPolicyValue) Lookup() (PullPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PullPolicyValueMut is the handle of a leaf of type PullPolicy of a mutable die: see
+// [diefields.ValueMut].
+type PullPolicyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PullPolicyValueMut) DieValue(*PullPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *PullPolicyValueMut) Get() PullPolicy { return diefields.ReadValue(&v.ValueBase).(PullPolicy) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PullPolicyValueMut) Lookup() (PullPolicy, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PullPolicyValueMut) DieReadOnly() *PullPolicyValue {
+	return &PullPolicyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PullPolicyValueMut) Set(x PullPolicy) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PullPolicyValueMut) Replace(src diebase.LocatedAs[PullPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RecursiveReadOnlyModeOptional is the handle of a pointer leaf of type RecursiveReadOnlyMode of an immutable die: see
+// [diefields.Optional].
+type RecursiveReadOnlyModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*RecursiveReadOnlyModeOptional) DieValue(**RecursiveReadOnlyMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *RecursiveReadOnlyModeOptional) Get() (x RecursiveReadOnlyMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *RecursiveReadOnlyModeOptional) Ptr() *RecursiveReadOnlyMode {
+	return diefields.ReadValue(&v.ValueBase).(*RecursiveReadOnlyMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *RecursiveReadOnlyModeOptional) Lookup() (RecursiveReadOnlyMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RecursiveReadOnlyModeOptionalMut is the handle of a pointer leaf of type RecursiveReadOnlyMode of a mutable die: see
+// [diefields.OptionalMut].
+type RecursiveReadOnlyModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*RecursiveReadOnlyModeOptionalMut) DieValue(**RecursiveReadOnlyMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *RecursiveReadOnlyModeOptionalMut) Get() (x RecursiveReadOnlyMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *RecursiveReadOnlyModeOptionalMut) Ptr() *RecursiveReadOnlyMode {
+	return diefields.ReadValue(&v.ValueBase).(*RecursiveReadOnlyMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *RecursiveReadOnlyModeOptionalMut) Lookup() (RecursiveReadOnlyMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *RecursiveReadOnlyModeOptionalMut) DieReadOnly() *RecursiveReadOnlyModeOptional {
+	return &RecursiveReadOnlyModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *RecursiveReadOnlyModeOptionalMut) Set(x RecursiveReadOnlyMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *RecursiveReadOnlyModeOptionalMut) Replace(src diebase.LocatedAs[*RecursiveReadOnlyMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ReplicationControllerConditionTypeValue is the handle of a leaf of type ReplicationControllerConditionType of an immutable die: see
+// [diefields.Value].
+type ReplicationControllerConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ReplicationControllerConditionTypeValue) DieValue(*ReplicationControllerConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *ReplicationControllerConditionTypeValue) Get() ReplicationControllerConditionType {
+	return diefields.ReadValue(&v.ValueBase).(ReplicationControllerConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ReplicationControllerConditionTypeValue) Lookup() (ReplicationControllerConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ReplicationControllerConditionTypeValueMut is the handle of a leaf of type ReplicationControllerConditionType of a mutable die: see
+// [diefields.ValueMut].
+type ReplicationControllerConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ReplicationControllerConditionTypeValueMut) DieValue(*ReplicationControllerConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *ReplicationControllerConditionTypeValueMut) Get() ReplicationControllerConditionType {
+	return diefields.ReadValue(&v.ValueBase).(ReplicationControllerConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ReplicationControllerConditionTypeValueMut) Lookup() (ReplicationControllerConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ReplicationControllerConditionTypeValueMut) DieReadOnly() *ReplicationControllerConditionTypeValue {
+	return &ReplicationControllerConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ReplicationControllerConditionTypeValueMut) Set(x ReplicationControllerConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ReplicationControllerConditionTypeValueMut) Replace(src diebase.LocatedAs[ReplicationControllerConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceHealthStatusValue is the handle of a leaf of type ResourceHealthStatus of an immutable die: see
+// [diefields.Value].
+type ResourceHealthStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceHealthStatusValue) DieValue(*ResourceHealthStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceHealthStatusValue) Get() ResourceHealthStatus {
+	return diefields.ReadValue(&v.ValueBase).(ResourceHealthStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceHealthStatusValue) Lookup() (ResourceHealthStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceHealthStatusValueMut is the handle of a leaf of type ResourceHealthStatus of a mutable die: see
+// [diefields.ValueMut].
+type ResourceHealthStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceHealthStatusValueMut) DieValue(*ResourceHealthStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceHealthStatusValueMut) Get() ResourceHealthStatus {
+	return diefields.ReadValue(&v.ValueBase).(ResourceHealthStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceHealthStatusValueMut) Lookup() (ResourceHealthStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ResourceHealthStatusValueMut) DieReadOnly() *ResourceHealthStatusValue {
+	return &ResourceHealthStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ResourceHealthStatusValueMut) Set(x ResourceHealthStatus) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ResourceHealthStatusValueMut) Replace(src diebase.LocatedAs[ResourceHealthStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceIDValue is the handle of a leaf of type ResourceID of an immutable die: see
+// [diefields.Value].
+type ResourceIDValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceIDValue) DieValue(*ResourceID) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceIDValue) Get() ResourceID { return diefields.ReadValue(&v.ValueBase).(ResourceID) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceIDValue) Lookup() (ResourceID, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceIDValueMut is the handle of a leaf of type ResourceID of a mutable die: see
+// [diefields.ValueMut].
+type ResourceIDValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceIDValueMut) DieValue(*ResourceID) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceIDValueMut) Get() ResourceID { return diefields.ReadValue(&v.ValueBase).(ResourceID) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceIDValueMut) Lookup() (ResourceID, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ResourceIDValueMut) DieReadOnly() *ResourceIDValue {
+	return &ResourceIDValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ResourceIDValueMut) Set(x ResourceID) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ResourceIDValueMut) Replace(src diebase.LocatedAs[ResourceID]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceNameValue is the handle of a leaf of type ResourceName of an immutable die: see
+// [diefields.Value].
+type ResourceNameValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceNameValue) DieValue(*ResourceName) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceNameValue) Get() ResourceName {
+	return diefields.ReadValue(&v.ValueBase).(ResourceName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceNameValue) Lookup() (ResourceName, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceNameValueMut is the handle of a leaf of type ResourceName of a mutable die: see
+// [diefields.ValueMut].
+type ResourceNameValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceNameValueMut) DieValue(*ResourceName) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceNameValueMut) Get() ResourceName {
+	return diefields.ReadValue(&v.ValueBase).(ResourceName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceNameValueMut) Lookup() (ResourceName, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ResourceNameValueMut) DieReadOnly() *ResourceNameValue {
+	return &ResourceNameValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ResourceNameValueMut) Set(x ResourceName) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ResourceNameValueMut) Replace(src diebase.LocatedAs[ResourceName]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceQuotaScopeValue is the handle of a leaf of type ResourceQuotaScope of an immutable die: see
+// [diefields.Value].
+type ResourceQuotaScopeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceQuotaScopeValue) DieValue(*ResourceQuotaScope) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceQuotaScopeValue) Get() ResourceQuotaScope {
+	return diefields.ReadValue(&v.ValueBase).(ResourceQuotaScope)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceQuotaScopeValue) Lookup() (ResourceQuotaScope, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceQuotaScopeValueMut is the handle of a leaf of type ResourceQuotaScope of a mutable die: see
+// [diefields.ValueMut].
+type ResourceQuotaScopeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceQuotaScopeValueMut) DieValue(*ResourceQuotaScope) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceQuotaScopeValueMut) Get() ResourceQuotaScope {
+	return diefields.ReadValue(&v.ValueBase).(ResourceQuotaScope)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceQuotaScopeValueMut) Lookup() (ResourceQuotaScope, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ResourceQuotaScopeValueMut) DieReadOnly() *ResourceQuotaScopeValue {
+	return &ResourceQuotaScopeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ResourceQuotaScopeValueMut) Set(x ResourceQuotaScope) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ResourceQuotaScopeValueMut) Replace(src diebase.LocatedAs[ResourceQuotaScope]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceResizeRestartPolicyValue is the handle of a leaf of type ResourceResizeRestartPolicy of an immutable die: see
+// [diefields.Value].
+type ResourceResizeRestartPolicyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceResizeRestartPolicyValue) DieValue(*ResourceResizeRestartPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceResizeRestartPolicyValue) Get() ResourceResizeRestartPolicy {
+	return diefields.ReadValue(&v.ValueBase).(ResourceResizeRestartPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceResizeRestartPolicyValue) Lookup() (ResourceResizeRestartPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceResizeRestartPolicyValueMut is the handle of a leaf of type ResourceResizeRestartPolicy of a mutable die: see
+// [diefields.ValueMut].
+type ResourceResizeRestartPolicyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceResizeRestartPolicyValueMut) DieValue(*ResourceResizeRestartPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceResizeRestartPolicyValueMut) Get() ResourceResizeRestartPolicy {
+	return diefields.ReadValue(&v.ValueBase).(ResourceResizeRestartPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceResizeRestartPolicyValueMut) Lookup() (ResourceResizeRestartPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ResourceResizeRestartPolicyValueMut) DieReadOnly() *ResourceResizeRestartPolicyValue {
+	return &ResourceResizeRestartPolicyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ResourceResizeRestartPolicyValueMut) Set(x ResourceResizeRestartPolicy) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ResourceResizeRestartPolicyValueMut) Replace(src diebase.LocatedAs[ResourceResizeRestartPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RestartPolicyValue is the handle of a leaf of type RestartPolicy of an immutable die: see
+// [diefields.Value].
+type RestartPolicyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*RestartPolicyValue) DieValue(*RestartPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *RestartPolicyValue) Get() RestartPolicy {
+	return diefields.ReadValue(&v.ValueBase).(RestartPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *RestartPolicyValue) Lookup() (RestartPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RestartPolicyValueMut is the handle of a leaf of type RestartPolicy of a mutable die: see
+// [diefields.ValueMut].
+type RestartPolicyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*RestartPolicyValueMut) DieValue(*RestartPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *RestartPolicyValueMut) Get() RestartPolicy {
+	return diefields.ReadValue(&v.ValueBase).(RestartPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *RestartPolicyValueMut) Lookup() (RestartPolicy, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *RestartPolicyValueMut) DieReadOnly() *RestartPolicyValue {
+	return &RestartPolicyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *RestartPolicyValueMut) Set(x RestartPolicy) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *RestartPolicyValueMut) Replace(src diebase.LocatedAs[RestartPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ScopeSelectorOperatorValue is the handle of a leaf of type ScopeSelectorOperator of an immutable die: see
+// [diefields.Value].
+type ScopeSelectorOperatorValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ScopeSelectorOperatorValue) DieValue(*ScopeSelectorOperator) {}
+
+// Get returns a copy of the current value.
+func (v *ScopeSelectorOperatorValue) Get() ScopeSelectorOperator {
+	return diefields.ReadValue(&v.ValueBase).(ScopeSelectorOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ScopeSelectorOperatorValue) Lookup() (ScopeSelectorOperator, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ScopeSelectorOperatorValueMut is the handle of a leaf of type ScopeSelectorOperator of a mutable die: see
+// [diefields.ValueMut].
+type ScopeSelectorOperatorValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ScopeSelectorOperatorValueMut) DieValue(*ScopeSelectorOperator) {}
+
+// Get returns a copy of the current value.
+func (v *ScopeSelectorOperatorValueMut) Get() ScopeSelectorOperator {
+	return diefields.ReadValue(&v.ValueBase).(ScopeSelectorOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ScopeSelectorOperatorValueMut) Lookup() (ScopeSelectorOperator, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ScopeSelectorOperatorValueMut) DieReadOnly() *ScopeSelectorOperatorValue {
+	return &ScopeSelectorOperatorValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ScopeSelectorOperatorValueMut) Set(x ScopeSelectorOperator) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ScopeSelectorOperatorValueMut) Replace(src diebase.LocatedAs[ScopeSelectorOperator]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SeccompProfileTypeValue is the handle of a leaf of type SeccompProfileType of an immutable die: see
+// [diefields.Value].
+type SeccompProfileTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SeccompProfileTypeValue) DieValue(*SeccompProfileType) {}
+
+// Get returns a copy of the current value.
+func (v *SeccompProfileTypeValue) Get() SeccompProfileType {
+	return diefields.ReadValue(&v.ValueBase).(SeccompProfileType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SeccompProfileTypeValue) Lookup() (SeccompProfileType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SeccompProfileTypeValueMut is the handle of a leaf of type SeccompProfileType of a mutable die: see
+// [diefields.ValueMut].
+type SeccompProfileTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SeccompProfileTypeValueMut) DieValue(*SeccompProfileType) {}
+
+// Get returns a copy of the current value.
+func (v *SeccompProfileTypeValueMut) Get() SeccompProfileType {
+	return diefields.ReadValue(&v.ValueBase).(SeccompProfileType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SeccompProfileTypeValueMut) Lookup() (SeccompProfileType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *SeccompProfileTypeValueMut) DieReadOnly() *SeccompProfileTypeValue {
+	return &SeccompProfileTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *SeccompProfileTypeValueMut) Set(x SeccompProfileType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *SeccompProfileTypeValueMut) Replace(src diebase.LocatedAs[SeccompProfileType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SecretTypeValue is the handle of a leaf of type SecretType of an immutable die: see
+// [diefields.Value].
+type SecretTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SecretTypeValue) DieValue(*SecretType) {}
+
+// Get returns a copy of the current value.
+func (v *SecretTypeValue) Get() SecretType { return diefields.ReadValue(&v.ValueBase).(SecretType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SecretTypeValue) Lookup() (SecretType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SecretTypeValueMut is the handle of a leaf of type SecretType of a mutable die: see
+// [diefields.ValueMut].
+type SecretTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SecretTypeValueMut) DieValue(*SecretType) {}
+
+// Get returns a copy of the current value.
+func (v *SecretTypeValueMut) Get() SecretType { return diefields.ReadValue(&v.ValueBase).(SecretType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SecretTypeValueMut) Lookup() (SecretType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *SecretTypeValueMut) DieReadOnly() *SecretTypeValue {
+	return &SecretTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *SecretTypeValueMut) Set(x SecretType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *SecretTypeValueMut) Replace(src diebase.LocatedAs[SecretType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SecurityProfileOCIBaseTypeValue is the handle of a leaf of type SecurityProfileOCIBaseType of an immutable die: see
+// [diefields.Value].
+type SecurityProfileOCIBaseTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SecurityProfileOCIBaseTypeValue) DieValue(*SecurityProfileOCIBaseType) {}
+
+// Get returns a copy of the current value.
+func (v *SecurityProfileOCIBaseTypeValue) Get() SecurityProfileOCIBaseType {
+	return diefields.ReadValue(&v.ValueBase).(SecurityProfileOCIBaseType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SecurityProfileOCIBaseTypeValue) Lookup() (SecurityProfileOCIBaseType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SecurityProfileOCIBaseTypeValueMut is the handle of a leaf of type SecurityProfileOCIBaseType of a mutable die: see
+// [diefields.ValueMut].
+type SecurityProfileOCIBaseTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SecurityProfileOCIBaseTypeValueMut) DieValue(*SecurityProfileOCIBaseType) {}
+
+// Get returns a copy of the current value.
+func (v *SecurityProfileOCIBaseTypeValueMut) Get() SecurityProfileOCIBaseType {
+	return diefields.ReadValue(&v.ValueBase).(SecurityProfileOCIBaseType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SecurityProfileOCIBaseTypeValueMut) Lookup() (SecurityProfileOCIBaseType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *SecurityProfileOCIBaseTypeValueMut) DieReadOnly() *SecurityProfileOCIBaseTypeValue {
+	return &SecurityProfileOCIBaseTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *SecurityProfileOCIBaseTypeValueMut) Set(x SecurityProfileOCIBaseType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *SecurityProfileOCIBaseTypeValueMut) Replace(src diebase.LocatedAs[SecurityProfileOCIBaseType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ServiceAffinityValue is the handle of a leaf of type ServiceAffinity of an immutable die: see
+// [diefields.Value].
+type ServiceAffinityValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ServiceAffinityValue) DieValue(*ServiceAffinity) {}
+
+// Get returns a copy of the current value.
+func (v *ServiceAffinityValue) Get() ServiceAffinity {
+	return diefields.ReadValue(&v.ValueBase).(ServiceAffinity)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ServiceAffinityValue) Lookup() (ServiceAffinity, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ServiceAffinityValueMut is the handle of a leaf of type ServiceAffinity of a mutable die: see
+// [diefields.ValueMut].
+type ServiceAffinityValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ServiceAffinityValueMut) DieValue(*ServiceAffinity) {}
+
+// Get returns a copy of the current value.
+func (v *ServiceAffinityValueMut) Get() ServiceAffinity {
+	return diefields.ReadValue(&v.ValueBase).(ServiceAffinity)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ServiceAffinityValueMut) Lookup() (ServiceAffinity, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ServiceAffinityValueMut) DieReadOnly() *ServiceAffinityValue {
+	return &ServiceAffinityValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ServiceAffinityValueMut) Set(x ServiceAffinity) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ServiceAffinityValueMut) Replace(src diebase.LocatedAs[ServiceAffinity]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ServiceExternalTrafficPolicyValue is the handle of a leaf of type ServiceExternalTrafficPolicy of an immutable die: see
+// [diefields.Value].
+type ServiceExternalTrafficPolicyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ServiceExternalTrafficPolicyValue) DieValue(*ServiceExternalTrafficPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *ServiceExternalTrafficPolicyValue) Get() ServiceExternalTrafficPolicy {
+	return diefields.ReadValue(&v.ValueBase).(ServiceExternalTrafficPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ServiceExternalTrafficPolicyValue) Lookup() (ServiceExternalTrafficPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ServiceExternalTrafficPolicyValueMut is the handle of a leaf of type ServiceExternalTrafficPolicy of a mutable die: see
+// [diefields.ValueMut].
+type ServiceExternalTrafficPolicyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ServiceExternalTrafficPolicyValueMut) DieValue(*ServiceExternalTrafficPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *ServiceExternalTrafficPolicyValueMut) Get() ServiceExternalTrafficPolicy {
+	return diefields.ReadValue(&v.ValueBase).(ServiceExternalTrafficPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ServiceExternalTrafficPolicyValueMut) Lookup() (ServiceExternalTrafficPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ServiceExternalTrafficPolicyValueMut) DieReadOnly() *ServiceExternalTrafficPolicyValue {
+	return &ServiceExternalTrafficPolicyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ServiceExternalTrafficPolicyValueMut) Set(x ServiceExternalTrafficPolicy) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ServiceExternalTrafficPolicyValueMut) Replace(src diebase.LocatedAs[ServiceExternalTrafficPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ServiceInternalTrafficPolicyOptional is the handle of a pointer leaf of type ServiceInternalTrafficPolicy of an immutable die: see
+// [diefields.Optional].
+type ServiceInternalTrafficPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ServiceInternalTrafficPolicyOptional) DieValue(**ServiceInternalTrafficPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ServiceInternalTrafficPolicyOptional) Get() (x ServiceInternalTrafficPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ServiceInternalTrafficPolicyOptional) Ptr() *ServiceInternalTrafficPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*ServiceInternalTrafficPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ServiceInternalTrafficPolicyOptional) Lookup() (ServiceInternalTrafficPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ServiceInternalTrafficPolicyOptionalMut is the handle of a pointer leaf of type ServiceInternalTrafficPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type ServiceInternalTrafficPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ServiceInternalTrafficPolicyOptionalMut) DieValue(**ServiceInternalTrafficPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ServiceInternalTrafficPolicyOptionalMut) Get() (x ServiceInternalTrafficPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ServiceInternalTrafficPolicyOptionalMut) Ptr() *ServiceInternalTrafficPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*ServiceInternalTrafficPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ServiceInternalTrafficPolicyOptionalMut) Lookup() (ServiceInternalTrafficPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ServiceInternalTrafficPolicyOptionalMut) DieReadOnly() *ServiceInternalTrafficPolicyOptional {
+	return &ServiceInternalTrafficPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ServiceInternalTrafficPolicyOptionalMut) Set(x ServiceInternalTrafficPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ServiceInternalTrafficPolicyOptionalMut) Replace(src diebase.LocatedAs[*ServiceInternalTrafficPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ServiceTypeValue is the handle of a leaf of type ServiceType of an immutable die: see
+// [diefields.Value].
+type ServiceTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ServiceTypeValue) DieValue(*ServiceType) {}
+
+// Get returns a copy of the current value.
+func (v *ServiceTypeValue) Get() ServiceType { return diefields.ReadValue(&v.ValueBase).(ServiceType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ServiceTypeValue) Lookup() (ServiceType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ServiceTypeValueMut is the handle of a leaf of type ServiceType of a mutable die: see
+// [diefields.ValueMut].
+type ServiceTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ServiceTypeValueMut) DieValue(*ServiceType) {}
+
+// Get returns a copy of the current value.
+func (v *ServiceTypeValueMut) Get() ServiceType {
+	return diefields.ReadValue(&v.ValueBase).(ServiceType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ServiceTypeValueMut) Lookup() (ServiceType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ServiceTypeValueMut) DieReadOnly() *ServiceTypeValue {
+	return &ServiceTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ServiceTypeValueMut) Set(x ServiceType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ServiceTypeValueMut) Replace(src diebase.LocatedAs[ServiceType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SignalOptional is the handle of a pointer leaf of type Signal of an immutable die: see
+// [diefields.Optional].
+type SignalOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SignalOptional) DieValue(**Signal) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *SignalOptional) Get() (x Signal) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *SignalOptional) Ptr() *Signal { return diefields.ReadValue(&v.ValueBase).(*Signal) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SignalOptional) Lookup() (Signal, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SignalOptionalMut is the handle of a pointer leaf of type Signal of a mutable die: see
+// [diefields.OptionalMut].
+type SignalOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SignalOptionalMut) DieValue(**Signal) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *SignalOptionalMut) Get() (x Signal) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *SignalOptionalMut) Ptr() *Signal { return diefields.ReadValue(&v.ValueBase).(*Signal) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SignalOptionalMut) Lookup() (Signal, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *SignalOptionalMut) DieReadOnly() *SignalOptional {
+	return &SignalOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *SignalOptionalMut) Set(x Signal) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *SignalOptionalMut) Replace(src diebase.LocatedAs[*Signal]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageMediumValue is the handle of a leaf of type StorageMedium of an immutable die: see
+// [diefields.Value].
+type StorageMediumValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StorageMediumValue) DieValue(*StorageMedium) {}
+
+// Get returns a copy of the current value.
+func (v *StorageMediumValue) Get() StorageMedium {
+	return diefields.ReadValue(&v.ValueBase).(StorageMedium)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StorageMediumValue) Lookup() (StorageMedium, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageMediumValueMut is the handle of a leaf of type StorageMedium of a mutable die: see
+// [diefields.ValueMut].
+type StorageMediumValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StorageMediumValueMut) DieValue(*StorageMedium) {}
+
+// Get returns a copy of the current value.
+func (v *StorageMediumValueMut) Get() StorageMedium {
+	return diefields.ReadValue(&v.ValueBase).(StorageMedium)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StorageMediumValueMut) Lookup() (StorageMedium, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *StorageMediumValueMut) DieReadOnly() *StorageMediumValue {
+	return &StorageMediumValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *StorageMediumValueMut) Set(x StorageMedium) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *StorageMediumValueMut) Replace(src diebase.LocatedAs[StorageMedium]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SupplementalGroupsPolicyOptional is the handle of a pointer leaf of type SupplementalGroupsPolicy of an immutable die: see
+// [diefields.Optional].
+type SupplementalGroupsPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SupplementalGroupsPolicyOptional) DieValue(**SupplementalGroupsPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *SupplementalGroupsPolicyOptional) Get() (x SupplementalGroupsPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *SupplementalGroupsPolicyOptional) Ptr() *SupplementalGroupsPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*SupplementalGroupsPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SupplementalGroupsPolicyOptional) Lookup() (SupplementalGroupsPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SupplementalGroupsPolicyOptionalMut is the handle of a pointer leaf of type SupplementalGroupsPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type SupplementalGroupsPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SupplementalGroupsPolicyOptionalMut) DieValue(**SupplementalGroupsPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *SupplementalGroupsPolicyOptionalMut) Get() (x SupplementalGroupsPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *SupplementalGroupsPolicyOptionalMut) Ptr() *SupplementalGroupsPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*SupplementalGroupsPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SupplementalGroupsPolicyOptionalMut) Lookup() (SupplementalGroupsPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *SupplementalGroupsPolicyOptionalMut) DieReadOnly() *SupplementalGroupsPolicyOptional {
+	return &SupplementalGroupsPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *SupplementalGroupsPolicyOptionalMut) Set(x SupplementalGroupsPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *SupplementalGroupsPolicyOptionalMut) Replace(src diebase.LocatedAs[*SupplementalGroupsPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TaintEffectValue is the handle of a leaf of type TaintEffect of an immutable die: see
+// [diefields.Value].
+type TaintEffectValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*TaintEffectValue) DieValue(*TaintEffect) {}
+
+// Get returns a copy of the current value.
+func (v *TaintEffectValue) Get() TaintEffect { return diefields.ReadValue(&v.ValueBase).(TaintEffect) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *TaintEffectValue) Lookup() (TaintEffect, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TaintEffectValueMut is the handle of a leaf of type TaintEffect of a mutable die: see
+// [diefields.ValueMut].
+type TaintEffectValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*TaintEffectValueMut) DieValue(*TaintEffect) {}
+
+// Get returns a copy of the current value.
+func (v *TaintEffectValueMut) Get() TaintEffect {
+	return diefields.ReadValue(&v.ValueBase).(TaintEffect)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *TaintEffectValueMut) Lookup() (TaintEffect, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *TaintEffectValueMut) DieReadOnly() *TaintEffectValue {
+	return &TaintEffectValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *TaintEffectValueMut) Set(x TaintEffect) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *TaintEffectValueMut) Replace(src diebase.LocatedAs[TaintEffect]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TerminationMessagePolicyValue is the handle of a leaf of type TerminationMessagePolicy of an immutable die: see
+// [diefields.Value].
+type TerminationMessagePolicyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*TerminationMessagePolicyValue) DieValue(*TerminationMessagePolicy) {}
+
+// Get returns a copy of the current value.
+func (v *TerminationMessagePolicyValue) Get() TerminationMessagePolicy {
+	return diefields.ReadValue(&v.ValueBase).(TerminationMessagePolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *TerminationMessagePolicyValue) Lookup() (TerminationMessagePolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TerminationMessagePolicyValueMut is the handle of a leaf of type TerminationMessagePolicy of a mutable die: see
+// [diefields.ValueMut].
+type TerminationMessagePolicyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*TerminationMessagePolicyValueMut) DieValue(*TerminationMessagePolicy) {}
+
+// Get returns a copy of the current value.
+func (v *TerminationMessagePolicyValueMut) Get() TerminationMessagePolicy {
+	return diefields.ReadValue(&v.ValueBase).(TerminationMessagePolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *TerminationMessagePolicyValueMut) Lookup() (TerminationMessagePolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *TerminationMessagePolicyValueMut) DieReadOnly() *TerminationMessagePolicyValue {
+	return &TerminationMessagePolicyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *TerminationMessagePolicyValueMut) Set(x TerminationMessagePolicy) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *TerminationMessagePolicyValueMut) Replace(src diebase.LocatedAs[TerminationMessagePolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TolerationOperatorValue is the handle of a leaf of type TolerationOperator of an immutable die: see
+// [diefields.Value].
+type TolerationOperatorValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*TolerationOperatorValue) DieValue(*TolerationOperator) {}
+
+// Get returns a copy of the current value.
+func (v *TolerationOperatorValue) Get() TolerationOperator {
+	return diefields.ReadValue(&v.ValueBase).(TolerationOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *TolerationOperatorValue) Lookup() (TolerationOperator, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TolerationOperatorValueMut is the handle of a leaf of type TolerationOperator of a mutable die: see
+// [diefields.ValueMut].
+type TolerationOperatorValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*TolerationOperatorValueMut) DieValue(*TolerationOperator) {}
+
+// Get returns a copy of the current value.
+func (v *TolerationOperatorValueMut) Get() TolerationOperator {
+	return diefields.ReadValue(&v.ValueBase).(TolerationOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *TolerationOperatorValueMut) Lookup() (TolerationOperator, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *TolerationOperatorValueMut) DieReadOnly() *TolerationOperatorValue {
+	return &TolerationOperatorValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *TolerationOperatorValueMut) Set(x TolerationOperator) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *TolerationOperatorValueMut) Replace(src diebase.LocatedAs[TolerationOperator]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// URISchemeValue is the handle of a leaf of type URIScheme of an immutable die: see
+// [diefields.Value].
+type URISchemeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*URISchemeValue) DieValue(*URIScheme) {}
+
+// Get returns a copy of the current value.
+func (v *URISchemeValue) Get() URIScheme { return diefields.ReadValue(&v.ValueBase).(URIScheme) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *URISchemeValue) Lookup() (URIScheme, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// URISchemeValueMut is the handle of a leaf of type URIScheme of a mutable die: see
+// [diefields.ValueMut].
+type URISchemeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*URISchemeValueMut) DieValue(*URIScheme) {}
+
+// Get returns a copy of the current value.
+func (v *URISchemeValueMut) Get() URIScheme { return diefields.ReadValue(&v.ValueBase).(URIScheme) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *URISchemeValueMut) Lookup() (URIScheme, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *URISchemeValueMut) DieReadOnly() *URISchemeValue {
+	return &URISchemeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *URISchemeValueMut) Set(x URIScheme) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *URISchemeValueMut) Replace(src diebase.LocatedAs[URIScheme]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// UniqueVolumeNameValue is the handle of a leaf of type UniqueVolumeName of an immutable die: see
+// [diefields.Value].
+type UniqueVolumeNameValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*UniqueVolumeNameValue) DieValue(*UniqueVolumeName) {}
+
+// Get returns a copy of the current value.
+func (v *UniqueVolumeNameValue) Get() UniqueVolumeName {
+	return diefields.ReadValue(&v.ValueBase).(UniqueVolumeName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *UniqueVolumeNameValue) Lookup() (UniqueVolumeName, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// UniqueVolumeNameValueMut is the handle of a leaf of type UniqueVolumeName of a mutable die: see
+// [diefields.ValueMut].
+type UniqueVolumeNameValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*UniqueVolumeNameValueMut) DieValue(*UniqueVolumeName) {}
+
+// Get returns a copy of the current value.
+func (v *UniqueVolumeNameValueMut) Get() UniqueVolumeName {
+	return diefields.ReadValue(&v.ValueBase).(UniqueVolumeName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *UniqueVolumeNameValueMut) Lookup() (UniqueVolumeName, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *UniqueVolumeNameValueMut) DieReadOnly() *UniqueVolumeNameValue {
+	return &UniqueVolumeNameValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *UniqueVolumeNameValueMut) Set(x UniqueVolumeName) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *UniqueVolumeNameValueMut) Replace(src diebase.LocatedAs[UniqueVolumeName]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// UnsatisfiableConstraintActionValue is the handle of a leaf of type UnsatisfiableConstraintAction of an immutable die: see
+// [diefields.Value].
+type UnsatisfiableConstraintActionValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*UnsatisfiableConstraintActionValue) DieValue(*UnsatisfiableConstraintAction) {}
+
+// Get returns a copy of the current value.
+func (v *UnsatisfiableConstraintActionValue) Get() UnsatisfiableConstraintAction {
+	return diefields.ReadValue(&v.ValueBase).(UnsatisfiableConstraintAction)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *UnsatisfiableConstraintActionValue) Lookup() (UnsatisfiableConstraintAction, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// UnsatisfiableConstraintActionValueMut is the handle of a leaf of type UnsatisfiableConstraintAction of a mutable die: see
+// [diefields.ValueMut].
+type UnsatisfiableConstraintActionValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*UnsatisfiableConstraintActionValueMut) DieValue(*UnsatisfiableConstraintAction) {}
+
+// Get returns a copy of the current value.
+func (v *UnsatisfiableConstraintActionValueMut) Get() UnsatisfiableConstraintAction {
+	return diefields.ReadValue(&v.ValueBase).(UnsatisfiableConstraintAction)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *UnsatisfiableConstraintActionValueMut) Lookup() (UnsatisfiableConstraintAction, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *UnsatisfiableConstraintActionValueMut) DieReadOnly() *UnsatisfiableConstraintActionValue {
+	return &UnsatisfiableConstraintActionValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *UnsatisfiableConstraintActionValueMut) Set(x UnsatisfiableConstraintAction) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *UnsatisfiableConstraintActionValueMut) Replace(src diebase.LocatedAs[UnsatisfiableConstraintAction]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeHealthStatusTypeValue is the handle of a leaf of type VolumeHealthStatusType of an immutable die: see
+// [diefields.Value].
+type VolumeHealthStatusTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*VolumeHealthStatusTypeValue) DieValue(*VolumeHealthStatusType) {}
+
+// Get returns a copy of the current value.
+func (v *VolumeHealthStatusTypeValue) Get() VolumeHealthStatusType {
+	return diefields.ReadValue(&v.ValueBase).(VolumeHealthStatusType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *VolumeHealthStatusTypeValue) Lookup() (VolumeHealthStatusType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeHealthStatusTypeValueMut is the handle of a leaf of type VolumeHealthStatusType of a mutable die: see
+// [diefields.ValueMut].
+type VolumeHealthStatusTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*VolumeHealthStatusTypeValueMut) DieValue(*VolumeHealthStatusType) {}
+
+// Get returns a copy of the current value.
+func (v *VolumeHealthStatusTypeValueMut) Get() VolumeHealthStatusType {
+	return diefields.ReadValue(&v.ValueBase).(VolumeHealthStatusType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *VolumeHealthStatusTypeValueMut) Lookup() (VolumeHealthStatusType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *VolumeHealthStatusTypeValueMut) DieReadOnly() *VolumeHealthStatusTypeValue {
+	return &VolumeHealthStatusTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *VolumeHealthStatusTypeValueMut) Set(x VolumeHealthStatusType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *VolumeHealthStatusTypeValueMut) Replace(src diebase.LocatedAs[VolumeHealthStatusType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 // +kubebuilder:object:generate=false

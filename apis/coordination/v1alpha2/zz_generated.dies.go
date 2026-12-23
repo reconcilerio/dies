@@ -263,16 +263,20 @@ var leaseCandidateFields = diefields.Table{Of: (*LeaseCandidate)(nil), Annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *LeaseCandidateDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &leaseCandidateFields, 0)
+func (d *LeaseCandidateDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *LeaseCandidateDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &leaseCandidateFields, 1)
+func (d *LeaseCandidateDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -292,16 +296,20 @@ func (d *LeaseCandidateDie) Spec() *LeaseCandidateSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *LeaseCandidateDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &leaseCandidateFields, 0)
+func (d *LeaseCandidateDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *LeaseCandidateDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &leaseCandidateFields, 1)
+func (d *LeaseCandidateDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -430,16 +438,20 @@ var leaseCandidateSpecFields = diefields.Table{Of: (*LeaseCandidateSpec)(nil), A
 
 // leaseName is the name of the lease for which this candidate is contending.
 // This field is immutable.
-func (d *LeaseCandidateSpecDie) LeaseName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &leaseCandidateSpecFields, 0)
+func (d *LeaseCandidateSpecDie) LeaseName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 0)
+	return v
 }
 
 // pingTime is the last time that the server has requested the LeaseCandidate
 // to renew. It is only done during leader election to check if any
 // LeaseCandidates have become ineligible. When PingTime is updated, the
 // LeaseCandidate will respond by updating RenewTime.
-func (d *LeaseCandidateSpecDie) PingTime() diefields.Optional[diemetav1.MicroTime] {
-	return diefields.OptionalOf[diemetav1.MicroTime](d, &leaseCandidateSpecFields, 1)
+func (d *LeaseCandidateSpecDie) PingTime() *MicroTimeOptional {
+	v := new(MicroTimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 1)
+	return v
 }
 
 // renewTime is the time that the LeaseCandidate was last updated.
@@ -449,43 +461,55 @@ func (d *LeaseCandidateSpecDie) PingTime() diefields.Optional[diemetav1.MicroTim
 // Old LeaseCandidate objects are also garbage collected if it has been hours
 // since the last renew. The PingTime field is updated regularly to prevent
 // garbage collection for still active LeaseCandidates.
-func (d *LeaseCandidateSpecDie) RenewTime() diefields.Optional[diemetav1.MicroTime] {
-	return diefields.OptionalOf[diemetav1.MicroTime](d, &leaseCandidateSpecFields, 2)
+func (d *LeaseCandidateSpecDie) RenewTime() *MicroTimeOptional {
+	v := new(MicroTimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 2)
+	return v
 }
 
 // binaryVersion is the binary version. It must be in a semver format without leading `v`.
 // This field is required.
-func (d *LeaseCandidateSpecDie) BinaryVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &leaseCandidateSpecFields, 3)
+func (d *LeaseCandidateSpecDie) BinaryVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 3)
+	return v
 }
 
 // emulationVersion is the emulation version. It must be in a semver format without leading `v`.
 // EmulationVersion must be less than or equal to BinaryVersion.
 // This field is required when strategy is "OldestEmulationVersion"
-func (d *LeaseCandidateSpecDie) EmulationVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &leaseCandidateSpecFields, 4)
+func (d *LeaseCandidateSpecDie) EmulationVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 4)
+	return v
 }
 
 // strategy is the strategy that coordinated leader election will use for picking the leader.
 // If multiple candidates for the same Lease return different strategies, the strategy provided
 // by the candidate with the latest BinaryVersion will be used. If there is still conflict,
 // this is a user error and coordinated leader election will not operate the Lease until resolved.
-func (d *LeaseCandidateSpecDie) Strategy() diefields.Value[diecoordinationv1.CoordinatedLeaseStrategy] {
-	return diefields.ValueOf[diecoordinationv1.CoordinatedLeaseStrategy](d, &leaseCandidateSpecFields, 5)
+func (d *LeaseCandidateSpecDie) Strategy() *CoordinatedLeaseStrategyValue {
+	v := new(CoordinatedLeaseStrategyValue)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 5)
+	return v
 }
 
 // leaseName is the name of the lease for which this candidate is contending.
 // This field is immutable.
-func (d *LeaseCandidateSpecDieMut) LeaseName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &leaseCandidateSpecFields, 0)
+func (d *LeaseCandidateSpecDieMut) LeaseName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 0)
+	return v
 }
 
 // pingTime is the last time that the server has requested the LeaseCandidate
 // to renew. It is only done during leader election to check if any
 // LeaseCandidates have become ineligible. When PingTime is updated, the
 // LeaseCandidate will respond by updating RenewTime.
-func (d *LeaseCandidateSpecDieMut) PingTime() diefields.OptionalMut[diemetav1.MicroTime] {
-	return diefields.OptionalMutOf[diemetav1.MicroTime](d, &leaseCandidateSpecFields, 1)
+func (d *LeaseCandidateSpecDieMut) PingTime() *MicroTimeOptionalMut {
+	v := new(MicroTimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 1)
+	return v
 }
 
 // renewTime is the time that the LeaseCandidate was last updated.
@@ -495,29 +519,37 @@ func (d *LeaseCandidateSpecDieMut) PingTime() diefields.OptionalMut[diemetav1.Mi
 // Old LeaseCandidate objects are also garbage collected if it has been hours
 // since the last renew. The PingTime field is updated regularly to prevent
 // garbage collection for still active LeaseCandidates.
-func (d *LeaseCandidateSpecDieMut) RenewTime() diefields.OptionalMut[diemetav1.MicroTime] {
-	return diefields.OptionalMutOf[diemetav1.MicroTime](d, &leaseCandidateSpecFields, 2)
+func (d *LeaseCandidateSpecDieMut) RenewTime() *MicroTimeOptionalMut {
+	v := new(MicroTimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 2)
+	return v
 }
 
 // binaryVersion is the binary version. It must be in a semver format without leading `v`.
 // This field is required.
-func (d *LeaseCandidateSpecDieMut) BinaryVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &leaseCandidateSpecFields, 3)
+func (d *LeaseCandidateSpecDieMut) BinaryVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 3)
+	return v
 }
 
 // emulationVersion is the emulation version. It must be in a semver format without leading `v`.
 // EmulationVersion must be less than or equal to BinaryVersion.
 // This field is required when strategy is "OldestEmulationVersion"
-func (d *LeaseCandidateSpecDieMut) EmulationVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &leaseCandidateSpecFields, 4)
+func (d *LeaseCandidateSpecDieMut) EmulationVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 4)
+	return v
 }
 
 // strategy is the strategy that coordinated leader election will use for picking the leader.
 // If multiple candidates for the same Lease return different strategies, the strategy provided
 // by the candidate with the latest BinaryVersion will be used. If there is still conflict,
 // this is a user error and coordinated leader election will not operate the Lease until resolved.
-func (d *LeaseCandidateSpecDieMut) Strategy() diefields.ValueMut[diecoordinationv1.CoordinatedLeaseStrategy] {
-	return diefields.ValueMutOf[diecoordinationv1.CoordinatedLeaseStrategy](d, &leaseCandidateSpecFields, 5)
+func (d *LeaseCandidateSpecDieMut) Strategy() *CoordinatedLeaseStrategyValueMut {
+	v := new(CoordinatedLeaseStrategyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 5)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -562,6 +594,128 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
 	"LeaseCandidate": {Plural: "leasecandidates", Singular: "leasecandidate", Namespaced: true},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CoordinatedLeaseStrategyValue is the handle of a leaf of type diecoordinationv1.CoordinatedLeaseStrategy of an immutable die: see
+// [diefields.Value].
+type CoordinatedLeaseStrategyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CoordinatedLeaseStrategyValue) DieValue(*diecoordinationv1.CoordinatedLeaseStrategy) {}
+
+// Get returns a copy of the current value.
+func (v *CoordinatedLeaseStrategyValue) Get() diecoordinationv1.CoordinatedLeaseStrategy {
+	return diefields.ReadValue(&v.ValueBase).(diecoordinationv1.CoordinatedLeaseStrategy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CoordinatedLeaseStrategyValue) Lookup() (diecoordinationv1.CoordinatedLeaseStrategy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CoordinatedLeaseStrategyValueMut is the handle of a leaf of type diecoordinationv1.CoordinatedLeaseStrategy of a mutable die: see
+// [diefields.ValueMut].
+type CoordinatedLeaseStrategyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CoordinatedLeaseStrategyValueMut) DieValue(*diecoordinationv1.CoordinatedLeaseStrategy) {}
+
+// Get returns a copy of the current value.
+func (v *CoordinatedLeaseStrategyValueMut) Get() diecoordinationv1.CoordinatedLeaseStrategy {
+	return diefields.ReadValue(&v.ValueBase).(diecoordinationv1.CoordinatedLeaseStrategy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CoordinatedLeaseStrategyValueMut) Lookup() (diecoordinationv1.CoordinatedLeaseStrategy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *CoordinatedLeaseStrategyValueMut) DieReadOnly() *CoordinatedLeaseStrategyValue {
+	return &CoordinatedLeaseStrategyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *CoordinatedLeaseStrategyValueMut) Set(x diecoordinationv1.CoordinatedLeaseStrategy) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *CoordinatedLeaseStrategyValueMut) Replace(src diebase.LocatedAs[diecoordinationv1.CoordinatedLeaseStrategy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MicroTimeOptional is the handle of a pointer leaf of type diemetav1.MicroTime of an immutable die: see
+// [diefields.Optional].
+type MicroTimeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MicroTimeOptional) DieValue(**diemetav1.MicroTime) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *MicroTimeOptional) Get() (x diemetav1.MicroTime) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *MicroTimeOptional) Ptr() *diemetav1.MicroTime {
+	return diefields.ReadValue(&v.ValueBase).(*diemetav1.MicroTime)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MicroTimeOptional) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MicroTimeOptionalMut is the handle of a pointer leaf of type diemetav1.MicroTime of a mutable die: see
+// [diefields.OptionalMut].
+type MicroTimeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MicroTimeOptionalMut) DieValue(**diemetav1.MicroTime) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *MicroTimeOptionalMut) Get() (x diemetav1.MicroTime) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *MicroTimeOptionalMut) Ptr() *diemetav1.MicroTime {
+	return diefields.ReadValue(&v.ValueBase).(*diemetav1.MicroTime)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MicroTimeOptionalMut) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *MicroTimeOptionalMut) DieReadOnly() *MicroTimeOptional {
+	return &MicroTimeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *MicroTimeOptionalMut) Set(x diemetav1.MicroTime) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *MicroTimeOptionalMut) Replace(src diebase.LocatedAs[*diemetav1.MicroTime]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

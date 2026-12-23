@@ -248,16 +248,20 @@ var bookingFields = diefields.Table{Of: (*Booking)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *BookingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &bookingFields, 0)
+func (d *BookingDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bookingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *BookingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &bookingFields, 1)
+func (d *BookingDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bookingFields, 1)
+	return v
 }
 
 func (d *BookingDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -273,16 +277,20 @@ func (d *BookingDie) Spec() *BookingSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *BookingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &bookingFields, 0)
+func (d *BookingDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bookingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *BookingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &bookingFields, 1)
+func (d *BookingDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bookingFields, 1)
+	return v
 }
 
 func (d *BookingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -378,19 +386,25 @@ var bookingSpecFields = diefields.Table{Of: (*BookingSpec)(nil), Annotated: &ann
 }}
 
 // Guests is how many are coming: at least 1, and at most 12.
-func (d *BookingSpecDie) Guests() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &bookingSpecFields, 0)
+func (d *BookingSpecDie) Guests() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 0)
+	return v
 }
 
 // Table is the table's name, which must be set, and a short name, such
 // as window-2.
-func (d *BookingSpecDie) Table() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &bookingSpecFields, 1)
+func (d *BookingSpecDie) Table() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 1)
+	return v
 }
 
 // Seating is indoor or outdoor.
-func (d *BookingSpecDie) Seating() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &bookingSpecFields, 2)
+func (d *BookingSpecDie) Seating() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 2)
+	return v
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
@@ -399,19 +413,25 @@ func (d *BookingSpecDie) Requests() *diefields.StringItems {
 }
 
 // Guests is how many are coming: at least 1, and at most 12.
-func (d *BookingSpecDieMut) Guests() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &bookingSpecFields, 0)
+func (d *BookingSpecDieMut) Guests() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 0)
+	return v
 }
 
 // Table is the table's name, which must be set, and a short name, such
 // as window-2.
-func (d *BookingSpecDieMut) Table() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &bookingSpecFields, 1)
+func (d *BookingSpecDieMut) Table() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 1)
+	return v
 }
 
 // Seating is indoor or outdoor.
-func (d *BookingSpecDieMut) Seating() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &bookingSpecFields, 2)
+func (d *BookingSpecDieMut) Seating() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 2)
+	return v
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.

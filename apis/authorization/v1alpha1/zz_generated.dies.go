@@ -248,8 +248,10 @@ var authorizationConditionsResponseFields = diefields.Table{Of: (*AuthorizationC
 // AuthorizationConditionsReview.
 // It is possible that the same request content (except uid) is sent to the
 // authorizer multiple times.
-func (d *AuthorizationConditionsResponseDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf[types.UID](d, &authorizationConditionsResponseFields, 0)
+func (d *AuthorizationConditionsResponseDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsResponseFields, 0)
+	return v
 }
 
 // decision contains the authorizer's decision after seeing the data.
@@ -263,8 +265,10 @@ func (d *AuthorizationConditionsResponseDie) Decision() *dieauthorizationv1.Cond
 // AuthorizationConditionsReview.
 // It is possible that the same request content (except uid) is sent to the
 // authorizer multiple times.
-func (d *AuthorizationConditionsResponseDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf[types.UID](d, &authorizationConditionsResponseFields, 0)
+func (d *AuthorizationConditionsResponseDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsResponseFields, 0)
+	return v
 }
 
 // decision contains the authorizer's decision after seeing the data.
@@ -569,16 +573,20 @@ var authorizationConditionsReviewFields = diefields.Table{Of: (*AuthorizationCon
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AuthorizationConditionsReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &authorizationConditionsReviewFields, 0)
+func (d *AuthorizationConditionsReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AuthorizationConditionsReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &authorizationConditionsReviewFields, 1)
+func (d *AuthorizationConditionsReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.
@@ -603,16 +611,20 @@ func (d *AuthorizationConditionsReviewDie) Response() *AuthorizationConditionsRe
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AuthorizationConditionsReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &authorizationConditionsReviewFields, 0)
+func (d *AuthorizationConditionsReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AuthorizationConditionsReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &authorizationConditionsReviewFields, 1)
+func (d *AuthorizationConditionsReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 1)
+	return v
 }
 
 // metadata is the standard list metadata.

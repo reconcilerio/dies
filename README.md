@@ -118,8 +118,8 @@ Each field has one accessor method, named after the field. What it returns depen
 | A list map, such as containers by name | A `die.ListMap`, whose elements are dies           | `podSpec.Containers().At("app")`            |
 | Any other list, such as an atomic list | A `fields.List`, whose elements are reached by index | `c.Args().SetValue("--verbose")`, `role.Rules().At(0)` |
 | A map with string keys                 | A `die.Map`                                        | `d.Metadata().Labels().Set("tier", "web")`  |
-| Anything else, held by value           | A `die.Value`                                      | `c.Image().Get()`, `c.Image().Set("app:2")` |
-| Anything else, held by pointer         | A `die.Optional`, which reads and writes the value | `d.Spec().Replicas().Set(2)`, `.Ptr()`      |
+| Anything else, held by value           | A `die.Value`, such as a `*fields.StringValue`     | `c.Image().Get()`, `c.Image().Set("app:2")` |
+| Anything else, held by pointer         | A `die.Optional`, such as a `*fields.Int32Optional`, which reads and writes the value | `d.Spec().Replicas().Set(2)`, `.Ptr()`      |
 
 An immutable die's handles read: `die.Value`, `die.Optional`, `die.ListMap` and `die.Map`. A mutable die's handles, `die.ValueMut`, `die.OptionalMut`, `die.ListMapMut` and `die.MapMut`, also write (see [Immutable and mutable dies](#immutable-and-mutable-dies)). Writes return nothing: one the die can't hold panics (see [Errors](#errors)).
 
@@ -587,9 +587,9 @@ die.ObserveMut(deployment.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c d
 `die.ObserveAt` observes a location within a mutable die, which can be a field or a collection as well as a die. Its second argument returns that location from the die, and the observer is called with a mutable handle to it. The handle's `DieRoot`, or `die.Root` of a die, is the changed die, so the observer can write anywhere in it. The change holds the location's immutable form before and after, as its `DieReadOnly` returns it: an immutable die, or a handle such as a `die.Value` or `die.ListMap`, whose `Has` says whether it's present. The callback's types follow from the location's, so an editor can complete them. A function that takes the handle and the change can observe dies of any type:
 
 ```go
-die.ObserveAt(deployment, func(m *dieappsv1.DeploymentDieMut) die.ValueMut[int32] {
+die.ObserveAt(deployment, func(m *dieappsv1.DeploymentDieMut) *fields.Int32ValueMut {
 	return m.Spec().MinReadySeconds()
-}, func(v die.ValueMut[int32], c die.Change[die.Value[int32]]) {
+}, func(v *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 	if !c.After.Has() {
 		v.Set(10) // cleared, not set to zero
 	}
@@ -890,16 +890,20 @@ A field whose type is from another package uses that type's die: from the built-
 | `+die:listMap:keys=…`                               | type    | Names the list maps of the type, keyed by those fields, for a type listed by another package, as `metav1.Condition` is: `ConditionListMap` and `ConditionListMapMut`                                                                                                                         |
 | `+die:shared`                                       | method  | On a hand-written method of an immutable die, generates the same method on its mutable die, reading through `DieReadOnly`; on one of a mutable die that returns the die, generates the method on its immutable die, writing a copy in `DieStamp` and returning it immutable                  |
 
-A die package declares the types of its list handles, which its accessors return, each with a mutable form whose name ends in `Mut`:
+A die package declares the types of the handles its accessors return, each with a mutable form whose name ends in `Mut`:
 
+- A leaf's is named by its type with `Value`, such as `PullPolicyValue` and `PullPolicyValueMut`, or with `Optional` where the field is a pointer, such as `ContainerRestartPolicyOptional`. Those of common types are the die API's: `fields.StringValue`, `BoolValue`, `Int32Value`, `Int64Value`, `ByteSliceValue`, `StringMapValue`, `IntOrStringValue`, `QuantityValue`, `RawExtensionValue` and `UIDValue`, and the `Optional` of each. A leaf of a type of another die package is that package's, such as `*diemetav1.TimeValue`, where it declares one.
 - A list map's is named by its element type, such as `ContainerListMap` and `ContainerListMapMut`. An accessor of another package's elements, keyed by one field, returns that package's, such as `*diemetav1.ConditionListMapMut`, where it declares one. The list maps of an element type listed by more than one set of keys are named by their keys too, as in `PortListMapByNameProtocol`.
 - Any other list's is named by its element type with `Items`, such as `TolerationItems` and `TolerationItemsMut`. `List` would collide with Kubernetes' types, such as `PodList`. Lists of strings are all `fields.StringItems`. Each package declares its own, so two packages' lists of one element type are different types.
 
-A name the package already declares is prefixed with the element type's package, and diegen stops with an error when that is declared too. To take any list of an element type, whichever package declares it, take the interface, `fields.List`, `fields.ListMut`, `die.ListMap` or `die.ListMapMut`:
+A name the package already declares is prefixed with the type's package, and diegen stops with an error when that is declared too. To take any handle of a type, whichever package declares it, take the interface: `die.Value`, `die.Optional`, `fields.List` or `die.ListMap`, or its mutable form:
 
 ```go
+func setDefault[V any](field die.ValueMut[V], value V)
 func images(containers die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]) []string
 ```
+
+`die.ObserveAt` takes the declared types, as they know their immutable forms and the interfaces don't. A handle whose type is only known by what finds it, a map's `Entry` or a JSONPath expression's match, is a `*fields.AnyValue[V]`.
 
 Unions that upstream only documents, such as `ProbeHandler`'s and `PersistentVolumeSource`'s, are declared by the built-in dies with `+die:union` on `type _ = …` metadata, as is any union whose discriminator values aren't its members' names, such as `LimitResponse`'s `Queue` for its `queuing` field.
 

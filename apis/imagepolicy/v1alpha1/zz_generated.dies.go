@@ -254,16 +254,20 @@ var imageReviewFields = diefields.Table{Of: (*ImageReview)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ImageReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &imageReviewFields, 0)
+func (d *ImageReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ImageReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &imageReviewFields, 1)
+func (d *ImageReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -287,16 +291,20 @@ func (d *ImageReviewDie) Status() *ImageReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ImageReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &imageReviewFields, 0)
+func (d *ImageReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ImageReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &imageReviewFields, 1)
+func (d *ImageReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -405,13 +413,17 @@ var imageReviewContainerSpecFields = diefields.Table{Of: (*ImageReviewContainerS
 }}
 
 // image can be in the form image:tag or image@SHA:012345679abcdef.
-func (d *ImageReviewContainerSpecDie) Image() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &imageReviewContainerSpecFields, 0)
+func (d *ImageReviewContainerSpecDie) Image() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewContainerSpecFields, 0)
+	return v
 }
 
 // image can be in the form image:tag or image@SHA:012345679abcdef.
-func (d *ImageReviewContainerSpecDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &imageReviewContainerSpecFields, 0)
+func (d *ImageReviewContainerSpecDieMut) Image() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewContainerSpecFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -510,8 +522,10 @@ func (d *ImageReviewSpecDie) Annotations() *diefields.Map[string, string] {
 }
 
 // namespace is the namespace the pod is being created in.
-func (d *ImageReviewSpecDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &imageReviewSpecFields, 2)
+func (d *ImageReviewSpecDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewSpecFields, 2)
+	return v
 }
 
 // containers is a list of a subset of the information in each container of the Pod being created.
@@ -527,8 +541,10 @@ func (d *ImageReviewSpecDieMut) Annotations() *diefields.MapMut[string, string] 
 }
 
 // namespace is the namespace the pod is being created in.
-func (d *ImageReviewSpecDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &imageReviewSpecFields, 2)
+func (d *ImageReviewSpecDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewSpecFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -615,15 +631,19 @@ var imageReviewStatusFields = diefields.Table{Of: (*ImageReviewStatus)(nil), Ann
 }}
 
 // allowed indicates that all images were allowed to be run.
-func (d *ImageReviewStatusDie) Allowed() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &imageReviewStatusFields, 0)
+func (d *ImageReviewStatusDie) Allowed() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewStatusFields, 0)
+	return v
 }
 
 // reason should be empty unless Allowed is false in which case it
 // may contain a short description of what is wrong.  Kubernetes
 // may truncate excessively long errors when displaying to the user.
-func (d *ImageReviewStatusDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &imageReviewStatusFields, 1)
+func (d *ImageReviewStatusDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewStatusFields, 1)
+	return v
 }
 
 // auditAnnotations will be added to the attributes object of the
@@ -635,15 +655,19 @@ func (d *ImageReviewStatusDie) AuditAnnotations() *diefields.Map[string, string]
 }
 
 // allowed indicates that all images were allowed to be run.
-func (d *ImageReviewStatusDieMut) Allowed() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &imageReviewStatusFields, 0)
+func (d *ImageReviewStatusDieMut) Allowed() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewStatusFields, 0)
+	return v
 }
 
 // reason should be empty unless Allowed is false in which case it
 // may contain a short description of what is wrong.  Kubernetes
 // may truncate excessively long errors when displaying to the user.
-func (d *ImageReviewStatusDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &imageReviewStatusFields, 1)
+func (d *ImageReviewStatusDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &imageReviewStatusFields, 1)
+	return v
 }
 
 // auditAnnotations will be added to the attributes object of the

@@ -243,16 +243,20 @@ var orderFields = diefields.Table{Of: (*Order)(nil), Annotated: &annotated, Fiel
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *OrderDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &orderFields, 0)
+func (d *OrderDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &orderFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *OrderDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &orderFields, 1)
+func (d *OrderDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &orderFields, 1)
+	return v
 }
 
 func (d *OrderDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -266,16 +270,20 @@ func (d *OrderDie) Spec() *OrderSpecDie { return diefields.Child(d, &orderFields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *OrderDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &orderFields, 0)
+func (d *OrderDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &orderFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *OrderDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &orderFields, 1)
+func (d *OrderDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &orderFields, 1)
+	return v
 }
 
 func (d *OrderDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -366,20 +374,28 @@ var orderItemFields = diefields.Table{Of: (*OrderItem)(nil), Annotated: &annotat
 	{Wire: "quantity", Type: (*int32)(nil)},
 }}
 
-func (d *OrderItemDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &orderItemFields, 0)
+func (d *OrderItemDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &orderItemFields, 0)
+	return v
 }
 
-func (d *OrderItemDie) Quantity() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &orderItemFields, 1)
+func (d *OrderItemDie) Quantity() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &orderItemFields, 1)
+	return v
 }
 
-func (d *OrderItemDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &orderItemFields, 0)
+func (d *OrderItemDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &orderItemFields, 0)
+	return v
 }
 
-func (d *OrderItemDieMut) Quantity() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &orderItemFields, 1)
+func (d *OrderItemDieMut) Quantity() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &orderItemFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false

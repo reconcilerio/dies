@@ -125,14 +125,18 @@ var serverStorageVersionFields = diefields.Table{Of: (*ServerStorageVersion)(nil
 }}
 
 // apiServerID is the ID of the reporting API server.
-func (d *ServerStorageVersionDie) APIServerID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serverStorageVersionFields, 0)
+func (d *ServerStorageVersionDie) APIServerID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serverStorageVersionFields, 0)
+	return v
 }
 
 // encodingVersion the API server encodes the object to when persisting it in
 // the backend (e.g., etcd).
-func (d *ServerStorageVersionDie) EncodingVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serverStorageVersionFields, 1)
+func (d *ServerStorageVersionDie) EncodingVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serverStorageVersionFields, 1)
+	return v
 }
 
 // decodableVersions are the encoding versions the API server can handle to decode.
@@ -149,14 +153,18 @@ func (d *ServerStorageVersionDie) ServedVersions() *diefields.StringItems {
 }
 
 // apiServerID is the ID of the reporting API server.
-func (d *ServerStorageVersionDieMut) APIServerID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serverStorageVersionFields, 0)
+func (d *ServerStorageVersionDieMut) APIServerID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serverStorageVersionFields, 0)
+	return v
 }
 
 // encodingVersion the API server encodes the object to when persisting it in
 // the backend (e.g., etcd).
-func (d *ServerStorageVersionDieMut) EncodingVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serverStorageVersionFields, 1)
+func (d *ServerStorageVersionDieMut) EncodingVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serverStorageVersionFields, 1)
+	return v
 }
 
 // decodableVersions are the encoding versions the API server can handle to decode.
@@ -400,16 +408,20 @@ var storageVersionFields = diefields.Table{Of: (*StorageVersion)(nil), Annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageVersionDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageVersionFields, 0)
+func (d *StorageVersionDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageVersionDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageVersionFields, 1)
+func (d *StorageVersionDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -434,16 +446,20 @@ func (d *StorageVersionDie) Status() *StorageVersionStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageVersionDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageVersionFields, 0)
+func (d *StorageVersionDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageVersionDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageVersionFields, 1)
+func (d *StorageVersionDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -558,63 +574,87 @@ var storageVersionConditionFields = diefields.Table{Of: (*StorageVersionConditio
 }}
 
 // type of the condition.
-func (d *StorageVersionConditionDie) Type() diefields.Value[StorageVersionConditionType] {
-	return diefields.ValueOf[StorageVersionConditionType](d, &storageVersionConditionFields, 0)
+func (d *StorageVersionConditionDie) Type() *StorageVersionConditionTypeValue {
+	v := new(StorageVersionConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
-func (d *StorageVersionConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &storageVersionConditionFields, 1)
+func (d *StorageVersionConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 1)
+	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon, if field is set.
-func (d *StorageVersionConditionDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &storageVersionConditionFields, 2)
+func (d *StorageVersionConditionDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *StorageVersionConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &storageVersionConditionFields, 3)
+func (d *StorageVersionConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 3)
+	return v
 }
 
 // reason for the condition's last transition.
-func (d *StorageVersionConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageVersionConditionFields, 4)
+func (d *StorageVersionConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 4)
+	return v
 }
 
 // message is a human readable string indicating details about the transition.
-func (d *StorageVersionConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageVersionConditionFields, 5)
+func (d *StorageVersionConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 5)
+	return v
 }
 
 // type of the condition.
-func (d *StorageVersionConditionDieMut) Type() diefields.ValueMut[StorageVersionConditionType] {
-	return diefields.ValueMutOf[StorageVersionConditionType](d, &storageVersionConditionFields, 0)
+func (d *StorageVersionConditionDieMut) Type() *StorageVersionConditionTypeValueMut {
+	v := new(StorageVersionConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
-func (d *StorageVersionConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &storageVersionConditionFields, 1)
+func (d *StorageVersionConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 1)
+	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon, if field is set.
-func (d *StorageVersionConditionDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &storageVersionConditionFields, 2)
+func (d *StorageVersionConditionDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *StorageVersionConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &storageVersionConditionFields, 3)
+func (d *StorageVersionConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 3)
+	return v
 }
 
 // reason for the condition's last transition.
-func (d *StorageVersionConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageVersionConditionFields, 4)
+func (d *StorageVersionConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 4)
+	return v
 }
 
 // message is a human readable string indicating details about the transition.
-func (d *StorageVersionConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageVersionConditionFields, 5)
+func (d *StorageVersionConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionConditionFields, 5)
+	return v
 }
 
 // A list of StorageVersions.
@@ -820,8 +860,10 @@ func (d *StorageVersionStatusDie) StorageVersions() *ServerStorageVersionListMap
 // field is left empty.
 // API servers should finish updating its storageVersionStatus entry before
 // serving write operations, so that this field will be in sync with the reality.
-func (d *StorageVersionStatusDie) CommonEncodingVersion() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &storageVersionStatusFields, 1)
+func (d *StorageVersionStatusDie) CommonEncodingVersion() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionStatusFields, 1)
+	return v
 }
 
 // conditions lists the latest available observations of the storageVersion's state.
@@ -839,8 +881,10 @@ func (d *StorageVersionStatusDieMut) StorageVersions() *ServerStorageVersionList
 // field is left empty.
 // API servers should finish updating its storageVersionStatus entry before
 // serving write operations, so that this field will be in sync with the reality.
-func (d *StorageVersionStatusDieMut) CommonEncodingVersion() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &storageVersionStatusFields, 1)
+func (d *StorageVersionStatusDieMut) CommonEncodingVersion() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageVersionStatusFields, 1)
+	return v
 }
 
 // conditions lists the latest available observations of the storageVersion's state.
@@ -1159,6 +1203,110 @@ func (l *StorageVersionConditionListMapMut) DieObserveEach(fn func(e *StorageVer
 		c.To(e, before, after)
 		fn(e, diebase.Change[*StorageVersionConditionDie]{Before: before, After: after})
 	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValue is the handle of a leaf of type ConditionStatus of an immutable die: see
+// [diefields.Value].
+type ConditionStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValue) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValue) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValue) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValueMut is the handle of a leaf of type ConditionStatus of a mutable die: see
+// [diefields.ValueMut].
+type ConditionStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValueMut) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValueMut) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
+	return &ConditionStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionStatusValueMut) Set(x ConditionStatus) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionStatusValueMut) Replace(src diebase.LocatedAs[ConditionStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageVersionConditionTypeValue is the handle of a leaf of type StorageVersionConditionType of an immutable die: see
+// [diefields.Value].
+type StorageVersionConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StorageVersionConditionTypeValue) DieValue(*StorageVersionConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *StorageVersionConditionTypeValue) Get() StorageVersionConditionType {
+	return diefields.ReadValue(&v.ValueBase).(StorageVersionConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StorageVersionConditionTypeValue) Lookup() (StorageVersionConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageVersionConditionTypeValueMut is the handle of a leaf of type StorageVersionConditionType of a mutable die: see
+// [diefields.ValueMut].
+type StorageVersionConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StorageVersionConditionTypeValueMut) DieValue(*StorageVersionConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *StorageVersionConditionTypeValueMut) Get() StorageVersionConditionType {
+	return diefields.ReadValue(&v.ValueBase).(StorageVersionConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StorageVersionConditionTypeValueMut) Lookup() (StorageVersionConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *StorageVersionConditionTypeValueMut) DieReadOnly() *StorageVersionConditionTypeValue {
+	return &StorageVersionConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *StorageVersionConditionTypeValueMut) Set(x StorageVersionConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *StorageVersionConditionTypeValueMut) Replace(src diebase.LocatedAs[StorageVersionConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

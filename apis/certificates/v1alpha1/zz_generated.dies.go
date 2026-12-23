@@ -293,16 +293,20 @@ var clusterTrustBundleFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), A
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterTrustBundleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &clusterTrustBundleFields, 0)
+func (d *ClusterTrustBundleDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterTrustBundleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &clusterTrustBundleFields, 1)
+func (d *ClusterTrustBundleDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 1)
+	return v
 }
 
 // metadata contains the object metadata.
@@ -320,16 +324,20 @@ func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterTrustBundleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &clusterTrustBundleFields, 0)
+func (d *ClusterTrustBundleDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterTrustBundleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &clusterTrustBundleFields, 1)
+func (d *ClusterTrustBundleDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 1)
+	return v
 }
 
 // metadata contains the object metadata.
@@ -472,8 +480,10 @@ var clusterTrustBundleSpecFields = diefields.Table{Of: (*ClusterTrustBundleSpec)
 //
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
-func (d *ClusterTrustBundleSpecDie) SignerName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &clusterTrustBundleSpecFields, 0)
+func (d *ClusterTrustBundleSpecDie) SignerName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 0)
+	return v
 }
 
 // trustBundle contains the individual X.509 trust anchors for this
@@ -487,8 +497,10 @@ func (d *ClusterTrustBundleSpecDie) SignerName() diefields.Value[string] {
 // Users of ClusterTrustBundles, including Kubelet, are free to reorder and
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
-func (d *ClusterTrustBundleSpecDie) TrustBundle() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &clusterTrustBundleSpecFields, 1)
+func (d *ClusterTrustBundleSpecDie) TrustBundle() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 1)
+	return v
 }
 
 // signerName indicates the associated signer, if any.
@@ -509,8 +521,10 @@ func (d *ClusterTrustBundleSpecDie) TrustBundle() diefields.Value[string] {
 //
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
-func (d *ClusterTrustBundleSpecDieMut) SignerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &clusterTrustBundleSpecFields, 0)
+func (d *ClusterTrustBundleSpecDieMut) SignerName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 0)
+	return v
 }
 
 // trustBundle contains the individual X.509 trust anchors for this
@@ -524,8 +538,10 @@ func (d *ClusterTrustBundleSpecDieMut) SignerName() diefields.ValueMut[string] {
 // Users of ClusterTrustBundles, including Kubelet, are free to reorder and
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
-func (d *ClusterTrustBundleSpecDieMut) TrustBundle() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &clusterTrustBundleSpecFields, 1)
+func (d *ClusterTrustBundleSpecDieMut) TrustBundle() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 1)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

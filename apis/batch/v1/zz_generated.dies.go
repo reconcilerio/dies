@@ -253,16 +253,20 @@ var cronJobFields = diefields.Table{Of: (*CronJob)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CronJobDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cronJobFields, 0)
+func (d *CronJobDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CronJobDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cronJobFields, 1)
+func (d *CronJobDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -288,16 +292,20 @@ func (d *CronJobDie) Status() *CronJobStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CronJobDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cronJobFields, 0)
+func (d *CronJobDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CronJobDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cronJobFields, 1)
+func (d *CronJobDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -429,8 +437,10 @@ var cronJobSpecFields = diefields.Table{Of: (*CronJobSpec)(nil), Annotated: &ann
 }}
 
 // schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
-func (d *CronJobSpecDie) Schedule() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cronJobSpecFields, 0)
+func (d *CronJobSpecDie) Schedule() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 0)
+	return v
 }
 
 // timeZone is the time zone name for the given schedule, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
@@ -442,14 +452,18 @@ func (d *CronJobSpecDie) Schedule() diefields.Value[string] {
 // configuration, the controller will stop creating new new Jobs and will create a system event with the
 // reason UnknownTimeZone.
 // More information can be found in https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones
-func (d *CronJobSpecDie) TimeZone() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &cronJobSpecFields, 1)
+func (d *CronJobSpecDie) TimeZone() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 1)
+	return v
 }
 
 // startingDeadlineSeconds is the optional deadline in seconds for starting the job if it misses scheduled
 // time for any reason.  Missed jobs executions will be counted as failed ones.
-func (d *CronJobSpecDie) StartingDeadlineSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &cronJobSpecFields, 2)
+func (d *CronJobSpecDie) StartingDeadlineSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 2)
+	return v
 }
 
 // concurrencyPolicy specifies how to treat concurrent executions of a Job.
@@ -458,14 +472,18 @@ func (d *CronJobSpecDie) StartingDeadlineSeconds() diefields.Optional[int64] {
 // - "Allow" (default): allows CronJobs to run concurrently;
 // - "Forbid": forbids concurrent runs, skipping next run if previous run hasn't finished yet;
 // - "Replace": cancels currently running job and replaces it with a new one
-func (d *CronJobSpecDie) ConcurrencyPolicy() diefields.Value[ConcurrencyPolicy] {
-	return diefields.ValueOf[ConcurrencyPolicy](d, &cronJobSpecFields, 3)
+func (d *CronJobSpecDie) ConcurrencyPolicy() *ConcurrencyPolicyValue {
+	v := new(ConcurrencyPolicyValue)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 3)
+	return v
 }
 
 // suspend is a flag that tells the controller to suspend subsequent executions, it does
 // not apply to already started executions.  Defaults to false.
-func (d *CronJobSpecDie) Suspend() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &cronJobSpecFields, 4)
+func (d *CronJobSpecDie) Suspend() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 4)
+	return v
 }
 
 // jobTemplate specifies the job that will be created when executing a CronJob.
@@ -475,19 +493,25 @@ func (d *CronJobSpecDie) JobTemplate() *JobTemplateSpecDie {
 
 // successfulJobsHistoryLimit is the number of successful finished jobs to retain. Value must be non-negative integer.
 // Defaults to 3.
-func (d *CronJobSpecDie) SuccessfulJobsHistoryLimit() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &cronJobSpecFields, 6)
+func (d *CronJobSpecDie) SuccessfulJobsHistoryLimit() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 6)
+	return v
 }
 
 // failedJobsHistoryLimit is the number of failed finished jobs to retain. Value must be non-negative integer.
 // Defaults to 1.
-func (d *CronJobSpecDie) FailedJobsHistoryLimit() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &cronJobSpecFields, 7)
+func (d *CronJobSpecDie) FailedJobsHistoryLimit() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 7)
+	return v
 }
 
 // schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
-func (d *CronJobSpecDieMut) Schedule() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cronJobSpecFields, 0)
+func (d *CronJobSpecDieMut) Schedule() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 0)
+	return v
 }
 
 // timeZone is the time zone name for the given schedule, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
@@ -499,14 +523,18 @@ func (d *CronJobSpecDieMut) Schedule() diefields.ValueMut[string] {
 // configuration, the controller will stop creating new new Jobs and will create a system event with the
 // reason UnknownTimeZone.
 // More information can be found in https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones
-func (d *CronJobSpecDieMut) TimeZone() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &cronJobSpecFields, 1)
+func (d *CronJobSpecDieMut) TimeZone() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 1)
+	return v
 }
 
 // startingDeadlineSeconds is the optional deadline in seconds for starting the job if it misses scheduled
 // time for any reason.  Missed jobs executions will be counted as failed ones.
-func (d *CronJobSpecDieMut) StartingDeadlineSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &cronJobSpecFields, 2)
+func (d *CronJobSpecDieMut) StartingDeadlineSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 2)
+	return v
 }
 
 // concurrencyPolicy specifies how to treat concurrent executions of a Job.
@@ -515,14 +543,18 @@ func (d *CronJobSpecDieMut) StartingDeadlineSeconds() diefields.OptionalMut[int6
 // - "Allow" (default): allows CronJobs to run concurrently;
 // - "Forbid": forbids concurrent runs, skipping next run if previous run hasn't finished yet;
 // - "Replace": cancels currently running job and replaces it with a new one
-func (d *CronJobSpecDieMut) ConcurrencyPolicy() diefields.ValueMut[ConcurrencyPolicy] {
-	return diefields.ValueMutOf[ConcurrencyPolicy](d, &cronJobSpecFields, 3)
+func (d *CronJobSpecDieMut) ConcurrencyPolicy() *ConcurrencyPolicyValueMut {
+	v := new(ConcurrencyPolicyValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 3)
+	return v
 }
 
 // suspend is a flag that tells the controller to suspend subsequent executions, it does
 // not apply to already started executions.  Defaults to false.
-func (d *CronJobSpecDieMut) Suspend() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &cronJobSpecFields, 4)
+func (d *CronJobSpecDieMut) Suspend() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 4)
+	return v
 }
 
 // jobTemplate specifies the job that will be created when executing a CronJob.
@@ -532,14 +564,18 @@ func (d *CronJobSpecDieMut) JobTemplate() *JobTemplateSpecDieMut {
 
 // successfulJobsHistoryLimit is the number of successful finished jobs to retain. Value must be non-negative integer.
 // Defaults to 3.
-func (d *CronJobSpecDieMut) SuccessfulJobsHistoryLimit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &cronJobSpecFields, 6)
+func (d *CronJobSpecDieMut) SuccessfulJobsHistoryLimit() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 6)
+	return v
 }
 
 // failedJobsHistoryLimit is the number of failed finished jobs to retain. Value must be non-negative integer.
 // Defaults to 1.
-func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &cronJobSpecFields, 7)
+func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 7)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -631,13 +667,17 @@ func (d *CronJobStatusDie) Active() *ObjectReferenceItems {
 }
 
 // Information when was the last time the job was successfully scheduled.
-func (d *CronJobStatusDie) LastScheduleTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &cronJobStatusFields, 1)
+func (d *CronJobStatusDie) LastScheduleTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 1)
+	return v
 }
 
 // Information when was the last time the job successfully completed.
-func (d *CronJobStatusDie) LastSuccessfulTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &cronJobStatusFields, 2)
+func (d *CronJobStatusDie) LastSuccessfulTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 2)
+	return v
 }
 
 // A list of pointers to currently running jobs.
@@ -646,13 +686,17 @@ func (d *CronJobStatusDieMut) Active() *ObjectReferenceItemsMut {
 }
 
 // Information when was the last time the job was successfully scheduled.
-func (d *CronJobStatusDieMut) LastScheduleTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &cronJobStatusFields, 1)
+func (d *CronJobStatusDieMut) LastScheduleTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 1)
+	return v
 }
 
 // Information when was the last time the job successfully completed.
-func (d *CronJobStatusDieMut) LastSuccessfulTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &cronJobStatusFields, 2)
+func (d *CronJobStatusDieMut) LastSuccessfulTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -861,14 +905,20 @@ var jobFields = diefields.Table{Of: (*Job)(nil), Annotated: &annotated, Fields: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *JobDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &jobFields, 0) }
+func (d *JobDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jobFields, 0)
+	return v
+}
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *JobDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jobFields, 1)
+func (d *JobDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jobFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -890,16 +940,20 @@ func (d *JobDie) Status() *JobStatusDie { return diefields.Child(d, &jobFields, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *JobDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jobFields, 0)
+func (d *JobDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *JobDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jobFields, 1)
+func (d *JobDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -1007,63 +1061,87 @@ var jobConditionFields = diefields.Table{Of: (*JobCondition)(nil), Annotated: &a
 }}
 
 // type is the type of job condition, Complete or Failed.
-func (d *JobConditionDie) Type() diefields.Value[JobConditionType] {
-	return diefields.ValueOf[JobConditionType](d, &jobConditionFields, 0)
+func (d *JobConditionDie) Type() *JobConditionTypeValue {
+	v := new(JobConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
-func (d *JobConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf[diecorev1.ConditionStatus](d, &jobConditionFields, 1)
+func (d *JobConditionDie) Status() *diecorev1.ConditionStatusValue {
+	v := new(diecorev1.ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 1)
+	return v
 }
 
 // lastProbeTime is the last time the condition was checked.
-func (d *JobConditionDie) LastProbeTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &jobConditionFields, 2)
+func (d *JobConditionDie) LastProbeTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transit from one status to another.
-func (d *JobConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &jobConditionFields, 3)
+func (d *JobConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 3)
+	return v
 }
 
 // reason is the brief reason for the condition's last transition.
-func (d *JobConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jobConditionFields, 4)
+func (d *JobConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 4)
+	return v
 }
 
 // message is human readable message indicating details about last transition.
-func (d *JobConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jobConditionFields, 5)
+func (d *JobConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 5)
+	return v
 }
 
 // type is the type of job condition, Complete or Failed.
-func (d *JobConditionDieMut) Type() diefields.ValueMut[JobConditionType] {
-	return diefields.ValueMutOf[JobConditionType](d, &jobConditionFields, 0)
+func (d *JobConditionDieMut) Type() *JobConditionTypeValueMut {
+	v := new(JobConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
-func (d *JobConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &jobConditionFields, 1)
+func (d *JobConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
+	v := new(diecorev1.ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 1)
+	return v
 }
 
 // lastProbeTime is the last time the condition was checked.
-func (d *JobConditionDieMut) LastProbeTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &jobConditionFields, 2)
+func (d *JobConditionDieMut) LastProbeTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transit from one status to another.
-func (d *JobConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &jobConditionFields, 3)
+func (d *JobConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 3)
+	return v
 }
 
 // reason is the brief reason for the condition's last transition.
-func (d *JobConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jobConditionFields, 4)
+func (d *JobConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 4)
+	return v
 }
 
 // message is human readable message indicating details about last transition.
-func (d *JobConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jobConditionFields, 5)
+func (d *JobConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 5)
+	return v
 }
 
 // JobList is a collection of jobs.
@@ -1355,8 +1433,10 @@ var jobSpecFields = diefields.Table{Of: (*JobSpec)(nil), Annotated: &annotated, 
 // be less than this number when ((.spec.completions - .status.successful) < .spec.parallelism),
 // i.e. when the work left to do is less than max parallelism.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
-func (d *JobSpecDie) Parallelism() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &jobSpecFields, 0)
+func (d *JobSpecDie) Parallelism() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 0)
+	return v
 }
 
 // completions specifies the desired number of successfully finished pods the
@@ -1365,8 +1445,10 @@ func (d *JobSpecDie) Parallelism() diefields.Optional[int32] {
 // value.  Setting to 1 means that parallelism is limited to 1 and the success of that
 // pod signals the success of the job.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
-func (d *JobSpecDie) Completions() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &jobSpecFields, 1)
+func (d *JobSpecDie) Completions() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 1)
+	return v
 }
 
 // activeDeadlineSeconds specifies the duration in seconds relative to the startTime that the job
@@ -1374,8 +1456,10 @@ func (d *JobSpecDie) Completions() diefields.Optional[int32] {
 // must be positive integer. If a Job is suspended (at creation or through an
 // update), this timer will effectively be stopped and reset when the Job is
 // resumed again.
-func (d *JobSpecDie) ActiveDeadlineSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &jobSpecFields, 2)
+func (d *JobSpecDie) ActiveDeadlineSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 2)
+	return v
 }
 
 // podFailurePolicy specifies the policy of handling failed pods. In particular, it allows to
@@ -1401,8 +1485,10 @@ func (d *JobSpecDie) SuccessPolicy() *SuccessPolicyDie {
 // backoffLimit specifies the number of retries before marking this job failed.
 // Defaults to 6, unless backoffLimitPerIndex (only Indexed Job) is specified.
 // When backoffLimitPerIndex is specified, backoffLimit defaults to 2147483647.
-func (d *JobSpecDie) BackoffLimit() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &jobSpecFields, 5)
+func (d *JobSpecDie) BackoffLimit() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 5)
+	return v
 }
 
 // backoffLimitPerIndex specifies the limit for the number of retries within an
@@ -1411,8 +1497,10 @@ func (d *JobSpecDie) BackoffLimit() diefields.Optional[int32] {
 // batch.kubernetes.io/job-index-failure-count annotation. It can only
 // be set when Job's completionMode=Indexed, and the Pod's restart
 // policy is Never. The field is immutable.
-func (d *JobSpecDie) BackoffLimitPerIndex() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &jobSpecFields, 6)
+func (d *JobSpecDie) BackoffLimitPerIndex() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 6)
+	return v
 }
 
 // maxFailedIndexes specifies the maximal number of failed indexes before marking the Job as
@@ -1423,8 +1511,10 @@ func (d *JobSpecDie) BackoffLimitPerIndex() diefields.Optional[int32] {
 // It can only be specified when backoffLimitPerIndex is set.
 // It can be null or up to completions. It is required and must be
 // less than or equal to 10^4 when is completions greater than 10^5.
-func (d *JobSpecDie) MaxFailedIndexes() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &jobSpecFields, 7)
+func (d *JobSpecDie) MaxFailedIndexes() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 7)
+	return v
 }
 
 // selector is a label query over pods that should match the pod count.
@@ -1444,8 +1534,10 @@ func (d *JobSpecDie) Selector() *diemetav1.LabelSelectorDie {
 // `manualSelector=true` in jobs that were created with the old `extensions/v1beta1`
 // API.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/#specifying-your-own-pod-selector
-func (d *JobSpecDie) ManualSelector() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &jobSpecFields, 9)
+func (d *JobSpecDie) ManualSelector() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 9)
+	return v
 }
 
 // template describes the pod that will be created when executing a job.
@@ -1462,8 +1554,10 @@ func (d *JobSpecDie) Template() *diecorev1.PodTemplateSpecDie {
 // guarantees (e.g. finalizers) will be honored. If this field is unset,
 // the Job won't be automatically deleted. If this field is set to zero,
 // the Job becomes eligible to be deleted immediately after it finishes.
-func (d *JobSpecDie) TTLSecondsAfterFinished() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &jobSpecFields, 11)
+func (d *JobSpecDie) TTLSecondsAfterFinished() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 11)
+	return v
 }
 
 // completionMode specifies how Pod completions are tracked. It can be
@@ -1488,8 +1582,10 @@ func (d *JobSpecDie) TTLSecondsAfterFinished() diefields.Optional[int32] {
 // If the Job controller observes a mode that it doesn't recognize, which
 // is possible during upgrades due to version skew, the controller
 // skips updates for the Job.
-func (d *JobSpecDie) CompletionMode() diefields.Optional[CompletionMode] {
-	return diefields.OptionalOf[CompletionMode](d, &jobSpecFields, 12)
+func (d *JobSpecDie) CompletionMode() *CompletionModeOptional {
+	v := new(CompletionModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 12)
+	return v
 }
 
 // suspend specifies whether the Job controller should create Pods or not. If
@@ -1499,8 +1595,10 @@ func (d *JobSpecDie) CompletionMode() diefields.Optional[CompletionMode] {
 // with this Job. Users must design their workload to gracefully handle this.
 // Suspending a Job will reset the StartTime field of the Job, effectively
 // resetting the ActiveDeadlineSeconds timer too. Defaults to false.
-func (d *JobSpecDie) Suspend() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &jobSpecFields, 13)
+func (d *JobSpecDie) Suspend() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 13)
+	return v
 }
 
 // podReplacementPolicy specifies when to create replacement Pods.
@@ -1512,8 +1610,10 @@ func (d *JobSpecDie) Suspend() diefields.Optional[bool] {
 //
 // When using podFailurePolicy, Failed is the the only allowed value.
 // TerminatingOrFailed and Failed are allowed values when podFailurePolicy is not in use.
-func (d *JobSpecDie) PodReplacementPolicy() diefields.Optional[PodReplacementPolicy] {
-	return diefields.OptionalOf[PodReplacementPolicy](d, &jobSpecFields, 14)
+func (d *JobSpecDie) PodReplacementPolicy() *PodReplacementPolicyOptional {
+	v := new(PodReplacementPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 14)
+	return v
 }
 
 // managedBy field indicates the controller that manages a Job. The k8s Job
@@ -1525,8 +1625,10 @@ func (d *JobSpecDie) PodReplacementPolicy() diefields.Optional[PodReplacementPol
 // by RFC 1123. All characters trailing the first "/" must be valid HTTP Path
 // characters as defined by RFC 3986. The value cannot exceed 63 characters.
 // This field is immutable.
-func (d *JobSpecDie) ManagedBy() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &jobSpecFields, 15)
+func (d *JobSpecDie) ManagedBy() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 15)
+	return v
 }
 
 // scheduling defines the Workload-aware Scheduling configuration for this Job.
@@ -1547,8 +1649,10 @@ func (d *JobSpecDie) Scheduling() *JobSchedulingConfigurationDie {
 // be less than this number when ((.spec.completions - .status.successful) < .spec.parallelism),
 // i.e. when the work left to do is less than max parallelism.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
-func (d *JobSpecDieMut) Parallelism() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &jobSpecFields, 0)
+func (d *JobSpecDieMut) Parallelism() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 0)
+	return v
 }
 
 // completions specifies the desired number of successfully finished pods the
@@ -1557,8 +1661,10 @@ func (d *JobSpecDieMut) Parallelism() diefields.OptionalMut[int32] {
 // value.  Setting to 1 means that parallelism is limited to 1 and the success of that
 // pod signals the success of the job.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
-func (d *JobSpecDieMut) Completions() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &jobSpecFields, 1)
+func (d *JobSpecDieMut) Completions() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 1)
+	return v
 }
 
 // activeDeadlineSeconds specifies the duration in seconds relative to the startTime that the job
@@ -1566,8 +1672,10 @@ func (d *JobSpecDieMut) Completions() diefields.OptionalMut[int32] {
 // must be positive integer. If a Job is suspended (at creation or through an
 // update), this timer will effectively be stopped and reset when the Job is
 // resumed again.
-func (d *JobSpecDieMut) ActiveDeadlineSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &jobSpecFields, 2)
+func (d *JobSpecDieMut) ActiveDeadlineSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 2)
+	return v
 }
 
 // podFailurePolicy specifies the policy of handling failed pods. In particular, it allows to
@@ -1593,8 +1701,10 @@ func (d *JobSpecDieMut) SuccessPolicy() *SuccessPolicyDieMut {
 // backoffLimit specifies the number of retries before marking this job failed.
 // Defaults to 6, unless backoffLimitPerIndex (only Indexed Job) is specified.
 // When backoffLimitPerIndex is specified, backoffLimit defaults to 2147483647.
-func (d *JobSpecDieMut) BackoffLimit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &jobSpecFields, 5)
+func (d *JobSpecDieMut) BackoffLimit() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 5)
+	return v
 }
 
 // backoffLimitPerIndex specifies the limit for the number of retries within an
@@ -1603,8 +1713,10 @@ func (d *JobSpecDieMut) BackoffLimit() diefields.OptionalMut[int32] {
 // batch.kubernetes.io/job-index-failure-count annotation. It can only
 // be set when Job's completionMode=Indexed, and the Pod's restart
 // policy is Never. The field is immutable.
-func (d *JobSpecDieMut) BackoffLimitPerIndex() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &jobSpecFields, 6)
+func (d *JobSpecDieMut) BackoffLimitPerIndex() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 6)
+	return v
 }
 
 // maxFailedIndexes specifies the maximal number of failed indexes before marking the Job as
@@ -1615,8 +1727,10 @@ func (d *JobSpecDieMut) BackoffLimitPerIndex() diefields.OptionalMut[int32] {
 // It can only be specified when backoffLimitPerIndex is set.
 // It can be null or up to completions. It is required and must be
 // less than or equal to 10^4 when is completions greater than 10^5.
-func (d *JobSpecDieMut) MaxFailedIndexes() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &jobSpecFields, 7)
+func (d *JobSpecDieMut) MaxFailedIndexes() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 7)
+	return v
 }
 
 // selector is a label query over pods that should match the pod count.
@@ -1636,8 +1750,10 @@ func (d *JobSpecDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 // `manualSelector=true` in jobs that were created with the old `extensions/v1beta1`
 // API.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/#specifying-your-own-pod-selector
-func (d *JobSpecDieMut) ManualSelector() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &jobSpecFields, 9)
+func (d *JobSpecDieMut) ManualSelector() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 9)
+	return v
 }
 
 // template describes the pod that will be created when executing a job.
@@ -1654,8 +1770,10 @@ func (d *JobSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
 // guarantees (e.g. finalizers) will be honored. If this field is unset,
 // the Job won't be automatically deleted. If this field is set to zero,
 // the Job becomes eligible to be deleted immediately after it finishes.
-func (d *JobSpecDieMut) TTLSecondsAfterFinished() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &jobSpecFields, 11)
+func (d *JobSpecDieMut) TTLSecondsAfterFinished() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 11)
+	return v
 }
 
 // completionMode specifies how Pod completions are tracked. It can be
@@ -1680,8 +1798,10 @@ func (d *JobSpecDieMut) TTLSecondsAfterFinished() diefields.OptionalMut[int32] {
 // If the Job controller observes a mode that it doesn't recognize, which
 // is possible during upgrades due to version skew, the controller
 // skips updates for the Job.
-func (d *JobSpecDieMut) CompletionMode() diefields.OptionalMut[CompletionMode] {
-	return diefields.OptionalMutOf[CompletionMode](d, &jobSpecFields, 12)
+func (d *JobSpecDieMut) CompletionMode() *CompletionModeOptionalMut {
+	v := new(CompletionModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 12)
+	return v
 }
 
 // suspend specifies whether the Job controller should create Pods or not. If
@@ -1691,8 +1811,10 @@ func (d *JobSpecDieMut) CompletionMode() diefields.OptionalMut[CompletionMode] {
 // with this Job. Users must design their workload to gracefully handle this.
 // Suspending a Job will reset the StartTime field of the Job, effectively
 // resetting the ActiveDeadlineSeconds timer too. Defaults to false.
-func (d *JobSpecDieMut) Suspend() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &jobSpecFields, 13)
+func (d *JobSpecDieMut) Suspend() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 13)
+	return v
 }
 
 // podReplacementPolicy specifies when to create replacement Pods.
@@ -1704,8 +1826,10 @@ func (d *JobSpecDieMut) Suspend() diefields.OptionalMut[bool] {
 //
 // When using podFailurePolicy, Failed is the the only allowed value.
 // TerminatingOrFailed and Failed are allowed values when podFailurePolicy is not in use.
-func (d *JobSpecDieMut) PodReplacementPolicy() diefields.OptionalMut[PodReplacementPolicy] {
-	return diefields.OptionalMutOf[PodReplacementPolicy](d, &jobSpecFields, 14)
+func (d *JobSpecDieMut) PodReplacementPolicy() *PodReplacementPolicyOptionalMut {
+	v := new(PodReplacementPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 14)
+	return v
 }
 
 // managedBy field indicates the controller that manages a Job. The k8s Job
@@ -1717,8 +1841,10 @@ func (d *JobSpecDieMut) PodReplacementPolicy() diefields.OptionalMut[PodReplacem
 // by RFC 1123. All characters trailing the first "/" must be valid HTTP Path
 // characters as defined by RFC 3986. The value cannot exceed 63 characters.
 // This field is immutable.
-func (d *JobSpecDieMut) ManagedBy() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &jobSpecFields, 15)
+func (d *JobSpecDieMut) ManagedBy() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 15)
+	return v
 }
 
 // scheduling defines the Workload-aware Scheduling configuration for this Job.
@@ -1849,8 +1975,10 @@ func (d *JobStatusDie) Conditions() *JobConditionItems {
 //
 // Once set, the field can only be removed when the job is suspended.
 // The field cannot be modified while the job is unsuspended or finished.
-func (d *JobStatusDie) StartTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &jobStatusFields, 1)
+func (d *JobStatusDie) StartTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 1)
+	return v
 }
 
 // Represents time when the job was completed. It is not guaranteed to
@@ -1859,34 +1987,44 @@ func (d *JobStatusDie) StartTime() diefields.Optional[diemetav1.Time] {
 // The completion time is set when the job finishes successfully, and only then.
 // The value cannot be updated or removed. The value indicates the same or
 // later point in time as the startTime field.
-func (d *JobStatusDie) CompletionTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &jobStatusFields, 2)
+func (d *JobStatusDie) CompletionTime() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 2)
+	return v
 }
 
 // The number of pending and running pods which are not terminating (without
 // a deletionTimestamp).
 // The value is zero for finished jobs.
-func (d *JobStatusDie) Active() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &jobStatusFields, 3)
+func (d *JobStatusDie) Active() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 3)
+	return v
 }
 
 // The number of pods which reached phase Succeeded.
 // The value increases monotonically for a given spec. However, it may
 // decrease in reaction to scale down of elastic indexed jobs.
-func (d *JobStatusDie) Succeeded() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &jobStatusFields, 4)
+func (d *JobStatusDie) Succeeded() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 4)
+	return v
 }
 
 // The number of pods which reached phase Failed.
 // The value increases monotonically.
-func (d *JobStatusDie) Failed() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &jobStatusFields, 5)
+func (d *JobStatusDie) Failed() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 5)
+	return v
 }
 
 // The number of pods which are terminating (in phase Pending or Running
 // and have a deletionTimestamp).
-func (d *JobStatusDie) Terminating() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &jobStatusFields, 6)
+func (d *JobStatusDie) Terminating() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 6)
+	return v
 }
 
 // completedIndexes holds the completed indexes when .spec.completionMode =
@@ -1896,8 +2034,10 @@ func (d *JobStatusDie) Terminating() diefields.Optional[int32] {
 // last element of the series, separated by a hyphen.
 // For example, if the completed indexes are 1, 3, 4, 5 and 7, they are
 // represented as "1,3-5,7".
-func (d *JobStatusDie) CompletedIndexes() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jobStatusFields, 7)
+func (d *JobStatusDie) CompletedIndexes() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 7)
+	return v
 }
 
 // FailedIndexes holds the failed indexes when spec.backoffLimitPerIndex is set.
@@ -1909,8 +2049,10 @@ func (d *JobStatusDie) CompletedIndexes() diefields.Value[string] {
 // For example, if the failed indexes are 1, 3, 4, 5 and 7, they are
 // represented as "1,3-5,7".
 // The set of failed indexes cannot overlap with the set of completed indexes.
-func (d *JobStatusDie) FailedIndexes() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &jobStatusFields, 8)
+func (d *JobStatusDie) FailedIndexes() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 8)
+	return v
 }
 
 // uncountedTerminatedPods holds the UIDs of Pods that have terminated but
@@ -1934,8 +2076,10 @@ func (d *JobStatusDie) UncountedTerminatedPods() *UncountedTerminatedPodsDie {
 
 // The number of active pods which have a Ready condition and are not
 // terminating (without a deletionTimestamp).
-func (d *JobStatusDie) Ready() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &jobStatusFields, 10)
+func (d *JobStatusDie) Ready() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 10)
+	return v
 }
 
 // The latest available observations of an object's current state. When a Job
@@ -1962,8 +2106,10 @@ func (d *JobStatusDieMut) Conditions() *JobConditionItemsMut {
 //
 // Once set, the field can only be removed when the job is suspended.
 // The field cannot be modified while the job is unsuspended or finished.
-func (d *JobStatusDieMut) StartTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &jobStatusFields, 1)
+func (d *JobStatusDieMut) StartTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 1)
+	return v
 }
 
 // Represents time when the job was completed. It is not guaranteed to
@@ -1972,34 +2118,44 @@ func (d *JobStatusDieMut) StartTime() diefields.OptionalMut[diemetav1.Time] {
 // The completion time is set when the job finishes successfully, and only then.
 // The value cannot be updated or removed. The value indicates the same or
 // later point in time as the startTime field.
-func (d *JobStatusDieMut) CompletionTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &jobStatusFields, 2)
+func (d *JobStatusDieMut) CompletionTime() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 2)
+	return v
 }
 
 // The number of pending and running pods which are not terminating (without
 // a deletionTimestamp).
 // The value is zero for finished jobs.
-func (d *JobStatusDieMut) Active() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &jobStatusFields, 3)
+func (d *JobStatusDieMut) Active() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 3)
+	return v
 }
 
 // The number of pods which reached phase Succeeded.
 // The value increases monotonically for a given spec. However, it may
 // decrease in reaction to scale down of elastic indexed jobs.
-func (d *JobStatusDieMut) Succeeded() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &jobStatusFields, 4)
+func (d *JobStatusDieMut) Succeeded() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 4)
+	return v
 }
 
 // The number of pods which reached phase Failed.
 // The value increases monotonically.
-func (d *JobStatusDieMut) Failed() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &jobStatusFields, 5)
+func (d *JobStatusDieMut) Failed() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 5)
+	return v
 }
 
 // The number of pods which are terminating (in phase Pending or Running
 // and have a deletionTimestamp).
-func (d *JobStatusDieMut) Terminating() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &jobStatusFields, 6)
+func (d *JobStatusDieMut) Terminating() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 6)
+	return v
 }
 
 // completedIndexes holds the completed indexes when .spec.completionMode =
@@ -2009,8 +2165,10 @@ func (d *JobStatusDieMut) Terminating() diefields.OptionalMut[int32] {
 // last element of the series, separated by a hyphen.
 // For example, if the completed indexes are 1, 3, 4, 5 and 7, they are
 // represented as "1,3-5,7".
-func (d *JobStatusDieMut) CompletedIndexes() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jobStatusFields, 7)
+func (d *JobStatusDieMut) CompletedIndexes() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 7)
+	return v
 }
 
 // FailedIndexes holds the failed indexes when spec.backoffLimitPerIndex is set.
@@ -2022,8 +2180,10 @@ func (d *JobStatusDieMut) CompletedIndexes() diefields.ValueMut[string] {
 // For example, if the failed indexes are 1, 3, 4, 5 and 7, they are
 // represented as "1,3-5,7".
 // The set of failed indexes cannot overlap with the set of completed indexes.
-func (d *JobStatusDieMut) FailedIndexes() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &jobStatusFields, 8)
+func (d *JobStatusDieMut) FailedIndexes() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 8)
+	return v
 }
 
 // uncountedTerminatedPods holds the UIDs of Pods that have terminated but
@@ -2047,8 +2207,10 @@ func (d *JobStatusDieMut) UncountedTerminatedPods() *UncountedTerminatedPodsDieM
 
 // The number of active pods which have a Ready condition and are not
 // terminating (without a deletionTimestamp).
-func (d *JobStatusDieMut) Ready() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &jobStatusFields, 10)
+func (d *JobStatusDieMut) Ready() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 10)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2361,8 +2523,10 @@ var podFailurePolicyOnExitCodesRequirementFields = diefields.Table{Of: (*PodFail
 // specified name. When null, the rule applies to all containers.
 // When specified, it should match one the container or initContainer
 // names in the pod template.
-func (d *PodFailurePolicyOnExitCodesRequirementDie) ContainerName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podFailurePolicyOnExitCodesRequirementFields, 0)
+func (d *PodFailurePolicyOnExitCodesRequirementDie) ContainerName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnExitCodesRequirementFields, 0)
+	return v
 }
 
 // operator represents the relationship between the container exit code(s) and the
@@ -2378,8 +2542,10 @@ func (d *PodFailurePolicyOnExitCodesRequirementDie) ContainerName() diefields.Op
 //
 // Additional values are considered to be added in the future. Clients should
 // react to an unknown operator by assuming the requirement is not satisfied.
-func (d *PodFailurePolicyOnExitCodesRequirementDie) Operator() diefields.Value[PodFailurePolicyOnExitCodesOperator] {
-	return diefields.ValueOf[PodFailurePolicyOnExitCodesOperator](d, &podFailurePolicyOnExitCodesRequirementFields, 1)
+func (d *PodFailurePolicyOnExitCodesRequirementDie) Operator() *PodFailurePolicyOnExitCodesOperatorValue {
+	v := new(PodFailurePolicyOnExitCodesOperatorValue)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnExitCodesRequirementFields, 1)
+	return v
 }
 
 // values specifies the set of values. Each returned container exit code (might be
@@ -2395,8 +2561,10 @@ func (d *PodFailurePolicyOnExitCodesRequirementDie) Values() *Int32Items {
 // specified name. When null, the rule applies to all containers.
 // When specified, it should match one the container or initContainer
 // names in the pod template.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) ContainerName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podFailurePolicyOnExitCodesRequirementFields, 0)
+func (d *PodFailurePolicyOnExitCodesRequirementDieMut) ContainerName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnExitCodesRequirementFields, 0)
+	return v
 }
 
 // operator represents the relationship between the container exit code(s) and the
@@ -2412,8 +2580,10 @@ func (d *PodFailurePolicyOnExitCodesRequirementDieMut) ContainerName() diefields
 //
 // Additional values are considered to be added in the future. Clients should
 // react to an unknown operator by assuming the requirement is not satisfied.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Operator() diefields.ValueMut[PodFailurePolicyOnExitCodesOperator] {
-	return diefields.ValueMutOf[PodFailurePolicyOnExitCodesOperator](d, &podFailurePolicyOnExitCodesRequirementFields, 1)
+func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Operator() *PodFailurePolicyOnExitCodesOperatorValueMut {
+	v := new(PodFailurePolicyOnExitCodesOperatorValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnExitCodesRequirementFields, 1)
+	return v
 }
 
 // values specifies the set of values. Each returned container exit code (might be
@@ -2523,28 +2693,36 @@ var podFailurePolicyOnPodConditionsPatternFields = diefields.Table{Of: (*PodFail
 
 // type specifies the required Pod condition type. To match a pod condition
 // it is required that specified type equals the pod condition type.
-func (d *PodFailurePolicyOnPodConditionsPatternDie) Type() diefields.Value[diecorev1.PodConditionType] {
-	return diefields.ValueOf[diecorev1.PodConditionType](d, &podFailurePolicyOnPodConditionsPatternFields, 0)
+func (d *PodFailurePolicyOnPodConditionsPatternDie) Type() *diecorev1.PodConditionTypeValue {
+	v := new(diecorev1.PodConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnPodConditionsPatternFields, 0)
+	return v
 }
 
 // status specifies the required Pod condition status. To match a pod condition
 // it is required that the specified status equals the pod condition status.
 // Defaults to True.
-func (d *PodFailurePolicyOnPodConditionsPatternDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf[diecorev1.ConditionStatus](d, &podFailurePolicyOnPodConditionsPatternFields, 1)
+func (d *PodFailurePolicyOnPodConditionsPatternDie) Status() *diecorev1.ConditionStatusValue {
+	v := new(diecorev1.ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnPodConditionsPatternFields, 1)
+	return v
 }
 
 // type specifies the required Pod condition type. To match a pod condition
 // it is required that specified type equals the pod condition type.
-func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Type() diefields.ValueMut[diecorev1.PodConditionType] {
-	return diefields.ValueMutOf[diecorev1.PodConditionType](d, &podFailurePolicyOnPodConditionsPatternFields, 0)
+func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Type() *diecorev1.PodConditionTypeValueMut {
+	v := new(diecorev1.PodConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnPodConditionsPatternFields, 0)
+	return v
 }
 
 // status specifies the required Pod condition status. To match a pod condition
 // it is required that the specified status equals the pod condition status.
 // Defaults to True.
-func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &podFailurePolicyOnPodConditionsPatternFields, 1)
+func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Status() *diecorev1.ConditionStatusValueMut {
+	v := new(diecorev1.ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnPodConditionsPatternFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2650,8 +2828,10 @@ var podFailurePolicyRuleFields = diefields.Table{Of: (*PodFailurePolicyRule)(nil
 //
 // Additional values are considered to be added in the future. Clients should
 // react to an unknown action by skipping the rule.
-func (d *PodFailurePolicyRuleDie) Action() diefields.Value[PodFailurePolicyAction] {
-	return diefields.ValueOf[PodFailurePolicyAction](d, &podFailurePolicyRuleFields, 0)
+func (d *PodFailurePolicyRuleDie) Action() *PodFailurePolicyActionValue {
+	v := new(PodFailurePolicyActionValue)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyRuleFields, 0)
+	return v
 }
 
 // onExitCodes represents the requirement on the container exit codes.
@@ -2675,8 +2855,10 @@ func (d *PodFailurePolicyRuleDie) OnPodConditions() *PodFailurePolicyOnPodCondit
 // an alphanumeric character, and must be unique within the Job.
 // This field is alpha-level and is only honored by servers that enable the
 // PodFailurePolicyName feature gate.
-func (d *PodFailurePolicyRuleDie) Name() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podFailurePolicyRuleFields, 3)
+func (d *PodFailurePolicyRuleDie) Name() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyRuleFields, 3)
+	return v
 }
 
 // action specifies the action taken on a pod failure when the requirements are satisfied.
@@ -2693,8 +2875,10 @@ func (d *PodFailurePolicyRuleDie) Name() diefields.Optional[string] {
 //
 // Additional values are considered to be added in the future. Clients should
 // react to an unknown action by skipping the rule.
-func (d *PodFailurePolicyRuleDieMut) Action() diefields.ValueMut[PodFailurePolicyAction] {
-	return diefields.ValueMutOf[PodFailurePolicyAction](d, &podFailurePolicyRuleFields, 0)
+func (d *PodFailurePolicyRuleDieMut) Action() *PodFailurePolicyActionValueMut {
+	v := new(PodFailurePolicyActionValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyRuleFields, 0)
+	return v
 }
 
 // onExitCodes represents the requirement on the container exit codes.
@@ -2718,8 +2902,10 @@ func (d *PodFailurePolicyRuleDieMut) OnPodConditions() *PodFailurePolicyOnPodCon
 // an alphanumeric character, and must be unique within the Job.
 // This field is alpha-level and is only honored by servers that enable the
 // PodFailurePolicyName feature gate.
-func (d *PodFailurePolicyRuleDieMut) Name() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podFailurePolicyRuleFields, 3)
+func (d *PodFailurePolicyRuleDieMut) Name() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyRuleFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2918,8 +3104,10 @@ var successPolicyRuleFields = diefields.Table{Of: (*SuccessPolicyRule)(nil), Ann
 // represented as "1,3-5,7".
 // When this field is null, this field doesn't default to any value
 // and is never evaluated at any time.
-func (d *SuccessPolicyRuleDie) SucceededIndexes() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &successPolicyRuleFields, 0)
+func (d *SuccessPolicyRuleDie) SucceededIndexes() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &successPolicyRuleFields, 0)
+	return v
 }
 
 // succeededCount specifies the minimal required size of the actual set of the succeeded indexes
@@ -2931,8 +3119,10 @@ func (d *SuccessPolicyRuleDie) SucceededIndexes() diefields.Optional[string] {
 // When this field is null, this doesn't default to any value and
 // is never evaluated at any time.
 // When specified it needs to be a positive integer.
-func (d *SuccessPolicyRuleDie) SucceededCount() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &successPolicyRuleFields, 1)
+func (d *SuccessPolicyRuleDie) SucceededCount() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &successPolicyRuleFields, 1)
+	return v
 }
 
 // succeededIndexes specifies the set of indexes
@@ -2947,8 +3137,10 @@ func (d *SuccessPolicyRuleDie) SucceededCount() diefields.Optional[int32] {
 // represented as "1,3-5,7".
 // When this field is null, this field doesn't default to any value
 // and is never evaluated at any time.
-func (d *SuccessPolicyRuleDieMut) SucceededIndexes() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &successPolicyRuleFields, 0)
+func (d *SuccessPolicyRuleDieMut) SucceededIndexes() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &successPolicyRuleFields, 0)
+	return v
 }
 
 // succeededCount specifies the minimal required size of the actual set of the succeeded indexes
@@ -2960,8 +3152,10 @@ func (d *SuccessPolicyRuleDieMut) SucceededIndexes() diefields.OptionalMut[strin
 // When this field is null, this doesn't default to any value and
 // is never evaluated at any time.
 // When specified it needs to be a positive integer.
-func (d *SuccessPolicyRuleDieMut) SucceededCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &successPolicyRuleFields, 1)
+func (d *SuccessPolicyRuleDieMut) SucceededCount() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &successPolicyRuleFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3142,13 +3336,13 @@ func (l *Int32Items) Get() []int32 { return diefields.ListValue(&l.ListBase).([]
 func (l *Int32Items) Lookup() ([]int32, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *Int32Items) At(i int) diefields.Value[int32] {
-	return diefields.ElemValueAt[int32](&l.ListBase, i)
+func (l *Int32Items) At(i int) *diefields.Int32Value {
+	return &diefields.Int32Value{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *Int32Items) All() iter.Seq2[int, diefields.Value[int32]] {
-	return func(yield func(int, diefields.Value[int32]) bool) {
+func (l *Int32Items) All() iter.Seq2[int, *diefields.Int32Value] {
+	return func(yield func(int, *diefields.Int32Value) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -3174,13 +3368,13 @@ func (l *Int32ItemsMut) Get() []int32 { return diefields.ListValue(&l.ListBase).
 func (l *Int32ItemsMut) Lookup() ([]int32, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *Int32ItemsMut) At(i int) diefields.ValueMut[int32] {
-	return diefields.ElemValueMutAt[int32](&l.ListBase, i)
+func (l *Int32ItemsMut) At(i int) *diefields.Int32ValueMut {
+	return &diefields.Int32ValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *Int32ItemsMut) All() iter.Seq2[int, diefields.ValueMut[int32]] {
-	return func(yield func(int, diefields.ValueMut[int32]) bool) {
+func (l *Int32ItemsMut) All() iter.Seq2[int, *diefields.Int32ValueMut] {
+	return func(yield func(int, *diefields.Int32ValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -3758,13 +3952,13 @@ func (l *UIDItems) Get() []types.UID { return diefields.ListValue(&l.ListBase).(
 func (l *UIDItems) Lookup() ([]types.UID, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *UIDItems) At(i int) diefields.Value[types.UID] {
-	return diefields.ElemValueAt[types.UID](&l.ListBase, i)
+func (l *UIDItems) At(i int) *diefields.UIDValue {
+	return &diefields.UIDValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *UIDItems) All() iter.Seq2[int, diefields.Value[types.UID]] {
-	return func(yield func(int, diefields.Value[types.UID]) bool) {
+func (l *UIDItems) All() iter.Seq2[int, *diefields.UIDValue] {
+	return func(yield func(int, *diefields.UIDValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -3790,13 +3984,13 @@ func (l *UIDItemsMut) Get() []types.UID { return diefields.ListValue(&l.ListBase
 func (l *UIDItemsMut) Lookup() ([]types.UID, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *UIDItemsMut) At(i int) diefields.ValueMut[types.UID] {
-	return diefields.ElemValueMutAt[types.UID](&l.ListBase, i)
+func (l *UIDItemsMut) At(i int) *diefields.UIDValueMut {
+	return &diefields.UIDValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *UIDItemsMut) All() iter.Seq2[int, diefields.ValueMut[types.UID]] {
-	return func(yield func(int, diefields.ValueMut[types.UID]) bool) {
+func (l *UIDItemsMut) All() iter.Seq2[int, *diefields.UIDValueMut] {
+	return func(yield func(int, *diefields.UIDValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -3969,6 +4163,350 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) DieObserveEach(fn func(e *dies
 		c.To(e, before, after)
 		fn(e, diebase.Change[*dieschedulingv1.WorkloadPodGroupResourceClaimDie]{Before: before, After: after})
 	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CompletionModeOptional is the handle of a pointer leaf of type CompletionMode of an immutable die: see
+// [diefields.Optional].
+type CompletionModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CompletionModeOptional) DieValue(**CompletionMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *CompletionModeOptional) Get() (x CompletionMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *CompletionModeOptional) Ptr() *CompletionMode {
+	return diefields.ReadValue(&v.ValueBase).(*CompletionMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CompletionModeOptional) Lookup() (CompletionMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CompletionModeOptionalMut is the handle of a pointer leaf of type CompletionMode of a mutable die: see
+// [diefields.OptionalMut].
+type CompletionModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CompletionModeOptionalMut) DieValue(**CompletionMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *CompletionModeOptionalMut) Get() (x CompletionMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *CompletionModeOptionalMut) Ptr() *CompletionMode {
+	return diefields.ReadValue(&v.ValueBase).(*CompletionMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CompletionModeOptionalMut) Lookup() (CompletionMode, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *CompletionModeOptionalMut) DieReadOnly() *CompletionModeOptional {
+	return &CompletionModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *CompletionModeOptionalMut) Set(x CompletionMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *CompletionModeOptionalMut) Replace(src diebase.LocatedAs[*CompletionMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConcurrencyPolicyValue is the handle of a leaf of type ConcurrencyPolicy of an immutable die: see
+// [diefields.Value].
+type ConcurrencyPolicyValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConcurrencyPolicyValue) DieValue(*ConcurrencyPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *ConcurrencyPolicyValue) Get() ConcurrencyPolicy {
+	return diefields.ReadValue(&v.ValueBase).(ConcurrencyPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConcurrencyPolicyValue) Lookup() (ConcurrencyPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConcurrencyPolicyValueMut is the handle of a leaf of type ConcurrencyPolicy of a mutable die: see
+// [diefields.ValueMut].
+type ConcurrencyPolicyValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConcurrencyPolicyValueMut) DieValue(*ConcurrencyPolicy) {}
+
+// Get returns a copy of the current value.
+func (v *ConcurrencyPolicyValueMut) Get() ConcurrencyPolicy {
+	return diefields.ReadValue(&v.ValueBase).(ConcurrencyPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConcurrencyPolicyValueMut) Lookup() (ConcurrencyPolicy, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConcurrencyPolicyValueMut) DieReadOnly() *ConcurrencyPolicyValue {
+	return &ConcurrencyPolicyValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConcurrencyPolicyValueMut) Set(x ConcurrencyPolicy) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConcurrencyPolicyValueMut) Replace(src diebase.LocatedAs[ConcurrencyPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JobConditionTypeValue is the handle of a leaf of type JobConditionType of an immutable die: see
+// [diefields.Value].
+type JobConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JobConditionTypeValue) DieValue(*JobConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *JobConditionTypeValue) Get() JobConditionType {
+	return diefields.ReadValue(&v.ValueBase).(JobConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JobConditionTypeValue) Lookup() (JobConditionType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JobConditionTypeValueMut is the handle of a leaf of type JobConditionType of a mutable die: see
+// [diefields.ValueMut].
+type JobConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JobConditionTypeValueMut) DieValue(*JobConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *JobConditionTypeValueMut) Get() JobConditionType {
+	return diefields.ReadValue(&v.ValueBase).(JobConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JobConditionTypeValueMut) Lookup() (JobConditionType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *JobConditionTypeValueMut) DieReadOnly() *JobConditionTypeValue {
+	return &JobConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *JobConditionTypeValueMut) Set(x JobConditionType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *JobConditionTypeValueMut) Replace(src diebase.LocatedAs[JobConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodFailurePolicyActionValue is the handle of a leaf of type PodFailurePolicyAction of an immutable die: see
+// [diefields.Value].
+type PodFailurePolicyActionValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodFailurePolicyActionValue) DieValue(*PodFailurePolicyAction) {}
+
+// Get returns a copy of the current value.
+func (v *PodFailurePolicyActionValue) Get() PodFailurePolicyAction {
+	return diefields.ReadValue(&v.ValueBase).(PodFailurePolicyAction)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodFailurePolicyActionValue) Lookup() (PodFailurePolicyAction, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodFailurePolicyActionValueMut is the handle of a leaf of type PodFailurePolicyAction of a mutable die: see
+// [diefields.ValueMut].
+type PodFailurePolicyActionValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodFailurePolicyActionValueMut) DieValue(*PodFailurePolicyAction) {}
+
+// Get returns a copy of the current value.
+func (v *PodFailurePolicyActionValueMut) Get() PodFailurePolicyAction {
+	return diefields.ReadValue(&v.ValueBase).(PodFailurePolicyAction)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodFailurePolicyActionValueMut) Lookup() (PodFailurePolicyAction, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodFailurePolicyActionValueMut) DieReadOnly() *PodFailurePolicyActionValue {
+	return &PodFailurePolicyActionValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodFailurePolicyActionValueMut) Set(x PodFailurePolicyAction) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodFailurePolicyActionValueMut) Replace(src diebase.LocatedAs[PodFailurePolicyAction]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodFailurePolicyOnExitCodesOperatorValue is the handle of a leaf of type PodFailurePolicyOnExitCodesOperator of an immutable die: see
+// [diefields.Value].
+type PodFailurePolicyOnExitCodesOperatorValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodFailurePolicyOnExitCodesOperatorValue) DieValue(*PodFailurePolicyOnExitCodesOperator) {}
+
+// Get returns a copy of the current value.
+func (v *PodFailurePolicyOnExitCodesOperatorValue) Get() PodFailurePolicyOnExitCodesOperator {
+	return diefields.ReadValue(&v.ValueBase).(PodFailurePolicyOnExitCodesOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodFailurePolicyOnExitCodesOperatorValue) Lookup() (PodFailurePolicyOnExitCodesOperator, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodFailurePolicyOnExitCodesOperatorValueMut is the handle of a leaf of type PodFailurePolicyOnExitCodesOperator of a mutable die: see
+// [diefields.ValueMut].
+type PodFailurePolicyOnExitCodesOperatorValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodFailurePolicyOnExitCodesOperatorValueMut) DieValue(*PodFailurePolicyOnExitCodesOperator) {}
+
+// Get returns a copy of the current value.
+func (v *PodFailurePolicyOnExitCodesOperatorValueMut) Get() PodFailurePolicyOnExitCodesOperator {
+	return diefields.ReadValue(&v.ValueBase).(PodFailurePolicyOnExitCodesOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodFailurePolicyOnExitCodesOperatorValueMut) Lookup() (PodFailurePolicyOnExitCodesOperator, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodFailurePolicyOnExitCodesOperatorValueMut) DieReadOnly() *PodFailurePolicyOnExitCodesOperatorValue {
+	return &PodFailurePolicyOnExitCodesOperatorValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodFailurePolicyOnExitCodesOperatorValueMut) Set(x PodFailurePolicyOnExitCodesOperator) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodFailurePolicyOnExitCodesOperatorValueMut) Replace(src diebase.LocatedAs[PodFailurePolicyOnExitCodesOperator]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodReplacementPolicyOptional is the handle of a pointer leaf of type PodReplacementPolicy of an immutable die: see
+// [diefields.Optional].
+type PodReplacementPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodReplacementPolicyOptional) DieValue(**PodReplacementPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PodReplacementPolicyOptional) Get() (x PodReplacementPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PodReplacementPolicyOptional) Ptr() *PodReplacementPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*PodReplacementPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodReplacementPolicyOptional) Lookup() (PodReplacementPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodReplacementPolicyOptionalMut is the handle of a pointer leaf of type PodReplacementPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type PodReplacementPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PodReplacementPolicyOptionalMut) DieValue(**PodReplacementPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PodReplacementPolicyOptionalMut) Get() (x PodReplacementPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PodReplacementPolicyOptionalMut) Ptr() *PodReplacementPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*PodReplacementPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PodReplacementPolicyOptionalMut) Lookup() (PodReplacementPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PodReplacementPolicyOptionalMut) DieReadOnly() *PodReplacementPolicyOptional {
+	return &PodReplacementPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PodReplacementPolicyOptionalMut) Set(x PodReplacementPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PodReplacementPolicyOptionalMut) Replace(src diebase.LocatedAs[*PodReplacementPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

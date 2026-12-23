@@ -193,14 +193,15 @@ func ElemAt(l *ListBase, to any, i int) {
 	core.SetState(to, l.h, core.ChildPath(l.at, core.IndexStep(i)))
 }
 
-// ElemValueAt returns the handle of the element at index i, which has no die.
-func ElemValueAt[E any](l *ListBase, i int) Value[E] {
-	return Value[E]{leaf{h: l.h, at: l.at, rel: base.Path{core.IndexStep(i)}}}
+// ElemValueAt returns the base of the handle of the element at index i, which
+// has no die.
+func ElemValueAt(l *ListBase, i int) ValueBase {
+	return ValueBase{leaf{h: l.h, at: l.at, rel: base.Path{core.IndexStep(i)}}}
 }
 
 // ElemValueMutAt is [ElemValueAt], of a mutable die.
-func ElemValueMutAt[E any](l *ListBase, i int) ValueMut[E] {
-	return ValueMut[E]{ElemValueAt[E](l, i)}
+func ElemValueMutAt(l *ListBase, i int) ValueMutBase {
+	return ValueMutBase{OptionalMutBase{ElemValueAt(l, i)}}
 }
 
 // SetElems sets a list to copies of the items, a slice of dies or handles.

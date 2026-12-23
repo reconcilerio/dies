@@ -107,19 +107,21 @@ type LocatedAs[X any] = base.LocatedAs[X]
 // a die or a handle, before and after. See [ObserveMut] and [ObserveAt].
 type Change[D any] = base.Change[D]
 
-// Value is a handle to a leaf field of type V of an immutable die.
+// Value is a handle to a leaf field of type V of an immutable die, for generic
+// code: an accessor returns the type declared for its field's, such as
+// *fields.StringValue.
 type Value[V any] = fields.Value[V]
 
 // ValueMut is a handle to a leaf field of type V of a mutable die, which
-// writes it.
+// writes it, for generic code.
 type ValueMut[V any] = fields.ValueMut[V]
 
 // Optional is a handle to a leaf field held by pointer, of type V, of an
-// immutable die.
+// immutable die, for generic code.
 type Optional[V any] = fields.Optional[V]
 
 // OptionalMut is a handle to a leaf field held by pointer, of type V, of a
-// mutable die, which writes it.
+// mutable die, which writes it, for generic code.
 type OptionalMut[V any] = fields.OptionalMut[V]
 
 // ListMap is the handle of a list-map field of an immutable die, of C

@@ -241,14 +241,20 @@ var ovenFields = diefields.Table{Of: (*Oven)(nil), Annotated: &annotated, Fields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *OvenDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &ovenFields, 0) }
+func (d *OvenDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ovenFields, 0)
+	return v
+}
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *OvenDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ovenFields, 1)
+func (d *OvenDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ovenFields, 1)
+	return v
 }
 
 func (d *OvenDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -262,16 +268,20 @@ func (d *OvenDie) Spec() *OvenSpecDie { return diefields.Child(d, &ovenFields, 3
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *OvenDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ovenFields, 0)
+func (d *OvenDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ovenFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *OvenDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ovenFields, 1)
+func (d *OvenDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ovenFields, 1)
+	return v
 }
 
 func (d *OvenDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -365,8 +375,10 @@ var ovenSpecFields = diefields.Table{Of: (*OvenSpec)(nil), Annotated: &annotated
 }}
 
 // Temperature in Celsius.
-func (d *OvenSpecDie) Temperature() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &ovenSpecFields, 0)
+func (d *OvenSpecDie) Temperature() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &ovenSpecFields, 0)
+	return v
 }
 
 // Racks, each at a level, which tells them apart: the library doesn't
@@ -376,8 +388,10 @@ func (d *OvenSpecDie) Racks() *RackListMap {
 }
 
 // Temperature in Celsius.
-func (d *OvenSpecDieMut) Temperature() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &ovenSpecFields, 0)
+func (d *OvenSpecDieMut) Temperature() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ovenSpecFields, 0)
+	return v
 }
 
 // Racks, each at a level, which tells them apart: the library doesn't
@@ -468,16 +482,28 @@ var rackFields = diefields.Table{Of: (*Rack)(nil), Annotated: &annotated, Fields
 	{Wire: "dish", Type: (*string)(nil)},
 }}
 
-func (d *RackDie) Level() diefields.Value[int32] { return diefields.ValueOf[int32](d, &rackFields, 0) }
-
-func (d *RackDie) Dish() diefields.Value[string] { return diefields.ValueOf[string](d, &rackFields, 1) }
-
-func (d *RackDieMut) Level() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &rackFields, 0)
+func (d *RackDie) Level() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &rackFields, 0)
+	return v
 }
 
-func (d *RackDieMut) Dish() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &rackFields, 1)
+func (d *RackDie) Dish() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &rackFields, 1)
+	return v
+}
+
+func (d *RackDieMut) Level() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rackFields, 0)
+	return v
+}
+
+func (d *RackDieMut) Dish() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rackFields, 1)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

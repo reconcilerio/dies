@@ -30,7 +30,7 @@ for _, image := range images {
 
 | Function                     | Finds                                    |
 | ---------------------------- | ---------------------------------------- |
-| `FindValues[V](d, expr)`     | handles that read, such as `die.Value[string]` |
+| `FindValues[V](d, expr)`     | handles that read, each a `die.Value[string]` |
 | `FindDies[D](d, expr)`       | immutable dies, such as `*diecorev1.ContainerDie` |
 | `FindValuesMut[V](m, expr)`  | handles that write, of a mutable die     |
 | `FindDiesMut[M](m, expr)`    | mutable dies                             |

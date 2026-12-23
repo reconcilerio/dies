@@ -271,16 +271,20 @@ var selfSubjectReviewFields = diefields.Table{Of: (*SelfSubjectReview)(nil), Ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &selfSubjectReviewFields, 0)
+func (d *SelfSubjectReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &selfSubjectReviewFields, 1)
+func (d *SelfSubjectReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -299,16 +303,20 @@ func (d *SelfSubjectReviewDie) Status() *SelfSubjectReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &selfSubjectReviewFields, 0)
+func (d *SelfSubjectReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &selfSubjectReviewFields, 1)
+func (d *SelfSubjectReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -643,16 +651,20 @@ var tokenReviewFields = diefields.Table{Of: (*TokenReview)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *TokenReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &tokenReviewFields, 0)
+func (d *TokenReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &tokenReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *TokenReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &tokenReviewFields, 1)
+func (d *TokenReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &tokenReviewFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -676,16 +688,20 @@ func (d *TokenReviewDie) Status() *TokenReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *TokenReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &tokenReviewFields, 0)
+func (d *TokenReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tokenReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *TokenReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &tokenReviewFields, 1)
+func (d *TokenReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tokenReviewFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -787,8 +803,10 @@ var tokenReviewSpecFields = diefields.Table{Of: (*TokenReviewSpec)(nil), Annotat
 }}
 
 // token is the opaque bearer token.
-func (d *TokenReviewSpecDie) Token() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &tokenReviewSpecFields, 0)
+func (d *TokenReviewSpecDie) Token() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &tokenReviewSpecFields, 0)
+	return v
 }
 
 // audiences is a list of the identifiers that the resource server presented
@@ -801,8 +819,10 @@ func (d *TokenReviewSpecDie) Audiences() *diefields.StringItems {
 }
 
 // token is the opaque bearer token.
-func (d *TokenReviewSpecDieMut) Token() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &tokenReviewSpecFields, 0)
+func (d *TokenReviewSpecDieMut) Token() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tokenReviewSpecFields, 0)
+	return v
 }
 
 // audiences is a list of the identifiers that the resource server presented
@@ -899,8 +919,10 @@ var tokenReviewStatusFields = diefields.Table{Of: (*TokenReviewStatus)(nil), Ann
 }}
 
 // authenticated indicates that the token was associated with a known user.
-func (d *TokenReviewStatusDie) Authenticated() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &tokenReviewStatusFields, 0)
+func (d *TokenReviewStatusDie) Authenticated() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &tokenReviewStatusFields, 0)
+	return v
 }
 
 // user is the UserInfo associated with the provided token.
@@ -922,13 +944,17 @@ func (d *TokenReviewStatusDie) Audiences() *diefields.StringItems {
 }
 
 // error indicates that the token couldn't be checked
-func (d *TokenReviewStatusDie) Error() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &tokenReviewStatusFields, 3)
+func (d *TokenReviewStatusDie) Error() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &tokenReviewStatusFields, 3)
+	return v
 }
 
 // authenticated indicates that the token was associated with a known user.
-func (d *TokenReviewStatusDieMut) Authenticated() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &tokenReviewStatusFields, 0)
+func (d *TokenReviewStatusDieMut) Authenticated() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tokenReviewStatusFields, 0)
+	return v
 }
 
 // user is the UserInfo associated with the provided token.
@@ -950,8 +976,10 @@ func (d *TokenReviewStatusDieMut) Audiences() *diefields.StringItemsMut {
 }
 
 // error indicates that the token couldn't be checked
-func (d *TokenReviewStatusDieMut) Error() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &tokenReviewStatusFields, 3)
+func (d *TokenReviewStatusDieMut) Error() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tokenReviewStatusFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1040,15 +1068,19 @@ var userInfoFields = diefields.Table{Of: (*UserInfo)(nil), Annotated: &annotated
 }}
 
 // username is the name that uniquely identifies this user among all active users.
-func (d *UserInfoDie) Username() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &userInfoFields, 0)
+func (d *UserInfoDie) Username() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &userInfoFields, 0)
+	return v
 }
 
 // uid is a unique value that identifies this user across time. If this user is
 // deleted and another user by the same name is added, they will have
 // different UIDs.
-func (d *UserInfoDie) UID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &userInfoFields, 1)
+func (d *UserInfoDie) UID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &userInfoFields, 1)
+	return v
 }
 
 // groups is the names of groups this user is a part of.
@@ -1062,15 +1094,19 @@ func (d *UserInfoDie) Extra() *diefields.Map[string, ExtraValue] {
 }
 
 // username is the name that uniquely identifies this user among all active users.
-func (d *UserInfoDieMut) Username() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &userInfoFields, 0)
+func (d *UserInfoDieMut) Username() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &userInfoFields, 0)
+	return v
 }
 
 // uid is a unique value that identifies this user across time. If this user is
 // deleted and another user by the same name is added, they will have
 // different UIDs.
-func (d *UserInfoDieMut) UID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &userInfoFields, 1)
+func (d *UserInfoDieMut) UID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &userInfoFields, 1)
+	return v
 }
 
 // groups is the names of groups this user is a part of.

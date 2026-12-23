@@ -56,7 +56,9 @@ type pkgGen struct {
 	aliases map[string]*listMapAlias
 	// lists are the list handle types the package declares, by name
 	lists map[string]*listType
-	err   error
+	// leaves are the leaf handle types the package declares, by name
+	leaves map[string]*leafType
+	err    error
 }
 
 // dieCheck is a die's pair of interfaces to satisfy.
@@ -529,7 +531,7 @@ func (pg *pkgGen) emit() error {
 	if err != nil {
 		return err
 	}
-	pg.aliases, pg.lists = pg.listMapAliases(), map[string]*listType{}
+	pg.aliases, pg.lists, pg.leaves = pg.listMapAliases(), map[string]*listType{}, map[string]*leafType{}
 	for _, tg := range pg.targets {
 		if items, ok := pg.listItemType(tg); ok {
 			if err := pg.emitList(tg, items); err != nil {
@@ -607,6 +609,7 @@ func (pg *pkgGen) emit() error {
 	}
 	pg.nameListMaps()
 	pg.emitLists()
+	pg.emitLeaves()
 
 	names := slices.Sorted(func(yield func(string) bool) {
 		for k := range pg.keys {
@@ -1202,9 +1205,11 @@ func (pg *pkgGen) accessor(dname, table string, wf wfield) {
 		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), nil)
 		f.p("func (d *%s) %s() *%s { return &%s{ListBase: die.ListOf(d, %s)} }", dname, wf.accessor, l, l, table)
 	case fOptional:
-		f.p("func (d *%s) %s() die.Optional[%[3]s] { return die.OptionalOf[%[3]s](d, %[4]s) }", dname, wf.accessor, pg.typeExpr(deref(ft)), table)
+		l := pg.leafType(deref(ft), true)
+		f.p("func (d *%s) %s() *%s {\n\tv := new(%s)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", dname, wf.accessor, l, l, table)
 	default:
-		f.p("func (d *%s) %s() die.Value[%[3]s] { return die.ValueOf[%[3]s](d, %[4]s) }", dname, wf.accessor, pg.typeExpr(ft), table)
+		l := pg.leafType(ft, false)
+		f.p("func (d *%s) %s() *%s {\n\tv := new(%s)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", dname, wf.accessor, l, l, table)
 	}
 	f.p("")
 }
@@ -1227,9 +1232,11 @@ func (pg *pkgGen) accessorMut(mname, table string, wf wfield) {
 		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), nil)
 		f.p("func (d *%s) %s() *%sMut { return &%sMut{ListMutBase: die.ListMutOf(d, %s)} }", mname, wf.accessor, l, l, table)
 	case fOptional:
-		f.p("func (d *%s) %s() die.OptionalMut[%[3]s] { return die.OptionalMutOf[%[3]s](d, %[4]s) }", mname, wf.accessor, pg.typeExpr(deref(ft)), table)
+		l := pg.leafType(deref(ft), true)
+		f.p("func (d *%s) %s() *%sMut {\n\tv := new(%sMut)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", mname, wf.accessor, l, l, table)
 	default:
-		f.p("func (d *%s) %s() die.ValueMut[%[3]s] { return die.ValueMutOf[%[3]s](d, %[4]s) }", mname, wf.accessor, pg.typeExpr(ft), table)
+		l := pg.leafType(ft, false)
+		f.p("func (d *%s) %s() *%sMut {\n\tv := new(%sMut)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", mname, wf.accessor, l, l, table)
 	}
 	f.p("")
 }

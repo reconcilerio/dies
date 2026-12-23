@@ -125,8 +125,10 @@ var hTTPIngressPathFields = diefields.Table{Of: (*HTTPIngressPath)(nil), Annotat
 // contain characters disallowed from the conventional "path" part of a URL
 // as defined by RFC 3986. Paths must begin with a '/' and must be present
 // when using PathType with value "Exact" or "Prefix".
-func (d *HTTPIngressPathDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &hTTPIngressPathFields, 0)
+func (d *HTTPIngressPathDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 0)
+	return v
 }
 
 // pathType determines the interpretation of the path matching. PathType can
@@ -145,8 +147,10 @@ func (d *HTTPIngressPathDie) Path() diefields.Value[string] {
 //
 // Implementations are required to support all path types.
 // Defaults to ImplementationSpecific.
-func (d *HTTPIngressPathDie) PathType() diefields.Optional[PathType] {
-	return diefields.OptionalOf[PathType](d, &hTTPIngressPathFields, 1)
+func (d *HTTPIngressPathDie) PathType() *PathTypeOptional {
+	v := new(PathTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 1)
+	return v
 }
 
 // backend defines the referenced service endpoint to which the traffic
@@ -159,8 +163,10 @@ func (d *HTTPIngressPathDie) Backend() *IngressBackendDie {
 // contain characters disallowed from the conventional "path" part of a URL
 // as defined by RFC 3986. Paths must begin with a '/' and must be present
 // when using PathType with value "Exact" or "Prefix".
-func (d *HTTPIngressPathDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &hTTPIngressPathFields, 0)
+func (d *HTTPIngressPathDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 0)
+	return v
 }
 
 // pathType determines the interpretation of the path matching. PathType can
@@ -179,8 +185,10 @@ func (d *HTTPIngressPathDieMut) Path() diefields.ValueMut[string] {
 //
 // Implementations are required to support all path types.
 // Defaults to ImplementationSpecific.
-func (d *HTTPIngressPathDieMut) PathType() diefields.OptionalMut[PathType] {
-	return diefields.OptionalMutOf[PathType](d, &hTTPIngressPathFields, 1)
+func (d *HTTPIngressPathDieMut) PathType() *PathTypeOptionalMut {
+	v := new(PathTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 1)
+	return v
 }
 
 // backend defines the referenced service endpoint to which the traffic
@@ -511,16 +519,20 @@ var iPAddressFields = diefields.Table{Of: (*IPAddress)(nil), Annotated: &annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IPAddressDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iPAddressFields, 0)
+func (d *IPAddressDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IPAddressDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iPAddressFields, 1)
+func (d *IPAddressDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -540,16 +552,20 @@ func (d *IPAddressDie) Spec() *IPAddressSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IPAddressDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iPAddressFields, 0)
+func (d *IPAddressDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IPAddressDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iPAddressFields, 1)
+func (d *IPAddressDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -898,16 +914,20 @@ var ingressFields = diefields.Table{Of: (*Ingress)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressFields, 0)
+func (d *IngressDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressFields, 1)
+func (d *IngressDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -933,16 +953,20 @@ func (d *IngressDie) Status() *IngressStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressFields, 0)
+func (d *IngressDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressFields, 1)
+func (d *IngressDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -1047,13 +1071,17 @@ var ingressBackendFields = diefields.Table{Of: (*IngressBackend)(nil), Annotated
 }}
 
 // serviceName specifies the name of the referenced service.
-func (d *IngressBackendDie) ServiceName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressBackendFields, 0)
+func (d *IngressBackendDie) ServiceName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 0)
+	return v
 }
 
 // servicePort Specifies the port of the referenced service.
-func (d *IngressBackendDie) ServicePort() diefields.Value[intstr.IntOrString] {
-	return diefields.ValueOf[intstr.IntOrString](d, &ingressBackendFields, 1)
+func (d *IngressBackendDie) ServicePort() *diefields.IntOrStringValue {
+	v := new(diefields.IntOrStringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 1)
+	return v
 }
 
 // resource is an ObjectRef to another Kubernetes resource in the namespace
@@ -1064,13 +1092,17 @@ func (d *IngressBackendDie) Resource() *diecorev1.TypedLocalObjectReferenceDie {
 }
 
 // serviceName specifies the name of the referenced service.
-func (d *IngressBackendDieMut) ServiceName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressBackendFields, 0)
+func (d *IngressBackendDieMut) ServiceName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 0)
+	return v
 }
 
 // servicePort Specifies the port of the referenced service.
-func (d *IngressBackendDieMut) ServicePort() diefields.ValueMut[intstr.IntOrString] {
-	return diefields.ValueMutOf[intstr.IntOrString](d, &ingressBackendFields, 1)
+func (d *IngressBackendDieMut) ServicePort() *diefields.IntOrStringValueMut {
+	v := new(diefields.IntOrStringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 1)
+	return v
 }
 
 // resource is an ObjectRef to another Kubernetes resource in the namespace
@@ -1307,16 +1339,20 @@ var ingressClassFields = diefields.Table{Of: (*IngressClass)(nil), Annotated: &a
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressClassFields, 0)
+func (d *IngressClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressClassFields, 1)
+func (d *IngressClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -1336,16 +1372,20 @@ func (d *IngressClassDie) Spec() *IngressClassSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressClassFields, 0)
+func (d *IngressClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressClassFields, 1)
+func (d *IngressClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -1481,65 +1521,85 @@ var ingressClassParametersReferenceFields = diefields.Table{Of: (*IngressClassPa
 // apiGroup is the group for the resource being referenced. If APIGroup is
 // not specified, the specified Kind must be in the core API group. For any
 // other third-party types, APIGroup is required.
-func (d *IngressClassParametersReferenceDie) APIGroup() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &ingressClassParametersReferenceFields, 0)
+func (d *IngressClassParametersReferenceDie) APIGroup() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced.
-func (d *IngressClassParametersReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressClassParametersReferenceFields, 1)
+func (d *IngressClassParametersReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced.
-func (d *IngressClassParametersReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressClassParametersReferenceFields, 2)
+func (d *IngressClassParametersReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 2)
+	return v
 }
 
 // scope represents if this refers to a cluster or namespace scoped resource.
 // This may be set to "Cluster" (default) or "Namespace".
 // Note: unlike networking.k8s.io/v1, this API version has no defaulting
 // for this field, so it must be set explicitly.
-func (d *IngressClassParametersReferenceDie) Scope() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &ingressClassParametersReferenceFields, 3)
+func (d *IngressClassParametersReferenceDie) Scope() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 3)
+	return v
 }
 
 // namespace is the namespace of the resource being referenced. This field is
 // required when scope is set to "Namespace" and must be unset when scope is set to
 // "Cluster".
-func (d *IngressClassParametersReferenceDie) Namespace() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &ingressClassParametersReferenceFields, 4)
+func (d *IngressClassParametersReferenceDie) Namespace() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 4)
+	return v
 }
 
 // apiGroup is the group for the resource being referenced. If APIGroup is
 // not specified, the specified Kind must be in the core API group. For any
 // other third-party types, APIGroup is required.
-func (d *IngressClassParametersReferenceDieMut) APIGroup() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &ingressClassParametersReferenceFields, 0)
+func (d *IngressClassParametersReferenceDieMut) APIGroup() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced.
-func (d *IngressClassParametersReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressClassParametersReferenceFields, 1)
+func (d *IngressClassParametersReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced.
-func (d *IngressClassParametersReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressClassParametersReferenceFields, 2)
+func (d *IngressClassParametersReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 2)
+	return v
 }
 
 // scope represents if this refers to a cluster or namespace scoped resource.
 // This may be set to "Cluster" (default) or "Namespace".
 // Note: unlike networking.k8s.io/v1, this API version has no defaulting
 // for this field, so it must be set explicitly.
-func (d *IngressClassParametersReferenceDieMut) Scope() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &ingressClassParametersReferenceFields, 3)
+func (d *IngressClassParametersReferenceDieMut) Scope() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 3)
+	return v
 }
 
 // namespace is the namespace of the resource being referenced. This field is
 // required when scope is set to "Namespace" and must be unset when scope is set to
 // "Cluster".
-func (d *IngressClassParametersReferenceDieMut) Namespace() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &ingressClassParametersReferenceFields, 4)
+func (d *IngressClassParametersReferenceDieMut) Namespace() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 4)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1630,8 +1690,10 @@ var ingressClassSpecFields = diefields.Table{Of: (*IngressClassSpec)(nil), Annot
 // same implementing controller. This should be specified as a
 // domain-prefixed path no more than 250 characters in length, e.g.
 // "acme.io/ingress-controller". This field is immutable.
-func (d *IngressClassSpecDie) Controller() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressClassSpecFields, 0)
+func (d *IngressClassSpecDie) Controller() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassSpecFields, 0)
+	return v
 }
 
 // parameters is a link to a custom resource containing additional
@@ -1647,8 +1709,10 @@ func (d *IngressClassSpecDie) Parameters() *IngressClassParametersReferenceDie {
 // same implementing controller. This should be specified as a
 // domain-prefixed path no more than 250 characters in length, e.g.
 // "acme.io/ingress-controller". This field is immutable.
-func (d *IngressClassSpecDieMut) Controller() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressClassSpecFields, 0)
+func (d *IngressClassSpecDieMut) Controller() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressClassSpecFields, 0)
+	return v
 }
 
 // parameters is a link to a custom resource containing additional
@@ -1772,13 +1836,17 @@ var ingressLoadBalancerIngressFields = diefields.Table{Of: (*IngressLoadBalancer
 }}
 
 // ip is set for load-balancer ingress points that are IP based.
-func (d *IngressLoadBalancerIngressDie) IP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressLoadBalancerIngressFields, 0)
+func (d *IngressLoadBalancerIngressDie) IP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 0)
+	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
-func (d *IngressLoadBalancerIngressDie) Hostname() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressLoadBalancerIngressFields, 1)
+func (d *IngressLoadBalancerIngressDie) Hostname() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 1)
+	return v
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
@@ -1787,13 +1855,17 @@ func (d *IngressLoadBalancerIngressDie) Ports() *IngressPortStatusItems {
 }
 
 // ip is set for load-balancer ingress points that are IP based.
-func (d *IngressLoadBalancerIngressDieMut) IP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressLoadBalancerIngressFields, 0)
+func (d *IngressLoadBalancerIngressDieMut) IP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 0)
+	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
-func (d *IngressLoadBalancerIngressDieMut) Hostname() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressLoadBalancerIngressFields, 1)
+func (d *IngressLoadBalancerIngressDieMut) Hostname() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 1)
+	return v
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
@@ -1984,14 +2056,18 @@ var ingressPortStatusFields = diefields.Table{Of: (*IngressPortStatus)(nil), Ann
 }}
 
 // port is the port number of the ingress port.
-func (d *IngressPortStatusDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &ingressPortStatusFields, 0)
+func (d *IngressPortStatusDie) Port() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 0)
+	return v
 }
 
 // protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
-func (d *IngressPortStatusDie) Protocol() diefields.Value[diecorev1.Protocol] {
-	return diefields.ValueOf[diecorev1.Protocol](d, &ingressPortStatusFields, 1)
+func (d *IngressPortStatusDie) Protocol() *diecorev1.ProtocolValue {
+	v := new(diecorev1.ProtocolValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 1)
+	return v
 }
 
 // error is to record the problem with the service port
@@ -2003,19 +2079,25 @@ func (d *IngressPortStatusDie) Protocol() diefields.Value[diecorev1.Protocol] {
 //
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
-func (d *IngressPortStatusDie) Error() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &ingressPortStatusFields, 2)
+func (d *IngressPortStatusDie) Error() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 2)
+	return v
 }
 
 // port is the port number of the ingress port.
-func (d *IngressPortStatusDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &ingressPortStatusFields, 0)
+func (d *IngressPortStatusDieMut) Port() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 0)
+	return v
 }
 
 // protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
-func (d *IngressPortStatusDieMut) Protocol() diefields.ValueMut[diecorev1.Protocol] {
-	return diefields.ValueMutOf[diecorev1.Protocol](d, &ingressPortStatusFields, 1)
+func (d *IngressPortStatusDieMut) Protocol() *diecorev1.ProtocolValueMut {
+	v := new(diecorev1.ProtocolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 1)
+	return v
 }
 
 // error is to record the problem with the service port
@@ -2027,8 +2109,10 @@ func (d *IngressPortStatusDieMut) Protocol() diefields.ValueMut[diecorev1.Protoc
 //
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
-func (d *IngressPortStatusDieMut) Error() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &ingressPortStatusFields, 2)
+func (d *IngressPortStatusDieMut) Error() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2139,8 +2223,10 @@ var ingressRuleFields = diefields.Table{Of: (*IngressRule)(nil), Annotated: &ann
 // 1. If Host is precise, the request matches this rule if the http host header is equal to Host.
 // 2. If Host is a wildcard, then the request matches this rule if the http host header
 // is to equal to the suffix (removing the first label) of the wildcard rule.
-func (d *IngressRuleDie) Host() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressRuleFields, 0)
+func (d *IngressRuleDie) Host() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressRuleFields, 0)
+	return v
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
@@ -2181,8 +2267,10 @@ func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
 // 1. If Host is precise, the request matches this rule if the http host header is equal to Host.
 // 2. If Host is a wildcard, then the request matches this rule if the http host header
 // is to equal to the suffix (removing the first label) of the wildcard rule.
-func (d *IngressRuleDieMut) Host() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressRuleFields, 0)
+func (d *IngressRuleDieMut) Host() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressRuleFields, 0)
+	return v
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
@@ -2388,8 +2476,10 @@ var ingressSpecFields = diefields.Table{Of: (*IngressSpec)(nil), Annotated: &ann
 // specified. An IngressClass resource may be marked as default, which can
 // be used to set a default value for this field. For more information,
 // refer to the IngressClass documentation.
-func (d *IngressSpecDie) IngressClassName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &ingressSpecFields, 0)
+func (d *IngressSpecDie) IngressClassName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressSpecFields, 0)
+	return v
 }
 
 // backend is the default backend capable of servicing requests that don't match any
@@ -2425,8 +2515,10 @@ func (d *IngressSpecDie) Rules() *IngressRuleItems {
 // specified. An IngressClass resource may be marked as default, which can
 // be used to set a default value for this field. For more information,
 // refer to the IngressClass documentation.
-func (d *IngressSpecDieMut) IngressClassName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &ingressSpecFields, 0)
+func (d *IngressSpecDieMut) IngressClassName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressSpecFields, 0)
+	return v
 }
 
 // backend is the default backend capable of servicing requests that don't match any
@@ -2638,8 +2730,10 @@ func (d *IngressTLSDie) Hosts() *diefields.StringItems {
 // hostname alone. If the SNI host in a listener conflicts with the "Host"
 // header field used by an IngressRule, the SNI host is used for termination
 // and value of the Host header is used for routing.
-func (d *IngressTLSDie) SecretName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressTLSFields, 1)
+func (d *IngressTLSDie) SecretName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressTLSFields, 1)
+	return v
 }
 
 // hosts is a list of hosts included in the TLS certificate. The values in
@@ -2655,8 +2749,10 @@ func (d *IngressTLSDieMut) Hosts() *diefields.StringItemsMut {
 // hostname alone. If the SNI host in a listener conflicts with the "Host"
 // header field used by an IngressRule, the SNI host is used for termination
 // and value of the Host header is used for routing.
-func (d *IngressTLSDieMut) SecretName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressTLSFields, 1)
+func (d *IngressTLSDieMut) SecretName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressTLSFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2744,43 +2840,59 @@ var parentReferenceFields = diefields.Table{Of: (*ParentReference)(nil), Annotat
 }}
 
 // group is the group of the object being referenced.
-func (d *ParentReferenceDie) Group() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &parentReferenceFields, 0)
+func (d *ParentReferenceDie) Group() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 0)
+	return v
 }
 
 // resource is the resource of the object being referenced.
-func (d *ParentReferenceDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &parentReferenceFields, 1)
+func (d *ParentReferenceDie) Resource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 1)
+	return v
 }
 
 // namespace is the namespace of the object being referenced.
-func (d *ParentReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &parentReferenceFields, 2)
+func (d *ParentReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 2)
+	return v
 }
 
 // name is the name of the object being referenced.
-func (d *ParentReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &parentReferenceFields, 3)
+func (d *ParentReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 3)
+	return v
 }
 
 // group is the group of the object being referenced.
-func (d *ParentReferenceDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &parentReferenceFields, 0)
+func (d *ParentReferenceDieMut) Group() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 0)
+	return v
 }
 
 // resource is the resource of the object being referenced.
-func (d *ParentReferenceDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &parentReferenceFields, 1)
+func (d *ParentReferenceDieMut) Resource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 1)
+	return v
 }
 
 // namespace is the namespace of the object being referenced.
-func (d *ParentReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &parentReferenceFields, 2)
+func (d *ParentReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 2)
+	return v
 }
 
 // name is the name of the object being referenced.
-func (d *ParentReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &parentReferenceFields, 3)
+func (d *ParentReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3004,16 +3116,20 @@ var serviceCIDRFields = diefields.Table{Of: (*ServiceCIDR)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceCIDRDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceCIDRFields, 0)
+func (d *ServiceCIDRDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceCIDRDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceCIDRFields, 1)
+func (d *ServiceCIDRDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -3039,16 +3155,20 @@ func (d *ServiceCIDRDie) Status() *ServiceCIDRStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceCIDRDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceCIDRFields, 0)
+func (d *ServiceCIDRDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceCIDRDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceCIDRFields, 1)
+func (d *ServiceCIDRDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -3858,6 +3978,67 @@ func (l *IngressTLSItemsMut) AppendValue(items ...IngressTLS) {
 // absent, as intent.
 func (l *IngressTLSItemsMut) Replace(src diebase.LocatedAs[[]IngressTLS]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PathTypeOptional is the handle of a pointer leaf of type PathType of an immutable die: see
+// [diefields.Optional].
+type PathTypeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PathTypeOptional) DieValue(**PathType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PathTypeOptional) Get() (x PathType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PathTypeOptional) Ptr() *PathType { return diefields.ReadValue(&v.ValueBase).(*PathType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PathTypeOptional) Lookup() (PathType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PathTypeOptionalMut is the handle of a pointer leaf of type PathType of a mutable die: see
+// [diefields.OptionalMut].
+type PathTypeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PathTypeOptionalMut) DieValue(**PathType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PathTypeOptionalMut) Get() (x PathType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PathTypeOptionalMut) Ptr() *PathType { return diefields.ReadValue(&v.ValueBase).(*PathType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PathTypeOptionalMut) Lookup() (PathType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PathTypeOptionalMut) DieReadOnly() *PathTypeOptional {
+	return &PathTypeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PathTypeOptionalMut) Set(x PathType) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PathTypeOptionalMut) Replace(src diebase.LocatedAs[*PathType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

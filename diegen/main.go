@@ -85,7 +85,11 @@ limitations under the License.
 // +die:listMap:keys=type, as metav1.Condition is. An accessor of another
 // package's elements, keyed by one field, returns that package's. It
 // declares the types of its dies' other lists too, <Elem>Items and
-// <Elem>ItemsMut; lists of strings are fields.StringItems.
+// <Elem>ItemsMut; lists of strings are fields.StringItems. It declares the
+// types of the handles of its dies' leaves, <Type>Value and <Type>ValueMut, or
+// <Type>Optional and <Type>OptionalMut of a pointer, other than those of common
+// types, which are package fields', and those of a type of another die package
+// that declares them.
 //
 // Markers that validate and default a field, rather than shape its die, are
 // read for die.ValidateCreate, die.ValidateUpdate and die.Default: declarative validation's, such as

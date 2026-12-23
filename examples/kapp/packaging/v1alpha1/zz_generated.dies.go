@@ -267,16 +267,20 @@ var packageInstallFields = diefields.Table{Of: (*PackageInstall)(nil), Annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PackageInstallDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageInstallFields, 0)
+func (d *PackageInstallDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PackageInstallDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageInstallFields, 1)
+func (d *PackageInstallDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallFields, 1)
+	return v
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
@@ -297,16 +301,20 @@ func (d *PackageInstallDie) Status() *PackageInstallStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PackageInstallDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageInstallFields, 0)
+func (d *PackageInstallDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PackageInstallDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageInstallFields, 1)
+func (d *PackageInstallDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallFields, 1)
+	return v
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
@@ -432,8 +440,10 @@ var packageInstallSpecFields = diefields.Table{Of: (*PackageInstallSpec)(nil), A
 }}
 
 // Specifies service account that will be used to install underlying package contents
-func (d *PackageInstallSpecDie) ServiceAccountName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageInstallSpecFields, 0)
+func (d *PackageInstallSpecDie) ServiceAccountName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 0)
+	return v
 }
 
 // Specifies that Package should be deployed to destination cluster;
@@ -455,38 +465,50 @@ func (d *PackageInstallSpecDie) Values() *PackageInstallValuesItems {
 
 // Paused when set to true will ignore all pending changes,
 // once it set back to false, pending changes will be applied
-func (d *PackageInstallSpecDie) Paused() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &packageInstallSpecFields, 4)
+func (d *PackageInstallSpecDie) Paused() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 4)
+	return v
 }
 
 // Canceled when set to true will stop all active changes
-func (d *PackageInstallSpecDie) Canceled() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &packageInstallSpecFields, 5)
+func (d *PackageInstallSpecDie) Canceled() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 5)
+	return v
 }
 
 // Controls frequency of App reconciliation in time + unit
 // format. Always >= 30s. If value below 30s is specified,
 // 30s will be used.
-func (d *PackageInstallSpecDie) SyncPeriod() diefields.Optional[diemetav1.Duration] {
-	return diefields.OptionalOf[diemetav1.Duration](d, &packageInstallSpecFields, 6)
+func (d *PackageInstallSpecDie) SyncPeriod() *DurationOptional {
+	v := new(DurationOptional)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 6)
+	return v
 }
 
 // When NoopDelete set to true, PackageInstall deletion
 // should delete PackageInstall/App CR but preserve App's
 // associated resources.
-func (d *PackageInstallSpecDie) NoopDelete() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &packageInstallSpecFields, 7)
+func (d *PackageInstallSpecDie) NoopDelete() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 7)
+	return v
 }
 
 // Specifies the default namespace to install the Package resources, by default this is
 // same as the PackageInstall namespace (optional; v0.48.0+)
-func (d *PackageInstallSpecDie) DefaultNamespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageInstallSpecFields, 8)
+func (d *PackageInstallSpecDie) DefaultNamespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 8)
+	return v
 }
 
 // Specifies service account that will be used to install underlying package contents
-func (d *PackageInstallSpecDieMut) ServiceAccountName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageInstallSpecFields, 0)
+func (d *PackageInstallSpecDieMut) ServiceAccountName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 0)
+	return v
 }
 
 // Specifies that Package should be deployed to destination cluster;
@@ -508,33 +530,43 @@ func (d *PackageInstallSpecDieMut) Values() *PackageInstallValuesItemsMut {
 
 // Paused when set to true will ignore all pending changes,
 // once it set back to false, pending changes will be applied
-func (d *PackageInstallSpecDieMut) Paused() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &packageInstallSpecFields, 4)
+func (d *PackageInstallSpecDieMut) Paused() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 4)
+	return v
 }
 
 // Canceled when set to true will stop all active changes
-func (d *PackageInstallSpecDieMut) Canceled() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &packageInstallSpecFields, 5)
+func (d *PackageInstallSpecDieMut) Canceled() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 5)
+	return v
 }
 
 // Controls frequency of App reconciliation in time + unit
 // format. Always >= 30s. If value below 30s is specified,
 // 30s will be used.
-func (d *PackageInstallSpecDieMut) SyncPeriod() diefields.OptionalMut[diemetav1.Duration] {
-	return diefields.OptionalMutOf[diemetav1.Duration](d, &packageInstallSpecFields, 6)
+func (d *PackageInstallSpecDieMut) SyncPeriod() *DurationOptionalMut {
+	v := new(DurationOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 6)
+	return v
 }
 
 // When NoopDelete set to true, PackageInstall deletion
 // should delete PackageInstall/App CR but preserve App's
 // associated resources.
-func (d *PackageInstallSpecDieMut) NoopDelete() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &packageInstallSpecFields, 7)
+func (d *PackageInstallSpecDieMut) NoopDelete() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 7)
+	return v
 }
 
 // Specifies the default namespace to install the Package resources, by default this is
 // same as the PackageInstall namespace (optional; v0.48.0+)
-func (d *PackageInstallSpecDieMut) DefaultNamespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageInstallSpecFields, 8)
+func (d *PackageInstallSpecDieMut) DefaultNamespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallSpecFields, 8)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -629,31 +661,41 @@ var packageInstallStatusFields = diefields.Table{Of: (*PackageInstallStatus)(nil
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
-func (d *PackageInstallStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &packageInstallStatusFields, 0)
+func (d *PackageInstallStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallStatusFields, 0)
+	return v
 }
 
 func (d *PackageInstallStatusDie) Conditions() *ConditionItems {
 	return &ConditionItems{ListBase: diefields.ListOf(d, &packageInstallStatusFields, 1)}
 }
 
-func (d *PackageInstallStatusDie) FriendlyDescription() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageInstallStatusFields, 2)
+func (d *PackageInstallStatusDie) FriendlyDescription() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallStatusFields, 2)
+	return v
 }
 
-func (d *PackageInstallStatusDie) UsefulErrorMessage() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageInstallStatusFields, 3)
+func (d *PackageInstallStatusDie) UsefulErrorMessage() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallStatusFields, 3)
+	return v
 }
 
 // TODO this is desired resolved version (not actually deployed)
-func (d *PackageInstallStatusDie) Version() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageInstallStatusFields, 4)
+func (d *PackageInstallStatusDie) Version() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallStatusFields, 4)
+	return v
 }
 
 // LastAttemptedVersion specifies what version was last attempted to be installed.
 // It does _not_ indicate it was successfully installed.
-func (d *PackageInstallStatusDie) LastAttemptedVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageInstallStatusFields, 5)
+func (d *PackageInstallStatusDie) LastAttemptedVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallStatusFields, 5)
+	return v
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
@@ -664,31 +706,41 @@ func (d *PackageInstallStatusDie) GenericStatus() *kappctrlv1alpha1.GenericStatu
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
-func (d *PackageInstallStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &packageInstallStatusFields, 0)
+func (d *PackageInstallStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallStatusFields, 0)
+	return v
 }
 
 func (d *PackageInstallStatusDieMut) Conditions() *ConditionItemsMut {
 	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &packageInstallStatusFields, 1)}
 }
 
-func (d *PackageInstallStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageInstallStatusFields, 2)
+func (d *PackageInstallStatusDieMut) FriendlyDescription() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallStatusFields, 2)
+	return v
 }
 
-func (d *PackageInstallStatusDieMut) UsefulErrorMessage() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageInstallStatusFields, 3)
+func (d *PackageInstallStatusDieMut) UsefulErrorMessage() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallStatusFields, 3)
+	return v
 }
 
 // TODO this is desired resolved version (not actually deployed)
-func (d *PackageInstallStatusDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageInstallStatusFields, 4)
+func (d *PackageInstallStatusDieMut) Version() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallStatusFields, 4)
+	return v
 }
 
 // LastAttemptedVersion specifies what version was last attempted to be installed.
 // It does _not_ indicate it was successfully installed.
-func (d *PackageInstallStatusDieMut) LastAttemptedVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageInstallStatusFields, 5)
+func (d *PackageInstallStatusDieMut) LastAttemptedVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallStatusFields, 5)
+	return v
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
@@ -877,20 +929,28 @@ var packageInstallValuesSecretRefFields = diefields.Table{Of: (*PackageInstallVa
 	{Wire: "key", Type: (*string)(nil)},
 }}
 
-func (d *PackageInstallValuesSecretRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageInstallValuesSecretRefFields, 0)
+func (d *PackageInstallValuesSecretRefDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallValuesSecretRefFields, 0)
+	return v
 }
 
-func (d *PackageInstallValuesSecretRefDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageInstallValuesSecretRefFields, 1)
+func (d *PackageInstallValuesSecretRefDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallValuesSecretRefFields, 1)
+	return v
 }
 
-func (d *PackageInstallValuesSecretRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageInstallValuesSecretRefFields, 0)
+func (d *PackageInstallValuesSecretRefDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallValuesSecretRefFields, 0)
+	return v
 }
 
-func (d *PackageInstallValuesSecretRefDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageInstallValuesSecretRefFields, 1)
+func (d *PackageInstallValuesSecretRefDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageInstallValuesSecretRefFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -973,16 +1033,20 @@ var packageRefFields = diefields.Table{Of: (*PackageRef)(nil), Annotated: &annot
 	{Wire: "versionSelection", Kind: diefields.Struct, Die: (*vendirv1alpha1.VersionSelectionSemverDie)(nil), DieMut: (*vendirv1alpha1.VersionSelectionSemverDieMut)(nil)},
 }}
 
-func (d *PackageRefDie) RefName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageRefFields, 0)
+func (d *PackageRefDie) RefName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageRefFields, 0)
+	return v
 }
 
 func (d *PackageRefDie) VersionSelection() *vendirv1alpha1.VersionSelectionSemverDie {
 	return diefields.Child(d, &packageRefFields, 1).(*vendirv1alpha1.VersionSelectionSemverDie)
 }
 
-func (d *PackageRefDieMut) RefName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageRefFields, 0)
+func (d *PackageRefDieMut) RefName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageRefFields, 0)
+	return v
 }
 
 func (d *PackageRefDieMut) VersionSelection() *vendirv1alpha1.VersionSelectionSemverDieMut {
@@ -1226,16 +1290,20 @@ var packageRepositoryFields = diefields.Table{Of: (*PackageRepository)(nil), Ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PackageRepositoryDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageRepositoryFields, 0)
+func (d *PackageRepositoryDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PackageRepositoryDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageRepositoryFields, 1)
+func (d *PackageRepositoryDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryFields, 1)
+	return v
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
@@ -1256,16 +1324,20 @@ func (d *PackageRepositoryDie) Status() *PackageRepositoryStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PackageRepositoryDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageRepositoryFields, 0)
+func (d *PackageRepositoryDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PackageRepositoryDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageRepositoryFields, 1)
+func (d *PackageRepositoryDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryFields, 1)
+	return v
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
@@ -1533,13 +1605,17 @@ var packageRepositorySpecFields = diefields.Table{Of: (*PackageRepositorySpec)(n
 
 // Paused when set to true will ignore all pending changes,
 // once it set back to false, pending changes will be applied
-func (d *PackageRepositorySpecDie) Paused() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &packageRepositorySpecFields, 0)
+func (d *PackageRepositorySpecDie) Paused() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositorySpecFields, 0)
+	return v
 }
 
 // Controls frequency of PackageRepository reconciliation
-func (d *PackageRepositorySpecDie) SyncPeriod() diefields.Optional[diemetav1.Duration] {
-	return diefields.OptionalOf[diemetav1.Duration](d, &packageRepositorySpecFields, 1)
+func (d *PackageRepositorySpecDie) SyncPeriod() *DurationOptional {
+	v := new(DurationOptional)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositorySpecFields, 1)
+	return v
 }
 
 func (d *PackageRepositorySpecDie) Fetch() *PackageRepositoryFetchDie {
@@ -1548,13 +1624,17 @@ func (d *PackageRepositorySpecDie) Fetch() *PackageRepositoryFetchDie {
 
 // Paused when set to true will ignore all pending changes,
 // once it set back to false, pending changes will be applied
-func (d *PackageRepositorySpecDieMut) Paused() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &packageRepositorySpecFields, 0)
+func (d *PackageRepositorySpecDieMut) Paused() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositorySpecFields, 0)
+	return v
 }
 
 // Controls frequency of PackageRepository reconciliation
-func (d *PackageRepositorySpecDieMut) SyncPeriod() diefields.OptionalMut[diemetav1.Duration] {
-	return diefields.OptionalMutOf[diemetav1.Duration](d, &packageRepositorySpecFields, 1)
+func (d *PackageRepositorySpecDieMut) SyncPeriod() *DurationOptionalMut {
+	v := new(DurationOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositorySpecFields, 1)
+	return v
 }
 
 func (d *PackageRepositorySpecDieMut) Fetch() *PackageRepositoryFetchDieMut {
@@ -1669,31 +1749,41 @@ func (d *PackageRepositoryStatusDie) Deploy() *kappctrlv1alpha1.AppStatusDeployD
 	return diefields.Child(d, &packageRepositoryStatusFields, 2).(*kappctrlv1alpha1.AppStatusDeployDie)
 }
 
-func (d *PackageRepositoryStatusDie) ConsecutiveReconcileSuccesses() diefields.Value[int] {
-	return diefields.ValueOf[int](d, &packageRepositoryStatusFields, 3)
+func (d *PackageRepositoryStatusDie) ConsecutiveReconcileSuccesses() *IntValue {
+	v := new(IntValue)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryStatusFields, 3)
+	return v
 }
 
-func (d *PackageRepositoryStatusDie) ConsecutiveReconcileFailures() diefields.Value[int] {
-	return diefields.ValueOf[int](d, &packageRepositoryStatusFields, 4)
+func (d *PackageRepositoryStatusDie) ConsecutiveReconcileFailures() *IntValue {
+	v := new(IntValue)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryStatusFields, 4)
+	return v
 }
 
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
-func (d *PackageRepositoryStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &packageRepositoryStatusFields, 5)
+func (d *PackageRepositoryStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryStatusFields, 5)
+	return v
 }
 
 func (d *PackageRepositoryStatusDie) Conditions() *ConditionItems {
 	return &ConditionItems{ListBase: diefields.ListOf(d, &packageRepositoryStatusFields, 6)}
 }
 
-func (d *PackageRepositoryStatusDie) FriendlyDescription() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageRepositoryStatusFields, 7)
+func (d *PackageRepositoryStatusDie) FriendlyDescription() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryStatusFields, 7)
+	return v
 }
 
-func (d *PackageRepositoryStatusDie) UsefulErrorMessage() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &packageRepositoryStatusFields, 8)
+func (d *PackageRepositoryStatusDie) UsefulErrorMessage() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryStatusFields, 8)
+	return v
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
@@ -1713,31 +1803,41 @@ func (d *PackageRepositoryStatusDieMut) Deploy() *kappctrlv1alpha1.AppStatusDepl
 	return diefields.ChildMut(d, &packageRepositoryStatusFields, 2).(*kappctrlv1alpha1.AppStatusDeployDieMut)
 }
 
-func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileSuccesses() diefields.ValueMut[int] {
-	return diefields.ValueMutOf[int](d, &packageRepositoryStatusFields, 3)
+func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileSuccesses() *IntValueMut {
+	v := new(IntValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryStatusFields, 3)
+	return v
 }
 
-func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileFailures() diefields.ValueMut[int] {
-	return diefields.ValueMutOf[int](d, &packageRepositoryStatusFields, 4)
+func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileFailures() *IntValueMut {
+	v := new(IntValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryStatusFields, 4)
+	return v
 }
 
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
-func (d *PackageRepositoryStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &packageRepositoryStatusFields, 5)
+func (d *PackageRepositoryStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryStatusFields, 5)
+	return v
 }
 
 func (d *PackageRepositoryStatusDieMut) Conditions() *ConditionItemsMut {
 	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &packageRepositoryStatusFields, 6)}
 }
 
-func (d *PackageRepositoryStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageRepositoryStatusFields, 7)
+func (d *PackageRepositoryStatusDieMut) FriendlyDescription() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryStatusFields, 7)
+	return v
 }
 
-func (d *PackageRepositoryStatusDieMut) UsefulErrorMessage() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &packageRepositoryStatusFields, 8)
+func (d *PackageRepositoryStatusDieMut) UsefulErrorMessage() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &packageRepositoryStatusFields, 8)
+	return v
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
@@ -1997,6 +2097,116 @@ func (l *PackageInstallValuesItemsMut) AppendValue(items ...PackageInstallValues
 // absent, as intent.
 func (l *PackageInstallValuesItemsMut) Replace(src diebase.LocatedAs[[]PackageInstallValues]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DurationOptional is the handle of a pointer leaf of type diemetav1.Duration of an immutable die: see
+// [diefields.Optional].
+type DurationOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DurationOptional) DieValue(**diemetav1.Duration) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *DurationOptional) Get() (x diemetav1.Duration) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *DurationOptional) Ptr() *diemetav1.Duration {
+	return diefields.ReadValue(&v.ValueBase).(*diemetav1.Duration)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DurationOptional) Lookup() (diemetav1.Duration, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DurationOptionalMut is the handle of a pointer leaf of type diemetav1.Duration of a mutable die: see
+// [diefields.OptionalMut].
+type DurationOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DurationOptionalMut) DieValue(**diemetav1.Duration) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *DurationOptionalMut) Get() (x diemetav1.Duration) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *DurationOptionalMut) Ptr() *diemetav1.Duration {
+	return diefields.ReadValue(&v.ValueBase).(*diemetav1.Duration)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DurationOptionalMut) Lookup() (diemetav1.Duration, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DurationOptionalMut) DieReadOnly() *DurationOptional {
+	return &DurationOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DurationOptionalMut) Set(x diemetav1.Duration) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DurationOptionalMut) Replace(src diebase.LocatedAs[*diemetav1.Duration]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IntValue is the handle of a leaf of type int of an immutable die: see
+// [diefields.Value].
+type IntValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*IntValue) DieValue(*int) {}
+
+// Get returns a copy of the current value.
+func (v *IntValue) Get() int { return diefields.ReadValue(&v.ValueBase).(int) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *IntValue) Lookup() (int, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IntValueMut is the handle of a leaf of type int of a mutable die: see
+// [diefields.ValueMut].
+type IntValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*IntValueMut) DieValue(*int) {}
+
+// Get returns a copy of the current value.
+func (v *IntValueMut) Get() int { return diefields.ReadValue(&v.ValueBase).(int) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *IntValueMut) Lookup() (int, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *IntValueMut) DieReadOnly() *IntValue { return &IntValue{ValueBase: v.ValueBase} }
+
+// Set records the value as intent, even when it is the zero value.
+func (v *IntValueMut) Set(x int) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *IntValueMut) Replace(src diebase.LocatedAs[int]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

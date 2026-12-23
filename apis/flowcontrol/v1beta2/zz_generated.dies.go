@@ -146,8 +146,10 @@ var exemptPriorityLevelConfigurationFields = diefields.Table{Of: (*ExemptPriorit
 // Bigger numbers mean a larger nominal concurrency limit,
 // at the expense of every other priority level.
 // This field has a default value of zero.
-func (d *ExemptPriorityLevelConfigurationDie) NominalConcurrencyShares() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &exemptPriorityLevelConfigurationFields, 0)
+func (d *ExemptPriorityLevelConfigurationDie) NominalConcurrencyShares() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &exemptPriorityLevelConfigurationFields, 0)
+	return v
 }
 
 // lendablePercent prescribes the fraction of the level's NominalCL that
@@ -157,8 +159,10 @@ func (d *ExemptPriorityLevelConfigurationDie) NominalConcurrencyShares() diefiel
 // as this level's LendableConcurrencyLimit (LendableCL), is defined as follows.
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
-func (d *ExemptPriorityLevelConfigurationDie) LendablePercent() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &exemptPriorityLevelConfigurationFields, 1)
+func (d *ExemptPriorityLevelConfigurationDie) LendablePercent() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &exemptPriorityLevelConfigurationFields, 1)
+	return v
 }
 
 // nominalConcurrencyShares (NCS) contributes to the computation of the
@@ -175,8 +179,10 @@ func (d *ExemptPriorityLevelConfigurationDie) LendablePercent() diefields.Option
 // Bigger numbers mean a larger nominal concurrency limit,
 // at the expense of every other priority level.
 // This field has a default value of zero.
-func (d *ExemptPriorityLevelConfigurationDieMut) NominalConcurrencyShares() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &exemptPriorityLevelConfigurationFields, 0)
+func (d *ExemptPriorityLevelConfigurationDieMut) NominalConcurrencyShares() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &exemptPriorityLevelConfigurationFields, 0)
+	return v
 }
 
 // lendablePercent prescribes the fraction of the level's NominalCL that
@@ -186,8 +192,10 @@ func (d *ExemptPriorityLevelConfigurationDieMut) NominalConcurrencyShares() dief
 // as this level's LendableConcurrencyLimit (LendableCL), is defined as follows.
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
-func (d *ExemptPriorityLevelConfigurationDieMut) LendablePercent() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &exemptPriorityLevelConfigurationFields, 1)
+func (d *ExemptPriorityLevelConfigurationDieMut) LendablePercent() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &exemptPriorityLevelConfigurationFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -282,15 +290,19 @@ var flowDistinguisherMethodFields = diefields.Table{Of: (*FlowDistinguisherMetho
 // type is the type of flow distinguisher method
 // The supported types are "ByUser" and "ByNamespace".
 // Required.
-func (d *FlowDistinguisherMethodDie) Type() diefields.Value[FlowDistinguisherMethodType] {
-	return diefields.ValueOf[FlowDistinguisherMethodType](d, &flowDistinguisherMethodFields, 0)
+func (d *FlowDistinguisherMethodDie) Type() *FlowDistinguisherMethodTypeValue {
+	v := new(FlowDistinguisherMethodTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &flowDistinguisherMethodFields, 0)
+	return v
 }
 
 // type is the type of flow distinguisher method
 // The supported types are "ByUser" and "ByNamespace".
 // Required.
-func (d *FlowDistinguisherMethodDieMut) Type() diefields.ValueMut[FlowDistinguisherMethodType] {
-	return diefields.ValueMutOf[FlowDistinguisherMethodType](d, &flowDistinguisherMethodFields, 0)
+func (d *FlowDistinguisherMethodDieMut) Type() *FlowDistinguisherMethodTypeValueMut {
+	v := new(FlowDistinguisherMethodTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowDistinguisherMethodFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -514,16 +526,20 @@ var flowSchemaFields = diefields.Table{Of: (*FlowSchema)(nil), Annotated: &annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *FlowSchemaDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &flowSchemaFields, 0)
+func (d *FlowSchemaDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *FlowSchemaDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &flowSchemaFields, 1)
+func (d *FlowSchemaDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -549,16 +565,20 @@ func (d *FlowSchemaDie) Status() *FlowSchemaStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *FlowSchemaDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &flowSchemaFields, 0)
+func (d *FlowSchemaDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *FlowSchemaDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &flowSchemaFields, 1)
+func (d *FlowSchemaDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -670,56 +690,76 @@ var flowSchemaConditionFields = diefields.Table{Of: (*FlowSchemaCondition)(nil),
 
 // type is the type of the condition.
 // Required.
-func (d *FlowSchemaConditionDie) Type() diefields.Value[FlowSchemaConditionType] {
-	return diefields.ValueOf[FlowSchemaConditionType](d, &flowSchemaConditionFields, 0)
+func (d *FlowSchemaConditionDie) Type() *FlowSchemaConditionTypeValue {
+	v := new(FlowSchemaConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
-func (d *FlowSchemaConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &flowSchemaConditionFields, 1)
+func (d *FlowSchemaConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *FlowSchemaConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &flowSchemaConditionFields, 2)
+func (d *FlowSchemaConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 2)
+	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *FlowSchemaConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &flowSchemaConditionFields, 3)
+func (d *FlowSchemaConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *FlowSchemaConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &flowSchemaConditionFields, 4)
+func (d *FlowSchemaConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 4)
+	return v
 }
 
 // type is the type of the condition.
 // Required.
-func (d *FlowSchemaConditionDieMut) Type() diefields.ValueMut[FlowSchemaConditionType] {
-	return diefields.ValueMutOf[FlowSchemaConditionType](d, &flowSchemaConditionFields, 0)
+func (d *FlowSchemaConditionDieMut) Type() *FlowSchemaConditionTypeValueMut {
+	v := new(FlowSchemaConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
-func (d *FlowSchemaConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &flowSchemaConditionFields, 1)
+func (d *FlowSchemaConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *FlowSchemaConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &flowSchemaConditionFields, 2)
+func (d *FlowSchemaConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 2)
+	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *FlowSchemaConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &flowSchemaConditionFields, 3)
+func (d *FlowSchemaConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *FlowSchemaConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &flowSchemaConditionFields, 4)
+func (d *FlowSchemaConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaConditionFields, 4)
+	return v
 }
 
 // FlowSchemaList is a list of FlowSchema objects.
@@ -839,8 +879,10 @@ func (d *FlowSchemaSpecDie) PriorityLevelConfiguration() *PriorityLevelConfigura
 // FlowSchema is among those with the numerically lowest (which we take to be logically highest)
 // MatchingPrecedence.  Each MatchingPrecedence value must be ranged in [1,10000].
 // Note that if the precedence is not specified, it will be set to 1000 as default.
-func (d *FlowSchemaSpecDie) MatchingPrecedence() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &flowSchemaSpecFields, 1)
+func (d *FlowSchemaSpecDie) MatchingPrecedence() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaSpecFields, 1)
+	return v
 }
 
 // distinguisherMethod defines how to compute the flow distinguisher for requests that match this schema.
@@ -867,8 +909,10 @@ func (d *FlowSchemaSpecDieMut) PriorityLevelConfiguration() *PriorityLevelConfig
 // FlowSchema is among those with the numerically lowest (which we take to be logically highest)
 // MatchingPrecedence.  Each MatchingPrecedence value must be ranged in [1,10000].
 // Note that if the precedence is not specified, it will be set to 1000 as default.
-func (d *FlowSchemaSpecDieMut) MatchingPrecedence() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &flowSchemaSpecFields, 1)
+func (d *FlowSchemaSpecDieMut) MatchingPrecedence() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &flowSchemaSpecFields, 1)
+	return v
 }
 
 // distinguisherMethod defines how to compute the flow distinguisher for requests that match this schema.
@@ -1060,16 +1104,20 @@ var groupSubjectFields = diefields.Table{Of: (*GroupSubject)(nil), Annotated: &a
 // See https://github.com/kubernetes/apiserver/blob/master/pkg/authentication/user/user.go for some
 // well-known group names.
 // Required.
-func (d *GroupSubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &groupSubjectFields, 0)
+func (d *GroupSubjectDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &groupSubjectFields, 0)
+	return v
 }
 
 // name is the user group that matches, or "*" to match all user groups.
 // See https://github.com/kubernetes/apiserver/blob/master/pkg/authentication/user/user.go for some
 // well-known group names.
 // Required.
-func (d *GroupSubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &groupSubjectFields, 0)
+func (d *GroupSubjectDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &groupSubjectFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1161,8 +1209,10 @@ var limitResponseFields = diefields.Table{Of: (*LimitResponse)(nil), Annotated: 
 // "Reject" means that requests that can not be executed upon arrival
 // are rejected.
 // Required.
-func (d *LimitResponseDie) Type() diefields.Value[LimitResponseType] {
-	return diefields.ValueOf[LimitResponseType](d, &limitResponseFields, 0)
+func (d *LimitResponseDie) Type() *LimitResponseTypeValue {
+	v := new(LimitResponseTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &limitResponseFields, 0)
+	return v
 }
 
 // queuing holds the configuration parameters for queuing.
@@ -1178,8 +1228,10 @@ func (d *LimitResponseDie) Queuing() *QueuingConfigurationDie {
 // "Reject" means that requests that can not be executed upon arrival
 // are rejected.
 // Required.
-func (d *LimitResponseDieMut) Type() diefields.ValueMut[LimitResponseType] {
-	return diefields.ValueMutOf[LimitResponseType](d, &limitResponseFields, 0)
+func (d *LimitResponseDieMut) Type() *LimitResponseTypeValueMut {
+	v := new(LimitResponseTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &limitResponseFields, 0)
+	return v
 }
 
 // queuing holds the configuration parameters for queuing.
@@ -1302,8 +1354,10 @@ var limitedPriorityLevelConfigurationFields = diefields.Table{Of: (*LimitedPrior
 // bigger numbers of ACS mean more reserved concurrent requests (at the
 // expense of every other PL).
 // This field has a default value of 30.
-func (d *LimitedPriorityLevelConfigurationDie) AssuredConcurrencyShares() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &limitedPriorityLevelConfigurationFields, 0)
+func (d *LimitedPriorityLevelConfigurationDie) AssuredConcurrencyShares() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 0)
+	return v
 }
 
 // limitResponse indicates what to do with requests that can not be executed right now
@@ -1318,8 +1372,10 @@ func (d *LimitedPriorityLevelConfigurationDie) LimitResponse() *LimitResponseDie
 // as this level's LendableConcurrencyLimit (LendableCL), is defined as follows.
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
-func (d *LimitedPriorityLevelConfigurationDie) LendablePercent() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &limitedPriorityLevelConfigurationFields, 2)
+func (d *LimitedPriorityLevelConfigurationDie) LendablePercent() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 2)
+	return v
 }
 
 // borrowingLimitPercent configures a limit on how many
@@ -1337,8 +1393,10 @@ func (d *LimitedPriorityLevelConfigurationDie) LendablePercent() diefields.Optio
 // priority level can borrow a number of seats that is greater than
 // its own nominal concurrency limit (NominalCL).
 // When this field is left `nil`, the limit is effectively infinite.
-func (d *LimitedPriorityLevelConfigurationDie) BorrowingLimitPercent() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &limitedPriorityLevelConfigurationFields, 3)
+func (d *LimitedPriorityLevelConfigurationDie) BorrowingLimitPercent() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 3)
+	return v
 }
 
 // assuredConcurrencyShares (ACS) configures the execution
@@ -1356,8 +1414,10 @@ func (d *LimitedPriorityLevelConfigurationDie) BorrowingLimitPercent() diefields
 // bigger numbers of ACS mean more reserved concurrent requests (at the
 // expense of every other PL).
 // This field has a default value of 30.
-func (d *LimitedPriorityLevelConfigurationDieMut) AssuredConcurrencyShares() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &limitedPriorityLevelConfigurationFields, 0)
+func (d *LimitedPriorityLevelConfigurationDieMut) AssuredConcurrencyShares() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 0)
+	return v
 }
 
 // limitResponse indicates what to do with requests that can not be executed right now
@@ -1372,8 +1432,10 @@ func (d *LimitedPriorityLevelConfigurationDieMut) LimitResponse() *LimitResponse
 // as this level's LendableConcurrencyLimit (LendableCL), is defined as follows.
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
-func (d *LimitedPriorityLevelConfigurationDieMut) LendablePercent() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &limitedPriorityLevelConfigurationFields, 2)
+func (d *LimitedPriorityLevelConfigurationDieMut) LendablePercent() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 2)
+	return v
 }
 
 // borrowingLimitPercent configures a limit on how many
@@ -1391,8 +1453,10 @@ func (d *LimitedPriorityLevelConfigurationDieMut) LendablePercent() diefields.Op
 // priority level can borrow a number of seats that is greater than
 // its own nominal concurrency limit (NominalCL).
 // When this field is left `nil`, the limit is effectively infinite.
-func (d *LimitedPriorityLevelConfigurationDieMut) BorrowingLimitPercent() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &limitedPriorityLevelConfigurationFields, 3)
+func (d *LimitedPriorityLevelConfigurationDieMut) BorrowingLimitPercent() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &limitedPriorityLevelConfigurationFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1949,16 +2013,20 @@ var priorityLevelConfigurationFields = diefields.Table{Of: (*PriorityLevelConfig
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PriorityLevelConfigurationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &priorityLevelConfigurationFields, 0)
+func (d *PriorityLevelConfigurationDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PriorityLevelConfigurationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &priorityLevelConfigurationFields, 1)
+func (d *PriorityLevelConfigurationDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -1984,16 +2052,20 @@ func (d *PriorityLevelConfigurationDie) Status() *PriorityLevelConfigurationStat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PriorityLevelConfigurationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &priorityLevelConfigurationFields, 0)
+func (d *PriorityLevelConfigurationDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PriorityLevelConfigurationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &priorityLevelConfigurationFields, 1)
+func (d *PriorityLevelConfigurationDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -2113,56 +2185,76 @@ var priorityLevelConfigurationConditionFields = diefields.Table{Of: (*PriorityLe
 
 // type is the type of the condition.
 // Required.
-func (d *PriorityLevelConfigurationConditionDie) Type() diefields.Value[PriorityLevelConfigurationConditionType] {
-	return diefields.ValueOf[PriorityLevelConfigurationConditionType](d, &priorityLevelConfigurationConditionFields, 0)
+func (d *PriorityLevelConfigurationConditionDie) Type() *PriorityLevelConfigurationConditionTypeValue {
+	v := new(PriorityLevelConfigurationConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
-func (d *PriorityLevelConfigurationConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &priorityLevelConfigurationConditionFields, 1)
+func (d *PriorityLevelConfigurationConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *PriorityLevelConfigurationConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &priorityLevelConfigurationConditionFields, 2)
+func (d *PriorityLevelConfigurationConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 2)
+	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *PriorityLevelConfigurationConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &priorityLevelConfigurationConditionFields, 3)
+func (d *PriorityLevelConfigurationConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *PriorityLevelConfigurationConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &priorityLevelConfigurationConditionFields, 4)
+func (d *PriorityLevelConfigurationConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 4)
+	return v
 }
 
 // type is the type of the condition.
 // Required.
-func (d *PriorityLevelConfigurationConditionDieMut) Type() diefields.ValueMut[PriorityLevelConfigurationConditionType] {
-	return diefields.ValueMutOf[PriorityLevelConfigurationConditionType](d, &priorityLevelConfigurationConditionFields, 0)
+func (d *PriorityLevelConfigurationConditionDieMut) Type() *PriorityLevelConfigurationConditionTypeValueMut {
+	v := new(PriorityLevelConfigurationConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
-func (d *PriorityLevelConfigurationConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &priorityLevelConfigurationConditionFields, 1)
+func (d *PriorityLevelConfigurationConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *PriorityLevelConfigurationConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &priorityLevelConfigurationConditionFields, 2)
+func (d *PriorityLevelConfigurationConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 2)
+	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *PriorityLevelConfigurationConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &priorityLevelConfigurationConditionFields, 3)
+func (d *PriorityLevelConfigurationConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *PriorityLevelConfigurationConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &priorityLevelConfigurationConditionFields, 4)
+func (d *PriorityLevelConfigurationConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationConditionFields, 4)
+	return v
 }
 
 // PriorityLevelConfigurationList is a list of PriorityLevelConfiguration objects.
@@ -2282,14 +2374,18 @@ var priorityLevelConfigurationReferenceFields = diefields.Table{Of: (*PriorityLe
 
 // name is the name of the priority level configuration being referenced
 // Required.
-func (d *PriorityLevelConfigurationReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &priorityLevelConfigurationReferenceFields, 0)
+func (d *PriorityLevelConfigurationReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationReferenceFields, 0)
+	return v
 }
 
 // name is the name of the priority level configuration being referenced
 // Required.
-func (d *PriorityLevelConfigurationReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &priorityLevelConfigurationReferenceFields, 0)
+func (d *PriorityLevelConfigurationReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationReferenceFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2394,8 +2490,10 @@ var priorityLevelConfigurationSpecFields = diefields.Table{Of: (*PriorityLevelCo
 // _are_ subject to limits and (b) some of the server's limited
 // capacity is made available exclusively to this priority level.
 // Required.
-func (d *PriorityLevelConfigurationSpecDie) Type() diefields.Value[PriorityLevelEnablement] {
-	return diefields.ValueOf[PriorityLevelEnablement](d, &priorityLevelConfigurationSpecFields, 0)
+func (d *PriorityLevelConfigurationSpecDie) Type() *PriorityLevelEnablementValue {
+	v := new(PriorityLevelEnablementValue)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationSpecFields, 0)
+	return v
 }
 
 // limited specifies how requests are handled for a Limited priority level.
@@ -2422,8 +2520,10 @@ func (d *PriorityLevelConfigurationSpecDie) Exempt() *ExemptPriorityLevelConfigu
 // _are_ subject to limits and (b) some of the server's limited
 // capacity is made available exclusively to this priority level.
 // Required.
-func (d *PriorityLevelConfigurationSpecDieMut) Type() diefields.ValueMut[PriorityLevelEnablement] {
-	return diefields.ValueMutOf[PriorityLevelEnablement](d, &priorityLevelConfigurationSpecFields, 0)
+func (d *PriorityLevelConfigurationSpecDieMut) Type() *PriorityLevelEnablementValueMut {
+	v := new(PriorityLevelEnablementValueMut)
+	diefields.LocateField(&v.ValueBase, d, &priorityLevelConfigurationSpecFields, 0)
+	return v
 }
 
 // limited specifies how requests are handled for a Limited priority level.
@@ -2637,8 +2737,10 @@ var queuingConfigurationFields = diefields.Table{Of: (*QueuingConfiguration)(nil
 // shufflesharding and thus makes the distinguisher method of
 // associated flow schemas irrelevant.  This field has a default
 // value of 64.
-func (d *QueuingConfigurationDie) Queues() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &queuingConfigurationFields, 0)
+func (d *QueuingConfigurationDie) Queues() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 0)
+	return v
 }
 
 // handSize is a small positive number that configures the
@@ -2652,16 +2754,20 @@ func (d *QueuingConfigurationDie) Queues() diefields.Value[int32] {
 // saturate most of the queues).  See the user-facing
 // documentation for more extensive guidance on setting this
 // field.  This field has a default value of 8.
-func (d *QueuingConfigurationDie) HandSize() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &queuingConfigurationFields, 1)
+func (d *QueuingConfigurationDie) HandSize() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 1)
+	return v
 }
 
 // queueLengthLimit is the maximum number of requests allowed to
 // be waiting in a given queue of this priority level at a time;
 // excess requests are rejected.  This value must be positive.  If
 // not specified, it will be defaulted to 50.
-func (d *QueuingConfigurationDie) QueueLengthLimit() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &queuingConfigurationFields, 2)
+func (d *QueuingConfigurationDie) QueueLengthLimit() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 2)
+	return v
 }
 
 // queues is the number of queues for this priority level. The
@@ -2670,8 +2776,10 @@ func (d *QueuingConfigurationDie) QueueLengthLimit() diefields.Value[int32] {
 // shufflesharding and thus makes the distinguisher method of
 // associated flow schemas irrelevant.  This field has a default
 // value of 64.
-func (d *QueuingConfigurationDieMut) Queues() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &queuingConfigurationFields, 0)
+func (d *QueuingConfigurationDieMut) Queues() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 0)
+	return v
 }
 
 // handSize is a small positive number that configures the
@@ -2685,16 +2793,20 @@ func (d *QueuingConfigurationDieMut) Queues() diefields.ValueMut[int32] {
 // saturate most of the queues).  See the user-facing
 // documentation for more extensive guidance on setting this
 // field.  This field has a default value of 8.
-func (d *QueuingConfigurationDieMut) HandSize() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &queuingConfigurationFields, 1)
+func (d *QueuingConfigurationDieMut) HandSize() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 1)
+	return v
 }
 
 // queueLengthLimit is the maximum number of requests allowed to
 // be waiting in a given queue of this priority level at a time;
 // excess requests are rejected.  This value must be positive.  If
 // not specified, it will be defaulted to 50.
-func (d *QueuingConfigurationDieMut) QueueLengthLimit() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &queuingConfigurationFields, 2)
+func (d *QueuingConfigurationDieMut) QueueLengthLimit() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &queuingConfigurationFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2822,8 +2934,10 @@ func (d *ResourcePolicyRuleDie) Resources() *diefields.StringItems {
 // is not namespaced or the request targets all namespaces).
 // If this field is omitted or false then the `namespaces` field
 // must contain a non-empty list.
-func (d *ResourcePolicyRuleDie) ClusterScope() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &resourcePolicyRuleFields, 3)
+func (d *ResourcePolicyRuleDie) ClusterScope() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &resourcePolicyRuleFields, 3)
+	return v
 }
 
 // namespaces is a list of target namespaces that restricts
@@ -2866,8 +2980,10 @@ func (d *ResourcePolicyRuleDieMut) Resources() *diefields.StringItemsMut {
 // is not namespaced or the request targets all namespaces).
 // If this field is omitted or false then the `namespaces` field
 // must contain a non-empty list.
-func (d *ResourcePolicyRuleDieMut) ClusterScope() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &resourcePolicyRuleFields, 3)
+func (d *ResourcePolicyRuleDieMut) ClusterScope() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePolicyRuleFields, 3)
+	return v
 }
 
 // namespaces is a list of target namespaces that restricts
@@ -2974,26 +3090,34 @@ var serviceAccountSubjectFields = diefields.Table{Of: (*ServiceAccountSubject)(n
 
 // namespace is the namespace of matching ServiceAccount objects.
 // Required.
-func (d *ServiceAccountSubjectDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceAccountSubjectFields, 0)
+func (d *ServiceAccountSubjectDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountSubjectFields, 0)
+	return v
 }
 
 // name is the name of matching ServiceAccount objects, or "*" to match regardless of name.
 // Required.
-func (d *ServiceAccountSubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceAccountSubjectFields, 1)
+func (d *ServiceAccountSubjectDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountSubjectFields, 1)
+	return v
 }
 
 // namespace is the namespace of matching ServiceAccount objects.
 // Required.
-func (d *ServiceAccountSubjectDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceAccountSubjectFields, 0)
+func (d *ServiceAccountSubjectDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountSubjectFields, 0)
+	return v
 }
 
 // name is the name of matching ServiceAccount objects, or "*" to match regardless of name.
 // Required.
-func (d *ServiceAccountSubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceAccountSubjectFields, 1)
+func (d *ServiceAccountSubjectDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceAccountSubjectFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3083,8 +3207,10 @@ var subjectFields = diefields.Table{Of: (*Subject)(nil), Annotated: &annotated, 
 
 // kind indicates which one of the other fields is non-empty.
 // Required
-func (d *SubjectDie) Kind() diefields.Value[SubjectKind] {
-	return diefields.ValueOf[SubjectKind](d, &subjectFields, 0)
+func (d *SubjectDie) Kind() *SubjectKindValue {
+	v := new(SubjectKindValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 0)
+	return v
 }
 
 // user matches based on username.
@@ -3104,8 +3230,10 @@ func (d *SubjectDie) ServiceAccount() *ServiceAccountSubjectDie {
 
 // kind indicates which one of the other fields is non-empty.
 // Required
-func (d *SubjectDieMut) Kind() diefields.ValueMut[SubjectKind] {
-	return diefields.ValueMutOf[SubjectKind](d, &subjectFields, 0)
+func (d *SubjectDieMut) Kind() *SubjectKindValueMut {
+	v := new(SubjectKindValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 0)
+	return v
 }
 
 // user matches based on username.
@@ -3206,14 +3334,18 @@ var userSubjectFields = diefields.Table{Of: (*UserSubject)(nil), Annotated: &ann
 
 // name is the username that matches, or "*" to match all usernames.
 // Required.
-func (d *UserSubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &userSubjectFields, 0)
+func (d *UserSubjectDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &userSubjectFields, 0)
+	return v
 }
 
 // name is the username that matches, or "*" to match all usernames.
 // Required.
-func (d *UserSubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &userSubjectFields, 0)
+func (d *UserSubjectDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &userSubjectFields, 0)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -3951,6 +4083,373 @@ func (l *SubjectItemsMut) AppendValue(items ...Subject) {
 // absent, as intent.
 func (l *SubjectItemsMut) Replace(src diebase.LocatedAs[[]Subject]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValue is the handle of a leaf of type ConditionStatus of an immutable die: see
+// [diefields.Value].
+type ConditionStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValue) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValue) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValue) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValueMut is the handle of a leaf of type ConditionStatus of a mutable die: see
+// [diefields.ValueMut].
+type ConditionStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValueMut) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValueMut) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
+	return &ConditionStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionStatusValueMut) Set(x ConditionStatus) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionStatusValueMut) Replace(src diebase.LocatedAs[ConditionStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowDistinguisherMethodTypeValue is the handle of a leaf of type FlowDistinguisherMethodType of an immutable die: see
+// [diefields.Value].
+type FlowDistinguisherMethodTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FlowDistinguisherMethodTypeValue) DieValue(*FlowDistinguisherMethodType) {}
+
+// Get returns a copy of the current value.
+func (v *FlowDistinguisherMethodTypeValue) Get() FlowDistinguisherMethodType {
+	return diefields.ReadValue(&v.ValueBase).(FlowDistinguisherMethodType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FlowDistinguisherMethodTypeValue) Lookup() (FlowDistinguisherMethodType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowDistinguisherMethodTypeValueMut is the handle of a leaf of type FlowDistinguisherMethodType of a mutable die: see
+// [diefields.ValueMut].
+type FlowDistinguisherMethodTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FlowDistinguisherMethodTypeValueMut) DieValue(*FlowDistinguisherMethodType) {}
+
+// Get returns a copy of the current value.
+func (v *FlowDistinguisherMethodTypeValueMut) Get() FlowDistinguisherMethodType {
+	return diefields.ReadValue(&v.ValueBase).(FlowDistinguisherMethodType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FlowDistinguisherMethodTypeValueMut) Lookup() (FlowDistinguisherMethodType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FlowDistinguisherMethodTypeValueMut) DieReadOnly() *FlowDistinguisherMethodTypeValue {
+	return &FlowDistinguisherMethodTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FlowDistinguisherMethodTypeValueMut) Set(x FlowDistinguisherMethodType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FlowDistinguisherMethodTypeValueMut) Replace(src diebase.LocatedAs[FlowDistinguisherMethodType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowSchemaConditionTypeValue is the handle of a leaf of type FlowSchemaConditionType of an immutable die: see
+// [diefields.Value].
+type FlowSchemaConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FlowSchemaConditionTypeValue) DieValue(*FlowSchemaConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *FlowSchemaConditionTypeValue) Get() FlowSchemaConditionType {
+	return diefields.ReadValue(&v.ValueBase).(FlowSchemaConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FlowSchemaConditionTypeValue) Lookup() (FlowSchemaConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowSchemaConditionTypeValueMut is the handle of a leaf of type FlowSchemaConditionType of a mutable die: see
+// [diefields.ValueMut].
+type FlowSchemaConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FlowSchemaConditionTypeValueMut) DieValue(*FlowSchemaConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *FlowSchemaConditionTypeValueMut) Get() FlowSchemaConditionType {
+	return diefields.ReadValue(&v.ValueBase).(FlowSchemaConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FlowSchemaConditionTypeValueMut) Lookup() (FlowSchemaConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FlowSchemaConditionTypeValueMut) DieReadOnly() *FlowSchemaConditionTypeValue {
+	return &FlowSchemaConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FlowSchemaConditionTypeValueMut) Set(x FlowSchemaConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FlowSchemaConditionTypeValueMut) Replace(src diebase.LocatedAs[FlowSchemaConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LimitResponseTypeValue is the handle of a leaf of type LimitResponseType of an immutable die: see
+// [diefields.Value].
+type LimitResponseTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*LimitResponseTypeValue) DieValue(*LimitResponseType) {}
+
+// Get returns a copy of the current value.
+func (v *LimitResponseTypeValue) Get() LimitResponseType {
+	return diefields.ReadValue(&v.ValueBase).(LimitResponseType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *LimitResponseTypeValue) Lookup() (LimitResponseType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LimitResponseTypeValueMut is the handle of a leaf of type LimitResponseType of a mutable die: see
+// [diefields.ValueMut].
+type LimitResponseTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*LimitResponseTypeValueMut) DieValue(*LimitResponseType) {}
+
+// Get returns a copy of the current value.
+func (v *LimitResponseTypeValueMut) Get() LimitResponseType {
+	return diefields.ReadValue(&v.ValueBase).(LimitResponseType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *LimitResponseTypeValueMut) Lookup() (LimitResponseType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *LimitResponseTypeValueMut) DieReadOnly() *LimitResponseTypeValue {
+	return &LimitResponseTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *LimitResponseTypeValueMut) Set(x LimitResponseType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *LimitResponseTypeValueMut) Replace(src diebase.LocatedAs[LimitResponseType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelConfigurationConditionTypeValue is the handle of a leaf of type PriorityLevelConfigurationConditionType of an immutable die: see
+// [diefields.Value].
+type PriorityLevelConfigurationConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationConditionTypeValue) DieValue(*PriorityLevelConfigurationConditionType) {
+}
+
+// Get returns a copy of the current value.
+func (v *PriorityLevelConfigurationConditionTypeValue) Get() PriorityLevelConfigurationConditionType {
+	return diefields.ReadValue(&v.ValueBase).(PriorityLevelConfigurationConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PriorityLevelConfigurationConditionTypeValue) Lookup() (PriorityLevelConfigurationConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelConfigurationConditionTypeValueMut is the handle of a leaf of type PriorityLevelConfigurationConditionType of a mutable die: see
+// [diefields.ValueMut].
+type PriorityLevelConfigurationConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationConditionTypeValueMut) DieValue(*PriorityLevelConfigurationConditionType) {
+}
+
+// Get returns a copy of the current value.
+func (v *PriorityLevelConfigurationConditionTypeValueMut) Get() PriorityLevelConfigurationConditionType {
+	return diefields.ReadValue(&v.ValueBase).(PriorityLevelConfigurationConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PriorityLevelConfigurationConditionTypeValueMut) Lookup() (PriorityLevelConfigurationConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PriorityLevelConfigurationConditionTypeValueMut) DieReadOnly() *PriorityLevelConfigurationConditionTypeValue {
+	return &PriorityLevelConfigurationConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PriorityLevelConfigurationConditionTypeValueMut) Set(x PriorityLevelConfigurationConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PriorityLevelConfigurationConditionTypeValueMut) Replace(src diebase.LocatedAs[PriorityLevelConfigurationConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelEnablementValue is the handle of a leaf of type PriorityLevelEnablement of an immutable die: see
+// [diefields.Value].
+type PriorityLevelEnablementValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PriorityLevelEnablementValue) DieValue(*PriorityLevelEnablement) {}
+
+// Get returns a copy of the current value.
+func (v *PriorityLevelEnablementValue) Get() PriorityLevelEnablement {
+	return diefields.ReadValue(&v.ValueBase).(PriorityLevelEnablement)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PriorityLevelEnablementValue) Lookup() (PriorityLevelEnablement, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelEnablementValueMut is the handle of a leaf of type PriorityLevelEnablement of a mutable die: see
+// [diefields.ValueMut].
+type PriorityLevelEnablementValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PriorityLevelEnablementValueMut) DieValue(*PriorityLevelEnablement) {}
+
+// Get returns a copy of the current value.
+func (v *PriorityLevelEnablementValueMut) Get() PriorityLevelEnablement {
+	return diefields.ReadValue(&v.ValueBase).(PriorityLevelEnablement)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PriorityLevelEnablementValueMut) Lookup() (PriorityLevelEnablement, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PriorityLevelEnablementValueMut) DieReadOnly() *PriorityLevelEnablementValue {
+	return &PriorityLevelEnablementValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PriorityLevelEnablementValueMut) Set(x PriorityLevelEnablement) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PriorityLevelEnablementValueMut) Replace(src diebase.LocatedAs[PriorityLevelEnablement]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectKindValue is the handle of a leaf of type SubjectKind of an immutable die: see
+// [diefields.Value].
+type SubjectKindValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SubjectKindValue) DieValue(*SubjectKind) {}
+
+// Get returns a copy of the current value.
+func (v *SubjectKindValue) Get() SubjectKind { return diefields.ReadValue(&v.ValueBase).(SubjectKind) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SubjectKindValue) Lookup() (SubjectKind, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectKindValueMut is the handle of a leaf of type SubjectKind of a mutable die: see
+// [diefields.ValueMut].
+type SubjectKindValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SubjectKindValueMut) DieValue(*SubjectKind) {}
+
+// Get returns a copy of the current value.
+func (v *SubjectKindValueMut) Get() SubjectKind {
+	return diefields.ReadValue(&v.ValueBase).(SubjectKind)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SubjectKindValueMut) Lookup() (SubjectKind, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *SubjectKindValueMut) DieReadOnly() *SubjectKindValue {
+	return &SubjectKindValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *SubjectKindValueMut) Set(x SubjectKind) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *SubjectKindValueMut) Replace(src diebase.LocatedAs[SubjectKind]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

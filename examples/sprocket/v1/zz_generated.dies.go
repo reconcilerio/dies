@@ -115,26 +115,42 @@ var gearFields = diefields.Table{Of: (*Gear)(nil), Annotated: &annotated, Fields
 	{Wire: "ratio", Type: (*string)(nil)},
 }}
 
-func (d *GearDie) Name() diefields.Value[string] { return diefields.ValueOf[string](d, &gearFields, 0) }
-
-func (d *GearDie) Teeth() diefields.Value[int32] { return diefields.ValueOf[int32](d, &gearFields, 1) }
-
-// Ratio has no place in v2.
-func (d *GearDie) Ratio() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &gearFields, 2)
+func (d *GearDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 0)
+	return v
 }
 
-func (d *GearDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &gearFields, 0)
-}
-
-func (d *GearDieMut) Teeth() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &gearFields, 1)
+func (d *GearDie) Teeth() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 1)
+	return v
 }
 
 // Ratio has no place in v2.
-func (d *GearDieMut) Ratio() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &gearFields, 2)
+func (d *GearDie) Ratio() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 2)
+	return v
+}
+
+func (d *GearDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 0)
+	return v
+}
+
+func (d *GearDieMut) Teeth() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 1)
+	return v
+}
+
+// Ratio has no place in v2.
+func (d *GearDieMut) Ratio() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gearFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -353,16 +369,20 @@ var sprocketFields = diefields.Table{Of: (*Sprocket)(nil), Annotated: &annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SprocketDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sprocketFields, 0)
+func (d *SprocketDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sprocketFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SprocketDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sprocketFields, 1)
+func (d *SprocketDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sprocketFields, 1)
+	return v
 }
 
 func (d *SprocketDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -382,16 +402,20 @@ func (d *SprocketDie) Status() *SprocketStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SprocketDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sprocketFields, 0)
+func (d *SprocketDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SprocketDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sprocketFields, 1)
+func (d *SprocketDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketFields, 1)
+	return v
 }
 
 func (d *SprocketDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -489,18 +513,24 @@ var sprocketSpecFields = diefields.Table{Of: (*SprocketSpec)(nil), Annotated: &a
 }}
 
 // Size is the number of teeth: v2 calls it teeth.
-func (d *SprocketSpecDie) Size() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &sprocketSpecFields, 0)
+func (d *SprocketSpecDie) Size() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 0)
+	return v
 }
 
 // Image is a reference, repository:tag: v2 splits it.
-func (d *SprocketSpecDie) Image() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sprocketSpecFields, 1)
+func (d *SprocketSpecDie) Image() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 1)
+	return v
 }
 
 // Lubricant has no place in v2.
-func (d *SprocketSpecDie) Lubricant() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sprocketSpecFields, 2)
+func (d *SprocketSpecDie) Lubricant() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 2)
+	return v
 }
 
 // Gears are a list map, whose elements' ratio has no place in v2.
@@ -509,18 +539,24 @@ func (d *SprocketSpecDie) Gears() *GearListMap {
 }
 
 // Size is the number of teeth: v2 calls it teeth.
-func (d *SprocketSpecDieMut) Size() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &sprocketSpecFields, 0)
+func (d *SprocketSpecDieMut) Size() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 0)
+	return v
 }
 
 // Image is a reference, repository:tag: v2 splits it.
-func (d *SprocketSpecDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sprocketSpecFields, 1)
+func (d *SprocketSpecDieMut) Image() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 1)
+	return v
 }
 
 // Lubricant has no place in v2.
-func (d *SprocketSpecDieMut) Lubricant() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sprocketSpecFields, 2)
+func (d *SprocketSpecDieMut) Lubricant() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketSpecFields, 2)
+	return v
 }
 
 // Gears are a list map, whose elements' ratio has no place in v2.
@@ -607,12 +643,16 @@ var sprocketStatusFields = diefields.Table{Of: (*SprocketStatus)(nil), Annotated
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
 }}
 
-func (d *SprocketStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &sprocketStatusFields, 0)
+func (d *SprocketStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &sprocketStatusFields, 0)
+	return v
 }
 
-func (d *SprocketStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &sprocketStatusFields, 0)
+func (d *SprocketStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sprocketStatusFields, 0)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

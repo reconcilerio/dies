@@ -168,9 +168,9 @@ func TestConditionHelpersOfAMutableDieReadItsWrites(t *testing.T) {
 // mutable die marks it.
 func TestConditionMarkOfAnImmutableDieMarksACopy(t *testing.T) {
 	type marked interface {
-		Status() diefields.Value[diemetav1.ConditionStatus]
-		Reason() diefields.Value[string]
-		Message() diefields.Value[string]
+		Status() *diemetav1.ConditionStatusValue
+		Reason() *diefields.StringValue
+		Message() *diefields.StringValue
 	}
 	tests := []struct {
 		name   string

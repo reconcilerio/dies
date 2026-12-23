@@ -117,24 +117,32 @@ var referenceFields = diefields.Table{Of: (*Reference)(nil), Annotated: &annotat
 }}
 
 // API version of the referent.
-func (d *ReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &referenceFields, 0)
+func (d *ReferenceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 0)
+	return v
 }
 
 // Kind of the referent.
-func (d *ReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &referenceFields, 1)
+func (d *ReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 1)
+	return v
 }
 
 // Namespace of the referent.
-func (d *ReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &referenceFields, 2)
+func (d *ReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 2)
+	return v
 }
 
 // Name of the referent.
 // Mutually exclusive with Selector.
-func (d *ReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &referenceFields, 3)
+func (d *ReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 3)
+	return v
 }
 
 // Selector of the referents.
@@ -144,24 +152,32 @@ func (d *ReferenceDie) Selector() *diemetav1.LabelSelectorDie {
 }
 
 // API version of the referent.
-func (d *ReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &referenceFields, 0)
+func (d *ReferenceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 0)
+	return v
 }
 
 // Kind of the referent.
-func (d *ReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &referenceFields, 1)
+func (d *ReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 1)
+	return v
 }
 
 // Namespace of the referent.
-func (d *ReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &referenceFields, 2)
+func (d *ReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 2)
+	return v
 }
 
 // Name of the referent.
 // Mutually exclusive with Selector.
-func (d *ReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &referenceFields, 3)
+func (d *ReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &referenceFields, 3)
+	return v
 }
 
 // Selector of the referents.

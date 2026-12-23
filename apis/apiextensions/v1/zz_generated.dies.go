@@ -122,13 +122,17 @@ var conversionRequestFields = diefields.Table{Of: (*ConversionRequest)(nil), Ann
 // otherwise identical (parallel requests, etc).
 // The UID is meant to track the round trip (request/response) between the Kubernetes API server and the webhook, not the user request.
 // It is suitable for correlating log entries between the webhook and apiserver, for either auditing or debugging.
-func (d *ConversionRequestDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf[types.UID](d, &conversionRequestFields, 0)
+func (d *ConversionRequestDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &conversionRequestFields, 0)
+	return v
 }
 
 // desiredAPIVersion is the version to convert given objects to. e.g. "myapi.example.com/v1"
-func (d *ConversionRequestDie) DesiredAPIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &conversionRequestFields, 1)
+func (d *ConversionRequestDie) DesiredAPIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &conversionRequestFields, 1)
+	return v
 }
 
 // objects is the list of custom resource objects to be converted.
@@ -140,13 +144,17 @@ func (d *ConversionRequestDie) Objects() *RawExtensionItems {
 // otherwise identical (parallel requests, etc).
 // The UID is meant to track the round trip (request/response) between the Kubernetes API server and the webhook, not the user request.
 // It is suitable for correlating log entries between the webhook and apiserver, for either auditing or debugging.
-func (d *ConversionRequestDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf[types.UID](d, &conversionRequestFields, 0)
+func (d *ConversionRequestDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conversionRequestFields, 0)
+	return v
 }
 
 // desiredAPIVersion is the version to convert given objects to. e.g. "myapi.example.com/v1"
-func (d *ConversionRequestDieMut) DesiredAPIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &conversionRequestFields, 1)
+func (d *ConversionRequestDieMut) DesiredAPIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conversionRequestFields, 1)
+	return v
 }
 
 // objects is the list of custom resource objects to be converted.
@@ -243,8 +251,10 @@ var conversionResponseFields = diefields.Table{Of: (*ConversionResponse)(nil), A
 
 // uid is an identifier for the individual request/response.
 // This should be copied over from the corresponding `request.uid`.
-func (d *ConversionResponseDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf[types.UID](d, &conversionResponseFields, 0)
+func (d *ConversionResponseDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &conversionResponseFields, 0)
+	return v
 }
 
 // convertedObjects is the list of converted version of `request.objects` if the `result` is successful, otherwise empty.
@@ -266,8 +276,10 @@ func (d *ConversionResponseDie) Result() *diemetav1.StatusDie {
 
 // uid is an identifier for the individual request/response.
 // This should be copied over from the corresponding `request.uid`.
-func (d *ConversionResponseDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf[types.UID](d, &conversionResponseFields, 0)
+func (d *ConversionResponseDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conversionResponseFields, 0)
+	return v
 }
 
 // convertedObjects is the list of converted version of `request.objects` if the `result` is successful, otherwise empty.
@@ -388,16 +400,20 @@ var conversionReviewFields = diefields.Table{Of: (*ConversionReview)(nil), Annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ConversionReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &conversionReviewFields, 0)
+func (d *ConversionReviewDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &conversionReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ConversionReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &conversionReviewFields, 1)
+func (d *ConversionReviewDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &conversionReviewFields, 1)
+	return v
 }
 
 // request describes the attributes for the conversion request.
@@ -415,16 +431,20 @@ func (d *ConversionReviewDie) Response() *ConversionResponseDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ConversionReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &conversionReviewFields, 0)
+func (d *ConversionReviewDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conversionReviewFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ConversionReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &conversionReviewFields, 1)
+func (d *ConversionReviewDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conversionReviewFields, 1)
+	return v
 }
 
 // request describes the attributes for the conversion request.
@@ -534,75 +554,99 @@ var customResourceColumnDefinitionFields = diefields.Table{Of: (*CustomResourceC
 }}
 
 // name is a human readable name for the column.
-func (d *CustomResourceColumnDefinitionDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceColumnDefinitionFields, 0)
+func (d *CustomResourceColumnDefinitionDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 0)
+	return v
 }
 
 // type is an OpenAPI type definition for this column.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
-func (d *CustomResourceColumnDefinitionDie) Type() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceColumnDefinitionFields, 1)
+func (d *CustomResourceColumnDefinitionDie) Type() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 1)
+	return v
 }
 
 // format is an optional OpenAPI type definition for this column. The 'name' format is applied
 // to the primary identifier column to assist in clients identifying column is the resource name.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
-func (d *CustomResourceColumnDefinitionDie) Format() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceColumnDefinitionFields, 2)
+func (d *CustomResourceColumnDefinitionDie) Format() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 2)
+	return v
 }
 
 // description is a human readable description of this column.
-func (d *CustomResourceColumnDefinitionDie) Description() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceColumnDefinitionFields, 3)
+func (d *CustomResourceColumnDefinitionDie) Description() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 3)
+	return v
 }
 
 // priority is an integer defining the relative importance of this column compared to others. Lower
 // numbers are considered higher priority. Columns that may be omitted in limited space scenarios
 // should be given a priority greater than 0.
-func (d *CustomResourceColumnDefinitionDie) Priority() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &customResourceColumnDefinitionFields, 4)
+func (d *CustomResourceColumnDefinitionDie) Priority() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 4)
+	return v
 }
 
 // jsonPath is a simple JSON path (i.e. with array notation) which is evaluated against
 // each custom resource to produce the value for this column.
-func (d *CustomResourceColumnDefinitionDie) JSONPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceColumnDefinitionFields, 5)
+func (d *CustomResourceColumnDefinitionDie) JSONPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 5)
+	return v
 }
 
 // name is a human readable name for the column.
-func (d *CustomResourceColumnDefinitionDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceColumnDefinitionFields, 0)
+func (d *CustomResourceColumnDefinitionDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 0)
+	return v
 }
 
 // type is an OpenAPI type definition for this column.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
-func (d *CustomResourceColumnDefinitionDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceColumnDefinitionFields, 1)
+func (d *CustomResourceColumnDefinitionDieMut) Type() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 1)
+	return v
 }
 
 // format is an optional OpenAPI type definition for this column. The 'name' format is applied
 // to the primary identifier column to assist in clients identifying column is the resource name.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
-func (d *CustomResourceColumnDefinitionDieMut) Format() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceColumnDefinitionFields, 2)
+func (d *CustomResourceColumnDefinitionDieMut) Format() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 2)
+	return v
 }
 
 // description is a human readable description of this column.
-func (d *CustomResourceColumnDefinitionDieMut) Description() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceColumnDefinitionFields, 3)
+func (d *CustomResourceColumnDefinitionDieMut) Description() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 3)
+	return v
 }
 
 // priority is an integer defining the relative importance of this column compared to others. Lower
 // numbers are considered higher priority. Columns that may be omitted in limited space scenarios
 // should be given a priority greater than 0.
-func (d *CustomResourceColumnDefinitionDieMut) Priority() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &customResourceColumnDefinitionFields, 4)
+func (d *CustomResourceColumnDefinitionDieMut) Priority() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 4)
+	return v
 }
 
 // jsonPath is a simple JSON path (i.e. with array notation) which is evaluated against
 // each custom resource to produce the value for this column.
-func (d *CustomResourceColumnDefinitionDieMut) JSONPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceColumnDefinitionFields, 5)
+func (d *CustomResourceColumnDefinitionDieMut) JSONPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceColumnDefinitionFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -699,8 +743,10 @@ var customResourceConversionFields = diefields.Table{Of: (*CustomResourceConvers
 //   - `"None"`: The converter only change the apiVersion and would not touch any other field in the custom resource.
 //   - `"Webhook"`: API Server will call to an external webhook to do the conversion. Additional information
 //     is needed for this option. This requires spec.preserveUnknownFields to be false, and spec.conversion.webhook to be set.
-func (d *CustomResourceConversionDie) Strategy() diefields.Value[ConversionStrategyType] {
-	return diefields.ValueOf[ConversionStrategyType](d, &customResourceConversionFields, 0)
+func (d *CustomResourceConversionDie) Strategy() *ConversionStrategyTypeValue {
+	v := new(ConversionStrategyTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceConversionFields, 0)
+	return v
 }
 
 // webhook describes how to call the conversion webhook. Required when `strategy` is set to `"Webhook"`.
@@ -712,8 +758,10 @@ func (d *CustomResourceConversionDie) Webhook() *WebhookConversionDie {
 //   - `"None"`: The converter only change the apiVersion and would not touch any other field in the custom resource.
 //   - `"Webhook"`: API Server will call to an external webhook to do the conversion. Additional information
 //     is needed for this option. This requires spec.preserveUnknownFields to be false, and spec.conversion.webhook to be set.
-func (d *CustomResourceConversionDieMut) Strategy() diefields.ValueMut[ConversionStrategyType] {
-	return diefields.ValueMutOf[ConversionStrategyType](d, &customResourceConversionFields, 0)
+func (d *CustomResourceConversionDieMut) Strategy() *ConversionStrategyTypeValueMut {
+	v := new(ConversionStrategyTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceConversionFields, 0)
+	return v
 }
 
 // webhook describes how to call the conversion webhook. Required when `strategy` is set to `"Webhook"`.
@@ -1000,16 +1048,20 @@ var customResourceDefinitionFields = diefields.Table{Of: (*CustomResourceDefinit
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CustomResourceDefinitionDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceDefinitionFields, 0)
+func (d *CustomResourceDefinitionDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CustomResourceDefinitionDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceDefinitionFields, 1)
+func (d *CustomResourceDefinitionDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionFields, 1)
+	return v
 }
 
 // Standard object's metadata
@@ -1033,16 +1085,20 @@ func (d *CustomResourceDefinitionDie) Status() *CustomResourceDefinitionStatusDi
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CustomResourceDefinitionDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceDefinitionFields, 0)
+func (d *CustomResourceDefinitionDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CustomResourceDefinitionDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceDefinitionFields, 1)
+func (d *CustomResourceDefinitionDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionFields, 1)
+	return v
 }
 
 // Standard object's metadata
@@ -1160,69 +1216,93 @@ var customResourceDefinitionConditionFields = diefields.Table{Of: (*CustomResour
 }}
 
 // type is the type of the condition. Types include Established, NamesAccepted and Terminating.
-func (d *CustomResourceDefinitionConditionDie) Type() diefields.Value[CustomResourceDefinitionConditionType] {
-	return diefields.ValueOf[CustomResourceDefinitionConditionType](d, &customResourceDefinitionConditionFields, 0)
+func (d *CustomResourceDefinitionConditionDie) Type() *CustomResourceDefinitionConditionTypeValue {
+	v := new(CustomResourceDefinitionConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Can be True, False, Unknown.
-func (d *CustomResourceDefinitionConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &customResourceDefinitionConditionFields, 1)
+func (d *CustomResourceDefinitionConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime last time the condition transitioned from one status to another.
-func (d *CustomResourceDefinitionConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &customResourceDefinitionConditionFields, 2)
+func (d *CustomResourceDefinitionConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 2)
+	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *CustomResourceDefinitionConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceDefinitionConditionFields, 3)
+func (d *CustomResourceDefinitionConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *CustomResourceDefinitionConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceDefinitionConditionFields, 4)
+func (d *CustomResourceDefinitionConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 4)
+	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
-func (d *CustomResourceDefinitionConditionDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &customResourceDefinitionConditionFields, 5)
+func (d *CustomResourceDefinitionConditionDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 5)
+	return v
 }
 
 // type is the type of the condition. Types include Established, NamesAccepted and Terminating.
-func (d *CustomResourceDefinitionConditionDieMut) Type() diefields.ValueMut[CustomResourceDefinitionConditionType] {
-	return diefields.ValueMutOf[CustomResourceDefinitionConditionType](d, &customResourceDefinitionConditionFields, 0)
+func (d *CustomResourceDefinitionConditionDieMut) Type() *CustomResourceDefinitionConditionTypeValueMut {
+	v := new(CustomResourceDefinitionConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition.
 // Can be True, False, Unknown.
-func (d *CustomResourceDefinitionConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &customResourceDefinitionConditionFields, 1)
+func (d *CustomResourceDefinitionConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime last time the condition transitioned from one status to another.
-func (d *CustomResourceDefinitionConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &customResourceDefinitionConditionFields, 2)
+func (d *CustomResourceDefinitionConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 2)
+	return v
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
-func (d *CustomResourceDefinitionConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceDefinitionConditionFields, 3)
+func (d *CustomResourceDefinitionConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 3)
+	return v
 }
 
 // message is a human-readable message indicating details about last transition.
-func (d *CustomResourceDefinitionConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceDefinitionConditionFields, 4)
+func (d *CustomResourceDefinitionConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 4)
+	return v
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
-func (d *CustomResourceDefinitionConditionDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &customResourceDefinitionConditionFields, 5)
+func (d *CustomResourceDefinitionConditionDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionConditionFields, 5)
+	return v
 }
 
 // CustomResourceDefinitionList is a list of CustomResourceDefinition objects.
@@ -1347,13 +1427,17 @@ var customResourceDefinitionNamesFields = diefields.Table{Of: (*CustomResourceDe
 // The custom resources are served under `/apis/<group>/<version>/.../<plural>`.
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
 // Must be all lowercase.
-func (d *CustomResourceDefinitionNamesDie) Plural() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceDefinitionNamesFields, 0)
+func (d *CustomResourceDefinitionNamesDie) Plural() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 0)
+	return v
 }
 
 // singular is the singular name of the resource. It must be all lowercase. Defaults to lowercased `kind`.
-func (d *CustomResourceDefinitionNamesDie) Singular() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceDefinitionNamesFields, 1)
+func (d *CustomResourceDefinitionNamesDie) Singular() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 1)
+	return v
 }
 
 // shortNames are short names for the resource, exposed in API discovery documents,
@@ -1365,13 +1449,17 @@ func (d *CustomResourceDefinitionNamesDie) ShortNames() *diefields.StringItems {
 
 // kind is the serialized kind of the resource. It is normally CamelCase and singular.
 // Custom resource instances will use this value as the `kind` attribute in API calls.
-func (d *CustomResourceDefinitionNamesDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceDefinitionNamesFields, 3)
+func (d *CustomResourceDefinitionNamesDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 3)
+	return v
 }
 
 // listKind is the serialized kind of the list for this resource. Defaults to "`kind`List".
-func (d *CustomResourceDefinitionNamesDie) ListKind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceDefinitionNamesFields, 4)
+func (d *CustomResourceDefinitionNamesDie) ListKind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 4)
+	return v
 }
 
 // categories is a list of grouped resources this custom resource belongs to (e.g. 'all').
@@ -1385,13 +1473,17 @@ func (d *CustomResourceDefinitionNamesDie) Categories() *diefields.StringItems {
 // The custom resources are served under `/apis/<group>/<version>/.../<plural>`.
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
 // Must be all lowercase.
-func (d *CustomResourceDefinitionNamesDieMut) Plural() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceDefinitionNamesFields, 0)
+func (d *CustomResourceDefinitionNamesDieMut) Plural() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 0)
+	return v
 }
 
 // singular is the singular name of the resource. It must be all lowercase. Defaults to lowercased `kind`.
-func (d *CustomResourceDefinitionNamesDieMut) Singular() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceDefinitionNamesFields, 1)
+func (d *CustomResourceDefinitionNamesDieMut) Singular() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 1)
+	return v
 }
 
 // shortNames are short names for the resource, exposed in API discovery documents,
@@ -1403,13 +1495,17 @@ func (d *CustomResourceDefinitionNamesDieMut) ShortNames() *diefields.StringItem
 
 // kind is the serialized kind of the resource. It is normally CamelCase and singular.
 // Custom resource instances will use this value as the `kind` attribute in API calls.
-func (d *CustomResourceDefinitionNamesDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceDefinitionNamesFields, 3)
+func (d *CustomResourceDefinitionNamesDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 3)
+	return v
 }
 
 // listKind is the serialized kind of the list for this resource. Defaults to "`kind`List".
-func (d *CustomResourceDefinitionNamesDieMut) ListKind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceDefinitionNamesFields, 4)
+func (d *CustomResourceDefinitionNamesDieMut) ListKind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionNamesFields, 4)
+	return v
 }
 
 // categories is a list of grouped resources this custom resource belongs to (e.g. 'all').
@@ -1516,8 +1612,10 @@ var customResourceDefinitionSpecFields = diefields.Table{Of: (*CustomResourceDef
 // group is the API group of the defined custom resource.
 // The custom resources are served under `/apis/<group>/...`.
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
-func (d *CustomResourceDefinitionSpecDie) Group() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceDefinitionSpecFields, 0)
+func (d *CustomResourceDefinitionSpecDie) Group() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 0)
+	return v
 }
 
 // names specify the resource and kind names for the custom resource.
@@ -1527,8 +1625,10 @@ func (d *CustomResourceDefinitionSpecDie) Names() *CustomResourceDefinitionNames
 
 // scope indicates whether the defined custom resource is cluster- or namespace-scoped.
 // Allowed values are `Cluster` and `Namespaced`.
-func (d *CustomResourceDefinitionSpecDie) Scope() diefields.Value[ResourceScope] {
-	return diefields.ValueOf[ResourceScope](d, &customResourceDefinitionSpecFields, 2)
+func (d *CustomResourceDefinitionSpecDie) Scope() *ResourceScopeValue {
+	v := new(ResourceScopeValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 2)
+	return v
 }
 
 // versions is the list of all API versions of the defined custom resource.
@@ -1553,15 +1653,19 @@ func (d *CustomResourceDefinitionSpecDie) Conversion() *CustomResourceConversion
 // apiVersion, kind, metadata and known fields inside metadata are always preserved.
 // This field is deprecated in favor of setting `x-preserve-unknown-fields` to true in `spec.versions[*].schema.openAPIV3Schema`.
 // See https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#field-pruning for details.
-func (d *CustomResourceDefinitionSpecDie) PreserveUnknownFields() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &customResourceDefinitionSpecFields, 5)
+func (d *CustomResourceDefinitionSpecDie) PreserveUnknownFields() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 5)
+	return v
 }
 
 // group is the API group of the defined custom resource.
 // The custom resources are served under `/apis/<group>/...`.
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
-func (d *CustomResourceDefinitionSpecDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceDefinitionSpecFields, 0)
+func (d *CustomResourceDefinitionSpecDieMut) Group() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 0)
+	return v
 }
 
 // names specify the resource and kind names for the custom resource.
@@ -1571,8 +1675,10 @@ func (d *CustomResourceDefinitionSpecDieMut) Names() *CustomResourceDefinitionNa
 
 // scope indicates whether the defined custom resource is cluster- or namespace-scoped.
 // Allowed values are `Cluster` and `Namespaced`.
-func (d *CustomResourceDefinitionSpecDieMut) Scope() diefields.ValueMut[ResourceScope] {
-	return diefields.ValueMutOf[ResourceScope](d, &customResourceDefinitionSpecFields, 2)
+func (d *CustomResourceDefinitionSpecDieMut) Scope() *ResourceScopeValueMut {
+	v := new(ResourceScopeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 2)
+	return v
 }
 
 // versions is the list of all API versions of the defined custom resource.
@@ -1597,8 +1703,10 @@ func (d *CustomResourceDefinitionSpecDieMut) Conversion() *CustomResourceConvers
 // apiVersion, kind, metadata and known fields inside metadata are always preserved.
 // This field is deprecated in favor of setting `x-preserve-unknown-fields` to true in `spec.versions[*].schema.openAPIV3Schema`.
 // See https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#field-pruning for details.
-func (d *CustomResourceDefinitionSpecDieMut) PreserveUnknownFields() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &customResourceDefinitionSpecFields, 5)
+func (d *CustomResourceDefinitionSpecDieMut) PreserveUnknownFields() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionSpecFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1717,8 +1825,10 @@ func (d *CustomResourceDefinitionStatusDie) StoredVersions() *diefields.StringIt
 }
 
 // The generation observed by the CRD controller.
-func (d *CustomResourceDefinitionStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &customResourceDefinitionStatusFields, 3)
+func (d *CustomResourceDefinitionStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionStatusFields, 3)
+	return v
 }
 
 // conditions indicate state for particular aspects of a CustomResourceDefinition
@@ -1743,8 +1853,10 @@ func (d *CustomResourceDefinitionStatusDieMut) StoredVersions() *diefields.Strin
 }
 
 // The generation observed by the CRD controller.
-func (d *CustomResourceDefinitionStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &customResourceDefinitionStatusFields, 3)
+func (d *CustomResourceDefinitionStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionStatusFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1848,34 +1960,44 @@ var customResourceDefinitionVersionFields = diefields.Table{Of: (*CustomResource
 
 // name is the version name, e.g. “v1”, “v2beta1”, etc.
 // The custom resources are served under this version at `/apis/<group>/<version>/...` if `served` is true.
-func (d *CustomResourceDefinitionVersionDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceDefinitionVersionFields, 0)
+func (d *CustomResourceDefinitionVersionDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 0)
+	return v
 }
 
 // served is a flag enabling/disabling this version from being served via REST APIs
-func (d *CustomResourceDefinitionVersionDie) Served() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &customResourceDefinitionVersionFields, 1)
+func (d *CustomResourceDefinitionVersionDie) Served() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 1)
+	return v
 }
 
 // storage indicates this version should be used when persisting custom resources to storage.
 // There must be exactly one version with storage=true.
-func (d *CustomResourceDefinitionVersionDie) Storage() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &customResourceDefinitionVersionFields, 2)
+func (d *CustomResourceDefinitionVersionDie) Storage() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 2)
+	return v
 }
 
 // deprecated indicates this version of the custom resource API is deprecated.
 // When set to true, API requests to this version receive a warning header in the server response.
 // Defaults to false.
-func (d *CustomResourceDefinitionVersionDie) Deprecated() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &customResourceDefinitionVersionFields, 3)
+func (d *CustomResourceDefinitionVersionDie) Deprecated() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 3)
+	return v
 }
 
 // deprecationWarning overrides the default warning returned to API clients.
 // May only be set when `deprecated` is true.
 // The default warning indicates this version is deprecated and recommends use
 // of the newest served version of equal or greater stability, if one exists.
-func (d *CustomResourceDefinitionVersionDie) DeprecationWarning() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &customResourceDefinitionVersionFields, 4)
+func (d *CustomResourceDefinitionVersionDie) DeprecationWarning() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 4)
+	return v
 }
 
 // schema describes the schema used for validation, pruning, and defaulting of this version of the custom resource.
@@ -1904,34 +2026,44 @@ func (d *CustomResourceDefinitionVersionDie) SelectableFields() *SelectableField
 
 // name is the version name, e.g. “v1”, “v2beta1”, etc.
 // The custom resources are served under this version at `/apis/<group>/<version>/...` if `served` is true.
-func (d *CustomResourceDefinitionVersionDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceDefinitionVersionFields, 0)
+func (d *CustomResourceDefinitionVersionDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 0)
+	return v
 }
 
 // served is a flag enabling/disabling this version from being served via REST APIs
-func (d *CustomResourceDefinitionVersionDieMut) Served() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &customResourceDefinitionVersionFields, 1)
+func (d *CustomResourceDefinitionVersionDieMut) Served() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 1)
+	return v
 }
 
 // storage indicates this version should be used when persisting custom resources to storage.
 // There must be exactly one version with storage=true.
-func (d *CustomResourceDefinitionVersionDieMut) Storage() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &customResourceDefinitionVersionFields, 2)
+func (d *CustomResourceDefinitionVersionDieMut) Storage() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 2)
+	return v
 }
 
 // deprecated indicates this version of the custom resource API is deprecated.
 // When set to true, API requests to this version receive a warning header in the server response.
 // Defaults to false.
-func (d *CustomResourceDefinitionVersionDieMut) Deprecated() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &customResourceDefinitionVersionFields, 3)
+func (d *CustomResourceDefinitionVersionDieMut) Deprecated() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 3)
+	return v
 }
 
 // deprecationWarning overrides the default warning returned to API clients.
 // May only be set when `deprecated` is true.
 // The default warning indicates this version is deprecated and recommends use
 // of the newest served version of equal or greater stability, if one exists.
-func (d *CustomResourceDefinitionVersionDieMut) DeprecationWarning() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &customResourceDefinitionVersionFields, 4)
+func (d *CustomResourceDefinitionVersionDieMut) DeprecationWarning() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceDefinitionVersionFields, 4)
+	return v
 }
 
 // schema describes the schema used for validation, pruning, and defaulting of this version of the custom resource.
@@ -2055,8 +2187,10 @@ var customResourceSubresourceScaleFields = diefields.Table{Of: (*CustomResourceS
 // Only JSON paths without the array notation are allowed.
 // Must be a JSON Path under `.spec`.
 // If there is no value under the given path in the custom resource, the `/scale` subresource will return an error on GET.
-func (d *CustomResourceSubresourceScaleDie) SpecReplicasPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceSubresourceScaleFields, 0)
+func (d *CustomResourceSubresourceScaleDie) SpecReplicasPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 0)
+	return v
 }
 
 // statusReplicasPath defines the JSON path inside of a custom resource that corresponds to Scale `status.replicas`.
@@ -2064,8 +2198,10 @@ func (d *CustomResourceSubresourceScaleDie) SpecReplicasPath() diefields.Value[s
 // Must be a JSON Path under `.status`.
 // If there is no value under the given path in the custom resource, the `status.replicas` value in the `/scale` subresource
 // will default to 0.
-func (d *CustomResourceSubresourceScaleDie) StatusReplicasPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &customResourceSubresourceScaleFields, 1)
+func (d *CustomResourceSubresourceScaleDie) StatusReplicasPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 1)
+	return v
 }
 
 // labelSelectorPath defines the JSON path inside of a custom resource that corresponds to Scale `status.selector`.
@@ -2077,16 +2213,20 @@ func (d *CustomResourceSubresourceScaleDie) StatusReplicasPath() diefields.Value
 // More info: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definitions#scale-subresource
 // If there is no value under the given path in the custom resource, the `status.selector` value in the `/scale`
 // subresource will default to the empty string.
-func (d *CustomResourceSubresourceScaleDie) LabelSelectorPath() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &customResourceSubresourceScaleFields, 2)
+func (d *CustomResourceSubresourceScaleDie) LabelSelectorPath() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 2)
+	return v
 }
 
 // specReplicasPath defines the JSON path inside of a custom resource that corresponds to Scale `spec.replicas`.
 // Only JSON paths without the array notation are allowed.
 // Must be a JSON Path under `.spec`.
 // If there is no value under the given path in the custom resource, the `/scale` subresource will return an error on GET.
-func (d *CustomResourceSubresourceScaleDieMut) SpecReplicasPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceSubresourceScaleFields, 0)
+func (d *CustomResourceSubresourceScaleDieMut) SpecReplicasPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 0)
+	return v
 }
 
 // statusReplicasPath defines the JSON path inside of a custom resource that corresponds to Scale `status.replicas`.
@@ -2094,8 +2234,10 @@ func (d *CustomResourceSubresourceScaleDieMut) SpecReplicasPath() diefields.Valu
 // Must be a JSON Path under `.status`.
 // If there is no value under the given path in the custom resource, the `status.replicas` value in the `/scale` subresource
 // will default to 0.
-func (d *CustomResourceSubresourceScaleDieMut) StatusReplicasPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &customResourceSubresourceScaleFields, 1)
+func (d *CustomResourceSubresourceScaleDieMut) StatusReplicasPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 1)
+	return v
 }
 
 // labelSelectorPath defines the JSON path inside of a custom resource that corresponds to Scale `status.selector`.
@@ -2107,8 +2249,10 @@ func (d *CustomResourceSubresourceScaleDieMut) StatusReplicasPath() diefields.Va
 // More info: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definitions#scale-subresource
 // If there is no value under the given path in the custom resource, the `status.selector` value in the `/scale`
 // subresource will default to the empty string.
-func (d *CustomResourceSubresourceScaleDieMut) LabelSelectorPath() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &customResourceSubresourceScaleFields, 2)
+func (d *CustomResourceSubresourceScaleDieMut) LabelSelectorPath() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &customResourceSubresourceScaleFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2509,20 +2653,28 @@ var externalDocumentationFields = diefields.Table{Of: (*ExternalDocumentation)(n
 	{Wire: "url", Type: (*string)(nil)},
 }}
 
-func (d *ExternalDocumentationDie) Description() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &externalDocumentationFields, 0)
+func (d *ExternalDocumentationDie) Description() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &externalDocumentationFields, 0)
+	return v
 }
 
-func (d *ExternalDocumentationDie) URL() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &externalDocumentationFields, 1)
+func (d *ExternalDocumentationDie) URL() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &externalDocumentationFields, 1)
+	return v
 }
 
-func (d *ExternalDocumentationDieMut) Description() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &externalDocumentationFields, 0)
+func (d *ExternalDocumentationDieMut) Description() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &externalDocumentationFields, 0)
+	return v
 }
 
-func (d *ExternalDocumentationDieMut) URL() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &externalDocumentationFields, 1)
+func (d *ExternalDocumentationDieMut) URL() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &externalDocumentationFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2649,24 +2801,34 @@ var jSONSchemaPropsFields = diefields.Table{Of: (*JSONSchemaProps)(nil), Annotat
 	{Wire: "x-kubernetes-validations", Kind: diefields.KeyedBy, Type: (*ValidationRule)(nil), Die: (*ValidationRuleDie)(nil), DieMut: (*ValidationRuleDieMut)(nil)},
 }}
 
-func (d *JSONSchemaPropsDie) ID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 0)
+func (d *JSONSchemaPropsDie) ID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 0)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) Schema() diefields.Value[JSONSchemaURL] {
-	return diefields.ValueOf[JSONSchemaURL](d, &jSONSchemaPropsFields, 1)
+func (d *JSONSchemaPropsDie) Schema() *JSONSchemaURLValue {
+	v := new(JSONSchemaURLValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 1)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) Ref() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &jSONSchemaPropsFields, 2)
+func (d *JSONSchemaPropsDie) Ref() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 2)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) Description() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 3)
+func (d *JSONSchemaPropsDie) Description() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 3)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) Type() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 4)
+func (d *JSONSchemaPropsDie) Type() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 4)
+	return v
 }
 
 // format is an OpenAPI v3 format string. Unknown formats are ignored. The following formats are validated:
@@ -2695,83 +2857,117 @@ func (d *JSONSchemaPropsDie) Type() diefields.Value[string] {
 // - date: a date string like "2006-01-02" as defined by full-date in RFC3339
 // - duration: a duration string like "22 ns" as parsed by Golang time.ParseDuration or compatible with Scala duration format
 // - datetime: a date time string like "2014-12-15T19:30:20.000Z" as defined by date-time in RFC3339.
-func (d *JSONSchemaPropsDie) Format() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 5)
+func (d *JSONSchemaPropsDie) Format() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 5)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) Title() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 6)
+func (d *JSONSchemaPropsDie) Title() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 6)
+	return v
 }
 
 // default is a default value for undefined object fields.
 // Defaulting is a beta feature under the CustomResourceDefaulting feature gate.
 // Defaulting requires spec.preserveUnknownFields to be false.
-func (d *JSONSchemaPropsDie) Default() diefields.Optional[JSON] {
-	return diefields.OptionalOf[JSON](d, &jSONSchemaPropsFields, 7)
+func (d *JSONSchemaPropsDie) Default() *JSONOptional {
+	v := new(JSONOptional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 7)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) Maximum() diefields.Optional[float64] {
-	return diefields.OptionalOf[float64](d, &jSONSchemaPropsFields, 8)
+func (d *JSONSchemaPropsDie) Maximum() *Float64Optional {
+	v := new(Float64Optional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 8)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) ExclusiveMaximum() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 9)
+func (d *JSONSchemaPropsDie) ExclusiveMaximum() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 9)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) Minimum() diefields.Optional[float64] {
-	return diefields.OptionalOf[float64](d, &jSONSchemaPropsFields, 10)
+func (d *JSONSchemaPropsDie) Minimum() *Float64Optional {
+	v := new(Float64Optional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 10)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) ExclusiveMinimum() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 11)
+func (d *JSONSchemaPropsDie) ExclusiveMinimum() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 11)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) MaxLength() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 12)
+func (d *JSONSchemaPropsDie) MaxLength() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 12)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) MinLength() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 13)
+func (d *JSONSchemaPropsDie) MinLength() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 13)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) Pattern() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 14)
+func (d *JSONSchemaPropsDie) Pattern() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 14)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) MaxItems() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 15)
+func (d *JSONSchemaPropsDie) MaxItems() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 15)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) MinItems() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 16)
+func (d *JSONSchemaPropsDie) MinItems() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 16)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) UniqueItems() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 17)
+func (d *JSONSchemaPropsDie) UniqueItems() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 17)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) MultipleOf() diefields.Optional[float64] {
-	return diefields.OptionalOf[float64](d, &jSONSchemaPropsFields, 18)
+func (d *JSONSchemaPropsDie) MultipleOf() *Float64Optional {
+	v := new(Float64Optional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 18)
+	return v
 }
 
 func (d *JSONSchemaPropsDie) Enum() *JSONItems {
 	return &JSONItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 19)}
 }
 
-func (d *JSONSchemaPropsDie) MaxProperties() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 20)
+func (d *JSONSchemaPropsDie) MaxProperties() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 20)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) MinProperties() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 21)
+func (d *JSONSchemaPropsDie) MinProperties() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 21)
+	return v
 }
 
 func (d *JSONSchemaPropsDie) Required() *diefields.StringItems {
 	return &diefields.StringItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 22)}
 }
 
-func (d *JSONSchemaPropsDie) Items() diefields.Optional[JSONSchemaPropsOrArray] {
-	return diefields.OptionalOf[JSONSchemaPropsOrArray](d, &jSONSchemaPropsFields, 23)
+func (d *JSONSchemaPropsDie) Items() *JSONSchemaPropsOrArrayOptional {
+	v := new(JSONSchemaPropsOrArrayOptional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 23)
+	return v
 }
 
 func (d *JSONSchemaPropsDie) AllOf() *JSONSchemaPropsItems {
@@ -2790,40 +2986,54 @@ func (d *JSONSchemaPropsDie) Not() *JSONSchemaPropsDie {
 	return diefields.Child(d, &jSONSchemaPropsFields, 27).(*JSONSchemaPropsDie)
 }
 
-func (d *JSONSchemaPropsDie) Properties() diefields.Value[map[string]JSONSchemaProps] {
-	return diefields.ValueOf[map[string]JSONSchemaProps](d, &jSONSchemaPropsFields, 28)
+func (d *JSONSchemaPropsDie) Properties() *JSONSchemaPropsMapValue {
+	v := new(JSONSchemaPropsMapValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 28)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) AdditionalProperties() diefields.Optional[JSONSchemaPropsOrBool] {
-	return diefields.OptionalOf[JSONSchemaPropsOrBool](d, &jSONSchemaPropsFields, 29)
+func (d *JSONSchemaPropsDie) AdditionalProperties() *JSONSchemaPropsOrBoolOptional {
+	v := new(JSONSchemaPropsOrBoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 29)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) PatternProperties() diefields.Value[map[string]JSONSchemaProps] {
-	return diefields.ValueOf[map[string]JSONSchemaProps](d, &jSONSchemaPropsFields, 30)
+func (d *JSONSchemaPropsDie) PatternProperties() *JSONSchemaPropsMapValue {
+	v := new(JSONSchemaPropsMapValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 30)
+	return v
 }
 
 func (d *JSONSchemaPropsDie) Dependencies() *diefields.Map[string, JSONSchemaPropsOrStringArray] {
 	return diefields.MapOf[string, JSONSchemaPropsOrStringArray](d, &jSONSchemaPropsFields, 31)
 }
 
-func (d *JSONSchemaPropsDie) AdditionalItems() diefields.Optional[JSONSchemaPropsOrBool] {
-	return diefields.OptionalOf[JSONSchemaPropsOrBool](d, &jSONSchemaPropsFields, 32)
+func (d *JSONSchemaPropsDie) AdditionalItems() *JSONSchemaPropsOrBoolOptional {
+	v := new(JSONSchemaPropsOrBoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 32)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) Definitions() diefields.Value[JSONSchemaDefinitions] {
-	return diefields.ValueOf[JSONSchemaDefinitions](d, &jSONSchemaPropsFields, 33)
+func (d *JSONSchemaPropsDie) Definitions() *JSONSchemaDefinitionsValue {
+	v := new(JSONSchemaDefinitionsValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 33)
+	return v
 }
 
 func (d *JSONSchemaPropsDie) ExternalDocs() *ExternalDocumentationDie {
 	return diefields.Child(d, &jSONSchemaPropsFields, 34).(*ExternalDocumentationDie)
 }
 
-func (d *JSONSchemaPropsDie) Example() diefields.Optional[JSON] {
-	return diefields.OptionalOf[JSON](d, &jSONSchemaPropsFields, 35)
+func (d *JSONSchemaPropsDie) Example() *JSONOptional {
+	v := new(JSONOptional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 35)
+	return v
 }
 
-func (d *JSONSchemaPropsDie) Nullable() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 36)
+func (d *JSONSchemaPropsDie) Nullable() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 36)
+	return v
 }
 
 // x-kubernetes-preserve-unknown-fields stops the API server
@@ -2832,8 +3042,10 @@ func (d *JSONSchemaPropsDie) Nullable() diefields.Value[bool] {
 // but switches back to normal pruning behaviour if nested
 // properties or additionalProperties are specified in the schema.
 // This can either be true or undefined. False is forbidden.
-func (d *JSONSchemaPropsDie) XPreserveUnknownFields() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &jSONSchemaPropsFields, 37)
+func (d *JSONSchemaPropsDie) XPreserveUnknownFields() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 37)
+	return v
 }
 
 // x-kubernetes-embedded-resource defines that the value is an
@@ -2843,8 +3055,10 @@ func (d *JSONSchemaPropsDie) XPreserveUnknownFields() diefields.Optional[bool] {
 // are validated automatically. x-kubernetes-preserve-unknown-fields
 // is allowed to be true, but does not have to be if the object
 // is fully specified (up to kind, apiVersion, metadata).
-func (d *JSONSchemaPropsDie) XEmbeddedResource() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 38)
+func (d *JSONSchemaPropsDie) XEmbeddedResource() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 38)
+	return v
 }
 
 // x-kubernetes-int-or-string specifies that this value is
@@ -2861,8 +3075,10 @@ func (d *JSONSchemaPropsDie) XEmbeddedResource() diefields.Value[bool] {
 //   - type: integer
 //   - type: string
 //   - ... zero or more
-func (d *JSONSchemaPropsDie) XIntOrString() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 39)
+func (d *JSONSchemaPropsDie) XIntOrString() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 39)
+	return v
 }
 
 // x-kubernetes-list-map-keys annotates an array with the x-kubernetes-list-type `map` by specifying the keys used
@@ -2894,8 +3110,10 @@ func (d *JSONSchemaPropsDie) XListMapKeys() *diefields.StringItems {
 //     must only be used on a list with elements of type object.
 //
 // Defaults to atomic for arrays.
-func (d *JSONSchemaPropsDie) XListType() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &jSONSchemaPropsFields, 41)
+func (d *JSONSchemaPropsDie) XListType() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 41)
+	return v
 }
 
 // x-kubernetes-map-type annotates an object to further describe its topology.
@@ -2907,8 +3125,10 @@ func (d *JSONSchemaPropsDie) XListType() diefields.Optional[string] {
 //     the default behaviour for all maps.
 //  2. `atomic`: the list is treated as a single entity, like a scalar.
 //     Atomic maps will be entirely replaced when updated.
-func (d *JSONSchemaPropsDie) XMapType() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &jSONSchemaPropsFields, 42)
+func (d *JSONSchemaPropsDie) XMapType() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 42)
+	return v
 }
 
 // x-kubernetes-validations describes a list of validation rules written in the CEL expression language.
@@ -2916,24 +3136,34 @@ func (d *JSONSchemaPropsDie) XValidations() *ValidationRuleListMap {
 	return &ValidationRuleListMap{ListMapBase: diefields.ListMapOf(d, &jSONSchemaPropsFields, 43)}
 }
 
-func (d *JSONSchemaPropsDieMut) ID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 0)
+func (d *JSONSchemaPropsDieMut) ID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 0)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Schema() diefields.ValueMut[JSONSchemaURL] {
-	return diefields.ValueMutOf[JSONSchemaURL](d, &jSONSchemaPropsFields, 1)
+func (d *JSONSchemaPropsDieMut) Schema() *JSONSchemaURLValueMut {
+	v := new(JSONSchemaURLValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 1)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Ref() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &jSONSchemaPropsFields, 2)
+func (d *JSONSchemaPropsDieMut) Ref() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 2)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Description() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 3)
+func (d *JSONSchemaPropsDieMut) Description() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 3)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 4)
+func (d *JSONSchemaPropsDieMut) Type() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 4)
+	return v
 }
 
 // format is an OpenAPI v3 format string. Unknown formats are ignored. The following formats are validated:
@@ -2962,83 +3192,117 @@ func (d *JSONSchemaPropsDieMut) Type() diefields.ValueMut[string] {
 // - date: a date string like "2006-01-02" as defined by full-date in RFC3339
 // - duration: a duration string like "22 ns" as parsed by Golang time.ParseDuration or compatible with Scala duration format
 // - datetime: a date time string like "2014-12-15T19:30:20.000Z" as defined by date-time in RFC3339.
-func (d *JSONSchemaPropsDieMut) Format() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 5)
+func (d *JSONSchemaPropsDieMut) Format() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 5)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Title() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 6)
+func (d *JSONSchemaPropsDieMut) Title() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 6)
+	return v
 }
 
 // default is a default value for undefined object fields.
 // Defaulting is a beta feature under the CustomResourceDefaulting feature gate.
 // Defaulting requires spec.preserveUnknownFields to be false.
-func (d *JSONSchemaPropsDieMut) Default() diefields.OptionalMut[JSON] {
-	return diefields.OptionalMutOf[JSON](d, &jSONSchemaPropsFields, 7)
+func (d *JSONSchemaPropsDieMut) Default() *JSONOptionalMut {
+	v := new(JSONOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 7)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Maximum() diefields.OptionalMut[float64] {
-	return diefields.OptionalMutOf[float64](d, &jSONSchemaPropsFields, 8)
+func (d *JSONSchemaPropsDieMut) Maximum() *Float64OptionalMut {
+	v := new(Float64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 8)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) ExclusiveMaximum() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 9)
+func (d *JSONSchemaPropsDieMut) ExclusiveMaximum() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 9)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Minimum() diefields.OptionalMut[float64] {
-	return diefields.OptionalMutOf[float64](d, &jSONSchemaPropsFields, 10)
+func (d *JSONSchemaPropsDieMut) Minimum() *Float64OptionalMut {
+	v := new(Float64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 10)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) ExclusiveMinimum() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 11)
+func (d *JSONSchemaPropsDieMut) ExclusiveMinimum() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 11)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MaxLength() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 12)
+func (d *JSONSchemaPropsDieMut) MaxLength() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 12)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MinLength() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 13)
+func (d *JSONSchemaPropsDieMut) MinLength() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 13)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Pattern() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 14)
+func (d *JSONSchemaPropsDieMut) Pattern() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 14)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MaxItems() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 15)
+func (d *JSONSchemaPropsDieMut) MaxItems() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 15)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MinItems() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 16)
+func (d *JSONSchemaPropsDieMut) MinItems() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 16)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) UniqueItems() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 17)
+func (d *JSONSchemaPropsDieMut) UniqueItems() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 17)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MultipleOf() diefields.OptionalMut[float64] {
-	return diefields.OptionalMutOf[float64](d, &jSONSchemaPropsFields, 18)
+func (d *JSONSchemaPropsDieMut) MultipleOf() *Float64OptionalMut {
+	v := new(Float64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 18)
+	return v
 }
 
 func (d *JSONSchemaPropsDieMut) Enum() *JSONItemsMut {
 	return &JSONItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 19)}
 }
 
-func (d *JSONSchemaPropsDieMut) MaxProperties() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 20)
+func (d *JSONSchemaPropsDieMut) MaxProperties() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 20)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) MinProperties() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 21)
+func (d *JSONSchemaPropsDieMut) MinProperties() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 21)
+	return v
 }
 
 func (d *JSONSchemaPropsDieMut) Required() *diefields.StringItemsMut {
 	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 22)}
 }
 
-func (d *JSONSchemaPropsDieMut) Items() diefields.OptionalMut[JSONSchemaPropsOrArray] {
-	return diefields.OptionalMutOf[JSONSchemaPropsOrArray](d, &jSONSchemaPropsFields, 23)
+func (d *JSONSchemaPropsDieMut) Items() *JSONSchemaPropsOrArrayOptionalMut {
+	v := new(JSONSchemaPropsOrArrayOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 23)
+	return v
 }
 
 func (d *JSONSchemaPropsDieMut) AllOf() *JSONSchemaPropsItemsMut {
@@ -3057,40 +3321,54 @@ func (d *JSONSchemaPropsDieMut) Not() *JSONSchemaPropsDieMut {
 	return diefields.ChildMut(d, &jSONSchemaPropsFields, 27).(*JSONSchemaPropsDieMut)
 }
 
-func (d *JSONSchemaPropsDieMut) Properties() diefields.ValueMut[map[string]JSONSchemaProps] {
-	return diefields.ValueMutOf[map[string]JSONSchemaProps](d, &jSONSchemaPropsFields, 28)
+func (d *JSONSchemaPropsDieMut) Properties() *JSONSchemaPropsMapValueMut {
+	v := new(JSONSchemaPropsMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 28)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) AdditionalProperties() diefields.OptionalMut[JSONSchemaPropsOrBool] {
-	return diefields.OptionalMutOf[JSONSchemaPropsOrBool](d, &jSONSchemaPropsFields, 29)
+func (d *JSONSchemaPropsDieMut) AdditionalProperties() *JSONSchemaPropsOrBoolOptionalMut {
+	v := new(JSONSchemaPropsOrBoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 29)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) PatternProperties() diefields.ValueMut[map[string]JSONSchemaProps] {
-	return diefields.ValueMutOf[map[string]JSONSchemaProps](d, &jSONSchemaPropsFields, 30)
+func (d *JSONSchemaPropsDieMut) PatternProperties() *JSONSchemaPropsMapValueMut {
+	v := new(JSONSchemaPropsMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 30)
+	return v
 }
 
 func (d *JSONSchemaPropsDieMut) Dependencies() *diefields.MapMut[string, JSONSchemaPropsOrStringArray] {
 	return diefields.MapMutOf[string, JSONSchemaPropsOrStringArray](d, &jSONSchemaPropsFields, 31)
 }
 
-func (d *JSONSchemaPropsDieMut) AdditionalItems() diefields.OptionalMut[JSONSchemaPropsOrBool] {
-	return diefields.OptionalMutOf[JSONSchemaPropsOrBool](d, &jSONSchemaPropsFields, 32)
+func (d *JSONSchemaPropsDieMut) AdditionalItems() *JSONSchemaPropsOrBoolOptionalMut {
+	v := new(JSONSchemaPropsOrBoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 32)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Definitions() diefields.ValueMut[JSONSchemaDefinitions] {
-	return diefields.ValueMutOf[JSONSchemaDefinitions](d, &jSONSchemaPropsFields, 33)
+func (d *JSONSchemaPropsDieMut) Definitions() *JSONSchemaDefinitionsValueMut {
+	v := new(JSONSchemaDefinitionsValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 33)
+	return v
 }
 
 func (d *JSONSchemaPropsDieMut) ExternalDocs() *ExternalDocumentationDieMut {
 	return diefields.ChildMut(d, &jSONSchemaPropsFields, 34).(*ExternalDocumentationDieMut)
 }
 
-func (d *JSONSchemaPropsDieMut) Example() diefields.OptionalMut[JSON] {
-	return diefields.OptionalMutOf[JSON](d, &jSONSchemaPropsFields, 35)
+func (d *JSONSchemaPropsDieMut) Example() *JSONOptionalMut {
+	v := new(JSONOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 35)
+	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Nullable() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 36)
+func (d *JSONSchemaPropsDieMut) Nullable() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 36)
+	return v
 }
 
 // x-kubernetes-preserve-unknown-fields stops the API server
@@ -3099,8 +3377,10 @@ func (d *JSONSchemaPropsDieMut) Nullable() diefields.ValueMut[bool] {
 // but switches back to normal pruning behaviour if nested
 // properties or additionalProperties are specified in the schema.
 // This can either be true or undefined. False is forbidden.
-func (d *JSONSchemaPropsDieMut) XPreserveUnknownFields() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &jSONSchemaPropsFields, 37)
+func (d *JSONSchemaPropsDieMut) XPreserveUnknownFields() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 37)
+	return v
 }
 
 // x-kubernetes-embedded-resource defines that the value is an
@@ -3110,8 +3390,10 @@ func (d *JSONSchemaPropsDieMut) XPreserveUnknownFields() diefields.OptionalMut[b
 // are validated automatically. x-kubernetes-preserve-unknown-fields
 // is allowed to be true, but does not have to be if the object
 // is fully specified (up to kind, apiVersion, metadata).
-func (d *JSONSchemaPropsDieMut) XEmbeddedResource() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 38)
+func (d *JSONSchemaPropsDieMut) XEmbeddedResource() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 38)
+	return v
 }
 
 // x-kubernetes-int-or-string specifies that this value is
@@ -3128,8 +3410,10 @@ func (d *JSONSchemaPropsDieMut) XEmbeddedResource() diefields.ValueMut[bool] {
 //   - type: integer
 //   - type: string
 //   - ... zero or more
-func (d *JSONSchemaPropsDieMut) XIntOrString() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 39)
+func (d *JSONSchemaPropsDieMut) XIntOrString() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 39)
+	return v
 }
 
 // x-kubernetes-list-map-keys annotates an array with the x-kubernetes-list-type `map` by specifying the keys used
@@ -3161,8 +3445,10 @@ func (d *JSONSchemaPropsDieMut) XListMapKeys() *diefields.StringItemsMut {
 //     must only be used on a list with elements of type object.
 //
 // Defaults to atomic for arrays.
-func (d *JSONSchemaPropsDieMut) XListType() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &jSONSchemaPropsFields, 41)
+func (d *JSONSchemaPropsDieMut) XListType() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 41)
+	return v
 }
 
 // x-kubernetes-map-type annotates an object to further describe its topology.
@@ -3174,8 +3460,10 @@ func (d *JSONSchemaPropsDieMut) XListType() diefields.OptionalMut[string] {
 //     the default behaviour for all maps.
 //  2. `atomic`: the list is treated as a single entity, like a scalar.
 //     Atomic maps will be entirely replaced when updated.
-func (d *JSONSchemaPropsDieMut) XMapType() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &jSONSchemaPropsFields, 42)
+func (d *JSONSchemaPropsDieMut) XMapType() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONSchemaPropsFields, 42)
+	return v
 }
 
 // x-kubernetes-validations describes a list of validation rules written in the CEL expression language.
@@ -3272,8 +3560,10 @@ var selectableFieldFields = diefields.Table{Of: (*SelectableField)(nil), Annotat
 // If jsonPath refers to absent field in a resource, the jsonPath evaluates to an empty string.
 // Must not point to metdata fields.
 // Required.
-func (d *SelectableFieldDie) JSONPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &selectableFieldFields, 0)
+func (d *SelectableFieldDie) JSONPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &selectableFieldFields, 0)
+	return v
 }
 
 // jsonPath is a simple JSON path which is evaluated against each custom resource to produce a
@@ -3284,8 +3574,10 @@ func (d *SelectableFieldDie) JSONPath() diefields.Value[string] {
 // If jsonPath refers to absent field in a resource, the jsonPath evaluates to an empty string.
 // Must not point to metdata fields.
 // Required.
-func (d *SelectableFieldDieMut) JSONPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &selectableFieldFields, 0)
+func (d *SelectableFieldDieMut) JSONPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &selectableFieldFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3374,50 +3666,66 @@ var serviceReferenceFields = diefields.Table{Of: (*ServiceReference)(nil), Annot
 
 // namespace is the namespace of the service.
 // Required
-func (d *ServiceReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceReferenceFields, 0)
+func (d *ServiceReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 0)
+	return v
 }
 
 // name is the name of the service.
 // Required
-func (d *ServiceReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceReferenceFields, 1)
+func (d *ServiceReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 1)
+	return v
 }
 
 // path is an optional URL path at which the webhook will be contacted.
-func (d *ServiceReferenceDie) Path() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &serviceReferenceFields, 2)
+func (d *ServiceReferenceDie) Path() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 2)
+	return v
 }
 
 // port is an optional service port at which the webhook will be contacted.
 // `port` should be a valid port number (1-65535, inclusive).
 // Defaults to 443 for backward compatibility.
-func (d *ServiceReferenceDie) Port() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &serviceReferenceFields, 3)
+func (d *ServiceReferenceDie) Port() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 3)
+	return v
 }
 
 // namespace is the namespace of the service.
 // Required
-func (d *ServiceReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 0)
+func (d *ServiceReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 0)
+	return v
 }
 
 // name is the name of the service.
 // Required
-func (d *ServiceReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 1)
+func (d *ServiceReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 1)
+	return v
 }
 
 // path is an optional URL path at which the webhook will be contacted.
-func (d *ServiceReferenceDieMut) Path() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &serviceReferenceFields, 2)
+func (d *ServiceReferenceDieMut) Path() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 2)
+	return v
 }
 
 // port is an optional service port at which the webhook will be contacted.
 // `port` should be a valid port number (1-65535, inclusive).
 // Defaults to 443 for backward compatibility.
-func (d *ServiceReferenceDieMut) Port() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &serviceReferenceFields, 3)
+func (d *ServiceReferenceDieMut) Port() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3574,16 +3882,20 @@ var validationRuleFields = diefields.Table{Of: (*ValidationRule)(nil), Annotated
 // Transition rules by default are applied only on UPDATE requests and are
 // skipped if an old value could not be found. You can opt a transition
 // rule into unconditional evaluation by setting `optionalOldSelf` to true.
-func (d *ValidationRuleDie) Rule() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validationRuleFields, 0)
+func (d *ValidationRuleDie) Rule() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 0)
+	return v
 }
 
 // Message represents the message displayed when validation fails. The message is required if the Rule contains
 // line breaks. The message must not contain line breaks.
 // If unset, the message is "failed rule: {Rule}".
 // e.g. "must be a URL with the host matching spec.host"
-func (d *ValidationRuleDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validationRuleFields, 1)
+func (d *ValidationRuleDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 1)
+	return v
 }
 
 // MessageExpression declares a CEL expression that evaluates to the validation failure message that is returned when this rule fails.
@@ -3596,8 +3908,10 @@ func (d *ValidationRuleDie) Message() diefields.Value[string] {
 // messageExpression has access to all the same variables as the rule; the only difference is the return type.
 // Example:
 // "x must be less than max ("+string(self.max)+")"
-func (d *ValidationRuleDie) MessageExpression() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validationRuleFields, 2)
+func (d *ValidationRuleDie) MessageExpression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 2)
+	return v
 }
 
 // reason provides a machine-readable validation failure reason that is returned to the caller when a request fails this validation rule.
@@ -3605,8 +3919,10 @@ func (d *ValidationRuleDie) MessageExpression() diefields.Value[string] {
 // The currently supported reasons are: "FieldValueInvalid", "FieldValueForbidden", "FieldValueRequired", "FieldValueDuplicate".
 // If not set, default to use "FieldValueInvalid".
 // All future added reasons must be accepted by clients when reading this value and unknown reasons should be treated as FieldValueInvalid.
-func (d *ValidationRuleDie) Reason() diefields.Optional[FieldValueErrorReason] {
-	return diefields.OptionalOf[FieldValueErrorReason](d, &validationRuleFields, 3)
+func (d *ValidationRuleDie) Reason() *FieldValueErrorReasonOptional {
+	v := new(FieldValueErrorReasonOptional)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 3)
+	return v
 }
 
 // fieldPath represents the field path returned when the validation fails.
@@ -3618,8 +3934,10 @@ func (d *ValidationRuleDie) Reason() diefields.Optional[FieldValueErrorReason] {
 // Numeric index of array is not supported.
 // For field name which contains special characters, use `['specialName']` to refer the field name.
 // e.g. for attribute `foo.34$` appears in a list `testList`, the fieldPath could be set to `.testList['foo.34$']`
-func (d *ValidationRuleDie) FieldPath() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validationRuleFields, 4)
+func (d *ValidationRuleDie) FieldPath() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 4)
+	return v
 }
 
 // optionalOldSelf is used to opt a transition rule into evaluation
@@ -3635,8 +3953,10 @@ func (d *ValidationRuleDie) FieldPath() diefields.Value[string] {
 // https://pkg.go.dev/github.com/google/cel-go/cel#OptionalTypes
 //
 // May not be set unless `oldSelf` is used in `rule`.
-func (d *ValidationRuleDie) OptionalOldSelf() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &validationRuleFields, 5)
+func (d *ValidationRuleDie) OptionalOldSelf() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 5)
+	return v
 }
 
 // Rule represents the expression which will be evaluated by CEL.
@@ -3707,16 +4027,20 @@ func (d *ValidationRuleDie) OptionalOldSelf() diefields.Optional[bool] {
 // Transition rules by default are applied only on UPDATE requests and are
 // skipped if an old value could not be found. You can opt a transition
 // rule into unconditional evaluation by setting `optionalOldSelf` to true.
-func (d *ValidationRuleDieMut) Rule() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validationRuleFields, 0)
+func (d *ValidationRuleDieMut) Rule() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 0)
+	return v
 }
 
 // Message represents the message displayed when validation fails. The message is required if the Rule contains
 // line breaks. The message must not contain line breaks.
 // If unset, the message is "failed rule: {Rule}".
 // e.g. "must be a URL with the host matching spec.host"
-func (d *ValidationRuleDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validationRuleFields, 1)
+func (d *ValidationRuleDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 1)
+	return v
 }
 
 // MessageExpression declares a CEL expression that evaluates to the validation failure message that is returned when this rule fails.
@@ -3729,8 +4053,10 @@ func (d *ValidationRuleDieMut) Message() diefields.ValueMut[string] {
 // messageExpression has access to all the same variables as the rule; the only difference is the return type.
 // Example:
 // "x must be less than max ("+string(self.max)+")"
-func (d *ValidationRuleDieMut) MessageExpression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validationRuleFields, 2)
+func (d *ValidationRuleDieMut) MessageExpression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 2)
+	return v
 }
 
 // reason provides a machine-readable validation failure reason that is returned to the caller when a request fails this validation rule.
@@ -3738,8 +4064,10 @@ func (d *ValidationRuleDieMut) MessageExpression() diefields.ValueMut[string] {
 // The currently supported reasons are: "FieldValueInvalid", "FieldValueForbidden", "FieldValueRequired", "FieldValueDuplicate".
 // If not set, default to use "FieldValueInvalid".
 // All future added reasons must be accepted by clients when reading this value and unknown reasons should be treated as FieldValueInvalid.
-func (d *ValidationRuleDieMut) Reason() diefields.OptionalMut[FieldValueErrorReason] {
-	return diefields.OptionalMutOf[FieldValueErrorReason](d, &validationRuleFields, 3)
+func (d *ValidationRuleDieMut) Reason() *FieldValueErrorReasonOptionalMut {
+	v := new(FieldValueErrorReasonOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 3)
+	return v
 }
 
 // fieldPath represents the field path returned when the validation fails.
@@ -3751,8 +4079,10 @@ func (d *ValidationRuleDieMut) Reason() diefields.OptionalMut[FieldValueErrorRea
 // Numeric index of array is not supported.
 // For field name which contains special characters, use `['specialName']` to refer the field name.
 // e.g. for attribute `foo.34$` appears in a list `testList`, the fieldPath could be set to `.testList['foo.34$']`
-func (d *ValidationRuleDieMut) FieldPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validationRuleFields, 4)
+func (d *ValidationRuleDieMut) FieldPath() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 4)
+	return v
 }
 
 // optionalOldSelf is used to opt a transition rule into evaluation
@@ -3768,8 +4098,10 @@ func (d *ValidationRuleDieMut) FieldPath() diefields.ValueMut[string] {
 // https://pkg.go.dev/github.com/google/cel-go/cel#OptionalTypes
 //
 // May not be set unless `oldSelf` is used in `rule`.
-func (d *ValidationRuleDieMut) OptionalOldSelf() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &validationRuleFields, 5)
+func (d *ValidationRuleDieMut) OptionalOldSelf() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &validationRuleFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3884,8 +4216,10 @@ var webhookClientConfigFields = diefields.Table{Of: (*WebhookClientConfig)(nil),
 // Attempting to use a user or basic auth e.g. "user:password@" is not
 // allowed. Fragments ("#...") and query parameters ("?...") are not
 // allowed, either.
-func (d *WebhookClientConfigDie) URL() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &webhookClientConfigFields, 0)
+func (d *WebhookClientConfigDie) URL() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 0)
+	return v
 }
 
 // service is a reference to the service for this webhook. Either
@@ -3898,8 +4232,10 @@ func (d *WebhookClientConfigDie) Service() *ServiceReferenceDie {
 
 // caBundle is a PEM encoded CA bundle which will be used to validate the webhook's server certificate.
 // If unspecified, system trust roots on the apiserver are used.
-func (d *WebhookClientConfigDie) CABundle() diefields.Value[[]byte] {
-	return diefields.ValueOf[[]byte](d, &webhookClientConfigFields, 2)
+func (d *WebhookClientConfigDie) CABundle() *diefields.ByteSliceValue {
+	v := new(diefields.ByteSliceValue)
+	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 2)
+	return v
 }
 
 // url gives the location of the webhook, in standard URL form
@@ -3927,8 +4263,10 @@ func (d *WebhookClientConfigDie) CABundle() diefields.Value[[]byte] {
 // Attempting to use a user or basic auth e.g. "user:password@" is not
 // allowed. Fragments ("#...") and query parameters ("?...") are not
 // allowed, either.
-func (d *WebhookClientConfigDieMut) URL() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &webhookClientConfigFields, 0)
+func (d *WebhookClientConfigDieMut) URL() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 0)
+	return v
 }
 
 // service is a reference to the service for this webhook. Either
@@ -3941,8 +4279,10 @@ func (d *WebhookClientConfigDieMut) Service() *ServiceReferenceDieMut {
 
 // caBundle is a PEM encoded CA bundle which will be used to validate the webhook's server certificate.
 // If unspecified, system trust roots on the apiserver are used.
-func (d *WebhookClientConfigDieMut) CABundle() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf[[]byte](d, &webhookClientConfigFields, 2)
+func (d *WebhookClientConfigDieMut) CABundle() *diefields.ByteSliceValueMut {
+	v := new(diefields.ByteSliceValueMut)
+	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -4471,13 +4811,13 @@ func (l *JSONItems) Get() []JSON { return diefields.ListValue(&l.ListBase).([]JS
 func (l *JSONItems) Lookup() ([]JSON, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *JSONItems) At(i int) diefields.Value[JSON] {
-	return diefields.ElemValueAt[JSON](&l.ListBase, i)
+func (l *JSONItems) At(i int) *JSONValue {
+	return &JSONValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *JSONItems) All() iter.Seq2[int, diefields.Value[JSON]] {
-	return func(yield func(int, diefields.Value[JSON]) bool) {
+func (l *JSONItems) All() iter.Seq2[int, *JSONValue] {
+	return func(yield func(int, *JSONValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -4503,13 +4843,13 @@ func (l *JSONItemsMut) Get() []JSON { return diefields.ListValue(&l.ListBase).([
 func (l *JSONItemsMut) Lookup() ([]JSON, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *JSONItemsMut) At(i int) diefields.ValueMut[JSON] {
-	return diefields.ElemValueMutAt[JSON](&l.ListBase, i)
+func (l *JSONItemsMut) At(i int) *JSONValueMut {
+	return &JSONValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *JSONItemsMut) All() iter.Seq2[int, diefields.ValueMut[JSON]] {
-	return func(yield func(int, diefields.ValueMut[JSON]) bool) {
+func (l *JSONItemsMut) All() iter.Seq2[int, *JSONValueMut] {
+	return func(yield func(int, *JSONValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -4665,13 +5005,13 @@ func (l *RawExtensionItems) Get() []runtime.RawExtension {
 func (l *RawExtensionItems) Lookup() ([]runtime.RawExtension, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *RawExtensionItems) At(i int) diefields.Value[runtime.RawExtension] {
-	return diefields.ElemValueAt[runtime.RawExtension](&l.ListBase, i)
+func (l *RawExtensionItems) At(i int) *diefields.RawExtensionValue {
+	return &diefields.RawExtensionValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *RawExtensionItems) All() iter.Seq2[int, diefields.Value[runtime.RawExtension]] {
-	return func(yield func(int, diefields.Value[runtime.RawExtension]) bool) {
+func (l *RawExtensionItems) All() iter.Seq2[int, *diefields.RawExtensionValue] {
+	return func(yield func(int, *diefields.RawExtensionValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -4699,13 +5039,13 @@ func (l *RawExtensionItemsMut) Get() []runtime.RawExtension {
 func (l *RawExtensionItemsMut) Lookup() ([]runtime.RawExtension, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *RawExtensionItemsMut) At(i int) diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ElemValueMutAt[runtime.RawExtension](&l.ListBase, i)
+func (l *RawExtensionItemsMut) At(i int) *diefields.RawExtensionValueMut {
+	return &diefields.RawExtensionValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *RawExtensionItemsMut) All() iter.Seq2[int, diefields.ValueMut[runtime.RawExtension]] {
-	return func(yield func(int, diefields.ValueMut[runtime.RawExtension]) bool) {
+func (l *RawExtensionItemsMut) All() iter.Seq2[int, *diefields.RawExtensionValueMut] {
+	return func(yield func(int, *diefields.RawExtensionValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -4973,6 +5313,748 @@ func (l *ValidationRuleListMapMut) DieObserveEach(fn func(e *ValidationRuleDieMu
 		c.To(e, before, after)
 		fn(e, diebase.Change[*ValidationRuleDie]{Before: before, After: after})
 	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValue is the handle of a leaf of type ConditionStatus of an immutable die: see
+// [diefields.Value].
+type ConditionStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValue) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValue) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValue) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValueMut is the handle of a leaf of type ConditionStatus of a mutable die: see
+// [diefields.ValueMut].
+type ConditionStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValueMut) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValueMut) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
+	return &ConditionStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionStatusValueMut) Set(x ConditionStatus) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionStatusValueMut) Replace(src diebase.LocatedAs[ConditionStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConversionStrategyTypeValue is the handle of a leaf of type ConversionStrategyType of an immutable die: see
+// [diefields.Value].
+type ConversionStrategyTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConversionStrategyTypeValue) DieValue(*ConversionStrategyType) {}
+
+// Get returns a copy of the current value.
+func (v *ConversionStrategyTypeValue) Get() ConversionStrategyType {
+	return diefields.ReadValue(&v.ValueBase).(ConversionStrategyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConversionStrategyTypeValue) Lookup() (ConversionStrategyType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConversionStrategyTypeValueMut is the handle of a leaf of type ConversionStrategyType of a mutable die: see
+// [diefields.ValueMut].
+type ConversionStrategyTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConversionStrategyTypeValueMut) DieValue(*ConversionStrategyType) {}
+
+// Get returns a copy of the current value.
+func (v *ConversionStrategyTypeValueMut) Get() ConversionStrategyType {
+	return diefields.ReadValue(&v.ValueBase).(ConversionStrategyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConversionStrategyTypeValueMut) Lookup() (ConversionStrategyType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConversionStrategyTypeValueMut) DieReadOnly() *ConversionStrategyTypeValue {
+	return &ConversionStrategyTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConversionStrategyTypeValueMut) Set(x ConversionStrategyType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConversionStrategyTypeValueMut) Replace(src diebase.LocatedAs[ConversionStrategyType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CustomResourceDefinitionConditionTypeValue is the handle of a leaf of type CustomResourceDefinitionConditionType of an immutable die: see
+// [diefields.Value].
+type CustomResourceDefinitionConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CustomResourceDefinitionConditionTypeValue) DieValue(*CustomResourceDefinitionConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *CustomResourceDefinitionConditionTypeValue) Get() CustomResourceDefinitionConditionType {
+	return diefields.ReadValue(&v.ValueBase).(CustomResourceDefinitionConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CustomResourceDefinitionConditionTypeValue) Lookup() (CustomResourceDefinitionConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CustomResourceDefinitionConditionTypeValueMut is the handle of a leaf of type CustomResourceDefinitionConditionType of a mutable die: see
+// [diefields.ValueMut].
+type CustomResourceDefinitionConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CustomResourceDefinitionConditionTypeValueMut) DieValue(*CustomResourceDefinitionConditionType) {
+}
+
+// Get returns a copy of the current value.
+func (v *CustomResourceDefinitionConditionTypeValueMut) Get() CustomResourceDefinitionConditionType {
+	return diefields.ReadValue(&v.ValueBase).(CustomResourceDefinitionConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CustomResourceDefinitionConditionTypeValueMut) Lookup() (CustomResourceDefinitionConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *CustomResourceDefinitionConditionTypeValueMut) DieReadOnly() *CustomResourceDefinitionConditionTypeValue {
+	return &CustomResourceDefinitionConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *CustomResourceDefinitionConditionTypeValueMut) Set(x CustomResourceDefinitionConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *CustomResourceDefinitionConditionTypeValueMut) Replace(src diebase.LocatedAs[CustomResourceDefinitionConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FieldValueErrorReasonOptional is the handle of a pointer leaf of type FieldValueErrorReason of an immutable die: see
+// [diefields.Optional].
+type FieldValueErrorReasonOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FieldValueErrorReasonOptional) DieValue(**FieldValueErrorReason) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *FieldValueErrorReasonOptional) Get() (x FieldValueErrorReason) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *FieldValueErrorReasonOptional) Ptr() *FieldValueErrorReason {
+	return diefields.ReadValue(&v.ValueBase).(*FieldValueErrorReason)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FieldValueErrorReasonOptional) Lookup() (FieldValueErrorReason, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FieldValueErrorReasonOptionalMut is the handle of a pointer leaf of type FieldValueErrorReason of a mutable die: see
+// [diefields.OptionalMut].
+type FieldValueErrorReasonOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FieldValueErrorReasonOptionalMut) DieValue(**FieldValueErrorReason) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *FieldValueErrorReasonOptionalMut) Get() (x FieldValueErrorReason) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *FieldValueErrorReasonOptionalMut) Ptr() *FieldValueErrorReason {
+	return diefields.ReadValue(&v.ValueBase).(*FieldValueErrorReason)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FieldValueErrorReasonOptionalMut) Lookup() (FieldValueErrorReason, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FieldValueErrorReasonOptionalMut) DieReadOnly() *FieldValueErrorReasonOptional {
+	return &FieldValueErrorReasonOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FieldValueErrorReasonOptionalMut) Set(x FieldValueErrorReason) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FieldValueErrorReasonOptionalMut) Replace(src diebase.LocatedAs[*FieldValueErrorReason]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// Float64Optional is the handle of a pointer leaf of type float64 of an immutable die: see
+// [diefields.Optional].
+type Float64Optional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*Float64Optional) DieValue(**float64) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *Float64Optional) Get() (x float64) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *Float64Optional) Ptr() *float64 { return diefields.ReadValue(&v.ValueBase).(*float64) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *Float64Optional) Lookup() (float64, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// Float64OptionalMut is the handle of a pointer leaf of type float64 of a mutable die: see
+// [diefields.OptionalMut].
+type Float64OptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*Float64OptionalMut) DieValue(**float64) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *Float64OptionalMut) Get() (x float64) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *Float64OptionalMut) Ptr() *float64 { return diefields.ReadValue(&v.ValueBase).(*float64) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *Float64OptionalMut) Lookup() (float64, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *Float64OptionalMut) DieReadOnly() *Float64Optional {
+	return &Float64Optional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *Float64OptionalMut) Set(x float64) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *Float64OptionalMut) Replace(src diebase.LocatedAs[*float64]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONOptional is the handle of a pointer leaf of type JSON of an immutable die: see
+// [diefields.Optional].
+type JSONOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONOptional) DieValue(**JSON) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *JSONOptional) Get() (x JSON) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *JSONOptional) Ptr() *JSON { return diefields.ReadValue(&v.ValueBase).(*JSON) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONOptional) Lookup() (JSON, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONOptionalMut is the handle of a pointer leaf of type JSON of a mutable die: see
+// [diefields.OptionalMut].
+type JSONOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONOptionalMut) DieValue(**JSON) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *JSONOptionalMut) Get() (x JSON) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *JSONOptionalMut) Ptr() *JSON { return diefields.ReadValue(&v.ValueBase).(*JSON) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONOptionalMut) Lookup() (JSON, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *JSONOptionalMut) DieReadOnly() *JSONOptional { return &JSONOptional{ValueBase: v.ValueBase} }
+
+// Set records the value as intent, even when it is the zero value.
+func (v *JSONOptionalMut) Set(x JSON) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *JSONOptionalMut) Replace(src diebase.LocatedAs[*JSON]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaDefinitionsValue is the handle of a leaf of type JSONSchemaDefinitions of an immutable die: see
+// [diefields.Value].
+type JSONSchemaDefinitionsValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaDefinitionsValue) DieValue(*JSONSchemaDefinitions) {}
+
+// Get returns a copy of the current value.
+func (v *JSONSchemaDefinitionsValue) Get() JSONSchemaDefinitions {
+	return diefields.ReadValue(&v.ValueBase).(JSONSchemaDefinitions)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaDefinitionsValue) Lookup() (JSONSchemaDefinitions, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaDefinitionsValueMut is the handle of a leaf of type JSONSchemaDefinitions of a mutable die: see
+// [diefields.ValueMut].
+type JSONSchemaDefinitionsValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaDefinitionsValueMut) DieValue(*JSONSchemaDefinitions) {}
+
+// Get returns a copy of the current value.
+func (v *JSONSchemaDefinitionsValueMut) Get() JSONSchemaDefinitions {
+	return diefields.ReadValue(&v.ValueBase).(JSONSchemaDefinitions)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaDefinitionsValueMut) Lookup() (JSONSchemaDefinitions, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *JSONSchemaDefinitionsValueMut) DieReadOnly() *JSONSchemaDefinitionsValue {
+	return &JSONSchemaDefinitionsValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *JSONSchemaDefinitionsValueMut) Set(x JSONSchemaDefinitions) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *JSONSchemaDefinitionsValueMut) Replace(src diebase.LocatedAs[JSONSchemaDefinitions]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsMapValue is the handle of a leaf of type map[string]JSONSchemaProps of an immutable die: see
+// [diefields.Value].
+type JSONSchemaPropsMapValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaPropsMapValue) DieValue(*map[string]JSONSchemaProps) {}
+
+// Get returns a copy of the current value.
+func (v *JSONSchemaPropsMapValue) Get() map[string]JSONSchemaProps {
+	return diefields.ReadValue(&v.ValueBase).(map[string]JSONSchemaProps)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaPropsMapValue) Lookup() (map[string]JSONSchemaProps, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsMapValueMut is the handle of a leaf of type map[string]JSONSchemaProps of a mutable die: see
+// [diefields.ValueMut].
+type JSONSchemaPropsMapValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaPropsMapValueMut) DieValue(*map[string]JSONSchemaProps) {}
+
+// Get returns a copy of the current value.
+func (v *JSONSchemaPropsMapValueMut) Get() map[string]JSONSchemaProps {
+	return diefields.ReadValue(&v.ValueBase).(map[string]JSONSchemaProps)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaPropsMapValueMut) Lookup() (map[string]JSONSchemaProps, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *JSONSchemaPropsMapValueMut) DieReadOnly() *JSONSchemaPropsMapValue {
+	return &JSONSchemaPropsMapValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *JSONSchemaPropsMapValueMut) Set(x map[string]JSONSchemaProps) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *JSONSchemaPropsMapValueMut) Replace(src diebase.LocatedAs[map[string]JSONSchemaProps]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsOrArrayOptional is the handle of a pointer leaf of type JSONSchemaPropsOrArray of an immutable die: see
+// [diefields.Optional].
+type JSONSchemaPropsOrArrayOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaPropsOrArrayOptional) DieValue(**JSONSchemaPropsOrArray) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *JSONSchemaPropsOrArrayOptional) Get() (x JSONSchemaPropsOrArray) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *JSONSchemaPropsOrArrayOptional) Ptr() *JSONSchemaPropsOrArray {
+	return diefields.ReadValue(&v.ValueBase).(*JSONSchemaPropsOrArray)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaPropsOrArrayOptional) Lookup() (JSONSchemaPropsOrArray, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsOrArrayOptionalMut is the handle of a pointer leaf of type JSONSchemaPropsOrArray of a mutable die: see
+// [diefields.OptionalMut].
+type JSONSchemaPropsOrArrayOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaPropsOrArrayOptionalMut) DieValue(**JSONSchemaPropsOrArray) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *JSONSchemaPropsOrArrayOptionalMut) Get() (x JSONSchemaPropsOrArray) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *JSONSchemaPropsOrArrayOptionalMut) Ptr() *JSONSchemaPropsOrArray {
+	return diefields.ReadValue(&v.ValueBase).(*JSONSchemaPropsOrArray)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaPropsOrArrayOptionalMut) Lookup() (JSONSchemaPropsOrArray, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *JSONSchemaPropsOrArrayOptionalMut) DieReadOnly() *JSONSchemaPropsOrArrayOptional {
+	return &JSONSchemaPropsOrArrayOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *JSONSchemaPropsOrArrayOptionalMut) Set(x JSONSchemaPropsOrArray) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *JSONSchemaPropsOrArrayOptionalMut) Replace(src diebase.LocatedAs[*JSONSchemaPropsOrArray]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsOrBoolOptional is the handle of a pointer leaf of type JSONSchemaPropsOrBool of an immutable die: see
+// [diefields.Optional].
+type JSONSchemaPropsOrBoolOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaPropsOrBoolOptional) DieValue(**JSONSchemaPropsOrBool) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *JSONSchemaPropsOrBoolOptional) Get() (x JSONSchemaPropsOrBool) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *JSONSchemaPropsOrBoolOptional) Ptr() *JSONSchemaPropsOrBool {
+	return diefields.ReadValue(&v.ValueBase).(*JSONSchemaPropsOrBool)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaPropsOrBoolOptional) Lookup() (JSONSchemaPropsOrBool, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsOrBoolOptionalMut is the handle of a pointer leaf of type JSONSchemaPropsOrBool of a mutable die: see
+// [diefields.OptionalMut].
+type JSONSchemaPropsOrBoolOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaPropsOrBoolOptionalMut) DieValue(**JSONSchemaPropsOrBool) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *JSONSchemaPropsOrBoolOptionalMut) Get() (x JSONSchemaPropsOrBool) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *JSONSchemaPropsOrBoolOptionalMut) Ptr() *JSONSchemaPropsOrBool {
+	return diefields.ReadValue(&v.ValueBase).(*JSONSchemaPropsOrBool)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaPropsOrBoolOptionalMut) Lookup() (JSONSchemaPropsOrBool, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *JSONSchemaPropsOrBoolOptionalMut) DieReadOnly() *JSONSchemaPropsOrBoolOptional {
+	return &JSONSchemaPropsOrBoolOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *JSONSchemaPropsOrBoolOptionalMut) Set(x JSONSchemaPropsOrBool) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *JSONSchemaPropsOrBoolOptionalMut) Replace(src diebase.LocatedAs[*JSONSchemaPropsOrBool]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaURLValue is the handle of a leaf of type JSONSchemaURL of an immutable die: see
+// [diefields.Value].
+type JSONSchemaURLValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaURLValue) DieValue(*JSONSchemaURL) {}
+
+// Get returns a copy of the current value.
+func (v *JSONSchemaURLValue) Get() JSONSchemaURL {
+	return diefields.ReadValue(&v.ValueBase).(JSONSchemaURL)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaURLValue) Lookup() (JSONSchemaURL, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaURLValueMut is the handle of a leaf of type JSONSchemaURL of a mutable die: see
+// [diefields.ValueMut].
+type JSONSchemaURLValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaURLValueMut) DieValue(*JSONSchemaURL) {}
+
+// Get returns a copy of the current value.
+func (v *JSONSchemaURLValueMut) Get() JSONSchemaURL {
+	return diefields.ReadValue(&v.ValueBase).(JSONSchemaURL)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaURLValueMut) Lookup() (JSONSchemaURL, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *JSONSchemaURLValueMut) DieReadOnly() *JSONSchemaURLValue {
+	return &JSONSchemaURLValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *JSONSchemaURLValueMut) Set(x JSONSchemaURL) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *JSONSchemaURLValueMut) Replace(src diebase.LocatedAs[JSONSchemaURL]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONValue is the handle of a leaf of type JSON of an immutable die: see
+// [diefields.Value].
+type JSONValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONValue) DieValue(*JSON) {}
+
+// Get returns a copy of the current value.
+func (v *JSONValue) Get() JSON { return diefields.ReadValue(&v.ValueBase).(JSON) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONValue) Lookup() (JSON, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONValueMut is the handle of a leaf of type JSON of a mutable die: see
+// [diefields.ValueMut].
+type JSONValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONValueMut) DieValue(*JSON) {}
+
+// Get returns a copy of the current value.
+func (v *JSONValueMut) Get() JSON { return diefields.ReadValue(&v.ValueBase).(JSON) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONValueMut) Lookup() (JSON, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *JSONValueMut) DieReadOnly() *JSONValue { return &JSONValue{ValueBase: v.ValueBase} }
+
+// Set records the value as intent, even when it is the zero value.
+func (v *JSONValueMut) Set(x JSON) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *JSONValueMut) Replace(src diebase.LocatedAs[JSON]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceScopeValue is the handle of a leaf of type ResourceScope of an immutable die: see
+// [diefields.Value].
+type ResourceScopeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceScopeValue) DieValue(*ResourceScope) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceScopeValue) Get() ResourceScope {
+	return diefields.ReadValue(&v.ValueBase).(ResourceScope)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceScopeValue) Lookup() (ResourceScope, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceScopeValueMut is the handle of a leaf of type ResourceScope of a mutable die: see
+// [diefields.ValueMut].
+type ResourceScopeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceScopeValueMut) DieValue(*ResourceScope) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceScopeValueMut) Get() ResourceScope {
+	return diefields.ReadValue(&v.ValueBase).(ResourceScope)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceScopeValueMut) Lookup() (ResourceScope, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ResourceScopeValueMut) DieReadOnly() *ResourceScopeValue {
+	return &ResourceScopeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ResourceScopeValueMut) Set(x ResourceScope) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ResourceScopeValueMut) Replace(src diebase.LocatedAs[ResourceScope]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

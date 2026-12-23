@@ -161,8 +161,10 @@ var applyConfigurationFields = diefields.Table{Of: (*ApplyConfiguration)(nil), A
 //
 // Only property names of the form `[a-zA-Z_.-/][a-zA-Z0-9_.-/]*` are accessible.
 // Required.
-func (d *ApplyConfigurationDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &applyConfigurationFields, 0)
+func (d *ApplyConfigurationDie) Expression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &applyConfigurationFields, 0)
+	return v
 }
 
 // expression will be evaluated by CEL to create an apply configuration.
@@ -205,8 +207,10 @@ func (d *ApplyConfigurationDie) Expression() diefields.Value[string] {
 //
 // Only property names of the form `[a-zA-Z_.-/][a-zA-Z0-9_.-/]*` are accessible.
 // Required.
-func (d *ApplyConfigurationDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &applyConfigurationFields, 0)
+func (d *ApplyConfigurationDieMut) Expression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &applyConfigurationFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -306,8 +310,10 @@ var auditAnnotationFields = diefields.Table{Of: (*AuditAnnotation)(nil), Annotat
 // will be discarded.
 //
 // Required.
-func (d *AuditAnnotationDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &auditAnnotationFields, 0)
+func (d *AuditAnnotationDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &auditAnnotationFields, 0)
+	return v
 }
 
 // valueExpression represents the expression which is evaluated by CEL to
@@ -325,8 +331,10 @@ func (d *AuditAnnotationDie) Key() diefields.Value[string] {
 // will be joined together in a comma-separated list.
 //
 // Required.
-func (d *AuditAnnotationDie) ValueExpression() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &auditAnnotationFields, 1)
+func (d *AuditAnnotationDie) ValueExpression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &auditAnnotationFields, 1)
+	return v
 }
 
 // key specifies the audit annotation key. The audit annotation keys of
@@ -344,8 +352,10 @@ func (d *AuditAnnotationDie) ValueExpression() diefields.Value[string] {
 // will be discarded.
 //
 // Required.
-func (d *AuditAnnotationDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &auditAnnotationFields, 0)
+func (d *AuditAnnotationDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &auditAnnotationFields, 0)
+	return v
 }
 
 // valueExpression represents the expression which is evaluated by CEL to
@@ -363,8 +373,10 @@ func (d *AuditAnnotationDieMut) Key() diefields.ValueMut[string] {
 // will be joined together in a comma-separated list.
 //
 // Required.
-func (d *AuditAnnotationDieMut) ValueExpression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &auditAnnotationFields, 1)
+func (d *AuditAnnotationDieMut) ValueExpression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &auditAnnotationFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -452,29 +464,37 @@ var expressionWarningFields = diefields.Table{Of: (*ExpressionWarning)(nil), Ann
 // fieldRef is the path to the field that refers to the expression.
 // For example, the reference to the expression of the first item of
 // validations is "spec.validations[0].expression"
-func (d *ExpressionWarningDie) FieldRef() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &expressionWarningFields, 0)
+func (d *ExpressionWarningDie) FieldRef() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &expressionWarningFields, 0)
+	return v
 }
 
 // warning contains the content of type checking information in a human-readable form.
 // Each line of the warning contains the type that the expression is checked
 // against, followed by the type check error from the compiler.
-func (d *ExpressionWarningDie) Warning() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &expressionWarningFields, 1)
+func (d *ExpressionWarningDie) Warning() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &expressionWarningFields, 1)
+	return v
 }
 
 // fieldRef is the path to the field that refers to the expression.
 // For example, the reference to the expression of the first item of
 // validations is "spec.validations[0].expression"
-func (d *ExpressionWarningDieMut) FieldRef() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &expressionWarningFields, 0)
+func (d *ExpressionWarningDieMut) FieldRef() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &expressionWarningFields, 0)
+	return v
 }
 
 // warning contains the content of type checking information in a human-readable form.
 // Each line of the warning contains the type that the expression is checked
 // against, followed by the type check error from the compiler.
-func (d *ExpressionWarningDieMut) Warning() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &expressionWarningFields, 1)
+func (d *ExpressionWarningDieMut) Warning() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &expressionWarningFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -622,8 +642,10 @@ var jSONPatchFields = diefields.Table{Of: (*JSONPatch)(nil), Annotated: &annotat
 //
 // Only property names of the form `[a-zA-Z_.-/][a-zA-Z0-9_.-/]*` are accessible.
 // Required.
-func (d *JSONPatchDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &jSONPatchFields, 0)
+func (d *JSONPatchDie) Expression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &jSONPatchFields, 0)
+	return v
 }
 
 // expression will be evaluated by CEL to create a [JSON patch](https://jsonpatch.com/).
@@ -690,8 +712,10 @@ func (d *JSONPatchDie) Expression() diefields.Value[string] {
 //
 // Only property names of the form `[a-zA-Z_.-/][a-zA-Z0-9_.-/]*` are accessible.
 // Required.
-func (d *JSONPatchDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &jSONPatchFields, 0)
+func (d *JSONPatchDieMut) Expression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &jSONPatchFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -785,8 +809,10 @@ var matchConditionFields = diefields.Table{Of: (*MatchCondition)(nil), Annotated
 // optional DNS subdomain prefix and '/' (e.g. 'example.com/MyName')
 //
 // Required.
-func (d *MatchConditionDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &matchConditionFields, 0)
+func (d *MatchConditionDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &matchConditionFields, 0)
+	return v
 }
 
 // expression represents the expression which will be evaluated by CEL. Must evaluate to bool.
@@ -806,8 +832,10 @@ func (d *MatchConditionDie) Name() diefields.Value[string] {
 // Documentation on CEL: https://kubernetes.io/docs/reference/using-api/cel/
 //
 // Required.
-func (d *MatchConditionDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &matchConditionFields, 1)
+func (d *MatchConditionDie) Expression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &matchConditionFields, 1)
+	return v
 }
 
 // name is an identifier for this match condition, used for strategic merging of MatchConditions,
@@ -819,8 +847,10 @@ func (d *MatchConditionDie) Expression() diefields.Value[string] {
 // optional DNS subdomain prefix and '/' (e.g. 'example.com/MyName')
 //
 // Required.
-func (d *MatchConditionDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &matchConditionFields, 0)
+func (d *MatchConditionDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &matchConditionFields, 0)
+	return v
 }
 
 // expression represents the expression which will be evaluated by CEL. Must evaluate to bool.
@@ -840,8 +870,10 @@ func (d *MatchConditionDieMut) Name() diefields.ValueMut[string] {
 // Documentation on CEL: https://kubernetes.io/docs/reference/using-api/cel/
 //
 // Required.
-func (d *MatchConditionDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &matchConditionFields, 1)
+func (d *MatchConditionDieMut) Expression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &matchConditionFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1021,8 +1053,10 @@ func (d *MatchResourcesDie) ExcludeResourceRules() *NamedRuleWithOperationsItems
 // a request to apps/v1beta1 or extensions/v1beta1 would be converted to apps/v1 and sent to the ValidatingAdmissionPolicy.
 //
 // Defaults to "Equivalent"
-func (d *MatchResourcesDie) MatchPolicy() diefields.Optional[MatchPolicyType] {
-	return diefields.OptionalOf[MatchPolicyType](d, &matchResourcesFields, 4)
+func (d *MatchResourcesDie) MatchPolicy() *MatchPolicyTypeOptional {
+	v := new(MatchPolicyTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &matchResourcesFields, 4)
+	return v
 }
 
 // namespaceSelector decides whether to run the admission control policy on an object based
@@ -1115,8 +1149,10 @@ func (d *MatchResourcesDieMut) ExcludeResourceRules() *NamedRuleWithOperationsIt
 // a request to apps/v1beta1 or extensions/v1beta1 would be converted to apps/v1 and sent to the ValidatingAdmissionPolicy.
 //
 // Defaults to "Equivalent"
-func (d *MatchResourcesDieMut) MatchPolicy() diefields.OptionalMut[MatchPolicyType] {
-	return diefields.OptionalMutOf[MatchPolicyType](d, &matchResourcesFields, 4)
+func (d *MatchResourcesDieMut) MatchPolicy() *MatchPolicyTypeOptionalMut {
+	v := new(MatchPolicyTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &matchResourcesFields, 4)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1392,16 +1428,20 @@ var mutatingAdmissionPolicyFields = diefields.Table{Of: (*MutatingAdmissionPolic
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *MutatingAdmissionPolicyDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &mutatingAdmissionPolicyFields, 0)
+func (d *MutatingAdmissionPolicyDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicyFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *MutatingAdmissionPolicyDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &mutatingAdmissionPolicyFields, 1)
+func (d *MutatingAdmissionPolicyDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicyFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -1419,16 +1459,20 @@ func (d *MutatingAdmissionPolicyDie) Spec() *MutatingAdmissionPolicySpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *MutatingAdmissionPolicyDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &mutatingAdmissionPolicyFields, 0)
+func (d *MutatingAdmissionPolicyDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicyFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *MutatingAdmissionPolicyDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &mutatingAdmissionPolicyFields, 1)
+func (d *MutatingAdmissionPolicyDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicyFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -1746,16 +1790,20 @@ var mutatingAdmissionPolicyBindingFields = diefields.Table{Of: (*MutatingAdmissi
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *MutatingAdmissionPolicyBindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &mutatingAdmissionPolicyBindingFields, 0)
+func (d *MutatingAdmissionPolicyBindingDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicyBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *MutatingAdmissionPolicyBindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &mutatingAdmissionPolicyBindingFields, 1)
+func (d *MutatingAdmissionPolicyBindingDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicyBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -1773,16 +1821,20 @@ func (d *MutatingAdmissionPolicyBindingDie) Spec() *MutatingAdmissionPolicyBindi
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *MutatingAdmissionPolicyBindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &mutatingAdmissionPolicyBindingFields, 0)
+func (d *MutatingAdmissionPolicyBindingDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicyBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *MutatingAdmissionPolicyBindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &mutatingAdmissionPolicyBindingFields, 1)
+func (d *MutatingAdmissionPolicyBindingDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicyBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -1915,8 +1967,10 @@ var mutatingAdmissionPolicyBindingSpecFields = diefields.Table{Of: (*MutatingAdm
 // policyName references a MutatingAdmissionPolicy name which the MutatingAdmissionPolicyBinding binds to.
 // If the referenced resource does not exist, this binding is considered invalid and will be ignored
 // Required.
-func (d *MutatingAdmissionPolicyBindingSpecDie) PolicyName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &mutatingAdmissionPolicyBindingSpecFields, 0)
+func (d *MutatingAdmissionPolicyBindingSpecDie) PolicyName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicyBindingSpecFields, 0)
+	return v
 }
 
 // paramRef specifies the parameter resource used to configure the admission control policy.
@@ -1943,8 +1997,10 @@ func (d *MutatingAdmissionPolicyBindingSpecDie) MatchResources() *MatchResources
 // policyName references a MutatingAdmissionPolicy name which the MutatingAdmissionPolicyBinding binds to.
 // If the referenced resource does not exist, this binding is considered invalid and will be ignored
 // Required.
-func (d *MutatingAdmissionPolicyBindingSpecDieMut) PolicyName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &mutatingAdmissionPolicyBindingSpecFields, 0)
+func (d *MutatingAdmissionPolicyBindingSpecDieMut) PolicyName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicyBindingSpecFields, 0)
+	return v
 }
 
 // paramRef specifies the parameter resource used to configure the admission control policy.
@@ -2135,8 +2191,10 @@ func (d *MutatingAdmissionPolicySpecDie) Mutations() *MutationItems {
 // failurePolicy does not define how validations that evaluate to false are handled.
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
-func (d *MutatingAdmissionPolicySpecDie) FailurePolicy() diefields.Optional[FailurePolicyType] {
-	return diefields.OptionalOf[FailurePolicyType](d, &mutatingAdmissionPolicySpecFields, 4)
+func (d *MutatingAdmissionPolicySpecDie) FailurePolicy() *FailurePolicyTypeOptional {
+	v := new(FailurePolicyTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicySpecFields, 4)
+	return v
 }
 
 // matchConditions is a list of conditions that must be met for a request to be validated.
@@ -2167,8 +2225,10 @@ func (d *MutatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionListMa
 // order with respect to other admission plugins, admission webhooks, bindings of this policy and admission policies.  Mutations are only
 // reinvoked when mutations change the object after this mutation is invoked.
 // Required.
-func (d *MutatingAdmissionPolicySpecDie) ReinvocationPolicy() diefields.Value[dieadmissionregistrationv1.ReinvocationPolicyType] {
-	return diefields.ValueOf[dieadmissionregistrationv1.ReinvocationPolicyType](d, &mutatingAdmissionPolicySpecFields, 6)
+func (d *MutatingAdmissionPolicySpecDie) ReinvocationPolicy() *dieadmissionregistrationv1.ReinvocationPolicyTypeValue {
+	v := new(dieadmissionregistrationv1.ReinvocationPolicyTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicySpecFields, 6)
+	return v
 }
 
 // paramKind specifies the kind of resources used to parameterize this policy.
@@ -2221,8 +2281,10 @@ func (d *MutatingAdmissionPolicySpecDieMut) Mutations() *MutationItemsMut {
 // failurePolicy does not define how validations that evaluate to false are handled.
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
-func (d *MutatingAdmissionPolicySpecDieMut) FailurePolicy() diefields.OptionalMut[FailurePolicyType] {
-	return diefields.OptionalMutOf[FailurePolicyType](d, &mutatingAdmissionPolicySpecFields, 4)
+func (d *MutatingAdmissionPolicySpecDieMut) FailurePolicy() *FailurePolicyTypeOptionalMut {
+	v := new(FailurePolicyTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicySpecFields, 4)
+	return v
 }
 
 // matchConditions is a list of conditions that must be met for a request to be validated.
@@ -2253,8 +2315,10 @@ func (d *MutatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionLis
 // order with respect to other admission plugins, admission webhooks, bindings of this policy and admission policies.  Mutations are only
 // reinvoked when mutations change the object after this mutation is invoked.
 // Required.
-func (d *MutatingAdmissionPolicySpecDieMut) ReinvocationPolicy() diefields.ValueMut[dieadmissionregistrationv1.ReinvocationPolicyType] {
-	return diefields.ValueMutOf[dieadmissionregistrationv1.ReinvocationPolicyType](d, &mutatingAdmissionPolicySpecFields, 6)
+func (d *MutatingAdmissionPolicySpecDieMut) ReinvocationPolicy() *dieadmissionregistrationv1.ReinvocationPolicyTypeValueMut {
+	v := new(dieadmissionregistrationv1.ReinvocationPolicyTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingAdmissionPolicySpecFields, 6)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2354,8 +2418,10 @@ var mutatingWebhookFields = diefields.Table{Of: (*MutatingWebhook)(nil), Annotat
 // "imagepolicy" is the name of the webhook, and kubernetes.io is the name
 // of the organization.
 // Required.
-func (d *MutatingWebhookDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &mutatingWebhookFields, 0)
+func (d *MutatingWebhookDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 0)
+	return v
 }
 
 // clientConfig defines how to communicate with the hook.
@@ -2376,8 +2442,10 @@ func (d *MutatingWebhookDie) Rules() *RuleWithOperationsItems {
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
 // allowed values are Ignore or Fail. Defaults to Ignore.
-func (d *MutatingWebhookDie) FailurePolicy() diefields.Optional[FailurePolicyType] {
-	return diefields.OptionalOf[FailurePolicyType](d, &mutatingWebhookFields, 3)
+func (d *MutatingWebhookDie) FailurePolicy() *FailurePolicyTypeOptional {
+	v := new(FailurePolicyTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 3)
+	return v
 }
 
 // matchPolicy defines how the "rules" list is used to match incoming requests.
@@ -2394,8 +2462,10 @@ func (d *MutatingWebhookDie) FailurePolicy() diefields.Optional[FailurePolicyTyp
 // a request to apps/v1beta1 or extensions/v1beta1 would be converted to apps/v1 and sent to the webhook.
 //
 // Defaults to "Exact"
-func (d *MutatingWebhookDie) MatchPolicy() diefields.Optional[MatchPolicyType] {
-	return diefields.OptionalOf[MatchPolicyType](d, &mutatingWebhookFields, 4)
+func (d *MutatingWebhookDie) MatchPolicy() *MatchPolicyTypeOptional {
+	v := new(MatchPolicyTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 4)
+	return v
 }
 
 // namespaceSelector decides whether to run the webhook on an object based
@@ -2468,8 +2538,10 @@ func (d *MutatingWebhookDie) ObjectSelector() *diemetav1.LabelSelectorDie {
 // rejected by a future step in the admission chain and the side effects therefore need to be undone.
 // Requests with the dryRun attribute will be auto-rejected if they match a webhook with
 // sideEffects == Unknown or Some. Defaults to Unknown.
-func (d *MutatingWebhookDie) SideEffects() diefields.Optional[SideEffectClass] {
-	return diefields.OptionalOf[SideEffectClass](d, &mutatingWebhookFields, 7)
+func (d *MutatingWebhookDie) SideEffects() *SideEffectClassOptional {
+	v := new(SideEffectClassOptional)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 7)
+	return v
 }
 
 // timeoutSeconds specifies the timeout for this webhook. After the timeout passes,
@@ -2477,8 +2549,10 @@ func (d *MutatingWebhookDie) SideEffects() diefields.Optional[SideEffectClass] {
 // failure policy.
 // The timeout value must be between 1 and 30 seconds.
 // Default to 30 seconds.
-func (d *MutatingWebhookDie) TimeoutSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &mutatingWebhookFields, 8)
+func (d *MutatingWebhookDie) TimeoutSeconds() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 8)
+	return v
 }
 
 // admissionReviewVersions is an ordered list of preferred `AdmissionReview`
@@ -2508,8 +2582,10 @@ func (d *MutatingWebhookDie) AdmissionReviewVersions() *diefields.StringItems {
 // * to validate an object after all mutations are guaranteed complete, use a validating admission webhook instead.
 //
 // Defaults to "Never".
-func (d *MutatingWebhookDie) ReinvocationPolicy() diefields.Optional[dieadmissionregistrationv1.ReinvocationPolicyType] {
-	return diefields.OptionalOf[dieadmissionregistrationv1.ReinvocationPolicyType](d, &mutatingWebhookFields, 10)
+func (d *MutatingWebhookDie) ReinvocationPolicy() *dieadmissionregistrationv1.ReinvocationPolicyTypeOptional {
+	v := new(dieadmissionregistrationv1.ReinvocationPolicyTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 10)
+	return v
 }
 
 // matchConditions is a list of conditions that must be met for a request to be sent to this
@@ -2532,8 +2608,10 @@ func (d *MutatingWebhookDie) MatchConditions() *MatchConditionListMap {
 // "imagepolicy" is the name of the webhook, and kubernetes.io is the name
 // of the organization.
 // Required.
-func (d *MutatingWebhookDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &mutatingWebhookFields, 0)
+func (d *MutatingWebhookDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 0)
+	return v
 }
 
 // clientConfig defines how to communicate with the hook.
@@ -2554,8 +2632,10 @@ func (d *MutatingWebhookDieMut) Rules() *RuleWithOperationsItemsMut {
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
 // allowed values are Ignore or Fail. Defaults to Ignore.
-func (d *MutatingWebhookDieMut) FailurePolicy() diefields.OptionalMut[FailurePolicyType] {
-	return diefields.OptionalMutOf[FailurePolicyType](d, &mutatingWebhookFields, 3)
+func (d *MutatingWebhookDieMut) FailurePolicy() *FailurePolicyTypeOptionalMut {
+	v := new(FailurePolicyTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 3)
+	return v
 }
 
 // matchPolicy defines how the "rules" list is used to match incoming requests.
@@ -2572,8 +2652,10 @@ func (d *MutatingWebhookDieMut) FailurePolicy() diefields.OptionalMut[FailurePol
 // a request to apps/v1beta1 or extensions/v1beta1 would be converted to apps/v1 and sent to the webhook.
 //
 // Defaults to "Exact"
-func (d *MutatingWebhookDieMut) MatchPolicy() diefields.OptionalMut[MatchPolicyType] {
-	return diefields.OptionalMutOf[MatchPolicyType](d, &mutatingWebhookFields, 4)
+func (d *MutatingWebhookDieMut) MatchPolicy() *MatchPolicyTypeOptionalMut {
+	v := new(MatchPolicyTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 4)
+	return v
 }
 
 // namespaceSelector decides whether to run the webhook on an object based
@@ -2646,8 +2728,10 @@ func (d *MutatingWebhookDieMut) ObjectSelector() *diemetav1.LabelSelectorDieMut 
 // rejected by a future step in the admission chain and the side effects therefore need to be undone.
 // Requests with the dryRun attribute will be auto-rejected if they match a webhook with
 // sideEffects == Unknown or Some. Defaults to Unknown.
-func (d *MutatingWebhookDieMut) SideEffects() diefields.OptionalMut[SideEffectClass] {
-	return diefields.OptionalMutOf[SideEffectClass](d, &mutatingWebhookFields, 7)
+func (d *MutatingWebhookDieMut) SideEffects() *SideEffectClassOptionalMut {
+	v := new(SideEffectClassOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 7)
+	return v
 }
 
 // timeoutSeconds specifies the timeout for this webhook. After the timeout passes,
@@ -2655,8 +2739,10 @@ func (d *MutatingWebhookDieMut) SideEffects() diefields.OptionalMut[SideEffectCl
 // failure policy.
 // The timeout value must be between 1 and 30 seconds.
 // Default to 30 seconds.
-func (d *MutatingWebhookDieMut) TimeoutSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &mutatingWebhookFields, 8)
+func (d *MutatingWebhookDieMut) TimeoutSeconds() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 8)
+	return v
 }
 
 // admissionReviewVersions is an ordered list of preferred `AdmissionReview`
@@ -2686,8 +2772,10 @@ func (d *MutatingWebhookDieMut) AdmissionReviewVersions() *diefields.StringItems
 // * to validate an object after all mutations are guaranteed complete, use a validating admission webhook instead.
 //
 // Defaults to "Never".
-func (d *MutatingWebhookDieMut) ReinvocationPolicy() diefields.OptionalMut[dieadmissionregistrationv1.ReinvocationPolicyType] {
-	return diefields.OptionalMutOf[dieadmissionregistrationv1.ReinvocationPolicyType](d, &mutatingWebhookFields, 10)
+func (d *MutatingWebhookDieMut) ReinvocationPolicy() *dieadmissionregistrationv1.ReinvocationPolicyTypeOptionalMut {
+	v := new(dieadmissionregistrationv1.ReinvocationPolicyTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookFields, 10)
+	return v
 }
 
 // matchConditions is a list of conditions that must be met for a request to be sent to this
@@ -2992,16 +3080,20 @@ var mutatingWebhookConfigurationFields = diefields.Table{Of: (*MutatingWebhookCo
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *MutatingWebhookConfigurationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &mutatingWebhookConfigurationFields, 0)
+func (d *MutatingWebhookConfigurationDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookConfigurationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *MutatingWebhookConfigurationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &mutatingWebhookConfigurationFields, 1)
+func (d *MutatingWebhookConfigurationDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookConfigurationFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -3019,16 +3111,20 @@ func (d *MutatingWebhookConfigurationDie) Webhooks() *MutatingWebhookListMap {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *MutatingWebhookConfigurationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &mutatingWebhookConfigurationFields, 0)
+func (d *MutatingWebhookConfigurationDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookConfigurationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *MutatingWebhookConfigurationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &mutatingWebhookConfigurationFields, 1)
+func (d *MutatingWebhookConfigurationDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &mutatingWebhookConfigurationFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -3149,8 +3245,10 @@ var mutationFields = diefields.Table{Of: (*Mutation)(nil), Annotated: &annotated
 // patchType indicates the patch strategy used.
 // Allowed values are "ApplyConfiguration" and "JSONPatch".
 // Required.
-func (d *MutationDie) PatchType() diefields.Value[PatchType] {
-	return diefields.ValueOf[PatchType](d, &mutationFields, 0)
+func (d *MutationDie) PatchType() *PatchTypeValue {
+	v := new(PatchTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &mutationFields, 0)
+	return v
 }
 
 // applyConfiguration defines the desired configuration values of an object.
@@ -3170,8 +3268,10 @@ func (d *MutationDie) JSONPatch() *JSONPatchDie {
 // patchType indicates the patch strategy used.
 // Allowed values are "ApplyConfiguration" and "JSONPatch".
 // Required.
-func (d *MutationDieMut) PatchType() diefields.ValueMut[PatchType] {
-	return diefields.ValueMutOf[PatchType](d, &mutationFields, 0)
+func (d *MutationDieMut) PatchType() *PatchTypeValueMut {
+	v := new(PatchTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &mutationFields, 0)
+	return v
 }
 
 // applyConfiguration defines the desired configuration values of an object.
@@ -3337,8 +3437,10 @@ func (d *NamedRuleWithOperationsDie) Resources() *diefields.StringItems {
 // "*" means that there are no scope restrictions.
 // Subresources match the scope of their parent resource.
 // Default is "*".
-func (d *NamedRuleWithOperationsDie) Scope() diefields.Optional[dieadmissionregistrationv1.ScopeType] {
-	return diefields.OptionalOf[dieadmissionregistrationv1.ScopeType](d, &namedRuleWithOperationsFields, 5)
+func (d *NamedRuleWithOperationsDie) Scope() *dieadmissionregistrationv1.ScopeTypeOptional {
+	v := new(dieadmissionregistrationv1.ScopeTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &namedRuleWithOperationsFields, 5)
+	return v
 }
 
 // RuleWithOperations is the RuleWithOperations this inlines, whose fields are this one's, on the wire.
@@ -3401,8 +3503,10 @@ func (d *NamedRuleWithOperationsDieMut) Resources() *diefields.StringItemsMut {
 // "*" means that there are no scope restrictions.
 // Subresources match the scope of their parent resource.
 // Default is "*".
-func (d *NamedRuleWithOperationsDieMut) Scope() diefields.OptionalMut[dieadmissionregistrationv1.ScopeType] {
-	return diefields.OptionalMutOf[dieadmissionregistrationv1.ScopeType](d, &namedRuleWithOperationsFields, 5)
+func (d *NamedRuleWithOperationsDieMut) Scope() *dieadmissionregistrationv1.ScopeTypeOptionalMut {
+	v := new(dieadmissionregistrationv1.ScopeTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &namedRuleWithOperationsFields, 5)
+	return v
 }
 
 // RuleWithOperations is the RuleWithOperations this inlines, whose fields are this one's, on the wire.
@@ -3496,27 +3600,35 @@ var paramKindFields = diefields.Table{Of: (*ParamKind)(nil), Annotated: &annotat
 // apiVersion is the API group version the resources belong to.
 // In format of "group/version".
 // Required.
-func (d *ParamKindDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &paramKindFields, 0)
+func (d *ParamKindDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &paramKindFields, 0)
+	return v
 }
 
 // kind is the API kind the resources belong to.
 // Required.
-func (d *ParamKindDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &paramKindFields, 1)
+func (d *ParamKindDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &paramKindFields, 1)
+	return v
 }
 
 // apiVersion is the API group version the resources belong to.
 // In format of "group/version".
 // Required.
-func (d *ParamKindDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &paramKindFields, 0)
+func (d *ParamKindDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &paramKindFields, 0)
+	return v
 }
 
 // kind is the API kind the resources belong to.
 // Required.
-func (d *ParamKindDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &paramKindFields, 1)
+func (d *ParamKindDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &paramKindFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3612,8 +3724,10 @@ var paramRefFields = diefields.Table{Of: (*ParamRef)(nil), Annotated: &annotated
 // A single parameter used for all admission requests can be configured
 // by setting the `name` field, leaving `selector` blank, and setting namespace
 // if `paramKind` is namespace-scoped.
-func (d *ParamRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &paramRefFields, 0)
+func (d *ParamRefDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &paramRefFields, 0)
+	return v
 }
 
 // namespace is the namespace of the referenced resource. Allows limiting
@@ -3630,8 +3744,10 @@ func (d *ParamRefDie) Name() diefields.Value[string] {
 // evaluated for admission will be used when this field is left unset. Take
 // care that if this is left empty the binding must not match any cluster-scoped
 // resources, which will result in an error.
-func (d *ParamRefDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &paramRefFields, 1)
+func (d *ParamRefDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &paramRefFields, 1)
+	return v
 }
 
 // selector can be used to match multiple param objects based on their labels.
@@ -3656,8 +3772,10 @@ func (d *ParamRefDie) Selector() *diemetav1.LabelSelectorDie {
 // Allowed values are `Allow` or `Deny`
 //
 // Required
-func (d *ParamRefDie) ParameterNotFoundAction() diefields.Optional[ParameterNotFoundActionType] {
-	return diefields.OptionalOf[ParameterNotFoundActionType](d, &paramRefFields, 3)
+func (d *ParamRefDie) ParameterNotFoundAction() *ParameterNotFoundActionTypeOptional {
+	v := new(ParameterNotFoundActionTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &paramRefFields, 3)
+	return v
 }
 
 // name is the name of the resource being referenced.
@@ -3668,8 +3786,10 @@ func (d *ParamRefDie) ParameterNotFoundAction() diefields.Optional[ParameterNotF
 // A single parameter used for all admission requests can be configured
 // by setting the `name` field, leaving `selector` blank, and setting namespace
 // if `paramKind` is namespace-scoped.
-func (d *ParamRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &paramRefFields, 0)
+func (d *ParamRefDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &paramRefFields, 0)
+	return v
 }
 
 // namespace is the namespace of the referenced resource. Allows limiting
@@ -3686,8 +3806,10 @@ func (d *ParamRefDieMut) Name() diefields.ValueMut[string] {
 // evaluated for admission will be used when this field is left unset. Take
 // care that if this is left empty the binding must not match any cluster-scoped
 // resources, which will result in an error.
-func (d *ParamRefDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &paramRefFields, 1)
+func (d *ParamRefDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &paramRefFields, 1)
+	return v
 }
 
 // selector can be used to match multiple param objects based on their labels.
@@ -3712,8 +3834,10 @@ func (d *ParamRefDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 // Allowed values are `Allow` or `Deny`
 //
 // Required
-func (d *ParamRefDieMut) ParameterNotFoundAction() diefields.OptionalMut[ParameterNotFoundActionType] {
-	return diefields.OptionalMutOf[ParameterNotFoundActionType](d, &paramRefFields, 3)
+func (d *ParamRefDieMut) ParameterNotFoundAction() *ParameterNotFoundActionTypeOptionalMut {
+	v := new(ParameterNotFoundActionTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &paramRefFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3802,52 +3926,68 @@ var serviceReferenceFields = diefields.Table{Of: (*ServiceReference)(nil), Annot
 
 // namespace is the namespace of the service.
 // Required
-func (d *ServiceReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceReferenceFields, 0)
+func (d *ServiceReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 0)
+	return v
 }
 
 // name is the name of the service.
 // Required
-func (d *ServiceReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceReferenceFields, 1)
+func (d *ServiceReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 1)
+	return v
 }
 
 // path is an optional URL path which will be sent in any request to
 // this service.
-func (d *ServiceReferenceDie) Path() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &serviceReferenceFields, 2)
+func (d *ServiceReferenceDie) Path() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 2)
+	return v
 }
 
 // port is the port on the service that hosts the webhook.
 // Default to 443 for backward compatibility.
 // port should be a valid port number (1-65535, inclusive).
-func (d *ServiceReferenceDie) Port() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &serviceReferenceFields, 3)
+func (d *ServiceReferenceDie) Port() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 3)
+	return v
 }
 
 // namespace is the namespace of the service.
 // Required
-func (d *ServiceReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 0)
+func (d *ServiceReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 0)
+	return v
 }
 
 // name is the name of the service.
 // Required
-func (d *ServiceReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 1)
+func (d *ServiceReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 1)
+	return v
 }
 
 // path is an optional URL path which will be sent in any request to
 // this service.
-func (d *ServiceReferenceDieMut) Path() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &serviceReferenceFields, 2)
+func (d *ServiceReferenceDieMut) Path() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 2)
+	return v
 }
 
 // port is the port on the service that hosts the webhook.
 // Default to 443 for backward compatibility.
 // port should be a valid port number (1-65535, inclusive).
-func (d *ServiceReferenceDieMut) Port() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &serviceReferenceFields, 3)
+func (d *ServiceReferenceDieMut) Port() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -4220,16 +4360,20 @@ var validatingAdmissionPolicyFields = diefields.Table{Of: (*ValidatingAdmissionP
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ValidatingAdmissionPolicyDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validatingAdmissionPolicyFields, 0)
+func (d *ValidatingAdmissionPolicyDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ValidatingAdmissionPolicyDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validatingAdmissionPolicyFields, 1)
+func (d *ValidatingAdmissionPolicyDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -4255,16 +4399,20 @@ func (d *ValidatingAdmissionPolicyDie) Status() *ValidatingAdmissionPolicyStatus
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ValidatingAdmissionPolicyDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validatingAdmissionPolicyFields, 0)
+func (d *ValidatingAdmissionPolicyDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ValidatingAdmissionPolicyDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validatingAdmissionPolicyFields, 1)
+func (d *ValidatingAdmissionPolicyDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -4596,16 +4744,20 @@ var validatingAdmissionPolicyBindingFields = diefields.Table{Of: (*ValidatingAdm
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ValidatingAdmissionPolicyBindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validatingAdmissionPolicyBindingFields, 0)
+func (d *ValidatingAdmissionPolicyBindingDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ValidatingAdmissionPolicyBindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validatingAdmissionPolicyBindingFields, 1)
+func (d *ValidatingAdmissionPolicyBindingDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -4623,16 +4775,20 @@ func (d *ValidatingAdmissionPolicyBindingDie) Spec() *ValidatingAdmissionPolicyB
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ValidatingAdmissionPolicyBindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validatingAdmissionPolicyBindingFields, 0)
+func (d *ValidatingAdmissionPolicyBindingDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ValidatingAdmissionPolicyBindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validatingAdmissionPolicyBindingFields, 1)
+func (d *ValidatingAdmissionPolicyBindingDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -4766,8 +4922,10 @@ var validatingAdmissionPolicyBindingSpecFields = diefields.Table{Of: (*Validatin
 // policyName references a ValidatingAdmissionPolicy name which the ValidatingAdmissionPolicyBinding binds to.
 // If the referenced resource does not exist, this binding is considered invalid and will be ignored
 // Required.
-func (d *ValidatingAdmissionPolicyBindingSpecDie) PolicyName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validatingAdmissionPolicyBindingSpecFields, 0)
+func (d *ValidatingAdmissionPolicyBindingSpecDie) PolicyName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyBindingSpecFields, 0)
+	return v
 }
 
 // paramRef specifies the parameter resource used to configure the admission control policy.
@@ -4833,8 +4991,10 @@ func (d *ValidatingAdmissionPolicyBindingSpecDie) ValidationActions() *Validatio
 // policyName references a ValidatingAdmissionPolicy name which the ValidatingAdmissionPolicyBinding binds to.
 // If the referenced resource does not exist, this binding is considered invalid and will be ignored
 // Required.
-func (d *ValidatingAdmissionPolicyBindingSpecDieMut) PolicyName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validatingAdmissionPolicyBindingSpecFields, 0)
+func (d *ValidatingAdmissionPolicyBindingSpecDieMut) PolicyName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyBindingSpecFields, 0)
+	return v
 }
 
 // paramRef specifies the parameter resource used to configure the admission control policy.
@@ -5053,8 +5213,10 @@ func (d *ValidatingAdmissionPolicySpecDie) Validations() *ValidationItems {
 // define how failures are enforced.
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
-func (d *ValidatingAdmissionPolicySpecDie) FailurePolicy() diefields.Optional[FailurePolicyType] {
-	return diefields.OptionalOf[FailurePolicyType](d, &validatingAdmissionPolicySpecFields, 3)
+func (d *ValidatingAdmissionPolicySpecDie) FailurePolicy() *FailurePolicyTypeOptional {
+	v := new(FailurePolicyTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicySpecFields, 3)
+	return v
 }
 
 // auditAnnotations contains CEL expressions which are used to produce audit
@@ -5131,8 +5293,10 @@ func (d *ValidatingAdmissionPolicySpecDieMut) Validations() *ValidationItemsMut 
 // define how failures are enforced.
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
-func (d *ValidatingAdmissionPolicySpecDieMut) FailurePolicy() diefields.OptionalMut[FailurePolicyType] {
-	return diefields.OptionalMutOf[FailurePolicyType](d, &validatingAdmissionPolicySpecFields, 3)
+func (d *ValidatingAdmissionPolicySpecDieMut) FailurePolicy() *FailurePolicyTypeOptionalMut {
+	v := new(FailurePolicyTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicySpecFields, 3)
+	return v
 }
 
 // auditAnnotations contains CEL expressions which are used to produce audit
@@ -5266,8 +5430,10 @@ var validatingAdmissionPolicyStatusFields = diefields.Table{Of: (*ValidatingAdmi
 }}
 
 // observedGeneration is the generation observed by the controller.
-func (d *ValidatingAdmissionPolicyStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &validatingAdmissionPolicyStatusFields, 0)
+func (d *ValidatingAdmissionPolicyStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyStatusFields, 0)
+	return v
 }
 
 // typeChecking contains the results of type checking for each expression.
@@ -5282,8 +5448,10 @@ func (d *ValidatingAdmissionPolicyStatusDie) Conditions() *diemetav1.ConditionLi
 }
 
 // observedGeneration is the generation observed by the controller.
-func (d *ValidatingAdmissionPolicyStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &validatingAdmissionPolicyStatusFields, 0)
+func (d *ValidatingAdmissionPolicyStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingAdmissionPolicyStatusFields, 0)
+	return v
 }
 
 // typeChecking contains the results of type checking for each expression.
@@ -5393,8 +5561,10 @@ var validatingWebhookFields = diefields.Table{Of: (*ValidatingWebhook)(nil), Ann
 // "imagepolicy" is the name of the webhook, and kubernetes.io is the name
 // of the organization.
 // Required.
-func (d *ValidatingWebhookDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validatingWebhookFields, 0)
+func (d *ValidatingWebhookDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookFields, 0)
+	return v
 }
 
 // clientConfig defines how to communicate with the hook.
@@ -5415,8 +5585,10 @@ func (d *ValidatingWebhookDie) Rules() *RuleWithOperationsItems {
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
 // allowed values are Ignore or Fail. Defaults to Ignore.
-func (d *ValidatingWebhookDie) FailurePolicy() diefields.Optional[FailurePolicyType] {
-	return diefields.OptionalOf[FailurePolicyType](d, &validatingWebhookFields, 3)
+func (d *ValidatingWebhookDie) FailurePolicy() *FailurePolicyTypeOptional {
+	v := new(FailurePolicyTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookFields, 3)
+	return v
 }
 
 // matchPolicy defines how the "rules" list is used to match incoming requests.
@@ -5433,8 +5605,10 @@ func (d *ValidatingWebhookDie) FailurePolicy() diefields.Optional[FailurePolicyT
 // a request to apps/v1beta1 or extensions/v1beta1 would be converted to apps/v1 and sent to the webhook.
 //
 // Defaults to "Exact"
-func (d *ValidatingWebhookDie) MatchPolicy() diefields.Optional[MatchPolicyType] {
-	return diefields.OptionalOf[MatchPolicyType](d, &validatingWebhookFields, 4)
+func (d *ValidatingWebhookDie) MatchPolicy() *MatchPolicyTypeOptional {
+	v := new(MatchPolicyTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookFields, 4)
+	return v
 }
 
 // namespaceSelector decides whether to run the webhook on an object based
@@ -5507,8 +5681,10 @@ func (d *ValidatingWebhookDie) ObjectSelector() *diemetav1.LabelSelectorDie {
 // rejected by a future step in the admission chain and the side effects therefore need to be undone.
 // Requests with the dryRun attribute will be auto-rejected if they match a webhook with
 // sideEffects == Unknown or Some. Defaults to Unknown.
-func (d *ValidatingWebhookDie) SideEffects() diefields.Optional[SideEffectClass] {
-	return diefields.OptionalOf[SideEffectClass](d, &validatingWebhookFields, 7)
+func (d *ValidatingWebhookDie) SideEffects() *SideEffectClassOptional {
+	v := new(SideEffectClassOptional)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookFields, 7)
+	return v
 }
 
 // timeoutSeconds specifies the timeout for this webhook. After the timeout passes,
@@ -5516,8 +5692,10 @@ func (d *ValidatingWebhookDie) SideEffects() diefields.Optional[SideEffectClass]
 // failure policy.
 // The timeout value must be between 1 and 30 seconds.
 // Default to 30 seconds.
-func (d *ValidatingWebhookDie) TimeoutSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &validatingWebhookFields, 8)
+func (d *ValidatingWebhookDie) TimeoutSeconds() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookFields, 8)
+	return v
 }
 
 // admissionReviewVersions is an ordered list of preferred `AdmissionReview`
@@ -5552,8 +5730,10 @@ func (d *ValidatingWebhookDie) MatchConditions() *MatchConditionListMap {
 // "imagepolicy" is the name of the webhook, and kubernetes.io is the name
 // of the organization.
 // Required.
-func (d *ValidatingWebhookDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validatingWebhookFields, 0)
+func (d *ValidatingWebhookDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookFields, 0)
+	return v
 }
 
 // clientConfig defines how to communicate with the hook.
@@ -5574,8 +5754,10 @@ func (d *ValidatingWebhookDieMut) Rules() *RuleWithOperationsItemsMut {
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
 // allowed values are Ignore or Fail. Defaults to Ignore.
-func (d *ValidatingWebhookDieMut) FailurePolicy() diefields.OptionalMut[FailurePolicyType] {
-	return diefields.OptionalMutOf[FailurePolicyType](d, &validatingWebhookFields, 3)
+func (d *ValidatingWebhookDieMut) FailurePolicy() *FailurePolicyTypeOptionalMut {
+	v := new(FailurePolicyTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookFields, 3)
+	return v
 }
 
 // matchPolicy defines how the "rules" list is used to match incoming requests.
@@ -5592,8 +5774,10 @@ func (d *ValidatingWebhookDieMut) FailurePolicy() diefields.OptionalMut[FailureP
 // a request to apps/v1beta1 or extensions/v1beta1 would be converted to apps/v1 and sent to the webhook.
 //
 // Defaults to "Exact"
-func (d *ValidatingWebhookDieMut) MatchPolicy() diefields.OptionalMut[MatchPolicyType] {
-	return diefields.OptionalMutOf[MatchPolicyType](d, &validatingWebhookFields, 4)
+func (d *ValidatingWebhookDieMut) MatchPolicy() *MatchPolicyTypeOptionalMut {
+	v := new(MatchPolicyTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookFields, 4)
+	return v
 }
 
 // namespaceSelector decides whether to run the webhook on an object based
@@ -5666,8 +5850,10 @@ func (d *ValidatingWebhookDieMut) ObjectSelector() *diemetav1.LabelSelectorDieMu
 // rejected by a future step in the admission chain and the side effects therefore need to be undone.
 // Requests with the dryRun attribute will be auto-rejected if they match a webhook with
 // sideEffects == Unknown or Some. Defaults to Unknown.
-func (d *ValidatingWebhookDieMut) SideEffects() diefields.OptionalMut[SideEffectClass] {
-	return diefields.OptionalMutOf[SideEffectClass](d, &validatingWebhookFields, 7)
+func (d *ValidatingWebhookDieMut) SideEffects() *SideEffectClassOptionalMut {
+	v := new(SideEffectClassOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookFields, 7)
+	return v
 }
 
 // timeoutSeconds specifies the timeout for this webhook. After the timeout passes,
@@ -5675,8 +5861,10 @@ func (d *ValidatingWebhookDieMut) SideEffects() diefields.OptionalMut[SideEffect
 // failure policy.
 // The timeout value must be between 1 and 30 seconds.
 // Default to 30 seconds.
-func (d *ValidatingWebhookDieMut) TimeoutSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &validatingWebhookFields, 8)
+func (d *ValidatingWebhookDieMut) TimeoutSeconds() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookFields, 8)
+	return v
 }
 
 // admissionReviewVersions is an ordered list of preferred `AdmissionReview`
@@ -6001,16 +6189,20 @@ var validatingWebhookConfigurationFields = diefields.Table{Of: (*ValidatingWebho
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ValidatingWebhookConfigurationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validatingWebhookConfigurationFields, 0)
+func (d *ValidatingWebhookConfigurationDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookConfigurationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ValidatingWebhookConfigurationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validatingWebhookConfigurationFields, 1)
+func (d *ValidatingWebhookConfigurationDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookConfigurationFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -6028,16 +6220,20 @@ func (d *ValidatingWebhookConfigurationDie) Webhooks() *ValidatingWebhookListMap
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ValidatingWebhookConfigurationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validatingWebhookConfigurationFields, 0)
+func (d *ValidatingWebhookConfigurationDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookConfigurationFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ValidatingWebhookConfigurationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validatingWebhookConfigurationFields, 1)
+func (d *ValidatingWebhookConfigurationDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validatingWebhookConfigurationFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -6199,8 +6395,10 @@ var validationFields = diefields.Table{Of: (*Validation)(nil), Annotated: &annot
 //     non-intersecting keys are appended, retaining their partial order.
 //
 // Required.
-func (d *ValidationDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validationFields, 0)
+func (d *ValidationDie) Expression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validationFields, 0)
+	return v
 }
 
 // message represents the message displayed when validation fails. The message is required if the Expression contains
@@ -6210,8 +6408,10 @@ func (d *ValidationDie) Expression() diefields.Value[string] {
 // If the Expression contains line breaks. Message is required.
 // The message must not contain line breaks.
 // If unset, the message is "failed Expression: {Expression}".
-func (d *ValidationDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validationFields, 1)
+func (d *ValidationDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validationFields, 1)
+	return v
 }
 
 // reason represents a machine-readable description of why this validation failed.
@@ -6220,8 +6420,10 @@ func (d *ValidationDie) Message() diefields.Value[string] {
 // HTTP response to the client.
 // The currently supported reasons are: "Unauthorized", "Forbidden", "Invalid", "RequestEntityTooLarge".
 // If not set, StatusReasonInvalid is used in the response to the client.
-func (d *ValidationDie) Reason() diefields.Optional[diemetav1.StatusReason] {
-	return diefields.OptionalOf[diemetav1.StatusReason](d, &validationFields, 2)
+func (d *ValidationDie) Reason() *StatusReasonOptional {
+	v := new(StatusReasonOptional)
+	diefields.LocateField(&v.ValueBase, d, &validationFields, 2)
+	return v
 }
 
 // messageExpression declares a CEL expression that evaluates to the validation failure message that is returned when this rule fails.
@@ -6234,8 +6436,10 @@ func (d *ValidationDie) Reason() diefields.Optional[diemetav1.StatusReason] {
 // messageExpression has access to all the same variables as the `expression` except for 'authorizer' and 'authorizer.requestResource'.
 // Example:
 // "object.x must be less than max ("+string(params.max)+")"
-func (d *ValidationDie) MessageExpression() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &validationFields, 3)
+func (d *ValidationDie) MessageExpression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &validationFields, 3)
+	return v
 }
 
 // expression represents the expression which will be evaluated by CEL.
@@ -6281,8 +6485,10 @@ func (d *ValidationDie) MessageExpression() diefields.Value[string] {
 //     non-intersecting keys are appended, retaining their partial order.
 //
 // Required.
-func (d *ValidationDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validationFields, 0)
+func (d *ValidationDieMut) Expression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validationFields, 0)
+	return v
 }
 
 // message represents the message displayed when validation fails. The message is required if the Expression contains
@@ -6292,8 +6498,10 @@ func (d *ValidationDieMut) Expression() diefields.ValueMut[string] {
 // If the Expression contains line breaks. Message is required.
 // The message must not contain line breaks.
 // If unset, the message is "failed Expression: {Expression}".
-func (d *ValidationDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validationFields, 1)
+func (d *ValidationDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validationFields, 1)
+	return v
 }
 
 // reason represents a machine-readable description of why this validation failed.
@@ -6302,8 +6510,10 @@ func (d *ValidationDieMut) Message() diefields.ValueMut[string] {
 // HTTP response to the client.
 // The currently supported reasons are: "Unauthorized", "Forbidden", "Invalid", "RequestEntityTooLarge".
 // If not set, StatusReasonInvalid is used in the response to the client.
-func (d *ValidationDieMut) Reason() diefields.OptionalMut[diemetav1.StatusReason] {
-	return diefields.OptionalMutOf[diemetav1.StatusReason](d, &validationFields, 2)
+func (d *ValidationDieMut) Reason() *StatusReasonOptionalMut {
+	v := new(StatusReasonOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &validationFields, 2)
+	return v
 }
 
 // messageExpression declares a CEL expression that evaluates to the validation failure message that is returned when this rule fails.
@@ -6316,8 +6526,10 @@ func (d *ValidationDieMut) Reason() diefields.OptionalMut[diemetav1.StatusReason
 // messageExpression has access to all the same variables as the `expression` except for 'authorizer' and 'authorizer.requestResource'.
 // Example:
 // "object.x must be less than max ("+string(params.max)+")"
-func (d *ValidationDieMut) MessageExpression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &validationFields, 3)
+func (d *ValidationDieMut) MessageExpression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &validationFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6405,27 +6617,35 @@ var variableFields = diefields.Table{Of: (*Variable)(nil), Annotated: &annotated
 // name is the name of the variable. The name must be a valid CEL identifier and unique among all variables.
 // The variable can be accessed in other expressions through `variables`
 // For example, if name is "foo", the variable will be available as `variables.foo`
-func (d *VariableDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &variableFields, 0)
+func (d *VariableDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &variableFields, 0)
+	return v
 }
 
 // expression is the expression that will be evaluated as the value of the variable.
 // The CEL expression has access to the same identifiers as the CEL expressions in Validation.
-func (d *VariableDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &variableFields, 1)
+func (d *VariableDie) Expression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &variableFields, 1)
+	return v
 }
 
 // name is the name of the variable. The name must be a valid CEL identifier and unique among all variables.
 // The variable can be accessed in other expressions through `variables`
 // For example, if name is "foo", the variable will be available as `variables.foo`
-func (d *VariableDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &variableFields, 0)
+func (d *VariableDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &variableFields, 0)
+	return v
 }
 
 // expression is the expression that will be evaluated as the value of the variable.
 // The CEL expression has access to the same identifiers as the CEL expressions in Validation.
-func (d *VariableDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &variableFields, 1)
+func (d *VariableDieMut) Expression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &variableFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6541,8 +6761,10 @@ var webhookClientConfigFields = diefields.Table{Of: (*WebhookClientConfig)(nil),
 // Attempting to use a user or basic auth e.g. "user:password@" is not
 // allowed. Fragments ("#...") and query parameters ("?...") are not
 // allowed, either.
-func (d *WebhookClientConfigDie) URL() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &webhookClientConfigFields, 0)
+func (d *WebhookClientConfigDie) URL() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 0)
+	return v
 }
 
 // service is a reference to the service for this webhook. Either
@@ -6555,8 +6777,10 @@ func (d *WebhookClientConfigDie) Service() *ServiceReferenceDie {
 
 // caBundle is a PEM encoded CA bundle which will be used to validate the webhook's server certificate.
 // If unspecified, system trust roots on the apiserver are used.
-func (d *WebhookClientConfigDie) CABundle() diefields.Value[[]byte] {
-	return diefields.ValueOf[[]byte](d, &webhookClientConfigFields, 2)
+func (d *WebhookClientConfigDie) CABundle() *diefields.ByteSliceValue {
+	v := new(diefields.ByteSliceValue)
+	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 2)
+	return v
 }
 
 // url gives the location of the webhook, in standard URL form
@@ -6584,8 +6808,10 @@ func (d *WebhookClientConfigDie) CABundle() diefields.Value[[]byte] {
 // Attempting to use a user or basic auth e.g. "user:password@" is not
 // allowed. Fragments ("#...") and query parameters ("?...") are not
 // allowed, either.
-func (d *WebhookClientConfigDieMut) URL() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &webhookClientConfigFields, 0)
+func (d *WebhookClientConfigDieMut) URL() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 0)
+	return v
 }
 
 // service is a reference to the service for this webhook. Either
@@ -6598,8 +6824,10 @@ func (d *WebhookClientConfigDieMut) Service() *ServiceReferenceDieMut {
 
 // caBundle is a PEM encoded CA bundle which will be used to validate the webhook's server certificate.
 // If unspecified, system trust roots on the apiserver are used.
-func (d *WebhookClientConfigDieMut) CABundle() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf[[]byte](d, &webhookClientConfigFields, 2)
+func (d *WebhookClientConfigDieMut) CABundle() *diefields.ByteSliceValueMut {
+	v := new(diefields.ByteSliceValueMut)
+	diefields.LocateField(&v.ValueBase, d, &webhookClientConfigFields, 2)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -7367,13 +7595,13 @@ func (l *OperationTypeItems) Lookup() ([]dieadmissionregistrationv1.OperationTyp
 }
 
 // At returns the handle of the element at index i.
-func (l *OperationTypeItems) At(i int) diefields.Value[dieadmissionregistrationv1.OperationType] {
-	return diefields.ElemValueAt[dieadmissionregistrationv1.OperationType](&l.ListBase, i)
+func (l *OperationTypeItems) At(i int) *dieadmissionregistrationv1.OperationTypeValue {
+	return &dieadmissionregistrationv1.OperationTypeValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *OperationTypeItems) All() iter.Seq2[int, diefields.Value[dieadmissionregistrationv1.OperationType]] {
-	return func(yield func(int, diefields.Value[dieadmissionregistrationv1.OperationType]) bool) {
+func (l *OperationTypeItems) All() iter.Seq2[int, *dieadmissionregistrationv1.OperationTypeValue] {
+	return func(yield func(int, *dieadmissionregistrationv1.OperationTypeValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -7403,13 +7631,13 @@ func (l *OperationTypeItemsMut) Lookup() ([]dieadmissionregistrationv1.Operation
 }
 
 // At returns the handle of the element at index i.
-func (l *OperationTypeItemsMut) At(i int) diefields.ValueMut[dieadmissionregistrationv1.OperationType] {
-	return diefields.ElemValueMutAt[dieadmissionregistrationv1.OperationType](&l.ListBase, i)
+func (l *OperationTypeItemsMut) At(i int) *dieadmissionregistrationv1.OperationTypeValueMut {
+	return &dieadmissionregistrationv1.OperationTypeValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *OperationTypeItemsMut) All() iter.Seq2[int, diefields.ValueMut[dieadmissionregistrationv1.OperationType]] {
-	return func(yield func(int, diefields.ValueMut[dieadmissionregistrationv1.OperationType]) bool) {
+func (l *OperationTypeItemsMut) All() iter.Seq2[int, *dieadmissionregistrationv1.OperationTypeValueMut] {
+	return func(yield func(int, *dieadmissionregistrationv1.OperationTypeValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -7706,13 +7934,13 @@ func (l *ValidationActionItems) Get() []ValidationAction {
 func (l *ValidationActionItems) Lookup() ([]ValidationAction, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ValidationActionItems) At(i int) diefields.Value[ValidationAction] {
-	return diefields.ElemValueAt[ValidationAction](&l.ListBase, i)
+func (l *ValidationActionItems) At(i int) *ValidationActionValue {
+	return &ValidationActionValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ValidationActionItems) All() iter.Seq2[int, diefields.Value[ValidationAction]] {
-	return func(yield func(int, diefields.Value[ValidationAction]) bool) {
+func (l *ValidationActionItems) All() iter.Seq2[int, *ValidationActionValue] {
+	return func(yield func(int, *ValidationActionValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -7740,13 +7968,13 @@ func (l *ValidationActionItemsMut) Get() []ValidationAction {
 func (l *ValidationActionItemsMut) Lookup() ([]ValidationAction, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ValidationActionItemsMut) At(i int) diefields.ValueMut[ValidationAction] {
-	return diefields.ElemValueMutAt[ValidationAction](&l.ListBase, i)
+func (l *ValidationActionItemsMut) At(i int) *ValidationActionValueMut {
+	return &ValidationActionValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ValidationActionItemsMut) All() iter.Seq2[int, diefields.ValueMut[ValidationAction]] {
-	return func(yield func(int, diefields.ValueMut[ValidationAction]) bool) {
+func (l *ValidationActionItemsMut) All() iter.Seq2[int, *ValidationActionValueMut] {
+	return func(yield func(int, *ValidationActionValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -8107,6 +8335,439 @@ func (l *VariableListMapMut) DieObserveEach(fn func(e *VariableDieMut, c diebase
 		c.To(e, before, after)
 		fn(e, diebase.Change[*VariableDie]{Before: before, After: after})
 	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FailurePolicyTypeOptional is the handle of a pointer leaf of type FailurePolicyType of an immutable die: see
+// [diefields.Optional].
+type FailurePolicyTypeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FailurePolicyTypeOptional) DieValue(**FailurePolicyType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *FailurePolicyTypeOptional) Get() (x FailurePolicyType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *FailurePolicyTypeOptional) Ptr() *FailurePolicyType {
+	return diefields.ReadValue(&v.ValueBase).(*FailurePolicyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FailurePolicyTypeOptional) Lookup() (FailurePolicyType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FailurePolicyTypeOptionalMut is the handle of a pointer leaf of type FailurePolicyType of a mutable die: see
+// [diefields.OptionalMut].
+type FailurePolicyTypeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FailurePolicyTypeOptionalMut) DieValue(**FailurePolicyType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *FailurePolicyTypeOptionalMut) Get() (x FailurePolicyType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *FailurePolicyTypeOptionalMut) Ptr() *FailurePolicyType {
+	return diefields.ReadValue(&v.ValueBase).(*FailurePolicyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FailurePolicyTypeOptionalMut) Lookup() (FailurePolicyType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FailurePolicyTypeOptionalMut) DieReadOnly() *FailurePolicyTypeOptional {
+	return &FailurePolicyTypeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FailurePolicyTypeOptionalMut) Set(x FailurePolicyType) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FailurePolicyTypeOptionalMut) Replace(src diebase.LocatedAs[*FailurePolicyType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MatchPolicyTypeOptional is the handle of a pointer leaf of type MatchPolicyType of an immutable die: see
+// [diefields.Optional].
+type MatchPolicyTypeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MatchPolicyTypeOptional) DieValue(**MatchPolicyType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *MatchPolicyTypeOptional) Get() (x MatchPolicyType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *MatchPolicyTypeOptional) Ptr() *MatchPolicyType {
+	return diefields.ReadValue(&v.ValueBase).(*MatchPolicyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MatchPolicyTypeOptional) Lookup() (MatchPolicyType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MatchPolicyTypeOptionalMut is the handle of a pointer leaf of type MatchPolicyType of a mutable die: see
+// [diefields.OptionalMut].
+type MatchPolicyTypeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*MatchPolicyTypeOptionalMut) DieValue(**MatchPolicyType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *MatchPolicyTypeOptionalMut) Get() (x MatchPolicyType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *MatchPolicyTypeOptionalMut) Ptr() *MatchPolicyType {
+	return diefields.ReadValue(&v.ValueBase).(*MatchPolicyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *MatchPolicyTypeOptionalMut) Lookup() (MatchPolicyType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *MatchPolicyTypeOptionalMut) DieReadOnly() *MatchPolicyTypeOptional {
+	return &MatchPolicyTypeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *MatchPolicyTypeOptionalMut) Set(x MatchPolicyType) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *MatchPolicyTypeOptionalMut) Replace(src diebase.LocatedAs[*MatchPolicyType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ParameterNotFoundActionTypeOptional is the handle of a pointer leaf of type ParameterNotFoundActionType of an immutable die: see
+// [diefields.Optional].
+type ParameterNotFoundActionTypeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ParameterNotFoundActionTypeOptional) DieValue(**ParameterNotFoundActionType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ParameterNotFoundActionTypeOptional) Get() (x ParameterNotFoundActionType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ParameterNotFoundActionTypeOptional) Ptr() *ParameterNotFoundActionType {
+	return diefields.ReadValue(&v.ValueBase).(*ParameterNotFoundActionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ParameterNotFoundActionTypeOptional) Lookup() (ParameterNotFoundActionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ParameterNotFoundActionTypeOptionalMut is the handle of a pointer leaf of type ParameterNotFoundActionType of a mutable die: see
+// [diefields.OptionalMut].
+type ParameterNotFoundActionTypeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ParameterNotFoundActionTypeOptionalMut) DieValue(**ParameterNotFoundActionType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ParameterNotFoundActionTypeOptionalMut) Get() (x ParameterNotFoundActionType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ParameterNotFoundActionTypeOptionalMut) Ptr() *ParameterNotFoundActionType {
+	return diefields.ReadValue(&v.ValueBase).(*ParameterNotFoundActionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ParameterNotFoundActionTypeOptionalMut) Lookup() (ParameterNotFoundActionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ParameterNotFoundActionTypeOptionalMut) DieReadOnly() *ParameterNotFoundActionTypeOptional {
+	return &ParameterNotFoundActionTypeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ParameterNotFoundActionTypeOptionalMut) Set(x ParameterNotFoundActionType) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ParameterNotFoundActionTypeOptionalMut) Replace(src diebase.LocatedAs[*ParameterNotFoundActionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PatchTypeValue is the handle of a leaf of type PatchType of an immutable die: see
+// [diefields.Value].
+type PatchTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PatchTypeValue) DieValue(*PatchType) {}
+
+// Get returns a copy of the current value.
+func (v *PatchTypeValue) Get() PatchType { return diefields.ReadValue(&v.ValueBase).(PatchType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PatchTypeValue) Lookup() (PatchType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PatchTypeValueMut is the handle of a leaf of type PatchType of a mutable die: see
+// [diefields.ValueMut].
+type PatchTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PatchTypeValueMut) DieValue(*PatchType) {}
+
+// Get returns a copy of the current value.
+func (v *PatchTypeValueMut) Get() PatchType { return diefields.ReadValue(&v.ValueBase).(PatchType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PatchTypeValueMut) Lookup() (PatchType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PatchTypeValueMut) DieReadOnly() *PatchTypeValue {
+	return &PatchTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PatchTypeValueMut) Set(x PatchType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PatchTypeValueMut) Replace(src diebase.LocatedAs[PatchType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SideEffectClassOptional is the handle of a pointer leaf of type SideEffectClass of an immutable die: see
+// [diefields.Optional].
+type SideEffectClassOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SideEffectClassOptional) DieValue(**SideEffectClass) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *SideEffectClassOptional) Get() (x SideEffectClass) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *SideEffectClassOptional) Ptr() *SideEffectClass {
+	return diefields.ReadValue(&v.ValueBase).(*SideEffectClass)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SideEffectClassOptional) Lookup() (SideEffectClass, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SideEffectClassOptionalMut is the handle of a pointer leaf of type SideEffectClass of a mutable die: see
+// [diefields.OptionalMut].
+type SideEffectClassOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SideEffectClassOptionalMut) DieValue(**SideEffectClass) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *SideEffectClassOptionalMut) Get() (x SideEffectClass) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *SideEffectClassOptionalMut) Ptr() *SideEffectClass {
+	return diefields.ReadValue(&v.ValueBase).(*SideEffectClass)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SideEffectClassOptionalMut) Lookup() (SideEffectClass, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *SideEffectClassOptionalMut) DieReadOnly() *SideEffectClassOptional {
+	return &SideEffectClassOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *SideEffectClassOptionalMut) Set(x SideEffectClass) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *SideEffectClassOptionalMut) Replace(src diebase.LocatedAs[*SideEffectClass]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StatusReasonOptional is the handle of a pointer leaf of type diemetav1.StatusReason of an immutable die: see
+// [diefields.Optional].
+type StatusReasonOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StatusReasonOptional) DieValue(**diemetav1.StatusReason) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *StatusReasonOptional) Get() (x diemetav1.StatusReason) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *StatusReasonOptional) Ptr() *diemetav1.StatusReason {
+	return diefields.ReadValue(&v.ValueBase).(*diemetav1.StatusReason)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StatusReasonOptional) Lookup() (diemetav1.StatusReason, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StatusReasonOptionalMut is the handle of a pointer leaf of type diemetav1.StatusReason of a mutable die: see
+// [diefields.OptionalMut].
+type StatusReasonOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StatusReasonOptionalMut) DieValue(**diemetav1.StatusReason) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *StatusReasonOptionalMut) Get() (x diemetav1.StatusReason) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *StatusReasonOptionalMut) Ptr() *diemetav1.StatusReason {
+	return diefields.ReadValue(&v.ValueBase).(*diemetav1.StatusReason)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StatusReasonOptionalMut) Lookup() (diemetav1.StatusReason, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *StatusReasonOptionalMut) DieReadOnly() *StatusReasonOptional {
+	return &StatusReasonOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *StatusReasonOptionalMut) Set(x diemetav1.StatusReason) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *StatusReasonOptionalMut) Replace(src diebase.LocatedAs[*diemetav1.StatusReason]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidationActionValue is the handle of a leaf of type ValidationAction of an immutable die: see
+// [diefields.Value].
+type ValidationActionValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ValidationActionValue) DieValue(*ValidationAction) {}
+
+// Get returns a copy of the current value.
+func (v *ValidationActionValue) Get() ValidationAction {
+	return diefields.ReadValue(&v.ValueBase).(ValidationAction)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ValidationActionValue) Lookup() (ValidationAction, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidationActionValueMut is the handle of a leaf of type ValidationAction of a mutable die: see
+// [diefields.ValueMut].
+type ValidationActionValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ValidationActionValueMut) DieValue(*ValidationAction) {}
+
+// Get returns a copy of the current value.
+func (v *ValidationActionValueMut) Get() ValidationAction {
+	return diefields.ReadValue(&v.ValueBase).(ValidationAction)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ValidationActionValueMut) Lookup() (ValidationAction, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ValidationActionValueMut) DieReadOnly() *ValidationActionValue {
+	return &ValidationActionValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ValidationActionValueMut) Set(x ValidationAction) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ValidationActionValueMut) Replace(src diebase.LocatedAs[ValidationAction]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

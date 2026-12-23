@@ -348,16 +348,20 @@ var clusterRoleFields = diefields.Table{Of: (*ClusterRole)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &clusterRoleFields, 0)
+func (d *ClusterRoleDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &clusterRoleFields, 1)
+func (d *ClusterRoleDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -382,16 +386,20 @@ func (d *ClusterRoleDie) AggregationRule() *AggregationRuleDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &clusterRoleFields, 0)
+func (d *ClusterRoleDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &clusterRoleFields, 1)
+func (d *ClusterRoleDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -658,16 +666,20 @@ var clusterRoleBindingFields = diefields.Table{Of: (*ClusterRoleBinding)(nil), A
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleBindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &clusterRoleBindingFields, 0)
+func (d *ClusterRoleBindingDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleBindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &clusterRoleBindingFields, 1)
+func (d *ClusterRoleBindingDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -691,16 +703,20 @@ func (d *ClusterRoleBindingDie) RoleRef() *RoleRefDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleBindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &clusterRoleBindingFields, 0)
+func (d *ClusterRoleBindingDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleBindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &clusterRoleBindingFields, 1)
+func (d *ClusterRoleBindingDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -1114,14 +1130,20 @@ var roleFields = diefields.Table{Of: (*Role)(nil), Annotated: &annotated, Fields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &roleFields, 0) }
+func (d *RoleDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleFields, 0)
+	return v
+}
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &roleFields, 1)
+func (d *RoleDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -1139,16 +1161,20 @@ func (d *RoleDie) Rules() *PolicyRuleItems {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &roleFields, 0)
+func (d *RoleDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &roleFields, 1)
+func (d *RoleDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -1383,16 +1409,20 @@ var roleBindingFields = diefields.Table{Of: (*RoleBinding)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleBindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &roleBindingFields, 0)
+func (d *RoleBindingDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleBindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &roleBindingFields, 1)
+func (d *RoleBindingDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -1416,16 +1446,20 @@ func (d *RoleBindingDie) RoleRef() *RoleRefDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleBindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &roleBindingFields, 0)
+func (d *RoleBindingDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleBindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &roleBindingFields, 1)
+func (d *RoleBindingDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -1572,33 +1606,45 @@ var roleRefFields = diefields.Table{Of: (*RoleRef)(nil), Annotated: &annotated, 
 }}
 
 // apiGroup is the group for the resource being referenced
-func (d *RoleRefDie) APIGroup() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &roleRefFields, 0)
+func (d *RoleRefDie) APIGroup() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced
-func (d *RoleRefDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &roleRefFields, 1)
+func (d *RoleRefDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced
-func (d *RoleRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &roleRefFields, 2)
+func (d *RoleRefDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 2)
+	return v
 }
 
 // apiGroup is the group for the resource being referenced
-func (d *RoleRefDieMut) APIGroup() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &roleRefFields, 0)
+func (d *RoleRefDieMut) APIGroup() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced
-func (d *RoleRefDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &roleRefFields, 1)
+func (d *RoleRefDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced
-func (d *RoleRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &roleRefFields, 2)
+func (d *RoleRefDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1688,50 +1734,66 @@ var subjectFields = diefields.Table{Of: (*Subject)(nil), Annotated: &annotated, 
 
 // kind of object being referenced. Values defined by this API group are "User", "Group", and "ServiceAccount".
 // If the Authorizer does not recognized the kind value, the Authorizer should report an error.
-func (d *SubjectDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectFields, 0)
+func (d *SubjectDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 0)
+	return v
 }
 
 // apiGroup holds the API group of the referenced subject.
 // Defaults to "" for ServiceAccount subjects.
 // Defaults to "rbac.authorization.k8s.io" for User and Group subjects.
-func (d *SubjectDie) APIGroup() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectFields, 1)
+func (d *SubjectDie) APIGroup() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 1)
+	return v
 }
 
 // name of the object being referenced.
-func (d *SubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectFields, 2)
+func (d *SubjectDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 2)
+	return v
 }
 
 // namespace of the referenced object.  If the object kind is non-namespace, such as "User" or "Group", and this value is not empty
 // the Authorizer should report an error.
-func (d *SubjectDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &subjectFields, 3)
+func (d *SubjectDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 3)
+	return v
 }
 
 // kind of object being referenced. Values defined by this API group are "User", "Group", and "ServiceAccount".
 // If the Authorizer does not recognized the kind value, the Authorizer should report an error.
-func (d *SubjectDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectFields, 0)
+func (d *SubjectDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 0)
+	return v
 }
 
 // apiGroup holds the API group of the referenced subject.
 // Defaults to "" for ServiceAccount subjects.
 // Defaults to "rbac.authorization.k8s.io" for User and Group subjects.
-func (d *SubjectDieMut) APIGroup() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectFields, 1)
+func (d *SubjectDieMut) APIGroup() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 1)
+	return v
 }
 
 // name of the object being referenced.
-func (d *SubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectFields, 2)
+func (d *SubjectDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 2)
+	return v
 }
 
 // namespace of the referenced object.  If the object kind is non-namespace, such as "User" or "Group", and this value is not empty
 // the Authorizer should report an error.
-func (d *SubjectDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &subjectFields, 3)
+func (d *SubjectDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &subjectFields, 3)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

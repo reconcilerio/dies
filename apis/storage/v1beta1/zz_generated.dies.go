@@ -261,16 +261,20 @@ var cSIDriverFields = diefields.Table{Of: (*CSIDriver)(nil), Annotated: &annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIDriverDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSIDriverFields, 0)
+func (d *CSIDriverDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIDriverDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSIDriverFields, 1)
+func (d *CSIDriverDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -295,16 +299,20 @@ func (d *CSIDriverDie) Spec() *CSIDriverSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIDriverDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSIDriverFields, 0)
+func (d *CSIDriverDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIDriverDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSIDriverFields, 1)
+func (d *CSIDriverDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -448,8 +456,10 @@ var cSIDriverSpecFields = diefields.Table{Of: (*CSIDriverSpec)(nil), Annotated: 
 // Otherwise the attach operation will be called.
 //
 // This field is immutable.
-func (d *CSIDriverSpecDie) AttachRequired() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &cSIDriverSpecFields, 0)
+func (d *CSIDriverSpecDie) AttachRequired() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 0)
+	return v
 }
 
 // podInfoOnMount indicates this CSI volume driver requires additional pod information (like podName, podUID, etc.)
@@ -478,8 +488,10 @@ func (d *CSIDriverSpecDie) AttachRequired() diefields.Optional[bool] {
 // via a command line parameter of the driver.
 //
 // This field is immutable.
-func (d *CSIDriverSpecDie) PodInfoOnMount() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &cSIDriverSpecFields, 1)
+func (d *CSIDriverSpecDie) PodInfoOnMount() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 1)
+	return v
 }
 
 // volumeLifecycleModes defines what kind of volumes this CSI volume driver supports.
@@ -514,8 +526,10 @@ func (d *CSIDriverSpecDie) VolumeLifecycleModes() *VolumeLifecycleModeItems {
 // capacity information has been published.
 //
 // This field was immutable in Kubernetes <= 1.22 and now is mutable.
-func (d *CSIDriverSpecDie) StorageCapacity() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &cSIDriverSpecFields, 3)
+func (d *CSIDriverSpecDie) StorageCapacity() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 3)
+	return v
 }
 
 // fsGroupPolicy defines if the underlying volume supports changing ownership and
@@ -528,8 +542,10 @@ func (d *CSIDriverSpecDie) StorageCapacity() diefields.Optional[bool] {
 // to determine if Kubernetes should modify ownership and permissions of the volume.
 // With the default policy the defined fsGroup will only be applied
 // if a fstype is defined and the volume's access mode contains ReadWriteOnce.
-func (d *CSIDriverSpecDie) FSGroupPolicy() diefields.Optional[FSGroupPolicy] {
-	return diefields.OptionalOf[FSGroupPolicy](d, &cSIDriverSpecFields, 4)
+func (d *CSIDriverSpecDie) FSGroupPolicy() *FSGroupPolicyOptional {
+	v := new(FSGroupPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 4)
+	return v
 }
 
 // tokenRequests indicates the CSI driver needs pods' service account
@@ -559,8 +575,10 @@ func (d *CSIDriverSpecDie) TokenRequests() *TokenRequestItems {
 // Note: After a successful initial NodePublishVolume call, subsequent calls
 // to NodePublishVolume should only update the contents of the volume. New
 // mount points will not be seen by a running container.
-func (d *CSIDriverSpecDie) RequiresRepublish() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &cSIDriverSpecFields, 6)
+func (d *CSIDriverSpecDie) RequiresRepublish() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 6)
+	return v
 }
 
 // seLinuxMount specifies if the CSI driver supports "-o context"
@@ -580,8 +598,10 @@ func (d *CSIDriverSpecDie) RequiresRepublish() diefields.Optional[bool] {
 // This is typical for volumes that represent subdirectories of a bigger shared filesystem.
 //
 // Default is "false".
-func (d *CSIDriverSpecDie) SELinuxMount() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &cSIDriverSpecFields, 7)
+func (d *CSIDriverSpecDie) SELinuxMount() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 7)
+	return v
 }
 
 // nodeAllocatableUpdatePeriodSeconds specifies the interval between periodic updates of
@@ -593,8 +613,10 @@ func (d *CSIDriverSpecDie) SELinuxMount() diefields.Optional[bool] {
 // This is a beta feature and requires the MutableCSINodeAllocatableCount feature gate to be enabled.
 //
 // This field is mutable.
-func (d *CSIDriverSpecDie) NodeAllocatableUpdatePeriodSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &cSIDriverSpecFields, 8)
+func (d *CSIDriverSpecDie) NodeAllocatableUpdatePeriodSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 8)
+	return v
 }
 
 // serviceAccountTokenInSecrets is an opt-in for CSI drivers to indicate that
@@ -616,8 +638,10 @@ func (d *CSIDriverSpecDie) NodeAllocatableUpdatePeriodSeconds() diefields.Option
 // CSIDriver specs that set this field without TokenRequests.
 //
 // Default behavior if unset is to pass tokens in the VolumeContext field.
-func (d *CSIDriverSpecDie) ServiceAccountTokenInSecrets() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &cSIDriverSpecFields, 9)
+func (d *CSIDriverSpecDie) ServiceAccountTokenInSecrets() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 9)
+	return v
 }
 
 // preventPodSchedulingIfMissing indicates that the CSI driver wants to prevent pod
@@ -637,8 +661,10 @@ func (d *CSIDriverSpecDie) ServiceAccountTokenInSecrets() diefields.Optional[boo
 //
 // This is a beta feature and requires the VolumeLimitScaling feature gate to be enabled.
 // Default is "false".
-func (d *CSIDriverSpecDie) PreventPodSchedulingIfMissing() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &cSIDriverSpecFields, 10)
+func (d *CSIDriverSpecDie) PreventPodSchedulingIfMissing() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 10)
+	return v
 }
 
 // attachRequired indicates this CSI volume driver requires an attach
@@ -652,8 +678,10 @@ func (d *CSIDriverSpecDie) PreventPodSchedulingIfMissing() diefields.Optional[bo
 // Otherwise the attach operation will be called.
 //
 // This field is immutable.
-func (d *CSIDriverSpecDieMut) AttachRequired() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &cSIDriverSpecFields, 0)
+func (d *CSIDriverSpecDieMut) AttachRequired() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 0)
+	return v
 }
 
 // podInfoOnMount indicates this CSI volume driver requires additional pod information (like podName, podUID, etc.)
@@ -682,8 +710,10 @@ func (d *CSIDriverSpecDieMut) AttachRequired() diefields.OptionalMut[bool] {
 // via a command line parameter of the driver.
 //
 // This field is immutable.
-func (d *CSIDriverSpecDieMut) PodInfoOnMount() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &cSIDriverSpecFields, 1)
+func (d *CSIDriverSpecDieMut) PodInfoOnMount() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 1)
+	return v
 }
 
 // volumeLifecycleModes defines what kind of volumes this CSI volume driver supports.
@@ -718,8 +748,10 @@ func (d *CSIDriverSpecDieMut) VolumeLifecycleModes() *VolumeLifecycleModeItemsMu
 // capacity information has been published.
 //
 // This field was immutable in Kubernetes <= 1.22 and now is mutable.
-func (d *CSIDriverSpecDieMut) StorageCapacity() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &cSIDriverSpecFields, 3)
+func (d *CSIDriverSpecDieMut) StorageCapacity() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 3)
+	return v
 }
 
 // fsGroupPolicy defines if the underlying volume supports changing ownership and
@@ -732,8 +764,10 @@ func (d *CSIDriverSpecDieMut) StorageCapacity() diefields.OptionalMut[bool] {
 // to determine if Kubernetes should modify ownership and permissions of the volume.
 // With the default policy the defined fsGroup will only be applied
 // if a fstype is defined and the volume's access mode contains ReadWriteOnce.
-func (d *CSIDriverSpecDieMut) FSGroupPolicy() diefields.OptionalMut[FSGroupPolicy] {
-	return diefields.OptionalMutOf[FSGroupPolicy](d, &cSIDriverSpecFields, 4)
+func (d *CSIDriverSpecDieMut) FSGroupPolicy() *FSGroupPolicyOptionalMut {
+	v := new(FSGroupPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 4)
+	return v
 }
 
 // tokenRequests indicates the CSI driver needs pods' service account
@@ -763,8 +797,10 @@ func (d *CSIDriverSpecDieMut) TokenRequests() *TokenRequestItemsMut {
 // Note: After a successful initial NodePublishVolume call, subsequent calls
 // to NodePublishVolume should only update the contents of the volume. New
 // mount points will not be seen by a running container.
-func (d *CSIDriverSpecDieMut) RequiresRepublish() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &cSIDriverSpecFields, 6)
+func (d *CSIDriverSpecDieMut) RequiresRepublish() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 6)
+	return v
 }
 
 // seLinuxMount specifies if the CSI driver supports "-o context"
@@ -784,8 +820,10 @@ func (d *CSIDriverSpecDieMut) RequiresRepublish() diefields.OptionalMut[bool] {
 // This is typical for volumes that represent subdirectories of a bigger shared filesystem.
 //
 // Default is "false".
-func (d *CSIDriverSpecDieMut) SELinuxMount() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &cSIDriverSpecFields, 7)
+func (d *CSIDriverSpecDieMut) SELinuxMount() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 7)
+	return v
 }
 
 // nodeAllocatableUpdatePeriodSeconds specifies the interval between periodic updates of
@@ -797,8 +835,10 @@ func (d *CSIDriverSpecDieMut) SELinuxMount() diefields.OptionalMut[bool] {
 // This is a beta feature and requires the MutableCSINodeAllocatableCount feature gate to be enabled.
 //
 // This field is mutable.
-func (d *CSIDriverSpecDieMut) NodeAllocatableUpdatePeriodSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &cSIDriverSpecFields, 8)
+func (d *CSIDriverSpecDieMut) NodeAllocatableUpdatePeriodSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 8)
+	return v
 }
 
 // serviceAccountTokenInSecrets is an opt-in for CSI drivers to indicate that
@@ -820,8 +860,10 @@ func (d *CSIDriverSpecDieMut) NodeAllocatableUpdatePeriodSeconds() diefields.Opt
 // CSIDriver specs that set this field without TokenRequests.
 //
 // Default behavior if unset is to pass tokens in the VolumeContext field.
-func (d *CSIDriverSpecDieMut) ServiceAccountTokenInSecrets() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &cSIDriverSpecFields, 9)
+func (d *CSIDriverSpecDieMut) ServiceAccountTokenInSecrets() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 9)
+	return v
 }
 
 // preventPodSchedulingIfMissing indicates that the CSI driver wants to prevent pod
@@ -841,8 +883,10 @@ func (d *CSIDriverSpecDieMut) ServiceAccountTokenInSecrets() diefields.OptionalM
 //
 // This is a beta feature and requires the VolumeLimitScaling feature gate to be enabled.
 // Default is "false".
-func (d *CSIDriverSpecDieMut) PreventPodSchedulingIfMissing() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &cSIDriverSpecFields, 10)
+func (d *CSIDriverSpecDieMut) PreventPodSchedulingIfMissing() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIDriverSpecFields, 10)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1073,16 +1117,20 @@ var cSINodeFields = diefields.Table{Of: (*CSINode)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSINodeDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSINodeFields, 0)
+func (d *CSINodeDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSINodeDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSINodeFields, 1)
+func (d *CSINodeDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -1106,16 +1154,20 @@ func (d *CSINodeDie) Status() *CSINodeStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSINodeDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSINodeFields, 0)
+func (d *CSINodeDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSINodeDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSINodeFields, 1)
+func (d *CSINodeDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -1221,8 +1273,10 @@ var cSINodeDriverFields = diefields.Table{Of: (*CSINodeDriver)(nil), Annotated: 
 // name represents the name of the CSI driver that this object refers to.
 // This MUST be the same name returned by the CSI GetPluginName() call for
 // that driver.
-func (d *CSINodeDriverDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSINodeDriverFields, 0)
+func (d *CSINodeDriverDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverFields, 0)
+	return v
 }
 
 // nodeID of the node from the driver point of view.
@@ -1233,8 +1287,10 @@ func (d *CSINodeDriverDie) Name() diefields.Value[string] {
 // system to attach a volume to a specific node, it can use this field to
 // refer to the node name using the ID that the storage system will
 // understand, e.g. "nodeA" instead of "node1". This field is required.
-func (d *CSINodeDriverDie) NodeID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSINodeDriverFields, 1)
+func (d *CSINodeDriverDie) NodeID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverFields, 1)
+	return v
 }
 
 // topologyKeys is the list of keys supported by the driver.
@@ -1262,8 +1318,10 @@ func (d *CSINodeDriverDie) Allocatable() *VolumeNodeResourcesDie {
 // name represents the name of the CSI driver that this object refers to.
 // This MUST be the same name returned by the CSI GetPluginName() call for
 // that driver.
-func (d *CSINodeDriverDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSINodeDriverFields, 0)
+func (d *CSINodeDriverDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverFields, 0)
+	return v
 }
 
 // nodeID of the node from the driver point of view.
@@ -1274,8 +1332,10 @@ func (d *CSINodeDriverDieMut) Name() diefields.ValueMut[string] {
 // system to attach a volume to a specific node, it can use this field to
 // refer to the node name using the ID that the storage system will
 // understand, e.g. "nodeA" instead of "node1". This field is required.
-func (d *CSINodeDriverDieMut) NodeID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSINodeDriverFields, 1)
+func (d *CSINodeDriverDieMut) NodeID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverFields, 1)
+	return v
 }
 
 // topologyKeys is the list of keys supported by the driver.
@@ -1393,26 +1453,34 @@ var cSINodeDriverRegistrationFields = diefields.Table{Of: (*CSINodeDriverRegistr
 
 // name is the name of the CSI driver. This MUST be the same name returned by
 // the CSI GetPluginInfo() call for that driver. This field is required.
-func (d *CSINodeDriverRegistrationDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSINodeDriverRegistrationFields, 0)
+func (d *CSINodeDriverRegistrationDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverRegistrationFields, 0)
+	return v
 }
 
 // nodeID is the ID of the node from the driver's point of view, as returned
 // by the driver's NodeGetInfo call. This field is required.
-func (d *CSINodeDriverRegistrationDie) NodeID() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSINodeDriverRegistrationFields, 1)
+func (d *CSINodeDriverRegistrationDie) NodeID() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverRegistrationFields, 1)
+	return v
 }
 
 // name is the name of the CSI driver. This MUST be the same name returned by
 // the CSI GetPluginInfo() call for that driver. This field is required.
-func (d *CSINodeDriverRegistrationDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSINodeDriverRegistrationFields, 0)
+func (d *CSINodeDriverRegistrationDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverRegistrationFields, 0)
+	return v
 }
 
 // nodeID is the ID of the node from the driver's point of view, as returned
 // by the driver's NodeGetInfo call. This field is required.
-func (d *CSINodeDriverRegistrationDieMut) NodeID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSINodeDriverRegistrationFields, 1)
+func (d *CSINodeDriverRegistrationDieMut) NodeID() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSINodeDriverRegistrationFields, 1)
+	return v
 }
 
 // CSINodeList is a collection of CSINode objects.
@@ -1921,16 +1989,20 @@ var cSIStorageCapacityFields = diefields.Table{Of: (*CSIStorageCapacity)(nil), A
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIStorageCapacityDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSIStorageCapacityFields, 0)
+func (d *CSIStorageCapacityDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIStorageCapacityDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSIStorageCapacityFields, 1)
+func (d *CSIStorageCapacityDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata. The name has no particular meaning. It must be
@@ -1961,8 +2033,10 @@ func (d *CSIStorageCapacityDie) NodeTopology() *diemetav1.LabelSelectorDie {
 // the CSIStorageCapacity object is obsolete and should be removed by its
 // creator.
 // This field is immutable.
-func (d *CSIStorageCapacityDie) StorageClassName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cSIStorageCapacityFields, 4)
+func (d *CSIStorageCapacityDie) StorageClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 4)
+	return v
 }
 
 // capacity is the value reported by the CSI driver in its GetCapacityResponse
@@ -1973,8 +2047,10 @@ func (d *CSIStorageCapacityDie) StorageClassName() diefields.Value[string] {
 // The available capacity, in bytes, of the storage that can be used
 // to provision volumes. If not set, that information is currently
 // unavailable.
-func (d *CSIStorageCapacityDie) Capacity() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &cSIStorageCapacityFields, 5)
+func (d *CSIStorageCapacityDie) Capacity() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 5)
+	return v
 }
 
 // maximumVolumeSize is the value reported by the CSI driver in its GetCapacityResponse
@@ -1987,8 +2063,10 @@ func (d *CSIStorageCapacityDie) Capacity() diefields.Optional[resource.Quantity]
 // create a volume with the same parameters as those in
 // GetCapacityRequest. The corresponding value in the Kubernetes
 // API is ResourceRequirements.Requests in a volume claim.
-func (d *CSIStorageCapacityDie) MaximumVolumeSize() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &cSIStorageCapacityFields, 6)
+func (d *CSIStorageCapacityDie) MaximumVolumeSize() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 6)
+	return v
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1996,16 +2074,20 @@ func (d *CSIStorageCapacityDie) MaximumVolumeSize() diefields.Optional[resource.
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CSIStorageCapacityDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSIStorageCapacityFields, 0)
+func (d *CSIStorageCapacityDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CSIStorageCapacityDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSIStorageCapacityFields, 1)
+func (d *CSIStorageCapacityDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata. The name has no particular meaning. It must be
@@ -2036,8 +2118,10 @@ func (d *CSIStorageCapacityDieMut) NodeTopology() *diemetav1.LabelSelectorDieMut
 // the CSIStorageCapacity object is obsolete and should be removed by its
 // creator.
 // This field is immutable.
-func (d *CSIStorageCapacityDieMut) StorageClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cSIStorageCapacityFields, 4)
+func (d *CSIStorageCapacityDieMut) StorageClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 4)
+	return v
 }
 
 // capacity is the value reported by the CSI driver in its GetCapacityResponse
@@ -2048,8 +2132,10 @@ func (d *CSIStorageCapacityDieMut) StorageClassName() diefields.ValueMut[string]
 // The available capacity, in bytes, of the storage that can be used
 // to provision volumes. If not set, that information is currently
 // unavailable.
-func (d *CSIStorageCapacityDieMut) Capacity() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &cSIStorageCapacityFields, 5)
+func (d *CSIStorageCapacityDieMut) Capacity() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 5)
+	return v
 }
 
 // maximumVolumeSize is the value reported by the CSI driver in its GetCapacityResponse
@@ -2062,8 +2148,10 @@ func (d *CSIStorageCapacityDieMut) Capacity() diefields.OptionalMut[resource.Qua
 // create a volume with the same parameters as those in
 // GetCapacityRequest. The corresponding value in the Kubernetes
 // API is ResourceRequirements.Requests in a volume claim.
-func (d *CSIStorageCapacityDieMut) MaximumVolumeSize() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &cSIStorageCapacityFields, 6)
+func (d *CSIStorageCapacityDieMut) MaximumVolumeSize() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &cSIStorageCapacityFields, 6)
+	return v
 }
 
 // CSIStorageCapacityList is a collection of CSIStorageCapacity objects.
@@ -2321,16 +2409,20 @@ var storageClassFields = diefields.Table{Of: (*StorageClass)(nil), Annotated: &a
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageClassFields, 0)
+func (d *StorageClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageClassFields, 1)
+func (d *StorageClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -2340,8 +2432,10 @@ func (d *StorageClassDie) Metadata() *diemetav1.ObjectMetaDie {
 }
 
 // provisioner indicates the type of the provisioner.
-func (d *StorageClassDie) Provisioner() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageClassFields, 3)
+func (d *StorageClassDie) Provisioner() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 3)
+	return v
 }
 
 // parameters holds the parameters for the provisioner that should
@@ -2352,8 +2446,10 @@ func (d *StorageClassDie) Parameters() *diefields.Map[string, string] {
 
 // reclaimPolicy controls the reclaimPolicy for dynamically provisioned PersistentVolumes of this storage class.
 // Defaults to Delete.
-func (d *StorageClassDie) ReclaimPolicy() diefields.Optional[diecorev1.PersistentVolumeReclaimPolicy] {
-	return diefields.OptionalOf[diecorev1.PersistentVolumeReclaimPolicy](d, &storageClassFields, 5)
+func (d *StorageClassDie) ReclaimPolicy() *PersistentVolumeReclaimPolicyOptional {
+	v := new(PersistentVolumeReclaimPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 5)
+	return v
 }
 
 // mountOptions controls the mountOptions for dynamically provisioned PersistentVolumes of this storage class.
@@ -2364,15 +2460,19 @@ func (d *StorageClassDie) MountOptions() *diefields.StringItems {
 }
 
 // allowVolumeExpansion shows whether the storage class allow volume expand
-func (d *StorageClassDie) AllowVolumeExpansion() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &storageClassFields, 7)
+func (d *StorageClassDie) AllowVolumeExpansion() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 7)
+	return v
 }
 
 // volumeBindingMode indicates how PersistentVolumeClaims should be
 // provisioned and bound.  When unset, VolumeBindingImmediate is used.
 // This field is only honored by servers that enable the VolumeScheduling feature.
-func (d *StorageClassDie) VolumeBindingMode() diefields.Optional[VolumeBindingMode] {
-	return diefields.OptionalOf[VolumeBindingMode](d, &storageClassFields, 8)
+func (d *StorageClassDie) VolumeBindingMode() *VolumeBindingModeOptional {
+	v := new(VolumeBindingModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 8)
+	return v
 }
 
 // allowedTopologies restrict the node topologies where volumes can be dynamically provisioned.
@@ -2388,16 +2488,20 @@ func (d *StorageClassDie) AllowedTopologies() *TopologySelectorTermItems {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageClassFields, 0)
+func (d *StorageClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageClassFields, 1)
+func (d *StorageClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -2407,8 +2511,10 @@ func (d *StorageClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 }
 
 // provisioner indicates the type of the provisioner.
-func (d *StorageClassDieMut) Provisioner() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageClassFields, 3)
+func (d *StorageClassDieMut) Provisioner() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 3)
+	return v
 }
 
 // parameters holds the parameters for the provisioner that should
@@ -2419,8 +2525,10 @@ func (d *StorageClassDieMut) Parameters() *diefields.MapMut[string, string] {
 
 // reclaimPolicy controls the reclaimPolicy for dynamically provisioned PersistentVolumes of this storage class.
 // Defaults to Delete.
-func (d *StorageClassDieMut) ReclaimPolicy() diefields.OptionalMut[diecorev1.PersistentVolumeReclaimPolicy] {
-	return diefields.OptionalMutOf[diecorev1.PersistentVolumeReclaimPolicy](d, &storageClassFields, 5)
+func (d *StorageClassDieMut) ReclaimPolicy() *PersistentVolumeReclaimPolicyOptionalMut {
+	v := new(PersistentVolumeReclaimPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 5)
+	return v
 }
 
 // mountOptions controls the mountOptions for dynamically provisioned PersistentVolumes of this storage class.
@@ -2431,15 +2539,19 @@ func (d *StorageClassDieMut) MountOptions() *diefields.StringItemsMut {
 }
 
 // allowVolumeExpansion shows whether the storage class allow volume expand
-func (d *StorageClassDieMut) AllowVolumeExpansion() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &storageClassFields, 7)
+func (d *StorageClassDieMut) AllowVolumeExpansion() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 7)
+	return v
 }
 
 // volumeBindingMode indicates how PersistentVolumeClaims should be
 // provisioned and bound.  When unset, VolumeBindingImmediate is used.
 // This field is only honored by servers that enable the VolumeScheduling feature.
-func (d *StorageClassDieMut) VolumeBindingMode() diefields.OptionalMut[VolumeBindingMode] {
-	return diefields.OptionalMutOf[VolumeBindingMode](d, &storageClassFields, 8)
+func (d *StorageClassDieMut) VolumeBindingMode() *VolumeBindingModeOptionalMut {
+	v := new(VolumeBindingModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageClassFields, 8)
+	return v
 }
 
 // allowedTopologies restrict the node topologies where volumes can be dynamically provisioned.
@@ -2555,8 +2667,10 @@ var storageHealthFields = diefields.Table{Of: (*StorageHealth)(nil), Annotated: 
 }}
 
 // name is the CSI driver name, matching CSINodeDriver.name.
-func (d *StorageHealthDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageHealthFields, 0)
+func (d *StorageHealthDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthFields, 0)
+	return v
 }
 
 // healthConditions are the storage backend conditions reported by the CSI driver.
@@ -2569,8 +2683,10 @@ func (d *StorageHealthDie) HealthConditions() *StorageHealthConditionItems {
 }
 
 // name is the CSI driver name, matching CSINodeDriver.name.
-func (d *StorageHealthDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageHealthFields, 0)
+func (d *StorageHealthDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthFields, 0)
+	return v
 }
 
 // healthConditions are the storage backend conditions reported by the CSI driver.
@@ -2688,36 +2804,48 @@ var storageHealthConditionFields = diefields.Table{Of: (*StorageHealthCondition)
 // Writers that do not recognize a status may classify it as StorageHealthUnknown.
 // Readers that do not recognize a status must use it only for health reporting
 // and observability.
-func (d *StorageHealthConditionDie) Status() diefields.Value[StorageHealthStatusType] {
-	return diefields.ValueOf[StorageHealthStatusType](d, &storageHealthConditionFields, 0)
+func (d *StorageHealthConditionDie) Status() *StorageHealthStatusTypeValue {
+	v := new(StorageHealthStatusTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 0)
+	return v
 }
 
 // reason is a brief CamelCase machine-parseable reason.
 // Maximum permitted length of a reason is 256 bytes.
-func (d *StorageHealthConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageHealthConditionFields, 1)
+func (d *StorageHealthConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 1)
+	return v
 }
 
 // message is a human-readable description.
 // Maximum permitted length of a message is 1024 bytes.
-func (d *StorageHealthConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &storageHealthConditionFields, 2)
+func (d *StorageHealthConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 2)
+	return v
 }
 
 // accessMode is the access mode affected. Nil means all access modes are affected.
-func (d *StorageHealthConditionDie) AccessMode() diefields.Optional[diecorev1.PersistentVolumeAccessMode] {
-	return diefields.OptionalOf[diecorev1.PersistentVolumeAccessMode](d, &storageHealthConditionFields, 3)
+func (d *StorageHealthConditionDie) AccessMode() *PersistentVolumeAccessModeOptional {
+	v := new(PersistentVolumeAccessModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 3)
+	return v
 }
 
 // volumeMode is the volume mode affected. Nil means both are affected.
-func (d *StorageHealthConditionDie) VolumeMode() diefields.Optional[diecorev1.PersistentVolumeMode] {
-	return diefields.OptionalOf[diecorev1.PersistentVolumeMode](d, &storageHealthConditionFields, 4)
+func (d *StorageHealthConditionDie) VolumeMode() *diecorev1.PersistentVolumeModeOptional {
+	v := new(diecorev1.PersistentVolumeModeOptional)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 4)
+	return v
 }
 
 // lastTransitionTime is when this condition first appeared at its current state.
 // lastTransitionTime remains unchanged when only the message changes.
-func (d *StorageHealthConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &storageHealthConditionFields, 5)
+func (d *StorageHealthConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 5)
+	return v
 }
 
 // status is the health status category.
@@ -2731,36 +2859,48 @@ func (d *StorageHealthConditionDie) LastTransitionTime() diefields.Value[diemeta
 // Writers that do not recognize a status may classify it as StorageHealthUnknown.
 // Readers that do not recognize a status must use it only for health reporting
 // and observability.
-func (d *StorageHealthConditionDieMut) Status() diefields.ValueMut[StorageHealthStatusType] {
-	return diefields.ValueMutOf[StorageHealthStatusType](d, &storageHealthConditionFields, 0)
+func (d *StorageHealthConditionDieMut) Status() *StorageHealthStatusTypeValueMut {
+	v := new(StorageHealthStatusTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 0)
+	return v
 }
 
 // reason is a brief CamelCase machine-parseable reason.
 // Maximum permitted length of a reason is 256 bytes.
-func (d *StorageHealthConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageHealthConditionFields, 1)
+func (d *StorageHealthConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 1)
+	return v
 }
 
 // message is a human-readable description.
 // Maximum permitted length of a message is 1024 bytes.
-func (d *StorageHealthConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &storageHealthConditionFields, 2)
+func (d *StorageHealthConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 2)
+	return v
 }
 
 // accessMode is the access mode affected. Nil means all access modes are affected.
-func (d *StorageHealthConditionDieMut) AccessMode() diefields.OptionalMut[diecorev1.PersistentVolumeAccessMode] {
-	return diefields.OptionalMutOf[diecorev1.PersistentVolumeAccessMode](d, &storageHealthConditionFields, 3)
+func (d *StorageHealthConditionDieMut) AccessMode() *PersistentVolumeAccessModeOptionalMut {
+	v := new(PersistentVolumeAccessModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 3)
+	return v
 }
 
 // volumeMode is the volume mode affected. Nil means both are affected.
-func (d *StorageHealthConditionDieMut) VolumeMode() diefields.OptionalMut[diecorev1.PersistentVolumeMode] {
-	return diefields.OptionalMutOf[diecorev1.PersistentVolumeMode](d, &storageHealthConditionFields, 4)
+func (d *StorageHealthConditionDieMut) VolumeMode() *diecorev1.PersistentVolumeModeOptionalMut {
+	v := new(diecorev1.PersistentVolumeModeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 4)
+	return v
 }
 
 // lastTransitionTime is when this condition first appeared at its current state.
 // lastTransitionTime remains unchanged when only the message changes.
-func (d *StorageHealthConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &storageHealthConditionFields, 5)
+func (d *StorageHealthConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &storageHealthConditionFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2847,26 +2987,34 @@ var tokenRequestFields = diefields.Table{Of: (*TokenRequest)(nil), Annotated: &a
 
 // audience is the intended audience of the token in "TokenRequestSpec".
 // It will default to the audiences of kube apiserver.
-func (d *TokenRequestDie) Audience() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &tokenRequestFields, 0)
+func (d *TokenRequestDie) Audience() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &tokenRequestFields, 0)
+	return v
 }
 
 // expirationSeconds is the duration of validity of the token in "TokenRequestSpec".
 // It has the same default value of "ExpirationSeconds" in "TokenRequestSpec"
-func (d *TokenRequestDie) ExpirationSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &tokenRequestFields, 1)
+func (d *TokenRequestDie) ExpirationSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &tokenRequestFields, 1)
+	return v
 }
 
 // audience is the intended audience of the token in "TokenRequestSpec".
 // It will default to the audiences of kube apiserver.
-func (d *TokenRequestDieMut) Audience() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &tokenRequestFields, 0)
+func (d *TokenRequestDieMut) Audience() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &tokenRequestFields, 0)
+	return v
 }
 
 // expirationSeconds is the duration of validity of the token in "TokenRequestSpec".
 // It has the same default value of "ExpirationSeconds" in "TokenRequestSpec"
-func (d *TokenRequestDieMut) ExpirationSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &tokenRequestFields, 1)
+func (d *TokenRequestDieMut) ExpirationSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &tokenRequestFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3106,16 +3254,20 @@ var volumeAttachmentFields = diefields.Table{Of: (*VolumeAttachment)(nil), Annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttachmentDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeAttachmentFields, 0)
+func (d *VolumeAttachmentDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttachmentDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeAttachmentFields, 1)
+func (d *VolumeAttachmentDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -3142,16 +3294,20 @@ func (d *VolumeAttachmentDie) Status() *VolumeAttachmentStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttachmentDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeAttachmentFields, 0)
+func (d *VolumeAttachmentDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttachmentDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeAttachmentFields, 1)
+func (d *VolumeAttachmentDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -3289,8 +3445,10 @@ var volumeAttachmentSourceFields = diefields.Table{Of: (*VolumeAttachmentSource)
 }}
 
 // persistentVolumeName represents the name of the persistent volume to attach.
-func (d *VolumeAttachmentSourceDie) PersistentVolumeName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &volumeAttachmentSourceFields, 0)
+func (d *VolumeAttachmentSourceDie) PersistentVolumeName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSourceFields, 0)
+	return v
 }
 
 // inlineVolumeSpec contains all the information necessary to attach
@@ -3304,8 +3462,10 @@ func (d *VolumeAttachmentSourceDie) InlineVolumeSpec() *diecorev1.PersistentVolu
 }
 
 // persistentVolumeName represents the name of the persistent volume to attach.
-func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &volumeAttachmentSourceFields, 0)
+func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSourceFields, 0)
+	return v
 }
 
 // inlineVolumeSpec contains all the information necessary to attach
@@ -3407,8 +3567,10 @@ var volumeAttachmentSpecFields = diefields.Table{Of: (*VolumeAttachmentSpec)(nil
 
 // attacher indicates the name of the volume driver that MUST handle this
 // request. This is the name returned by GetPluginName().
-func (d *VolumeAttachmentSpecDie) Attacher() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeAttachmentSpecFields, 0)
+func (d *VolumeAttachmentSpecDie) Attacher() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 0)
+	return v
 }
 
 // source represents the volume that should be attached.
@@ -3417,14 +3579,18 @@ func (d *VolumeAttachmentSpecDie) Source() *VolumeAttachmentSourceDie {
 }
 
 // nodeName represents the node that the volume should be attached to.
-func (d *VolumeAttachmentSpecDie) NodeName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeAttachmentSpecFields, 2)
+func (d *VolumeAttachmentSpecDie) NodeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 2)
+	return v
 }
 
 // attacher indicates the name of the volume driver that MUST handle this
 // request. This is the name returned by GetPluginName().
-func (d *VolumeAttachmentSpecDieMut) Attacher() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeAttachmentSpecFields, 0)
+func (d *VolumeAttachmentSpecDieMut) Attacher() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 0)
+	return v
 }
 
 // source represents the volume that should be attached.
@@ -3433,8 +3599,10 @@ func (d *VolumeAttachmentSpecDieMut) Source() *VolumeAttachmentSourceDieMut {
 }
 
 // nodeName represents the node that the volume should be attached to.
-func (d *VolumeAttachmentSpecDieMut) NodeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeAttachmentSpecFields, 2)
+func (d *VolumeAttachmentSpecDieMut) NodeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentSpecFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3532,8 +3700,10 @@ var volumeAttachmentStatusFields = diefields.Table{Of: (*VolumeAttachmentStatus)
 // attached indicates the volume is successfully attached.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDie) Attached() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &volumeAttachmentStatusFields, 0)
+func (d *VolumeAttachmentStatusDie) Attached() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentStatusFields, 0)
+	return v
 }
 
 // attachmentMetadata is populated with any
@@ -3562,8 +3732,10 @@ func (d *VolumeAttachmentStatusDie) DetachError() *VolumeErrorDie {
 // attached indicates the volume is successfully attached.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDieMut) Attached() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &volumeAttachmentStatusFields, 0)
+func (d *VolumeAttachmentStatusDieMut) Attached() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttachmentStatusFields, 0)
+	return v
 }
 
 // attachmentMetadata is populated with any
@@ -3855,16 +4027,20 @@ var volumeAttributesClassFields = diefields.Table{Of: (*VolumeAttributesClass)(n
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttributesClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeAttributesClassFields, 0)
+func (d *VolumeAttributesClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttributesClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeAttributesClassFields, 1)
+func (d *VolumeAttributesClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -3875,8 +4051,10 @@ func (d *VolumeAttributesClassDie) Metadata() *diemetav1.ObjectMetaDie {
 
 // driverName is the name of the CSI driver
 // This field is immutable.
-func (d *VolumeAttributesClassDie) DriverName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeAttributesClassFields, 3)
+func (d *VolumeAttributesClassDie) DriverName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 3)
+	return v
 }
 
 // parameters hold volume attributes defined by the CSI driver. These values
@@ -3901,16 +4079,20 @@ func (d *VolumeAttributesClassDie) Parameters() *diefields.Map[string, string] {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *VolumeAttributesClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeAttributesClassFields, 0)
+func (d *VolumeAttributesClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *VolumeAttributesClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeAttributesClassFields, 1)
+func (d *VolumeAttributesClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -3921,8 +4103,10 @@ func (d *VolumeAttributesClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 
 // driverName is the name of the CSI driver
 // This field is immutable.
-func (d *VolumeAttributesClassDieMut) DriverName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeAttributesClassFields, 3)
+func (d *VolumeAttributesClassDieMut) DriverName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeAttributesClassFields, 3)
+	return v
 }
 
 // parameters hold volume attributes defined by the CSI driver. These values
@@ -4048,41 +4232,53 @@ var volumeErrorFields = diefields.Table{Of: (*VolumeError)(nil), Annotated: &ann
 }}
 
 // time represents the time the error was encountered.
-func (d *VolumeErrorDie) Time() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &volumeErrorFields, 0)
+func (d *VolumeErrorDie) Time() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 0)
+	return v
 }
 
 // message represents the error encountered during Attach or Detach operation.
 // This string may be logged, so it should not contain sensitive
 // information.
-func (d *VolumeErrorDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &volumeErrorFields, 1)
+func (d *VolumeErrorDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 1)
+	return v
 }
 
 // errorCode is a numeric gRPC code representing the error encountered during Attach or Detach operations.
 //
 // This is an optional, beta field that requires the MutableCSINodeAllocatableCount feature gate being enabled to be set.
-func (d *VolumeErrorDie) ErrorCode() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &volumeErrorFields, 2)
+func (d *VolumeErrorDie) ErrorCode() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 2)
+	return v
 }
 
 // time represents the time the error was encountered.
-func (d *VolumeErrorDieMut) Time() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &volumeErrorFields, 0)
+func (d *VolumeErrorDieMut) Time() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 0)
+	return v
 }
 
 // message represents the error encountered during Attach or Detach operation.
 // This string may be logged, so it should not contain sensitive
 // information.
-func (d *VolumeErrorDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &volumeErrorFields, 1)
+func (d *VolumeErrorDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 1)
+	return v
 }
 
 // errorCode is a numeric gRPC code representing the error encountered during Attach or Detach operations.
 //
 // This is an optional, beta field that requires the MutableCSINodeAllocatableCount feature gate being enabled to be set.
-func (d *VolumeErrorDieMut) ErrorCode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &volumeErrorFields, 2)
+func (d *VolumeErrorDieMut) ErrorCode() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeErrorFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -4174,16 +4370,20 @@ var volumeNodeResourcesFields = diefields.Table{Of: (*VolumeNodeResources)(nil),
 // A volume that is both attached and mounted on a node is considered to be used once, not twice.
 // The same rule applies for a unique volume that is shared among multiple pods on the same node.
 // If this field is nil, then the supported number of volumes on this node is unbounded.
-func (d *VolumeNodeResourcesDie) Count() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &volumeNodeResourcesFields, 0)
+func (d *VolumeNodeResourcesDie) Count() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &volumeNodeResourcesFields, 0)
+	return v
 }
 
 // count indicates the maximum number of unique volumes managed by the CSI driver that can be used on a node.
 // A volume that is both attached and mounted on a node is considered to be used once, not twice.
 // The same rule applies for a unique volume that is shared among multiple pods on the same node.
 // If this field is nil, then the supported number of volumes on this node is unbounded.
-func (d *VolumeNodeResourcesDieMut) Count() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &volumeNodeResourcesFields, 0)
+func (d *VolumeNodeResourcesDieMut) Count() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &volumeNodeResourcesFields, 0)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -4991,13 +5191,13 @@ func (l *VolumeLifecycleModeItems) Get() []VolumeLifecycleMode {
 func (l *VolumeLifecycleModeItems) Lookup() ([]VolumeLifecycleMode, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *VolumeLifecycleModeItems) At(i int) diefields.Value[VolumeLifecycleMode] {
-	return diefields.ElemValueAt[VolumeLifecycleMode](&l.ListBase, i)
+func (l *VolumeLifecycleModeItems) At(i int) *VolumeLifecycleModeValue {
+	return &VolumeLifecycleModeValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *VolumeLifecycleModeItems) All() iter.Seq2[int, diefields.Value[VolumeLifecycleMode]] {
-	return func(yield func(int, diefields.Value[VolumeLifecycleMode]) bool) {
+func (l *VolumeLifecycleModeItems) All() iter.Seq2[int, *VolumeLifecycleModeValue] {
+	return func(yield func(int, *VolumeLifecycleModeValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -5025,13 +5225,13 @@ func (l *VolumeLifecycleModeItemsMut) Get() []VolumeLifecycleMode {
 func (l *VolumeLifecycleModeItemsMut) Lookup() ([]VolumeLifecycleMode, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *VolumeLifecycleModeItemsMut) At(i int) diefields.ValueMut[VolumeLifecycleMode] {
-	return diefields.ElemValueMutAt[VolumeLifecycleMode](&l.ListBase, i)
+func (l *VolumeLifecycleModeItemsMut) At(i int) *VolumeLifecycleModeValueMut {
+	return &VolumeLifecycleModeValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *VolumeLifecycleModeItemsMut) All() iter.Seq2[int, diefields.ValueMut[VolumeLifecycleMode]] {
-	return func(yield func(int, diefields.ValueMut[VolumeLifecycleMode]) bool) {
+func (l *VolumeLifecycleModeItemsMut) All() iter.Seq2[int, *VolumeLifecycleModeValueMut] {
+	return func(yield func(int, *VolumeLifecycleModeValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -5069,6 +5269,389 @@ func (l *VolumeLifecycleModeItemsMut) AppendValue(items ...VolumeLifecycleMode) 
 // absent, as intent.
 func (l *VolumeLifecycleModeItemsMut) Replace(src diebase.LocatedAs[[]VolumeLifecycleMode]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FSGroupPolicyOptional is the handle of a pointer leaf of type FSGroupPolicy of an immutable die: see
+// [diefields.Optional].
+type FSGroupPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FSGroupPolicyOptional) DieValue(**FSGroupPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *FSGroupPolicyOptional) Get() (x FSGroupPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *FSGroupPolicyOptional) Ptr() *FSGroupPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*FSGroupPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FSGroupPolicyOptional) Lookup() (FSGroupPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FSGroupPolicyOptionalMut is the handle of a pointer leaf of type FSGroupPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type FSGroupPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FSGroupPolicyOptionalMut) DieValue(**FSGroupPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *FSGroupPolicyOptionalMut) Get() (x FSGroupPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *FSGroupPolicyOptionalMut) Ptr() *FSGroupPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*FSGroupPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FSGroupPolicyOptionalMut) Lookup() (FSGroupPolicy, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FSGroupPolicyOptionalMut) DieReadOnly() *FSGroupPolicyOptional {
+	return &FSGroupPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FSGroupPolicyOptionalMut) Set(x FSGroupPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FSGroupPolicyOptionalMut) Replace(src diebase.LocatedAs[*FSGroupPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeAccessModeOptional is the handle of a pointer leaf of type diecorev1.PersistentVolumeAccessMode of an immutable die: see
+// [diefields.Optional].
+type PersistentVolumeAccessModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeAccessModeOptional) DieValue(**diecorev1.PersistentVolumeAccessMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PersistentVolumeAccessModeOptional) Get() (x diecorev1.PersistentVolumeAccessMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PersistentVolumeAccessModeOptional) Ptr() *diecorev1.PersistentVolumeAccessMode {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.PersistentVolumeAccessMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeAccessModeOptional) Lookup() (diecorev1.PersistentVolumeAccessMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeAccessModeOptionalMut is the handle of a pointer leaf of type diecorev1.PersistentVolumeAccessMode of a mutable die: see
+// [diefields.OptionalMut].
+type PersistentVolumeAccessModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeAccessModeOptionalMut) DieValue(**diecorev1.PersistentVolumeAccessMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PersistentVolumeAccessModeOptionalMut) Get() (x diecorev1.PersistentVolumeAccessMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PersistentVolumeAccessModeOptionalMut) Ptr() *diecorev1.PersistentVolumeAccessMode {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.PersistentVolumeAccessMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeAccessModeOptionalMut) Lookup() (diecorev1.PersistentVolumeAccessMode, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumeAccessModeOptionalMut) DieReadOnly() *PersistentVolumeAccessModeOptional {
+	return &PersistentVolumeAccessModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumeAccessModeOptionalMut) Set(x diecorev1.PersistentVolumeAccessMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumeAccessModeOptionalMut) Replace(src diebase.LocatedAs[*diecorev1.PersistentVolumeAccessMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeReclaimPolicyOptional is the handle of a pointer leaf of type diecorev1.PersistentVolumeReclaimPolicy of an immutable die: see
+// [diefields.Optional].
+type PersistentVolumeReclaimPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeReclaimPolicyOptional) DieValue(**diecorev1.PersistentVolumeReclaimPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PersistentVolumeReclaimPolicyOptional) Get() (x diecorev1.PersistentVolumeReclaimPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PersistentVolumeReclaimPolicyOptional) Ptr() *diecorev1.PersistentVolumeReclaimPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.PersistentVolumeReclaimPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeReclaimPolicyOptional) Lookup() (diecorev1.PersistentVolumeReclaimPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PersistentVolumeReclaimPolicyOptionalMut is the handle of a pointer leaf of type diecorev1.PersistentVolumeReclaimPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type PersistentVolumeReclaimPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PersistentVolumeReclaimPolicyOptionalMut) DieValue(**diecorev1.PersistentVolumeReclaimPolicy) {
+}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) Get() (x diecorev1.PersistentVolumeReclaimPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) Ptr() *diecorev1.PersistentVolumeReclaimPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.PersistentVolumeReclaimPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) Lookup() (diecorev1.PersistentVolumeReclaimPolicy, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) DieReadOnly() *PersistentVolumeReclaimPolicyOptional {
+	return &PersistentVolumeReclaimPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) Set(x diecorev1.PersistentVolumeReclaimPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PersistentVolumeReclaimPolicyOptionalMut) Replace(src diebase.LocatedAs[*diecorev1.PersistentVolumeReclaimPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageHealthStatusTypeValue is the handle of a leaf of type StorageHealthStatusType of an immutable die: see
+// [diefields.Value].
+type StorageHealthStatusTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StorageHealthStatusTypeValue) DieValue(*StorageHealthStatusType) {}
+
+// Get returns a copy of the current value.
+func (v *StorageHealthStatusTypeValue) Get() StorageHealthStatusType {
+	return diefields.ReadValue(&v.ValueBase).(StorageHealthStatusType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StorageHealthStatusTypeValue) Lookup() (StorageHealthStatusType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageHealthStatusTypeValueMut is the handle of a leaf of type StorageHealthStatusType of a mutable die: see
+// [diefields.ValueMut].
+type StorageHealthStatusTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*StorageHealthStatusTypeValueMut) DieValue(*StorageHealthStatusType) {}
+
+// Get returns a copy of the current value.
+func (v *StorageHealthStatusTypeValueMut) Get() StorageHealthStatusType {
+	return diefields.ReadValue(&v.ValueBase).(StorageHealthStatusType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *StorageHealthStatusTypeValueMut) Lookup() (StorageHealthStatusType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *StorageHealthStatusTypeValueMut) DieReadOnly() *StorageHealthStatusTypeValue {
+	return &StorageHealthStatusTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *StorageHealthStatusTypeValueMut) Set(x StorageHealthStatusType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *StorageHealthStatusTypeValueMut) Replace(src diebase.LocatedAs[StorageHealthStatusType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeBindingModeOptional is the handle of a pointer leaf of type VolumeBindingMode of an immutable die: see
+// [diefields.Optional].
+type VolumeBindingModeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*VolumeBindingModeOptional) DieValue(**VolumeBindingMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *VolumeBindingModeOptional) Get() (x VolumeBindingMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *VolumeBindingModeOptional) Ptr() *VolumeBindingMode {
+	return diefields.ReadValue(&v.ValueBase).(*VolumeBindingMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *VolumeBindingModeOptional) Lookup() (VolumeBindingMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeBindingModeOptionalMut is the handle of a pointer leaf of type VolumeBindingMode of a mutable die: see
+// [diefields.OptionalMut].
+type VolumeBindingModeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*VolumeBindingModeOptionalMut) DieValue(**VolumeBindingMode) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *VolumeBindingModeOptionalMut) Get() (x VolumeBindingMode) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *VolumeBindingModeOptionalMut) Ptr() *VolumeBindingMode {
+	return diefields.ReadValue(&v.ValueBase).(*VolumeBindingMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *VolumeBindingModeOptionalMut) Lookup() (VolumeBindingMode, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *VolumeBindingModeOptionalMut) DieReadOnly() *VolumeBindingModeOptional {
+	return &VolumeBindingModeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *VolumeBindingModeOptionalMut) Set(x VolumeBindingMode) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *VolumeBindingModeOptionalMut) Replace(src diebase.LocatedAs[*VolumeBindingMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeLifecycleModeValue is the handle of a leaf of type VolumeLifecycleMode of an immutable die: see
+// [diefields.Value].
+type VolumeLifecycleModeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*VolumeLifecycleModeValue) DieValue(*VolumeLifecycleMode) {}
+
+// Get returns a copy of the current value.
+func (v *VolumeLifecycleModeValue) Get() VolumeLifecycleMode {
+	return diefields.ReadValue(&v.ValueBase).(VolumeLifecycleMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *VolumeLifecycleModeValue) Lookup() (VolumeLifecycleMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VolumeLifecycleModeValueMut is the handle of a leaf of type VolumeLifecycleMode of a mutable die: see
+// [diefields.ValueMut].
+type VolumeLifecycleModeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*VolumeLifecycleModeValueMut) DieValue(*VolumeLifecycleMode) {}
+
+// Get returns a copy of the current value.
+func (v *VolumeLifecycleModeValueMut) Get() VolumeLifecycleMode {
+	return diefields.ReadValue(&v.ValueBase).(VolumeLifecycleMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *VolumeLifecycleModeValueMut) Lookup() (VolumeLifecycleMode, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *VolumeLifecycleModeValueMut) DieReadOnly() *VolumeLifecycleModeValue {
+	return &VolumeLifecycleModeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *VolumeLifecycleModeValueMut) Set(x VolumeLifecycleMode) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *VolumeLifecycleModeValueMut) Replace(src diebase.LocatedAs[VolumeLifecycleMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

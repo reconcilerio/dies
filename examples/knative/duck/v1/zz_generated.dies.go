@@ -236,43 +236,59 @@ var addressableFields = diefields.Table{Of: (*Addressable)(nil), Annotated: &ann
 }}
 
 // Name is the name of the address.
-func (d *AddressableDie) Name() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &addressableFields, 0)
+func (d *AddressableDie) Name() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &addressableFields, 0)
+	return v
 }
 
-func (d *AddressableDie) URL() diefields.Optional[apis.URL] {
-	return diefields.OptionalOf[apis.URL](d, &addressableFields, 1)
+func (d *AddressableDie) URL() *URLOptional {
+	v := new(URLOptional)
+	diefields.LocateField(&v.ValueBase, d, &addressableFields, 1)
+	return v
 }
 
 // CACerts is the Certification Authority (CA) certificates in PEM format
 // according to https://www.rfc-editor.org/rfc/rfc7468.
-func (d *AddressableDie) CACerts() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &addressableFields, 2)
+func (d *AddressableDie) CACerts() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &addressableFields, 2)
+	return v
 }
 
 // Audience is the OIDC audience for this address.
-func (d *AddressableDie) Audience() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &addressableFields, 3)
+func (d *AddressableDie) Audience() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &addressableFields, 3)
+	return v
 }
 
 // Name is the name of the address.
-func (d *AddressableDieMut) Name() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &addressableFields, 0)
+func (d *AddressableDieMut) Name() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &addressableFields, 0)
+	return v
 }
 
-func (d *AddressableDieMut) URL() diefields.OptionalMut[apis.URL] {
-	return diefields.OptionalMutOf[apis.URL](d, &addressableFields, 1)
+func (d *AddressableDieMut) URL() *URLOptionalMut {
+	v := new(URLOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &addressableFields, 1)
+	return v
 }
 
 // CACerts is the Certification Authority (CA) certificates in PEM format
 // according to https://www.rfc-editor.org/rfc/rfc7468.
-func (d *AddressableDieMut) CACerts() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &addressableFields, 2)
+func (d *AddressableDieMut) CACerts() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &addressableFields, 2)
+	return v
 }
 
 // Audience is the OIDC audience for this address.
-func (d *AddressableDieMut) Audience() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &addressableFields, 3)
+func (d *AddressableDieMut) Audience() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &addressableFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -509,16 +525,20 @@ var addressableTypeFields = diefields.Table{Of: (*AddressableType)(nil), Annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AddressableTypeDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &addressableTypeFields, 0)
+func (d *AddressableTypeDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &addressableTypeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AddressableTypeDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &addressableTypeFields, 1)
+func (d *AddressableTypeDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &addressableTypeFields, 1)
+	return v
 }
 
 func (d *AddressableTypeDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -534,16 +554,20 @@ func (d *AddressableTypeDie) Status() *AddressStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AddressableTypeDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &addressableTypeFields, 0)
+func (d *AddressableTypeDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &addressableTypeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AddressableTypeDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &addressableTypeFields, 1)
+func (d *AddressableTypeDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &addressableTypeFields, 1)
+	return v
 }
 
 func (d *AddressableTypeDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -661,8 +685,10 @@ var authStatusFields = diefields.Table{Of: (*AuthStatus)(nil), Annotated: &annot
 
 // ServiceAccountName is the name of the generated service account
 // used for this components OIDC authentication.
-func (d *AuthStatusDie) ServiceAccountName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &authStatusFields, 0)
+func (d *AuthStatusDie) ServiceAccountName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &authStatusFields, 0)
+	return v
 }
 
 // ServiceAccountNames is the list of names of the generated service accounts
@@ -674,8 +700,10 @@ func (d *AuthStatusDie) ServiceAccountNames() *diefields.StringItems {
 
 // ServiceAccountName is the name of the generated service account
 // used for this components OIDC authentication.
-func (d *AuthStatusDieMut) ServiceAccountName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &authStatusFields, 0)
+func (d *AuthStatusDieMut) ServiceAccountName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &authStatusFields, 0)
+	return v
 }
 
 // ServiceAccountNames is the list of names of the generated service accounts
@@ -1034,16 +1062,20 @@ var authenticatableTypeFields = diefields.Table{Of: (*AuthenticatableType)(nil),
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AuthenticatableTypeDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &authenticatableTypeFields, 0)
+func (d *AuthenticatableTypeDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &authenticatableTypeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AuthenticatableTypeDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &authenticatableTypeFields, 1)
+func (d *AuthenticatableTypeDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &authenticatableTypeFields, 1)
+	return v
 }
 
 func (d *AuthenticatableTypeDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -1059,16 +1091,20 @@ func (d *AuthenticatableTypeDie) Status() *AuthenticatableStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AuthenticatableTypeDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &authenticatableTypeFields, 0)
+func (d *AuthenticatableTypeDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &authenticatableTypeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AuthenticatableTypeDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &authenticatableTypeFields, 1)
+func (d *AuthenticatableTypeDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &authenticatableTypeFields, 1)
+	return v
 }
 
 func (d *AuthenticatableTypeDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -1317,16 +1353,20 @@ var bindingFields = diefields.Table{Of: (*Binding)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *BindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &bindingFields, 0)
+func (d *BindingDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *BindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &bindingFields, 1)
+func (d *BindingDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &bindingFields, 1)
+	return v
 }
 
 func (d *BindingDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -1342,16 +1382,20 @@ func (d *BindingDie) Spec() *BindingSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *BindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &bindingFields, 0)
+func (d *BindingDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bindingFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *BindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &bindingFields, 1)
+func (d *BindingDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &bindingFields, 1)
+	return v
 }
 
 func (d *BindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -1565,23 +1609,31 @@ var cloudEventAttributesFields = diefields.Table{Of: (*CloudEventAttributes)(nil
 }}
 
 // Type refers to the CloudEvent type attribute.
-func (d *CloudEventAttributesDie) Type() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cloudEventAttributesFields, 0)
+func (d *CloudEventAttributesDie) Type() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cloudEventAttributesFields, 0)
+	return v
 }
 
 // Source is the CloudEvents source attribute.
-func (d *CloudEventAttributesDie) Source() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cloudEventAttributesFields, 1)
+func (d *CloudEventAttributesDie) Source() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cloudEventAttributesFields, 1)
+	return v
 }
 
 // Type refers to the CloudEvent type attribute.
-func (d *CloudEventAttributesDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cloudEventAttributesFields, 0)
+func (d *CloudEventAttributesDieMut) Type() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cloudEventAttributesFields, 0)
+	return v
 }
 
 // Source is the CloudEvents source attribute.
-func (d *CloudEventAttributesDieMut) Source() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cloudEventAttributesFields, 1)
+func (d *CloudEventAttributesDieMut) Source() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cloudEventAttributesFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1900,16 +1952,20 @@ var cronJobFields = diefields.Table{Of: (*CronJob)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CronJobDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cronJobFields, 0)
+func (d *CronJobDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CronJobDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cronJobFields, 1)
+func (d *CronJobDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 1)
+	return v
 }
 
 func (d *CronJobDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -1925,16 +1981,20 @@ func (d *CronJobDie) Spec() *diebatchv1.CronJobSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CronJobDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cronJobFields, 0)
+func (d *CronJobDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CronJobDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cronJobFields, 1)
+func (d *CronJobDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 1)
+	return v
 }
 
 func (d *CronJobDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -2057,16 +2117,20 @@ func (d *DestinationDie) Ref() *KReferenceDie {
 }
 
 // URI can be an absolute URL(non-empty scheme and non-empty host) pointing to the target or a relative URI. Relative URIs will be resolved using the base URI retrieved from Ref.
-func (d *DestinationDie) URI() diefields.Optional[apis.URL] {
-	return diefields.OptionalOf[apis.URL](d, &destinationFields, 1)
+func (d *DestinationDie) URI() *URLOptional {
+	v := new(URLOptional)
+	diefields.LocateField(&v.ValueBase, d, &destinationFields, 1)
+	return v
 }
 
 // CACerts are Certification Authority (CA) certificates in PEM format
 // according to https://www.rfc-editor.org/rfc/rfc7468.
 // If set, these CAs are appended to the set of CAs provided
 // by the Addressable target, if any.
-func (d *DestinationDie) CACerts() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &destinationFields, 2)
+func (d *DestinationDie) CACerts() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &destinationFields, 2)
+	return v
 }
 
 // Audience is the OIDC audience.
@@ -2074,8 +2138,10 @@ func (d *DestinationDie) CACerts() diefields.Optional[string] {
 // and thus the Audience can't be received from the Addressable itself.
 // In case the Addressable specifies an Audience too, the Destinations
 // Audience takes preference.
-func (d *DestinationDie) Audience() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &destinationFields, 3)
+func (d *DestinationDie) Audience() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &destinationFields, 3)
+	return v
 }
 
 // Ref points to an Addressable.
@@ -2084,16 +2150,20 @@ func (d *DestinationDieMut) Ref() *KReferenceDieMut {
 }
 
 // URI can be an absolute URL(non-empty scheme and non-empty host) pointing to the target or a relative URI. Relative URIs will be resolved using the base URI retrieved from Ref.
-func (d *DestinationDieMut) URI() diefields.OptionalMut[apis.URL] {
-	return diefields.OptionalMutOf[apis.URL](d, &destinationFields, 1)
+func (d *DestinationDieMut) URI() *URLOptionalMut {
+	v := new(URLOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &destinationFields, 1)
+	return v
 }
 
 // CACerts are Certification Authority (CA) certificates in PEM format
 // according to https://www.rfc-editor.org/rfc/rfc7468.
 // If set, these CAs are appended to the set of CAs provided
 // by the Addressable target, if any.
-func (d *DestinationDieMut) CACerts() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &destinationFields, 2)
+func (d *DestinationDieMut) CACerts() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &destinationFields, 2)
+	return v
 }
 
 // Audience is the OIDC audience.
@@ -2101,8 +2171,10 @@ func (d *DestinationDieMut) CACerts() diefields.OptionalMut[string] {
 // and thus the Audience can't be received from the Addressable itself.
 // In case the Addressable specifies an Audience too, the Destinations
 // Audience takes preference.
-func (d *DestinationDieMut) Audience() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &destinationFields, 3)
+func (d *DestinationDieMut) Audience() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &destinationFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2194,72 +2266,96 @@ var kReferenceFields = diefields.Table{Of: (*KReference)(nil), Annotated: &annot
 
 // Kind of the referent.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *KReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &kReferenceFields, 0)
+func (d *KReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 0)
+	return v
 }
 
 // Namespace of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
 // This is optional field, it gets defaulted to the object holding it if left out.
-func (d *KReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &kReferenceFields, 1)
+func (d *KReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 1)
+	return v
 }
 
 // Name of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *KReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &kReferenceFields, 2)
+func (d *KReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 2)
+	return v
 }
 
 // API version of the referent.
-func (d *KReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &kReferenceFields, 3)
+func (d *KReferenceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 3)
+	return v
 }
 
 // Group of the API, without the version of the group. This can be used as an alternative to the APIVersion, and then resolved using ResolveGroup.
 // Note: This API is EXPERIMENTAL and might break anytime. For more details: https://github.com/knative/eventing/issues/5086
-func (d *KReferenceDie) Group() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &kReferenceFields, 4)
+func (d *KReferenceDie) Group() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 4)
+	return v
 }
 
 // Address points to a specific Address Name.
-func (d *KReferenceDie) Address() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &kReferenceFields, 5)
+func (d *KReferenceDie) Address() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 5)
+	return v
 }
 
 // Kind of the referent.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *KReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &kReferenceFields, 0)
+func (d *KReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 0)
+	return v
 }
 
 // Namespace of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
 // This is optional field, it gets defaulted to the object holding it if left out.
-func (d *KReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &kReferenceFields, 1)
+func (d *KReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 1)
+	return v
 }
 
 // Name of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
-func (d *KReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &kReferenceFields, 2)
+func (d *KReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 2)
+	return v
 }
 
 // API version of the referent.
-func (d *KReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &kReferenceFields, 3)
+func (d *KReferenceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 3)
+	return v
 }
 
 // Group of the API, without the version of the group. This can be used as an alternative to the APIVersion, and then resolved using ResolveGroup.
 // Note: This API is EXPERIMENTAL and might break anytime. For more details: https://github.com/knative/eventing/issues/5086
-func (d *KReferenceDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &kReferenceFields, 4)
+func (d *KReferenceDieMut) Group() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 4)
+	return v
 }
 
 // Address points to a specific Address Name.
-func (d *KReferenceDieMut) Address() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &kReferenceFields, 5)
+func (d *KReferenceDieMut) Address() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &kReferenceFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2482,16 +2578,20 @@ var kResourceFields = diefields.Table{Of: (*KResource)(nil), Annotated: &annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *KResourceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &kResourceFields, 0)
+func (d *KResourceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &kResourceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *KResourceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &kResourceFields, 1)
+func (d *KResourceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &kResourceFields, 1)
+	return v
 }
 
 func (d *KResourceDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -2507,16 +2607,20 @@ func (d *KResourceDie) Status() *StatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *KResourceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &kResourceFields, 0)
+func (d *KResourceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &kResourceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *KResourceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &kResourceFields, 1)
+func (d *KResourceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &kResourceFields, 1)
+	return v
 }
 
 func (d *KResourceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -2755,14 +2859,20 @@ var podFields = diefields.Table{Of: (*Pod)(nil), Annotated: &annotated, Fields: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &podFields, 0) }
+func (d *PodDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podFields, 0)
+	return v
+}
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podFields, 1)
+func (d *PodDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podFields, 1)
+	return v
 }
 
 func (d *PodDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -2778,16 +2888,20 @@ func (d *PodDie) Spec() *diecorev1.PodSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podFields, 0)
+func (d *PodDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podFields, 1)
+func (d *PodDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podFields, 1)
+	return v
 }
 
 func (d *PodDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -3144,16 +3258,20 @@ var sourceFields = diefields.Table{Of: (*Source)(nil), Annotated: &annotated, Fi
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SourceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sourceFields, 0)
+func (d *SourceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sourceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SourceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &sourceFields, 1)
+func (d *SourceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &sourceFields, 1)
+	return v
 }
 
 func (d *SourceDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -3173,16 +3291,20 @@ func (d *SourceDie) Status() *SourceStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SourceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sourceFields, 0)
+func (d *SourceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sourceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SourceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &sourceFields, 1)
+func (d *SourceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sourceFields, 1)
+	return v
 }
 
 func (d *SourceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -3413,8 +3535,10 @@ var sourceStatusFields = diefields.Table{Of: (*SourceStatus)(nil), Annotated: &a
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
-func (d *SourceStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &sourceStatusFields, 0)
+func (d *SourceStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &sourceStatusFields, 0)
+	return v
 }
 
 // Conditions the latest available observations of a resource's current state.
@@ -3432,8 +3556,10 @@ func (d *SourceStatusDie) Annotations() *diefields.Map[string, string] {
 
 // SinkURI is the current active sink URI that has been configured for the
 // Source.
-func (d *SourceStatusDie) SinkURI() diefields.Optional[apis.URL] {
-	return diefields.OptionalOf[apis.URL](d, &sourceStatusFields, 3)
+func (d *SourceStatusDie) SinkURI() *URLOptional {
+	v := new(URLOptional)
+	diefields.LocateField(&v.ValueBase, d, &sourceStatusFields, 3)
+	return v
 }
 
 // CloudEventAttributes are the specific attributes that the Source uses
@@ -3444,13 +3570,17 @@ func (d *SourceStatusDie) CloudEventAttributes() *CloudEventAttributesItems {
 
 // SinkCACerts are Certification Authority (CA) certificates in PEM format
 // according to https://www.rfc-editor.org/rfc/rfc7468.
-func (d *SourceStatusDie) SinkCACerts() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &sourceStatusFields, 5)
+func (d *SourceStatusDie) SinkCACerts() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &sourceStatusFields, 5)
+	return v
 }
 
 // SinkAudience is the OIDC audience of the sink.
-func (d *SourceStatusDie) SinkAudience() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &sourceStatusFields, 6)
+func (d *SourceStatusDie) SinkAudience() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &sourceStatusFields, 6)
+	return v
 }
 
 // Auth defines the attributes that provide the generated service account
@@ -3471,8 +3601,10 @@ func (d *SourceStatusDie) Status() *StatusDie {
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
-func (d *SourceStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &sourceStatusFields, 0)
+func (d *SourceStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &sourceStatusFields, 0)
+	return v
 }
 
 // Conditions the latest available observations of a resource's current state.
@@ -3490,8 +3622,10 @@ func (d *SourceStatusDieMut) Annotations() *diefields.MapMut[string, string] {
 
 // SinkURI is the current active sink URI that has been configured for the
 // Source.
-func (d *SourceStatusDieMut) SinkURI() diefields.OptionalMut[apis.URL] {
-	return diefields.OptionalMutOf[apis.URL](d, &sourceStatusFields, 3)
+func (d *SourceStatusDieMut) SinkURI() *URLOptionalMut {
+	v := new(URLOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &sourceStatusFields, 3)
+	return v
 }
 
 // CloudEventAttributes are the specific attributes that the Source uses
@@ -3502,13 +3636,17 @@ func (d *SourceStatusDieMut) CloudEventAttributes() *CloudEventAttributesItemsMu
 
 // SinkCACerts are Certification Authority (CA) certificates in PEM format
 // according to https://www.rfc-editor.org/rfc/rfc7468.
-func (d *SourceStatusDieMut) SinkCACerts() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &sourceStatusFields, 5)
+func (d *SourceStatusDieMut) SinkCACerts() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &sourceStatusFields, 5)
+	return v
 }
 
 // SinkAudience is the OIDC audience of the sink.
-func (d *SourceStatusDieMut) SinkAudience() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &sourceStatusFields, 6)
+func (d *SourceStatusDieMut) SinkAudience() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &sourceStatusFields, 6)
+	return v
 }
 
 // Auth defines the attributes that provide the generated service account
@@ -3614,8 +3752,10 @@ var statusFields = diefields.Table{Of: (*Status)(nil), Annotated: &annotated, Fi
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
-func (d *StatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &statusFields, 0)
+func (d *StatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &statusFields, 0)
+	return v
 }
 
 // Conditions the latest available observations of a resource's current state.
@@ -3633,8 +3773,10 @@ func (d *StatusDie) Annotations() *diefields.Map[string, string] {
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
-func (d *StatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &statusFields, 0)
+func (d *StatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &statusFields, 0)
+	return v
 }
 
 // Conditions the latest available observations of a resource's current state.
@@ -3866,16 +4008,20 @@ var withPodFields = diefields.Table{Of: (*WithPod)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *WithPodDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &withPodFields, 0)
+func (d *WithPodDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &withPodFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *WithPodDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &withPodFields, 1)
+func (d *WithPodDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &withPodFields, 1)
+	return v
 }
 
 func (d *WithPodDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -3891,16 +4037,20 @@ func (d *WithPodDie) Spec() *WithPodSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *WithPodDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &withPodFields, 0)
+func (d *WithPodDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &withPodFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *WithPodDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &withPodFields, 1)
+func (d *WithPodDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &withPodFields, 1)
+	return v
 }
 
 func (d *WithPodDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -4407,6 +4557,65 @@ func (l *ConditionItemsMut) AppendValue(items ...apis.Condition) {
 // absent, as intent.
 func (l *ConditionItemsMut) Replace(src diebase.LocatedAs[[]apis.Condition]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// URLOptional is the handle of a pointer leaf of type apis.URL of an immutable die: see
+// [diefields.Optional].
+type URLOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*URLOptional) DieValue(**apis.URL) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *URLOptional) Get() (x apis.URL) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *URLOptional) Ptr() *apis.URL { return diefields.ReadValue(&v.ValueBase).(*apis.URL) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *URLOptional) Lookup() (apis.URL, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// URLOptionalMut is the handle of a pointer leaf of type apis.URL of a mutable die: see
+// [diefields.OptionalMut].
+type URLOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*URLOptionalMut) DieValue(**apis.URL) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *URLOptionalMut) Get() (x apis.URL) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *URLOptionalMut) Ptr() *apis.URL { return diefields.ReadValue(&v.ValueBase).(*apis.URL) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *URLOptionalMut) Lookup() (apis.URL, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *URLOptionalMut) DieReadOnly() *URLOptional { return &URLOptional{ValueBase: v.ValueBase} }
+
+// Set records the value as intent, even when it is the zero value.
+func (v *URLOptionalMut) Set(x apis.URL) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *URLOptionalMut) Replace(src diebase.LocatedAs[*apis.URL]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

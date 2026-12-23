@@ -243,16 +243,20 @@ var gizmoFields = diefields.Table{Of: (*Gizmo)(nil), Annotated: &annotated, Fiel
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *GizmoDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &gizmoFields, 0)
+func (d *GizmoDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *GizmoDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &gizmoFields, 1)
+func (d *GizmoDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 1)
+	return v
 }
 
 func (d *GizmoDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -270,16 +274,20 @@ func (d *GizmoDie) Status() *GizmoStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *GizmoDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &gizmoFields, 0)
+func (d *GizmoDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *GizmoDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &gizmoFields, 1)
+func (d *GizmoDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 1)
+	return v
 }
 
 func (d *GizmoDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -376,8 +384,10 @@ var gizmoSpecFields = diefields.Table{Of: (*GizmoSpec)(nil), Annotated: &annotat
 }}
 
 // Diameter was size in v1.
-func (d *GizmoSpecDie) Diameter() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &gizmoSpecFields, 0)
+func (d *GizmoSpecDie) Diameter() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 0)
+	return v
 }
 
 // Tags were one comma-separated string in v1.
@@ -386,13 +396,17 @@ func (d *GizmoSpecDie) Tags() *diefields.StringItems {
 }
 
 // Paused is new in v2.
-func (d *GizmoSpecDie) Paused() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &gizmoSpecFields, 2)
+func (d *GizmoSpecDie) Paused() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 2)
+	return v
 }
 
 // Diameter was size in v1.
-func (d *GizmoSpecDieMut) Diameter() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &gizmoSpecFields, 0)
+func (d *GizmoSpecDieMut) Diameter() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 0)
+	return v
 }
 
 // Tags were one comma-separated string in v1.
@@ -401,8 +415,10 @@ func (d *GizmoSpecDieMut) Tags() *diefields.StringItemsMut {
 }
 
 // Paused is new in v2.
-func (d *GizmoSpecDieMut) Paused() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &gizmoSpecFields, 2)
+func (d *GizmoSpecDieMut) Paused() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -485,16 +501,20 @@ var gizmoStatusFields = diefields.Table{Of: (*GizmoStatus)(nil), Annotated: &ann
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
-func (d *GizmoStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &gizmoStatusFields, 0)
+func (d *GizmoStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &gizmoStatusFields, 0)
+	return v
 }
 
 func (d *GizmoStatusDie) Conditions() *diemetav1.ConditionListMap {
 	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &gizmoStatusFields, 1)}
 }
 
-func (d *GizmoStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &gizmoStatusFields, 0)
+func (d *GizmoStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gizmoStatusFields, 0)
+	return v
 }
 
 func (d *GizmoStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {

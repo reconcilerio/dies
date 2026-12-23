@@ -108,12 +108,16 @@ var gadgetPartFields = diefields.Table{Of: (*GadgetPart)(nil), Annotated: &annot
 	{Wire: "name", Type: (*string)(nil)},
 }}
 
-func (d *GadgetPartDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &gadgetPartFields, 0)
+func (d *GadgetPartDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &gadgetPartFields, 0)
+	return v
 }
 
-func (d *GadgetPartDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &gadgetPartFields, 0)
+func (d *GadgetPartDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gadgetPartFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false

@@ -359,16 +359,20 @@ var runtimeClassFields = diefields.Table{Of: (*RuntimeClass)(nil), Annotated: &a
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RuntimeClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &runtimeClassFields, 0)
+func (d *RuntimeClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RuntimeClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &runtimeClassFields, 1)
+func (d *RuntimeClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -387,8 +391,10 @@ func (d *RuntimeClassDie) Metadata() *diemetav1.ObjectMetaDie {
 // in a pod.
 // The handler must be lowercase, conform to the DNS Label (RFC 1123) requirements,
 // and is immutable.
-func (d *RuntimeClassDie) Handler() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &runtimeClassFields, 3)
+func (d *RuntimeClassDie) Handler() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 3)
+	return v
 }
 
 // overhead represents the resource overhead associated with running a pod for a
@@ -411,16 +417,20 @@ func (d *RuntimeClassDie) Scheduling() *SchedulingDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RuntimeClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &runtimeClassFields, 0)
+func (d *RuntimeClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RuntimeClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &runtimeClassFields, 1)
+func (d *RuntimeClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -439,8 +449,10 @@ func (d *RuntimeClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // in a pod.
 // The handler must be lowercase, conform to the DNS Label (RFC 1123) requirements,
 // and is immutable.
-func (d *RuntimeClassDieMut) Handler() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &runtimeClassFields, 3)
+func (d *RuntimeClassDieMut) Handler() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 3)
+	return v
 }
 
 // overhead represents the resource overhead associated with running a pod for a
@@ -568,8 +580,10 @@ var schedulingFields = diefields.Table{Of: (*Scheduling)(nil), Annotated: &annot
 // node matched by this selector. The RuntimeClass nodeSelector is merged
 // with a pod's existing nodeSelector. Any conflicts will cause the pod to
 // be rejected in admission.
-func (d *SchedulingDie) NodeSelector() diefields.Value[map[string]string] {
-	return diefields.ValueOf[map[string]string](d, &schedulingFields, 0)
+func (d *SchedulingDie) NodeSelector() *diefields.StringMapValue {
+	v := new(diefields.StringMapValue)
+	diefields.LocateField(&v.ValueBase, d, &schedulingFields, 0)
+	return v
 }
 
 // tolerations are appended (excluding duplicates) to pods running with this
@@ -584,8 +598,10 @@ func (d *SchedulingDie) Tolerations() *TolerationItems {
 // node matched by this selector. The RuntimeClass nodeSelector is merged
 // with a pod's existing nodeSelector. Any conflicts will cause the pod to
 // be rejected in admission.
-func (d *SchedulingDieMut) NodeSelector() diefields.ValueMut[map[string]string] {
-	return diefields.ValueMutOf[map[string]string](d, &schedulingFields, 0)
+func (d *SchedulingDieMut) NodeSelector() *diefields.StringMapValueMut {
+	v := new(diefields.StringMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &schedulingFields, 0)
+	return v
 }
 
 // tolerations are appended (excluding duplicates) to pods running with this

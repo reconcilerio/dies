@@ -258,16 +258,20 @@ var daemonSetFields = diefields.Table{Of: (*DaemonSet)(nil), Annotated: &annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *DaemonSetDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &daemonSetFields, 0)
+func (d *DaemonSetDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *DaemonSetDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &daemonSetFields, 1)
+func (d *DaemonSetDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -296,16 +300,20 @@ func (d *DaemonSetDie) Status() *DaemonSetStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *DaemonSetDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &daemonSetFields, 0)
+func (d *DaemonSetDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *DaemonSetDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &daemonSetFields, 1)
+func (d *DaemonSetDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -419,53 +427,73 @@ var daemonSetConditionFields = diefields.Table{Of: (*DaemonSetCondition)(nil), A
 }}
 
 // type is the type of DaemonSet condition.
-func (d *DaemonSetConditionDie) Type() diefields.Value[DaemonSetConditionType] {
-	return diefields.ValueOf[DaemonSetConditionType](d, &daemonSetConditionFields, 0)
+func (d *DaemonSetConditionDie) Type() *DaemonSetConditionTypeValue {
+	v := new(DaemonSetConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
-func (d *DaemonSetConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf[diecorev1.ConditionStatus](d, &daemonSetConditionFields, 1)
+func (d *DaemonSetConditionDie) Status() *diecorev1.ConditionStatusValue {
+	v := new(diecorev1.ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *DaemonSetConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &daemonSetConditionFields, 2)
+func (d *DaemonSetConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetConditionFields, 2)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *DaemonSetConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &daemonSetConditionFields, 3)
+func (d *DaemonSetConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetConditionFields, 3)
+	return v
 }
 
 // message is a human readable message indicating details about the transition.
-func (d *DaemonSetConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &daemonSetConditionFields, 4)
+func (d *DaemonSetConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetConditionFields, 4)
+	return v
 }
 
 // type is the type of DaemonSet condition.
-func (d *DaemonSetConditionDieMut) Type() diefields.ValueMut[DaemonSetConditionType] {
-	return diefields.ValueMutOf[DaemonSetConditionType](d, &daemonSetConditionFields, 0)
+func (d *DaemonSetConditionDieMut) Type() *DaemonSetConditionTypeValueMut {
+	v := new(DaemonSetConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
-func (d *DaemonSetConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &daemonSetConditionFields, 1)
+func (d *DaemonSetConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
+	v := new(diecorev1.ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *DaemonSetConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &daemonSetConditionFields, 2)
+func (d *DaemonSetConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetConditionFields, 2)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *DaemonSetConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &daemonSetConditionFields, 3)
+func (d *DaemonSetConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetConditionFields, 3)
+	return v
 }
 
 // message is a human readable message indicating details about the transition.
-func (d *DaemonSetConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &daemonSetConditionFields, 4)
+func (d *DaemonSetConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetConditionFields, 4)
+	return v
 }
 
 // DaemonSetList is a collection of daemon sets.
@@ -602,21 +630,27 @@ func (d *DaemonSetSpecDie) UpdateStrategy() *DaemonSetUpdateStrategyDie {
 // be ready without any of its container crashing, for it to be considered
 // available. Defaults to 0 (pod will be considered available as soon as it
 // is ready).
-func (d *DaemonSetSpecDie) MinReadySeconds() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &daemonSetSpecFields, 3)
+func (d *DaemonSetSpecDie) MinReadySeconds() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetSpecFields, 3)
+	return v
 }
 
 // templateGeneration is a sequence number representing a specific generation of the template, it is DEPRECATED.
 // Populated by the system. It can be set only during the creation.
-func (d *DaemonSetSpecDie) TemplateGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &daemonSetSpecFields, 4)
+func (d *DaemonSetSpecDie) TemplateGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetSpecFields, 4)
+	return v
 }
 
 // revisionHistoryLimit is the number of old history to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 10.
-func (d *DaemonSetSpecDie) RevisionHistoryLimit() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &daemonSetSpecFields, 5)
+func (d *DaemonSetSpecDie) RevisionHistoryLimit() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetSpecFields, 5)
+	return v
 }
 
 // selector is a label query over pods that are managed by the daemon set.
@@ -645,21 +679,27 @@ func (d *DaemonSetSpecDieMut) UpdateStrategy() *DaemonSetUpdateStrategyDieMut {
 // be ready without any of its container crashing, for it to be considered
 // available. Defaults to 0 (pod will be considered available as soon as it
 // is ready).
-func (d *DaemonSetSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &daemonSetSpecFields, 3)
+func (d *DaemonSetSpecDieMut) MinReadySeconds() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetSpecFields, 3)
+	return v
 }
 
 // templateGeneration is a sequence number representing a specific generation of the template, it is DEPRECATED.
 // Populated by the system. It can be set only during the creation.
-func (d *DaemonSetSpecDieMut) TemplateGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &daemonSetSpecFields, 4)
+func (d *DaemonSetSpecDieMut) TemplateGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetSpecFields, 4)
+	return v
 }
 
 // revisionHistoryLimit is the number of old history to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 10.
-func (d *DaemonSetSpecDieMut) RevisionHistoryLimit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &daemonSetSpecFields, 5)
+func (d *DaemonSetSpecDieMut) RevisionHistoryLimit() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetSpecFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -755,59 +795,77 @@ var daemonSetStatusFields = diefields.Table{Of: (*DaemonSetStatus)(nil), Annotat
 // The number of nodes that are running at least 1
 // daemon pod and are supposed to run the daemon pod.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
-func (d *DaemonSetStatusDie) CurrentNumberScheduled() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &daemonSetStatusFields, 0)
+func (d *DaemonSetStatusDie) CurrentNumberScheduled() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 0)
+	return v
 }
 
 // The number of nodes that are running the daemon pod, but are
 // not supposed to run the daemon pod.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
-func (d *DaemonSetStatusDie) NumberMisscheduled() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &daemonSetStatusFields, 1)
+func (d *DaemonSetStatusDie) NumberMisscheduled() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 1)
+	return v
 }
 
 // The total number of nodes that should be running the daemon
 // pod (including nodes correctly running the daemon pod).
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
-func (d *DaemonSetStatusDie) DesiredNumberScheduled() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &daemonSetStatusFields, 2)
+func (d *DaemonSetStatusDie) DesiredNumberScheduled() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 2)
+	return v
 }
 
 // The number of nodes that should be running the daemon pod and have one
 // or more of the daemon pod running and ready.
-func (d *DaemonSetStatusDie) NumberReady() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &daemonSetStatusFields, 3)
+func (d *DaemonSetStatusDie) NumberReady() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 3)
+	return v
 }
 
 // The most recent generation observed by the daemon set controller.
-func (d *DaemonSetStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &daemonSetStatusFields, 4)
+func (d *DaemonSetStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 4)
+	return v
 }
 
 // The total number of nodes that are running updated daemon pod
-func (d *DaemonSetStatusDie) UpdatedNumberScheduled() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &daemonSetStatusFields, 5)
+func (d *DaemonSetStatusDie) UpdatedNumberScheduled() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 5)
+	return v
 }
 
 // The number of nodes that should be running the
 // daemon pod and have one or more of the daemon pod running and
 // available (ready for at least spec.minReadySeconds)
-func (d *DaemonSetStatusDie) NumberAvailable() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &daemonSetStatusFields, 6)
+func (d *DaemonSetStatusDie) NumberAvailable() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 6)
+	return v
 }
 
 // The number of nodes that should be running the
 // daemon pod and have none of the daemon pod running and available
 // (ready for at least spec.minReadySeconds)
-func (d *DaemonSetStatusDie) NumberUnavailable() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &daemonSetStatusFields, 7)
+func (d *DaemonSetStatusDie) NumberUnavailable() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 7)
+	return v
 }
 
 // Count of hash collisions for the DaemonSet. The DaemonSet controller
 // uses this field as a collision avoidance mechanism when it needs to
 // create the name for the newest ControllerRevision.
-func (d *DaemonSetStatusDie) CollisionCount() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &daemonSetStatusFields, 8)
+func (d *DaemonSetStatusDie) CollisionCount() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 8)
+	return v
 }
 
 // Represents the latest available observations of a DaemonSet's current state.
@@ -818,59 +876,77 @@ func (d *DaemonSetStatusDie) Conditions() *DaemonSetConditionListMap {
 // The number of nodes that are running at least 1
 // daemon pod and are supposed to run the daemon pod.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
-func (d *DaemonSetStatusDieMut) CurrentNumberScheduled() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &daemonSetStatusFields, 0)
+func (d *DaemonSetStatusDieMut) CurrentNumberScheduled() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 0)
+	return v
 }
 
 // The number of nodes that are running the daemon pod, but are
 // not supposed to run the daemon pod.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
-func (d *DaemonSetStatusDieMut) NumberMisscheduled() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &daemonSetStatusFields, 1)
+func (d *DaemonSetStatusDieMut) NumberMisscheduled() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 1)
+	return v
 }
 
 // The total number of nodes that should be running the daemon
 // pod (including nodes correctly running the daemon pod).
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
-func (d *DaemonSetStatusDieMut) DesiredNumberScheduled() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &daemonSetStatusFields, 2)
+func (d *DaemonSetStatusDieMut) DesiredNumberScheduled() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 2)
+	return v
 }
 
 // The number of nodes that should be running the daemon pod and have one
 // or more of the daemon pod running and ready.
-func (d *DaemonSetStatusDieMut) NumberReady() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &daemonSetStatusFields, 3)
+func (d *DaemonSetStatusDieMut) NumberReady() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 3)
+	return v
 }
 
 // The most recent generation observed by the daemon set controller.
-func (d *DaemonSetStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &daemonSetStatusFields, 4)
+func (d *DaemonSetStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 4)
+	return v
 }
 
 // The total number of nodes that are running updated daemon pod
-func (d *DaemonSetStatusDieMut) UpdatedNumberScheduled() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &daemonSetStatusFields, 5)
+func (d *DaemonSetStatusDieMut) UpdatedNumberScheduled() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 5)
+	return v
 }
 
 // The number of nodes that should be running the
 // daemon pod and have one or more of the daemon pod running and
 // available (ready for at least spec.minReadySeconds)
-func (d *DaemonSetStatusDieMut) NumberAvailable() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &daemonSetStatusFields, 6)
+func (d *DaemonSetStatusDieMut) NumberAvailable() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 6)
+	return v
 }
 
 // The number of nodes that should be running the
 // daemon pod and have none of the daemon pod running and available
 // (ready for at least spec.minReadySeconds)
-func (d *DaemonSetStatusDieMut) NumberUnavailable() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &daemonSetStatusFields, 7)
+func (d *DaemonSetStatusDieMut) NumberUnavailable() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 7)
+	return v
 }
 
 // Count of hash collisions for the DaemonSet. The DaemonSet controller
 // uses this field as a collision avoidance mechanism when it needs to
 // create the name for the newest ControllerRevision.
-func (d *DaemonSetStatusDieMut) CollisionCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &daemonSetStatusFields, 8)
+func (d *DaemonSetStatusDieMut) CollisionCount() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetStatusFields, 8)
+	return v
 }
 
 // Represents the latest available observations of a DaemonSet's current state.
@@ -972,8 +1048,10 @@ var daemonSetUpdateStrategyFields = diefields.Table{Of: (*DaemonSetUpdateStrateg
 
 // type is the type of daemon set update. Can be "RollingUpdate" or "OnDelete".
 // Default is OnDelete.
-func (d *DaemonSetUpdateStrategyDie) Type() diefields.Value[DaemonSetUpdateStrategyType] {
-	return diefields.ValueOf[DaemonSetUpdateStrategyType](d, &daemonSetUpdateStrategyFields, 0)
+func (d *DaemonSetUpdateStrategyDie) Type() *DaemonSetUpdateStrategyTypeValue {
+	v := new(DaemonSetUpdateStrategyTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetUpdateStrategyFields, 0)
+	return v
 }
 
 // rollingUpdate is the rolling update config params. Present only if type = "RollingUpdate".
@@ -987,8 +1065,10 @@ func (d *DaemonSetUpdateStrategyDie) RollingUpdate() *RollingUpdateDaemonSetDie 
 
 // type is the type of daemon set update. Can be "RollingUpdate" or "OnDelete".
 // Default is OnDelete.
-func (d *DaemonSetUpdateStrategyDieMut) Type() diefields.ValueMut[DaemonSetUpdateStrategyType] {
-	return diefields.ValueMutOf[DaemonSetUpdateStrategyType](d, &daemonSetUpdateStrategyFields, 0)
+func (d *DaemonSetUpdateStrategyDieMut) Type() *DaemonSetUpdateStrategyTypeValueMut {
+	v := new(DaemonSetUpdateStrategyTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &daemonSetUpdateStrategyFields, 0)
+	return v
 }
 
 // rollingUpdate is the rolling update config params. Present only if type = "RollingUpdate".
@@ -1222,16 +1302,20 @@ var deploymentFields = diefields.Table{Of: (*Deployment)(nil), Annotated: &annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *DeploymentDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deploymentFields, 0)
+func (d *DeploymentDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *DeploymentDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deploymentFields, 1)
+func (d *DeploymentDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -1254,16 +1338,20 @@ func (d *DeploymentDie) Status() *DeploymentStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *DeploymentDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deploymentFields, 0)
+func (d *DeploymentDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *DeploymentDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deploymentFields, 1)
+func (d *DeploymentDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -1372,63 +1460,87 @@ var deploymentConditionFields = diefields.Table{Of: (*DeploymentCondition)(nil),
 }}
 
 // type is the type of deployment condition.
-func (d *DeploymentConditionDie) Type() diefields.Value[DeploymentConditionType] {
-	return diefields.ValueOf[DeploymentConditionType](d, &deploymentConditionFields, 0)
+func (d *DeploymentConditionDie) Type() *DeploymentConditionTypeValue {
+	v := new(DeploymentConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
-func (d *DeploymentConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf[diecorev1.ConditionStatus](d, &deploymentConditionFields, 1)
+func (d *DeploymentConditionDie) Status() *diecorev1.ConditionStatusValue {
+	v := new(diecorev1.ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 1)
+	return v
 }
 
 // lastUpdateTime is the last time this condition was updated.
-func (d *DeploymentConditionDie) LastUpdateTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &deploymentConditionFields, 2)
+func (d *DeploymentConditionDie) LastUpdateTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *DeploymentConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &deploymentConditionFields, 3)
+func (d *DeploymentConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 3)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *DeploymentConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deploymentConditionFields, 4)
+func (d *DeploymentConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 4)
+	return v
 }
 
 // message is a human readable message indicating details about the transition.
-func (d *DeploymentConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deploymentConditionFields, 5)
+func (d *DeploymentConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 5)
+	return v
 }
 
 // type is the type of deployment condition.
-func (d *DeploymentConditionDieMut) Type() diefields.ValueMut[DeploymentConditionType] {
-	return diefields.ValueMutOf[DeploymentConditionType](d, &deploymentConditionFields, 0)
+func (d *DeploymentConditionDieMut) Type() *DeploymentConditionTypeValueMut {
+	v := new(DeploymentConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 0)
+	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
-func (d *DeploymentConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &deploymentConditionFields, 1)
+func (d *DeploymentConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
+	v := new(diecorev1.ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 1)
+	return v
 }
 
 // lastUpdateTime is the last time this condition was updated.
-func (d *DeploymentConditionDieMut) LastUpdateTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &deploymentConditionFields, 2)
+func (d *DeploymentConditionDieMut) LastUpdateTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 2)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *DeploymentConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &deploymentConditionFields, 3)
+func (d *DeploymentConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 3)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *DeploymentConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deploymentConditionFields, 4)
+func (d *DeploymentConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 4)
+	return v
 }
 
 // message is a human readable message indicating details about the transition.
-func (d *DeploymentConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deploymentConditionFields, 5)
+func (d *DeploymentConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentConditionFields, 5)
+	return v
 }
 
 // DeploymentList is a list of Deployments.
@@ -1560,21 +1672,27 @@ var deploymentRollbackFields = diefields.Table{Of: (*DeploymentRollback)(nil), A
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *DeploymentRollbackDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deploymentRollbackFields, 0)
+func (d *DeploymentRollbackDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentRollbackFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *DeploymentRollbackDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deploymentRollbackFields, 1)
+func (d *DeploymentRollbackDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentRollbackFields, 1)
+	return v
 }
 
 // name is required: This must match the Name of a deployment.
-func (d *DeploymentRollbackDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deploymentRollbackFields, 2)
+func (d *DeploymentRollbackDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentRollbackFields, 2)
+	return v
 }
 
 // updatedAnnotations are the annotations to be updated to a deployment
@@ -1592,21 +1710,27 @@ func (d *DeploymentRollbackDie) RollbackTo() *RollbackConfigDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *DeploymentRollbackDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deploymentRollbackFields, 0)
+func (d *DeploymentRollbackDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentRollbackFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *DeploymentRollbackDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deploymentRollbackFields, 1)
+func (d *DeploymentRollbackDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentRollbackFields, 1)
+	return v
 }
 
 // name is required: This must match the Name of a deployment.
-func (d *DeploymentRollbackDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deploymentRollbackFields, 2)
+func (d *DeploymentRollbackDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentRollbackFields, 2)
+	return v
 }
 
 // updatedAnnotations are the annotations to be updated to a deployment
@@ -1876,8 +2000,10 @@ var deploymentSpecFields = diefields.Table{Of: (*DeploymentSpec)(nil), Annotated
 
 // replicas is the number of desired pods. This is a pointer to distinguish between explicit
 // zero and not specified. Defaults to 1.
-func (d *DeploymentSpecDie) Replicas() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &deploymentSpecFields, 0)
+func (d *DeploymentSpecDie) Replicas() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &deploymentSpecFields, 0)
+	return v
 }
 
 // selector is the label selector for pods. Existing ReplicaSets whose pods are
@@ -1899,22 +2025,28 @@ func (d *DeploymentSpecDie) Strategy() *DeploymentStrategyDie {
 // minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
-func (d *DeploymentSpecDie) MinReadySeconds() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &deploymentSpecFields, 4)
+func (d *DeploymentSpecDie) MinReadySeconds() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &deploymentSpecFields, 4)
+	return v
 }
 
 // revisionHistoryLimit is the number of old ReplicaSets to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // This is set to the max value of int32 (i.e. 2147483647) by default, which
 // means "retaining all old ReplicaSets".
-func (d *DeploymentSpecDie) RevisionHistoryLimit() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &deploymentSpecFields, 5)
+func (d *DeploymentSpecDie) RevisionHistoryLimit() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &deploymentSpecFields, 5)
+	return v
 }
 
 // paused indicates that the deployment is paused and will not be processed by the
 // deployment controller.
-func (d *DeploymentSpecDie) Paused() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &deploymentSpecFields, 6)
+func (d *DeploymentSpecDie) Paused() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentSpecFields, 6)
+	return v
 }
 
 // rollbackTo is the config this deployment is rolling back to. Will be cleared after rollback is done. it is DEPRECATED.
@@ -1928,8 +2060,10 @@ func (d *DeploymentSpecDie) RollbackTo() *RollbackConfigDie {
 // reason will be surfaced in the deployment status. Note that progress will
 // not be estimated during the time a deployment is paused. This is set to
 // the max value of int32 (i.e. 2147483647) by default, which means "no deadline".
-func (d *DeploymentSpecDie) ProgressDeadlineSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &deploymentSpecFields, 8)
+func (d *DeploymentSpecDie) ProgressDeadlineSeconds() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &deploymentSpecFields, 8)
+	return v
 }
 
 // scheduling defines the Workload-aware Scheduling configuration for this Deployment.
@@ -1950,8 +2084,10 @@ func (d *DeploymentSpecDie) Scheduling() *DeploymentSchedulingConfigurationDie {
 
 // replicas is the number of desired pods. This is a pointer to distinguish between explicit
 // zero and not specified. Defaults to 1.
-func (d *DeploymentSpecDieMut) Replicas() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &deploymentSpecFields, 0)
+func (d *DeploymentSpecDieMut) Replicas() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentSpecFields, 0)
+	return v
 }
 
 // selector is the label selector for pods. Existing ReplicaSets whose pods are
@@ -1973,22 +2109,28 @@ func (d *DeploymentSpecDieMut) Strategy() *DeploymentStrategyDieMut {
 // minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
-func (d *DeploymentSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &deploymentSpecFields, 4)
+func (d *DeploymentSpecDieMut) MinReadySeconds() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentSpecFields, 4)
+	return v
 }
 
 // revisionHistoryLimit is the number of old ReplicaSets to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // This is set to the max value of int32 (i.e. 2147483647) by default, which
 // means "retaining all old ReplicaSets".
-func (d *DeploymentSpecDieMut) RevisionHistoryLimit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &deploymentSpecFields, 5)
+func (d *DeploymentSpecDieMut) RevisionHistoryLimit() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentSpecFields, 5)
+	return v
 }
 
 // paused indicates that the deployment is paused and will not be processed by the
 // deployment controller.
-func (d *DeploymentSpecDieMut) Paused() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &deploymentSpecFields, 6)
+func (d *DeploymentSpecDieMut) Paused() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentSpecFields, 6)
+	return v
 }
 
 // rollbackTo is the config this deployment is rolling back to. Will be cleared after rollback is done. it is DEPRECATED.
@@ -2002,8 +2144,10 @@ func (d *DeploymentSpecDieMut) RollbackTo() *RollbackConfigDieMut {
 // reason will be surfaced in the deployment status. Note that progress will
 // not be estimated during the time a deployment is paused. This is set to
 // the max value of int32 (i.e. 2147483647) by default, which means "no deadline".
-func (d *DeploymentSpecDieMut) ProgressDeadlineSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &deploymentSpecFields, 8)
+func (d *DeploymentSpecDieMut) ProgressDeadlineSeconds() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentSpecFields, 8)
+	return v
 }
 
 // scheduling defines the Workload-aware Scheduling configuration for this Deployment.
@@ -2112,43 +2256,57 @@ var deploymentStatusFields = diefields.Table{Of: (*DeploymentStatus)(nil), Annot
 }}
 
 // The generation observed by the deployment controller.
-func (d *DeploymentStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &deploymentStatusFields, 0)
+func (d *DeploymentStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 0)
+	return v
 }
 
 // Total number of non-terminating pods targeted by this deployment (their labels match the selector).
-func (d *DeploymentStatusDie) Replicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &deploymentStatusFields, 1)
+func (d *DeploymentStatusDie) Replicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 1)
+	return v
 }
 
 // Total number of non-terminating pods targeted by this deployment that have the desired template spec.
-func (d *DeploymentStatusDie) UpdatedReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &deploymentStatusFields, 2)
+func (d *DeploymentStatusDie) UpdatedReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 2)
+	return v
 }
 
 // Total number of non-terminating pods targeted by this Deployment with a Ready Condition.
-func (d *DeploymentStatusDie) ReadyReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &deploymentStatusFields, 3)
+func (d *DeploymentStatusDie) ReadyReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 3)
+	return v
 }
 
 // Total number of available non-terminating pods (ready for at least minReadySeconds) targeted by this deployment.
-func (d *DeploymentStatusDie) AvailableReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &deploymentStatusFields, 4)
+func (d *DeploymentStatusDie) AvailableReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 4)
+	return v
 }
 
 // Total number of unavailable pods targeted by this deployment. This is the total number of
 // pods that are still required for the deployment to have 100% available capacity. They may
 // either be pods that are running but not yet available or pods that still have not been created.
-func (d *DeploymentStatusDie) UnavailableReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &deploymentStatusFields, 5)
+func (d *DeploymentStatusDie) UnavailableReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 5)
+	return v
 }
 
 // Total number of terminating pods targeted by this deployment. Terminating pods have a non-null
 // .metadata.deletionTimestamp and have not yet reached the Failed or Succeeded .status.phase.
 //
 // This is a beta field and requires enabling DeploymentReplicaSetTerminatingReplicas feature (enabled by default).
-func (d *DeploymentStatusDie) TerminatingReplicas() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &deploymentStatusFields, 6)
+func (d *DeploymentStatusDie) TerminatingReplicas() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 6)
+	return v
 }
 
 // Represents the latest available observations of a deployment's current state.
@@ -2159,48 +2317,64 @@ func (d *DeploymentStatusDie) Conditions() *DeploymentConditionListMap {
 // Count of hash collisions for the Deployment. The Deployment controller uses this
 // field as a collision avoidance mechanism when it needs to create the name for the
 // newest ReplicaSet.
-func (d *DeploymentStatusDie) CollisionCount() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &deploymentStatusFields, 8)
+func (d *DeploymentStatusDie) CollisionCount() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 8)
+	return v
 }
 
 // The generation observed by the deployment controller.
-func (d *DeploymentStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &deploymentStatusFields, 0)
+func (d *DeploymentStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 0)
+	return v
 }
 
 // Total number of non-terminating pods targeted by this deployment (their labels match the selector).
-func (d *DeploymentStatusDieMut) Replicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &deploymentStatusFields, 1)
+func (d *DeploymentStatusDieMut) Replicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 1)
+	return v
 }
 
 // Total number of non-terminating pods targeted by this deployment that have the desired template spec.
-func (d *DeploymentStatusDieMut) UpdatedReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &deploymentStatusFields, 2)
+func (d *DeploymentStatusDieMut) UpdatedReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 2)
+	return v
 }
 
 // Total number of non-terminating pods targeted by this Deployment with a Ready Condition.
-func (d *DeploymentStatusDieMut) ReadyReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &deploymentStatusFields, 3)
+func (d *DeploymentStatusDieMut) ReadyReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 3)
+	return v
 }
 
 // Total number of available non-terminating pods (ready for at least minReadySeconds) targeted by this deployment.
-func (d *DeploymentStatusDieMut) AvailableReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &deploymentStatusFields, 4)
+func (d *DeploymentStatusDieMut) AvailableReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 4)
+	return v
 }
 
 // Total number of unavailable pods targeted by this deployment. This is the total number of
 // pods that are still required for the deployment to have 100% available capacity. They may
 // either be pods that are running but not yet available or pods that still have not been created.
-func (d *DeploymentStatusDieMut) UnavailableReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &deploymentStatusFields, 5)
+func (d *DeploymentStatusDieMut) UnavailableReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 5)
+	return v
 }
 
 // Total number of terminating pods targeted by this deployment. Terminating pods have a non-null
 // .metadata.deletionTimestamp and have not yet reached the Failed or Succeeded .status.phase.
 //
 // This is a beta field and requires enabling DeploymentReplicaSetTerminatingReplicas feature (enabled by default).
-func (d *DeploymentStatusDieMut) TerminatingReplicas() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &deploymentStatusFields, 6)
+func (d *DeploymentStatusDieMut) TerminatingReplicas() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 6)
+	return v
 }
 
 // Represents the latest available observations of a deployment's current state.
@@ -2211,8 +2385,10 @@ func (d *DeploymentStatusDieMut) Conditions() *DeploymentConditionListMapMut {
 // Count of hash collisions for the Deployment. The Deployment controller uses this
 // field as a collision avoidance mechanism when it needs to create the name for the
 // newest ReplicaSet.
-func (d *DeploymentStatusDieMut) CollisionCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &deploymentStatusFields, 8)
+func (d *DeploymentStatusDieMut) CollisionCount() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStatusFields, 8)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2302,8 +2478,10 @@ var deploymentStrategyFields = diefields.Table{Of: (*DeploymentStrategy)(nil), A
 }}
 
 // type is the type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.
-func (d *DeploymentStrategyDie) Type() diefields.Value[DeploymentStrategyType] {
-	return diefields.ValueOf[DeploymentStrategyType](d, &deploymentStrategyFields, 0)
+func (d *DeploymentStrategyDie) Type() *DeploymentStrategyTypeValue {
+	v := new(DeploymentStrategyTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStrategyFields, 0)
+	return v
 }
 
 // rollingUpdate is the rolling update config params. Present only if DeploymentStrategyType =
@@ -2316,8 +2494,10 @@ func (d *DeploymentStrategyDie) RollingUpdate() *RollingUpdateDeploymentDie {
 }
 
 // type is the type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.
-func (d *DeploymentStrategyDieMut) Type() diefields.ValueMut[DeploymentStrategyType] {
-	return diefields.ValueMutOf[DeploymentStrategyType](d, &deploymentStrategyFields, 0)
+func (d *DeploymentStrategyDieMut) Type() *DeploymentStrategyTypeValueMut {
+	v := new(DeploymentStrategyTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deploymentStrategyFields, 0)
+	return v
 }
 
 // rollingUpdate is the rolling update config params. Present only if DeploymentStrategyType =
@@ -2417,8 +2597,10 @@ var hTTPIngressPathFields = diefields.Table{Of: (*HTTPIngressPath)(nil), Annotat
 // contain characters disallowed from the conventional "path" part of a URL
 // as defined by RFC 3986. Paths must begin with a '/'. When unspecified,
 // all paths from incoming requests are matched.
-func (d *HTTPIngressPathDie) Path() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &hTTPIngressPathFields, 0)
+func (d *HTTPIngressPathDie) Path() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 0)
+	return v
 }
 
 // pathType determines the interpretation of the Path matching. PathType can
@@ -2437,8 +2619,10 @@ func (d *HTTPIngressPathDie) Path() diefields.Value[string] {
 //
 // Implementations are required to support all path types.
 // Defaults to ImplementationSpecific.
-func (d *HTTPIngressPathDie) PathType() diefields.Optional[PathType] {
-	return diefields.OptionalOf[PathType](d, &hTTPIngressPathFields, 1)
+func (d *HTTPIngressPathDie) PathType() *PathTypeOptional {
+	v := new(PathTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 1)
+	return v
 }
 
 // backend defines the referenced service endpoint to which the traffic
@@ -2451,8 +2635,10 @@ func (d *HTTPIngressPathDie) Backend() *IngressBackendDie {
 // contain characters disallowed from the conventional "path" part of a URL
 // as defined by RFC 3986. Paths must begin with a '/'. When unspecified,
 // all paths from incoming requests are matched.
-func (d *HTTPIngressPathDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &hTTPIngressPathFields, 0)
+func (d *HTTPIngressPathDieMut) Path() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 0)
+	return v
 }
 
 // pathType determines the interpretation of the Path matching. PathType can
@@ -2471,8 +2657,10 @@ func (d *HTTPIngressPathDieMut) Path() diefields.ValueMut[string] {
 //
 // Implementations are required to support all path types.
 // Defaults to ImplementationSpecific.
-func (d *HTTPIngressPathDieMut) PathType() diefields.OptionalMut[PathType] {
-	return diefields.OptionalMutOf[PathType](d, &hTTPIngressPathFields, 1)
+func (d *HTTPIngressPathDieMut) PathType() *PathTypeOptionalMut {
+	v := new(PathTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 1)
+	return v
 }
 
 // backend defines the referenced service endpoint to which the traffic
@@ -2667,8 +2855,10 @@ var iPBlockFields = diefields.Table{Of: (*IPBlock)(nil), Annotated: &annotated, 
 
 // cidr is a string representing the IP Block
 // Valid examples are "192.168.1.0/24" or "2001:db8::/64"
-func (d *IPBlockDie) CIDR() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &iPBlockFields, 0)
+func (d *IPBlockDie) CIDR() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &iPBlockFields, 0)
+	return v
 }
 
 // except is a slice of CIDRs that should not be included within an IP Block
@@ -2680,8 +2870,10 @@ func (d *IPBlockDie) Except() *diefields.StringItems {
 
 // cidr is a string representing the IP Block
 // Valid examples are "192.168.1.0/24" or "2001:db8::/64"
-func (d *IPBlockDieMut) CIDR() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &iPBlockFields, 0)
+func (d *IPBlockDieMut) CIDR() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &iPBlockFields, 0)
+	return v
 }
 
 // except is a slice of CIDRs that should not be included within an IP Block
@@ -2911,16 +3103,20 @@ var ingressFields = diefields.Table{Of: (*Ingress)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressFields, 0)
+func (d *IngressDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressFields, 1)
+func (d *IngressDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -2946,16 +3142,20 @@ func (d *IngressDie) Status() *IngressStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressFields, 0)
+func (d *IngressDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressFields, 1)
+func (d *IngressDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -3060,13 +3260,17 @@ var ingressBackendFields = diefields.Table{Of: (*IngressBackend)(nil), Annotated
 }}
 
 // serviceName specifies the name of the referenced service.
-func (d *IngressBackendDie) ServiceName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressBackendFields, 0)
+func (d *IngressBackendDie) ServiceName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 0)
+	return v
 }
 
 // servicePort specifies the port of the referenced service.
-func (d *IngressBackendDie) ServicePort() diefields.Value[intstr.IntOrString] {
-	return diefields.ValueOf[intstr.IntOrString](d, &ingressBackendFields, 1)
+func (d *IngressBackendDie) ServicePort() *diefields.IntOrStringValue {
+	v := new(diefields.IntOrStringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 1)
+	return v
 }
 
 // resource is an ObjectRef to another Kubernetes resource in the namespace
@@ -3077,13 +3281,17 @@ func (d *IngressBackendDie) Resource() *diecorev1.TypedLocalObjectReferenceDie {
 }
 
 // serviceName specifies the name of the referenced service.
-func (d *IngressBackendDieMut) ServiceName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressBackendFields, 0)
+func (d *IngressBackendDieMut) ServiceName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 0)
+	return v
 }
 
 // servicePort specifies the port of the referenced service.
-func (d *IngressBackendDieMut) ServicePort() diefields.ValueMut[intstr.IntOrString] {
-	return diefields.ValueMutOf[intstr.IntOrString](d, &ingressBackendFields, 1)
+func (d *IngressBackendDieMut) ServicePort() *diefields.IntOrStringValueMut {
+	v := new(diefields.IntOrStringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 1)
+	return v
 }
 
 // resource is an ObjectRef to another Kubernetes resource in the namespace
@@ -3207,13 +3415,17 @@ var ingressLoadBalancerIngressFields = diefields.Table{Of: (*IngressLoadBalancer
 }}
 
 // ip is set for load-balancer ingress points that are IP based.
-func (d *IngressLoadBalancerIngressDie) IP() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressLoadBalancerIngressFields, 0)
+func (d *IngressLoadBalancerIngressDie) IP() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 0)
+	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
-func (d *IngressLoadBalancerIngressDie) Hostname() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressLoadBalancerIngressFields, 1)
+func (d *IngressLoadBalancerIngressDie) Hostname() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 1)
+	return v
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
@@ -3222,13 +3434,17 @@ func (d *IngressLoadBalancerIngressDie) Ports() *IngressPortStatusItems {
 }
 
 // ip is set for load-balancer ingress points that are IP based.
-func (d *IngressLoadBalancerIngressDieMut) IP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressLoadBalancerIngressFields, 0)
+func (d *IngressLoadBalancerIngressDieMut) IP() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 0)
+	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
-func (d *IngressLoadBalancerIngressDieMut) Hostname() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressLoadBalancerIngressFields, 1)
+func (d *IngressLoadBalancerIngressDieMut) Hostname() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 1)
+	return v
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
@@ -3419,14 +3635,18 @@ var ingressPortStatusFields = diefields.Table{Of: (*IngressPortStatus)(nil), Ann
 }}
 
 // port is the port number of the ingress port.
-func (d *IngressPortStatusDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &ingressPortStatusFields, 0)
+func (d *IngressPortStatusDie) Port() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 0)
+	return v
 }
 
 // protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
-func (d *IngressPortStatusDie) Protocol() diefields.Value[diecorev1.Protocol] {
-	return diefields.ValueOf[diecorev1.Protocol](d, &ingressPortStatusFields, 1)
+func (d *IngressPortStatusDie) Protocol() *diecorev1.ProtocolValue {
+	v := new(diecorev1.ProtocolValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 1)
+	return v
 }
 
 // error is to record the problem with the service port
@@ -3438,19 +3658,25 @@ func (d *IngressPortStatusDie) Protocol() diefields.Value[diecorev1.Protocol] {
 //
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
-func (d *IngressPortStatusDie) Error() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &ingressPortStatusFields, 2)
+func (d *IngressPortStatusDie) Error() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 2)
+	return v
 }
 
 // port is the port number of the ingress port.
-func (d *IngressPortStatusDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &ingressPortStatusFields, 0)
+func (d *IngressPortStatusDieMut) Port() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 0)
+	return v
 }
 
 // protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
-func (d *IngressPortStatusDieMut) Protocol() diefields.ValueMut[diecorev1.Protocol] {
-	return diefields.ValueMutOf[diecorev1.Protocol](d, &ingressPortStatusFields, 1)
+func (d *IngressPortStatusDieMut) Protocol() *diecorev1.ProtocolValueMut {
+	v := new(diecorev1.ProtocolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 1)
+	return v
 }
 
 // error is to record the problem with the service port
@@ -3462,8 +3688,10 @@ func (d *IngressPortStatusDieMut) Protocol() diefields.ValueMut[diecorev1.Protoc
 //
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
-func (d *IngressPortStatusDieMut) Error() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &ingressPortStatusFields, 2)
+func (d *IngressPortStatusDieMut) Error() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3574,8 +3802,10 @@ var ingressRuleFields = diefields.Table{Of: (*IngressRule)(nil), Annotated: &ann
 // 1. If Host is precise, the request matches this rule if the http host header is equal to Host.
 // 2. If Host is a wildcard, then the request matches this rule if the http host header
 // is to equal to the suffix (removing the first label) of the wildcard rule.
-func (d *IngressRuleDie) Host() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressRuleFields, 0)
+func (d *IngressRuleDie) Host() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressRuleFields, 0)
+	return v
 }
 
 // http is a list of http selectors pointing to backends.
@@ -3621,8 +3851,10 @@ func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
 // 1. If Host is precise, the request matches this rule if the http host header is equal to Host.
 // 2. If Host is a wildcard, then the request matches this rule if the http host header
 // is to equal to the suffix (removing the first label) of the wildcard rule.
-func (d *IngressRuleDieMut) Host() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressRuleFields, 0)
+func (d *IngressRuleDieMut) Host() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressRuleFields, 0)
+	return v
 }
 
 // http is a list of http selectors pointing to backends.
@@ -3843,8 +4075,10 @@ var ingressSpecFields = diefields.Table{Of: (*IngressSpec)(nil), Annotated: &ann
 // specified. An IngressClass resource may be marked as default, which can
 // be used to set a default value for this field. For more information,
 // refer to the IngressClass documentation.
-func (d *IngressSpecDie) IngressClassName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &ingressSpecFields, 0)
+func (d *IngressSpecDie) IngressClassName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &ingressSpecFields, 0)
+	return v
 }
 
 // backend is a default backend capable of servicing requests that don't match any
@@ -3880,8 +4114,10 @@ func (d *IngressSpecDie) Rules() *IngressRuleItems {
 // specified. An IngressClass resource may be marked as default, which can
 // be used to set a default value for this field. For more information,
 // refer to the IngressClass documentation.
-func (d *IngressSpecDieMut) IngressClassName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &ingressSpecFields, 0)
+func (d *IngressSpecDieMut) IngressClassName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressSpecFields, 0)
+	return v
 }
 
 // backend is a default backend capable of servicing requests that don't match any
@@ -4093,8 +4329,10 @@ func (d *IngressTLSDie) Hosts() *diefields.StringItems {
 // If the SNI host in a listener conflicts with the "Host" header field used
 // by an IngressRule, the SNI host is used for termination and value of the
 // Host header is used for routing.
-func (d *IngressTLSDie) SecretName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingressTLSFields, 1)
+func (d *IngressTLSDie) SecretName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingressTLSFields, 1)
+	return v
 }
 
 // hosts are a list of hosts included in the TLS certificate. The values in
@@ -4110,8 +4348,10 @@ func (d *IngressTLSDieMut) Hosts() *diefields.StringItemsMut {
 // If the SNI host in a listener conflicts with the "Host" header field used
 // by an IngressRule, the SNI host is used for termination and value of the
 // Host header is used for routing.
-func (d *IngressTLSDieMut) SecretName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingressTLSFields, 1)
+func (d *IngressTLSDieMut) SecretName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingressTLSFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -4340,16 +4580,20 @@ var networkPolicyFields = diefields.Table{Of: (*NetworkPolicy)(nil), Annotated: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *NetworkPolicyDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &networkPolicyFields, 0)
+func (d *NetworkPolicyDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &networkPolicyFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *NetworkPolicyDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &networkPolicyFields, 1)
+func (d *NetworkPolicyDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &networkPolicyFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -4368,16 +4612,20 @@ func (d *NetworkPolicyDie) Spec() *NetworkPolicySpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *NetworkPolicyDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &networkPolicyFields, 0)
+func (d *NetworkPolicyDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &networkPolicyFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *NetworkPolicyDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &networkPolicyFields, 1)
+func (d *NetworkPolicyDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &networkPolicyFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -4891,46 +5139,58 @@ var networkPolicyPortFields = diefields.Table{Of: (*NetworkPolicyPort)(nil), Ann
 
 // protocol is the protocol (TCP, UDP, or SCTP) which traffic must match.
 // If not specified, this field defaults to TCP.
-func (d *NetworkPolicyPortDie) Protocol() diefields.Optional[diecorev1.Protocol] {
-	return diefields.OptionalOf[diecorev1.Protocol](d, &networkPolicyPortFields, 0)
+func (d *NetworkPolicyPortDie) Protocol() *ProtocolOptional {
+	v := new(ProtocolOptional)
+	diefields.LocateField(&v.ValueBase, d, &networkPolicyPortFields, 0)
+	return v
 }
 
 // port is the port on the given protocol. This can either be a numerical or named
 // port on a pod. If this field is not provided, this matches all port names and
 // numbers.
 // If present, only traffic on the specified protocol AND port will be matched.
-func (d *NetworkPolicyPortDie) Port() diefields.Optional[intstr.IntOrString] {
-	return diefields.OptionalOf[intstr.IntOrString](d, &networkPolicyPortFields, 1)
+func (d *NetworkPolicyPortDie) Port() *diefields.IntOrStringOptional {
+	v := new(diefields.IntOrStringOptional)
+	diefields.LocateField(&v.ValueBase, d, &networkPolicyPortFields, 1)
+	return v
 }
 
 // endPort indicates that the range of ports from port to endPort, inclusive,
 // should be allowed by the policy. This field cannot be defined if the port field
 // is not defined or if the port field is defined as a named (string) port.
 // The endPort must be equal or greater than port.
-func (d *NetworkPolicyPortDie) EndPort() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &networkPolicyPortFields, 2)
+func (d *NetworkPolicyPortDie) EndPort() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &networkPolicyPortFields, 2)
+	return v
 }
 
 // protocol is the protocol (TCP, UDP, or SCTP) which traffic must match.
 // If not specified, this field defaults to TCP.
-func (d *NetworkPolicyPortDieMut) Protocol() diefields.OptionalMut[diecorev1.Protocol] {
-	return diefields.OptionalMutOf[diecorev1.Protocol](d, &networkPolicyPortFields, 0)
+func (d *NetworkPolicyPortDieMut) Protocol() *ProtocolOptionalMut {
+	v := new(ProtocolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &networkPolicyPortFields, 0)
+	return v
 }
 
 // port is the port on the given protocol. This can either be a numerical or named
 // port on a pod. If this field is not provided, this matches all port names and
 // numbers.
 // If present, only traffic on the specified protocol AND port will be matched.
-func (d *NetworkPolicyPortDieMut) Port() diefields.OptionalMut[intstr.IntOrString] {
-	return diefields.OptionalMutOf[intstr.IntOrString](d, &networkPolicyPortFields, 1)
+func (d *NetworkPolicyPortDieMut) Port() *diefields.IntOrStringOptionalMut {
+	v := new(diefields.IntOrStringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &networkPolicyPortFields, 1)
+	return v
 }
 
 // endPort indicates that the range of ports from port to endPort, inclusive,
 // should be allowed by the policy. This field cannot be defined if the port field
 // is not defined or if the port field is defined as a named (string) port.
 // The endPort must be equal or greater than port.
-func (d *NetworkPolicyPortDieMut) EndPort() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &networkPolicyPortFields, 2)
+func (d *NetworkPolicyPortDieMut) EndPort() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &networkPolicyPortFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -5329,16 +5589,20 @@ var replicaSetFields = diefields.Table{Of: (*ReplicaSet)(nil), Annotated: &annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ReplicaSetDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &replicaSetFields, 0)
+func (d *ReplicaSetDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ReplicaSetDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &replicaSetFields, 1)
+func (d *ReplicaSetDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -5369,16 +5633,20 @@ func (d *ReplicaSetDie) Status() *ReplicaSetStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ReplicaSetDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &replicaSetFields, 0)
+func (d *ReplicaSetDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ReplicaSetDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &replicaSetFields, 1)
+func (d *ReplicaSetDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -5494,53 +5762,73 @@ var replicaSetConditionFields = diefields.Table{Of: (*ReplicaSetCondition)(nil),
 }}
 
 // type of replica set condition.
-func (d *ReplicaSetConditionDie) Type() diefields.Value[ReplicaSetConditionType] {
-	return diefields.ValueOf[ReplicaSetConditionType](d, &replicaSetConditionFields, 0)
+func (d *ReplicaSetConditionDie) Type() *ReplicaSetConditionTypeValue {
+	v := new(ReplicaSetConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
-func (d *ReplicaSetConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf[diecorev1.ConditionStatus](d, &replicaSetConditionFields, 1)
+func (d *ReplicaSetConditionDie) Status() *diecorev1.ConditionStatusValue {
+	v := new(diecorev1.ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *ReplicaSetConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &replicaSetConditionFields, 2)
+func (d *ReplicaSetConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetConditionFields, 2)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *ReplicaSetConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &replicaSetConditionFields, 3)
+func (d *ReplicaSetConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetConditionFields, 3)
+	return v
 }
 
 // message is a human readable message indicating details about the transition.
-func (d *ReplicaSetConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &replicaSetConditionFields, 4)
+func (d *ReplicaSetConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetConditionFields, 4)
+	return v
 }
 
 // type of replica set condition.
-func (d *ReplicaSetConditionDieMut) Type() diefields.ValueMut[ReplicaSetConditionType] {
-	return diefields.ValueMutOf[ReplicaSetConditionType](d, &replicaSetConditionFields, 0)
+func (d *ReplicaSetConditionDieMut) Type() *ReplicaSetConditionTypeValueMut {
+	v := new(ReplicaSetConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetConditionFields, 0)
+	return v
 }
 
 // status of the condition, one of True, False, Unknown.
-func (d *ReplicaSetConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &replicaSetConditionFields, 1)
+func (d *ReplicaSetConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
+	v := new(diecorev1.ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetConditionFields, 1)
+	return v
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
-func (d *ReplicaSetConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &replicaSetConditionFields, 2)
+func (d *ReplicaSetConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetConditionFields, 2)
+	return v
 }
 
 // reason is the reason for the condition's last transition.
-func (d *ReplicaSetConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &replicaSetConditionFields, 3)
+func (d *ReplicaSetConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetConditionFields, 3)
+	return v
 }
 
 // message is a human readable message indicating details about the transition.
-func (d *ReplicaSetConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &replicaSetConditionFields, 4)
+func (d *ReplicaSetConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetConditionFields, 4)
+	return v
 }
 
 // ReplicaSetList is a collection of ReplicaSets.
@@ -5653,15 +5941,19 @@ var replicaSetSpecFields = diefields.Table{Of: (*ReplicaSetSpec)(nil), Annotated
 // This is a pointer to distinguish between explicit zero and unspecified.
 // Defaults to 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset
-func (d *ReplicaSetSpecDie) Replicas() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &replicaSetSpecFields, 0)
+func (d *ReplicaSetSpecDie) Replicas() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetSpecFields, 0)
+	return v
 }
 
 // minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
-func (d *ReplicaSetSpecDie) MinReadySeconds() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &replicaSetSpecFields, 1)
+func (d *ReplicaSetSpecDie) MinReadySeconds() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetSpecFields, 1)
+	return v
 }
 
 // selector is a label query over pods that should match the replica count.
@@ -5683,15 +5975,19 @@ func (d *ReplicaSetSpecDie) Template() *diecorev1.PodTemplateSpecDie {
 // This is a pointer to distinguish between explicit zero and unspecified.
 // Defaults to 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset
-func (d *ReplicaSetSpecDieMut) Replicas() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &replicaSetSpecFields, 0)
+func (d *ReplicaSetSpecDieMut) Replicas() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetSpecFields, 0)
+	return v
 }
 
 // minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
-func (d *ReplicaSetSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &replicaSetSpecFields, 1)
+func (d *ReplicaSetSpecDieMut) MinReadySeconds() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetSpecFields, 1)
+	return v
 }
 
 // selector is a label query over pods that should match the replica count.
@@ -5798,36 +6094,48 @@ var replicaSetStatusFields = diefields.Table{Of: (*ReplicaSetStatus)(nil), Annot
 
 // Replicas is the most recently observed number of non-terminating pods.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset
-func (d *ReplicaSetStatusDie) Replicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &replicaSetStatusFields, 0)
+func (d *ReplicaSetStatusDie) Replicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 0)
+	return v
 }
 
 // The number of non-terminating pods that have labels matching the labels of the pod template of the replicaset.
-func (d *ReplicaSetStatusDie) FullyLabeledReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &replicaSetStatusFields, 1)
+func (d *ReplicaSetStatusDie) FullyLabeledReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 1)
+	return v
 }
 
 // The number of non-terminating pods targeted by this ReplicaSet with a Ready Condition.
-func (d *ReplicaSetStatusDie) ReadyReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &replicaSetStatusFields, 2)
+func (d *ReplicaSetStatusDie) ReadyReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 2)
+	return v
 }
 
 // The number of available non-terminating pods (ready for at least minReadySeconds) for this replica set.
-func (d *ReplicaSetStatusDie) AvailableReplicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &replicaSetStatusFields, 3)
+func (d *ReplicaSetStatusDie) AvailableReplicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 3)
+	return v
 }
 
 // The number of terminating pods for this replica set. Terminating pods have a non-null .metadata.deletionTimestamp
 // and have not yet reached the Failed or Succeeded .status.phase.
 //
 // This is a beta field and requires enabling DeploymentReplicaSetTerminatingReplicas feature (enabled by default).
-func (d *ReplicaSetStatusDie) TerminatingReplicas() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &replicaSetStatusFields, 4)
+func (d *ReplicaSetStatusDie) TerminatingReplicas() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 4)
+	return v
 }
 
 // ObservedGeneration reflects the generation of the most recently observed ReplicaSet.
-func (d *ReplicaSetStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &replicaSetStatusFields, 5)
+func (d *ReplicaSetStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 5)
+	return v
 }
 
 // Represents the latest available observations of a replica set's current state.
@@ -5837,36 +6145,48 @@ func (d *ReplicaSetStatusDie) Conditions() *ReplicaSetConditionListMap {
 
 // Replicas is the most recently observed number of non-terminating pods.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset
-func (d *ReplicaSetStatusDieMut) Replicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &replicaSetStatusFields, 0)
+func (d *ReplicaSetStatusDieMut) Replicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 0)
+	return v
 }
 
 // The number of non-terminating pods that have labels matching the labels of the pod template of the replicaset.
-func (d *ReplicaSetStatusDieMut) FullyLabeledReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &replicaSetStatusFields, 1)
+func (d *ReplicaSetStatusDieMut) FullyLabeledReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 1)
+	return v
 }
 
 // The number of non-terminating pods targeted by this ReplicaSet with a Ready Condition.
-func (d *ReplicaSetStatusDieMut) ReadyReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &replicaSetStatusFields, 2)
+func (d *ReplicaSetStatusDieMut) ReadyReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 2)
+	return v
 }
 
 // The number of available non-terminating pods (ready for at least minReadySeconds) for this replica set.
-func (d *ReplicaSetStatusDieMut) AvailableReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &replicaSetStatusFields, 3)
+func (d *ReplicaSetStatusDieMut) AvailableReplicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 3)
+	return v
 }
 
 // The number of terminating pods for this replica set. Terminating pods have a non-null .metadata.deletionTimestamp
 // and have not yet reached the Failed or Succeeded .status.phase.
 //
 // This is a beta field and requires enabling DeploymentReplicaSetTerminatingReplicas feature (enabled by default).
-func (d *ReplicaSetStatusDieMut) TerminatingReplicas() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &replicaSetStatusFields, 4)
+func (d *ReplicaSetStatusDieMut) TerminatingReplicas() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 4)
+	return v
 }
 
 // ObservedGeneration reflects the generation of the most recently observed ReplicaSet.
-func (d *ReplicaSetStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &replicaSetStatusFields, 5)
+func (d *ReplicaSetStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &replicaSetStatusFields, 5)
+	return v
 }
 
 // Represents the latest available observations of a replica set's current state.
@@ -5956,13 +6276,17 @@ var rollbackConfigFields = diefields.Table{Of: (*RollbackConfig)(nil), Annotated
 }}
 
 // revision is the revision to rollback to. If set to 0, rollback to the last revision.
-func (d *RollbackConfigDie) Revision() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &rollbackConfigFields, 0)
+func (d *RollbackConfigDie) Revision() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &rollbackConfigFields, 0)
+	return v
 }
 
 // revision is the revision to rollback to. If set to 0, rollback to the last revision.
-func (d *RollbackConfigDieMut) Revision() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &rollbackConfigFields, 0)
+func (d *RollbackConfigDieMut) Revision() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &rollbackConfigFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6069,8 +6393,10 @@ var rollingUpdateDaemonSetFields = diefields.Table{Of: (*RollingUpdateDaemonSet)
 // it then proceeds onto other DaemonSet pods, thus ensuring that at least
 // 70% of original number of DaemonSet pods are available at all times during
 // the update.
-func (d *RollingUpdateDaemonSetDie) MaxUnavailable() diefields.Optional[intstr.IntOrString] {
-	return diefields.OptionalOf[intstr.IntOrString](d, &rollingUpdateDaemonSetFields, 0)
+func (d *RollingUpdateDaemonSetDie) MaxUnavailable() *diefields.IntOrStringOptional {
+	v := new(diefields.IntOrStringOptional)
+	diefields.LocateField(&v.ValueBase, d, &rollingUpdateDaemonSetFields, 0)
+	return v
 }
 
 // maxSurge is the maximum number of nodes with an existing available DaemonSet pod that
@@ -6092,8 +6418,10 @@ func (d *RollingUpdateDaemonSetDie) MaxUnavailable() diefields.Optional[intstr.I
 // so resource intensive daemonsets should take into account that they may
 // cause evictions during disruption.
 // This is an alpha field and requires enabling DaemonSetUpdateSurge feature gate.
-func (d *RollingUpdateDaemonSetDie) MaxSurge() diefields.Optional[intstr.IntOrString] {
-	return diefields.OptionalOf[intstr.IntOrString](d, &rollingUpdateDaemonSetFields, 1)
+func (d *RollingUpdateDaemonSetDie) MaxSurge() *diefields.IntOrStringOptional {
+	v := new(diefields.IntOrStringOptional)
+	diefields.LocateField(&v.ValueBase, d, &rollingUpdateDaemonSetFields, 1)
+	return v
 }
 
 // maxUnavailable is the maximum number of DaemonSet pods that can be unavailable during the
@@ -6110,8 +6438,10 @@ func (d *RollingUpdateDaemonSetDie) MaxSurge() diefields.Optional[intstr.IntOrSt
 // it then proceeds onto other DaemonSet pods, thus ensuring that at least
 // 70% of original number of DaemonSet pods are available at all times during
 // the update.
-func (d *RollingUpdateDaemonSetDieMut) MaxUnavailable() diefields.OptionalMut[intstr.IntOrString] {
-	return diefields.OptionalMutOf[intstr.IntOrString](d, &rollingUpdateDaemonSetFields, 0)
+func (d *RollingUpdateDaemonSetDieMut) MaxUnavailable() *diefields.IntOrStringOptionalMut {
+	v := new(diefields.IntOrStringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &rollingUpdateDaemonSetFields, 0)
+	return v
 }
 
 // maxSurge is the maximum number of nodes with an existing available DaemonSet pod that
@@ -6133,8 +6463,10 @@ func (d *RollingUpdateDaemonSetDieMut) MaxUnavailable() diefields.OptionalMut[in
 // so resource intensive daemonsets should take into account that they may
 // cause evictions during disruption.
 // This is an alpha field and requires enabling DaemonSetUpdateSurge feature gate.
-func (d *RollingUpdateDaemonSetDieMut) MaxSurge() diefields.OptionalMut[intstr.IntOrString] {
-	return diefields.OptionalMutOf[intstr.IntOrString](d, &rollingUpdateDaemonSetFields, 1)
+func (d *RollingUpdateDaemonSetDieMut) MaxSurge() *diefields.IntOrStringOptionalMut {
+	v := new(diefields.IntOrStringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &rollingUpdateDaemonSetFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6237,8 +6569,10 @@ var rollingUpdateDeploymentFields = diefields.Table{Of: (*RollingUpdateDeploymen
 // can be scaled down further, followed by scaling up the new RC, ensuring
 // that the total number of pods available at all times during the update is at
 // least 70% of desired pods.
-func (d *RollingUpdateDeploymentDie) MaxUnavailable() diefields.Optional[intstr.IntOrString] {
-	return diefields.OptionalOf[intstr.IntOrString](d, &rollingUpdateDeploymentFields, 0)
+func (d *RollingUpdateDeploymentDie) MaxUnavailable() *diefields.IntOrStringOptional {
+	v := new(diefields.IntOrStringOptional)
+	diefields.LocateField(&v.ValueBase, d, &rollingUpdateDeploymentFields, 0)
+	return v
 }
 
 // maxSurge is the maximum number of pods that can be scheduled above the desired number of
@@ -6252,8 +6586,10 @@ func (d *RollingUpdateDeploymentDie) MaxUnavailable() diefields.Optional[intstr.
 // 130% of desired pods. Once old pods have been killed,
 // new RC can be scaled up further, ensuring that total number of pods running
 // at any time during the update is at most 130% of desired pods.
-func (d *RollingUpdateDeploymentDie) MaxSurge() diefields.Optional[intstr.IntOrString] {
-	return diefields.OptionalOf[intstr.IntOrString](d, &rollingUpdateDeploymentFields, 1)
+func (d *RollingUpdateDeploymentDie) MaxSurge() *diefields.IntOrStringOptional {
+	v := new(diefields.IntOrStringOptional)
+	diefields.LocateField(&v.ValueBase, d, &rollingUpdateDeploymentFields, 1)
+	return v
 }
 
 // maxUnavailable is the maximum number of pods that can be unavailable during the update.
@@ -6266,8 +6602,10 @@ func (d *RollingUpdateDeploymentDie) MaxSurge() diefields.Optional[intstr.IntOrS
 // can be scaled down further, followed by scaling up the new RC, ensuring
 // that the total number of pods available at all times during the update is at
 // least 70% of desired pods.
-func (d *RollingUpdateDeploymentDieMut) MaxUnavailable() diefields.OptionalMut[intstr.IntOrString] {
-	return diefields.OptionalMutOf[intstr.IntOrString](d, &rollingUpdateDeploymentFields, 0)
+func (d *RollingUpdateDeploymentDieMut) MaxUnavailable() *diefields.IntOrStringOptionalMut {
+	v := new(diefields.IntOrStringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &rollingUpdateDeploymentFields, 0)
+	return v
 }
 
 // maxSurge is the maximum number of pods that can be scheduled above the desired number of
@@ -6281,8 +6619,10 @@ func (d *RollingUpdateDeploymentDieMut) MaxUnavailable() diefields.OptionalMut[i
 // 130% of desired pods. Once old pods have been killed,
 // new RC can be scaled up further, ensuring that total number of pods running
 // at any time during the update is at most 130% of desired pods.
-func (d *RollingUpdateDeploymentDieMut) MaxSurge() diefields.OptionalMut[intstr.IntOrString] {
-	return diefields.OptionalMutOf[intstr.IntOrString](d, &rollingUpdateDeploymentFields, 1)
+func (d *RollingUpdateDeploymentDieMut) MaxSurge() *diefields.IntOrStringOptionalMut {
+	v := new(diefields.IntOrStringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &rollingUpdateDeploymentFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6495,16 +6835,20 @@ var scaleFields = diefields.Table{Of: (*Scale)(nil), Annotated: &annotated, Fiel
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ScaleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleFields, 0)
+func (d *ScaleDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ScaleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleFields, 1)
+func (d *ScaleDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -6525,16 +6869,20 @@ func (d *ScaleDie) Status() *ScaleStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ScaleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleFields, 0)
+func (d *ScaleDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ScaleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleFields, 1)
+func (d *ScaleDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -6634,13 +6982,17 @@ var scaleSpecFields = diefields.Table{Of: (*ScaleSpec)(nil), Annotated: &annotat
 }}
 
 // replicas is the desired number of instances for the scaled object.
-func (d *ScaleSpecDie) Replicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &scaleSpecFields, 0)
+func (d *ScaleSpecDie) Replicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &scaleSpecFields, 0)
+	return v
 }
 
 // replicas is the desired number of instances for the scaled object.
-func (d *ScaleSpecDieMut) Replicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &scaleSpecFields, 0)
+func (d *ScaleSpecDieMut) Replicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleSpecFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6727,13 +7079,17 @@ var scaleStatusFields = diefields.Table{Of: (*ScaleStatus)(nil), Annotated: &ann
 }}
 
 // replicas is the actual number of observed instances of the scaled object.
-func (d *ScaleStatusDie) Replicas() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &scaleStatusFields, 0)
+func (d *ScaleStatusDie) Replicas() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &scaleStatusFields, 0)
+	return v
 }
 
 // selector is a label query over pods that should match the replicas count. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
-func (d *ScaleStatusDie) Selector() diefields.Value[map[string]string] {
-	return diefields.ValueOf[map[string]string](d, &scaleStatusFields, 1)
+func (d *ScaleStatusDie) Selector() *diefields.StringMapValue {
+	v := new(diefields.StringMapValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleStatusFields, 1)
+	return v
 }
 
 // targetSelector is the label selector for pods that should match the replicas count. This is a serializated
@@ -6742,18 +7098,24 @@ func (d *ScaleStatusDie) Selector() diefields.Value[map[string]string] {
 // query-param syntax. If the target type only supports map-based selectors, both this
 // field and map-based selector field are populated.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
-func (d *ScaleStatusDie) TargetSelector() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &scaleStatusFields, 2)
+func (d *ScaleStatusDie) TargetSelector() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &scaleStatusFields, 2)
+	return v
 }
 
 // replicas is the actual number of observed instances of the scaled object.
-func (d *ScaleStatusDieMut) Replicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &scaleStatusFields, 0)
+func (d *ScaleStatusDieMut) Replicas() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleStatusFields, 0)
+	return v
 }
 
 // selector is a label query over pods that should match the replicas count. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
-func (d *ScaleStatusDieMut) Selector() diefields.ValueMut[map[string]string] {
-	return diefields.ValueMutOf[map[string]string](d, &scaleStatusFields, 1)
+func (d *ScaleStatusDieMut) Selector() *diefields.StringMapValueMut {
+	v := new(diefields.StringMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleStatusFields, 1)
+	return v
 }
 
 // targetSelector is the label selector for pods that should match the replicas count. This is a serializated
@@ -6762,8 +7124,10 @@ func (d *ScaleStatusDieMut) Selector() diefields.ValueMut[map[string]string] {
 // query-param syntax. If the target type only supports map-based selectors, both this
 // field and map-based selector field are populated.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
-func (d *ScaleStatusDieMut) TargetSelector() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &scaleStatusFields, 2)
+func (d *ScaleStatusDieMut) TargetSelector() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &scaleStatusFields, 2)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -8072,13 +8436,13 @@ func (l *PolicyTypeItems) Get() []PolicyType { return diefields.ListValue(&l.Lis
 func (l *PolicyTypeItems) Lookup() ([]PolicyType, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *PolicyTypeItems) At(i int) diefields.Value[PolicyType] {
-	return diefields.ElemValueAt[PolicyType](&l.ListBase, i)
+func (l *PolicyTypeItems) At(i int) *PolicyTypeValue {
+	return &PolicyTypeValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *PolicyTypeItems) All() iter.Seq2[int, diefields.Value[PolicyType]] {
-	return func(yield func(int, diefields.Value[PolicyType]) bool) {
+func (l *PolicyTypeItems) All() iter.Seq2[int, *PolicyTypeValue] {
+	return func(yield func(int, *PolicyTypeValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -8106,13 +8470,13 @@ func (l *PolicyTypeItemsMut) Get() []PolicyType {
 func (l *PolicyTypeItemsMut) Lookup() ([]PolicyType, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *PolicyTypeItemsMut) At(i int) diefields.ValueMut[PolicyType] {
-	return diefields.ElemValueMutAt[PolicyType](&l.ListBase, i)
+func (l *PolicyTypeItemsMut) At(i int) *PolicyTypeValueMut {
+	return &PolicyTypeValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *PolicyTypeItemsMut) All() iter.Seq2[int, diefields.ValueMut[PolicyType]] {
-	return func(yield func(int, diefields.ValueMut[PolicyType]) bool) {
+func (l *PolicyTypeItemsMut) All() iter.Seq2[int, *PolicyTypeValueMut] {
+	return func(yield func(int, *PolicyTypeValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -8426,6 +8790,454 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) DieObserveEach(fn func(e *dies
 		c.To(e, before, after)
 		fn(e, diebase.Change[*dieschedulingv1.WorkloadPodGroupResourceClaimDie]{Before: before, After: after})
 	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DaemonSetConditionTypeValue is the handle of a leaf of type DaemonSetConditionType of an immutable die: see
+// [diefields.Value].
+type DaemonSetConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DaemonSetConditionTypeValue) DieValue(*DaemonSetConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *DaemonSetConditionTypeValue) Get() DaemonSetConditionType {
+	return diefields.ReadValue(&v.ValueBase).(DaemonSetConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DaemonSetConditionTypeValue) Lookup() (DaemonSetConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DaemonSetConditionTypeValueMut is the handle of a leaf of type DaemonSetConditionType of a mutable die: see
+// [diefields.ValueMut].
+type DaemonSetConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DaemonSetConditionTypeValueMut) DieValue(*DaemonSetConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *DaemonSetConditionTypeValueMut) Get() DaemonSetConditionType {
+	return diefields.ReadValue(&v.ValueBase).(DaemonSetConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DaemonSetConditionTypeValueMut) Lookup() (DaemonSetConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DaemonSetConditionTypeValueMut) DieReadOnly() *DaemonSetConditionTypeValue {
+	return &DaemonSetConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DaemonSetConditionTypeValueMut) Set(x DaemonSetConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DaemonSetConditionTypeValueMut) Replace(src diebase.LocatedAs[DaemonSetConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DaemonSetUpdateStrategyTypeValue is the handle of a leaf of type DaemonSetUpdateStrategyType of an immutable die: see
+// [diefields.Value].
+type DaemonSetUpdateStrategyTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DaemonSetUpdateStrategyTypeValue) DieValue(*DaemonSetUpdateStrategyType) {}
+
+// Get returns a copy of the current value.
+func (v *DaemonSetUpdateStrategyTypeValue) Get() DaemonSetUpdateStrategyType {
+	return diefields.ReadValue(&v.ValueBase).(DaemonSetUpdateStrategyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DaemonSetUpdateStrategyTypeValue) Lookup() (DaemonSetUpdateStrategyType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DaemonSetUpdateStrategyTypeValueMut is the handle of a leaf of type DaemonSetUpdateStrategyType of a mutable die: see
+// [diefields.ValueMut].
+type DaemonSetUpdateStrategyTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DaemonSetUpdateStrategyTypeValueMut) DieValue(*DaemonSetUpdateStrategyType) {}
+
+// Get returns a copy of the current value.
+func (v *DaemonSetUpdateStrategyTypeValueMut) Get() DaemonSetUpdateStrategyType {
+	return diefields.ReadValue(&v.ValueBase).(DaemonSetUpdateStrategyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DaemonSetUpdateStrategyTypeValueMut) Lookup() (DaemonSetUpdateStrategyType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DaemonSetUpdateStrategyTypeValueMut) DieReadOnly() *DaemonSetUpdateStrategyTypeValue {
+	return &DaemonSetUpdateStrategyTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DaemonSetUpdateStrategyTypeValueMut) Set(x DaemonSetUpdateStrategyType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DaemonSetUpdateStrategyTypeValueMut) Replace(src diebase.LocatedAs[DaemonSetUpdateStrategyType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeploymentConditionTypeValue is the handle of a leaf of type DeploymentConditionType of an immutable die: see
+// [diefields.Value].
+type DeploymentConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeploymentConditionTypeValue) DieValue(*DeploymentConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *DeploymentConditionTypeValue) Get() DeploymentConditionType {
+	return diefields.ReadValue(&v.ValueBase).(DeploymentConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeploymentConditionTypeValue) Lookup() (DeploymentConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeploymentConditionTypeValueMut is the handle of a leaf of type DeploymentConditionType of a mutable die: see
+// [diefields.ValueMut].
+type DeploymentConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeploymentConditionTypeValueMut) DieValue(*DeploymentConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *DeploymentConditionTypeValueMut) Get() DeploymentConditionType {
+	return diefields.ReadValue(&v.ValueBase).(DeploymentConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeploymentConditionTypeValueMut) Lookup() (DeploymentConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DeploymentConditionTypeValueMut) DieReadOnly() *DeploymentConditionTypeValue {
+	return &DeploymentConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DeploymentConditionTypeValueMut) Set(x DeploymentConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DeploymentConditionTypeValueMut) Replace(src diebase.LocatedAs[DeploymentConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeploymentStrategyTypeValue is the handle of a leaf of type DeploymentStrategyType of an immutable die: see
+// [diefields.Value].
+type DeploymentStrategyTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeploymentStrategyTypeValue) DieValue(*DeploymentStrategyType) {}
+
+// Get returns a copy of the current value.
+func (v *DeploymentStrategyTypeValue) Get() DeploymentStrategyType {
+	return diefields.ReadValue(&v.ValueBase).(DeploymentStrategyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeploymentStrategyTypeValue) Lookup() (DeploymentStrategyType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeploymentStrategyTypeValueMut is the handle of a leaf of type DeploymentStrategyType of a mutable die: see
+// [diefields.ValueMut].
+type DeploymentStrategyTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeploymentStrategyTypeValueMut) DieValue(*DeploymentStrategyType) {}
+
+// Get returns a copy of the current value.
+func (v *DeploymentStrategyTypeValueMut) Get() DeploymentStrategyType {
+	return diefields.ReadValue(&v.ValueBase).(DeploymentStrategyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeploymentStrategyTypeValueMut) Lookup() (DeploymentStrategyType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DeploymentStrategyTypeValueMut) DieReadOnly() *DeploymentStrategyTypeValue {
+	return &DeploymentStrategyTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DeploymentStrategyTypeValueMut) Set(x DeploymentStrategyType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DeploymentStrategyTypeValueMut) Replace(src diebase.LocatedAs[DeploymentStrategyType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PathTypeOptional is the handle of a pointer leaf of type PathType of an immutable die: see
+// [diefields.Optional].
+type PathTypeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PathTypeOptional) DieValue(**PathType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PathTypeOptional) Get() (x PathType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PathTypeOptional) Ptr() *PathType { return diefields.ReadValue(&v.ValueBase).(*PathType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PathTypeOptional) Lookup() (PathType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PathTypeOptionalMut is the handle of a pointer leaf of type PathType of a mutable die: see
+// [diefields.OptionalMut].
+type PathTypeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PathTypeOptionalMut) DieValue(**PathType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PathTypeOptionalMut) Get() (x PathType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PathTypeOptionalMut) Ptr() *PathType { return diefields.ReadValue(&v.ValueBase).(*PathType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PathTypeOptionalMut) Lookup() (PathType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PathTypeOptionalMut) DieReadOnly() *PathTypeOptional {
+	return &PathTypeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PathTypeOptionalMut) Set(x PathType) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PathTypeOptionalMut) Replace(src diebase.LocatedAs[*PathType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyTypeValue is the handle of a leaf of type PolicyType of an immutable die: see
+// [diefields.Value].
+type PolicyTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PolicyTypeValue) DieValue(*PolicyType) {}
+
+// Get returns a copy of the current value.
+func (v *PolicyTypeValue) Get() PolicyType { return diefields.ReadValue(&v.ValueBase).(PolicyType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PolicyTypeValue) Lookup() (PolicyType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyTypeValueMut is the handle of a leaf of type PolicyType of a mutable die: see
+// [diefields.ValueMut].
+type PolicyTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PolicyTypeValueMut) DieValue(*PolicyType) {}
+
+// Get returns a copy of the current value.
+func (v *PolicyTypeValueMut) Get() PolicyType { return diefields.ReadValue(&v.ValueBase).(PolicyType) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PolicyTypeValueMut) Lookup() (PolicyType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PolicyTypeValueMut) DieReadOnly() *PolicyTypeValue {
+	return &PolicyTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PolicyTypeValueMut) Set(x PolicyType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PolicyTypeValueMut) Replace(src diebase.LocatedAs[PolicyType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ProtocolOptional is the handle of a pointer leaf of type diecorev1.Protocol of an immutable die: see
+// [diefields.Optional].
+type ProtocolOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ProtocolOptional) DieValue(**diecorev1.Protocol) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ProtocolOptional) Get() (x diecorev1.Protocol) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ProtocolOptional) Ptr() *diecorev1.Protocol {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.Protocol)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ProtocolOptional) Lookup() (diecorev1.Protocol, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ProtocolOptionalMut is the handle of a pointer leaf of type diecorev1.Protocol of a mutable die: see
+// [diefields.OptionalMut].
+type ProtocolOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ProtocolOptionalMut) DieValue(**diecorev1.Protocol) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *ProtocolOptionalMut) Get() (x diecorev1.Protocol) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *ProtocolOptionalMut) Ptr() *diecorev1.Protocol {
+	return diefields.ReadValue(&v.ValueBase).(*diecorev1.Protocol)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ProtocolOptionalMut) Lookup() (diecorev1.Protocol, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ProtocolOptionalMut) DieReadOnly() *ProtocolOptional {
+	return &ProtocolOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ProtocolOptionalMut) Set(x diecorev1.Protocol) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ProtocolOptionalMut) Replace(src diebase.LocatedAs[*diecorev1.Protocol]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ReplicaSetConditionTypeValue is the handle of a leaf of type ReplicaSetConditionType of an immutable die: see
+// [diefields.Value].
+type ReplicaSetConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ReplicaSetConditionTypeValue) DieValue(*ReplicaSetConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *ReplicaSetConditionTypeValue) Get() ReplicaSetConditionType {
+	return diefields.ReadValue(&v.ValueBase).(ReplicaSetConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ReplicaSetConditionTypeValue) Lookup() (ReplicaSetConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ReplicaSetConditionTypeValueMut is the handle of a leaf of type ReplicaSetConditionType of a mutable die: see
+// [diefields.ValueMut].
+type ReplicaSetConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ReplicaSetConditionTypeValueMut) DieValue(*ReplicaSetConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *ReplicaSetConditionTypeValueMut) Get() ReplicaSetConditionType {
+	return diefields.ReadValue(&v.ValueBase).(ReplicaSetConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ReplicaSetConditionTypeValueMut) Lookup() (ReplicaSetConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ReplicaSetConditionTypeValueMut) DieReadOnly() *ReplicaSetConditionTypeValue {
+	return &ReplicaSetConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ReplicaSetConditionTypeValueMut) Set(x ReplicaSetConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ReplicaSetConditionTypeValueMut) Replace(src diebase.LocatedAs[ReplicaSetConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

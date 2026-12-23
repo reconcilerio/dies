@@ -118,69 +118,93 @@ var conditionFields = diefields.Table{Of: (*Condition)(nil), Annotated: &annotat
 }}
 
 // Type of condition.
-func (d *ConditionDie) Type() diefields.Value[ConditionType] {
-	return diefields.ValueOf[ConditionType](d, &conditionFields, 0)
+func (d *ConditionDie) Type() *ConditionTypeValue {
+	v := new(ConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 0)
+	return v
 }
 
 // Status of the condition, one of True, False, Unknown.
-func (d *ConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf[diecorev1.ConditionStatus](d, &conditionFields, 1)
+func (d *ConditionDie) Status() *diecorev1.ConditionStatusValue {
+	v := new(diecorev1.ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 1)
+	return v
 }
 
 // Severity with which to treat failures of this type of condition.
 // When this is not specified, it defaults to Error.
-func (d *ConditionDie) Severity() diefields.Value[ConditionSeverity] {
-	return diefields.ValueOf[ConditionSeverity](d, &conditionFields, 2)
+func (d *ConditionDie) Severity() *ConditionSeverityValue {
+	v := new(ConditionSeverityValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 2)
+	return v
 }
 
 // LastTransitionTime is the last time the condition transitioned from one status to another.
 // We use VolatileTime in place of metav1.Time to exclude this from creating equality.Semantic
 // differences (all other things held constant).
-func (d *ConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &conditionFields, 3)
+func (d *ConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 3)
+	return v
 }
 
 // The reason for the condition's last transition.
-func (d *ConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &conditionFields, 4)
+func (d *ConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 4)
+	return v
 }
 
 // A human readable message indicating details about the transition.
-func (d *ConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &conditionFields, 5)
+func (d *ConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 5)
+	return v
 }
 
 // Type of condition.
-func (d *ConditionDieMut) Type() diefields.ValueMut[ConditionType] {
-	return diefields.ValueMutOf[ConditionType](d, &conditionFields, 0)
+func (d *ConditionDieMut) Type() *ConditionTypeValueMut {
+	v := new(ConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 0)
+	return v
 }
 
 // Status of the condition, one of True, False, Unknown.
-func (d *ConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &conditionFields, 1)
+func (d *ConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
+	v := new(diecorev1.ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 1)
+	return v
 }
 
 // Severity with which to treat failures of this type of condition.
 // When this is not specified, it defaults to Error.
-func (d *ConditionDieMut) Severity() diefields.ValueMut[ConditionSeverity] {
-	return diefields.ValueMutOf[ConditionSeverity](d, &conditionFields, 2)
+func (d *ConditionDieMut) Severity() *ConditionSeverityValueMut {
+	v := new(ConditionSeverityValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 2)
+	return v
 }
 
 // LastTransitionTime is the last time the condition transitioned from one status to another.
 // We use VolatileTime in place of metav1.Time to exclude this from creating equality.Semantic
 // differences (all other things held constant).
-func (d *ConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &conditionFields, 3)
+func (d *ConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 3)
+	return v
 }
 
 // The reason for the condition's last transition.
-func (d *ConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &conditionFields, 4)
+func (d *ConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 4)
+	return v
 }
 
 // A human readable message indicating details about the transition.
-func (d *ConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &conditionFields, 5)
+func (d *ConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &conditionFields, 5)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -353,8 +377,10 @@ var fieldErrorFields = diefields.Table{Of: (*FieldError)(nil), Annotated: &annot
 }}
 
 // Message holds the main diagnostic message carried by this FieldError
-func (d *FieldErrorDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &fieldErrorFields, 0)
+func (d *FieldErrorDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &fieldErrorFields, 0)
+	return v
 }
 
 // Paths holds a list of paths to which this diagnostic pertains
@@ -364,18 +390,24 @@ func (d *FieldErrorDie) Paths() *diefields.StringItems {
 
 // Level holds the severity of the diagnostic.
 // If empty, this defaults to ErrorLevel.
-func (d *FieldErrorDie) Level() diefields.Value[DiagnosticLevel] {
-	return diefields.ValueOf[DiagnosticLevel](d, &fieldErrorFields, 2)
+func (d *FieldErrorDie) Level() *DiagnosticLevelValue {
+	v := new(DiagnosticLevelValue)
+	diefields.LocateField(&v.ValueBase, d, &fieldErrorFields, 2)
+	return v
 }
 
 // Details contains an optional longer payload.
-func (d *FieldErrorDie) Details() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &fieldErrorFields, 3)
+func (d *FieldErrorDie) Details() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &fieldErrorFields, 3)
+	return v
 }
 
 // Message holds the main diagnostic message carried by this FieldError
-func (d *FieldErrorDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &fieldErrorFields, 0)
+func (d *FieldErrorDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &fieldErrorFields, 0)
+	return v
 }
 
 // Paths holds a list of paths to which this diagnostic pertains
@@ -385,13 +417,17 @@ func (d *FieldErrorDieMut) Paths() *diefields.StringItemsMut {
 
 // Level holds the severity of the diagnostic.
 // If empty, this defaults to ErrorLevel.
-func (d *FieldErrorDieMut) Level() diefields.ValueMut[DiagnosticLevel] {
-	return diefields.ValueMutOf[DiagnosticLevel](d, &fieldErrorFields, 2)
+func (d *FieldErrorDieMut) Level() *DiagnosticLevelValueMut {
+	v := new(DiagnosticLevelValueMut)
+	diefields.LocateField(&v.ValueBase, d, &fieldErrorFields, 2)
+	return v
 }
 
 // Details contains an optional longer payload.
-func (d *FieldErrorDieMut) Details() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &fieldErrorFields, 3)
+func (d *FieldErrorDieMut) Details() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &fieldErrorFields, 3)
+	return v
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -401,6 +437,153 @@ var SchemeBuilder = dieschemes.NewBuilder()
 // AddToScheme registers this package's mutable dies with a scheme: here,
 // nothing.
 var AddToScheme = SchemeBuilder.AddToScheme
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionSeverityValue is the handle of a leaf of type ConditionSeverity of an immutable die: see
+// [diefields.Value].
+type ConditionSeverityValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionSeverityValue) DieValue(*ConditionSeverity) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionSeverityValue) Get() ConditionSeverity {
+	return diefields.ReadValue(&v.ValueBase).(ConditionSeverity)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionSeverityValue) Lookup() (ConditionSeverity, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionSeverityValueMut is the handle of a leaf of type ConditionSeverity of a mutable die: see
+// [diefields.ValueMut].
+type ConditionSeverityValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionSeverityValueMut) DieValue(*ConditionSeverity) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionSeverityValueMut) Get() ConditionSeverity {
+	return diefields.ReadValue(&v.ValueBase).(ConditionSeverity)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionSeverityValueMut) Lookup() (ConditionSeverity, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionSeverityValueMut) DieReadOnly() *ConditionSeverityValue {
+	return &ConditionSeverityValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionSeverityValueMut) Set(x ConditionSeverity) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionSeverityValueMut) Replace(src diebase.LocatedAs[ConditionSeverity]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionTypeValue is the handle of a leaf of type ConditionType of an immutable die: see
+// [diefields.Value].
+type ConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionTypeValue) DieValue(*ConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionTypeValue) Get() ConditionType {
+	return diefields.ReadValue(&v.ValueBase).(ConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionTypeValue) Lookup() (ConditionType, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionTypeValueMut is the handle of a leaf of type ConditionType of a mutable die: see
+// [diefields.ValueMut].
+type ConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionTypeValueMut) DieValue(*ConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionTypeValueMut) Get() ConditionType {
+	return diefields.ReadValue(&v.ValueBase).(ConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionTypeValueMut) Lookup() (ConditionType, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionTypeValueMut) DieReadOnly() *ConditionTypeValue {
+	return &ConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionTypeValueMut) Set(x ConditionType) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionTypeValueMut) Replace(src diebase.LocatedAs[ConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DiagnosticLevelValue is the handle of a leaf of type DiagnosticLevel of an immutable die: see
+// [diefields.Value].
+type DiagnosticLevelValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DiagnosticLevelValue) DieValue(*DiagnosticLevel) {}
+
+// Get returns a copy of the current value.
+func (v *DiagnosticLevelValue) Get() DiagnosticLevel {
+	return diefields.ReadValue(&v.ValueBase).(DiagnosticLevel)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DiagnosticLevelValue) Lookup() (DiagnosticLevel, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DiagnosticLevelValueMut is the handle of a leaf of type DiagnosticLevel of a mutable die: see
+// [diefields.ValueMut].
+type DiagnosticLevelValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DiagnosticLevelValueMut) DieValue(*DiagnosticLevel) {}
+
+// Get returns a copy of the current value.
+func (v *DiagnosticLevelValueMut) Get() DiagnosticLevel {
+	return diefields.ReadValue(&v.ValueBase).(DiagnosticLevel)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DiagnosticLevelValueMut) Lookup() (DiagnosticLevel, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DiagnosticLevelValueMut) DieReadOnly() *DiagnosticLevelValue {
+	return &DiagnosticLevelValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DiagnosticLevelValueMut) Set(x DiagnosticLevel) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DiagnosticLevelValueMut) Replace(src diebase.LocatedAs[DiagnosticLevel]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

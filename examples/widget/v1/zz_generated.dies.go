@@ -255,16 +255,20 @@ var templatedFields = diefields.Table{Of: (*Templated)(nil), Annotated: &annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *TemplatedDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &templatedFields, 0)
+func (d *TemplatedDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &templatedFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *TemplatedDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &templatedFields, 1)
+func (d *TemplatedDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &templatedFields, 1)
+	return v
 }
 
 func (d *TemplatedDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -280,16 +284,20 @@ func (d *TemplatedDie) Spec() *TemplatedSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *TemplatedDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &templatedFields, 0)
+func (d *TemplatedDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &templatedFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *TemplatedDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &templatedFields, 1)
+func (d *TemplatedDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &templatedFields, 1)
+	return v
 }
 
 func (d *TemplatedDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -601,16 +609,20 @@ var widgetFields = diefields.Table{Of: (*Widget)(nil), Annotated: &annotated, Fi
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *WidgetDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &widgetFields, 0)
+func (d *WidgetDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &widgetFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *WidgetDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &widgetFields, 1)
+func (d *WidgetDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &widgetFields, 1)
+	return v
 }
 
 func (d *WidgetDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -630,16 +642,20 @@ func (d *WidgetDie) Status() *WidgetStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *WidgetDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &widgetFields, 0)
+func (d *WidgetDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &widgetFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *WidgetDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &widgetFields, 1)
+func (d *WidgetDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &widgetFields, 1)
+	return v
 }
 
 func (d *WidgetDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -735,8 +751,10 @@ var widgetGadgetFields = diefields.Table{Of: (*WidgetGadget)(nil), Annotated: &a
 	{Kind: diefields.Inline, Die: (*gadgetv1.GadgetSpecDie)(nil), DieMut: (*gadgetv1.GadgetSpecDieMut)(nil)},
 }}
 
-func (d *WidgetGadgetDie) Label() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &widgetGadgetFields, 0)
+func (d *WidgetGadgetDie) Label() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &widgetGadgetFields, 0)
+	return v
 }
 
 func (d *WidgetGadgetDie) Parts() *GadgetPartItems {
@@ -748,8 +766,10 @@ func (d *WidgetGadgetDie) GadgetSpec() *gadgetv1.GadgetSpecDie {
 	return diefields.Child(d, &widgetGadgetFields, 2).(*gadgetv1.GadgetSpecDie)
 }
 
-func (d *WidgetGadgetDieMut) Label() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &widgetGadgetFields, 0)
+func (d *WidgetGadgetDieMut) Label() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &widgetGadgetFields, 0)
+	return v
 }
 
 func (d *WidgetGadgetDieMut) Parts() *GadgetPartItemsMut {
@@ -844,26 +864,34 @@ var widgetMatchFields = diefields.Table{Of: (*WidgetMatch)(nil), Annotated: &ann
 	{Wire: "note", Type: (**string)(nil)},
 }}
 
-func (d *WidgetMatchDie) Exact() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &widgetMatchFields, 0)
+func (d *WidgetMatchDie) Exact() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &widgetMatchFields, 0)
+	return v
 }
 
 // Note accepts null, so an apply clears it with null, as a custom
 // resource's validation rejects null for fields that don't. Once set, it
 // may not change, as a transition rule says.
-func (d *WidgetMatchDie) Note() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &widgetMatchFields, 1)
+func (d *WidgetMatchDie) Note() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &widgetMatchFields, 1)
+	return v
 }
 
-func (d *WidgetMatchDieMut) Exact() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &widgetMatchFields, 0)
+func (d *WidgetMatchDieMut) Exact() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &widgetMatchFields, 0)
+	return v
 }
 
 // Note accepts null, so an apply clears it with null, as a custom
 // resource's validation rejects null for fields that don't. Once set, it
 // may not change, as a transition rule says.
-func (d *WidgetMatchDieMut) Note() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &widgetMatchFields, 1)
+func (d *WidgetMatchDieMut) Note() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &widgetMatchFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -946,22 +974,30 @@ var widgetPortFields = diefields.Table{Of: (*WidgetPort)(nil), Annotated: &annot
 	{Wire: "port", Type: (*int32)(nil)},
 }}
 
-func (d *WidgetPortDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &widgetPortFields, 0)
+func (d *WidgetPortDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &widgetPortFields, 0)
+	return v
 }
 
 // Port defaults to 80.
-func (d *WidgetPortDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &widgetPortFields, 1)
+func (d *WidgetPortDie) Port() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &widgetPortFields, 1)
+	return v
 }
 
-func (d *WidgetPortDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &widgetPortFields, 0)
+func (d *WidgetPortDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &widgetPortFields, 0)
+	return v
 }
 
 // Port defaults to 80.
-func (d *WidgetPortDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &widgetPortFields, 1)
+func (d *WidgetPortDieMut) Port() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &widgetPortFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1168,16 +1204,20 @@ var widgetStatusFields = diefields.Table{Of: (*WidgetStatus)(nil), Annotated: &a
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
-func (d *WidgetStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &widgetStatusFields, 0)
+func (d *WidgetStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &widgetStatusFields, 0)
+	return v
 }
 
 func (d *WidgetStatusDie) Conditions() *diemetav1.ConditionListMap {
 	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &widgetStatusFields, 1)}
 }
 
-func (d *WidgetStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &widgetStatusFields, 0)
+func (d *WidgetStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &widgetStatusFields, 0)
+	return v
 }
 
 func (d *WidgetStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {

@@ -252,16 +252,20 @@ var evictionFields = diefields.Table{Of: (*Eviction)(nil), Annotated: &annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EvictionDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &evictionFields, 0)
+func (d *EvictionDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EvictionDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &evictionFields, 1)
+func (d *EvictionDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &evictionFields, 1)
+	return v
 }
 
 // metadata describes the pod that is being evicted.
@@ -279,16 +283,20 @@ func (d *EvictionDie) DeleteOptions() *diemetav1.DeleteOptionsDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EvictionDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &evictionFields, 0)
+func (d *EvictionDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EvictionDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &evictionFields, 1)
+func (d *EvictionDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &evictionFields, 1)
+	return v
 }
 
 // metadata describes the pod that is being evicted.
@@ -551,16 +559,20 @@ var podDisruptionBudgetFields = diefields.Table{Of: (*PodDisruptionBudget)(nil),
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodDisruptionBudgetDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podDisruptionBudgetFields, 0)
+func (d *PodDisruptionBudgetDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodDisruptionBudgetDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podDisruptionBudgetFields, 1)
+func (d *PodDisruptionBudgetDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -584,16 +596,20 @@ func (d *PodDisruptionBudgetDie) Status() *PodDisruptionBudgetStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodDisruptionBudgetDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podDisruptionBudgetFields, 0)
+func (d *PodDisruptionBudgetDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodDisruptionBudgetDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podDisruptionBudgetFields, 1)
+func (d *PodDisruptionBudgetDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetFields, 1)
+	return v
 }
 
 // metadata is the standard object's metadata.
@@ -730,8 +746,10 @@ var podDisruptionBudgetSpecFields = diefields.Table{Of: (*PodDisruptionBudgetSpe
 // "selector" will still be available after the eviction, i.e. even in the
 // absence of the evicted pod.  So for example you can prevent all voluntary
 // evictions by specifying "100%".
-func (d *PodDisruptionBudgetSpecDie) MinAvailable() diefields.Optional[intstr.IntOrString] {
-	return diefields.OptionalOf[intstr.IntOrString](d, &podDisruptionBudgetSpecFields, 0)
+func (d *PodDisruptionBudgetSpecDie) MinAvailable() *diefields.IntOrStringOptional {
+	v := new(diefields.IntOrStringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetSpecFields, 0)
+	return v
 }
 
 // selector is a label query over pods whose evictions are managed by the disruption
@@ -746,8 +764,10 @@ func (d *PodDisruptionBudgetSpecDie) Selector() *diemetav1.LabelSelectorDie {
 // "selector" are unavailable after the eviction, i.e. even in absence of
 // the evicted pod. For example, one can prevent all voluntary evictions
 // by specifying 0. This is a mutually exclusive setting with "minAvailable".
-func (d *PodDisruptionBudgetSpecDie) MaxUnavailable() diefields.Optional[intstr.IntOrString] {
-	return diefields.OptionalOf[intstr.IntOrString](d, &podDisruptionBudgetSpecFields, 2)
+func (d *PodDisruptionBudgetSpecDie) MaxUnavailable() *diefields.IntOrStringOptional {
+	v := new(diefields.IntOrStringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetSpecFields, 2)
+	return v
 }
 
 // unhealthyPodEvictionPolicy defines the criteria for when unhealthy pods
@@ -772,16 +792,20 @@ func (d *PodDisruptionBudgetSpecDie) MaxUnavailable() diefields.Optional[intstr.
 // Additional policies may be added in the future.
 // Clients making eviction decisions should disallow eviction of unhealthy pods
 // if they encounter an unrecognized policy in this field.
-func (d *PodDisruptionBudgetSpecDie) UnhealthyPodEvictionPolicy() diefields.Optional[UnhealthyPodEvictionPolicyType] {
-	return diefields.OptionalOf[UnhealthyPodEvictionPolicyType](d, &podDisruptionBudgetSpecFields, 3)
+func (d *PodDisruptionBudgetSpecDie) UnhealthyPodEvictionPolicy() *UnhealthyPodEvictionPolicyTypeOptional {
+	v := new(UnhealthyPodEvictionPolicyTypeOptional)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetSpecFields, 3)
+	return v
 }
 
 // minAvailable indicates that an eviction is allowed if at least "minAvailable" pods selected by
 // "selector" will still be available after the eviction, i.e. even in the
 // absence of the evicted pod.  So for example you can prevent all voluntary
 // evictions by specifying "100%".
-func (d *PodDisruptionBudgetSpecDieMut) MinAvailable() diefields.OptionalMut[intstr.IntOrString] {
-	return diefields.OptionalMutOf[intstr.IntOrString](d, &podDisruptionBudgetSpecFields, 0)
+func (d *PodDisruptionBudgetSpecDieMut) MinAvailable() *diefields.IntOrStringOptionalMut {
+	v := new(diefields.IntOrStringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetSpecFields, 0)
+	return v
 }
 
 // selector is a label query over pods whose evictions are managed by the disruption
@@ -796,8 +820,10 @@ func (d *PodDisruptionBudgetSpecDieMut) Selector() *diemetav1.LabelSelectorDieMu
 // "selector" are unavailable after the eviction, i.e. even in absence of
 // the evicted pod. For example, one can prevent all voluntary evictions
 // by specifying 0. This is a mutually exclusive setting with "minAvailable".
-func (d *PodDisruptionBudgetSpecDieMut) MaxUnavailable() diefields.OptionalMut[intstr.IntOrString] {
-	return diefields.OptionalMutOf[intstr.IntOrString](d, &podDisruptionBudgetSpecFields, 2)
+func (d *PodDisruptionBudgetSpecDieMut) MaxUnavailable() *diefields.IntOrStringOptionalMut {
+	v := new(diefields.IntOrStringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetSpecFields, 2)
+	return v
 }
 
 // unhealthyPodEvictionPolicy defines the criteria for when unhealthy pods
@@ -822,8 +848,10 @@ func (d *PodDisruptionBudgetSpecDieMut) MaxUnavailable() diefields.OptionalMut[i
 // Additional policies may be added in the future.
 // Clients making eviction decisions should disallow eviction of unhealthy pods
 // if they encounter an unrecognized policy in this field.
-func (d *PodDisruptionBudgetSpecDieMut) UnhealthyPodEvictionPolicy() diefields.OptionalMut[UnhealthyPodEvictionPolicyType] {
-	return diefields.OptionalMutOf[UnhealthyPodEvictionPolicyType](d, &podDisruptionBudgetSpecFields, 3)
+func (d *PodDisruptionBudgetSpecDieMut) UnhealthyPodEvictionPolicy() *UnhealthyPodEvictionPolicyTypeOptionalMut {
+	v := new(UnhealthyPodEvictionPolicyTypeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetSpecFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -924,8 +952,10 @@ var podDisruptionBudgetStatusFields = diefields.Table{Of: (*PodDisruptionBudgetS
 
 // Most recent generation observed when updating this PDB status. DisruptionsAllowed and other
 // status information is valid only if observedGeneration equals to PDB's object generation.
-func (d *PodDisruptionBudgetStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &podDisruptionBudgetStatusFields, 0)
+func (d *PodDisruptionBudgetStatusDie) ObservedGeneration() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetStatusFields, 0)
+	return v
 }
 
 // DisruptedPods contains information about pods whose eviction was
@@ -944,23 +974,31 @@ func (d *PodDisruptionBudgetStatusDie) DisruptedPods() *diefields.Map[string, di
 }
 
 // Number of pod disruptions that are currently allowed.
-func (d *PodDisruptionBudgetStatusDie) DisruptionsAllowed() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &podDisruptionBudgetStatusFields, 2)
+func (d *PodDisruptionBudgetStatusDie) DisruptionsAllowed() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetStatusFields, 2)
+	return v
 }
 
 // current number of healthy pods
-func (d *PodDisruptionBudgetStatusDie) CurrentHealthy() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &podDisruptionBudgetStatusFields, 3)
+func (d *PodDisruptionBudgetStatusDie) CurrentHealthy() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetStatusFields, 3)
+	return v
 }
 
 // minimum desired number of healthy pods
-func (d *PodDisruptionBudgetStatusDie) DesiredHealthy() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &podDisruptionBudgetStatusFields, 4)
+func (d *PodDisruptionBudgetStatusDie) DesiredHealthy() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetStatusFields, 4)
+	return v
 }
 
 // total number of pods counted by this disruption budget
-func (d *PodDisruptionBudgetStatusDie) ExpectedPods() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &podDisruptionBudgetStatusFields, 5)
+func (d *PodDisruptionBudgetStatusDie) ExpectedPods() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetStatusFields, 5)
+	return v
 }
 
 // Conditions contain conditions for PDB. The disruption controller sets the
@@ -981,8 +1019,10 @@ func (d *PodDisruptionBudgetStatusDie) Conditions() *diemetav1.ConditionListMap 
 
 // Most recent generation observed when updating this PDB status. DisruptionsAllowed and other
 // status information is valid only if observedGeneration equals to PDB's object generation.
-func (d *PodDisruptionBudgetStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &podDisruptionBudgetStatusFields, 0)
+func (d *PodDisruptionBudgetStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetStatusFields, 0)
+	return v
 }
 
 // DisruptedPods contains information about pods whose eviction was
@@ -1001,23 +1041,31 @@ func (d *PodDisruptionBudgetStatusDieMut) DisruptedPods() *diefields.MapMut[stri
 }
 
 // Number of pod disruptions that are currently allowed.
-func (d *PodDisruptionBudgetStatusDieMut) DisruptionsAllowed() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &podDisruptionBudgetStatusFields, 2)
+func (d *PodDisruptionBudgetStatusDieMut) DisruptionsAllowed() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetStatusFields, 2)
+	return v
 }
 
 // current number of healthy pods
-func (d *PodDisruptionBudgetStatusDieMut) CurrentHealthy() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &podDisruptionBudgetStatusFields, 3)
+func (d *PodDisruptionBudgetStatusDieMut) CurrentHealthy() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetStatusFields, 3)
+	return v
 }
 
 // minimum desired number of healthy pods
-func (d *PodDisruptionBudgetStatusDieMut) DesiredHealthy() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &podDisruptionBudgetStatusFields, 4)
+func (d *PodDisruptionBudgetStatusDieMut) DesiredHealthy() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetStatusFields, 4)
+	return v
 }
 
 // total number of pods counted by this disruption budget
-func (d *PodDisruptionBudgetStatusDieMut) ExpectedPods() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &podDisruptionBudgetStatusFields, 5)
+func (d *PodDisruptionBudgetStatusDieMut) ExpectedPods() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podDisruptionBudgetStatusFields, 5)
+	return v
 }
 
 // Conditions contain conditions for PDB. The disruption controller sets the
@@ -1082,6 +1130,77 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Eviction":            {Plural: "evictions", Singular: "eviction", Namespaced: true},
 	"PodDisruptionBudget": {Plural: "poddisruptionbudgets", Singular: "poddisruptionbudget", Namespaced: true, Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// UnhealthyPodEvictionPolicyTypeOptional is the handle of a pointer leaf of type UnhealthyPodEvictionPolicyType of an immutable die: see
+// [diefields.Optional].
+type UnhealthyPodEvictionPolicyTypeOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*UnhealthyPodEvictionPolicyTypeOptional) DieValue(**UnhealthyPodEvictionPolicyType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *UnhealthyPodEvictionPolicyTypeOptional) Get() (x UnhealthyPodEvictionPolicyType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *UnhealthyPodEvictionPolicyTypeOptional) Ptr() *UnhealthyPodEvictionPolicyType {
+	return diefields.ReadValue(&v.ValueBase).(*UnhealthyPodEvictionPolicyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *UnhealthyPodEvictionPolicyTypeOptional) Lookup() (UnhealthyPodEvictionPolicyType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// UnhealthyPodEvictionPolicyTypeOptionalMut is the handle of a pointer leaf of type UnhealthyPodEvictionPolicyType of a mutable die: see
+// [diefields.OptionalMut].
+type UnhealthyPodEvictionPolicyTypeOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*UnhealthyPodEvictionPolicyTypeOptionalMut) DieValue(**UnhealthyPodEvictionPolicyType) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Get() (x UnhealthyPodEvictionPolicyType) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Ptr() *UnhealthyPodEvictionPolicyType {
+	return diefields.ReadValue(&v.ValueBase).(*UnhealthyPodEvictionPolicyType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Lookup() (UnhealthyPodEvictionPolicyType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) DieReadOnly() *UnhealthyPodEvictionPolicyTypeOptional {
+	return &UnhealthyPodEvictionPolicyTypeOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Set(x UnhealthyPodEvictionPolicyType) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Replace(src diebase.LocatedAs[*UnhealthyPodEvictionPolicyType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

@@ -114,20 +114,28 @@ var ingredientFields = diefields.Table{Of: (*Ingredient)(nil), Annotated: &annot
 	{Wire: "amount", Type: (*string)(nil)},
 }}
 
-func (d *IngredientDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingredientFields, 0)
+func (d *IngredientDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingredientFields, 0)
+	return v
 }
 
-func (d *IngredientDie) Amount() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &ingredientFields, 1)
+func (d *IngredientDie) Amount() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &ingredientFields, 1)
+	return v
 }
 
-func (d *IngredientDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingredientFields, 0)
+func (d *IngredientDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingredientFields, 0)
+	return v
 }
 
-func (d *IngredientDieMut) Amount() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &ingredientFields, 1)
+func (d *IngredientDieMut) Amount() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &ingredientFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -342,16 +350,20 @@ var recipeFields = diefields.Table{Of: (*Recipe)(nil), Annotated: &annotated, Fi
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RecipeDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &recipeFields, 0)
+func (d *RecipeDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &recipeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RecipeDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &recipeFields, 1)
+func (d *RecipeDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &recipeFields, 1)
+	return v
 }
 
 func (d *RecipeDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -371,16 +383,20 @@ func (d *RecipeDie) Status() *RecipeStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RecipeDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &recipeFields, 0)
+func (d *RecipeDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &recipeFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RecipeDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &recipeFields, 1)
+func (d *RecipeDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &recipeFields, 1)
+	return v
 }
 
 func (d *RecipeDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -475,16 +491,20 @@ var recipeSpecFields = diefields.Table{Of: (*RecipeSpec)(nil), Annotated: &annot
 	{Wire: "ingredients", Kind: diefields.KeyedBy, Type: (*Ingredient)(nil), Die: (*IngredientDie)(nil), DieMut: (*IngredientDieMut)(nil)},
 }}
 
-func (d *RecipeSpecDie) Servings() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &recipeSpecFields, 0)
+func (d *RecipeSpecDie) Servings() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &recipeSpecFields, 0)
+	return v
 }
 
 func (d *RecipeSpecDie) Ingredients() *IngredientListMap {
 	return &IngredientListMap{ListMapBase: diefields.ListMapOf(d, &recipeSpecFields, 1)}
 }
 
-func (d *RecipeSpecDieMut) Servings() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &recipeSpecFields, 0)
+func (d *RecipeSpecDieMut) Servings() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &recipeSpecFields, 0)
+	return v
 }
 
 func (d *RecipeSpecDieMut) Ingredients() *IngredientListMapMut {
@@ -570,12 +590,16 @@ var recipeStatusFields = diefields.Table{Of: (*RecipeStatus)(nil), Annotated: &a
 	{Wire: "rating", Type: (*int32)(nil)},
 }}
 
-func (d *RecipeStatusDie) Rating() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &recipeStatusFields, 0)
+func (d *RecipeStatusDie) Rating() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &recipeStatusFields, 0)
+	return v
 }
 
-func (d *RecipeStatusDieMut) Rating() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &recipeStatusFields, 0)
+func (d *RecipeStatusDieMut) Rating() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &recipeStatusFields, 0)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

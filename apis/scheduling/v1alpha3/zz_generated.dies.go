@@ -594,8 +594,10 @@ var compositeGangSchedulingPolicyFields = diefields.Table{Of: (*CompositeGangSch
 // cycle. Moreover, minGroupCount is only enforced during scheduling, meaning that
 // modifications to this field do not affect already-scheduled pods, applying
 // only to those evaluated in future cycles.
-func (d *CompositeGangSchedulingPolicyDie) MinGroupCount() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &compositeGangSchedulingPolicyFields, 0)
+func (d *CompositeGangSchedulingPolicyDie) MinGroupCount() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &compositeGangSchedulingPolicyFields, 0)
+	return v
 }
 
 // minGroupCount is the minimum number of child groups that must be schedulable
@@ -609,8 +611,10 @@ func (d *CompositeGangSchedulingPolicyDie) MinGroupCount() diefields.Value[int32
 // cycle. Moreover, minGroupCount is only enforced during scheduling, meaning that
 // modifications to this field do not affect already-scheduled pods, applying
 // only to those evaluated in future cycles.
-func (d *CompositeGangSchedulingPolicyDieMut) MinGroupCount() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &compositeGangSchedulingPolicyFields, 0)
+func (d *CompositeGangSchedulingPolicyDieMut) MinGroupCount() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &compositeGangSchedulingPolicyFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -852,16 +856,20 @@ var compositePodGroupFields = diefields.Table{Of: (*CompositePodGroup)(nil), Ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CompositePodGroupDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &compositePodGroupFields, 0)
+func (d *CompositePodGroupDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CompositePodGroupDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &compositePodGroupFields, 1)
+func (d *CompositePodGroupDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -885,16 +893,20 @@ func (d *CompositePodGroupDie) Status() *CompositePodGroupStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CompositePodGroupDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &compositePodGroupFields, 0)
+func (d *CompositePodGroupDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CompositePodGroupDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &compositePodGroupFields, 1)
+func (d *CompositePodGroupDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -1267,8 +1279,10 @@ var compositePodGroupSpecFields = diefields.Table{Of: (*CompositePodGroupSpec)(n
 // within the same namespace as this composite pod group. It must be a DNS name.
 // If it's nil, then this composite pod group is a root of a workload's hierarchy.
 // This field is immutable.
-func (d *CompositePodGroupSpecDie) ParentCompositePodGroupName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &compositePodGroupSpecFields, 0)
+func (d *CompositePodGroupSpecDie) ParentCompositePodGroupName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupSpecFields, 0)
+	return v
 }
 
 // workloadRef references an optional CompositePodGroup template within the
@@ -1306,8 +1320,10 @@ func (d *CompositePodGroupSpecDie) DisruptionMode() *CompositeDisruptionModeDie 
 // (i.e. if no priority class is specified, admission control can set this to the global default
 // priority class if it exists. Otherwise, the composite pod group's priority will be zero).
 // This field is immutable.
-func (d *CompositePodGroupSpecDie) PriorityClassName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &compositePodGroupSpecFields, 5)
+func (d *CompositePodGroupSpecDie) PriorityClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupSpecFields, 5)
+	return v
 }
 
 // priority is the value of priority of this composite pod group. Various system components
@@ -1316,8 +1332,10 @@ func (d *CompositePodGroupSpecDie) PriorityClassName() diefields.Value[string] {
 // controller populates this field from PriorityClassName.
 // The higher the value, the higher the priority.
 // This field is immutable.
-func (d *CompositePodGroupSpecDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &compositePodGroupSpecFields, 6)
+func (d *CompositePodGroupSpecDie) Priority() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupSpecFields, 6)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
@@ -1325,16 +1343,20 @@ func (d *CompositePodGroupSpecDie) Priority() diefields.Optional[int32] {
 // When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
-func (d *CompositePodGroupSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
-	return diefields.OptionalOf[PreemptionPolicy](d, &compositePodGroupSpecFields, 7)
+func (d *CompositePodGroupSpecDie) PreemptionPolicy() *PreemptionPolicyOptional {
+	v := new(PreemptionPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupSpecFields, 7)
+	return v
 }
 
 // parentCompositePodGroupName contains the name of the parent composite pod group
 // within the same namespace as this composite pod group. It must be a DNS name.
 // If it's nil, then this composite pod group is a root of a workload's hierarchy.
 // This field is immutable.
-func (d *CompositePodGroupSpecDieMut) ParentCompositePodGroupName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &compositePodGroupSpecFields, 0)
+func (d *CompositePodGroupSpecDieMut) ParentCompositePodGroupName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupSpecFields, 0)
+	return v
 }
 
 // workloadRef references an optional CompositePodGroup template within the
@@ -1372,8 +1394,10 @@ func (d *CompositePodGroupSpecDieMut) DisruptionMode() *CompositeDisruptionModeD
 // (i.e. if no priority class is specified, admission control can set this to the global default
 // priority class if it exists. Otherwise, the composite pod group's priority will be zero).
 // This field is immutable.
-func (d *CompositePodGroupSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &compositePodGroupSpecFields, 5)
+func (d *CompositePodGroupSpecDieMut) PriorityClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupSpecFields, 5)
+	return v
 }
 
 // priority is the value of priority of this composite pod group. Various system components
@@ -1382,8 +1406,10 @@ func (d *CompositePodGroupSpecDieMut) PriorityClassName() diefields.ValueMut[str
 // controller populates this field from PriorityClassName.
 // The higher the value, the higher the priority.
 // This field is immutable.
-func (d *CompositePodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &compositePodGroupSpecFields, 6)
+func (d *CompositePodGroupSpecDieMut) Priority() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupSpecFields, 6)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
@@ -1391,8 +1417,10 @@ func (d *CompositePodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
 // When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
-func (d *CompositePodGroupSpecDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
-	return diefields.OptionalMutOf[PreemptionPolicy](d, &compositePodGroupSpecFields, 7)
+func (d *CompositePodGroupSpecDieMut) PreemptionPolicy() *PreemptionPolicyOptionalMut {
+	v := new(PreemptionPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupSpecFields, 7)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1637,8 +1665,10 @@ var compositePodGroupTemplateFields = diefields.Table{Of: (*CompositePodGroupTem
 
 // name is a unique identifier for the CompositePodGroupTemplate within the Workload.
 // It must be a DNS label. This field is required.
-func (d *CompositePodGroupTemplateDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &compositePodGroupTemplateFields, 0)
+func (d *CompositePodGroupTemplateDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupTemplateFields, 0)
+	return v
 }
 
 // schedulingPolicy defines the scheduling policy for this template.
@@ -1662,23 +1692,29 @@ func (d *CompositePodGroupTemplateDie) DisruptionMode() *CompositeDisruptionMode
 // priorityClassName indicates the priority that should be considered when scheduling
 // a composite pod group created from this template.
 // This field is immutable.
-func (d *CompositePodGroupTemplateDie) PriorityClassName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &compositePodGroupTemplateFields, 4)
+func (d *CompositePodGroupTemplateDie) PriorityClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupTemplateFields, 4)
+	return v
 }
 
 // priority is the value of priority of composite pod groups created from this template.
 // Various system components use this field to find the priority of the composite pod group.
 // The higher the value, the higher the priority.
 // This field is immutable.
-func (d *CompositePodGroupTemplateDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &compositePodGroupTemplateFields, 5)
+func (d *CompositePodGroupTemplateDie) Priority() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupTemplateFields, 5)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-func (d *CompositePodGroupTemplateDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
-	return diefields.OptionalOf[PreemptionPolicy](d, &compositePodGroupTemplateFields, 6)
+func (d *CompositePodGroupTemplateDie) PreemptionPolicy() *PreemptionPolicyOptional {
+	v := new(PreemptionPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupTemplateFields, 6)
+	return v
 }
 
 // podGroupTemplates is the list of templates for children PodGroups.
@@ -1697,8 +1733,10 @@ func (d *CompositePodGroupTemplateDie) CompositePodGroupTemplates() *CompositePo
 
 // name is a unique identifier for the CompositePodGroupTemplate within the Workload.
 // It must be a DNS label. This field is required.
-func (d *CompositePodGroupTemplateDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &compositePodGroupTemplateFields, 0)
+func (d *CompositePodGroupTemplateDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupTemplateFields, 0)
+	return v
 }
 
 // schedulingPolicy defines the scheduling policy for this template.
@@ -1722,23 +1760,29 @@ func (d *CompositePodGroupTemplateDieMut) DisruptionMode() *CompositeDisruptionM
 // priorityClassName indicates the priority that should be considered when scheduling
 // a composite pod group created from this template.
 // This field is immutable.
-func (d *CompositePodGroupTemplateDieMut) PriorityClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &compositePodGroupTemplateFields, 4)
+func (d *CompositePodGroupTemplateDieMut) PriorityClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupTemplateFields, 4)
+	return v
 }
 
 // priority is the value of priority of composite pod groups created from this template.
 // Various system components use this field to find the priority of the composite pod group.
 // The higher the value, the higher the priority.
 // This field is immutable.
-func (d *CompositePodGroupTemplateDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &compositePodGroupTemplateFields, 5)
+func (d *CompositePodGroupTemplateDieMut) Priority() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupTemplateFields, 5)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-func (d *CompositePodGroupTemplateDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
-	return diefields.OptionalMutOf[PreemptionPolicy](d, &compositePodGroupTemplateFields, 6)
+func (d *CompositePodGroupTemplateDieMut) PreemptionPolicy() *PreemptionPolicyOptionalMut {
+	v := new(PreemptionPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &compositePodGroupTemplateFields, 6)
+	return v
 }
 
 // podGroupTemplates is the list of templates for children PodGroups.
@@ -1954,8 +1998,10 @@ var gangSchedulingPolicyFields = diefields.Table{Of: (*GangSchedulingPolicy)(nil
 // cycle. Moreover, minCount is only enforced during scheduling, meaning that
 // modifications to this field do not affect already-scheduled pods, applying
 // only to those evaluated in future cycles.
-func (d *GangSchedulingPolicyDie) MinCount() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &gangSchedulingPolicyFields, 0)
+func (d *GangSchedulingPolicyDie) MinCount() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &gangSchedulingPolicyFields, 0)
+	return v
 }
 
 // minCount is the minimum number of pods that must be schedulable or scheduled
@@ -1969,8 +2015,10 @@ func (d *GangSchedulingPolicyDie) MinCount() diefields.Value[int32] {
 // cycle. Moreover, minCount is only enforced during scheduling, meaning that
 // modifications to this field do not affect already-scheduled pods, applying
 // only to those evaluated in future cycles.
-func (d *GangSchedulingPolicyDieMut) MinCount() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &gangSchedulingPolicyFields, 0)
+func (d *GangSchedulingPolicyDieMut) MinCount() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &gangSchedulingPolicyFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2192,16 +2240,20 @@ var podGroupFields = diefields.Table{Of: (*PodGroup)(nil), Annotated: &annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodGroupDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podGroupFields, 0)
+func (d *PodGroupDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podGroupFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodGroupDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podGroupFields, 1)
+func (d *PodGroupDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podGroupFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -2225,16 +2277,20 @@ func (d *PodGroupDie) Status() *PodGroupStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PodGroupDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podGroupFields, 0)
+func (d *PodGroupDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PodGroupDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podGroupFields, 1)
+func (d *PodGroupDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -2375,8 +2431,10 @@ var podGroupResourceClaimFields = diefields.Table{Of: (*PodGroupResourceClaim)(n
 
 // name uniquely identifies this resource claim inside the PodGroup.
 // This must be a DNS_LABEL.
-func (d *PodGroupResourceClaimDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podGroupResourceClaimFields, 0)
+func (d *PodGroupResourceClaimDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podGroupResourceClaimFields, 0)
+	return v
 }
 
 // resourceClaimName is the name of a ResourceClaim object in the same
@@ -2385,8 +2443,10 @@ func (d *PodGroupResourceClaimDie) Name() diefields.Value[string] {
 //
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
-func (d *PodGroupResourceClaimDie) ResourceClaimName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podGroupResourceClaimFields, 1)
+func (d *PodGroupResourceClaimDie) ResourceClaimName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podGroupResourceClaimFields, 1)
+	return v
 }
 
 // resourceClaimTemplateName is the name of a ResourceClaimTemplate
@@ -2404,14 +2464,18 @@ func (d *PodGroupResourceClaimDie) ResourceClaimName() diefields.Optional[string
 //
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
-func (d *PodGroupResourceClaimDie) ResourceClaimTemplateName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podGroupResourceClaimFields, 2)
+func (d *PodGroupResourceClaimDie) ResourceClaimTemplateName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podGroupResourceClaimFields, 2)
+	return v
 }
 
 // name uniquely identifies this resource claim inside the PodGroup.
 // This must be a DNS_LABEL.
-func (d *PodGroupResourceClaimDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podGroupResourceClaimFields, 0)
+func (d *PodGroupResourceClaimDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupResourceClaimFields, 0)
+	return v
 }
 
 // resourceClaimName is the name of a ResourceClaim object in the same
@@ -2420,8 +2484,10 @@ func (d *PodGroupResourceClaimDieMut) Name() diefields.ValueMut[string] {
 //
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
-func (d *PodGroupResourceClaimDieMut) ResourceClaimName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podGroupResourceClaimFields, 1)
+func (d *PodGroupResourceClaimDieMut) ResourceClaimName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupResourceClaimFields, 1)
+	return v
 }
 
 // resourceClaimTemplateName is the name of a ResourceClaimTemplate
@@ -2439,8 +2505,10 @@ func (d *PodGroupResourceClaimDieMut) ResourceClaimName() diefields.OptionalMut[
 //
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
-func (d *PodGroupResourceClaimDieMut) ResourceClaimTemplateName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podGroupResourceClaimFields, 2)
+func (d *PodGroupResourceClaimDieMut) ResourceClaimTemplateName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupResourceClaimFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2538,31 +2606,39 @@ var podGroupResourceClaimStatusFields = diefields.Table{Of: (*PodGroupResourceCl
 // name uniquely identifies this resource claim inside the PodGroup. This
 // must match the name of an entry in podgroup.spec.resourceClaims, which
 // implies that the string must be a DNS_LABEL.
-func (d *PodGroupResourceClaimStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podGroupResourceClaimStatusFields, 0)
+func (d *PodGroupResourceClaimStatusDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podGroupResourceClaimStatusFields, 0)
+	return v
 }
 
 // resourceClaimName is the name of the ResourceClaim that was generated for
 // the PodGroup in the namespace of the PodGroup. If this is unset, then
 // generating a ResourceClaim was not necessary. The
 // podgroup.spec.resourceClaims entry can be ignored in this case.
-func (d *PodGroupResourceClaimStatusDie) ResourceClaimName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podGroupResourceClaimStatusFields, 1)
+func (d *PodGroupResourceClaimStatusDie) ResourceClaimName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podGroupResourceClaimStatusFields, 1)
+	return v
 }
 
 // name uniquely identifies this resource claim inside the PodGroup. This
 // must match the name of an entry in podgroup.spec.resourceClaims, which
 // implies that the string must be a DNS_LABEL.
-func (d *PodGroupResourceClaimStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podGroupResourceClaimStatusFields, 0)
+func (d *PodGroupResourceClaimStatusDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupResourceClaimStatusFields, 0)
+	return v
 }
 
 // resourceClaimName is the name of the ResourceClaim that was generated for
 // the PodGroup in the namespace of the PodGroup. If this is unset, then
 // generating a ResourceClaim was not necessary. The
 // podgroup.spec.resourceClaims entry can be ignored in this case.
-func (d *PodGroupResourceClaimStatusDieMut) ResourceClaimName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podGroupResourceClaimStatusFields, 1)
+func (d *PodGroupResourceClaimStatusDieMut) ResourceClaimName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupResourceClaimStatusFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2885,8 +2961,10 @@ var podGroupSpecFields = diefields.Table{Of: (*PodGroupSpec)(nil), Annotated: &a
 // If it's nil, then this pod group is a root of a workload's hierarchy.
 // This field is used only when the CompositePodGroup feature gate is enabled.
 // This field is immutable.
-func (d *PodGroupSpecDie) ParentCompositePodGroupName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &podGroupSpecFields, 0)
+func (d *PodGroupSpecDie) ParentCompositePodGroupName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &podGroupSpecFields, 0)
+	return v
 }
 
 // workloadRef references an optional PodGroup template within the Workload
@@ -2938,8 +3016,10 @@ func (d *PodGroupSpecDie) DisruptionMode() *DisruptionModeDie {
 // (i.e. if no priority class is specified, admission control can set this to the global default
 // priority class if it exists. Otherwise, the pod group's priority will be zero).
 // This field is immutable.
-func (d *PodGroupSpecDie) PriorityClassName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podGroupSpecFields, 6)
+func (d *PodGroupSpecDie) PriorityClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podGroupSpecFields, 6)
+	return v
 }
 
 // priority is the value of priority of this pod group. Various system components
@@ -2948,8 +3028,10 @@ func (d *PodGroupSpecDie) PriorityClassName() diefields.Value[string] {
 // controller populates this field from PriorityClassName.
 // The higher the value, the higher the priority.
 // This field is immutable.
-func (d *PodGroupSpecDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &podGroupSpecFields, 7)
+func (d *PodGroupSpecDie) Priority() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &podGroupSpecFields, 7)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
@@ -2957,8 +3039,10 @@ func (d *PodGroupSpecDie) Priority() diefields.Optional[int32] {
 // When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
-func (d *PodGroupSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
-	return diefields.OptionalOf[PreemptionPolicy](d, &podGroupSpecFields, 8)
+func (d *PodGroupSpecDie) PreemptionPolicy() *PreemptionPolicyOptional {
+	v := new(PreemptionPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &podGroupSpecFields, 8)
+	return v
 }
 
 // parentCompositePodGroupName contains the name of the parent composite pod group
@@ -2966,8 +3050,10 @@ func (d *PodGroupSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy
 // If it's nil, then this pod group is a root of a workload's hierarchy.
 // This field is used only when the CompositePodGroup feature gate is enabled.
 // This field is immutable.
-func (d *PodGroupSpecDieMut) ParentCompositePodGroupName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &podGroupSpecFields, 0)
+func (d *PodGroupSpecDieMut) ParentCompositePodGroupName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupSpecFields, 0)
+	return v
 }
 
 // workloadRef references an optional PodGroup template within the Workload
@@ -3019,8 +3105,10 @@ func (d *PodGroupSpecDieMut) DisruptionMode() *DisruptionModeDieMut {
 // (i.e. if no priority class is specified, admission control can set this to the global default
 // priority class if it exists. Otherwise, the pod group's priority will be zero).
 // This field is immutable.
-func (d *PodGroupSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podGroupSpecFields, 6)
+func (d *PodGroupSpecDieMut) PriorityClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupSpecFields, 6)
+	return v
 }
 
 // priority is the value of priority of this pod group. Various system components
@@ -3029,8 +3117,10 @@ func (d *PodGroupSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
 // controller populates this field from PriorityClassName.
 // The higher the value, the higher the priority.
 // This field is immutable.
-func (d *PodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &podGroupSpecFields, 7)
+func (d *PodGroupSpecDieMut) Priority() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupSpecFields, 7)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
@@ -3038,8 +3128,10 @@ func (d *PodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
 // When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
-func (d *PodGroupSpecDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
-	return diefields.OptionalMutOf[PreemptionPolicy](d, &podGroupSpecFields, 8)
+func (d *PodGroupSpecDieMut) PreemptionPolicy() *PreemptionPolicyOptionalMut {
+	v := new(PreemptionPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupSpecFields, 8)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3274,8 +3366,10 @@ var podGroupTemplateFields = diefields.Table{Of: (*PodGroupTemplate)(nil), Annot
 
 // name is a unique identifier for the PodGroupTemplate within the Workload.
 // It must be a DNS label. This field is immutable.
-func (d *PodGroupTemplateDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podGroupTemplateFields, 0)
+func (d *PodGroupTemplateDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podGroupTemplateFields, 0)
+	return v
 }
 
 // schedulingPolicy defines the scheduling policy for this PodGroupTemplate.
@@ -3314,29 +3408,37 @@ func (d *PodGroupTemplateDie) DisruptionMode() *DisruptionModeDie {
 // priorityClassName indicates the priority that should be considered when scheduling
 // a pod group created from this template.
 // This field is immutable.
-func (d *PodGroupTemplateDie) PriorityClassName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &podGroupTemplateFields, 5)
+func (d *PodGroupTemplateDie) PriorityClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &podGroupTemplateFields, 5)
+	return v
 }
 
 // priority is the value of priority of pod groups created from this template. Various
 // system components use this field to find the priority of the pod group.
 // The higher the value, the higher the priority.
 // This field is immutable.
-func (d *PodGroupTemplateDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &podGroupTemplateFields, 6)
+func (d *PodGroupTemplateDie) Priority() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &podGroupTemplateFields, 6)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-func (d *PodGroupTemplateDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
-	return diefields.OptionalOf[PreemptionPolicy](d, &podGroupTemplateFields, 7)
+func (d *PodGroupTemplateDie) PreemptionPolicy() *PreemptionPolicyOptional {
+	v := new(PreemptionPolicyOptional)
+	diefields.LocateField(&v.ValueBase, d, &podGroupTemplateFields, 7)
+	return v
 }
 
 // name is a unique identifier for the PodGroupTemplate within the Workload.
 // It must be a DNS label. This field is immutable.
-func (d *PodGroupTemplateDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podGroupTemplateFields, 0)
+func (d *PodGroupTemplateDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupTemplateFields, 0)
+	return v
 }
 
 // schedulingPolicy defines the scheduling policy for this PodGroupTemplate.
@@ -3375,23 +3477,29 @@ func (d *PodGroupTemplateDieMut) DisruptionMode() *DisruptionModeDieMut {
 // priorityClassName indicates the priority that should be considered when scheduling
 // a pod group created from this template.
 // This field is immutable.
-func (d *PodGroupTemplateDieMut) PriorityClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &podGroupTemplateFields, 5)
+func (d *PodGroupTemplateDieMut) PriorityClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupTemplateFields, 5)
+	return v
 }
 
 // priority is the value of priority of pod groups created from this template. Various
 // system components use this field to find the priority of the pod group.
 // The higher the value, the higher the priority.
 // This field is immutable.
-func (d *PodGroupTemplateDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &podGroupTemplateFields, 6)
+func (d *PodGroupTemplateDieMut) Priority() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupTemplateFields, 6)
+	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-func (d *PodGroupTemplateDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
-	return diefields.OptionalMutOf[PreemptionPolicy](d, &podGroupTemplateFields, 7)
+func (d *PodGroupTemplateDieMut) PreemptionPolicy() *PreemptionPolicyOptionalMut {
+	v := new(PreemptionPolicyOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &podGroupTemplateFields, 7)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3658,8 +3766,10 @@ var topologyConstraintFields = diefields.Table{Of: (*TopologyConstraint)(nil), A
 // Nodes where this label is missing or has an empty value do not belong to any domain instance,
 // so pods within the PodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
-func (d *TopologyConstraintDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &topologyConstraintFields, 0)
+func (d *TopologyConstraintDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &topologyConstraintFields, 0)
+	return v
 }
 
 // key specifies the key of the node label representing the topology domain.
@@ -3668,8 +3778,10 @@ func (d *TopologyConstraintDie) Key() diefields.Value[string] {
 // Nodes where this label is missing or has an empty value do not belong to any domain instance,
 // so pods within the PodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
-func (d *TopologyConstraintDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &topologyConstraintFields, 0)
+func (d *TopologyConstraintDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &topologyConstraintFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3767,40 +3879,52 @@ var typedLocalObjectReferenceFields = diefields.Table{Of: (*TypedLocalObjectRefe
 // If APIGroup is empty, the specified Kind must be in the core API group.
 // For any other third-party types, setting APIGroup is required.
 // It must be a DNS subdomain.
-func (d *TypedLocalObjectReferenceDie) APIGroup() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &typedLocalObjectReferenceFields, 0)
+func (d *TypedLocalObjectReferenceDie) APIGroup() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced.
 // It must be a path segment name.
-func (d *TypedLocalObjectReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &typedLocalObjectReferenceFields, 1)
+func (d *TypedLocalObjectReferenceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced.
 // It must be a path segment name.
-func (d *TypedLocalObjectReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &typedLocalObjectReferenceFields, 2)
+func (d *TypedLocalObjectReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 2)
+	return v
 }
 
 // apiGroup is the group for the resource being referenced.
 // If APIGroup is empty, the specified Kind must be in the core API group.
 // For any other third-party types, setting APIGroup is required.
 // It must be a DNS subdomain.
-func (d *TypedLocalObjectReferenceDieMut) APIGroup() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &typedLocalObjectReferenceFields, 0)
+func (d *TypedLocalObjectReferenceDieMut) APIGroup() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 0)
+	return v
 }
 
 // kind is the type of resource being referenced.
 // It must be a path segment name.
-func (d *TypedLocalObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &typedLocalObjectReferenceFields, 1)
+func (d *TypedLocalObjectReferenceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced.
 // It must be a path segment name.
-func (d *TypedLocalObjectReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &typedLocalObjectReferenceFields, 2)
+func (d *TypedLocalObjectReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &typedLocalObjectReferenceFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -4021,16 +4145,20 @@ var workloadFields = diefields.Table{Of: (*Workload)(nil), Annotated: &annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *WorkloadDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &workloadFields, 0)
+func (d *WorkloadDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &workloadFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *WorkloadDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &workloadFields, 1)
+func (d *WorkloadDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &workloadFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -4049,16 +4177,20 @@ func (d *WorkloadDie) Spec() *WorkloadSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *WorkloadDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &workloadFields, 0)
+func (d *WorkloadDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &workloadFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *WorkloadDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &workloadFields, 1)
+func (d *WorkloadDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &workloadFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -4181,30 +4313,38 @@ var workloadReferenceFields = diefields.Table{Of: (*WorkloadReference)(nil), Ann
 // that was used when creating a pod group. It must
 // be a DNS name.
 // This field is required.
-func (d *WorkloadReferenceDie) WorkloadName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &workloadReferenceFields, 0)
+func (d *WorkloadReferenceDie) WorkloadName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &workloadReferenceFields, 0)
+	return v
 }
 
 // templateName is the name of a template within the Workload object that
 // was used to create a pod group. It must be a DNS label.
 // This field is required.
-func (d *WorkloadReferenceDie) TemplateName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &workloadReferenceFields, 1)
+func (d *WorkloadReferenceDie) TemplateName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &workloadReferenceFields, 1)
+	return v
 }
 
 // workloadName is the name of the Workload object that contains a template
 // that was used when creating a pod group. It must
 // be a DNS name.
 // This field is required.
-func (d *WorkloadReferenceDieMut) WorkloadName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &workloadReferenceFields, 0)
+func (d *WorkloadReferenceDieMut) WorkloadName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &workloadReferenceFields, 0)
+	return v
 }
 
 // templateName is the name of a template within the Workload object that
 // was used to create a pod group. It must be a DNS label.
 // This field is required.
-func (d *WorkloadReferenceDieMut) TemplateName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &workloadReferenceFields, 1)
+func (d *WorkloadReferenceDieMut) TemplateName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &workloadReferenceFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -5038,6 +5178,73 @@ func (l *TopologyConstraintItemsMut) AppendValue(items ...TopologyConstraint) {
 // absent, as intent.
 func (l *TopologyConstraintItemsMut) Replace(src diebase.LocatedAs[[]TopologyConstraint]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PreemptionPolicyOptional is the handle of a pointer leaf of type PreemptionPolicy of an immutable die: see
+// [diefields.Optional].
+type PreemptionPolicyOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PreemptionPolicyOptional) DieValue(**PreemptionPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PreemptionPolicyOptional) Get() (x PreemptionPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PreemptionPolicyOptional) Ptr() *PreemptionPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*PreemptionPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PreemptionPolicyOptional) Lookup() (PreemptionPolicy, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PreemptionPolicyOptionalMut is the handle of a pointer leaf of type PreemptionPolicy of a mutable die: see
+// [diefields.OptionalMut].
+type PreemptionPolicyOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*PreemptionPolicyOptionalMut) DieValue(**PreemptionPolicy) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *PreemptionPolicyOptionalMut) Get() (x PreemptionPolicy) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *PreemptionPolicyOptionalMut) Ptr() *PreemptionPolicy {
+	return diefields.ReadValue(&v.ValueBase).(*PreemptionPolicy)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *PreemptionPolicyOptionalMut) Lookup() (PreemptionPolicy, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *PreemptionPolicyOptionalMut) DieReadOnly() *PreemptionPolicyOptional {
+	return &PreemptionPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *PreemptionPolicyOptionalMut) Set(x PreemptionPolicy) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *PreemptionPolicyOptionalMut) Replace(src diebase.LocatedAs[*PreemptionPolicy]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

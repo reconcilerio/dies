@@ -256,16 +256,20 @@ var aPIServiceFields = diefields.Table{Of: (*APIService)(nil), Annotated: &annot
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *APIServiceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIServiceFields, 0)
+func (d *APIServiceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *APIServiceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIServiceFields, 1)
+func (d *APIServiceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceFields, 1)
+	return v
 }
 
 // Standard object's metadata.
@@ -289,16 +293,20 @@ func (d *APIServiceDie) Status() *APIServiceStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *APIServiceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIServiceFields, 0)
+func (d *APIServiceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *APIServiceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIServiceFields, 1)
+func (d *APIServiceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceFields, 1)
+	return v
 }
 
 // Standard object's metadata.
@@ -407,55 +415,75 @@ var aPIServiceConditionFields = diefields.Table{Of: (*APIServiceCondition)(nil),
 }}
 
 // Type is the type of the condition.
-func (d *APIServiceConditionDie) Type() diefields.Value[APIServiceConditionType] {
-	return diefields.ValueOf[APIServiceConditionType](d, &aPIServiceConditionFields, 0)
+func (d *APIServiceConditionDie) Type() *APIServiceConditionTypeValue {
+	v := new(APIServiceConditionTypeValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 0)
+	return v
 }
 
 // Status is the status of the condition.
 // Can be True, False, Unknown.
-func (d *APIServiceConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf[ConditionStatus](d, &aPIServiceConditionFields, 1)
+func (d *APIServiceConditionDie) Status() *ConditionStatusValue {
+	v := new(ConditionStatusValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 1)
+	return v
 }
 
 // Last time the condition transitioned from one status to another.
-func (d *APIServiceConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf[diemetav1.Time](d, &aPIServiceConditionFields, 2)
+func (d *APIServiceConditionDie) LastTransitionTime() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 2)
+	return v
 }
 
 // Unique, one-word, CamelCase reason for the condition's last transition.
-func (d *APIServiceConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIServiceConditionFields, 3)
+func (d *APIServiceConditionDie) Reason() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 3)
+	return v
 }
 
 // Human-readable message indicating details about last transition.
-func (d *APIServiceConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIServiceConditionFields, 4)
+func (d *APIServiceConditionDie) Message() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 4)
+	return v
 }
 
 // Type is the type of the condition.
-func (d *APIServiceConditionDieMut) Type() diefields.ValueMut[APIServiceConditionType] {
-	return diefields.ValueMutOf[APIServiceConditionType](d, &aPIServiceConditionFields, 0)
+func (d *APIServiceConditionDieMut) Type() *APIServiceConditionTypeValueMut {
+	v := new(APIServiceConditionTypeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 0)
+	return v
 }
 
 // Status is the status of the condition.
 // Can be True, False, Unknown.
-func (d *APIServiceConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf[ConditionStatus](d, &aPIServiceConditionFields, 1)
+func (d *APIServiceConditionDieMut) Status() *ConditionStatusValueMut {
+	v := new(ConditionStatusValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 1)
+	return v
 }
 
 // Last time the condition transitioned from one status to another.
-func (d *APIServiceConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf[diemetav1.Time](d, &aPIServiceConditionFields, 2)
+func (d *APIServiceConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 2)
+	return v
 }
 
 // Unique, one-word, CamelCase reason for the condition's last transition.
-func (d *APIServiceConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIServiceConditionFields, 3)
+func (d *APIServiceConditionDieMut) Reason() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 3)
+	return v
 }
 
 // Human-readable message indicating details about last transition.
-func (d *APIServiceConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIServiceConditionFields, 4)
+func (d *APIServiceConditionDieMut) Message() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceConditionFields, 4)
+	return v
 }
 
 // APIServiceList is a list of APIService objects.
@@ -577,25 +605,33 @@ func (d *APIServiceSpecDie) Service() *ServiceReferenceDie {
 }
 
 // Group is the API group name this server hosts
-func (d *APIServiceSpecDie) Group() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIServiceSpecFields, 1)
+func (d *APIServiceSpecDie) Group() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 1)
+	return v
 }
 
 // Version is the API version this server hosts.  For example, "v1"
-func (d *APIServiceSpecDie) Version() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIServiceSpecFields, 2)
+func (d *APIServiceSpecDie) Version() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 2)
+	return v
 }
 
 // InsecureSkipTLSVerify disables TLS certificate verification when communicating with this server.
 // This is strongly discouraged.  You should use the CABundle instead.
-func (d *APIServiceSpecDie) InsecureSkipTLSVerify() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &aPIServiceSpecFields, 3)
+func (d *APIServiceSpecDie) InsecureSkipTLSVerify() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 3)
+	return v
 }
 
 // CABundle is a PEM encoded CA bundle which will be used to validate an API server's serving certificate.
 // If unspecified, system trust roots on the apiserver are used.
-func (d *APIServiceSpecDie) CABundle() diefields.Value[[]byte] {
-	return diefields.ValueOf[[]byte](d, &aPIServiceSpecFields, 4)
+func (d *APIServiceSpecDie) CABundle() *diefields.ByteSliceValue {
+	v := new(diefields.ByteSliceValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 4)
+	return v
 }
 
 // GroupPriorityMinimum is the priority this group should have at least. Higher priority means that the group is preferred by clients over lower priority ones.
@@ -604,8 +640,10 @@ func (d *APIServiceSpecDie) CABundle() diefields.Value[[]byte] {
 // The secondary sort is based on the alphabetical comparison of the name of the object.  (v1.bar before v1.foo)
 // We'd recommend something like: *.k8s.io (except extensions) at 18000 and
 // PaaSes (OpenShift, Deis) are recommended to be in the 2000s
-func (d *APIServiceSpecDie) GroupPriorityMinimum() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &aPIServiceSpecFields, 5)
+func (d *APIServiceSpecDie) GroupPriorityMinimum() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 5)
+	return v
 }
 
 // VersionPriority controls the ordering of this API version inside of its group.  Must be greater than zero.
@@ -618,8 +656,10 @@ func (d *APIServiceSpecDie) GroupPriorityMinimum() diefields.Value[int32] {
 // by GA > beta > alpha (where GA is a version with no suffix such as beta or alpha), and then by comparing major
 // version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
-func (d *APIServiceSpecDie) VersionPriority() diefields.Value[int32] {
-	return diefields.ValueOf[int32](d, &aPIServiceSpecFields, 6)
+func (d *APIServiceSpecDie) VersionPriority() *diefields.Int32Value {
+	v := new(diefields.Int32Value)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 6)
+	return v
 }
 
 // Service is a reference to the service for this API server.  It must communicate
@@ -631,25 +671,33 @@ func (d *APIServiceSpecDieMut) Service() *ServiceReferenceDieMut {
 }
 
 // Group is the API group name this server hosts
-func (d *APIServiceSpecDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIServiceSpecFields, 1)
+func (d *APIServiceSpecDieMut) Group() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 1)
+	return v
 }
 
 // Version is the API version this server hosts.  For example, "v1"
-func (d *APIServiceSpecDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIServiceSpecFields, 2)
+func (d *APIServiceSpecDieMut) Version() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 2)
+	return v
 }
 
 // InsecureSkipTLSVerify disables TLS certificate verification when communicating with this server.
 // This is strongly discouraged.  You should use the CABundle instead.
-func (d *APIServiceSpecDieMut) InsecureSkipTLSVerify() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &aPIServiceSpecFields, 3)
+func (d *APIServiceSpecDieMut) InsecureSkipTLSVerify() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 3)
+	return v
 }
 
 // CABundle is a PEM encoded CA bundle which will be used to validate an API server's serving certificate.
 // If unspecified, system trust roots on the apiserver are used.
-func (d *APIServiceSpecDieMut) CABundle() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf[[]byte](d, &aPIServiceSpecFields, 4)
+func (d *APIServiceSpecDieMut) CABundle() *diefields.ByteSliceValueMut {
+	v := new(diefields.ByteSliceValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 4)
+	return v
 }
 
 // GroupPriorityMinimum is the priority this group should have at least. Higher priority means that the group is preferred by clients over lower priority ones.
@@ -658,8 +706,10 @@ func (d *APIServiceSpecDieMut) CABundle() diefields.ValueMut[[]byte] {
 // The secondary sort is based on the alphabetical comparison of the name of the object.  (v1.bar before v1.foo)
 // We'd recommend something like: *.k8s.io (except extensions) at 18000 and
 // PaaSes (OpenShift, Deis) are recommended to be in the 2000s
-func (d *APIServiceSpecDieMut) GroupPriorityMinimum() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &aPIServiceSpecFields, 5)
+func (d *APIServiceSpecDieMut) GroupPriorityMinimum() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 5)
+	return v
 }
 
 // VersionPriority controls the ordering of this API version inside of its group.  Must be greater than zero.
@@ -672,8 +722,10 @@ func (d *APIServiceSpecDieMut) GroupPriorityMinimum() diefields.ValueMut[int32] 
 // by GA > beta > alpha (where GA is a version with no suffix such as beta or alpha), and then by comparing major
 // version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
-func (d *APIServiceSpecDieMut) VersionPriority() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf[int32](d, &aPIServiceSpecFields, 6)
+func (d *APIServiceSpecDieMut) VersionPriority() *diefields.Int32ValueMut {
+	v := new(diefields.Int32ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIServiceSpecFields, 6)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -851,37 +903,49 @@ var serviceReferenceFields = diefields.Table{Of: (*ServiceReference)(nil), Annot
 }}
 
 // Namespace is the namespace of the service
-func (d *ServiceReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceReferenceFields, 0)
+func (d *ServiceReferenceDie) Namespace() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 0)
+	return v
 }
 
 // Name is the name of the service
-func (d *ServiceReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &serviceReferenceFields, 1)
+func (d *ServiceReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 1)
+	return v
 }
 
 // If specified, the port on the service that hosting webhook.
 // Default to 443 for backward compatibility.
 // `port` should be a valid port number (1-65535, inclusive).
-func (d *ServiceReferenceDie) Port() diefields.Optional[int32] {
-	return diefields.OptionalOf[int32](d, &serviceReferenceFields, 2)
+func (d *ServiceReferenceDie) Port() *diefields.Int32Optional {
+	v := new(diefields.Int32Optional)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 2)
+	return v
 }
 
 // Namespace is the namespace of the service
-func (d *ServiceReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 0)
+func (d *ServiceReferenceDieMut) Namespace() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 0)
+	return v
 }
 
 // Name is the name of the service
-func (d *ServiceReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 1)
+func (d *ServiceReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 1)
+	return v
 }
 
 // If specified, the port on the service that hosting webhook.
 // Default to 443 for backward compatibility.
 // `port` should be a valid port number (1-65535, inclusive).
-func (d *ServiceReferenceDieMut) Port() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf[int32](d, &serviceReferenceFields, 2)
+func (d *ServiceReferenceDieMut) Port() *diefields.Int32OptionalMut {
+	v := new(diefields.Int32OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &serviceReferenceFields, 2)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1062,6 +1126,110 @@ func (l *APIServiceConditionListMapMut) DieObserveEach(fn func(e *APIServiceCond
 		c.To(e, before, after)
 		fn(e, diebase.Change[*APIServiceConditionDie]{Before: before, After: after})
 	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// APIServiceConditionTypeValue is the handle of a leaf of type APIServiceConditionType of an immutable die: see
+// [diefields.Value].
+type APIServiceConditionTypeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*APIServiceConditionTypeValue) DieValue(*APIServiceConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *APIServiceConditionTypeValue) Get() APIServiceConditionType {
+	return diefields.ReadValue(&v.ValueBase).(APIServiceConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *APIServiceConditionTypeValue) Lookup() (APIServiceConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// APIServiceConditionTypeValueMut is the handle of a leaf of type APIServiceConditionType of a mutable die: see
+// [diefields.ValueMut].
+type APIServiceConditionTypeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*APIServiceConditionTypeValueMut) DieValue(*APIServiceConditionType) {}
+
+// Get returns a copy of the current value.
+func (v *APIServiceConditionTypeValueMut) Get() APIServiceConditionType {
+	return diefields.ReadValue(&v.ValueBase).(APIServiceConditionType)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *APIServiceConditionTypeValueMut) Lookup() (APIServiceConditionType, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *APIServiceConditionTypeValueMut) DieReadOnly() *APIServiceConditionTypeValue {
+	return &APIServiceConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *APIServiceConditionTypeValueMut) Set(x APIServiceConditionType) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *APIServiceConditionTypeValueMut) Replace(src diebase.LocatedAs[APIServiceConditionType]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValue is the handle of a leaf of type ConditionStatus of an immutable die: see
+// [diefields.Value].
+type ConditionStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValue) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValue) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValue) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionStatusValueMut is the handle of a leaf of type ConditionStatus of a mutable die: see
+// [diefields.ValueMut].
+type ConditionStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ConditionStatusValueMut) DieValue(*ConditionStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ConditionStatusValueMut) Get() ConditionStatus {
+	return diefields.ReadValue(&v.ValueBase).(ConditionStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
+	return &ConditionStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ConditionStatusValueMut) Set(x ConditionStatus) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ConditionStatusValueMut) Replace(src diebase.LocatedAs[ConditionStatus]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

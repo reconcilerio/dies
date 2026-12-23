@@ -54,9 +54,9 @@ func Gauge() {
 
 	// label the pods with the app's image tag: an observer of one location,
 	// which writes within the spec, and so calls the spec's observer
-	die.ObserveAt(m, func(m *dieappsv1.DeploymentDieMut) fields.ValueMut[string] {
+	die.ObserveAt(m, func(m *dieappsv1.DeploymentDieMut) *fields.StringValueMut {
 		return m.Spec().Template().Spec().Containers().At("app").Image()
-	}, func(image fields.ValueMut[string], c die.Change[fields.Value[string]]) {
+	}, func(image *fields.StringValueMut, c die.Change[*fields.StringValue]) {
 		_, tag, _ := strings.Cut(image.Get(), ":")
 		m := image.DieRoot().(*dieappsv1.DeploymentDieMut)
 		m.Spec().Template().Metadata().Labels().Set("version", tag)

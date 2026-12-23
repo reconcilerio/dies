@@ -142,8 +142,10 @@ var allocatedDeviceStatusFields = diefields.Table{Of: (*AllocatedDeviceStatus)(n
 //
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
-func (d *AllocatedDeviceStatusDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &allocatedDeviceStatusFields, 0)
+func (d *AllocatedDeviceStatusDie) Driver() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &allocatedDeviceStatusFields, 0)
+	return v
 }
 
 // This name together with the driver name and the device name field
@@ -151,19 +153,25 @@ func (d *AllocatedDeviceStatusDie) Driver() diefields.Value[string] {
 //
 // Must not be longer than 253 characters and may contain one or more
 // DNS sub-domains separated by slashes.
-func (d *AllocatedDeviceStatusDie) Pool() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &allocatedDeviceStatusFields, 1)
+func (d *AllocatedDeviceStatusDie) Pool() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &allocatedDeviceStatusFields, 1)
+	return v
 }
 
 // Device references one device instance via its name in the driver's
 // resource pool. It must be a DNS label.
-func (d *AllocatedDeviceStatusDie) Device() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &allocatedDeviceStatusFields, 2)
+func (d *AllocatedDeviceStatusDie) Device() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &allocatedDeviceStatusFields, 2)
+	return v
 }
 
 // ShareID uniquely identifies an individual allocation share of the device.
-func (d *AllocatedDeviceStatusDie) ShareID() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &allocatedDeviceStatusFields, 3)
+func (d *AllocatedDeviceStatusDie) ShareID() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &allocatedDeviceStatusFields, 3)
+	return v
 }
 
 // Conditions contains the latest observation of the device's state.
@@ -178,8 +186,10 @@ func (d *AllocatedDeviceStatusDie) Conditions() *diemetav1.ConditionListMap {
 // Data contains arbitrary driver-specific data.
 //
 // The length of the raw data must be smaller or equal to 10 Ki.
-func (d *AllocatedDeviceStatusDie) Data() diefields.Optional[runtime.RawExtension] {
-	return diefields.OptionalOf[runtime.RawExtension](d, &allocatedDeviceStatusFields, 5)
+func (d *AllocatedDeviceStatusDie) Data() *diefields.RawExtensionOptional {
+	v := new(diefields.RawExtensionOptional)
+	diefields.LocateField(&v.ValueBase, d, &allocatedDeviceStatusFields, 5)
+	return v
 }
 
 // NetworkData contains network-related information specific to the device.
@@ -193,8 +203,10 @@ func (d *AllocatedDeviceStatusDie) NetworkData() *NetworkDeviceDataDie {
 //
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
-func (d *AllocatedDeviceStatusDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &allocatedDeviceStatusFields, 0)
+func (d *AllocatedDeviceStatusDieMut) Driver() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &allocatedDeviceStatusFields, 0)
+	return v
 }
 
 // This name together with the driver name and the device name field
@@ -202,19 +214,25 @@ func (d *AllocatedDeviceStatusDieMut) Driver() diefields.ValueMut[string] {
 //
 // Must not be longer than 253 characters and may contain one or more
 // DNS sub-domains separated by slashes.
-func (d *AllocatedDeviceStatusDieMut) Pool() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &allocatedDeviceStatusFields, 1)
+func (d *AllocatedDeviceStatusDieMut) Pool() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &allocatedDeviceStatusFields, 1)
+	return v
 }
 
 // Device references one device instance via its name in the driver's
 // resource pool. It must be a DNS label.
-func (d *AllocatedDeviceStatusDieMut) Device() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &allocatedDeviceStatusFields, 2)
+func (d *AllocatedDeviceStatusDieMut) Device() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &allocatedDeviceStatusFields, 2)
+	return v
 }
 
 // ShareID uniquely identifies an individual allocation share of the device.
-func (d *AllocatedDeviceStatusDieMut) ShareID() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &allocatedDeviceStatusFields, 3)
+func (d *AllocatedDeviceStatusDieMut) ShareID() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &allocatedDeviceStatusFields, 3)
+	return v
 }
 
 // Conditions contains the latest observation of the device's state.
@@ -229,8 +247,10 @@ func (d *AllocatedDeviceStatusDieMut) Conditions() *diemetav1.ConditionListMapMu
 // Data contains arbitrary driver-specific data.
 //
 // The length of the raw data must be smaller or equal to 10 Ki.
-func (d *AllocatedDeviceStatusDieMut) Data() diefields.OptionalMut[runtime.RawExtension] {
-	return diefields.OptionalMutOf[runtime.RawExtension](d, &allocatedDeviceStatusFields, 5)
+func (d *AllocatedDeviceStatusDieMut) Data() *diefields.RawExtensionOptionalMut {
+	v := new(diefields.RawExtensionOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &allocatedDeviceStatusFields, 5)
+	return v
 }
 
 // NetworkData contains network-related information specific to the device.
@@ -334,8 +354,10 @@ func (d *AllocationResultDie) NodeSelector() *diecorev1.NodeSelectorDie {
 
 // allocationTimestamp stores the time when the resources were allocated.
 // This field is not guaranteed to be set, in which case that time is unknown.
-func (d *AllocationResultDie) AllocationTimestamp() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &allocationResultFields, 2)
+func (d *AllocationResultDie) AllocationTimestamp() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &allocationResultFields, 2)
+	return v
 }
 
 // devices is the result of allocating devices.
@@ -351,8 +373,10 @@ func (d *AllocationResultDieMut) NodeSelector() *diecorev1.NodeSelectorDieMut {
 
 // allocationTimestamp stores the time when the resources were allocated.
 // This field is not guaranteed to be set, in which case that time is unknown.
-func (d *AllocationResultDieMut) AllocationTimestamp() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &allocationResultFields, 2)
+func (d *AllocationResultDieMut) AllocationTimestamp() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &allocationResultFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -451,16 +475,20 @@ var basicDeviceFields = diefields.Table{Of: (*BasicDevice)(nil), Annotated: &ann
 // The name of each attribute must be unique in that set.
 //
 // The maximum number of attributes and capacities combined is 32.
-func (d *BasicDeviceDie) Attributes() diefields.Value[map[QualifiedName]DeviceAttribute] {
-	return diefields.ValueOf[map[QualifiedName]DeviceAttribute](d, &basicDeviceFields, 0)
+func (d *BasicDeviceDie) Attributes() *DeviceAttributeMapValue {
+	v := new(DeviceAttributeMapValue)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 0)
+	return v
 }
 
 // capacity defines the set of capacities for this device.
 // The name of each capacity must be unique in that set.
 //
 // The maximum number of attributes and capacities combined is 32.
-func (d *BasicDeviceDie) Capacity() diefields.Value[map[QualifiedName]DeviceCapacity] {
-	return diefields.ValueOf[map[QualifiedName]DeviceCapacity](d, &basicDeviceFields, 1)
+func (d *BasicDeviceDie) Capacity() *DeviceCapacityMapValue {
+	v := new(DeviceCapacityMapValue)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 1)
+	return v
 }
 
 // consumesCounters defines a list of references to sharedCounters
@@ -479,8 +507,10 @@ func (d *BasicDeviceDie) ConsumesCounters() *DeviceCounterConsumptionItems {
 //
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
-func (d *BasicDeviceDie) NodeName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &basicDeviceFields, 3)
+func (d *BasicDeviceDie) NodeName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 3)
+	return v
 }
 
 // nodeSelector defines the nodes where the device is available.
@@ -497,8 +527,10 @@ func (d *BasicDeviceDie) NodeSelector() *diecorev1.NodeSelectorDie {
 //
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
-func (d *BasicDeviceDie) AllNodes() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &basicDeviceFields, 5)
+func (d *BasicDeviceDie) AllNodes() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 5)
+	return v
 }
 
 // taints if specified, these are the driver-defined taints.
@@ -517,8 +549,10 @@ func (d *BasicDeviceDie) Taints() *DeviceTaintItems {
 // has to be limited to exactly the node that was chosen when allocating the claim.
 // If set to true, the scheduler will set the ResourceClaim.Status.Allocation.NodeSelector
 // to match the node where the allocation was made.
-func (d *BasicDeviceDie) BindsToNode() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &basicDeviceFields, 7)
+func (d *BasicDeviceDie) BindsToNode() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 7)
+	return v
 }
 
 // bindingConditions defines the conditions for proceeding with binding.
@@ -548,8 +582,10 @@ func (d *BasicDeviceDie) BindingFailureConditions() *diefields.StringItems {
 //
 // If AllowMultipleAllocations is set to true, the device can be allocated more than once,
 // and all of its capacity is consumable, regardless of whether the requestPolicy is defined or not.
-func (d *BasicDeviceDie) AllowMultipleAllocations() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &basicDeviceFields, 10)
+func (d *BasicDeviceDie) AllowMultipleAllocations() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 10)
+	return v
 }
 
 // nodeAllocatableResources defines the mapping of node resources
@@ -565,24 +601,30 @@ func (d *BasicDeviceDie) AllowMultipleAllocations() diefields.Optional[bool] {
 // in the pod's `status.extraNodeAllocatableResources`, as described for mapping and overhead.
 // The keys of this map are the node-allocatable resource names (e.g., "cpu", "memory").
 // Extended resource names are not permitted as keys.
-func (d *BasicDeviceDie) NodeAllocatableResources() diefields.Value[map[diecorev1.ResourceName]NodeAllocatableResource] {
-	return diefields.ValueOf[map[diecorev1.ResourceName]NodeAllocatableResource](d, &basicDeviceFields, 11)
+func (d *BasicDeviceDie) NodeAllocatableResources() *NodeAllocatableResourceMapValue {
+	v := new(NodeAllocatableResourceMapValue)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 11)
+	return v
 }
 
 // attributes defines the set of attributes for this device.
 // The name of each attribute must be unique in that set.
 //
 // The maximum number of attributes and capacities combined is 32.
-func (d *BasicDeviceDieMut) Attributes() diefields.ValueMut[map[QualifiedName]DeviceAttribute] {
-	return diefields.ValueMutOf[map[QualifiedName]DeviceAttribute](d, &basicDeviceFields, 0)
+func (d *BasicDeviceDieMut) Attributes() *DeviceAttributeMapValueMut {
+	v := new(DeviceAttributeMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 0)
+	return v
 }
 
 // capacity defines the set of capacities for this device.
 // The name of each capacity must be unique in that set.
 //
 // The maximum number of attributes and capacities combined is 32.
-func (d *BasicDeviceDieMut) Capacity() diefields.ValueMut[map[QualifiedName]DeviceCapacity] {
-	return diefields.ValueMutOf[map[QualifiedName]DeviceCapacity](d, &basicDeviceFields, 1)
+func (d *BasicDeviceDieMut) Capacity() *DeviceCapacityMapValueMut {
+	v := new(DeviceCapacityMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 1)
+	return v
 }
 
 // consumesCounters defines a list of references to sharedCounters
@@ -601,8 +643,10 @@ func (d *BasicDeviceDieMut) ConsumesCounters() *DeviceCounterConsumptionItemsMut
 //
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
-func (d *BasicDeviceDieMut) NodeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &basicDeviceFields, 3)
+func (d *BasicDeviceDieMut) NodeName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 3)
+	return v
 }
 
 // nodeSelector defines the nodes where the device is available.
@@ -619,8 +663,10 @@ func (d *BasicDeviceDieMut) NodeSelector() *diecorev1.NodeSelectorDieMut {
 //
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
-func (d *BasicDeviceDieMut) AllNodes() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &basicDeviceFields, 5)
+func (d *BasicDeviceDieMut) AllNodes() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 5)
+	return v
 }
 
 // taints if specified, these are the driver-defined taints.
@@ -639,8 +685,10 @@ func (d *BasicDeviceDieMut) Taints() *DeviceTaintItemsMut {
 // has to be limited to exactly the node that was chosen when allocating the claim.
 // If set to true, the scheduler will set the ResourceClaim.Status.Allocation.NodeSelector
 // to match the node where the allocation was made.
-func (d *BasicDeviceDieMut) BindsToNode() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &basicDeviceFields, 7)
+func (d *BasicDeviceDieMut) BindsToNode() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 7)
+	return v
 }
 
 // bindingConditions defines the conditions for proceeding with binding.
@@ -670,8 +718,10 @@ func (d *BasicDeviceDieMut) BindingFailureConditions() *diefields.StringItemsMut
 //
 // If AllowMultipleAllocations is set to true, the device can be allocated more than once,
 // and all of its capacity is consumable, regardless of whether the requestPolicy is defined or not.
-func (d *BasicDeviceDieMut) AllowMultipleAllocations() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &basicDeviceFields, 10)
+func (d *BasicDeviceDieMut) AllowMultipleAllocations() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 10)
+	return v
 }
 
 // nodeAllocatableResources defines the mapping of node resources
@@ -687,8 +737,10 @@ func (d *BasicDeviceDieMut) AllowMultipleAllocations() diefields.OptionalMut[boo
 // in the pod's `status.extraNodeAllocatableResources`, as described for mapping and overhead.
 // The keys of this map are the node-allocatable resource names (e.g., "cpu", "memory").
 // Extended resource names are not permitted as keys.
-func (d *BasicDeviceDieMut) NodeAllocatableResources() diefields.ValueMut[map[diecorev1.ResourceName]NodeAllocatableResource] {
-	return diefields.ValueMutOf[map[diecorev1.ResourceName]NodeAllocatableResource](d, &basicDeviceFields, 11)
+func (d *BasicDeviceDieMut) NodeAllocatableResources() *NodeAllocatableResourceMapValueMut {
+	v := new(NodeAllocatableResourceMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &basicDeviceFields, 11)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -841,8 +893,10 @@ var cELDeviceSelectorFields = diefields.Table{Of: (*CELDeviceSelector)(nil), Ann
 // The length of the expression must be smaller or equal to 10 Ki. The
 // cost of evaluating it is also limited based on the estimated number
 // of logical steps.
-func (d *CELDeviceSelectorDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &cELDeviceSelectorFields, 0)
+func (d *CELDeviceSelectorDie) Expression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &cELDeviceSelectorFields, 0)
+	return v
 }
 
 // expression is a CEL expression which evaluates a single device. It
@@ -914,8 +968,10 @@ func (d *CELDeviceSelectorDie) Expression() diefields.Value[string] {
 // The length of the expression must be smaller or equal to 10 Ki. The
 // cost of evaluating it is also limited based on the estimated number
 // of logical steps.
-func (d *CELDeviceSelectorDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &cELDeviceSelectorFields, 0)
+func (d *CELDeviceSelectorDieMut) Expression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &cELDeviceSelectorFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1021,8 +1077,10 @@ var capacityRequestPolicyFields = diefields.Table{Of: (*CapacityRequestPolicy)(n
 
 // default specifies how much of this capacity is consumed by a request
 // that does not contain an entry for it in DeviceRequest's Capacity.
-func (d *CapacityRequestPolicyDie) Default() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &capacityRequestPolicyFields, 0)
+func (d *CapacityRequestPolicyDie) Default() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &capacityRequestPolicyFields, 0)
+	return v
 }
 
 // validValues defines a set of acceptable quantity values in consuming requests.
@@ -1058,8 +1116,10 @@ func (d *CapacityRequestPolicyDie) ValidRange() *CapacityRequestPolicyRangeDie {
 
 // default specifies how much of this capacity is consumed by a request
 // that does not contain an entry for it in DeviceRequest's Capacity.
-func (d *CapacityRequestPolicyDieMut) Default() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &capacityRequestPolicyFields, 0)
+func (d *CapacityRequestPolicyDieMut) Default() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &capacityRequestPolicyFields, 0)
+	return v
 }
 
 // validValues defines a set of acceptable quantity values in consuming requests.
@@ -1203,24 +1263,30 @@ var capacityRequestPolicyRangeFields = diefields.Table{Of: (*CapacityRequestPoli
 // Min must be greater than or equal to zero,
 // and less than or equal to the capacity value.
 // requestPolicy.default must be more than or equal to the minimum.
-func (d *CapacityRequestPolicyRangeDie) Min() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 0)
+func (d *CapacityRequestPolicyRangeDie) Min() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &capacityRequestPolicyRangeFields, 0)
+	return v
 }
 
 // max defines the upper limit for capacity that can be requested.
 //
 // Max must be less than or equal to the capacity value.
 // Min and requestPolicy.default must be less than or equal to the maximum.
-func (d *CapacityRequestPolicyRangeDie) Max() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 1)
+func (d *CapacityRequestPolicyRangeDie) Max() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &capacityRequestPolicyRangeFields, 1)
+	return v
 }
 
 // step defines the step size between valid capacity amounts within the range.
 //
 // Max (if set) and requestPolicy.default must be a multiple of Step.
 // Min + Step must be less than or equal to the capacity value.
-func (d *CapacityRequestPolicyRangeDie) Step() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 2)
+func (d *CapacityRequestPolicyRangeDie) Step() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &capacityRequestPolicyRangeFields, 2)
+	return v
 }
 
 // min specifies the minimum capacity allowed for a consumption request.
@@ -1228,24 +1294,30 @@ func (d *CapacityRequestPolicyRangeDie) Step() diefields.Optional[resource.Quant
 // Min must be greater than or equal to zero,
 // and less than or equal to the capacity value.
 // requestPolicy.default must be more than or equal to the minimum.
-func (d *CapacityRequestPolicyRangeDieMut) Min() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 0)
+func (d *CapacityRequestPolicyRangeDieMut) Min() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &capacityRequestPolicyRangeFields, 0)
+	return v
 }
 
 // max defines the upper limit for capacity that can be requested.
 //
 // Max must be less than or equal to the capacity value.
 // Min and requestPolicy.default must be less than or equal to the maximum.
-func (d *CapacityRequestPolicyRangeDieMut) Max() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 1)
+func (d *CapacityRequestPolicyRangeDieMut) Max() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &capacityRequestPolicyRangeFields, 1)
+	return v
 }
 
 // step defines the step size between valid capacity amounts within the range.
 //
 // Max (if set) and requestPolicy.default must be a multiple of Step.
 // Min + Step must be less than or equal to the capacity value.
-func (d *CapacityRequestPolicyRangeDieMut) Step() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 2)
+func (d *CapacityRequestPolicyRangeDieMut) Step() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &capacityRequestPolicyRangeFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1506,8 +1578,10 @@ var counterFields = diefields.Table{Of: (*Counter)(nil), Annotated: &annotated, 
 }}
 
 // value defines how much of a certain device counter is available.
-func (d *CounterDie) Value() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf[resource.Quantity](d, &counterFields, 0)
+func (d *CounterDie) Value() *diefields.QuantityValue {
+	v := new(diefields.QuantityValue)
+	diefields.LocateField(&v.ValueBase, d, &counterFields, 0)
+	return v
 }
 
 // consumptionPolicy defines how devices consume this counter. The consumed
@@ -1524,8 +1598,10 @@ func (d *CounterDie) ConsumptionPolicy() *CapacityRequestPolicyDie {
 }
 
 // value defines how much of a certain device counter is available.
-func (d *CounterDieMut) Value() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf[resource.Quantity](d, &counterFields, 0)
+func (d *CounterDieMut) Value() *diefields.QuantityValueMut {
+	v := new(diefields.QuantityValueMut)
+	diefields.LocateField(&v.ValueBase, d, &counterFields, 0)
+	return v
 }
 
 // consumptionPolicy defines how devices consume this counter. The consumed
@@ -1630,8 +1706,10 @@ var counterRequirementFields = diefields.Table{Of: (*CounterRequirement)(nil), A
 // value defines the statically consumed amount.
 //
 // Exactly one of value or valueFrom must be specified.
-func (d *CounterRequirementDie) Value() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &counterRequirementFields, 0)
+func (d *CounterRequirementDie) Value() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &counterRequirementFields, 0)
+	return v
 }
 
 // valueFrom looks up the requested capacity value in a ResourceClaim via
@@ -1646,8 +1724,10 @@ func (d *CounterRequirementDie) ValueFrom() *CounterValueFromDie {
 // value defines the statically consumed amount.
 //
 // Exactly one of value or valueFrom must be specified.
-func (d *CounterRequirementDieMut) Value() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &counterRequirementFields, 0)
+func (d *CounterRequirementDieMut) Value() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &counterRequirementFields, 0)
+	return v
 }
 
 // valueFrom looks up the requested capacity value in a ResourceClaim via
@@ -1750,30 +1830,38 @@ var counterSetFields = diefields.Table{Of: (*CounterSet)(nil), Annotated: &annot
 
 // name defines the name of the counter set.
 // It must be a DNS label.
-func (d *CounterSetDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &counterSetFields, 0)
+func (d *CounterSetDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &counterSetFields, 0)
+	return v
 }
 
 // counters defines the set of counters for this CounterSet
 // The name of each counter must be unique in that set and must be a DNS label.
 //
 // The maximum number of counters is 32.
-func (d *CounterSetDie) Counters() diefields.Value[map[string]Counter] {
-	return diefields.ValueOf[map[string]Counter](d, &counterSetFields, 1)
+func (d *CounterSetDie) Counters() *CounterMapValue {
+	v := new(CounterMapValue)
+	diefields.LocateField(&v.ValueBase, d, &counterSetFields, 1)
+	return v
 }
 
 // name defines the name of the counter set.
 // It must be a DNS label.
-func (d *CounterSetDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &counterSetFields, 0)
+func (d *CounterSetDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &counterSetFields, 0)
+	return v
 }
 
 // counters defines the set of counters for this CounterSet
 // The name of each counter must be unique in that set and must be a DNS label.
 //
 // The maximum number of counters is 32.
-func (d *CounterSetDieMut) Counters() diefields.ValueMut[map[string]Counter] {
-	return diefields.ValueMutOf[map[string]Counter](d, &counterSetFields, 1)
+func (d *CounterSetDieMut) Counters() *CounterMapValueMut {
+	v := new(CounterMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &counterSetFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -1877,8 +1965,10 @@ var counterSetConsumptionFields = diefields.Table{Of: (*CounterSetConsumption)(n
 
 // counterSet identifies a counter set in the pool named by the containing
 // allocation result.
-func (d *CounterSetConsumptionDie) CounterSet() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &counterSetConsumptionFields, 0)
+func (d *CounterSetConsumptionDie) CounterSet() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &counterSetConsumptionFields, 0)
+	return v
 }
 
 // counters records this allocation's resolved quantity for each counter in the set.
@@ -1889,8 +1979,10 @@ func (d *CounterSetConsumptionDie) Counters() *diefields.Map[string, resource.Qu
 
 // counterSet identifies a counter set in the pool named by the containing
 // allocation result.
-func (d *CounterSetConsumptionDieMut) CounterSet() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &counterSetConsumptionFields, 0)
+func (d *CounterSetConsumptionDieMut) CounterSet() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &counterSetConsumptionFields, 0)
+	return v
 }
 
 // counters records this allocation's resolved quantity for each counter in the set.
@@ -1991,8 +2083,10 @@ var counterValueFromFields = diefields.Table{Of: (*CounterValueFrom)(nil), Annot
 // If this name has no domain prefix, the driver
 // name from the ResourceSlice is used as the domain when matching against
 // capacity requests.
-func (d *CounterValueFromDie) CapacityName() diefields.Value[QualifiedName] {
-	return diefields.ValueOf[QualifiedName](d, &counterValueFromFields, 0)
+func (d *CounterValueFromDie) CapacityName() *QualifiedNameValue {
+	v := new(QualifiedNameValue)
+	diefields.LocateField(&v.ValueBase, d, &counterValueFromFields, 0)
+	return v
 }
 
 // capacityName is the name of a capacity that can be requested in a ResourceClaim.
@@ -2005,8 +2099,10 @@ func (d *CounterValueFromDie) CapacityName() diefields.Value[QualifiedName] {
 // If this name has no domain prefix, the driver
 // name from the ResourceSlice is used as the domain when matching against
 // capacity requests.
-func (d *CounterValueFromDieMut) CapacityName() diefields.ValueMut[QualifiedName] {
-	return diefields.ValueMutOf[QualifiedName](d, &counterValueFromFields, 0)
+func (d *CounterValueFromDieMut) CapacityName() *QualifiedNameValueMut {
+	v := new(QualifiedNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &counterValueFromFields, 0)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -2094,8 +2190,10 @@ var deviceFields = diefields.Table{Of: (*Device)(nil), Annotated: &annotated, Fi
 
 // name is unique identifier among all devices managed by
 // the driver in the pool. It must be a DNS label.
-func (d *DeviceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceFields, 0)
+func (d *DeviceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceFields, 0)
+	return v
 }
 
 // basic defines one device instance.
@@ -2105,8 +2203,10 @@ func (d *DeviceDie) Basic() *BasicDeviceDie {
 
 // name is unique identifier among all devices managed by
 // the driver in the pool. It must be a DNS label.
-func (d *DeviceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceFields, 0)
+func (d *DeviceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceFields, 0)
+	return v
 }
 
 // basic defines one device instance.
@@ -2211,8 +2311,10 @@ var deviceAllocationConfigurationFields = diefields.Table{Of: (*DeviceAllocation
 // source records whether the configuration comes from a class and thus
 // is not something that a normal user would have been able to set
 // or from a claim.
-func (d *DeviceAllocationConfigurationDie) Source() diefields.Value[AllocationConfigSource] {
-	return diefields.ValueOf[AllocationConfigSource](d, &deviceAllocationConfigurationFields, 0)
+func (d *DeviceAllocationConfigurationDie) Source() *AllocationConfigSourceValue {
+	v := new(AllocationConfigSourceValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceAllocationConfigurationFields, 0)
+	return v
 }
 
 // requests lists the names of requests where the configuration applies.
@@ -2238,8 +2340,10 @@ func (d *DeviceAllocationConfigurationDie) DeviceConfiguration() *DeviceConfigur
 // source records whether the configuration comes from a class and thus
 // is not something that a normal user would have been able to set
 // or from a claim.
-func (d *DeviceAllocationConfigurationDieMut) Source() diefields.ValueMut[AllocationConfigSource] {
-	return diefields.ValueMutOf[AllocationConfigSource](d, &deviceAllocationConfigurationFields, 0)
+func (d *DeviceAllocationConfigurationDieMut) Source() *AllocationConfigSourceValueMut {
+	v := new(AllocationConfigSourceValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceAllocationConfigurationFields, 0)
+	return v
 }
 
 // requests lists the names of requests where the configuration applies.
@@ -2473,24 +2577,32 @@ var deviceAttributeFields = diefields.Table{Of: (*DeviceAttribute)(nil), Annotat
 }}
 
 // int is a number.
-func (d *DeviceAttributeDie) IntValue() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &deviceAttributeFields, 0)
+func (d *DeviceAttributeDie) IntValue() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &deviceAttributeFields, 0)
+	return v
 }
 
 // bool is a true/false value.
-func (d *DeviceAttributeDie) BoolValue() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &deviceAttributeFields, 1)
+func (d *DeviceAttributeDie) BoolValue() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceAttributeFields, 1)
+	return v
 }
 
 // string is a string. Must not be longer than 64 characters.
-func (d *DeviceAttributeDie) StringValue() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &deviceAttributeFields, 2)
+func (d *DeviceAttributeDie) StringValue() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceAttributeFields, 2)
+	return v
 }
 
 // version is a semantic version according to semver.org spec 2.0.0.
 // Must not be longer than 64 characters.
-func (d *DeviceAttributeDie) VersionValue() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &deviceAttributeFields, 3)
+func (d *DeviceAttributeDie) VersionValue() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceAttributeFields, 3)
+	return v
 }
 
 // ints is a non-empty list of numbers.
@@ -2524,24 +2636,32 @@ func (d *DeviceAttributeDie) VersionValues() *diefields.StringItems {
 }
 
 // int is a number.
-func (d *DeviceAttributeDieMut) IntValue() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &deviceAttributeFields, 0)
+func (d *DeviceAttributeDieMut) IntValue() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceAttributeFields, 0)
+	return v
 }
 
 // bool is a true/false value.
-func (d *DeviceAttributeDieMut) BoolValue() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &deviceAttributeFields, 1)
+func (d *DeviceAttributeDieMut) BoolValue() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceAttributeFields, 1)
+	return v
 }
 
 // string is a string. Must not be longer than 64 characters.
-func (d *DeviceAttributeDieMut) StringValue() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &deviceAttributeFields, 2)
+func (d *DeviceAttributeDieMut) StringValue() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceAttributeFields, 2)
+	return v
 }
 
 // version is a semantic version according to semver.org spec 2.0.0.
 // Must not be longer than 64 characters.
-func (d *DeviceAttributeDieMut) VersionValue() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &deviceAttributeFields, 3)
+func (d *DeviceAttributeDieMut) VersionValue() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceAttributeFields, 3)
+	return v
 }
 
 // ints is a non-empty list of numbers.
@@ -2661,8 +2781,10 @@ var deviceCapacityFields = diefields.Table{Of: (*DeviceCapacity)(nil), Annotated
 // This field reflects the fixed total capacity and does not change.
 // The consumed amount is tracked separately by scheduler
 // and does not affect this value.
-func (d *DeviceCapacityDie) Value() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf[resource.Quantity](d, &deviceCapacityFields, 0)
+func (d *DeviceCapacityDie) Value() *diefields.QuantityValue {
+	v := new(diefields.QuantityValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceCapacityFields, 0)
+	return v
 }
 
 // requestPolicy defines how this DeviceCapacity must be consumed
@@ -2683,8 +2805,10 @@ func (d *DeviceCapacityDie) RequestPolicy() *CapacityRequestPolicyDie {
 // This field reflects the fixed total capacity and does not change.
 // The consumed amount is tracked separately by scheduler
 // and does not affect this value.
-func (d *DeviceCapacityDieMut) Value() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf[resource.Quantity](d, &deviceCapacityFields, 0)
+func (d *DeviceCapacityDieMut) Value() *diefields.QuantityValueMut {
+	v := new(diefields.QuantityValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceCapacityFields, 0)
+	return v
 }
 
 // requestPolicy defines how this DeviceCapacity must be consumed
@@ -3174,16 +3298,20 @@ var deviceClassFields = diefields.Table{Of: (*DeviceClass)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *DeviceClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceClassFields, 0)
+func (d *DeviceClassDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *DeviceClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceClassFields, 1)
+func (d *DeviceClassDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -3208,16 +3336,20 @@ func (d *DeviceClassDie) Spec() *DeviceClassSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *DeviceClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceClassFields, 0)
+func (d *DeviceClassDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceClassFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *DeviceClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceClassFields, 1)
+func (d *DeviceClassDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceClassFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -3476,8 +3608,10 @@ func (d *DeviceClassSpecDie) Config() *DeviceClassConfigurationItems {
 // is picked to satisfy a pod's extended resource requests.
 // If two classes are created at the same time, then the name of the class
 // lexicographically sorted first is picked.
-func (d *DeviceClassSpecDie) ExtendedResourceName() diefields.Optional[string] {
-	return diefields.OptionalOf[string](d, &deviceClassSpecFields, 2)
+func (d *DeviceClassSpecDie) ExtendedResourceName() *diefields.StringOptional {
+	v := new(diefields.StringOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceClassSpecFields, 2)
+	return v
 }
 
 // extendedResourceRequest defines how the scheduler populates the
@@ -3513,8 +3647,10 @@ func (d *DeviceClassSpecDieMut) Config() *DeviceClassConfigurationItemsMut {
 // is picked to satisfy a pod's extended resource requests.
 // If two classes are created at the same time, then the name of the class
 // lexicographically sorted first is picked.
-func (d *DeviceClassSpecDieMut) ExtendedResourceName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf[string](d, &deviceClassSpecFields, 2)
+func (d *DeviceClassSpecDieMut) ExtendedResourceName() *diefields.StringOptionalMut {
+	v := new(diefields.StringOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceClassSpecFields, 2)
+	return v
 }
 
 // extendedResourceRequest defines how the scheduler populates the
@@ -3738,8 +3874,10 @@ func (d *DeviceConstraintDie) Requests() *diefields.StringItems {
 // Scalar values are treated as singleton sets for backward compatibility.
 //
 // Must include the domain qualifier.
-func (d *DeviceConstraintDie) MatchAttribute() diefields.Optional[FullyQualifiedName] {
-	return diefields.OptionalOf[FullyQualifiedName](d, &deviceConstraintFields, 1)
+func (d *DeviceConstraintDie) MatchAttribute() *FullyQualifiedNameOptional {
+	v := new(FullyQualifiedNameOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceConstraintFields, 1)
+	return v
 }
 
 // distinctAttribute requires that all devices in question have this
@@ -3757,8 +3895,10 @@ func (d *DeviceConstraintDie) MatchAttribute() diefields.Optional[FullyQualified
 //
 // This is useful for scenarios where resource requests must be fulfilled by separate physical devices.
 // For example, a container requests two network interfaces that must be allocated from two different physical NICs.
-func (d *DeviceConstraintDie) DistinctAttribute() diefields.Optional[FullyQualifiedName] {
-	return diefields.OptionalOf[FullyQualifiedName](d, &deviceConstraintFields, 2)
+func (d *DeviceConstraintDie) DistinctAttribute() *FullyQualifiedNameOptional {
+	v := new(FullyQualifiedNameOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceConstraintFields, 2)
+	return v
 }
 
 // requests is a list of the one or more requests in this claim which
@@ -3791,8 +3931,10 @@ func (d *DeviceConstraintDieMut) Requests() *diefields.StringItemsMut {
 // Scalar values are treated as singleton sets for backward compatibility.
 //
 // Must include the domain qualifier.
-func (d *DeviceConstraintDieMut) MatchAttribute() diefields.OptionalMut[FullyQualifiedName] {
-	return diefields.OptionalMutOf[FullyQualifiedName](d, &deviceConstraintFields, 1)
+func (d *DeviceConstraintDieMut) MatchAttribute() *FullyQualifiedNameOptionalMut {
+	v := new(FullyQualifiedNameOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceConstraintFields, 1)
+	return v
 }
 
 // distinctAttribute requires that all devices in question have this
@@ -3810,8 +3952,10 @@ func (d *DeviceConstraintDieMut) MatchAttribute() diefields.OptionalMut[FullyQua
 //
 // This is useful for scenarios where resource requests must be fulfilled by separate physical devices.
 // For example, a container requests two network interfaces that must be allocated from two different physical NICs.
-func (d *DeviceConstraintDieMut) DistinctAttribute() diefields.OptionalMut[FullyQualifiedName] {
-	return diefields.OptionalMutOf[FullyQualifiedName](d, &deviceConstraintFields, 2)
+func (d *DeviceConstraintDieMut) DistinctAttribute() *FullyQualifiedNameOptionalMut {
+	v := new(FullyQualifiedNameOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceConstraintFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -3908,15 +4052,19 @@ var deviceCounterConsumptionFields = diefields.Table{Of: (*DeviceCounterConsumpt
 
 // counterSet is the name of the set from which the
 // counters defined will be consumed.
-func (d *DeviceCounterConsumptionDie) CounterSet() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceCounterConsumptionFields, 0)
+func (d *DeviceCounterConsumptionDie) CounterSet() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceCounterConsumptionFields, 0)
+	return v
 }
 
 // counters defines the counters that will be consumed by the device.
 //
 // The maximum number of counters is 32.
-func (d *DeviceCounterConsumptionDie) Counters() diefields.Value[map[string]CounterRequirement] {
-	return diefields.ValueOf[map[string]CounterRequirement](d, &deviceCounterConsumptionFields, 1)
+func (d *DeviceCounterConsumptionDie) Counters() *CounterRequirementMapValue {
+	v := new(CounterRequirementMapValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceCounterConsumptionFields, 1)
+	return v
 }
 
 // compatibilityGroups is a list of opaque group names for
@@ -3944,15 +4092,19 @@ func (d *DeviceCounterConsumptionDie) CompatibilityGroups() *diefields.StringIte
 
 // counterSet is the name of the set from which the
 // counters defined will be consumed.
-func (d *DeviceCounterConsumptionDieMut) CounterSet() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceCounterConsumptionFields, 0)
+func (d *DeviceCounterConsumptionDieMut) CounterSet() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceCounterConsumptionFields, 0)
+	return v
 }
 
 // counters defines the counters that will be consumed by the device.
 //
 // The maximum number of counters is 32.
-func (d *DeviceCounterConsumptionDieMut) Counters() diefields.ValueMut[map[string]CounterRequirement] {
-	return diefields.ValueMutOf[map[string]CounterRequirement](d, &deviceCounterConsumptionFields, 1)
+func (d *DeviceCounterConsumptionDieMut) Counters() *CounterRequirementMapValueMut {
+	v := new(CounterRequirementMapValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceCounterConsumptionFields, 1)
+	return v
 }
 
 // compatibilityGroups is a list of opaque group names for
@@ -4082,8 +4234,10 @@ var deviceDerivedAttributeFields = diefields.Table{Of: (*DeviceDerivedAttribute)
 //
 // It is not valid to define a derived attribute that isn't used in at least
 // one constraint.
-func (d *DeviceDerivedAttributeDie) Name() diefields.Value[FullyQualifiedName] {
-	return diefields.ValueOf[FullyQualifiedName](d, &deviceDerivedAttributeFields, 0)
+func (d *DeviceDerivedAttributeDie) Name() *FullyQualifiedNameValue {
+	v := new(FullyQualifiedNameValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceDerivedAttributeFields, 0)
+	return v
 }
 
 // expression is a CEL expression evaluated against each candidate device.
@@ -4113,8 +4267,10 @@ func (d *DeviceDerivedAttributeDie) Name() diefields.Value[FullyQualifiedName] {
 // cost of evaluating it is also limited based on the estimated number
 // of logical steps; the combined cost of all derived attributes in a
 // claim is capped by a shared CEL cost budget.
-func (d *DeviceDerivedAttributeDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceDerivedAttributeFields, 1)
+func (d *DeviceDerivedAttributeDie) Expression() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceDerivedAttributeFields, 1)
+	return v
 }
 
 // name is the identifier for this derived attribute, used in constraints.
@@ -4131,8 +4287,10 @@ func (d *DeviceDerivedAttributeDie) Expression() diefields.Value[string] {
 //
 // It is not valid to define a derived attribute that isn't used in at least
 // one constraint.
-func (d *DeviceDerivedAttributeDieMut) Name() diefields.ValueMut[FullyQualifiedName] {
-	return diefields.ValueMutOf[FullyQualifiedName](d, &deviceDerivedAttributeFields, 0)
+func (d *DeviceDerivedAttributeDieMut) Name() *FullyQualifiedNameValueMut {
+	v := new(FullyQualifiedNameValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceDerivedAttributeFields, 0)
+	return v
 }
 
 // expression is a CEL expression evaluated against each candidate device.
@@ -4162,8 +4320,10 @@ func (d *DeviceDerivedAttributeDieMut) Name() diefields.ValueMut[FullyQualifiedN
 // cost of evaluating it is also limited based on the estimated number
 // of logical steps; the combined cost of all derived attributes in a
 // claim is capped by a shared CEL cost budget.
-func (d *DeviceDerivedAttributeDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceDerivedAttributeFields, 1)
+func (d *DeviceDerivedAttributeDieMut) Expression() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceDerivedAttributeFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -4263,8 +4423,10 @@ var deviceRequestFields = diefields.Table{Of: (*DeviceRequest)(nil), Annotated: 
 //
 // Must be a DNS label and unique among all DeviceRequests in a
 // ResourceClaim.
-func (d *DeviceRequestDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceRequestFields, 0)
+func (d *DeviceRequestDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestFields, 0)
+	return v
 }
 
 // deviceClassName references a specific DeviceClass, which can define
@@ -4281,8 +4443,10 @@ func (d *DeviceRequestDie) Name() diefields.Value[string] {
 // devices. If users are free to request anything without restrictions,
 // then administrators can create an empty DeviceClass for users
 // to reference.
-func (d *DeviceRequestDie) DeviceClassName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceRequestFields, 1)
+func (d *DeviceRequestDie) DeviceClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestFields, 1)
+	return v
 }
 
 // selectors define criteria which must be satisfied by a specific
@@ -4317,8 +4481,10 @@ func (d *DeviceRequestDie) Selectors() *DeviceSelectorItems {
 //
 // More modes may get added in the future. Clients must refuse to handle
 // requests with unknown modes.
-func (d *DeviceRequestDie) AllocationMode() diefields.Value[DeviceAllocationMode] {
-	return diefields.ValueOf[DeviceAllocationMode](d, &deviceRequestFields, 3)
+func (d *DeviceRequestDie) AllocationMode() *DeviceAllocationModeValue {
+	v := new(DeviceAllocationModeValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestFields, 3)
+	return v
 }
 
 // count is used only when the count mode is "ExactCount". Must be greater than zero.
@@ -4326,8 +4492,10 @@ func (d *DeviceRequestDie) AllocationMode() diefields.Value[DeviceAllocationMode
 //
 // This field can only be set when deviceClassName is set and no subrequests
 // are specified in the firstAvailable list.
-func (d *DeviceRequestDie) Count() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &deviceRequestFields, 4)
+func (d *DeviceRequestDie) Count() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestFields, 4)
+	return v
 }
 
 // adminAccess indicates that this is a claim for administrative access
@@ -4342,8 +4510,10 @@ func (d *DeviceRequestDie) Count() diefields.Value[int64] {
 // This is an alpha field and requires enabling the DRAAdminAccess
 // feature gate. Admin access is disabled if this field is unset or
 // set to false, otherwise it is enabled.
-func (d *DeviceRequestDie) AdminAccess() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &deviceRequestFields, 5)
+func (d *DeviceRequestDie) AdminAccess() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestFields, 5)
+	return v
 }
 
 // firstAvailable contains subrequests, of which exactly one will be
@@ -4434,8 +4604,10 @@ func (d *DeviceRequestDie) DerivedAttributes() *DeviceDerivedAttributeItems {
 //
 // Must be a DNS label and unique among all DeviceRequests in a
 // ResourceClaim.
-func (d *DeviceRequestDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceRequestFields, 0)
+func (d *DeviceRequestDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestFields, 0)
+	return v
 }
 
 // deviceClassName references a specific DeviceClass, which can define
@@ -4452,8 +4624,10 @@ func (d *DeviceRequestDieMut) Name() diefields.ValueMut[string] {
 // devices. If users are free to request anything without restrictions,
 // then administrators can create an empty DeviceClass for users
 // to reference.
-func (d *DeviceRequestDieMut) DeviceClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceRequestFields, 1)
+func (d *DeviceRequestDieMut) DeviceClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestFields, 1)
+	return v
 }
 
 // selectors define criteria which must be satisfied by a specific
@@ -4488,8 +4662,10 @@ func (d *DeviceRequestDieMut) Selectors() *DeviceSelectorItemsMut {
 //
 // More modes may get added in the future. Clients must refuse to handle
 // requests with unknown modes.
-func (d *DeviceRequestDieMut) AllocationMode() diefields.ValueMut[DeviceAllocationMode] {
-	return diefields.ValueMutOf[DeviceAllocationMode](d, &deviceRequestFields, 3)
+func (d *DeviceRequestDieMut) AllocationMode() *DeviceAllocationModeValueMut {
+	v := new(DeviceAllocationModeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestFields, 3)
+	return v
 }
 
 // count is used only when the count mode is "ExactCount". Must be greater than zero.
@@ -4497,8 +4673,10 @@ func (d *DeviceRequestDieMut) AllocationMode() diefields.ValueMut[DeviceAllocati
 //
 // This field can only be set when deviceClassName is set and no subrequests
 // are specified in the firstAvailable list.
-func (d *DeviceRequestDieMut) Count() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &deviceRequestFields, 4)
+func (d *DeviceRequestDieMut) Count() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestFields, 4)
+	return v
 }
 
 // adminAccess indicates that this is a claim for administrative access
@@ -4513,8 +4691,10 @@ func (d *DeviceRequestDieMut) Count() diefields.ValueMut[int64] {
 // This is an alpha field and requires enabling the DRAAdminAccess
 // feature gate. Admin access is disabled if this field is unset or
 // set to false, otherwise it is enabled.
-func (d *DeviceRequestDieMut) AdminAccess() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &deviceRequestFields, 5)
+func (d *DeviceRequestDieMut) AdminAccess() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestFields, 5)
+	return v
 }
 
 // firstAvailable contains subrequests, of which exactly one will be
@@ -4709,8 +4889,10 @@ var deviceRequestAllocationResultFields = diefields.Table{Of: (*DeviceRequestAll
 // using the format <main request>/<subrequest>.
 //
 // Multiple devices may have been allocated per request.
-func (d *DeviceRequestAllocationResultDie) Request() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceRequestAllocationResultFields, 0)
+func (d *DeviceRequestAllocationResultDie) Request() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 0)
+	return v
 }
 
 // driver specifies the name of the DRA driver whose kubelet
@@ -4719,8 +4901,10 @@ func (d *DeviceRequestAllocationResultDie) Request() diefields.Value[string] {
 //
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
-func (d *DeviceRequestAllocationResultDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceRequestAllocationResultFields, 1)
+func (d *DeviceRequestAllocationResultDie) Driver() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 1)
+	return v
 }
 
 // pool is the name together with the driver name and the device name field
@@ -4728,14 +4912,18 @@ func (d *DeviceRequestAllocationResultDie) Driver() diefields.Value[string] {
 //
 // Must not be longer than 253 characters and may contain one or more
 // DNS sub-domains separated by slashes.
-func (d *DeviceRequestAllocationResultDie) Pool() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceRequestAllocationResultFields, 2)
+func (d *DeviceRequestAllocationResultDie) Pool() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 2)
+	return v
 }
 
 // device references one device instance via its name in the driver's
 // resource pool. It must be a DNS label.
-func (d *DeviceRequestAllocationResultDie) Device() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceRequestAllocationResultFields, 3)
+func (d *DeviceRequestAllocationResultDie) Device() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 3)
+	return v
 }
 
 // adminAccess indicates that this device was allocated for
@@ -4745,8 +4933,10 @@ func (d *DeviceRequestAllocationResultDie) Device() diefields.Value[string] {
 // This is an alpha field and requires enabling the DRAAdminAccess
 // feature gate. Admin access is disabled if this field is unset or
 // set to false, otherwise it is enabled.
-func (d *DeviceRequestAllocationResultDie) AdminAccess() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &deviceRequestAllocationResultFields, 4)
+func (d *DeviceRequestAllocationResultDie) AdminAccess() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 4)
+	return v
 }
 
 // tolerations is a copy of all tolerations specified in the request at the time
@@ -4776,8 +4966,10 @@ func (d *DeviceRequestAllocationResultDie) BindingFailureConditions() *diefields
 // used when the device supports multiple simultaneous allocations.
 // It serves as an additional map key to differentiate concurrent shares
 // of the same device.
-func (d *DeviceRequestAllocationResultDie) ShareID() diefields.Optional[types.UID] {
-	return diefields.OptionalOf[types.UID](d, &deviceRequestAllocationResultFields, 8)
+func (d *DeviceRequestAllocationResultDie) ShareID() *diefields.UIDOptional {
+	v := new(diefields.UIDOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 8)
+	return v
 }
 
 // consumedCapacity tracks the amount of capacity consumed per device as part of the claim request.
@@ -4866,8 +5058,10 @@ func (d *DeviceRequestAllocationResultDie) ConsumedCounters() *CounterSetConsump
 // using the format <main request>/<subrequest>.
 //
 // Multiple devices may have been allocated per request.
-func (d *DeviceRequestAllocationResultDieMut) Request() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceRequestAllocationResultFields, 0)
+func (d *DeviceRequestAllocationResultDieMut) Request() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 0)
+	return v
 }
 
 // driver specifies the name of the DRA driver whose kubelet
@@ -4876,8 +5070,10 @@ func (d *DeviceRequestAllocationResultDieMut) Request() diefields.ValueMut[strin
 //
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
-func (d *DeviceRequestAllocationResultDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceRequestAllocationResultFields, 1)
+func (d *DeviceRequestAllocationResultDieMut) Driver() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 1)
+	return v
 }
 
 // pool is the name together with the driver name and the device name field
@@ -4885,14 +5081,18 @@ func (d *DeviceRequestAllocationResultDieMut) Driver() diefields.ValueMut[string
 //
 // Must not be longer than 253 characters and may contain one or more
 // DNS sub-domains separated by slashes.
-func (d *DeviceRequestAllocationResultDieMut) Pool() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceRequestAllocationResultFields, 2)
+func (d *DeviceRequestAllocationResultDieMut) Pool() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 2)
+	return v
 }
 
 // device references one device instance via its name in the driver's
 // resource pool. It must be a DNS label.
-func (d *DeviceRequestAllocationResultDieMut) Device() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceRequestAllocationResultFields, 3)
+func (d *DeviceRequestAllocationResultDieMut) Device() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 3)
+	return v
 }
 
 // adminAccess indicates that this device was allocated for
@@ -4902,8 +5102,10 @@ func (d *DeviceRequestAllocationResultDieMut) Device() diefields.ValueMut[string
 // This is an alpha field and requires enabling the DRAAdminAccess
 // feature gate. Admin access is disabled if this field is unset or
 // set to false, otherwise it is enabled.
-func (d *DeviceRequestAllocationResultDieMut) AdminAccess() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &deviceRequestAllocationResultFields, 4)
+func (d *DeviceRequestAllocationResultDieMut) AdminAccess() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 4)
+	return v
 }
 
 // tolerations is a copy of all tolerations specified in the request at the time
@@ -4933,8 +5135,10 @@ func (d *DeviceRequestAllocationResultDieMut) BindingFailureConditions() *diefie
 // used when the device supports multiple simultaneous allocations.
 // It serves as an additional map key to differentiate concurrent shares
 // of the same device.
-func (d *DeviceRequestAllocationResultDieMut) ShareID() diefields.OptionalMut[types.UID] {
-	return diefields.OptionalMutOf[types.UID](d, &deviceRequestAllocationResultFields, 8)
+func (d *DeviceRequestAllocationResultDieMut) ShareID() *diefields.UIDOptionalMut {
+	v := new(diefields.UIDOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceRequestAllocationResultFields, 8)
+	return v
 }
 
 // consumedCapacity tracks the amount of capacity consumed per device as part of the claim request.
@@ -5208,8 +5412,10 @@ var deviceSubRequestFields = diefields.Table{Of: (*DeviceSubRequest)(nil), Annot
 // format <main request>/<subrequest>.
 //
 // Must be a DNS label.
-func (d *DeviceSubRequestDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceSubRequestFields, 0)
+func (d *DeviceSubRequestDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceSubRequestFields, 0)
+	return v
 }
 
 // deviceClassName references a specific DeviceClass, which can define
@@ -5223,8 +5429,10 @@ func (d *DeviceSubRequestDie) Name() diefields.Value[string] {
 // devices. If users are free to request anything without restrictions,
 // then administrators can create an empty DeviceClass for users
 // to reference.
-func (d *DeviceSubRequestDie) DeviceClassName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceSubRequestFields, 1)
+func (d *DeviceSubRequestDie) DeviceClassName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceSubRequestFields, 1)
+	return v
 }
 
 // selectors define criteria which must be satisfied by a specific
@@ -5252,14 +5460,18 @@ func (d *DeviceSubRequestDie) Selectors() *DeviceSelectorItems {
 //
 // More modes may get added in the future. Clients must refuse to handle
 // requests with unknown modes.
-func (d *DeviceSubRequestDie) AllocationMode() diefields.Value[DeviceAllocationMode] {
-	return diefields.ValueOf[DeviceAllocationMode](d, &deviceSubRequestFields, 3)
+func (d *DeviceSubRequestDie) AllocationMode() *DeviceAllocationModeValue {
+	v := new(DeviceAllocationModeValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceSubRequestFields, 3)
+	return v
 }
 
 // count is used only when the count mode is "ExactCount". Must be greater than zero.
 // If AllocationMode is ExactCount and this field is not specified, the default is one.
-func (d *DeviceSubRequestDie) Count() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &deviceSubRequestFields, 4)
+func (d *DeviceSubRequestDie) Count() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &deviceSubRequestFields, 4)
+	return v
 }
 
 // tolerations if specified, the request's tolerations.
@@ -5328,8 +5540,10 @@ func (d *DeviceSubRequestDie) DerivedAttributes() *DeviceDerivedAttributeItems {
 // format <main request>/<subrequest>.
 //
 // Must be a DNS label.
-func (d *DeviceSubRequestDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceSubRequestFields, 0)
+func (d *DeviceSubRequestDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceSubRequestFields, 0)
+	return v
 }
 
 // deviceClassName references a specific DeviceClass, which can define
@@ -5343,8 +5557,10 @@ func (d *DeviceSubRequestDieMut) Name() diefields.ValueMut[string] {
 // devices. If users are free to request anything without restrictions,
 // then administrators can create an empty DeviceClass for users
 // to reference.
-func (d *DeviceSubRequestDieMut) DeviceClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceSubRequestFields, 1)
+func (d *DeviceSubRequestDieMut) DeviceClassName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceSubRequestFields, 1)
+	return v
 }
 
 // selectors define criteria which must be satisfied by a specific
@@ -5372,14 +5588,18 @@ func (d *DeviceSubRequestDieMut) Selectors() *DeviceSelectorItemsMut {
 //
 // More modes may get added in the future. Clients must refuse to handle
 // requests with unknown modes.
-func (d *DeviceSubRequestDieMut) AllocationMode() diefields.ValueMut[DeviceAllocationMode] {
-	return diefields.ValueMutOf[DeviceAllocationMode](d, &deviceSubRequestFields, 3)
+func (d *DeviceSubRequestDieMut) AllocationMode() *DeviceAllocationModeValueMut {
+	v := new(DeviceAllocationModeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceSubRequestFields, 3)
+	return v
 }
 
 // count is used only when the count mode is "ExactCount". Must be greater than zero.
 // If AllocationMode is ExactCount and this field is not specified, the default is one.
-func (d *DeviceSubRequestDieMut) Count() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &deviceSubRequestFields, 4)
+func (d *DeviceSubRequestDieMut) Count() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceSubRequestFields, 4)
+	return v
 }
 
 // tolerations if specified, the request's tolerations.
@@ -5531,14 +5751,18 @@ var deviceTaintFields = diefields.Table{Of: (*DeviceTaint)(nil), Annotated: &ann
 
 // key is the taint key to be applied to a device.
 // Must be a label name.
-func (d *DeviceTaintDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceTaintFields, 0)
+func (d *DeviceTaintDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 0)
+	return v
 }
 
 // value is the taint value corresponding to the taint key.
 // Must be a label value.
-func (d *DeviceTaintDie) Value() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceTaintFields, 1)
+func (d *DeviceTaintDie) Value() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 1)
+	return v
 }
 
 // effect is the effect of the taint on claims that do not tolerate the taint
@@ -5547,8 +5771,10 @@ func (d *DeviceTaintDie) Value() diefields.Value[string] {
 // Valid effects are None, NoSchedule and NoExecute. PreferNoSchedule as used for
 // nodes is not valid here. More effects may get added in the future.
 // Consumers must treat unknown effects like None.
-func (d *DeviceTaintDie) Effect() diefields.Value[DeviceTaintEffect] {
-	return diefields.ValueOf[DeviceTaintEffect](d, &deviceTaintFields, 2)
+func (d *DeviceTaintDie) Effect() *DeviceTaintEffectValue {
+	v := new(DeviceTaintEffectValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 2)
+	return v
 }
 
 // timeAdded represents the time at which the taint was added or
@@ -5562,20 +5788,26 @@ func (d *DeviceTaintDie) Effect() diefields.Value[DeviceTaintEffect] {
 // is possible and does not update the time stamp because the eviction
 // which uses it is either already started (NoExecute) or
 // not started yet (NoEffect, NoSchedule).
-func (d *DeviceTaintDie) TimeAdded() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf[diemetav1.Time](d, &deviceTaintFields, 3)
+func (d *DeviceTaintDie) TimeAdded() *diemetav1.TimeOptional {
+	v := new(diemetav1.TimeOptional)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 3)
+	return v
 }
 
 // key is the taint key to be applied to a device.
 // Must be a label name.
-func (d *DeviceTaintDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceTaintFields, 0)
+func (d *DeviceTaintDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 0)
+	return v
 }
 
 // value is the taint value corresponding to the taint key.
 // Must be a label value.
-func (d *DeviceTaintDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceTaintFields, 1)
+func (d *DeviceTaintDieMut) Value() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 1)
+	return v
 }
 
 // effect is the effect of the taint on claims that do not tolerate the taint
@@ -5584,8 +5816,10 @@ func (d *DeviceTaintDieMut) Value() diefields.ValueMut[string] {
 // Valid effects are None, NoSchedule and NoExecute. PreferNoSchedule as used for
 // nodes is not valid here. More effects may get added in the future.
 // Consumers must treat unknown effects like None.
-func (d *DeviceTaintDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
-	return diefields.ValueMutOf[DeviceTaintEffect](d, &deviceTaintFields, 2)
+func (d *DeviceTaintDieMut) Effect() *DeviceTaintEffectValueMut {
+	v := new(DeviceTaintEffectValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 2)
+	return v
 }
 
 // timeAdded represents the time at which the taint was added or
@@ -5599,8 +5833,10 @@ func (d *DeviceTaintDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
 // is possible and does not update the time stamp because the eviction
 // which uses it is either already started (NoExecute) or
 // not started yet (NoEffect, NoSchedule).
-func (d *DeviceTaintDieMut) TimeAdded() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf[diemetav1.Time](d, &deviceTaintFields, 3)
+func (d *DeviceTaintDieMut) TimeAdded() *diemetav1.TimeOptionalMut {
+	v := new(diemetav1.TimeOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTaintFields, 3)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -5692,29 +5928,37 @@ var deviceTolerationFields = diefields.Table{Of: (*DeviceToleration)(nil), Annot
 // key is the taint key that the toleration applies to. Empty means match all taint keys.
 // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
 // Must be a label name.
-func (d *DeviceTolerationDie) Key() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceTolerationFields, 0)
+func (d *DeviceTolerationDie) Key() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTolerationFields, 0)
+	return v
 }
 
 // operator represents a key's relationship to the value.
 // Valid operators are Exists and Equal. Defaults to Equal.
 // Exists is equivalent to wildcard for value, so that a ResourceClaim can
 // tolerate all taints of a particular category.
-func (d *DeviceTolerationDie) Operator() diefields.Value[DeviceTolerationOperator] {
-	return diefields.ValueOf[DeviceTolerationOperator](d, &deviceTolerationFields, 1)
+func (d *DeviceTolerationDie) Operator() *DeviceTolerationOperatorValue {
+	v := new(DeviceTolerationOperatorValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTolerationFields, 1)
+	return v
 }
 
 // value is the taint value the toleration matches to.
 // If the operator is Exists, the value must be empty, otherwise just a regular string.
 // Must be a label value.
-func (d *DeviceTolerationDie) Value() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &deviceTolerationFields, 2)
+func (d *DeviceTolerationDie) Value() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTolerationFields, 2)
+	return v
 }
 
 // effect indicates the taint effect to match. Empty means match all taint effects.
 // When specified, allowed values are NoSchedule and NoExecute.
-func (d *DeviceTolerationDie) Effect() diefields.Value[DeviceTaintEffect] {
-	return diefields.ValueOf[DeviceTaintEffect](d, &deviceTolerationFields, 3)
+func (d *DeviceTolerationDie) Effect() *DeviceTaintEffectValue {
+	v := new(DeviceTaintEffectValue)
+	diefields.LocateField(&v.ValueBase, d, &deviceTolerationFields, 3)
+	return v
 }
 
 // tolerationSeconds represents the period of time the toleration (which must be
@@ -5723,36 +5967,46 @@ func (d *DeviceTolerationDie) Effect() diefields.Value[DeviceTaintEffect] {
 // negative values will be treated as 0 (evict immediately) by the system.
 // If larger than zero, the time when the pod needs to be evicted is calculated as <time when
 // taint was adedd> + <toleration seconds>.
-func (d *DeviceTolerationDie) TolerationSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf[int64](d, &deviceTolerationFields, 4)
+func (d *DeviceTolerationDie) TolerationSeconds() *diefields.Int64Optional {
+	v := new(diefields.Int64Optional)
+	diefields.LocateField(&v.ValueBase, d, &deviceTolerationFields, 4)
+	return v
 }
 
 // key is the taint key that the toleration applies to. Empty means match all taint keys.
 // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
 // Must be a label name.
-func (d *DeviceTolerationDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceTolerationFields, 0)
+func (d *DeviceTolerationDieMut) Key() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTolerationFields, 0)
+	return v
 }
 
 // operator represents a key's relationship to the value.
 // Valid operators are Exists and Equal. Defaults to Equal.
 // Exists is equivalent to wildcard for value, so that a ResourceClaim can
 // tolerate all taints of a particular category.
-func (d *DeviceTolerationDieMut) Operator() diefields.ValueMut[DeviceTolerationOperator] {
-	return diefields.ValueMutOf[DeviceTolerationOperator](d, &deviceTolerationFields, 1)
+func (d *DeviceTolerationDieMut) Operator() *DeviceTolerationOperatorValueMut {
+	v := new(DeviceTolerationOperatorValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTolerationFields, 1)
+	return v
 }
 
 // value is the taint value the toleration matches to.
 // If the operator is Exists, the value must be empty, otherwise just a regular string.
 // Must be a label value.
-func (d *DeviceTolerationDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &deviceTolerationFields, 2)
+func (d *DeviceTolerationDieMut) Value() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTolerationFields, 2)
+	return v
 }
 
 // effect indicates the taint effect to match. Empty means match all taint effects.
 // When specified, allowed values are NoSchedule and NoExecute.
-func (d *DeviceTolerationDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
-	return diefields.ValueMutOf[DeviceTaintEffect](d, &deviceTolerationFields, 3)
+func (d *DeviceTolerationDieMut) Effect() *DeviceTaintEffectValueMut {
+	v := new(DeviceTaintEffectValueMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTolerationFields, 3)
+	return v
 }
 
 // tolerationSeconds represents the period of time the toleration (which must be
@@ -5761,8 +6015,10 @@ func (d *DeviceTolerationDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] 
 // negative values will be treated as 0 (evict immediately) by the system.
 // If larger than zero, the time when the pod needs to be evicted is calculated as <time when
 // taint was adedd> + <toleration seconds>.
-func (d *DeviceTolerationDieMut) TolerationSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf[int64](d, &deviceTolerationFields, 4)
+func (d *DeviceTolerationDieMut) TolerationSeconds() *diefields.Int64OptionalMut {
+	v := new(diefields.Int64OptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &deviceTolerationFields, 4)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -5981,8 +6237,10 @@ var networkDeviceDataFields = diefields.Table{Of: (*NetworkDeviceData)(nil), Ann
 // network interface being configured in the pod.
 //
 // Must not be longer than 256 bytes.
-func (d *NetworkDeviceDataDie) InterfaceName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &networkDeviceDataFields, 0)
+func (d *NetworkDeviceDataDie) InterfaceName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &networkDeviceDataFields, 0)
+	return v
 }
 
 // ips lists the network addresses assigned to the device's network interface.
@@ -5999,8 +6257,10 @@ func (d *NetworkDeviceDataDie) IPs() *diefields.StringItems {
 // hardwareAddress represents the hardware address (e.g. MAC Address) of the device's network interface.
 //
 // Must not be longer than 128 bytes.
-func (d *NetworkDeviceDataDie) HardwareAddress() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &networkDeviceDataFields, 2)
+func (d *NetworkDeviceDataDie) HardwareAddress() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &networkDeviceDataFields, 2)
+	return v
 }
 
 // interfaceName specifies the name of the network interface associated with
@@ -6008,8 +6268,10 @@ func (d *NetworkDeviceDataDie) HardwareAddress() diefields.Value[string] {
 // network interface being configured in the pod.
 //
 // Must not be longer than 256 bytes.
-func (d *NetworkDeviceDataDieMut) InterfaceName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &networkDeviceDataFields, 0)
+func (d *NetworkDeviceDataDieMut) InterfaceName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &networkDeviceDataFields, 0)
+	return v
 }
 
 // ips lists the network addresses assigned to the device's network interface.
@@ -6026,8 +6288,10 @@ func (d *NetworkDeviceDataDieMut) IPs() *diefields.StringItemsMut {
 // hardwareAddress represents the hardware address (e.g. MAC Address) of the device's network interface.
 //
 // Must not be longer than 128 bytes.
-func (d *NetworkDeviceDataDieMut) HardwareAddress() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &networkDeviceDataFields, 2)
+func (d *NetworkDeviceDataDieMut) HardwareAddress() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &networkDeviceDataFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6143,8 +6407,10 @@ var nodeAllocatableMappingFields = diefields.Table{Of: (*NodeAllocatableMapping)
 // For driver-specific capacities the driver name can be omitted.
 // As defined for consumedCapacity, the capacity consumption may be recorded
 // there with or without the driver name.
-func (d *NodeAllocatableMappingDie) CapacityKey() diefields.Optional[QualifiedName] {
-	return diefields.OptionalOf[QualifiedName](d, &nodeAllocatableMappingFields, 0)
+func (d *NodeAllocatableMappingDie) CapacityKey() *QualifiedNameOptional {
+	v := new(QualifiedNameOptional)
+	diefields.LocateField(&v.ValueBase, d, &nodeAllocatableMappingFields, 0)
+	return v
 }
 
 // capacityMultiplier is used as a multiplier for the allocated capacity consumed.
@@ -6154,8 +6420,10 @@ func (d *NodeAllocatableMappingDie) CapacityKey() diefields.Optional[QualifiedNa
 // and each "core" provides 2 "cpu"s, the mapping would be:
 // {ResourceName: "cpu", capacityKey: "dra.example.com/cores", capacityMultiplier: "2"}.
 // If a claim consumes 8 "dra.example.com/cores", the CPU footprint is 8 * 2 = 16.
-func (d *NodeAllocatableMappingDie) CapacityMultiplier() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &nodeAllocatableMappingFields, 1)
+func (d *NodeAllocatableMappingDie) CapacityMultiplier() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &nodeAllocatableMappingFields, 1)
+	return v
 }
 
 // deviceMultiplier is used as a multiplier for the allocated device count in the claim.
@@ -6164,8 +6432,10 @@ func (d *NodeAllocatableMappingDie) CapacityMultiplier() diefields.Optional[reso
 // {ResourceName: "cpu", deviceMultiplier: "8"} in its `nodeAllocatableResources`.
 // If 2 devices (CCX) are allocated to the claim, 2 * 8 = 16 CPUs would be considered as allocated.
 // It is only valid when `capacityKey` and `capacityMultiplier` are not set.
-func (d *NodeAllocatableMappingDie) DeviceMultiplier() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &nodeAllocatableMappingFields, 2)
+func (d *NodeAllocatableMappingDie) DeviceMultiplier() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &nodeAllocatableMappingFields, 2)
+	return v
 }
 
 // capacityKey references a capacity name defined as a key in the
@@ -6185,8 +6455,10 @@ func (d *NodeAllocatableMappingDie) DeviceMultiplier() diefields.Optional[resour
 // For driver-specific capacities the driver name can be omitted.
 // As defined for consumedCapacity, the capacity consumption may be recorded
 // there with or without the driver name.
-func (d *NodeAllocatableMappingDieMut) CapacityKey() diefields.OptionalMut[QualifiedName] {
-	return diefields.OptionalMutOf[QualifiedName](d, &nodeAllocatableMappingFields, 0)
+func (d *NodeAllocatableMappingDieMut) CapacityKey() *QualifiedNameOptionalMut {
+	v := new(QualifiedNameOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeAllocatableMappingFields, 0)
+	return v
 }
 
 // capacityMultiplier is used as a multiplier for the allocated capacity consumed.
@@ -6196,8 +6468,10 @@ func (d *NodeAllocatableMappingDieMut) CapacityKey() diefields.OptionalMut[Quali
 // and each "core" provides 2 "cpu"s, the mapping would be:
 // {ResourceName: "cpu", capacityKey: "dra.example.com/cores", capacityMultiplier: "2"}.
 // If a claim consumes 8 "dra.example.com/cores", the CPU footprint is 8 * 2 = 16.
-func (d *NodeAllocatableMappingDieMut) CapacityMultiplier() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &nodeAllocatableMappingFields, 1)
+func (d *NodeAllocatableMappingDieMut) CapacityMultiplier() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeAllocatableMappingFields, 1)
+	return v
 }
 
 // deviceMultiplier is used as a multiplier for the allocated device count in the claim.
@@ -6206,8 +6480,10 @@ func (d *NodeAllocatableMappingDieMut) CapacityMultiplier() diefields.OptionalMu
 // {ResourceName: "cpu", deviceMultiplier: "8"} in its `nodeAllocatableResources`.
 // If 2 devices (CCX) are allocated to the claim, 2 * 8 = 16 CPUs would be considered as allocated.
 // It is only valid when `capacityKey` and `capacityMultiplier` are not set.
-func (d *NodeAllocatableMappingDieMut) DeviceMultiplier() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &nodeAllocatableMappingFields, 2)
+func (d *NodeAllocatableMappingDieMut) DeviceMultiplier() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeAllocatableMappingFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6304,8 +6580,10 @@ var nodeAllocatableOverheadFields = diefields.Table{Of: (*NodeAllocatableOverhea
 
 // perPod is overhead applied once per pod referencing the claim on this node.
 // This is a flat overhead incurred for every pod referencing the claim.
-func (d *NodeAllocatableOverheadDie) PerPod() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &nodeAllocatableOverheadFields, 0)
+func (d *NodeAllocatableOverheadDie) PerPod() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &nodeAllocatableOverheadFields, 0)
+	return v
 }
 
 // perContainer is applied per container reference to the claim.
@@ -6322,14 +6600,18 @@ func (d *NodeAllocatableOverheadDie) PerPod() diefields.Optional[resource.Quanti
 //
 // This allows any single container to use the pod level overhead, while the pod level entry caps
 // the total usage to account for PerPod exactly once.
-func (d *NodeAllocatableOverheadDie) PerContainer() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf[resource.Quantity](d, &nodeAllocatableOverheadFields, 1)
+func (d *NodeAllocatableOverheadDie) PerContainer() *diefields.QuantityOptional {
+	v := new(diefields.QuantityOptional)
+	diefields.LocateField(&v.ValueBase, d, &nodeAllocatableOverheadFields, 1)
+	return v
 }
 
 // perPod is overhead applied once per pod referencing the claim on this node.
 // This is a flat overhead incurred for every pod referencing the claim.
-func (d *NodeAllocatableOverheadDieMut) PerPod() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &nodeAllocatableOverheadFields, 0)
+func (d *NodeAllocatableOverheadDieMut) PerPod() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeAllocatableOverheadFields, 0)
+	return v
 }
 
 // perContainer is applied per container reference to the claim.
@@ -6346,8 +6628,10 @@ func (d *NodeAllocatableOverheadDieMut) PerPod() diefields.OptionalMut[resource.
 //
 // This allows any single container to use the pod level overhead, while the pod level entry caps
 // the total usage to account for PerPod exactly once.
-func (d *NodeAllocatableOverheadDieMut) PerContainer() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf[resource.Quantity](d, &nodeAllocatableOverheadFields, 1)
+func (d *NodeAllocatableOverheadDieMut) PerContainer() *diefields.QuantityOptionalMut {
+	v := new(diefields.QuantityOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &nodeAllocatableOverheadFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6583,8 +6867,10 @@ var opaqueDeviceConfigurationFields = diefields.Table{Of: (*OpaqueDeviceConfigur
 //
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
-func (d *OpaqueDeviceConfigurationDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &opaqueDeviceConfigurationFields, 0)
+func (d *OpaqueDeviceConfigurationDie) Driver() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &opaqueDeviceConfigurationFields, 0)
+	return v
 }
 
 // parameters can contain arbitrary data. It is the responsibility of
@@ -6593,8 +6879,10 @@ func (d *OpaqueDeviceConfigurationDie) Driver() diefields.Value[string] {
 // Kubernetes types), with conversion between different versions.
 //
 // The length of the raw data must be smaller or equal to 10 Ki.
-func (d *OpaqueDeviceConfigurationDie) Parameters() diefields.Value[runtime.RawExtension] {
-	return diefields.ValueOf[runtime.RawExtension](d, &opaqueDeviceConfigurationFields, 1)
+func (d *OpaqueDeviceConfigurationDie) Parameters() *diefields.RawExtensionValue {
+	v := new(diefields.RawExtensionValue)
+	diefields.LocateField(&v.ValueBase, d, &opaqueDeviceConfigurationFields, 1)
+	return v
 }
 
 // driver is used to determine which kubelet plugin needs
@@ -6605,8 +6893,10 @@ func (d *OpaqueDeviceConfigurationDie) Parameters() diefields.Value[runtime.RawE
 //
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
-func (d *OpaqueDeviceConfigurationDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &opaqueDeviceConfigurationFields, 0)
+func (d *OpaqueDeviceConfigurationDieMut) Driver() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &opaqueDeviceConfigurationFields, 0)
+	return v
 }
 
 // parameters can contain arbitrary data. It is the responsibility of
@@ -6615,8 +6905,10 @@ func (d *OpaqueDeviceConfigurationDieMut) Driver() diefields.ValueMut[string] {
 // Kubernetes types), with conversion between different versions.
 //
 // The length of the raw data must be smaller or equal to 10 Ki.
-func (d *OpaqueDeviceConfigurationDieMut) Parameters() diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ValueMutOf[runtime.RawExtension](d, &opaqueDeviceConfigurationFields, 1)
+func (d *OpaqueDeviceConfigurationDieMut) Parameters() *diefields.RawExtensionValueMut {
+	v := new(diefields.RawExtensionValueMut)
+	diefields.LocateField(&v.ValueBase, d, &opaqueDeviceConfigurationFields, 1)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -6849,16 +7141,20 @@ var resourceClaimFields = diefields.Table{Of: (*ResourceClaim)(nil), Annotated: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ResourceClaimDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceClaimFields, 0)
+func (d *ResourceClaimDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ResourceClaimDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceClaimFields, 1)
+func (d *ResourceClaimDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -6882,16 +7178,20 @@ func (d *ResourceClaimDie) Status() *ResourceClaimStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ResourceClaimDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceClaimFields, 0)
+func (d *ResourceClaimDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ResourceClaimDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceClaimFields, 1)
+func (d *ResourceClaimDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -7009,45 +7309,61 @@ var resourceClaimConsumerReferenceFields = diefields.Table{Of: (*ResourceClaimCo
 // apiGroup is the group for the resource being referenced. It is
 // empty for the core API. This matches the group in the APIVersion
 // that is used when creating the resources.
-func (d *ResourceClaimConsumerReferenceDie) APIGroup() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceClaimConsumerReferenceFields, 0)
+func (d *ResourceClaimConsumerReferenceDie) APIGroup() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimConsumerReferenceFields, 0)
+	return v
 }
 
 // resource is the type of resource being referenced, for example "pods".
-func (d *ResourceClaimConsumerReferenceDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceClaimConsumerReferenceFields, 1)
+func (d *ResourceClaimConsumerReferenceDie) Resource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimConsumerReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced.
-func (d *ResourceClaimConsumerReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceClaimConsumerReferenceFields, 2)
+func (d *ResourceClaimConsumerReferenceDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimConsumerReferenceFields, 2)
+	return v
 }
 
 // uid identifies exactly one incarnation of the resource.
-func (d *ResourceClaimConsumerReferenceDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf[types.UID](d, &resourceClaimConsumerReferenceFields, 3)
+func (d *ResourceClaimConsumerReferenceDie) UID() *diefields.UIDValue {
+	v := new(diefields.UIDValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimConsumerReferenceFields, 3)
+	return v
 }
 
 // apiGroup is the group for the resource being referenced. It is
 // empty for the core API. This matches the group in the APIVersion
 // that is used when creating the resources.
-func (d *ResourceClaimConsumerReferenceDieMut) APIGroup() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceClaimConsumerReferenceFields, 0)
+func (d *ResourceClaimConsumerReferenceDieMut) APIGroup() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimConsumerReferenceFields, 0)
+	return v
 }
 
 // resource is the type of resource being referenced, for example "pods".
-func (d *ResourceClaimConsumerReferenceDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceClaimConsumerReferenceFields, 1)
+func (d *ResourceClaimConsumerReferenceDieMut) Resource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimConsumerReferenceFields, 1)
+	return v
 }
 
 // name is the name of resource being referenced.
-func (d *ResourceClaimConsumerReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceClaimConsumerReferenceFields, 2)
+func (d *ResourceClaimConsumerReferenceDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimConsumerReferenceFields, 2)
+	return v
 }
 
 // uid identifies exactly one incarnation of the resource.
-func (d *ResourceClaimConsumerReferenceDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf[types.UID](d, &resourceClaimConsumerReferenceFields, 3)
+func (d *ResourceClaimConsumerReferenceDieMut) UID() *diefields.UIDValueMut {
+	v := new(diefields.UIDValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimConsumerReferenceFields, 3)
+	return v
 }
 
 // ResourceClaimList is a collection of claims.
@@ -7584,16 +7900,20 @@ var resourceClaimTemplateFields = diefields.Table{Of: (*ResourceClaimTemplate)(n
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ResourceClaimTemplateDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceClaimTemplateFields, 0)
+func (d *ResourceClaimTemplateDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimTemplateFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ResourceClaimTemplateDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceClaimTemplateFields, 1)
+func (d *ResourceClaimTemplateDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimTemplateFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -7615,16 +7935,20 @@ func (d *ResourceClaimTemplateDie) Spec() *ResourceClaimTemplateSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ResourceClaimTemplateDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceClaimTemplateFields, 0)
+func (d *ResourceClaimTemplateDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimTemplateFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ResourceClaimTemplateDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceClaimTemplateFields, 1)
+func (d *ResourceClaimTemplateDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceClaimTemplateFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -7871,8 +8195,10 @@ var resourcePoolFields = diefields.Table{Of: (*ResourcePool)(nil), Annotated: &a
 //
 // It must not be longer than 253 characters and must consist of one or more DNS sub-domains
 // separated by slashes. This field is immutable.
-func (d *ResourcePoolDie) Name() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourcePoolFields, 0)
+func (d *ResourcePoolDie) Name() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolFields, 0)
+	return v
 }
 
 // generation tracks the change in a pool over time. Whenever a driver
@@ -7887,8 +8213,10 @@ func (d *ResourcePoolDie) Name() diefields.Value[string] {
 // Combined with ResourceSliceCount, this mechanism enables consumers to
 // detect pools which are comprised of multiple ResourceSlices and are
 // in an incomplete state.
-func (d *ResourcePoolDie) Generation() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &resourcePoolFields, 1)
+func (d *ResourcePoolDie) Generation() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolFields, 1)
+	return v
 }
 
 // resourceSliceCount is the total number of ResourceSlices in the pool at this
@@ -7896,8 +8224,10 @@ func (d *ResourcePoolDie) Generation() diefields.Value[int64] {
 //
 // Consumers can use this to check whether they have seen all ResourceSlices
 // belonging to the same pool.
-func (d *ResourcePoolDie) ResourceSliceCount() diefields.Value[int64] {
-	return diefields.ValueOf[int64](d, &resourcePoolFields, 2)
+func (d *ResourcePoolDie) ResourceSliceCount() *diefields.Int64Value {
+	v := new(diefields.Int64Value)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolFields, 2)
+	return v
 }
 
 // name is used to identify the pool. For node-local devices, this
@@ -7907,8 +8237,10 @@ func (d *ResourcePoolDie) ResourceSliceCount() diefields.Value[int64] {
 //
 // It must not be longer than 253 characters and must consist of one or more DNS sub-domains
 // separated by slashes. This field is immutable.
-func (d *ResourcePoolDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourcePoolFields, 0)
+func (d *ResourcePoolDieMut) Name() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolFields, 0)
+	return v
 }
 
 // generation tracks the change in a pool over time. Whenever a driver
@@ -7923,8 +8255,10 @@ func (d *ResourcePoolDieMut) Name() diefields.ValueMut[string] {
 // Combined with ResourceSliceCount, this mechanism enables consumers to
 // detect pools which are comprised of multiple ResourceSlices and are
 // in an incomplete state.
-func (d *ResourcePoolDieMut) Generation() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &resourcePoolFields, 1)
+func (d *ResourcePoolDieMut) Generation() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolFields, 1)
+	return v
 }
 
 // resourceSliceCount is the total number of ResourceSlices in the pool at this
@@ -7932,8 +8266,10 @@ func (d *ResourcePoolDieMut) Generation() diefields.ValueMut[int64] {
 //
 // Consumers can use this to check whether they have seen all ResourceSlices
 // belonging to the same pool.
-func (d *ResourcePoolDieMut) ResourceSliceCount() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf[int64](d, &resourcePoolFields, 2)
+func (d *ResourcePoolDieMut) ResourceSliceCount() *diefields.Int64ValueMut {
+	v := new(diefields.Int64ValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourcePoolFields, 2)
+	return v
 }
 
 // +kubebuilder:object:generate=false
@@ -8181,16 +8517,20 @@ var resourceSliceFields = diefields.Table{Of: (*ResourceSlice)(nil), Annotated: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ResourceSliceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceSliceFields, 0)
+func (d *ResourceSliceDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ResourceSliceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceSliceFields, 1)
+func (d *ResourceSliceDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -8210,16 +8550,20 @@ func (d *ResourceSliceDie) Spec() *ResourceSliceSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ResourceSliceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceSliceFields, 0)
+func (d *ResourceSliceDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ResourceSliceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceSliceFields, 1)
+func (d *ResourceSliceDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceFields, 1)
+	return v
 }
 
 // metadata is the standard object metadata.
@@ -8353,8 +8697,10 @@ var resourceSliceSpecFields = diefields.Table{Of: (*ResourceSliceSpec)(nil), Ann
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
 // This field is immutable.
-func (d *ResourceSliceSpecDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceSliceSpecFields, 0)
+func (d *ResourceSliceSpecDie) Driver() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceSpecFields, 0)
+	return v
 }
 
 // pool describes the pool that this ResourceSlice belongs to.
@@ -8373,8 +8719,10 @@ func (d *ResourceSliceSpecDie) Pool() *ResourcePoolDie {
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 // This field is immutable.
-func (d *ResourceSliceSpecDie) NodeName() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &resourceSliceSpecFields, 2)
+func (d *ResourceSliceSpecDie) NodeName() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceSpecFields, 2)
+	return v
 }
 
 // nodeSelector defines which nodes have access to the resources in the pool,
@@ -8390,8 +8738,10 @@ func (d *ResourceSliceSpecDie) NodeSelector() *diecorev1.NodeSelectorDie {
 // allNodes indicates that all nodes have access to the resources in the pool.
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
-func (d *ResourceSliceSpecDie) AllNodes() diefields.Value[bool] {
-	return diefields.ValueOf[bool](d, &resourceSliceSpecFields, 4)
+func (d *ResourceSliceSpecDie) AllNodes() *diefields.BoolValue {
+	v := new(diefields.BoolValue)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceSpecFields, 4)
+	return v
 }
 
 // devices lists some or all of the devices in this pool.
@@ -8409,8 +8759,10 @@ func (d *ResourceSliceSpecDie) Devices() *DeviceItems {
 // must specify this individually.
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
-func (d *ResourceSliceSpecDie) PerDeviceNodeSelection() diefields.Optional[bool] {
-	return diefields.OptionalOf[bool](d, &resourceSliceSpecFields, 6)
+func (d *ResourceSliceSpecDie) PerDeviceNodeSelection() *diefields.BoolOptional {
+	v := new(diefields.BoolOptional)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceSpecFields, 6)
+	return v
 }
 
 // sharedCounters defines a list of counter sets, each of which
@@ -8432,8 +8784,10 @@ func (d *ResourceSliceSpecDie) SharedCounters() *CounterSetItems {
 //
 // When set, every partitionable device in the slice must carry the attribute
 // and devices sharing a value must share the same ConsumesCounters cost.
-func (d *ResourceSliceSpecDie) PartitionTypeAttribute() diefields.Optional[FullyQualifiedName] {
-	return diefields.OptionalOf[FullyQualifiedName](d, &resourceSliceSpecFields, 8)
+func (d *ResourceSliceSpecDie) PartitionTypeAttribute() *FullyQualifiedNameOptional {
+	v := new(FullyQualifiedNameOptional)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceSpecFields, 8)
+	return v
 }
 
 // skipNodeOperations lists node-local resource operations (gRPC calls)
@@ -8460,8 +8814,10 @@ func (d *ResourceSliceSpecDie) SkipNodeOperations() *SkipNodeOperationItems {
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
 // This field is immutable.
-func (d *ResourceSliceSpecDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceSliceSpecFields, 0)
+func (d *ResourceSliceSpecDieMut) Driver() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceSpecFields, 0)
+	return v
 }
 
 // pool describes the pool that this ResourceSlice belongs to.
@@ -8480,8 +8836,10 @@ func (d *ResourceSliceSpecDieMut) Pool() *ResourcePoolDieMut {
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 // This field is immutable.
-func (d *ResourceSliceSpecDieMut) NodeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &resourceSliceSpecFields, 2)
+func (d *ResourceSliceSpecDieMut) NodeName() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceSpecFields, 2)
+	return v
 }
 
 // nodeSelector defines which nodes have access to the resources in the pool,
@@ -8497,8 +8855,10 @@ func (d *ResourceSliceSpecDieMut) NodeSelector() *diecorev1.NodeSelectorDieMut {
 // allNodes indicates that all nodes have access to the resources in the pool.
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
-func (d *ResourceSliceSpecDieMut) AllNodes() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf[bool](d, &resourceSliceSpecFields, 4)
+func (d *ResourceSliceSpecDieMut) AllNodes() *diefields.BoolValueMut {
+	v := new(diefields.BoolValueMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceSpecFields, 4)
+	return v
 }
 
 // devices lists some or all of the devices in this pool.
@@ -8516,8 +8876,10 @@ func (d *ResourceSliceSpecDieMut) Devices() *DeviceItemsMut {
 // must specify this individually.
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
-func (d *ResourceSliceSpecDieMut) PerDeviceNodeSelection() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf[bool](d, &resourceSliceSpecFields, 6)
+func (d *ResourceSliceSpecDieMut) PerDeviceNodeSelection() *diefields.BoolOptionalMut {
+	v := new(diefields.BoolOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceSpecFields, 6)
+	return v
 }
 
 // sharedCounters defines a list of counter sets, each of which
@@ -8539,8 +8901,10 @@ func (d *ResourceSliceSpecDieMut) SharedCounters() *CounterSetItemsMut {
 //
 // When set, every partitionable device in the slice must carry the attribute
 // and devices sharing a value must share the same ConsumesCounters cost.
-func (d *ResourceSliceSpecDieMut) PartitionTypeAttribute() diefields.OptionalMut[FullyQualifiedName] {
-	return diefields.OptionalMutOf[FullyQualifiedName](d, &resourceSliceSpecFields, 8)
+func (d *ResourceSliceSpecDieMut) PartitionTypeAttribute() *FullyQualifiedNameOptionalMut {
+	v := new(FullyQualifiedNameOptionalMut)
+	diefields.LocateField(&v.ValueBase, d, &resourceSliceSpecFields, 8)
+	return v
 }
 
 // skipNodeOperations lists node-local resource operations (gRPC calls)
@@ -8778,13 +9142,13 @@ func (l *BoolItems) Get() []bool { return diefields.ListValue(&l.ListBase).([]bo
 func (l *BoolItems) Lookup() ([]bool, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *BoolItems) At(i int) diefields.Value[bool] {
-	return diefields.ElemValueAt[bool](&l.ListBase, i)
+func (l *BoolItems) At(i int) *diefields.BoolValue {
+	return &diefields.BoolValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *BoolItems) All() iter.Seq2[int, diefields.Value[bool]] {
-	return func(yield func(int, diefields.Value[bool]) bool) {
+func (l *BoolItems) All() iter.Seq2[int, *diefields.BoolValue] {
+	return func(yield func(int, *diefields.BoolValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -8810,13 +9174,13 @@ func (l *BoolItemsMut) Get() []bool { return diefields.ListValue(&l.ListBase).([
 func (l *BoolItemsMut) Lookup() ([]bool, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *BoolItemsMut) At(i int) diefields.ValueMut[bool] {
-	return diefields.ElemValueMutAt[bool](&l.ListBase, i)
+func (l *BoolItemsMut) At(i int) *diefields.BoolValueMut {
+	return &diefields.BoolValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *BoolItemsMut) All() iter.Seq2[int, diefields.ValueMut[bool]] {
-	return func(yield func(int, diefields.ValueMut[bool]) bool) {
+func (l *BoolItemsMut) All() iter.Seq2[int, *diefields.BoolValueMut] {
+	return func(yield func(int, *diefields.BoolValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -10456,13 +10820,13 @@ func (l *Int64Items) Get() []int64 { return diefields.ListValue(&l.ListBase).([]
 func (l *Int64Items) Lookup() ([]int64, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *Int64Items) At(i int) diefields.Value[int64] {
-	return diefields.ElemValueAt[int64](&l.ListBase, i)
+func (l *Int64Items) At(i int) *diefields.Int64Value {
+	return &diefields.Int64Value{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *Int64Items) All() iter.Seq2[int, diefields.Value[int64]] {
-	return func(yield func(int, diefields.Value[int64]) bool) {
+func (l *Int64Items) All() iter.Seq2[int, *diefields.Int64Value] {
+	return func(yield func(int, *diefields.Int64Value) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -10488,13 +10852,13 @@ func (l *Int64ItemsMut) Get() []int64 { return diefields.ListValue(&l.ListBase).
 func (l *Int64ItemsMut) Lookup() ([]int64, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *Int64ItemsMut) At(i int) diefields.ValueMut[int64] {
-	return diefields.ElemValueMutAt[int64](&l.ListBase, i)
+func (l *Int64ItemsMut) At(i int) *diefields.Int64ValueMut {
+	return &diefields.Int64ValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *Int64ItemsMut) All() iter.Seq2[int, diefields.ValueMut[int64]] {
-	return func(yield func(int, diefields.ValueMut[int64]) bool) {
+func (l *Int64ItemsMut) All() iter.Seq2[int, *diefields.Int64ValueMut] {
+	return func(yield func(int, *diefields.Int64ValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -10549,13 +10913,13 @@ func (l *QuantityItems) Get() []resource.Quantity {
 func (l *QuantityItems) Lookup() ([]resource.Quantity, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *QuantityItems) At(i int) diefields.Value[resource.Quantity] {
-	return diefields.ElemValueAt[resource.Quantity](&l.ListBase, i)
+func (l *QuantityItems) At(i int) *diefields.QuantityValue {
+	return &diefields.QuantityValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *QuantityItems) All() iter.Seq2[int, diefields.Value[resource.Quantity]] {
-	return func(yield func(int, diefields.Value[resource.Quantity]) bool) {
+func (l *QuantityItems) All() iter.Seq2[int, *diefields.QuantityValue] {
+	return func(yield func(int, *diefields.QuantityValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -10583,13 +10947,13 @@ func (l *QuantityItemsMut) Get() []resource.Quantity {
 func (l *QuantityItemsMut) Lookup() ([]resource.Quantity, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *QuantityItemsMut) At(i int) diefields.ValueMut[resource.Quantity] {
-	return diefields.ElemValueMutAt[resource.Quantity](&l.ListBase, i)
+func (l *QuantityItemsMut) At(i int) *diefields.QuantityValueMut {
+	return &diefields.QuantityValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *QuantityItemsMut) All() iter.Seq2[int, diefields.ValueMut[resource.Quantity]] {
-	return func(yield func(int, diefields.ValueMut[resource.Quantity]) bool) {
+func (l *QuantityItemsMut) All() iter.Seq2[int, *diefields.QuantityValueMut] {
+	return func(yield func(int, *diefields.QuantityValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -10783,13 +11147,13 @@ func (l *SkipNodeOperationItems) Get() []SkipNodeOperation {
 func (l *SkipNodeOperationItems) Lookup() ([]SkipNodeOperation, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *SkipNodeOperationItems) At(i int) diefields.Value[SkipNodeOperation] {
-	return diefields.ElemValueAt[SkipNodeOperation](&l.ListBase, i)
+func (l *SkipNodeOperationItems) At(i int) *SkipNodeOperationValue {
+	return &SkipNodeOperationValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *SkipNodeOperationItems) All() iter.Seq2[int, diefields.Value[SkipNodeOperation]] {
-	return func(yield func(int, diefields.Value[SkipNodeOperation]) bool) {
+func (l *SkipNodeOperationItems) All() iter.Seq2[int, *SkipNodeOperationValue] {
+	return func(yield func(int, *SkipNodeOperationValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -10817,13 +11181,13 @@ func (l *SkipNodeOperationItemsMut) Get() []SkipNodeOperation {
 func (l *SkipNodeOperationItemsMut) Lookup() ([]SkipNodeOperation, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *SkipNodeOperationItemsMut) At(i int) diefields.ValueMut[SkipNodeOperation] {
-	return diefields.ElemValueMutAt[SkipNodeOperation](&l.ListBase, i)
+func (l *SkipNodeOperationItemsMut) At(i int) *SkipNodeOperationValueMut {
+	return &SkipNodeOperationValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
 }
 
 // All returns the index and handle of each element, in order.
-func (l *SkipNodeOperationItemsMut) All() iter.Seq2[int, diefields.ValueMut[SkipNodeOperation]] {
-	return func(yield func(int, diefields.ValueMut[SkipNodeOperation]) bool) {
+func (l *SkipNodeOperationItemsMut) All() iter.Seq2[int, *SkipNodeOperationValueMut] {
+	return func(yield func(int, *SkipNodeOperationValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -10861,6 +11225,770 @@ func (l *SkipNodeOperationItemsMut) AppendValue(items ...SkipNodeOperation) {
 // absent, as intent.
 func (l *SkipNodeOperationItemsMut) Replace(src diebase.LocatedAs[[]SkipNodeOperation]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AllocationConfigSourceValue is the handle of a leaf of type AllocationConfigSource of an immutable die: see
+// [diefields.Value].
+type AllocationConfigSourceValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AllocationConfigSourceValue) DieValue(*AllocationConfigSource) {}
+
+// Get returns a copy of the current value.
+func (v *AllocationConfigSourceValue) Get() AllocationConfigSource {
+	return diefields.ReadValue(&v.ValueBase).(AllocationConfigSource)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AllocationConfigSourceValue) Lookup() (AllocationConfigSource, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AllocationConfigSourceValueMut is the handle of a leaf of type AllocationConfigSource of a mutable die: see
+// [diefields.ValueMut].
+type AllocationConfigSourceValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*AllocationConfigSourceValueMut) DieValue(*AllocationConfigSource) {}
+
+// Get returns a copy of the current value.
+func (v *AllocationConfigSourceValueMut) Get() AllocationConfigSource {
+	return diefields.ReadValue(&v.ValueBase).(AllocationConfigSource)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *AllocationConfigSourceValueMut) Lookup() (AllocationConfigSource, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *AllocationConfigSourceValueMut) DieReadOnly() *AllocationConfigSourceValue {
+	return &AllocationConfigSourceValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *AllocationConfigSourceValueMut) Set(x AllocationConfigSource) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *AllocationConfigSourceValueMut) Replace(src diebase.LocatedAs[AllocationConfigSource]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterMapValue is the handle of a leaf of type map[string]Counter of an immutable die: see
+// [diefields.Value].
+type CounterMapValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CounterMapValue) DieValue(*map[string]Counter) {}
+
+// Get returns a copy of the current value.
+func (v *CounterMapValue) Get() map[string]Counter {
+	return diefields.ReadValue(&v.ValueBase).(map[string]Counter)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CounterMapValue) Lookup() (map[string]Counter, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterMapValueMut is the handle of a leaf of type map[string]Counter of a mutable die: see
+// [diefields.ValueMut].
+type CounterMapValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CounterMapValueMut) DieValue(*map[string]Counter) {}
+
+// Get returns a copy of the current value.
+func (v *CounterMapValueMut) Get() map[string]Counter {
+	return diefields.ReadValue(&v.ValueBase).(map[string]Counter)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CounterMapValueMut) Lookup() (map[string]Counter, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *CounterMapValueMut) DieReadOnly() *CounterMapValue {
+	return &CounterMapValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *CounterMapValueMut) Set(x map[string]Counter) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *CounterMapValueMut) Replace(src diebase.LocatedAs[map[string]Counter]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterRequirementMapValue is the handle of a leaf of type map[string]CounterRequirement of an immutable die: see
+// [diefields.Value].
+type CounterRequirementMapValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CounterRequirementMapValue) DieValue(*map[string]CounterRequirement) {}
+
+// Get returns a copy of the current value.
+func (v *CounterRequirementMapValue) Get() map[string]CounterRequirement {
+	return diefields.ReadValue(&v.ValueBase).(map[string]CounterRequirement)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CounterRequirementMapValue) Lookup() (map[string]CounterRequirement, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterRequirementMapValueMut is the handle of a leaf of type map[string]CounterRequirement of a mutable die: see
+// [diefields.ValueMut].
+type CounterRequirementMapValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*CounterRequirementMapValueMut) DieValue(*map[string]CounterRequirement) {}
+
+// Get returns a copy of the current value.
+func (v *CounterRequirementMapValueMut) Get() map[string]CounterRequirement {
+	return diefields.ReadValue(&v.ValueBase).(map[string]CounterRequirement)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *CounterRequirementMapValueMut) Lookup() (map[string]CounterRequirement, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *CounterRequirementMapValueMut) DieReadOnly() *CounterRequirementMapValue {
+	return &CounterRequirementMapValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *CounterRequirementMapValueMut) Set(x map[string]CounterRequirement) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *CounterRequirementMapValueMut) Replace(src diebase.LocatedAs[map[string]CounterRequirement]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceAllocationModeValue is the handle of a leaf of type DeviceAllocationMode of an immutable die: see
+// [diefields.Value].
+type DeviceAllocationModeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceAllocationModeValue) DieValue(*DeviceAllocationMode) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceAllocationModeValue) Get() DeviceAllocationMode {
+	return diefields.ReadValue(&v.ValueBase).(DeviceAllocationMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceAllocationModeValue) Lookup() (DeviceAllocationMode, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceAllocationModeValueMut is the handle of a leaf of type DeviceAllocationMode of a mutable die: see
+// [diefields.ValueMut].
+type DeviceAllocationModeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceAllocationModeValueMut) DieValue(*DeviceAllocationMode) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceAllocationModeValueMut) Get() DeviceAllocationMode {
+	return diefields.ReadValue(&v.ValueBase).(DeviceAllocationMode)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceAllocationModeValueMut) Lookup() (DeviceAllocationMode, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DeviceAllocationModeValueMut) DieReadOnly() *DeviceAllocationModeValue {
+	return &DeviceAllocationModeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DeviceAllocationModeValueMut) Set(x DeviceAllocationMode) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DeviceAllocationModeValueMut) Replace(src diebase.LocatedAs[DeviceAllocationMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceAttributeMapValue is the handle of a leaf of type map[QualifiedName]DeviceAttribute of an immutable die: see
+// [diefields.Value].
+type DeviceAttributeMapValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceAttributeMapValue) DieValue(*map[QualifiedName]DeviceAttribute) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceAttributeMapValue) Get() map[QualifiedName]DeviceAttribute {
+	return diefields.ReadValue(&v.ValueBase).(map[QualifiedName]DeviceAttribute)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceAttributeMapValue) Lookup() (map[QualifiedName]DeviceAttribute, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceAttributeMapValueMut is the handle of a leaf of type map[QualifiedName]DeviceAttribute of a mutable die: see
+// [diefields.ValueMut].
+type DeviceAttributeMapValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceAttributeMapValueMut) DieValue(*map[QualifiedName]DeviceAttribute) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceAttributeMapValueMut) Get() map[QualifiedName]DeviceAttribute {
+	return diefields.ReadValue(&v.ValueBase).(map[QualifiedName]DeviceAttribute)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceAttributeMapValueMut) Lookup() (map[QualifiedName]DeviceAttribute, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DeviceAttributeMapValueMut) DieReadOnly() *DeviceAttributeMapValue {
+	return &DeviceAttributeMapValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DeviceAttributeMapValueMut) Set(x map[QualifiedName]DeviceAttribute) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DeviceAttributeMapValueMut) Replace(src diebase.LocatedAs[map[QualifiedName]DeviceAttribute]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceCapacityMapValue is the handle of a leaf of type map[QualifiedName]DeviceCapacity of an immutable die: see
+// [diefields.Value].
+type DeviceCapacityMapValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceCapacityMapValue) DieValue(*map[QualifiedName]DeviceCapacity) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceCapacityMapValue) Get() map[QualifiedName]DeviceCapacity {
+	return diefields.ReadValue(&v.ValueBase).(map[QualifiedName]DeviceCapacity)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceCapacityMapValue) Lookup() (map[QualifiedName]DeviceCapacity, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceCapacityMapValueMut is the handle of a leaf of type map[QualifiedName]DeviceCapacity of a mutable die: see
+// [diefields.ValueMut].
+type DeviceCapacityMapValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceCapacityMapValueMut) DieValue(*map[QualifiedName]DeviceCapacity) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceCapacityMapValueMut) Get() map[QualifiedName]DeviceCapacity {
+	return diefields.ReadValue(&v.ValueBase).(map[QualifiedName]DeviceCapacity)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceCapacityMapValueMut) Lookup() (map[QualifiedName]DeviceCapacity, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DeviceCapacityMapValueMut) DieReadOnly() *DeviceCapacityMapValue {
+	return &DeviceCapacityMapValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DeviceCapacityMapValueMut) Set(x map[QualifiedName]DeviceCapacity) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DeviceCapacityMapValueMut) Replace(src diebase.LocatedAs[map[QualifiedName]DeviceCapacity]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceTaintEffectValue is the handle of a leaf of type DeviceTaintEffect of an immutable die: see
+// [diefields.Value].
+type DeviceTaintEffectValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceTaintEffectValue) DieValue(*DeviceTaintEffect) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceTaintEffectValue) Get() DeviceTaintEffect {
+	return diefields.ReadValue(&v.ValueBase).(DeviceTaintEffect)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceTaintEffectValue) Lookup() (DeviceTaintEffect, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceTaintEffectValueMut is the handle of a leaf of type DeviceTaintEffect of a mutable die: see
+// [diefields.ValueMut].
+type DeviceTaintEffectValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceTaintEffectValueMut) DieValue(*DeviceTaintEffect) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceTaintEffectValueMut) Get() DeviceTaintEffect {
+	return diefields.ReadValue(&v.ValueBase).(DeviceTaintEffect)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceTaintEffectValueMut) Lookup() (DeviceTaintEffect, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DeviceTaintEffectValueMut) DieReadOnly() *DeviceTaintEffectValue {
+	return &DeviceTaintEffectValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DeviceTaintEffectValueMut) Set(x DeviceTaintEffect) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DeviceTaintEffectValueMut) Replace(src diebase.LocatedAs[DeviceTaintEffect]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceTolerationOperatorValue is the handle of a leaf of type DeviceTolerationOperator of an immutable die: see
+// [diefields.Value].
+type DeviceTolerationOperatorValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceTolerationOperatorValue) DieValue(*DeviceTolerationOperator) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceTolerationOperatorValue) Get() DeviceTolerationOperator {
+	return diefields.ReadValue(&v.ValueBase).(DeviceTolerationOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceTolerationOperatorValue) Lookup() (DeviceTolerationOperator, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceTolerationOperatorValueMut is the handle of a leaf of type DeviceTolerationOperator of a mutable die: see
+// [diefields.ValueMut].
+type DeviceTolerationOperatorValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DeviceTolerationOperatorValueMut) DieValue(*DeviceTolerationOperator) {}
+
+// Get returns a copy of the current value.
+func (v *DeviceTolerationOperatorValueMut) Get() DeviceTolerationOperator {
+	return diefields.ReadValue(&v.ValueBase).(DeviceTolerationOperator)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DeviceTolerationOperatorValueMut) Lookup() (DeviceTolerationOperator, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DeviceTolerationOperatorValueMut) DieReadOnly() *DeviceTolerationOperatorValue {
+	return &DeviceTolerationOperatorValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DeviceTolerationOperatorValueMut) Set(x DeviceTolerationOperator) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DeviceTolerationOperatorValueMut) Replace(src diebase.LocatedAs[DeviceTolerationOperator]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FullyQualifiedNameOptional is the handle of a pointer leaf of type FullyQualifiedName of an immutable die: see
+// [diefields.Optional].
+type FullyQualifiedNameOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FullyQualifiedNameOptional) DieValue(**FullyQualifiedName) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *FullyQualifiedNameOptional) Get() (x FullyQualifiedName) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *FullyQualifiedNameOptional) Ptr() *FullyQualifiedName {
+	return diefields.ReadValue(&v.ValueBase).(*FullyQualifiedName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FullyQualifiedNameOptional) Lookup() (FullyQualifiedName, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FullyQualifiedNameOptionalMut is the handle of a pointer leaf of type FullyQualifiedName of a mutable die: see
+// [diefields.OptionalMut].
+type FullyQualifiedNameOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FullyQualifiedNameOptionalMut) DieValue(**FullyQualifiedName) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *FullyQualifiedNameOptionalMut) Get() (x FullyQualifiedName) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *FullyQualifiedNameOptionalMut) Ptr() *FullyQualifiedName {
+	return diefields.ReadValue(&v.ValueBase).(*FullyQualifiedName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FullyQualifiedNameOptionalMut) Lookup() (FullyQualifiedName, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FullyQualifiedNameOptionalMut) DieReadOnly() *FullyQualifiedNameOptional {
+	return &FullyQualifiedNameOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FullyQualifiedNameOptionalMut) Set(x FullyQualifiedName) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FullyQualifiedNameOptionalMut) Replace(src diebase.LocatedAs[*FullyQualifiedName]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FullyQualifiedNameValue is the handle of a leaf of type FullyQualifiedName of an immutable die: see
+// [diefields.Value].
+type FullyQualifiedNameValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FullyQualifiedNameValue) DieValue(*FullyQualifiedName) {}
+
+// Get returns a copy of the current value.
+func (v *FullyQualifiedNameValue) Get() FullyQualifiedName {
+	return diefields.ReadValue(&v.ValueBase).(FullyQualifiedName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FullyQualifiedNameValue) Lookup() (FullyQualifiedName, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FullyQualifiedNameValueMut is the handle of a leaf of type FullyQualifiedName of a mutable die: see
+// [diefields.ValueMut].
+type FullyQualifiedNameValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*FullyQualifiedNameValueMut) DieValue(*FullyQualifiedName) {}
+
+// Get returns a copy of the current value.
+func (v *FullyQualifiedNameValueMut) Get() FullyQualifiedName {
+	return diefields.ReadValue(&v.ValueBase).(FullyQualifiedName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *FullyQualifiedNameValueMut) Lookup() (FullyQualifiedName, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *FullyQualifiedNameValueMut) DieReadOnly() *FullyQualifiedNameValue {
+	return &FullyQualifiedNameValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *FullyQualifiedNameValueMut) Set(x FullyQualifiedName) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *FullyQualifiedNameValueMut) Replace(src diebase.LocatedAs[FullyQualifiedName]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeAllocatableResourceMapValue is the handle of a leaf of type map[diecorev1.ResourceName]NodeAllocatableResource of an immutable die: see
+// [diefields.Value].
+type NodeAllocatableResourceMapValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeAllocatableResourceMapValue) DieValue(*map[diecorev1.ResourceName]NodeAllocatableResource) {
+}
+
+// Get returns a copy of the current value.
+func (v *NodeAllocatableResourceMapValue) Get() map[diecorev1.ResourceName]NodeAllocatableResource {
+	return diefields.ReadValue(&v.ValueBase).(map[diecorev1.ResourceName]NodeAllocatableResource)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeAllocatableResourceMapValue) Lookup() (map[diecorev1.ResourceName]NodeAllocatableResource, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NodeAllocatableResourceMapValueMut is the handle of a leaf of type map[diecorev1.ResourceName]NodeAllocatableResource of a mutable die: see
+// [diefields.ValueMut].
+type NodeAllocatableResourceMapValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*NodeAllocatableResourceMapValueMut) DieValue(*map[diecorev1.ResourceName]NodeAllocatableResource) {
+}
+
+// Get returns a copy of the current value.
+func (v *NodeAllocatableResourceMapValueMut) Get() map[diecorev1.ResourceName]NodeAllocatableResource {
+	return diefields.ReadValue(&v.ValueBase).(map[diecorev1.ResourceName]NodeAllocatableResource)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *NodeAllocatableResourceMapValueMut) Lookup() (map[diecorev1.ResourceName]NodeAllocatableResource, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *NodeAllocatableResourceMapValueMut) DieReadOnly() *NodeAllocatableResourceMapValue {
+	return &NodeAllocatableResourceMapValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *NodeAllocatableResourceMapValueMut) Set(x map[diecorev1.ResourceName]NodeAllocatableResource) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *NodeAllocatableResourceMapValueMut) Replace(src diebase.LocatedAs[map[diecorev1.ResourceName]NodeAllocatableResource]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QualifiedNameOptional is the handle of a pointer leaf of type QualifiedName of an immutable die: see
+// [diefields.Optional].
+type QualifiedNameOptional struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*QualifiedNameOptional) DieValue(**QualifiedName) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *QualifiedNameOptional) Get() (x QualifiedName) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *QualifiedNameOptional) Ptr() *QualifiedName {
+	return diefields.ReadValue(&v.ValueBase).(*QualifiedName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *QualifiedNameOptional) Lookup() (QualifiedName, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QualifiedNameOptionalMut is the handle of a pointer leaf of type QualifiedName of a mutable die: see
+// [diefields.OptionalMut].
+type QualifiedNameOptionalMut struct{ diefields.OptionalMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*QualifiedNameOptionalMut) DieValue(**QualifiedName) {}
+
+// Get returns the current value, or the zero value when absent.
+func (v *QualifiedNameOptionalMut) Get() (x QualifiedName) {
+	if p := v.Ptr(); p != nil {
+		x = *p
+	}
+	return x
+}
+
+// Ptr returns a copy of the current value, or nil when absent.
+func (v *QualifiedNameOptionalMut) Ptr() *QualifiedName {
+	return diefields.ReadValue(&v.ValueBase).(*QualifiedName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *QualifiedNameOptionalMut) Lookup() (QualifiedName, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *QualifiedNameOptionalMut) DieReadOnly() *QualifiedNameOptional {
+	return &QualifiedNameOptional{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *QualifiedNameOptionalMut) Set(x QualifiedName) {
+	diefields.SetOptional(&v.OptionalMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *QualifiedNameOptionalMut) Replace(src diebase.LocatedAs[*QualifiedName]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QualifiedNameValue is the handle of a leaf of type QualifiedName of an immutable die: see
+// [diefields.Value].
+type QualifiedNameValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*QualifiedNameValue) DieValue(*QualifiedName) {}
+
+// Get returns a copy of the current value.
+func (v *QualifiedNameValue) Get() QualifiedName {
+	return diefields.ReadValue(&v.ValueBase).(QualifiedName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *QualifiedNameValue) Lookup() (QualifiedName, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QualifiedNameValueMut is the handle of a leaf of type QualifiedName of a mutable die: see
+// [diefields.ValueMut].
+type QualifiedNameValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*QualifiedNameValueMut) DieValue(*QualifiedName) {}
+
+// Get returns a copy of the current value.
+func (v *QualifiedNameValueMut) Get() QualifiedName {
+	return diefields.ReadValue(&v.ValueBase).(QualifiedName)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *QualifiedNameValueMut) Lookup() (QualifiedName, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *QualifiedNameValueMut) DieReadOnly() *QualifiedNameValue {
+	return &QualifiedNameValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *QualifiedNameValueMut) Set(x QualifiedName) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *QualifiedNameValueMut) Replace(src diebase.LocatedAs[QualifiedName]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SkipNodeOperationValue is the handle of a leaf of type SkipNodeOperation of an immutable die: see
+// [diefields.Value].
+type SkipNodeOperationValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SkipNodeOperationValue) DieValue(*SkipNodeOperation) {}
+
+// Get returns a copy of the current value.
+func (v *SkipNodeOperationValue) Get() SkipNodeOperation {
+	return diefields.ReadValue(&v.ValueBase).(SkipNodeOperation)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SkipNodeOperationValue) Lookup() (SkipNodeOperation, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SkipNodeOperationValueMut is the handle of a leaf of type SkipNodeOperation of a mutable die: see
+// [diefields.ValueMut].
+type SkipNodeOperationValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*SkipNodeOperationValueMut) DieValue(*SkipNodeOperation) {}
+
+// Get returns a copy of the current value.
+func (v *SkipNodeOperationValueMut) Get() SkipNodeOperation {
+	return diefields.ReadValue(&v.ValueBase).(SkipNodeOperation)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *SkipNodeOperationValueMut) Lookup() (SkipNodeOperation, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *SkipNodeOperationValueMut) DieReadOnly() *SkipNodeOperationValue {
+	return &SkipNodeOperationValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *SkipNodeOperationValueMut) Set(x SkipNodeOperation) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *SkipNodeOperationValueMut) Replace(src diebase.LocatedAs[SkipNodeOperation]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 // +kubebuilder:object:generate=false

@@ -130,10 +130,10 @@ func (pg *pkgGen) emitListType(name string, l *listType) {
 			f.p("	die.ElemAt(&l.ListBase, d, i)")
 			f.p("	return d")
 			f.p("}")
-		case strings.HasPrefix(handle, "die.ValueMut"):
-			f.p("func (l *%s) At(i int) %s { return die.ElemValueMutAt[%s](&l.ListBase, i) }", on, handle, e)
+		case strings.HasSuffix(handle, "Mut"):
+			f.p("func (l *%s) At(i int) %s { return &%s{ValueMutBase: die.ElemValueMutAt(&l.ListBase, i)} }", on, handle, handle[1:])
 		default:
-			f.p("func (l *%s) At(i int) %s { return die.ElemValueAt[%s](&l.ListBase, i) }", on, handle, e)
+			f.p("func (l *%s) At(i int) %s { return &%s{ValueBase: die.ElemValueAt(&l.ListBase, i)} }", on, handle, handle[1:])
 		}
 		f.p("")
 		f.p("// All returns the index and handle of each element, in order.")
@@ -147,9 +147,12 @@ func (pg *pkgGen) emitListType(name string, l *listType) {
 		f.p("	}")
 		f.p("}")
 	}
-	ed, edm := "die.Value["+e+"]", "die.ValueMut["+e+"]"
+	var ed, edm string
 	if die {
 		ed, edm = pg.dieExpr(l.elem), pg.dieMutExpr(l.elem)
+	} else {
+		ed = "*" + pg.leafType(l.elem, false)
+		edm = ed + "Mut"
 	}
 	f.noDeepCopy()
 	f.p("// %s is the handle of a list of %s elements of an immutable die: see", name, e)

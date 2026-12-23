@@ -272,16 +272,20 @@ var aPIGroupDiscoveryFields = diefields.Table{Of: (*APIGroupDiscovery)(nil), Ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *APIGroupDiscoveryDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIGroupDiscoveryFields, 0)
+func (d *APIGroupDiscoveryDie) Kind() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIGroupDiscoveryFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *APIGroupDiscoveryDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIGroupDiscoveryFields, 1)
+func (d *APIGroupDiscoveryDie) APIVersion() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIGroupDiscoveryFields, 1)
+	return v
 }
 
 // metadata is standard object's metadata.
@@ -304,16 +308,20 @@ func (d *APIGroupDiscoveryDie) Versions() *APIVersionDiscoveryListMap {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *APIGroupDiscoveryDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIGroupDiscoveryFields, 0)
+func (d *APIGroupDiscoveryDieMut) Kind() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIGroupDiscoveryFields, 0)
+	return v
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *APIGroupDiscoveryDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIGroupDiscoveryFields, 1)
+func (d *APIGroupDiscoveryDieMut) APIVersion() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIGroupDiscoveryFields, 1)
+	return v
 }
 
 // metadata is standard object's metadata.
@@ -455,8 +463,10 @@ var aPIResourceDiscoveryFields = diefields.Table{Of: (*APIResourceDiscovery)(nil
 // for this resource across all versions in the API group.
 // Resources with non-empty groups are located at /apis/<APIGroupDiscovery.objectMeta.name>/<APIVersionDiscovery.version>/<APIResourceDiscovery.Resource>
 // Resources with empty groups are located at /api/v1/<APIResourceDiscovery.Resource>
-func (d *APIResourceDiscoveryDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIResourceDiscoveryFields, 0)
+func (d *APIResourceDiscoveryDie) Resource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 0)
+	return v
 }
 
 // responseKind describes the group, version, and kind of the serialization schema for the object type this endpoint typically returns.
@@ -467,16 +477,20 @@ func (d *APIResourceDiscoveryDie) ResponseKind() *diemetav1.GroupVersionKindDie 
 }
 
 // scope indicates the scope of a resource, either Cluster or Namespaced
-func (d *APIResourceDiscoveryDie) Scope() diefields.Value[ResourceScope] {
-	return diefields.ValueOf[ResourceScope](d, &aPIResourceDiscoveryFields, 2)
+func (d *APIResourceDiscoveryDie) Scope() *ResourceScopeValue {
+	v := new(ResourceScopeValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 2)
+	return v
 }
 
 // singularResource is the singular name of the resource.  This allows clients to handle plural and singular opaquely.
 // For many clients the singular form of the resource will be more understandable to users reading messages and should be used when integrating the name of the resource into a sentence.
 // The command line tool kubectl, for example, allows use of the singular resource name in place of plurals.
 // The singular form of a resource should always be an optional element - when in doubt use the canonical resource name.
-func (d *APIResourceDiscoveryDie) SingularResource() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIResourceDiscoveryFields, 3)
+func (d *APIResourceDiscoveryDie) SingularResource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 3)
+	return v
 }
 
 // verbs is a list of supported API operation types (this includes
@@ -506,8 +520,10 @@ func (d *APIResourceDiscoveryDie) Subresources() *APISubresourceDiscoveryListMap
 // for this resource across all versions in the API group.
 // Resources with non-empty groups are located at /apis/<APIGroupDiscovery.objectMeta.name>/<APIVersionDiscovery.version>/<APIResourceDiscovery.Resource>
 // Resources with empty groups are located at /api/v1/<APIResourceDiscovery.Resource>
-func (d *APIResourceDiscoveryDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIResourceDiscoveryFields, 0)
+func (d *APIResourceDiscoveryDieMut) Resource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 0)
+	return v
 }
 
 // responseKind describes the group, version, and kind of the serialization schema for the object type this endpoint typically returns.
@@ -518,16 +534,20 @@ func (d *APIResourceDiscoveryDieMut) ResponseKind() *diemetav1.GroupVersionKindD
 }
 
 // scope indicates the scope of a resource, either Cluster or Namespaced
-func (d *APIResourceDiscoveryDieMut) Scope() diefields.ValueMut[ResourceScope] {
-	return diefields.ValueMutOf[ResourceScope](d, &aPIResourceDiscoveryFields, 2)
+func (d *APIResourceDiscoveryDieMut) Scope() *ResourceScopeValueMut {
+	v := new(ResourceScopeValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 2)
+	return v
 }
 
 // singularResource is the singular name of the resource.  This allows clients to handle plural and singular opaquely.
 // For many clients the singular form of the resource will be more understandable to users reading messages and should be used when integrating the name of the resource into a sentence.
 // The command line tool kubectl, for example, allows use of the singular resource name in place of plurals.
 // The singular form of a resource should always be an optional element - when in doubt use the canonical resource name.
-func (d *APIResourceDiscoveryDieMut) SingularResource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIResourceDiscoveryFields, 3)
+func (d *APIResourceDiscoveryDieMut) SingularResource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIResourceDiscoveryFields, 3)
+	return v
 }
 
 // verbs is a list of supported API operation types (this includes
@@ -647,8 +667,10 @@ var aPISubresourceDiscoveryFields = diefields.Table{Of: (*APISubresourceDiscover
 
 // subresource is the name of the subresource.  This is used in the URL path and is the unique identifier
 // for this resource across all versions.
-func (d *APISubresourceDiscoveryDie) Subresource() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPISubresourceDiscoveryFields, 0)
+func (d *APISubresourceDiscoveryDie) Subresource() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPISubresourceDiscoveryFields, 0)
+	return v
 }
 
 // responseKind describes the group, version, and kind of the serialization schema for the object type this endpoint typically returns.
@@ -677,8 +699,10 @@ func (d *APISubresourceDiscoveryDie) Verbs() *diefields.StringItems {
 
 // subresource is the name of the subresource.  This is used in the URL path and is the unique identifier
 // for this resource across all versions.
-func (d *APISubresourceDiscoveryDieMut) Subresource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPISubresourceDiscoveryFields, 0)
+func (d *APISubresourceDiscoveryDieMut) Subresource() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPISubresourceDiscoveryFields, 0)
+	return v
 }
 
 // responseKind describes the group, version, and kind of the serialization schema for the object type this endpoint typically returns.
@@ -793,8 +817,10 @@ var aPIVersionDiscoveryFields = diefields.Table{Of: (*APIVersionDiscovery)(nil),
 }}
 
 // version is the name of the version within a group version.
-func (d *APIVersionDiscoveryDie) Version() diefields.Value[string] {
-	return diefields.ValueOf[string](d, &aPIVersionDiscoveryFields, 0)
+func (d *APIVersionDiscoveryDie) Version() *diefields.StringValue {
+	v := new(diefields.StringValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIVersionDiscoveryFields, 0)
+	return v
 }
 
 // resources is a list of APIResourceDiscovery objects for the corresponding group version.
@@ -809,13 +835,17 @@ func (d *APIVersionDiscoveryDie) Resources() *APIResourceDiscoveryListMap {
 // significantly out of date. Clients that require the latest
 // version of the discovery information be retrieved before
 // performing an operation should not use the aggregated document
-func (d *APIVersionDiscoveryDie) Freshness() diefields.Value[DiscoveryFreshness] {
-	return diefields.ValueOf[DiscoveryFreshness](d, &aPIVersionDiscoveryFields, 2)
+func (d *APIVersionDiscoveryDie) Freshness() *DiscoveryFreshnessValue {
+	v := new(DiscoveryFreshnessValue)
+	diefields.LocateField(&v.ValueBase, d, &aPIVersionDiscoveryFields, 2)
+	return v
 }
 
 // version is the name of the version within a group version.
-func (d *APIVersionDiscoveryDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf[string](d, &aPIVersionDiscoveryFields, 0)
+func (d *APIVersionDiscoveryDieMut) Version() *diefields.StringValueMut {
+	v := new(diefields.StringValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIVersionDiscoveryFields, 0)
+	return v
 }
 
 // resources is a list of APIResourceDiscovery objects for the corresponding group version.
@@ -830,8 +860,10 @@ func (d *APIVersionDiscoveryDieMut) Resources() *APIResourceDiscoveryListMapMut 
 // significantly out of date. Clients that require the latest
 // version of the discovery information be retrieved before
 // performing an operation should not use the aggregated document
-func (d *APIVersionDiscoveryDieMut) Freshness() diefields.ValueMut[DiscoveryFreshness] {
-	return diefields.ValueMutOf[DiscoveryFreshness](d, &aPIVersionDiscoveryFields, 2)
+func (d *APIVersionDiscoveryDieMut) Freshness() *DiscoveryFreshnessValueMut {
+	v := new(DiscoveryFreshnessValueMut)
+	diefields.LocateField(&v.ValueBase, d, &aPIVersionDiscoveryFields, 2)
+	return v
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1415,6 +1447,106 @@ func (l *GroupVersionKindListMapMut) DieObserveEach(fn func(e *diemetav1.GroupVe
 		c.To(e, before, after)
 		fn(e, diebase.Change[*diemetav1.GroupVersionKindDie]{Before: before, After: after})
 	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DiscoveryFreshnessValue is the handle of a leaf of type DiscoveryFreshness of an immutable die: see
+// [diefields.Value].
+type DiscoveryFreshnessValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DiscoveryFreshnessValue) DieValue(*DiscoveryFreshness) {}
+
+// Get returns a copy of the current value.
+func (v *DiscoveryFreshnessValue) Get() DiscoveryFreshness {
+	return diefields.ReadValue(&v.ValueBase).(DiscoveryFreshness)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DiscoveryFreshnessValue) Lookup() (DiscoveryFreshness, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DiscoveryFreshnessValueMut is the handle of a leaf of type DiscoveryFreshness of a mutable die: see
+// [diefields.ValueMut].
+type DiscoveryFreshnessValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*DiscoveryFreshnessValueMut) DieValue(*DiscoveryFreshness) {}
+
+// Get returns a copy of the current value.
+func (v *DiscoveryFreshnessValueMut) Get() DiscoveryFreshness {
+	return diefields.ReadValue(&v.ValueBase).(DiscoveryFreshness)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *DiscoveryFreshnessValueMut) Lookup() (DiscoveryFreshness, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *DiscoveryFreshnessValueMut) DieReadOnly() *DiscoveryFreshnessValue {
+	return &DiscoveryFreshnessValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *DiscoveryFreshnessValueMut) Set(x DiscoveryFreshness) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *DiscoveryFreshnessValueMut) Replace(src diebase.LocatedAs[DiscoveryFreshness]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceScopeValue is the handle of a leaf of type ResourceScope of an immutable die: see
+// [diefields.Value].
+type ResourceScopeValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceScopeValue) DieValue(*ResourceScope) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceScopeValue) Get() ResourceScope {
+	return diefields.ReadValue(&v.ValueBase).(ResourceScope)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceScopeValue) Lookup() (ResourceScope, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceScopeValueMut is the handle of a leaf of type ResourceScope of a mutable die: see
+// [diefields.ValueMut].
+type ResourceScopeValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ResourceScopeValueMut) DieValue(*ResourceScope) {}
+
+// Get returns a copy of the current value.
+func (v *ResourceScopeValueMut) Get() ResourceScope {
+	return diefields.ReadValue(&v.ValueBase).(ResourceScope)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ResourceScopeValueMut) Lookup() (ResourceScope, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ResourceScopeValueMut) DieReadOnly() *ResourceScopeValue {
+	return &ResourceScopeValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ResourceScopeValueMut) Set(x ResourceScope) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ResourceScopeValueMut) Replace(src diebase.LocatedAs[ResourceScope]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 
 // +kubebuilder:object:generate=false
