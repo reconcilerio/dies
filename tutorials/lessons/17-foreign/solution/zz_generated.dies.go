@@ -592,6 +592,39 @@ func (l *RackListMap) All() iter.Seq2[int32, *RackDie] {
 	}
 }
 
+// Map returns fn's result for each element, in order.
+func (l *RackListMap) Map[R any](fn func(*RackDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ int32, e *RackDie) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *RackListMap) Reduce[A any](initial A, fn func(A, *RackDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ int32, e *RackDie) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *RackListMap) Filter[B ~bool](fn func(*RackDie) B) iter.Seq2[int32, *RackDie] {
+	return diefields.FilterSeq(l.All(), func(_ int32, e *RackDie) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *RackListMap) Find[B ~bool](fn func(*RackDie) B) (*RackDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ int32, e *RackDie) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *RackListMap) Any[B ~bool](fn func(*RackDie) B) bool {
+	return diefields.AnySeq(l.All(), func(_ int32, e *RackDie) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *RackListMap) Every[B ~bool](fn func(*RackDie) B) bool {
+	return diefields.EverySeq(l.All(), func(_ int32, e *RackDie) B { return fn(e) })
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -637,6 +670,39 @@ func (l *RackListMapMut) All() iter.Seq2[int32, *RackDieMut] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each element, in order.
+func (l *RackListMapMut) Map[R any](fn func(*RackDieMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ int32, e *RackDieMut) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *RackListMapMut) Reduce[A any](initial A, fn func(A, *RackDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ int32, e *RackDieMut) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *RackListMapMut) Filter[B ~bool](fn func(*RackDieMut) B) iter.Seq2[int32, *RackDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ int32, e *RackDieMut) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *RackListMapMut) Find[B ~bool](fn func(*RackDieMut) B) (*RackDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ int32, e *RackDieMut) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *RackListMapMut) Any[B ~bool](fn func(*RackDieMut) B) bool {
+	return diefields.AnySeq(l.All(), func(_ int32, e *RackDieMut) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *RackListMapMut) Every[B ~bool](fn func(*RackDieMut) B) bool {
+	return diefields.EverySeq(l.All(), func(_ int32, e *RackDieMut) B { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.

@@ -59,6 +59,31 @@ func (l *StringItems) All() iter.Seq2[int, *StringValue] {
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (l *StringItems) Map[R any](fn func(int, *StringValue) R) []R { return MapSeq(l.All(), fn) }
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *StringItems) Reduce[A any](initial A, fn func(A, int, *StringValue) A) A {
+	return ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *StringItems) Filter[B ~bool](fn func(int, *StringValue) B) iter.Seq2[int, *StringValue] {
+	return FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *StringItems) Find[B ~bool](fn func(int, *StringValue) B) (int, *StringValue, bool) {
+	return FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *StringItems) Any[B ~bool](fn func(int, *StringValue) B) bool { return AnySeq(l.All(), fn) }
+
+// Every reports whether fn is true for every one of All.
+func (l *StringItems) Every[B ~bool](fn func(int, *StringValue) B) bool { return EverySeq(l.All(), fn) }
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -89,6 +114,35 @@ func (l *StringItemsMut) All() iter.Seq2[int, *StringValueMut] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each of All, in order.
+func (l *StringItemsMut) Map[R any](fn func(int, *StringValueMut) R) []R { return MapSeq(l.All(), fn) }
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *StringItemsMut) Reduce[A any](initial A, fn func(A, int, *StringValueMut) A) A {
+	return ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *StringItemsMut) Filter[B ~bool](fn func(int, *StringValueMut) B) iter.Seq2[int, *StringValueMut] {
+	return FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *StringItemsMut) Find[B ~bool](fn func(int, *StringValueMut) B) (int, *StringValueMut, bool) {
+	return FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *StringItemsMut) Any[B ~bool](fn func(int, *StringValueMut) B) bool {
+	return AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *StringItemsMut) Every[B ~bool](fn func(int, *StringValueMut) B) bool {
+	return EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
@@ -160,6 +214,31 @@ func (m *StringMap) All() iter.Seq2[string, string] {
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (m *StringMap) Map[R any](fn func(string, string) R) []R { return MapSeq(m.All(), fn) }
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (m *StringMap) Reduce[A any](initial A, fn func(A, string, string) A) A {
+	return ReduceSeq(m.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (m *StringMap) Filter[B ~bool](fn func(string, string) B) iter.Seq2[string, string] {
+	return FilterSeq(m.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (m *StringMap) Find[B ~bool](fn func(string, string) B) (string, string, bool) {
+	return FindSeq(m.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (m *StringMap) Any[B ~bool](fn func(string, string) B) bool { return AnySeq(m.All(), fn) }
+
+// Every reports whether fn is true for every one of All.
+func (m *StringMap) Every[B ~bool](fn func(string, string) B) bool { return EverySeq(m.All(), fn) }
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -207,6 +286,31 @@ func (m *StringMapMut) All() iter.Seq2[string, string] {
 		}
 	}
 }
+
+// Map returns fn's result for each of All, in order.
+func (m *StringMapMut) Map[R any](fn func(string, string) R) []R { return MapSeq(m.All(), fn) }
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (m *StringMapMut) Reduce[A any](initial A, fn func(A, string, string) A) A {
+	return ReduceSeq(m.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (m *StringMapMut) Filter[B ~bool](fn func(string, string) B) iter.Seq2[string, string] {
+	return FilterSeq(m.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (m *StringMapMut) Find[B ~bool](fn func(string, string) B) (string, string, bool) {
+	return FindSeq(m.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (m *StringMapMut) Any[B ~bool](fn func(string, string) B) bool { return AnySeq(m.All(), fn) }
+
+// Every reports whether fn is true for every one of All.
+func (m *StringMapMut) Every[B ~bool](fn func(string, string) B) bool { return EverySeq(m.All(), fn) }
 
 // DieReadOnly returns the immutable map that shares this one's state.
 func (m *StringMapMut) DieReadOnly() *StringMap { return &StringMap{MapBase: m.MapBase} }

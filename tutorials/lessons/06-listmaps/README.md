@@ -54,6 +54,15 @@ for name, c := range d.Spec().Template().Spec().Containers().All() {
 }
 ```
 
+`Map`, `Reduce`, `Filter`, `Find`, `Any` and `Every` take a function of an element's die, which has its key, in place of a loop:
+
+```go
+containers := d.Spec().Template().Spec().Containers()
+latest := containers.Any(func(c *diecorev1.ContainerDie) bool {
+	return strings.HasSuffix(c.Image().Get(), ":latest")
+})
+```
+
 **Task 2.** `ContainerNames` returns the names of the containers, in order.
 
 **Task 3.** `Images` returns each container's image, by its name.

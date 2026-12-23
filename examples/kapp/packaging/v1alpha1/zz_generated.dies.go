@@ -1927,6 +1927,37 @@ func (l *ConditionItems) All() iter.Seq2[int, *kappctrlv1alpha1.ConditionDie] {
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (l *ConditionItems) Map[R any](fn func(int, *kappctrlv1alpha1.ConditionDie) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *ConditionItems) Reduce[A any](initial A, fn func(A, int, *kappctrlv1alpha1.ConditionDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *ConditionItems) Filter[B ~bool](fn func(int, *kappctrlv1alpha1.ConditionDie) B) iter.Seq2[int, *kappctrlv1alpha1.ConditionDie] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *ConditionItems) Find[B ~bool](fn func(int, *kappctrlv1alpha1.ConditionDie) B) (int, *kappctrlv1alpha1.ConditionDie, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *ConditionItems) Any[B ~bool](fn func(int, *kappctrlv1alpha1.ConditionDie) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *ConditionItems) Every[B ~bool](fn func(int, *kappctrlv1alpha1.ConditionDie) B) bool {
+	return diefields.EverySeq(l.All(), fn)
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1961,6 +1992,37 @@ func (l *ConditionItemsMut) All() iter.Seq2[int, *kappctrlv1alpha1.ConditionDieM
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each of All, in order.
+func (l *ConditionItemsMut) Map[R any](fn func(int, *kappctrlv1alpha1.ConditionDieMut) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *ConditionItemsMut) Reduce[A any](initial A, fn func(A, int, *kappctrlv1alpha1.ConditionDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *ConditionItemsMut) Filter[B ~bool](fn func(int, *kappctrlv1alpha1.ConditionDieMut) B) iter.Seq2[int, *kappctrlv1alpha1.ConditionDieMut] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *ConditionItemsMut) Find[B ~bool](fn func(int, *kappctrlv1alpha1.ConditionDieMut) B) (int, *kappctrlv1alpha1.ConditionDieMut, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *ConditionItemsMut) Any[B ~bool](fn func(int, *kappctrlv1alpha1.ConditionDieMut) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *ConditionItemsMut) Every[B ~bool](fn func(int, *kappctrlv1alpha1.ConditionDieMut) B) bool {
+	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
@@ -2030,6 +2092,37 @@ func (l *PackageInstallValuesItems) All() iter.Seq2[int, *PackageInstallValuesDi
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (l *PackageInstallValuesItems) Map[R any](fn func(int, *PackageInstallValuesDie) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *PackageInstallValuesItems) Reduce[A any](initial A, fn func(A, int, *PackageInstallValuesDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *PackageInstallValuesItems) Filter[B ~bool](fn func(int, *PackageInstallValuesDie) B) iter.Seq2[int, *PackageInstallValuesDie] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *PackageInstallValuesItems) Find[B ~bool](fn func(int, *PackageInstallValuesDie) B) (int, *PackageInstallValuesDie, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *PackageInstallValuesItems) Any[B ~bool](fn func(int, *PackageInstallValuesDie) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *PackageInstallValuesItems) Every[B ~bool](fn func(int, *PackageInstallValuesDie) B) bool {
+	return diefields.EverySeq(l.All(), fn)
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2066,6 +2159,37 @@ func (l *PackageInstallValuesItemsMut) All() iter.Seq2[int, *PackageInstallValue
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each of All, in order.
+func (l *PackageInstallValuesItemsMut) Map[R any](fn func(int, *PackageInstallValuesDieMut) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *PackageInstallValuesItemsMut) Reduce[A any](initial A, fn func(A, int, *PackageInstallValuesDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *PackageInstallValuesItemsMut) Filter[B ~bool](fn func(int, *PackageInstallValuesDieMut) B) iter.Seq2[int, *PackageInstallValuesDieMut] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *PackageInstallValuesItemsMut) Find[B ~bool](fn func(int, *PackageInstallValuesDieMut) B) (int, *PackageInstallValuesDieMut, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *PackageInstallValuesItemsMut) Any[B ~bool](fn func(int, *PackageInstallValuesDieMut) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *PackageInstallValuesItemsMut) Every[B ~bool](fn func(int, *PackageInstallValuesDieMut) B) bool {
+	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.

@@ -137,6 +137,7 @@ func (pg *pkgGen) emitMapType(name string, m *mapType) {
 		f.p("		}")
 		f.p("	}")
 		f.p("}")
+		pg.emitFuncs("m", on, k, e, false)
 	}
 	f.noDeepCopy()
 	f.p("// %s is the handle of a map of %s to %s of an immutable die: see", name, k, e)

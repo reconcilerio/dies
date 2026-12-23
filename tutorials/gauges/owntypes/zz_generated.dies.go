@@ -674,6 +674,39 @@ func (l *IngredientListMap) All() iter.Seq2[string, *IngredientDie] {
 	}
 }
 
+// Map returns fn's result for each element, in order.
+func (l *IngredientListMap) Map[R any](fn func(*IngredientDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *IngredientDie) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *IngredientListMap) Reduce[A any](initial A, fn func(A, *IngredientDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *IngredientDie) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *IngredientListMap) Filter[B ~bool](fn func(*IngredientDie) B) iter.Seq2[string, *IngredientDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *IngredientDie) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *IngredientListMap) Find[B ~bool](fn func(*IngredientDie) B) (*IngredientDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *IngredientDie) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *IngredientListMap) Any[B ~bool](fn func(*IngredientDie) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *IngredientDie) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *IngredientListMap) Every[B ~bool](fn func(*IngredientDie) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *IngredientDie) B { return fn(e) })
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -721,6 +754,39 @@ func (l *IngredientListMapMut) All() iter.Seq2[string, *IngredientDieMut] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each element, in order.
+func (l *IngredientListMapMut) Map[R any](fn func(*IngredientDieMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *IngredientDieMut) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *IngredientListMapMut) Reduce[A any](initial A, fn func(A, *IngredientDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *IngredientDieMut) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *IngredientListMapMut) Filter[B ~bool](fn func(*IngredientDieMut) B) iter.Seq2[string, *IngredientDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *IngredientDieMut) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *IngredientListMapMut) Find[B ~bool](fn func(*IngredientDieMut) B) (*IngredientDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *IngredientDieMut) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *IngredientListMapMut) Any[B ~bool](fn func(*IngredientDieMut) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *IngredientDieMut) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *IngredientListMapMut) Every[B ~bool](fn func(*IngredientDieMut) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *IngredientDieMut) B { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.

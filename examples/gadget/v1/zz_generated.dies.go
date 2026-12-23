@@ -252,6 +252,37 @@ func (l *GadgetPartItems) All() iter.Seq2[int, *GadgetPartDie] {
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (l *GadgetPartItems) Map[R any](fn func(int, *GadgetPartDie) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *GadgetPartItems) Reduce[A any](initial A, fn func(A, int, *GadgetPartDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *GadgetPartItems) Filter[B ~bool](fn func(int, *GadgetPartDie) B) iter.Seq2[int, *GadgetPartDie] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *GadgetPartItems) Find[B ~bool](fn func(int, *GadgetPartDie) B) (int, *GadgetPartDie, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *GadgetPartItems) Any[B ~bool](fn func(int, *GadgetPartDie) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *GadgetPartItems) Every[B ~bool](fn func(int, *GadgetPartDie) B) bool {
+	return diefields.EverySeq(l.All(), fn)
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -286,6 +317,37 @@ func (l *GadgetPartItemsMut) All() iter.Seq2[int, *GadgetPartDieMut] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each of All, in order.
+func (l *GadgetPartItemsMut) Map[R any](fn func(int, *GadgetPartDieMut) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *GadgetPartItemsMut) Reduce[A any](initial A, fn func(A, int, *GadgetPartDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *GadgetPartItemsMut) Filter[B ~bool](fn func(int, *GadgetPartDieMut) B) iter.Seq2[int, *GadgetPartDieMut] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *GadgetPartItemsMut) Find[B ~bool](fn func(int, *GadgetPartDieMut) B) (int, *GadgetPartDieMut, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *GadgetPartItemsMut) Any[B ~bool](fn func(int, *GadgetPartDieMut) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *GadgetPartItemsMut) Every[B ~bool](fn func(int, *GadgetPartDieMut) B) bool {
+	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.

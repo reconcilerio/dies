@@ -1299,6 +1299,37 @@ func (l *GadgetPartItems) All() iter.Seq2[int, *gadgetv1.GadgetPartDie] {
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (l *GadgetPartItems) Map[R any](fn func(int, *gadgetv1.GadgetPartDie) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *GadgetPartItems) Reduce[A any](initial A, fn func(A, int, *gadgetv1.GadgetPartDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *GadgetPartItems) Filter[B ~bool](fn func(int, *gadgetv1.GadgetPartDie) B) iter.Seq2[int, *gadgetv1.GadgetPartDie] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *GadgetPartItems) Find[B ~bool](fn func(int, *gadgetv1.GadgetPartDie) B) (int, *gadgetv1.GadgetPartDie, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *GadgetPartItems) Any[B ~bool](fn func(int, *gadgetv1.GadgetPartDie) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *GadgetPartItems) Every[B ~bool](fn func(int, *gadgetv1.GadgetPartDie) B) bool {
+	return diefields.EverySeq(l.All(), fn)
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1333,6 +1364,37 @@ func (l *GadgetPartItemsMut) All() iter.Seq2[int, *gadgetv1.GadgetPartDieMut] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each of All, in order.
+func (l *GadgetPartItemsMut) Map[R any](fn func(int, *gadgetv1.GadgetPartDieMut) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *GadgetPartItemsMut) Reduce[A any](initial A, fn func(A, int, *gadgetv1.GadgetPartDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *GadgetPartItemsMut) Filter[B ~bool](fn func(int, *gadgetv1.GadgetPartDieMut) B) iter.Seq2[int, *gadgetv1.GadgetPartDieMut] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *GadgetPartItemsMut) Find[B ~bool](fn func(int, *gadgetv1.GadgetPartDieMut) B) (int, *gadgetv1.GadgetPartDieMut, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *GadgetPartItemsMut) Any[B ~bool](fn func(int, *gadgetv1.GadgetPartDieMut) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *GadgetPartItemsMut) Every[B ~bool](fn func(int, *gadgetv1.GadgetPartDieMut) B) bool {
+	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
@@ -1415,6 +1477,39 @@ func (l *WidgetPortListMap) All() iter.Seq2[string, *WidgetPortDie] {
 	}
 }
 
+// Map returns fn's result for each element, in order.
+func (l *WidgetPortListMap) Map[R any](fn func(*WidgetPortDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *WidgetPortDie) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *WidgetPortListMap) Reduce[A any](initial A, fn func(A, *WidgetPortDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *WidgetPortDie) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *WidgetPortListMap) Filter[B ~bool](fn func(*WidgetPortDie) B) iter.Seq2[string, *WidgetPortDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *WidgetPortDie) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *WidgetPortListMap) Find[B ~bool](fn func(*WidgetPortDie) B) (*WidgetPortDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *WidgetPortDie) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *WidgetPortListMap) Any[B ~bool](fn func(*WidgetPortDie) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *WidgetPortDie) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *WidgetPortListMap) Every[B ~bool](fn func(*WidgetPortDie) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *WidgetPortDie) B { return fn(e) })
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1462,6 +1557,39 @@ func (l *WidgetPortListMapMut) All() iter.Seq2[string, *WidgetPortDieMut] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each element, in order.
+func (l *WidgetPortListMapMut) Map[R any](fn func(*WidgetPortDieMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *WidgetPortDieMut) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *WidgetPortListMapMut) Reduce[A any](initial A, fn func(A, *WidgetPortDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *WidgetPortDieMut) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *WidgetPortListMapMut) Filter[B ~bool](fn func(*WidgetPortDieMut) B) iter.Seq2[string, *WidgetPortDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *WidgetPortDieMut) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *WidgetPortListMapMut) Find[B ~bool](fn func(*WidgetPortDieMut) B) (*WidgetPortDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *WidgetPortDieMut) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *WidgetPortListMapMut) Any[B ~bool](fn func(*WidgetPortDieMut) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *WidgetPortDieMut) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *WidgetPortListMapMut) Every[B ~bool](fn func(*WidgetPortDieMut) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *WidgetPortDieMut) B { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.

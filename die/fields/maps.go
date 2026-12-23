@@ -36,7 +36,9 @@ import (
 // immutable die, for generic code.
 //
 // A declared handle also has Entry, which returns the declared handle of the
-// value for a key, as [EntryOf] does for generic code.
+// value for a key, as [EntryOf] does for generic code, and Map, Reduce, Filter,
+// Find, Any and Every, which generic code calls as [MapSeq] and the like, with
+// what All returns.
 type Map[K ~string, V any] interface {
 	base.LocatedAs[map[K]V]
 	// Get returns a copy of the map, or nil when it is absent, as a whole
@@ -57,7 +59,8 @@ type Map[K ~string, V any] interface {
 	Lookup(k K) (V, bool)
 	// Keys returns the keys in sorted order.
 	Keys() []K
-	// All yields each entry in sorted key order.
+	// All yields each entry in sorted key order. Entries can be removed while
+	// ranging.
 	All() iter.Seq2[K, V]
 }
 

@@ -53,6 +53,8 @@ for k, v := range d.Metadata().Labels().All() {
 }
 ```
 
+A map has `Map`, `Filter` and the others that a list map has, whose functions take the key and the value.
+
 **Task 4.** `LabelKeys` returns the labels' keys, sorted.
 
 **Task 5.** `Annotated` returns a copy with annotations added, keeping the ones it has.

@@ -148,6 +148,36 @@ role.Rules().At(0).Verbs().AppendValue("list")
 c.Args().SetValue("--verbose", "--port=8080")
 ```
 
+Lists, list maps and maps have functions in place of loops over `All`. A list map's `fn` takes an element's die, which has its key. A list's takes the index and the element's die or handle, and a map's the key and value:
+
+| Method                    | Returns                                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `Map(fn)`                 | A slice of `fn`'s results, of any type                                                |
+| `Reduce(initial, fn)`     | The last result of `fn`, which takes its result for the element before                |
+| `Filter(fn)`              | An iterator, as `All`'s, of the indexes or keys and elements that `fn` is true for, which it calls as you range over it |
+| `Find(fn)`                | The first element that `fn` is true for, after its index or key unless it's a list map's, and whether there is one: if not, the others are zero, so an element's die is nil |
+| `Any(fn)`, `Every(fn)`    | Whether `fn` is true for any, or for all                                              |
+
+```go
+images := spec.Containers().Map(func(c *diecorev1.ContainerDie) string { return c.Image().Get() })
+```
+
+An element's die reads a key field with a default as absent when it's not set. The key that `All` yields has the default, such as a port's `TCP`.
+
+To remove what matches, range over `Filter`, in an [atomic stamp](#observers) if observers should see one change:
+
+```go
+updated, err := die.StampAtomic(pod, func(d *diecorev1.PodDieMut) error {
+	containers := d.Spec().Containers()
+	for name := range containers.Filter(isSidecar) {
+		containers.Remove(name)
+	}
+	return nil
+})
+```
+
+A list that isn't a list map moves its elements down as one is removed, so collect the indexes `Filter` yields first, then remove them from the last to the first.
+
 Bytes, which are a base64 string on the wire, and types with JSON of their own stay `die.Value`s.
 
 A struct embedded without a json name, as a `Volume` embeds its `VolumeSource`, is flattened, as on the wire: `vol.Secret()` reaches the source's field directly. The embedded struct has an accessor of its own too, named for its type, for code that works with it whole: `vol.VolumeSource()` is a die of the volume's source fields, and feeding, clearing or replacing it changes only those fields, not the volume's name.
@@ -904,7 +934,7 @@ func setDefault[V any](field die.ValueMut[V], value V)
 func images(containers die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]) []string
 ```
 
-`die.ObserveAt` takes the declared types, as they know their immutable forms and the interfaces don't. A map's `Entry` returns the declared handle of its value, so the interface doesn't have it: generic code calls `fields.EntryOf(m, key)`, or `fields.EntryMutOf` to write. Its handle, like that of a JSONPath expression's match, is a `*fields.AnyValue[V]`, as only `V` is known of its type.
+`die.ObserveAt` takes the declared types, as they know their immutable forms and the interfaces don't. A map's `Entry` returns the declared handle of its value, so the interface doesn't have it: generic code calls `fields.EntryOf(m, key)`, or `fields.EntryMutOf` to write. Its handle, like that of a JSONPath expression's match, is a `*fields.AnyValue[V]`, as only `V` is known of its type. Nor do the interfaces have `Map`, `Filter` and the like, as an interface can't have generic methods: generic code calls `fields.MapSeq(m.All(), fn)`, `fields.FilterSeq` and so on, which also take what `Filter` returns.
 
 Unions that upstream only documents, such as `ProbeHandler`'s and `PersistentVolumeSource`'s, are declared by the built-in dies with `+die:union` on `type _ = …` metadata, as is any union whose discriminator values aren't its members' names, such as `LimitResponse`'s `Queue` for its `queuing` field.
 

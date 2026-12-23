@@ -58,6 +58,8 @@ for i, rule := range role.Rules().All() {
 }
 ```
 
+A list has `Map`, `Filter` and the others that a list map has, whose functions take the index too, as the element doesn't have it.
+
 **Task 3.** `Resources` returns the resources of each of a Role's rules, in order.
 
 ## Indexes
