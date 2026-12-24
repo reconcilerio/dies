@@ -133,6 +133,15 @@ func KeyStep(elem reflect.Type, keys []string, vals []any) Step {
 	return Step{kind: stepKey, keys: keys, vals: conv, elem: elem}
 }
 
+// elemType returns the type of the list-map element a key step selects, which
+// is any within an unstructured value.
+func (s Step) elemType() reflect.Type {
+	if s.elem == nil {
+		return anyType
+	}
+	return s.elem
+}
+
 // EachStep is every element of a list map, or every entry of a map, which has
 // no element type or keys.
 func EachStep(elem reflect.Type, keys []string) Step {

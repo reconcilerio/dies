@@ -178,7 +178,8 @@ func structured(t reflect.Type) bool {
 }
 
 // commitWire returns the presence once an overlay is folded into the base.
-// What the overlay set came from Go, so it is loose; what it cleared is gone.
+// What the overlay set came from Go, so it is loose; what it cleared is gone,
+// and is loose where it was then written within.
 func CommitWire(w *pnode, n *Onode) *pnode {
 	if n == nil {
 		return w
@@ -188,9 +189,9 @@ func CommitWire(w *pnode, n *Onode) *pnode {
 	}
 	var out *pnode
 	switch {
-	case (n.Op == OpSet || n.Op == OpEmpty) && n.Wire != nil:
+	case n.Op != opNone && n.Wire != nil:
 		out = n.Wire.clone()
-	case n.Op == OpSet || n.Op == OpEmpty:
+	case n.Op != opNone:
 		out = &pnode{loose: true}
 	case w == nil:
 		out = &pnode{loose: true}
@@ -229,24 +230,30 @@ func goPresent(fd *FieldDesc, v reflect.Value) bool {
 	return !v.IsZero()
 }
 
-// wirePresent reports whether the value at p of the base is present.
-func (h *Holder) wirePresent(p Path) (bool, error) {
-	n := h.Wire
+// present reports whether the value at p is present, as its encoding has it:
+// the presence of the nearest value on the way that was written whole, or the
+// base's where none was, and the Go rule where there's neither.
+func (h *Holder) present(p Path) (bool, error) {
+	w, n := h.Wire, h.Ov
 	parent := h.Base.Type()
 	for i, s := range p {
-		if n == nil || (n.loose && n.kid(s) == nil) {
+		w = n.wire(w)
+		k, kw := n.kid(s), w.kid(s)
+		switch {
+		case s.kind == stepField && k != nil && k.Op == OpClear && !creates(k):
+			return false, nil
+		case k != nil && (k.replaces() || creates(k)):
+			// written, or there for what was written within it
+		case w == nil || w.loose && kw == nil:
 			// by the Go rule, from the parent of what's left
 			present, err := h.goStepPresent(parent, p, i)
 			if err != nil || !present {
 				return false, err
 			}
-			n = nil
-			continue
-		}
-		n = n.kid(s)
-		if n == nil {
+		case kw == nil:
 			return false, nil
 		}
+		w, n = kw, k
 	}
 	return true, nil
 }
@@ -321,14 +328,10 @@ func (h *Holder) EncodeAt(p Path) (any, error) {
 		w = nil
 	}
 	for _, s := range p {
-		if n != nil && (n.Op == OpSet || n.Op == OpEmpty) {
-			w = n.Wire
-		}
+		w = n.wire(w)
 		n, w = n.kid(s), w.kid(s)
 	}
-	if n != nil && (n.Op == OpSet || n.Op == OpEmpty) {
-		w = n.Wire
-	}
+	w = n.wire(w)
 	if !structured(t) {
 		// a list of structs keeps its elements' presence, by index
 		if list := reflect.Indirect(v); w != nil && Deref(t).Kind() == reflect.Slice && structured(Deref(t).Elem()) && list.IsValid() && list.Kind() == reflect.Slice && !list.IsNil() {
@@ -365,16 +368,15 @@ func encode(v reflect.Value, t reflect.Type, n *Onode, w *pnode) (any, error) {
 	strict := w != nil && !w.loose
 	for _, fd := range Describe(t).Fields {
 		s := FieldStep(fd.Wire)
-		k, kw := n.kid(s), w.kid(s)
+		// a value written whole is from Go, by the Go rule, or of the presence
+		// it was written with
+		k := n.kid(s)
+		kw := k.wire(w.kid(s))
 		fv, _ := v.FieldByIndexErr(fd.index)
 		switch {
-		case k != nil && k.removes():
+		case k != nil && k.Op == OpClear && !creates(k):
 			continue
-		case k != nil && (k.Op == OpSet || k.Op == OpEmpty):
-			// written whole: from Go, by the Go rule, or of the presence it
-			// was written with
-			kw = k.Wire
-		case k != nil && creates(k):
+		case k != nil && (k.Op == OpSet || k.Op == OpEmpty || creates(k)):
 		case strict:
 			if kw == nil {
 				continue
@@ -417,7 +419,8 @@ func encodeField(fd *FieldDesc, v reflect.Value, n *Onode, w *pnode) (any, error
 				vals[j] = e.FieldByIndex(sd.Field(k).index).Interface()
 			}
 			s := KeyStep(elem, fd.Keys, vals)
-			ev, err := encode(e, elem, n.kid(s), w.kid(s))
+			k := n.kid(s)
+			ev, err := encode(e, elem, k, k.wire(w.kid(s)))
 			if err != nil {
 				return nil, err
 			}
@@ -432,7 +435,8 @@ func encodeField(fd *FieldDesc, v reflect.Value, n *Onode, w *pnode) (any, error
 		obj := make(map[string]any, m.Len())
 		for it := m.MapRange(); it.Next(); {
 			s := MapKeyStep(it.Key().String())
-			ev, err := encode(it.Value(), m.Type().Elem(), n.kid(s), w.kid(s))
+			k := n.kid(s)
+			ev, err := encode(it.Value(), m.Type().Elem(), k, k.wire(w.kid(s)))
 			if err != nil {
 				return nil, err
 			}

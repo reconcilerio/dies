@@ -30,7 +30,9 @@ const (
 	opNone Op = iota
 	// opSet replaces the value; deeper nodes apply on top of it.
 	OpSet
-	// opClear removes the value (nil, absent, list element removed).
+	// opClear removes the value (nil, absent, list element removed); deeper
+	// nodes apply to a new one. Val is what a list element starts from then,
+	// which has its keys.
 	OpClear
 	// opEmpty sets a present, empty value ([] or {}).
 	OpEmpty
@@ -104,8 +106,25 @@ func with(n *Onode, p Path, fn func(*Onode) *Onode) *Onode {
 	if len(p) == 0 {
 		return fn(c)
 	}
-	c.setKid(p[0], with(n.kid(p[0]), p[1:], fn))
+	k := with(n.kid(p[0]), p[1:], fn)
+	if p[0].kind == stepKey && k != nil && k.Op == OpClear && len(k.Order) > 0 && !k.Val.IsValid() {
+		// an element removed, then written within, is a new one with its key.
+		// fn may have returned a node that is shared
+		k = k.clone()
+		k.Val = newElem(p[0].elemType(), p[0])
+	}
+	c.setKid(p[0], k)
 	return c
+}
+
+// wire returns the presence of the node's value, given that of the value
+// below the overlay: that, unless the value was written whole or cleared, and
+// then the presence it was written with, or nil, of the Go rule.
+func (n *Onode) wire(below *pnode) *pnode {
+	if n == nil || n.Op == opNone {
+		return below
+	}
+	return n.Wire
 }
 
 func SetOp(o Op, v reflect.Value) func(*Onode) *Onode {

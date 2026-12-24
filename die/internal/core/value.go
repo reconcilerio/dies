@@ -193,7 +193,7 @@ func (h *Holder) Has(p Path) (bool, error) {
 			}
 		}
 	}
-	return h.wirePresent(p)
+	return h.present(p)
 }
 
 // write records intent at at+rel. Writes to a mutable holder are made in
@@ -314,15 +314,10 @@ func (h *Holder) wireAt(p Path) *pnode {
 		return nil
 	}
 	for _, s := range p {
-		if n != nil && (n.Op == OpSet || n.Op == OpEmpty) {
-			w = n.Wire
-		}
+		w = n.wire(w)
 		n, w = n.kid(s), w.kid(s)
 	}
-	if n != nil && (n.Op == OpSet || n.Op == OpEmpty) {
-		w = n.Wire
-	}
-	return w
+	return n.wire(w)
 }
 
 // writeElement writes through the k-th step of full, an index step, by
@@ -608,6 +603,9 @@ func readOp(src reflect.Value, n *Onode) reflect.Value {
 		}
 		return n.Val
 	case OpClear:
+		if n.Val.IsValid() {
+			return n.Val
+		}
 		return reflect.Zero(src.Type())
 	case OpEmpty:
 		if n.Val.IsValid() {
@@ -763,7 +761,7 @@ func unstructuredKind(v reflect.Value) string {
 
 func apply(dst reflect.Value, n *Onode) error {
 	switch {
-	case n.Op == OpSet && n.Val.IsValid():
+	case (n.Op == OpSet || n.Op == OpClear) && n.Val.IsValid():
 		dst.Set(DeepCopy(n.Val))
 	case n.Op == OpSet, n.Op == OpClear:
 		dst.SetZero()

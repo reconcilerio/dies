@@ -59,9 +59,8 @@ func checkKeys(v reflect.Value, p Path) error {
 			if f.IsNil() || Deref(f.Type().Elem()).Kind() != reflect.Struct {
 				continue
 			}
-			iter := f.MapRange()
-			for iter.Next() {
-				if err := checkKeys(iter.Value(), p.child(MapKeyStep(iter.Key().String()))); err != nil {
+			for _, k := range sortedKeys(f) {
+				if err := checkKeys(f.MapIndex(k), p.child(MapKeyStep(k.String()))); err != nil {
 					return err
 				}
 			}
