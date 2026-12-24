@@ -22,10 +22,13 @@ import (
 	"strings"
 	"testing"
 
+	corev1 "k8s.io/api/core/v1"
+
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/v2/die"
 	dietesting "reconciler.io/dies/v2/die/testing"
+	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
 
 // Patches fed as intent are released again as the same patch.
@@ -153,4 +156,139 @@ func TestDieFeedPatchOnAChildPanics(t *testing.T) {
 		}
 	}()
 	_ = die.FeedMergePatch(dieappsv1.DeploymentBlank.DieMutable().Spec(), []byte(`{}`))
+}
+
+// aPod is a die of a pod's JSON, as a server sent it.
+func aPod(t *testing.T, data string) *diecorev1.PodDieMut {
+	t.Helper()
+	d := diecorev1.PodBlank.DieMutable()
+	dietesting.NoError(t, die.FeedJSON(d, []byte(data)))
+	return d
+}
+
+// A merge patch replaces a list whole, so it has what the die knows of the
+// list's elements only from the wire: fields their type doesn't have, and
+// which zero values are present.
+func TestMergePatchOfAListKeepsWhatItsTypeHasNot(t *testing.T) {
+	d := aPod(t, `{"spec":{"containers":[
+		{"name":"app","image":"app:1","future":1,"env":[{"name":"E","value":"","future":2}]},
+		{"name":"sidecar","stdin":false,"resources":{},"future":{"a":3}}
+	]}}`)
+	d.Spec().Containers().At("app").Image().Set("app:2")
+	sameJSON(t, die.MustReleaseMergePatch(d), []byte(`{"spec":{"containers":[
+		{"name":"app","image":"app:2","future":1,"env":[{"name":"E","value":"","future":2}]},
+		{"name":"sidecar","stdin":false,"resources":{},"future":{"a":3}}
+	]}}`))
+}
+
+// A value the base doesn't have is a change, however empty, and one that the
+// base has isn't.
+func TestMergePatchSendsEmptyValues(t *testing.T) {
+	write := func(d *diecorev1.PodDieMut) {
+		d.Spec().HostNetwork().Set(false)
+		d.Spec().Priority().Set(0)
+		d.Spec().Tolerations().Empty()
+		die.Feed(d.Spec().SecurityContext(), &corev1.PodSecurityContext{})
+	}
+	const empty = `{"spec":{"hostNetwork":false,"priority":0,"tolerations":[],"securityContext":{}}}`
+	absent, present := aPod(t, `{"spec":{}}`), aPod(t, empty)
+	write(absent)
+	write(present)
+	sameJSON(t, die.MustReleaseMergePatch(absent), []byte(empty))
+	sameJSON(t, die.MustReleaseMergePatch(present), []byte(`{}`))
+
+	u := dieunstructured.Blank.DieMutable()
+	dietesting.NoError(t, die.FeedJSON(u, []byte(`{"spec":{}}`)))
+	u.Node().Field("spec").Field("object").EmptyObject()
+	u.Node().Field("spec").Field("list").EmptyList()
+	u.Node().Field("spec").Field("off").Set(false)
+	sameJSON(t, die.MustReleaseMergePatch(u), []byte(`{"spec":{"object":{},"list":[],"off":false}}`))
+}
+
+// An empty object of a patch, or of an apply configuration, is there: it is one
+// where the value has none, and is sent back, and it keeps what the value has.
+func TestFeedPatchesOfEmptyObjects(t *testing.T) {
+	const (
+		patch = `{"spec":{"securityContext":{},"volumes":[{"name":"tmp","emptyDir":{}}]}}`
+		full  = `{"spec":{"securityContext":{"runAsUser":1},"volumes":[{"name":"tmp","emptyDir":{"medium":"Memory"}}]}}`
+		id    = `{"apiVersion":"v1","kind":"Pod",`
+	)
+	for _, c := range []struct {
+		name    string
+		feed    func(d die.MutableDie) error
+		release func(d die.Die) []byte
+		// what is released over nothing and over a value, and the value then
+		overNone, overFull, value string
+	}{
+		{"apply", func(d die.MutableDie) error { return die.FeedApplyPatch(d, []byte(patch)) }, func(d die.Die) []byte { return die.MustReleaseApplyPatch(d) }, id + patch[1:], id + patch[1:], full},
+		{"apply configuration", func(d die.MutableDie) error { return die.FeedApplyConfiguration(d, json.RawMessage(patch)) }, func(d die.Die) []byte { return die.MustReleaseApplyPatch(d) }, id + patch[1:], id + patch[1:], full},
+		// a merge patch replaces a list, so its volume is of the patch
+		{"merge", func(d die.MutableDie) error { return die.FeedMergePatch(d, []byte(patch)) }, func(d die.Die) []byte { return die.MustReleaseMergePatch(d) },
+			patch, `{"spec":{"volumes":[{"name":"tmp","emptyDir":{}}]}}`, `{"spec":{"securityContext":{"runAsUser":1},"volumes":[{"name":"tmp","emptyDir":{}}]}}`},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			none, over := aPod(t, `{}`), aPod(t, full)
+			dietesting.NoError(t, c.feed(none), c.feed(over))
+			sameJSON(t, die.MustReleaseJSON(none), []byte(patch))
+			sameJSON(t, c.release(none), []byte(c.overNone))
+			sameJSON(t, die.MustReleaseJSON(over), []byte(c.value))
+			sameJSON(t, c.release(over), []byte(c.overFull))
+			if none.Spec().SecurityContext().RunAsUser().Has() || !die.Has(none.Spec().SecurityContext()) || !strings.Contains(die.Intent(none), "present .spec.securityContext") {
+				t.Errorf("the security context isn't there, and empty: %s", die.Intent(none))
+			}
+			// it is as any value then
+			tared := die.Tare(die.Immutable(none))
+			sameJSON(t, die.MustReleaseJSON(tared), []byte(patch))
+			none.Spec().SecurityContext().RunAsUser().Set(2)
+			die.Clear(over.Spec().SecurityContext())
+			if none.Spec().SecurityContext().RunAsUser().Get() != 2 || die.Has(over.Spec().SecurityContext()) {
+				t.Errorf("written %s, cleared %s", die.MustReleaseJSON(none), die.MustReleaseJSON(over))
+			}
+		})
+	}
+}
+
+// A merge patch merges into a map that the server's apply, and the die's
+// writes, set whole.
+func TestFeedMergePatchOfAnAtomicMap(t *testing.T) {
+	for patch, want := range map[string]string{
+		`{"spec":{"nodeSelector":{}}}`:                   `{"spec":{"nodeSelector":{"a":"1","b":"2"}}}`,
+		`{"spec":{"nodeSelector":{"b":null,"c":"3"}}}`:   `{"spec":{"nodeSelector":{"a":"1","c":"3"}}}`,
+		`{"spec":{"nodeSelector":null,"priority":null}}`: `{"spec":{}}`,
+	} {
+		d := aPod(t, `{"spec":{"nodeSelector":{"a":"1","b":"2"}}}`)
+		dietesting.NoError(t, die.FeedMergePatch(d, []byte(patch)))
+		sameJSON(t, die.MustReleaseJSON(d), []byte(want))
+	}
+}
+
+// A merge patch of a list keeps the fields that its elements' type doesn't
+// have, as the list replaces another.
+func TestFeedMergePatchKeepsUnknownFieldsOfAList(t *testing.T) {
+	const patch = `{"spec":{"containers":[{"name":"app","stdin":false,"future":1}]}}`
+	d := aPod(t, `{"spec":{"containers":[{"name":"app","future":1}]}}`)
+	dietesting.NoError(t, die.FeedMergePatch(d, []byte(patch)))
+	sameJSON(t, die.MustReleaseMergePatch(d), []byte(patch))
+}
+
+// Patches fed to an unstructured die are of the kinds they have, whatever the
+// die has there.
+func TestFeedPatchesOfAnotherKind(t *testing.T) {
+	feeds := map[string]func(d die.MutableDie, patch []byte) error{"apply": die.FeedApplyPatch, "merge": die.FeedMergePatch}
+	for name, feed := range feeds {
+		for _, c := range []struct{ base, patch, want string }{
+			{`{"spec":{"args":["a"]}}`, `{"spec":{"args":[]}}`, `{"spec":{"args":[]}}`},
+			{`{"spec":{"a":1}}`, `{"spec":{}}`, `{"spec":{"a":1}}`},
+			{`{"spec":"on"}`, `{"spec":{"a":1}}`, `{"spec":{"a":1}}`},
+			{`{"spec":"on"}`, `{"spec":{}}`, `{"spec":{}}`},
+			{`{"spec":{"a":1}}`, `{"spec":"on"}`, `{"spec":"on"}`},
+		} {
+			d := dieunstructured.Blank.DieMutable()
+			dietesting.NoError(t, die.FeedJSON(d, []byte(c.base)), feed(d, []byte(c.patch)))
+			t.Run(name+" "+c.patch+" over "+c.base, func(t *testing.T) { sameJSON(t, die.MustReleaseJSON(d), []byte(c.want)) })
+			if name == "apply" {
+				sameJSON(t, die.MustReleaseApplyPatch(d), []byte(c.patch))
+			}
+		}
+	}
 }

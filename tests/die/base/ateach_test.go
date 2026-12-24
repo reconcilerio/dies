@@ -116,7 +116,7 @@ func TestAtEachOnlyObserves(t *testing.T) {
 		"remove":        func() { each.Env().Remove("x") },
 		"replace":       func() { each.Env().Replace(m.Spec().Template().Spec().Containers().At("app").Env()) },
 		"release":       func() { die.Release(each) },
-		"feed":          func() { panic(die.Feed(each, nil)) },
+		"feed":          func() { die.Feed(each, nil) },
 		"immutable":     func() { each.DieImmutable() },
 		"read only":     func() { each.DieReadOnly().Image().Get() },
 		"locations":     func() { die.Locations(each)[0].Image().Set("app"); each.Image().Get() },

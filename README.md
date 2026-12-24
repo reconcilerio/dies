@@ -134,7 +134,7 @@ Every leaf handle has `Get`, `Has` and `Lookup`; a mutable die's also have `Set`
 - `Clear` records that the field is absent.
 - `Empty` records a list or map that is present and empty.
 
-A list map's elements are found by their keys. `At` returns the element's die, and its first write creates the element with its keys set. List maps also have `Has`, `Lookup`, `Keys`, `Len` and `All`, and a mutable die's have `Remove` and `Set`. `Set` takes a whole element, `containers.Set(corev1.Container{Name: "app", Image: "app:2"})`, and appends it if the list has no element with its key, or replaces the element if it does. A replacement is recorded as the diff, as `Replace` records one, so fields the element doesn't have are cleared. A list map with more than one key, such as container ports keyed by port and protocol, takes a generated key type, such as `ContainerPortKey`. A key with a default, such as a port's protocol, which defaults to `TCP`, matches whether it's set or not.
+A list map's elements are found by their keys. `At` returns the element's die, and its first write creates the element with its keys set. List maps also have `Has`, `Lookup`, `Keys`, `Len` and `All`, and a mutable die's have `Remove` and `Set`. `Set` takes a whole element, `containers.Set(corev1.Container{Name: "app", Image: "app:2"})`, and appends it if the list has no element with its key, or replaces the element if it does. A replacement is recorded as the diff, as `Replace` records one, so fields the element doesn't have are cleared. A Go value doesn't have an `omitempty` field that is empty, as its JSON doesn't: to send a zero value, such as `tty: false`, set the field through its handle. A list map with more than one key, such as container ports keyed by port and protocol, takes a generated key type, such as `ContainerPortKey`. A key with a default, such as a port's protocol, which defaults to `TCP`, matches whether it's set or not.
 
 Lists that aren't list maps, such as a container's `args` or a role's `rules`, are `die.List`s. The API server replaces such a list whole, and every write through one writes the whole list, so patches are as they would be for a value. But you needn't build it whole:
 
@@ -185,6 +185,45 @@ Bytes, which are a base64 string on the wire, and types with JSON of their own s
 
 A struct embedded without a json name, as a `Volume` embeds its `VolumeSource`, is flattened, as on the wire: `vol.Secret()` reaches the source's field directly. The embedded struct has an accessor of its own too, named for its type, for code that works with it whole: `vol.VolumeSource()` is a die of the volume's source fields, and feeding, clearing or replacing it changes only those fields, not the volume's name.
 
+### Repeated keys
+
+A list map should have one element for each key, but an API server may store more: many built-in lists aren't checked, so a container can have two environment variables of one name. A die is liberal in what it accepts and conservative in what it writes:
+
+- **It holds what it's given.** A feed, a decode or a rebase keeps every element, with its unknown fields. `Get()` and the releases return them all, so an object that's read and written back is the same.
+- **A key is one element, the last with it,** as the kubelet reads environment variables. `At`, `Has`, `Lookup`, `Len`, `Keys`, `All` and `AtEach` have each key once.
+- **A write through a key leaves one element with it,** where the first was, and `Remove` removes them all. Other keys' elements aren't touched.
+- **A write doesn't repeat a key** that the list didn't: that panics, as [other mistakes](#errors) do.
+- **An apply can't send one.** The server refuses an apply that repeats a key, so releasing one that would is an error. Merge patches and updates send the list as it is.
+
+To reach every element, or to put a list map in another order without giving it whole, use it as an atomic list, by index, with `die.AtomicListOf`, or `die.AtomicListMutOf` to write:
+
+```go
+env := die.AtomicListMutOf(app.Env())
+env.Remove(0)                 // by index: the first of two of the same name
+env.Set(env.At(1), env.At(0)) // in another order
+```
+
+Each write through it is of the whole list, so an apply of it takes ownership of every element.
+
+A list map that's given whole keeps the order it's given in, as from `die.StampValue`, `die.Replace` or a handle's `Replace`: init containers run in theirs. What differs is written element by element, which leaves the elements where they were and adds new ones after them. Where that isn't the order given, such as when elements are swapped, or one is added before another, the list is set whole instead, as an atomic list is, so an apply of it takes ownership of every element, too.
+
+Two cases are still refused: an unstructured die's `Item` of a key more than one element has, and a jig that binds one list map to several sources, such as a pod's containers and init containers, when two sources have the same key.
+
+### Renamed elements
+
+Setting an element's key renames it. The element keeps its place and everything else it has, unknown fields included, and is read and written by its new key:
+
+```go
+c := d.Spec().Containers().At("web")
+c.Name().Set("app")
+d.Spec().Containers().At("app").Image().Set("app:2") // the same container
+c.TTY().Set(true)                                    // and so is this
+```
+
+A die made of the element before it was renamed, such as `c`, is still of it, as is `At("web")`, until another element has that key. The list itself goes by the keys its elements have now: `Has("web")` is false, `Remove("web")` removes nothing, and `Set` of a container named `web` adds one. All of this holds through a jig too.
+
+A rename is intent like any other, so a rebase renames the element the new value has with the old key. If the value has the new key instead, as once the change was applied, the rest of the element's intent is over that one. If it has both, the rebase is an error. An apply sends a renamed element whole, by its new key, as it's new to the server, which removes the one with the old key only if this manager owned it. `die.Only` and `die.Except` panic if they'd keep one rename but fold another that it needs, as of two elements that swapped names.
+
 ### Immutable and mutable dies
 
 Every die type comes in two: an immutable die, such as `DeploymentDie`, and a mutable die, such as `DeploymentDieMut`. An immutable die only reads. It has no methods that write, and nothing writes to it, so a die you hold never changes underneath you. A mutable die also writes, in place.
@@ -216,7 +255,7 @@ The children of an immutable die are immutable, and those of a mutable die are m
 - `DieMutable()` returns a mutable copy of an immutable die, and `DieImmutable()` an immutable copy of a mutable one. Only an immutable die has `DieMutable`, and only a mutable die `DieImmutable`. Both always copy: an immutable die never sees writes to a mutable die it was copied from, or to one copied from it.
 - `die.ImmutableDie` and `die.MutableDie` are an immutable and a mutable die of any type, for functions that take only one kind, such as a jig's `Hold` and `HoldMut`. Passing the other kind doesn't compile.
 - `die.DeepCopy(d)` copies a die, as the same kind of die.
-- `die.StampValue(d, func(r *T))` passes a copy of a mutable die's Go value to a function, for code written for the Go type. The die works out what the function changed, and records it as intent, as writes through its accessors would.
+- `die.StampValue(d, func(r *T))` passes a copy of a mutable die's Go value to a function, for code written for the Go type. The die works out what the function changed, and records it as intent, as writes through its accessors would: a field it sets to its zero value, such as `r.Spec.Paused = false`, is set, not cleared.
 
 Both kinds of object die implement `runtime.Object` and `metav1.Object`. Those interfaces' setters can't return an error, so on an immutable die they panic with `die.ErrImmutable`. A scheme registers the mutable dies, which decode, and the items of a list die are mutable dies.
 
@@ -224,15 +263,18 @@ Both kinds of object die implement `runtime.Object` and `metav1.Object`. Those i
 
 Dies convert to and from the forms Kubernetes code uses:
 
-Feeding takes content from elsewhere into a die, so the feeds take mutable dies, and return an error for content the die can't hold. Every die releases. Feed within `DieStampE` for an immutable die of the value:
+Feeding takes content from elsewhere into a die, so the feeds take mutable dies, and those that decode return an error for content that isn't of the die's type. Every die releases. Feed within a stamp for an immutable die of the value: `DieStampE`, for a feed that returns an error, or `DieStamp`, for one of a Go value, which doesn't:
 
 ```go
+d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	die.Feed(m, deployment)
+})
 d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
-	return m.DieFeed(deployment)
+	return die.FeedJSON(m, data)
 })
 ```
 
-`die.Feed` takes a Go value, by pointer, where nil feeds the zero value, and `die.Release` returns one, a copy. Each other form has its own pair of functions. An object's die, such as a `DeploymentDie`, also has these two as methods, `m.DieFeed(deployment)` and `d.DieRelease()`. Use the functions for any other die, such as an object's spec, and in generic code. The rest are only functions, so that their code is compiled once, rather than for each type of die:
+`die.Feed` takes a Go value, by pointer, where nil feeds the zero value, and `die.Release` returns one, a copy. Each other form has its own pair of functions. An object's die, such as a `DeploymentDie`, also has these two as methods, `m.DieFeed(deployment)` and `d.DieRelease()`. Neither feed returns an error, as a Go value is already of the die's type: a root die holds any, and, as a write does, a feed of a die within another panics if it can't hold the value, such as one of an element past the end of its list. Use the functions for any other die, such as an object's spec, and in generic code. The rest are only functions, so that their code is compiled once, rather than for each type of die:
 
 | Feed                                                                | Release                                                                        |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -246,7 +288,9 @@ d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut
 
 Feeds take a mutable die and return only an error. Releases take any die, and return an error for a value that doesn't encode. Each has a `Must` form that panics instead, such as `die.MustReleaseJSON(d)`. An unstructured object is an object, so only object dies feed and release one; a raw extension carries any other die's value.
 
-When a die decodes JSON or YAML, it records which fields were present and keeps any fields its Go type doesn't have, such as fields added in a newer version of the API. Encoding it again gives back what it read: an update from a die doesn't drop fields it doesn't know about.
+When a die decodes JSON or YAML, it records which fields were present and keeps any fields its Go type doesn't have, such as fields added in a newer version of the API. Encoding it again gives back what it read: an update from a die doesn't drop fields it doesn't know about. Copies of a die, or of a die within it, have them too, as does what a jig presents.
+
+A Go value can't have those fields, so where one is written to a die, as by `die.StampValue`, `die.Rebase` or a list's `SetValue`, the die keeps the ones it had, for each part of the value that's still there. A list map's element is the one with its key. An element of a list without keys is the one equal to it, or else the one it has the most fields in common with; an element like none of them is new.
 
 Dies are `json.Marshaler`s. Mutable dies are also `json.Unmarshaler`s, and decoding replaces a die's value and discards its intent, so a die decoded from a server's response is exactly what the server has; `die.Rebase` replaces a root's value keeping its intent on top, as after a conflict, to write again. An immutable die's `UnmarshalJSON` fails with `die.ErrImmutable`. Dies for objects also implement `runtime.Object` and `metav1.Object`, so Kubernetes libraries and clients take them directly.
 
@@ -254,14 +298,14 @@ For test fixtures, `die.FeedYAMLFile(DeploymentBlank, "testdata/deployment.yaml"
 
 ### Errors
 
-A die's reads can't fail. Content is checked where it enters a die: a feed or decode that would give a list map two elements with the same key is refused, as is a jig of a source it can't hold. So `Get`, `Has`, `die.Release` and the other reads always have an answer, and return no error.
+A die's reads can't fail. Content is checked where it enters a die: a feed or decode of content that isn't of the die's type, such as a string for a number, is refused, as is a jig of a source it can't hold. What an API server may have stored is held as it is, even [a list map that repeats a key](#repeated-keys). So `Get`, `Has`, `die.Release` and the other reads always have an answer, and return no error.
 
 A die's writes can't fail either, so they return nothing: `Set`, `Clear`, `Empty`, `Remove` and `Replace`, `die.StampValue`, `die.Clear` and `die.Replace`, and so `DieStamp`'s function returns nothing too; `DieStampE`'s returns the error of work that can fail, such as a feed or a client's. A write the die can't hold is a mistake in the code, as an index past the end of a slice is, and panics with a `*die.Error`, as reflect's methods do:
 
 - an element past the end of a list, written or removed: `Len` says how long it is
-- a list-map key that another element has, such as from renaming a container to another's name
+- a list-map key that another element has, such as from renaming a container to another's name, or any other write that would give a list more elements with a key than it had
 - a change a jig's transform can't represent in its source
-- in an unstructured die, a path that steps into a value of another kind, such as a field of a string; a key more than one element of a list has; and a value that can't be converted to unstructured form
+- in an unstructured die, a path that steps into a value of another kind, such as a field of a string; a key more than one element of a list has, as no schema tells it's a list map; and a value that can't be converted to unstructured form
 
 None of these depends on content a die didn't check where it entered, except for an unstructured die's shape, which no schema checked. Code that writes where unstructured content it doesn't know the shape of decides checks first, with a node's `Writable`, as reflect's callers check a `Kind` (see [Unstructured dies](#unstructured-dies)).
 
@@ -272,22 +316,22 @@ updated := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 })
 ```
 
-To copy a value from one location to another of the same type, such as from a desired object to the current one, a mutable handle's `Replace` and `die.Replace`, for a mutable die, take the source location: a die or handle, immutable or mutable, of any root, the same one included. The destination gets a copy of the source's value, recorded as intent, on a root die as on a child: what differs is written as writes of each change would be, so the intent is the diff, as if you'd applied it by hand. A map's keys and a list map's elements are diffed one by one, fields and keys the source doesn't have are cleared, and nothing is written where the two are the same. If the source is absent, the destination is cleared. The copy shares nothing with the source, so later writes to either aren't seen by the other:
+To copy a value from one location to another of the same type, such as from a desired object to the current one, a mutable handle's `Replace` and `die.Replace`, for a mutable die, take the source location: a die or handle, immutable or mutable, of any root, the same one included. The destination gets a copy of the source's value, recorded as intent, on a root die as on a child: what differs is written as writes of each change would be, so the intent is the diff, as if you'd applied it by hand. A map's keys and a list map's elements are diffed one by one, fields and keys the source doesn't have are cleared, and nothing is written where the two are the same. The [fields the Go type doesn't have](#feeding-and-releasing) are copied as well, but aren't cleared, as the source may not know of them. If the source is absent, the destination is cleared. The copy shares nothing with the source, so later writes to either aren't seen by the other:
 
 ```go
 current.Metadata().Labels().Replace(desired.Metadata().Labels())
 die.Replace(current.AggregationRule(), desired.AggregationRule())
 ```
 
-Errors are where dies meet the world outside them. Feeds, `die.Feed` and the `die.Feed…` functions, return one for content that doesn't decode as the die's type, or that the die can't hold, such as a duplicate list-map key, and so does `die.Rebase`, which takes in a server's value. In a test, `dietesting.NoError(t, errs...)` fails the test with the first error: `dietesting.NoError(t, die.FeedYAML(d, data))`.
+Errors are where dies meet the world outside them. The feeds that decode, such as `die.FeedJSON`, return one for content that doesn't decode as the die's type, or that a jig's source can't hold. `die.Feed` and an object die's `DieFeed`, of a Go value, don't. `die.Rebase` returns one, and leaves the die as it was, when the intent doesn't fit an unstructured value of another shape, such as a field set in a `spec` that is now a string, or renames an element to a key another now has. In a test, `dietesting.NoError(t, errs...)` fails the test with the first error: `dietesting.NoError(t, die.FeedYAML(d, data))`.
 
 Functions that can fail for other reasons return an error too: the release functions, such as `die.ReleaseJSON`, for a value JSON can't encode, and functions that take an expression or content from elsewhere, such as `jsonpath.Find`, `dieunstructured.GetAs`, molds' `Blank` and `Cast`, and a jig's `Clamp`, `Hold`, `HoldMut` and `HoldUnstructured`. Each has a `Must` form that panics with the error instead, for content you know, as Go's `regexp.MustCompile` does: `die.MustReleaseJSON`, `jsonpath.MustFind`, `jig.MustHold`. Defining a jig, usually in a package variable, uses `MustClamp`, as a mistake in a definition is a mistake in the code. Defining a [conversion](#conversion) has only forms that panic, for the same reason.
 
 Mistakes in the code panic, as Go's own APIs do. They don't depend on the data, so a test catches them the first time it runs:
 - **A root's operation on a die within another, or on a jig,** such as releasing or feeding a patch.
 - **A scope's location within a die of another type.**
-- **A jig location the jig doesn't bind for its source, written,** or an aggregate list written whole, or an element added where it could go to more than one list. `jigs.IsBound` says whether a jig binds a location; a location it doesn't bind reads as absent.
-- **A write the die can't hold,** as listed above. An unstructured read of a place a write couldn't reach reads as absent, and `Type`, `Has`, `Len` and `Writable` say what a node holds, so careful code never panics. A key that isn't unique in an unstructured list, which has no schema to refuse it with when fed, panics where `Item` uses it, read or written; `Find` with a filter finds every element with a key.
+- **A jig location the jig doesn't bind for its source, written,** or an aggregate list cleared or emptied whole, or an element added where it could go to more than one list. `jigs.IsBound` says whether a jig binds a location; a location it doesn't bind reads as absent.
+- **A write the die can't hold,** as listed above, `die.Feed`'s too. An unstructured read of a place a write couldn't reach reads as absent, and `Type`, `Has`, `Len` and `Writable` say what a node holds, so careful code never panics. A key that isn't unique in an unstructured list, which has no schema to tell it's a list map, panics where `Item` uses it, read or written; `Find` with a filter finds every element with a key.
 - **Interface implementations,** such as `metav1.Object`'s setters, can't return an error. They panic on an immutable die. Write through a mutable die's own accessors instead.
 - **A broken die definition,** whether generated or hand-written, such as an unknown die tag, or a field table that doesn't match its type. Generated dies' tests catch them.
 
@@ -305,7 +349,7 @@ A die is a value plus a record of what you changed: its intent. Patches are enco
 
 Reads see the value with the intent applied. Feeding a root die replaces its value and discards its intent. `die.Intent(d)` describes the intent, one change per line, which helps when debugging.
 
-Patches can be fed too. `die.FeedApplyPatch` and `die.FeedMergePatch` take a patch as the die's intent, over the value it already has, so releasing the same kind of patch sends it back. Use them to inspect a patch from elsewhere through a die's accessors, or to replay one against another value. A merge patch fed to the value it was made against reproduces the change, lists included, which a merge patch sends whole. Fields the die's type doesn't have aren't fed. An unstructured die follows its mold where it has one; without one, its lists are set whole.
+Patches can be fed too. `die.FeedApplyPatch` and `die.FeedMergePatch` take a patch as the die's intent, over the value it already has, so releasing the same kind of patch sends it back. Use them to inspect a patch from elsewhere through a die's accessors, or to replay one against another value. A merge patch fed to the value it was made against reproduces the change, lists included, which a merge patch sends whole. An object in a patch adds to what the value has, so `securityContext: {}` keeps a security context the value has, and makes an empty one where it has none. Fields the die's type doesn't have aren't fed, but for those within a value that's replaced whole, such as a merge patch's list. An unstructured die follows its mold where it has one; without one, its lists are set whole.
 
 ### Server-side apply
 
@@ -313,6 +357,7 @@ Patches can be fed too. `die.FeedApplyPatch` and `die.FeedMergePatch` take a pat
 
 - `Clear` on a field sends `null` where the server accepts it: the manager owns the field, and it's absent. A server that converts objects through Go types accepts `null` for any field; that covers built-in types, and aggregated APIs such as sample-apiserver's. A custom resource's validation rejects `null` unless the field is `nullable`, so for a custom resource, `Clear` sends `null` only for fields marked `+nullable`, and otherwise leaves the field out, which removes it only if this manager owned it. Typed dies treat types from `k8s.io` as served from Go types. Unstructured dies with the server's schema tell from the schema itself.
 - `Empty` sends `[]` or `{}`: the manager owns an empty list or map.
+- A list map is sent by its keys, and the server refuses an apply that repeats one, so releasing an apply that would is an error: see [Repeated keys](#repeated-keys). A [renamed element](#renamed-elements) is sent whole.
 - Removing a list-map element or a map entry leaves it out of the apply. An apply can't remove what another manager owns. The server removes what this manager owned and no longer applies. Sending `null` for a map entry would set it to `""` instead.
 - A struct the server replaces whole, such as a `LabelSelector` or an `ObjectReference` (`+structType=atomic`), keeps its child die, but is sent whole.
 
@@ -337,13 +382,13 @@ applied, err := status.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 
 A client decodes the server's response into the object you pass it, so that object has to be mutable, and you need a reference to it to see the result: `DieStampE` passes the client a mutable copy of an immutable die, and returns the result as a new immutable die, with the client's error. Passing an immutable die to a client directly fails: it isn't the type the scheme registers, and it can't be decoded into.
 
-Decoding replaces the die's value and discards its intent, as a feed does, so the die a client returns is exactly what the server has. This matters after an apply, because the server doesn't always do what the apply asked: a field the apply left out, for example, stays as another manager set it. To make the same change again over what the server returned, as after a conflict, use `die.Rebase`, which replaces a root's value and keeps its intent on top.
+Decoding replaces the die's value and discards its intent, as a feed does, so the die a client returns is exactly what the server has. This matters after an apply, because the server doesn't always do what the apply asked: a field the apply left out, for example, stays as another manager set it. To make the same change again over what the server returned, as after a conflict, use `die.Rebase`, which replaces a root's value and keeps its intent on top. It takes a Go value, so fields that the Go type doesn't have stay as the die had them, even if they've changed on the server.
 
 An apply is all of a manager's intent. If a manager applies from server state with one change, it gives up every other field it owned, and the server removes them. Build applies from a blank, as a reconciler does above, or make the change as a different manager.
 
 ### Merge patches
 
-`die.ReleaseMergePatch(d)` encodes the intent as a JSON merge patch (RFC 7386) against the value the die was fed. Only what you changed is sent, so concurrent changes to other fields survive. A merge patch can only replace a list whole, so a change to a list sends the whole list as the die has it.
+`die.ReleaseMergePatch(d)` encodes the intent as a JSON merge patch (RFC 7386) against the value the die was fed. Only what you changed is sent, so concurrent changes to other fields survive. A merge patch can only replace a list whole, so a change to a list sends the whole list as the die has it, with the fields of its elements that their Go type doesn't have. A value the current state doesn't have is sent however empty it is, such as `paused: false` or `emptyDir: {}`.
 
 ```go
 // the current state, read from the server
@@ -376,13 +421,15 @@ The patch is sent with the current die, which has no intent, so the patched die 
 
 `die.ReleaseStrategicMergePatch(d, scopes...)` releases the intent as a strategic merge patch, merged by the Go type's patch strategies, as the API server merges a built-in kind: a list it merges by key, such as a pod's containers, sends only the elements written, by their keys, so a container another writer added meanwhile survives, where a merge patch would send the whole list. The dies client sends one with `client.StrategicIntent(d)`. A die without a Go type, such as an unstructured die, has no strategies, and the API server doesn't take a strategic merge patch of a custom resource either: use a merge patch or an apply.
 
+Where a list repeats its merge key, such as a container's ports `53/UDP` and `53/TCP`, which a strategic merge patch knows only by their number, a patch that changes the list sends it whole, with `$patch: replace`, as a merge by the key would lose an element.
+
 ### Choosing what to send
 
 A patch is released from all of a die's intent, or from the part that scopes keep. A scope is part of releasing a patch, not of the die, so the die keeps all of its intent:
 
 - `die.Subresource("status")` keeps only the intent for a subresource.
 - `die.MainResource()` drops the intent for every subresource.
-- `die.Only(locations...)` and `die.Except(locations...)` keep or drop the intent at locations, such as `die.Only(d.Spec().Replicas(), d.Metadata().Labels())`, or [in every element](#every-element) of a list, such as `die.Only(podSpec.Containers().AtEach().Image())`.
+- `die.Only(locations...)` and `die.Except(locations...)` keep or drop the intent at locations, such as `die.Only(d.Spec().Replicas(), d.Metadata().Labels())`, or [in every element](#every-element) of a list, such as `die.Only(podSpec.Containers().AtEach().Image())`. `Except` leaves a field out of a container that was set whole, too. What can only be sent whole, as a list is by a merge patch, has the field as the die has it.
 
 ```go
 status := die.Subresource("status")
@@ -394,7 +441,7 @@ ac, err := die.ReleaseApplyConfiguration(d, status)
 
 Two functions help too:
 
-- `die.Tare(d)` folds the intent into the value, so the current value is what later writes are measured from, as taring a scale makes what's on it the new zero. Tare after a successful write, or before changes that should be intent of their own.
+- `die.Tare(d)` folds the intent into the value, so the current value is what later writes are measured from, as taring a scale makes what's on it the new zero. A field that was cleared stays absent, even one that Go encodes when it's empty. Tare after a successful write, or before changes that should be intent of their own.
 - `die.Fields(d)` lists the fields a die manages. Each entry is a location too, for a scope.
 
 ## Dies with Kubernetes clients
@@ -482,7 +529,7 @@ d := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *dieun
 
 - `Field` steps into an object field, `Item` into a list element by its keys, and `Index` into a list element by position.
 - `Get`, `Has`, `Lookup`, `Keys`, `Len` and `Type` read a node, and `Set`, `Clear`, `EmptyObject` and `EmptyList` write a `NodeMut`.
-- A write panics where the content's shape doesn't allow it, as any die's write the die can't hold does: a path that steps into a value of another kind, such as a field of a string, an `Item` key more than one element of the list has, or an `Index` past the end of its list. Nothing checked the shape of unstructured content when it was fed, so code that writes where content it doesn't know decides checks first: `Writable` returns the error a write at a node would panic with, without writing.
+- A write panics where the content's shape doesn't allow it, as any die's write the die can't hold does: a path that steps into a value of another kind, such as a field of a string, an `Item` key more than one element of the list has, or an `Index` past the end of its list. A value that isn't there yet is of the kind the first write within it makes it: an object, of a `Field`, or a list, of an `Item`. Nothing checked the shape of unstructured content when it was fed, so code that writes where content it doesn't know decides checks first: `Writable` returns the error a write at a node would panic with, without writing.
 
 ```go
 n := d.Node().Field("spec").Field("args").Index(2)
@@ -556,7 +603,7 @@ if ok {
 
 A jig holds nothing of its own. Its writes go to the source, and the source's patches carry them. `Hold` takes a `die.ImmutableDie` and returns an immutable die of the jig's type, which reads; `HoldMut` takes a `die.MutableDie` and returns a mutable one, which also writes. A read-only jig of a mutable die would see its writes, so `Hold` doesn't take one. Either takes unstructured dies too, and `HoldUnstructured` takes an `*unstructured.Unstructured`, which the jig changes in place. `jigs.BindVia` converts between shapes that differ, and `jigs.Elements` lifts a transform of elements to lists of them, matching each element to the source element of the same key, so what the jig doesn't show of each is kept.
 
-`jigs.BindAll` binds a jig's list map to several source locations at once, such as a pod template's containers and init containers. Each element goes back to the location it came from. A source can be within [every element](#every-element) of another list: `jigs.Each(PodBlank.Spec().Containers().AtEach().Ports())` is the ports of all the containers, which can be changed and removed but not added to, as which list to add to is unknown. `jigs.All` finds the elements with a JSONPath expression, each match an element, with wildcards and unions. Bindings are values, so a jig can be built at run time, such as from a ServiceBinding `ClusterWorkloadResourceMapping`, which says by JSONPath where a kind keeps its containers, with an element jig presenting each container by paths within it:
+`jigs.BindAll` binds a jig's list map to several source locations at once, such as a pod template's containers and init containers. Each element goes back to the location it came from, and an order given to the list, as by `die.StampValue`, is that of each source's elements: it doesn't move one to another source. A source can be within [every element](#every-element) of another list: `jigs.Each(PodBlank.Spec().Containers().AtEach().Ports())` is the ports of all the containers, which can be changed and removed but not added to, as which list to add to is unknown. `jigs.All` finds the elements with a JSONPath expression, each match an element, with wildcards and unions. Bindings are values, so a jig can be built at run time, such as from a ServiceBinding `ClusterWorkloadResourceMapping`, which says by JSONPath where a kind keeps its containers, with an element jig presenting each container by paths within it:
 
 ```go
 container := jigs.NewJig(diecorev1.ContainerBlank).MustClampUnknownKinds(
@@ -755,7 +802,7 @@ errs, err := die.ValidateCreate(ctx, widget) // a field.ErrorList
 err := die.Default(ctx, mutableWidget)
 ```
 
-The walk reaches each struct field held by value, or by pointer when it's present, each element of a list map, and each item of an atomic list whose type has a die. Errors are located from the root, as the die knows where it is: a list-map element is at its index, as the API server reports it. A die within another reports the paths its root has, so validating a pod spec within a deployment reports `spec.template.spec.…`.
+The walk reaches each struct field held by value, or by pointer when it's present, each element of a list map, and each item of an atomic list whose type has a die. Errors are located from the root, as the die knows where it is: a list-map element is at its index, as the API server reports it. A die within another reports the paths its root has, so validating a pod spec within a deployment reports `spec.template.spec.…`. Every element is walked, those that share a key too.
 
 `die.ValidateCreate`, `die.ValidateUpdate` and `die.ValidateDelete` each pass a `die.Operation` saying what's being validated, as an admission request does. Validation returns apimachinery's `field.ErrorList`, which a webhook or the API server reports as it is.
 

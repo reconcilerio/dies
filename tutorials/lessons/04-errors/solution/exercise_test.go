@@ -27,31 +27,28 @@ import (
 	"strings"
 	"testing"
 
-	appsv1 "k8s.io/api/apps/v1"
-	corev1 "k8s.io/api/core/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 
 	"reconciler.io/dies/tutorials/internal/check"
 	errs "reconciler.io/dies/tutorials/lessons/04-errors/solution"
 )
 
+// mistyped is JSON that isn't a Deployment's, whose replicas are a number.
+const mistyped = `{"spec":{"replicas":"three"}}`
+
 func TestErrors(t *testing.T) {
 	t.Run("task 1: an error from a feed", func(t *testing.T) {
-		three := int32(3)
 		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
-			return errs.Load(&appsv1.Deployment{Spec: appsv1.DeploymentSpec{Replicas: &three}})
+			return errs.Load([]byte(`{"spec":{"replicas":3}}`))
 		})
 		check.NoError(t, "Load of a Deployment with 3 replicas should succeed.", err)
 		check.Todo(t, 1, d != nil)
 		check.Equal(t, "The die Load returns should have the Deployment's 3 replicas.", d.Spec().Replicas().Get(), int32(3),
-			"die.Feed(m, deployment) replaces the mutable die's value with the Deployment's: feed it to the blank in a die.StampE, and return the die it returns.")
+			"die.FeedJSON(m, data) replaces the mutable die's value with the JSON's: feed it to the blank in a die.StampE, and return the die it returns.")
 
-		twice := &appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
-			Containers: []corev1.Container{{Name: "app"}, {Name: "app"}},
-		}}}}
-		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return errs.Load(twice) })
-		check.True(t, "Load of a Deployment with two containers named \"app\" should return an error.", err != nil,
-			"a list map can't hold two elements with the same key, so die.Feed refuses them: return its error, rather than dropping it.")
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return errs.Load([]byte(mistyped)) })
+		check.True(t, "Load of a Deployment whose replicas are the string \"three\" should return an error.", err != nil,
+			"a Deployment's replicas are a number, so die.FeedJSON refuses a string: return its error, rather than dropping it.")
 	})
 
 	immutable := json.Unmarshal([]byte(`{}`), dieappsv1.DeploymentBlank)
@@ -69,25 +66,18 @@ func TestErrors(t *testing.T) {
 		got := check.Call(t, func() bool { return errs.IsImmutable(fmt.Errorf("saving: %w", immutable)) })
 		check.Todo(t, 3, got)
 		check.Equal(t, "IsImmutable of decoding into an immutable die should report true.", got, true)
-		_, dup := errs.Load(&appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
-			Containers: []corev1.Container{{Name: "app"}, {Name: "app"}},
-		}}}})
-		got = check.Call(t, func() bool { return errs.IsImmutable(dup) })
-		check.Equal(t, "IsImmutable of another die error, a duplicate key, should report false.", got, false,
+		_, other := errs.Load([]byte(mistyped))
+		got = check.Call(t, func() bool { return errs.IsImmutable(other) })
+		check.Equal(t, "IsImmutable of another die error, a string for a number, should report false.", got, false,
 			"errors.Is(err, die.ErrImmutable) asks about that one error, where errors.As asks about any die error.")
 	})
 
 	t.Run("task 4: importing what can be loaded", func(t *testing.T) {
-		named := func(name string, containers ...string) *appsv1.Deployment {
-			d := &appsv1.Deployment{}
-			d.Name = name
-			for _, c := range containers {
-				d.Spec.Template.Spec.Containers = append(d.Spec.Template.Spec.Containers, corev1.Container{Name: c})
-			}
-			return d
+		export := func(name, replicas string) errs.Export {
+			return errs.Export{Name: name, JSON: fmt.Appendf(nil, `{"metadata":{"name":%q},"spec":{"replicas":%s}}`, name, replicas)}
 		}
 		imported, err := check.Call2(t, func() ([]*dieappsv1.DeploymentDie, error) {
-			return errs.Import("staging", []*appsv1.Deployment{named("web", "app"), named("broken", "app", "app"), named("worker", "app")})
+			return errs.Import("staging", []errs.Export{export("web", "3"), export("broken", `"three"`), export("worker", "1")})
 		})
 		check.Todo(t, 4, imported != nil || err != nil)
 		names := []string{}
@@ -97,17 +87,17 @@ func TestErrors(t *testing.T) {
 				"after Load, of task 1, stamp what it returns with the namespace.")
 		}
 		check.DeepEqual(t, "Import should return the Deployments it could load, in order.", names, []string{"web", "worker"},
-			"skip a Deployment Load can't load, and go on with the next.")
+			"skip an export Load can't load, and go on with the next.")
 		if !check.True(t, "Import should return an error of the Deployment it couldn't load.", err != nil,
 			"collect each error, and return errors.Join of them.") {
 			return
 		}
 		check.True(t, "Import's error should name the Deployment it couldn't load.", strings.HasPrefix(err.Error(), "broken: "),
-			"fmt.Errorf(\"%s: %w\", deployment.Name, err) wraps an error with the name.")
+			"fmt.Errorf(\"%s: %w\", export.Name, err) wraps an error with the name.")
 		check.True(t, "IsDieError of Import's error should report true.", errs.IsDieError(err),
 			"wrap each error with %w, not %v, so errors.As still finds the die's error.")
 		_, err = check.Call2(t, func() ([]*dieappsv1.DeploymentDie, error) {
-			return errs.Import("staging", []*appsv1.Deployment{named("web", "app")})
+			return errs.Import("staging", []errs.Export{export("web", "3")})
 		})
 		check.NoError(t, "Import of Deployments it can all load should succeed.", err,
 			"errors.Join of no errors is nil.")

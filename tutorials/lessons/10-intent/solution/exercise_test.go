@@ -26,11 +26,9 @@ import (
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
-	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
 	intent "reconciler.io/dies/tutorials/lessons/10-intent/solution"
@@ -63,12 +61,6 @@ func TestIntent(t *testing.T) {
 			"feed the server's Deployment to the mutable die, then set the replicas.")
 		check.Equal(t, "Its only intent should be the replicas.", die.Intent(d), replicas,
 			"feeding replaces a die's value and discards its intent, so feed first, and then set the replicas: the feed is the value, and the replicas the change.")
-
-		twice := server.DeepCopy()
-		twice.Spec.Template.Spec.Containers = []corev1.Container{{Name: "app"}, {Name: "app"}}
-		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return intent.Update(twice, 3) })
-		check.True(t, "Update of a Deployment with two containers named \"app\" should return an error.", err != nil,
-			"a die can't hold two containers with the same name, so the feed fails: return its error, rather than going on to write the replicas.")
 	})
 
 	t.Run("task 3: taring", func(t *testing.T) {
@@ -86,7 +78,7 @@ func TestIntent(t *testing.T) {
 
 	t.Run("task 4: rebasing", func(t *testing.T) {
 		update := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t, die.Feed(m, server))
+			die.Feed(m, server)
 			m.Spec().Replicas().Set(3)
 		})
 		latest := server.DeepCopy()

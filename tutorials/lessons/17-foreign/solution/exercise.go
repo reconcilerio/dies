@@ -55,22 +55,18 @@ func Bake(o *OvenDie, level int32, dish string) *OvenDie {
 
 // Dinner returns a copy of an oven, preheated to a temperature, with each
 // dish on the rack at its level, adding racks in the order of their levels.
-func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, error) {
+func Dinner(oven *Oven, temperature int32, dishes map[int32]string) *Oven {
 	/*mentor:stub
 	// TODO(5): feed the oven to a die, preheat it, and bake each dish, with
 	// your functions above, then release it.
-	return nil, nil
+	return nil
 	*/
-	d, err := die.StampE(OvenBlank, func(m *OvenDieMut) error {
-		return die.Feed(m, oven)
-	})
-	if err != nil {
-		return nil, err
-	}
-	o := Preheat(d, temperature)
+	o := Preheat(OvenBlank.DieStamp(func(m *OvenDieMut) {
+		m.DieFeed(oven)
+	}), temperature)
 	for _, level := range slices.Sorted(maps.Keys(dishes)) {
 		o = Bake(o, level, dishes[level])
 	}
-	return die.Release(o), nil
+	return die.Release(o)
 	/*mentor:end*/
 }

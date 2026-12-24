@@ -152,9 +152,18 @@ func (h *Holder) each(p Path, every Step) ([]Step, []reflect.Value, error) {
 		if err != nil || !l.IsValid() {
 			return nil, nil, err
 		}
-		steps, values := make([]Step, l.Len()), make([]reflect.Value, l.Len())
+		// a key the list repeats is one element, that which it reads
+		unique := uniqueOf(l, every)
+		n := l.Len()
+		if unique != nil {
+			n = len(unique)
+		}
+		steps, values := make([]Step, n), make([]reflect.Value, n)
 		for i := range steps {
 			values[i] = l.Index(i)
+			if unique != nil {
+				values[i] = l.Index(unique[i])
+			}
 			steps[i] = KeyStepOf(every.elem, every.keys, values[i])
 		}
 		return steps, values, nil
@@ -171,6 +180,15 @@ func (h *Holder) each(p Path, every Step) ([]Step, []reflect.Value, error) {
 	return steps, values, nil
 }
 
+// uniqueOf is [UniqueElems] of the elements that a step of every element
+// matches.
+func uniqueOf(l reflect.Value, every Step) []int {
+	if l.Type().Elem().Kind() == reflect.Interface {
+		return nil
+	}
+	return UniqueElems(l, every.keys)
+}
+
 // elements returns a function that returns a holder of an element of the list
 // at p alone, with its intent, so that what is within it is read without
 // reading the list again. It returns nil for a list whose elements aren't the
@@ -179,19 +197,15 @@ func (h *Holder) elements(p Path) (func(s Step) (*Holder, error), error) {
 	if h.View != nil || p.indexed() >= 0 {
 		return nil, nil
 	}
-	src, n := h.Base, h.Ov
-	for _, s := range p {
-		var err error
-		if src, err = descend(readOp(src, n), s); err != nil {
-			return nil, err
-		}
-		n = n.kid(s)
+	src, err := h.below(p)
+	if err != nil {
+		return nil, err
 	}
-	src = readOp(src, n)
-	w := h.wireAt(p)
+	n, w := h.at(p)
+	w = n.wire(w)
 	return func(s Step) (*Holder, error) {
-		e, err := descend(src, s)
-		return &Holder{Base: e, Ov: n.kid(s), Wire: w.kid(s)}, err
+		e, err := n.down(src, s)
+		return &Holder{Base: e, Ov: n.kid(s), Wire: n.downWire(w, s)}, err
 	}, nil
 }
 

@@ -18,6 +18,7 @@ package core
 
 import (
 	"reflect"
+	"slices"
 	"strings"
 )
 
@@ -51,8 +52,8 @@ type Aggregate struct {
 //
 // An element of a keyed source list, or a single value, is located by its
 // path. An element of an atomic list has no key of its own, so it is located
-// by its index: it is read and written as a detached copy, and a change is
-// written back as the whole list, as befits an atomic list.
+// by its index: it is read as a detached copy, and a change is written as the
+// whole list, as befits an atomic list.
 type element struct {
 	member *Member
 	// at is the element's location in the source, or for an element of an
@@ -61,9 +62,10 @@ type element struct {
 	// index and detached locate an element of an atomic list
 	index    int
 	detached *Holder
-	// view presents the element, for members with an element view
-	view *Viewing
-	key  []any
+	// view presents the element, for members with an element view, and
+	// through is what presents it to write, of an element of an atomic list
+	view, through *Viewing
+	key           []any
 }
 
 func (e element) valueAt(v *Viewing, rest Path, t reflect.Type) (reflect.Value, error) {
@@ -88,42 +90,40 @@ func (e element) has(v *Viewing, rest Path) (bool, error) {
 	return v.Src.has(e.at.join(rest))
 }
 
-func (e element) write(v *Viewing, rest Path, o Op, val reflect.Value, t reflect.Type) error {
+// presence returns the presence of the element's value at a path, a t of the
+// field fd, if it is one's.
+func (e element) presence(v *Viewing, rest Path, t reflect.Type, fd *FieldDesc) *pnode {
 	switch {
 	case e.view != nil:
-		return e.view.write(rest, o, val)
-	case e.detached == nil:
-		return v.writeSource(e.at.join(rest), o, val, t)
+		return e.view.presence(rest)
+	case e.detached != nil:
+		return e.detached.presence(rest)
 	}
-	if _, err := e.detached.Write(nil, rest, SetOp(o, val), o != OpClear); err != nil {
-		return err
+	return v.Src.presence(e.at.join(rest), t, fd)
+}
+
+// located returns the element's location in the source, by its index if it has
+// no key.
+func (e element) located() Path {
+	if e.detached != nil {
+		return e.at.child(IndexStep(e.index))
 	}
-	list, err := v.Src.valueAt(e.at, nil)
-	if err != nil {
-		return err
+	return e.at
+}
+
+func (e element) write(v *Viewing, rest Path, n *Onode, t reflect.Type, fd *FieldDesc) error {
+	switch {
+	case e.through != nil:
+		return e.through.write(rest, n)
+	case e.view != nil:
+		return e.view.write(rest, n)
 	}
-	el, err := e.detached.Materialize()
-	if err != nil {
-		return err
-	}
-	list = DeepCopy(list)
-	list.Index(e.index).Set(adapt(el, list.Type().Elem()))
-	return v.writeSource(e.at, OpSet, list, nil)
+	return v.Src.write(e.located().join(rest), n, t, fd)
 }
 
 // remove removes the element from its list, or clears a single value.
 func (e element) remove(v *Viewing) error {
-	if e.detached == nil {
-		return v.writeSource(e.at, OpClear, reflect.Value{}, nil)
-	}
-	list, err := v.Src.valueAt(e.at, nil)
-	if err != nil {
-		return err
-	}
-	out := reflect.MakeSlice(list.Type(), 0, list.Len()-1)
-	out = reflect.AppendSlice(out, list.Slice(0, e.index))
-	out = reflect.AppendSlice(out, list.Slice(e.index+1, list.Len()))
-	return v.writeSource(e.at, OpSet, DeepCopy(out), nil)
+	return v.Src.write(e.located(), &Onode{Op: OpClear}, nil, nil)
 }
 
 func describeMembers(ms []*Member) string {
@@ -172,6 +172,9 @@ func (v *Viewing) elements(b Binding) ([]element, error) {
 				return Errorf("die: the jig for %s has no bindings for %s", b.view, st)
 			}
 			e.view = &Viewing{Src: src, At: sat, Binds: binds, Vtype: m.View.Type}
+			if detached != nil {
+				e.through = &Viewing{Src: v.Src, At: e.located(), Binds: binds, Vtype: m.View.Type}
+			}
 		}
 		val, err := e.valueAt(v, nil, elemType)
 		if err != nil {
@@ -221,21 +224,26 @@ func (v *Viewing) elements(b Binding) ([]element, error) {
 		listKeys := v.Src.listKeys(at, keys)
 		if len(listKeys) == 0 {
 			// an atomic list's elements are found by index
+			wires := v.Src.presence(at, nil, nil).elems(nil, list)
 			for j := range list.Len() {
-				if err := add(m, at, j, &Holder{Base: DeepCopy(list.Index(j)), Mutable: true}); err != nil {
+				if err := add(m, at, j, &Holder{Base: DeepCopy(list.Index(j)), Wire: wires[j], Mutable: true}); err != nil {
 					return err
 				}
 			}
 			return nil
 		}
-		for j := range list.Len() {
+		// a key the list repeats is one element, that which it reads
+		unique := UniqueElems(list, listKeys)
+		n := list.Len()
+		if unique != nil {
+			n = len(unique)
+		}
+		for j := range n {
 			el := list.Index(j)
-			sd := Describe(el.Type())
-			vals := make([]any, len(listKeys))
-			for k, key := range listKeys {
-				vals[k] = el.FieldByIndex(sd.Field(key).index).Interface()
+			if unique != nil {
+				el = list.Index(unique[j])
 			}
-			if err := add(m, at.child(KeyStep(el.Type(), listKeys, vals)), -1, nil); err != nil {
+			if err := add(m, at.child(KeyStepOf(el.Type(), listKeys, el)), -1, nil); err != nil {
 				return err
 			}
 		}
@@ -335,8 +343,39 @@ func (v *Viewing) hasAggregate(b Binding, rest Path) (bool, error) {
 	}
 }
 
-func (v *Viewing) writeAggregate(b Binding, rest Path, o Op, val reflect.Value) error {
+// presenceOfAggregate returns the presence of an aggregate, of that of its
+// elements, or of one of them.
+func (v *Viewing) presenceOfAggregate(b Binding, rest Path) *pnode {
+	at := b.view.join(rest)
+	if len(rest) > 0 {
+		found, err := v.find(b, rest[0])
+		if err != nil || len(found) != 1 {
+			return nil
+		}
+		return found[0].presence(v, rest[1:], TypeAt(v.Vtype, at), v.fieldAt(at))
+	}
+	elements, err := v.elements(b)
+	if err != nil {
+		return nil
+	}
+	elem := TypeAt(v.Vtype, at).Elem()
+	wires := make([]*pnode, len(elements))
+	list := reflect.MakeSlice(reflect.SliceOf(elem), 0, len(elements))
+	for i, e := range elements {
+		val, err := e.valueAt(v, nil, elem)
+		if err != nil {
+			return nil
+		}
+		list, wires[i] = reflect.Append(list, val), e.presence(v, nil, elem, nil)
+	}
+	return listWire(v.fieldAt(at), list, wires)
+}
+
+func (v *Viewing) writeAggregate(b Binding, rest Path, n *Onode) error {
 	if len(rest) == 0 {
+		if n.Op == OpSet {
+			return v.setAggregate(b, n)
+		}
 		panic(Errorf("die: %s is an aggregate of %s; write its elements, not the whole list", b.view, describeMembers(v.lists(b, true))))
 	}
 	if rest[0].kind != stepKey {
@@ -348,16 +387,131 @@ func (v *Viewing) writeAggregate(b Binding, rest Path, o Op, val reflect.Value) 
 	}
 	switch len(found) {
 	case 0:
-		return v.create(b, rest, o, val)
+		return v.create(b, rest, n)
 	case 1:
 		e := found[0]
-		if len(rest) == 1 && o == OpClear {
+		if len(rest) == 1 && n.Op == OpClear {
 			return e.remove(v)
 		}
-		return e.write(v, rest[1:], o, val, TypeAt(v.Vtype, b.view.join(rest)))
+		at := b.view.join(rest)
+		return e.write(v, rest[1:], n, TypeAt(v.Vtype, at), v.fieldAt(at))
 	default:
 		return v.duplicate(b, rest[0], found)
 	}
+}
+
+// setAggregate writes an aggregate's list as writes of each of its elements that
+// differs, and then puts those that are of the same source list in its order.
+func (v *Viewing) setAggregate(b Binding, n *Onode) error {
+	before, err := v.readAggregate(b, nil)
+	if err != nil {
+		return err
+	}
+	after := n.Val
+	if after.IsNil() {
+		after = reflect.MakeSlice(after.Type(), 0, 0)
+	}
+	fd := v.fieldAt(b.view)
+	if LastElems(after, fd.Keys) != nil {
+		return Errorf("die: %s can't have two elements with a key: its elements are of %s", b.view, describeMembers(v.lists(b, true)))
+	}
+	d, err := diffElems(nil, nest(b.view, v.presenceOfAggregate(b, nil)), n.Wire, b.view, fd, before, after, Given, &placing{})
+	if err != nil {
+		return err
+	}
+	if err := v.replay(NodeAt(d, b.view), b.view); err != nil {
+		return err
+	}
+	return v.arrange(b, fd, after)
+}
+
+// arrange puts the elements of an aggregate that are of the same source list in
+// the order that they have in list. Those of one source list are always before
+// or after those of another, as the aggregate has them.
+func (v *Viewing) arrange(b Binding, fd *FieldDesc, list reflect.Value) error {
+	place := make(map[string]int, list.Len())
+	for i := range list.Len() {
+		place[elemStep(fd, list.Index(i)).id()] = i
+	}
+	elements, err := v.elements(b)
+	if err != nil {
+		return err
+	}
+	elem := TypeAt(v.Vtype, b.view).Elem()
+	type slot struct {
+		e     element
+		place int
+	}
+	var lists []Path
+	slots := map[string][]slot{}
+	for _, e := range elements {
+		at := e.located()
+		if len(at) == 0 || at[len(at)-1].kind != stepKey && at[len(at)-1].kind != stepIndex {
+			// a single value
+			continue
+		}
+		at = at[:len(at)-1]
+		if slots[at.String()] == nil {
+			lists = append(lists, at)
+		}
+		slots[at.String()] = append(slots[at.String()], slot{e, place[KeyStep(elem, fd.Keys, e.key).id()]})
+	}
+	for _, at := range lists {
+		s := slots[at.String()]
+		less := func(a, b slot) int { return a.place - b.place }
+		if slices.IsSortedFunc(s, less) {
+			continue
+		}
+		t := v.Src.typeAt(at)
+		if t == nil {
+			t = anyType
+		}
+		l, err := v.Src.valueAt(at, t)
+		if err != nil {
+			return err
+		}
+		if l = DeepCopy(l); l.Kind() == reflect.Interface {
+			l = l.Elem()
+		}
+		keys := v.Src.listKeys(at, v.keys(b))
+		var sfd *FieldDesc
+		var wires []*pnode
+		if t != anyType {
+			if len(keys) > 0 {
+				sfd = &FieldDesc{Kind: KindListMap, Keys: keys}
+			}
+			wires = v.Src.presence(at, nil, nil).elems(sfd, l)
+		}
+		index := make([]int, len(s))
+		for i, s := range s {
+			last := s.e.located()[len(at)]
+			if index[i] = last.index; last.kind == stepKey {
+				if index[i], err = FindElem(l, last); err != nil {
+					return err
+				}
+			}
+		}
+		to := slices.Clone(index)
+		slices.Sort(to)
+		order := make([]int, len(s))
+		for i := range order {
+			order[i] = i
+		}
+		slices.SortStableFunc(order, func(a, b int) int { return less(s[a], s[b]) })
+		out := reflect.MakeSlice(l.Type(), l.Len(), l.Len())
+		reflect.Copy(out, l)
+		moved := slices.Clone(wires)
+		for i, from := range order {
+			out.Index(to[i]).Set(l.Index(index[from]))
+			if wires != nil {
+				moved[to[i]] = wires[index[from]]
+			}
+		}
+		if err := v.Src.write(at, &Onode{Op: OpSet, Val: out, Wire: listWire(sfd, out, moved)}, nil, nil); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // keyed returns the path of an element an expression matched in a list of
@@ -432,8 +586,8 @@ func (v *Viewing) lists(b Binding, viewed bool) []*Member {
 
 // create adds an element, which is only possible when exactly one source
 // list could take it.
-func (v *Viewing) create(b Binding, rest Path, o Op, val reflect.Value) error {
-	if o == OpClear && len(rest) == 1 {
+func (v *Viewing) create(b Binding, rest Path, n *Onode) error {
+	if n.Op == OpClear && len(rest) == 1 {
 		// removing an element that isn't there
 		return nil
 	}
@@ -447,10 +601,11 @@ func (v *Viewing) create(b Binding, rest Path, o Op, val reflect.Value) error {
 	m := candidates[0]
 	at := v.At.join(m.Src)
 	if m.View != nil {
-		return v.createVia(b, m, at, rest, o, val)
+		return v.createVia(b, m, at, rest, n)
 	}
 	if len(v.Src.listKeys(at, v.keys(b))) > 0 {
-		return v.writeSource(at.child(rest[0]).join(rest[1:]), o, val, TypeAt(v.Vtype, b.view.join(rest)))
+		vp := b.view.join(rest)
+		return v.Src.write(at.child(rest[0]).join(rest[1:]), n, TypeAt(v.Vtype, vp), v.fieldAt(vp))
 	}
 	// a new element of an atomic list is appended to it
 	list, err := v.Src.valueAt(at, nil)
@@ -458,15 +613,29 @@ func (v *Viewing) create(b Binding, rest Path, o Op, val reflect.Value) error {
 		return err
 	}
 	el := &Holder{Base: newElem(list.Type().Elem(), rest[0]), Mutable: true}
-	if _, err := el.Write(nil, rest[1:], SetOp(o, val), o != OpClear); err != nil {
+	if err := (HolderSource{H: el}).write(rest[1:], n, nil, nil); err != nil {
 		return err
 	}
+	return v.appendTo(at, list, el)
+}
+
+// appendTo writes an atomic list at a path of the source with a new element
+// after those it has.
+func (v *Viewing) appendTo(at Path, list reflect.Value, el *Holder) error {
 	ev, err := el.Materialize()
 	if err != nil {
 		return err
 	}
-	out := reflect.Append(DeepCopy(list), adapt(ev, list.Type().Elem()))
-	return v.writeSource(at, OpSet, out, nil)
+	e := Elems{List: DeepCopy(list)}
+	if w := v.Src.presence(at, nil, nil); w != nil {
+		e.wires = w.elems(nil, list)
+	}
+	var ew *pnode
+	if el.Ov.wired() {
+		ew = el.presence(nil)
+	}
+	e.append(adapt(ev, list.Type().Elem()), ew)
+	return v.Src.write(at, &Onode{Op: OpSet, Val: e.List, Wire: listWire(nil, e.List, e.wires)}, nil, nil)
 }
 
 // createVia adds an element to a source list whose elements a jig
@@ -474,7 +643,7 @@ func (v *Viewing) create(b Binding, rest Path, o Op, val reflect.Value) error {
 // the element's keys and then what's written, added to the list by its own
 // keys, or appended, of a list without them. What the jig doesn't bind of
 // the element written isn't in the source's element: it has no place there.
-func (v *Viewing) createVia(b Binding, m *Member, at Path, rest Path, o Op, val reflect.Value) error {
+func (v *Viewing) createVia(b Binding, m *Member, at Path, rest Path, n *Onode) error {
 	lt := v.Src.typeAt(at)
 	if lt == nil {
 		return Errorf("die: the elements of %s are presented by a jig, which needs a typed source", b.view)
@@ -487,10 +656,10 @@ func (v *Viewing) createVia(b Binding, m *Member, at Path, rest Path, o Op, val 
 	el := &Holder{Base: reflect.New(st).Elem(), Mutable: true}
 	ev := &Viewing{Src: HolderSource{H: el}, Binds: binds, Vtype: m.View.Type}
 	elemType := TypeAt(v.Vtype, b.view).Elem()
-	if err := ev.write(nil, OpSet, newElem(elemType, rest[0])); err != nil {
+	if err := ev.write(nil, &Onode{Op: OpSet, Val: newElem(elemType, rest[0])}); err != nil {
 		return err
 	}
-	if err := ev.write(rest[1:], o, val); err != nil {
+	if err := ev.write(rest[1:], n); err != nil {
 		return err
 	}
 	sv, err := el.Materialize()
@@ -498,14 +667,41 @@ func (v *Viewing) createVia(b Binding, m *Member, at Path, rest Path, o Op, val 
 		return err
 	}
 	if keys := v.Src.listKeys(at, nil); len(keys) > 0 {
-		return v.writeSource(at.child(KeyStepOf(st, keys, sv)), OpSet, sv, nil)
+		var w *pnode
+		if el.Ov.wired() {
+			w = el.presence(nil)
+		}
+		return v.Src.write(at.child(KeyStepOf(st, keys, sv)), &Onode{Op: OpSet, Val: sv, Wire: w}, nil, nil)
 	}
 	list, err := v.Src.valueAt(at, nil)
 	if err != nil {
 		return err
 	}
-	out := reflect.Append(DeepCopy(list), adapt(sv, list.Type().Elem()))
-	return v.writeSource(at, OpSet, out, nil)
+	return v.appendTo(at, list, el)
+}
+
+// CheckElements returns an error if two elements of an aggregate have the same
+// key, of two sources, or of one whose elements have none, which nothing says
+// which of to read or write.
+func (v *Viewing) CheckElements() error {
+	for _, b := range v.Binds {
+		if b.agg == nil {
+			continue
+		}
+		elements, err := v.elements(b)
+		if err != nil {
+			return err
+		}
+		seen := map[string]bool{}
+		for _, e := range elements {
+			s := KeyStep(TypeAt(v.Vtype, b.view).Elem(), v.keys(b), e.key)
+			if seen[s.id()] {
+				return repeated{at: b.view, step: s}.err()
+			}
+			seen[s.id()] = true
+		}
+	}
+	return nil
 }
 
 func (v *Viewing) duplicate(b Binding, s Step, found []element) error {

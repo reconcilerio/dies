@@ -133,7 +133,7 @@ func (s *spoke) copy(from, to base.Die) error {
 			}
 			continue
 		}
-		if _, err := th.Write(tat, p, core.SetOp(core.OpSet, v), false); err != nil {
+		if _, err := th.WriteHeld(tat, p, core.SetOp(core.OpSet, v), false); err != nil {
 			return fmt.Errorf("conversion: writing %s: %w", p, err)
 		}
 	}

@@ -35,10 +35,20 @@ func TestOwnTypes(t *testing.T) {
 	})
 
 	t.Run("task 2: a list map", func(t *testing.T) {
-		twice := &recipes.Recipe{Spec: recipes.RecipeSpec{Ingredients: []recipes.Ingredient{{Name: "egg"}, {Name: "egg"}}}}
-		err := check.Do(t, func() error { return die.Feed(recipes.RecipeBlank.DieMutable(), twice) })
-		check.True(t, "A recipe with two ingredients named egg should be refused.", err != nil,
-			"mark the ingredients +listType=map and +listMapKey=name: then a name is a key, and a die refuses two of the same.")
+		// written as Go values, as the ingredients have no accessors by name
+		// until they're a list map
+		m := recipes.RecipeBlank.DieMutable()
+		die.Feed(m, &recipes.Recipe{Spec: recipes.RecipeSpec{
+			Ingredients: []recipes.Ingredient{{Name: "flour", Amount: "200g"}, {Name: "egg", Amount: "1"}},
+		}})
+		die.StampValue(m, func(r *recipes.Recipe) { r.Spec.Ingredients[1].Amount = "2" })
+		b, err := check.Call2(t, func() ([]byte, error) { return die.ReleaseApplyPatch(m) })
+		check.NoError(t, "Releasing an apply of the recipe should succeed.", err)
+		var apply recipes.Recipe
+		check.NoError(t, "The apply should be a recipe's JSON.", json.Unmarshal(b, &apply))
+		check.DeepEqual(t, "An apply that changes a recipe's eggs should send only the eggs, not the flour.", apply.Spec.Ingredients,
+			[]recipes.Ingredient{{Name: "egg", Amount: "2"}},
+			"mark the ingredients +listType=map and +listMapKey=name: then a name is a key, and an apply sends each ingredient that changed by its name, rather than the whole list.")
 	})
 
 	t.Run("task 3: a status subresource", func(t *testing.T) {

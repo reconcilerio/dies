@@ -973,8 +973,8 @@ func (pg *pkgGen) dieMethods(name, dname, mname string, kind dieKind) {
 	method(mname, "DieTypes() (value, other any)", "DieTypes returns nil pointers of the types of the die's value and of its\n// immutable die.",
 		fmt.Sprintf("return (*%s)(nil), (*%s)(nil)", name, dname))
 	if kind.object {
-		method(mname, "DieFeed(r *"+name+") error", "DieFeed replaces the die's value with a copy of what r points to, or the zero\n// value for nil, discarding the intent. It returns an error if the value can't\n// be held, such as a list with duplicate keys.",
-			"return die.FeedFrom(d, r)")
+		method(mname, "DieFeed(r *"+name+")", "DieFeed replaces the die's value with a copy of what r points to, or the zero\n// value for nil, discarding the intent. It panics if the die can't hold the\n// value, such as one of an element past the end of its list.",
+			"die.FeedFrom(d, r)")
 	}
 	common(mname, "replaces the value, discarding the intent.")
 }

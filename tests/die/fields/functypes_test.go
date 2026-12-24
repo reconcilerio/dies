@@ -50,7 +50,7 @@ func funcsDeployment(t *testing.T) *dieappsv1.DeploymentDieMut {
 		},
 		Tolerations: []corev1.Toleration{{Key: "x"}, {Key: "y"}, {Key: "z"}},
 	}
-	dietesting.NoError(t, die.Feed(d, r))
+	die.Feed(d, r)
 	return d
 }
 
@@ -94,7 +94,7 @@ func TestFuncsOfListMap(t *testing.T) {
 // set: a default that the key All and Filter yield has is absent from it.
 func TestFuncsOfDefaultedKey(t *testing.T) {
 	c := diecorev1.ContainerBlank.DieMutable()
-	dietesting.NoError(t, die.Feed(c, &corev1.Container{Ports: []corev1.ContainerPort{{ContainerPort: 80}}}))
+	die.Feed(c, &corev1.Container{Ports: []corev1.ContainerPort{{ContainerPort: 80}}})
 	var keys []diecorev1.ContainerPortKey
 	for key := range c.Ports().Filter(func(p *diecorev1.ContainerPortDieMut) bool {
 		return p.ContainerPort().Get() == 80 && !p.Protocol().Has()

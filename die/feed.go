@@ -32,7 +32,8 @@ import (
 // are compiled once rather than for each type of die.
 //
 // Feeding takes content from elsewhere into a mutable die, and returns an
-// error: it decodes, and checks what it takes in, such as a list map's keys.
+// error if it doesn't decode as the die's type. [Feed] takes a Go value, which
+// is of the die's type already, and returns none.
 // Releasing is a read of any die, and fails only if the die can't be encoded.
 
 func refOf(d Die) (refs.Ref, error) {
@@ -44,17 +45,19 @@ func refOf(d Die) (refs.Ref, error) {
 }
 
 // Feed replaces a mutable die's value with a copy of the Go value r points
-// to, or the zero value for nil: see [base.Feed]. It returns an error if the
-// die can't hold it, such as a list map with two elements of the same key.
+// to, or the zero value for nil: see [base.Feed]. It returns no error: as
+// other writes do, it panics if the die can't hold the value, such as one of
+// an element past the end of its list, or one a jig's source can't. A list
+// map's elements with the same key are kept, and the key reads the last.
 //
-//	d, err := die.StampE(DeploymentBlank, func(m *DeploymentDieMut) error {
-//		return die.Feed(m, deployment) // or, of an object, m.DieFeed(deployment)
+//	d := DeploymentBlank.DieStamp(func(m *DeploymentDieMut) {
+//		die.Feed(m, deployment) // or, of an object, m.DieFeed(deployment)
 //	})
 func Feed[P any](m interface {
 	MutableDie
 	DieValue(P)
-}, r P) error {
-	return base.Feed(m, r)
+}, r P) {
+	base.Feed(m, r)
 }
 
 // FeedJSON feeds a die a value decoded from JSON. On a root die, as decoding
@@ -134,9 +137,10 @@ func FeedUnstructured(d interface {
 // FeedApplyPatch feeds a root die a server-side apply request as intent,
 // over the die's value, which is kept: each field it has is set, null clears
 // a field, [] and {} are an empty list or map, list-map elements are found by
-// their keys, and an atomic struct is set whole. The intent replaces the
-// die's, so [ReleaseApplyPatch] sends the request back. Fields the die's type
-// doesn't have aren't fed. An unstructured die follows its mold, if it has
+// their keys, and an atomic struct is set whole. {} for a struct says that it
+// is there: what the value has in it is kept. The intent replaces the die's,
+// so [ReleaseApplyPatch] sends the request back. Fields the die's type doesn't
+// have aren't fed, but for those within a value set whole. An unstructured die follows its mold, if it has
 // one; without, its lists are set whole. It fails if the request isn't a
 // JSON object.
 func FeedApplyPatch(d MutableDie, patch []byte) error {
@@ -149,10 +153,11 @@ func FeedApplyPatch(d MutableDie, patch []byte) error {
 
 // FeedMergePatch feeds a root die a JSON merge patch, RFC 7386, as intent
 // over the die's value, which is kept: null clears a field, objects and maps
-// are merged field by field, and anything else, lists included, is set whole.
-// The intent replaces the die's, so [ReleaseMergePatch] sends the patch back,
-// but for what the patch sets that the value already has. Fields the die's
-// type doesn't have aren't fed. It fails if the patch isn't a JSON object.
+// are merged field by field, {} adding one only where there's none, and
+// anything else, lists included, is set whole. The intent replaces the die's,
+// so [ReleaseMergePatch] sends the patch back, but for what the patch sets
+// that the value already has. Fields the die's type doesn't have aren't fed,
+// but for those within a value set whole. It fails if the patch isn't a JSON object.
 func FeedMergePatch(d MutableDie, patch []byte) error {
 	r, err := refOf(d)
 	if err != nil {

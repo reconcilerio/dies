@@ -380,11 +380,9 @@ func (v *Jig[V, VD, VDM]) checked(src core.SourceAt) (*core.Holder, error) {
 	if err := h.View.CheckShapes(); err != nil {
 		return nil, core.Errorf("die: the source can't be held as a %s: %w", reflect.TypeFor[V](), err)
 	}
-	val, err := h.ValueAt(nil)
+	_, err := h.ValueAt(nil)
 	if err == nil {
-		// unstructured content, read as V, has no schema of its own to
-		// refuse duplicate keys with
-		err = core.CheckKeys(val)
+		err = h.View.CheckElements()
 	}
 	if err != nil {
 		return nil, core.Errorf("die: the source can't be held as a %s: %w", reflect.TypeFor[V](), err)

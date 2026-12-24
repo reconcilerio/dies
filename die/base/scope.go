@@ -46,7 +46,11 @@ func Only(at ...Located) Scope {
 	return Scope{func(h *core.Holder, _ reflect.Type) (*core.Holder, error) { return refs.Keep(h, at, true) }}
 }
 
-// Except keeps the intent but at and below the locations.
+// Except keeps the intent but at and below the locations. One within a value
+// written whole, such as an element that was set, is left out of it, but for an
+// element's key, which identifies it, and within what is only sent whole, as an
+// atomic value is by an apply, and a list by a merge patch: it's sent with the
+// value it has.
 func Except(at ...Located) Scope {
 	return Scope{func(h *core.Holder, _ reflect.Type) (*core.Holder, error) { return refs.Keep(h, at, false) }}
 }

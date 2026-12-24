@@ -17,6 +17,7 @@ limitations under the License.
 package client
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"reflect"
@@ -24,7 +25,6 @@ import (
 	"strconv"
 	"strings"
 
-	jsonpatch "gopkg.in/evanphx/json-patch.v4"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/util/strategicpatch"
@@ -77,27 +77,61 @@ func (p diffPatch) Data() ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("client: encoding %T: %w", p.modified, err)
 	}
-	switch p.pt {
-	case types.MergePatchType:
-		return jsonpatch.CreateMergePatch(original, modified)
-	case types.StrategicMergePatchType:
+	if p.pt == types.StrategicMergePatchType {
 		dataStruct, err := goTypeOf(p.modified)
 		if err != nil {
 			return nil, err
 		}
 		return strategicpatch.CreateTwoWayMergePatch(original, modified, dataStruct)
-	default:
-		var a, b any
-		if err := json.Unmarshal(original, &a); err != nil {
-			return nil, err
-		}
-		if err := json.Unmarshal(modified, &b); err != nil {
-			return nil, err
-		}
-		ops := []JSONPatchOperation{}
-		diffJSON("", a, b, &ops)
-		return json.Marshal(ops)
 	}
+	a, err := decodeObject(original)
+	if err != nil {
+		return nil, fmt.Errorf("client: decoding %T: %w", p.original, err)
+	}
+	b, err := decodeObject(modified)
+	if err != nil {
+		return nil, fmt.Errorf("client: decoding %T: %w", p.modified, err)
+	}
+	if p.pt == types.MergePatchType {
+		return json.Marshal(mergeJSON(a, b))
+	}
+	ops := []JSONPatchOperation{}
+	diffJSON("", a, b, &ops)
+	return json.Marshal(ops)
+}
+
+// decodeObject decodes a JSON object, its numbers as they are written: a
+// float64 rounds an integer over 2^53.
+func decodeObject(data []byte) (map[string]any, error) {
+	var obj map[string]any
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	err := dec.Decode(&obj)
+	return obj, err
+}
+
+// mergeJSON returns the JSON merge patch that turns the object a into b.
+func mergeJSON(a, b map[string]any) map[string]any {
+	patch := map[string]any{}
+	for k := range a {
+		if _, ok := b[k]; !ok {
+			patch[k] = nil
+		}
+	}
+	for k, bv := range b {
+		av, ok := a[k]
+		am, aok := av.(map[string]any)
+		bm, bok := bv.(map[string]any)
+		switch {
+		case aok && bok:
+			if d := mergeJSON(am, bm); len(d) > 0 {
+				patch[k] = d
+			}
+		case !ok || !reflect.DeepEqual(av, bv):
+			patch[k] = bv
+		}
+	}
+	return patch
 }
 
 // goTypeOf returns a value of an object's Go type, whose strategy a

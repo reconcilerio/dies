@@ -110,3 +110,22 @@ func TestTransformRefusesWhatTheSourceCannotHold(t *testing.T) {
 		t.Errorf("image changed to %q", got)
 	}
 }
+
+// A field set to its zero value through a transform is set in its source, and
+// one cleared, or that a value given whole doesn't have, is cleared there.
+func TestZeroValuesThroughATransform(t *testing.T) {
+	for want, write := range map[string]func(c *jigsv1.ImageReferenceDieMut){
+		`{"name":"app","image":""}`: func(c *jigsv1.ImageReferenceDieMut) { c.Repository().Set("") },
+		`{"name":"app"}`:            func(c *jigsv1.ImageReferenceDieMut) { c.Repository().Clear() },
+		`{"name":"app" }`:           func(c *jigsv1.ImageReferenceDieMut) { die.Feed(c, &jigsv1.ImageReference{}) },
+	} {
+		container := die.Tare(diecorev1.ContainerBlank.DieStamp(func(c *diecorev1.ContainerDieMut) {
+			c.Name().Set("app")
+			c.Image().Set("app")
+		})).DieMutable()
+		c, _ := jigsv1.ContainerImageJig.MustHoldMut(container)
+		write(c.Image())
+		got, err := die.ReleaseJSON(container)
+		assertJSON(t, got, err, want)
+	}
+}

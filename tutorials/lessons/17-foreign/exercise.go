@@ -35,8 +35,8 @@ func Bake(o *OvenDie, level int32, dish string) *OvenDie {
 
 // Dinner returns a copy of an oven, preheated to a temperature, with each
 // dish on the rack at its level, adding racks in the order of their levels.
-func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, error) {
+func Dinner(oven *Oven, temperature int32, dishes map[int32]string) *Oven {
 	// TODO(5): feed the oven to a die, preheat it, and bake each dish, with
 	// your functions above, then release it.
-	return nil, nil
+	return nil
 }

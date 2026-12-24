@@ -145,38 +145,78 @@ type TypedHandler[O client.Object] struct {
 
 // AddTypedHandler adds a handler of objects of type O to an informer, each
 // object converted from what the cache holds as a typed client converts it.
-// A change of an object that doesn't convert is skipped.
+//
+// The handler isn't told of an object that doesn't convert, as of one that
+// isn't what O has it as, until it does: then the object is added, not of the
+// initial list, or if the handler was told of it before, updated, from the last
+// it was told of. It is told of the deletion of each object it was told of: if
+// the object no longer converted, of the last it was told of.
 func AddTypedHandler[O client.Object](i *Informer, h TypedHandler[O]) (remove func(), err error) {
 	scheme := i.kc.engine.Scheme()
 	var zero O
 	like := reflect.New(reflect.TypeOf(zero).Elem()).Interface().(client.Object)
-	as := func(u *unstructured.Unstructured) (O, bool) {
-		obj, err := client.FromUnstructured(scheme, u, like)
-		if err != nil {
-			return zero, false
-		}
-		o, ok := obj.(O)
-		return o, ok
-	}
-	return i.AddHandler(HandlerFuncs{
-		AddFunc: func(u *unstructured.Unstructured, initial bool) {
-			if o, ok := as(u); ok && h.OnAdd != nil {
-				h.OnAdd(o, initial)
+	return i.AddHandler(&typedHandler[O]{
+		h: h,
+		as: func(u *unstructured.Unstructured) (O, bool) {
+			obj, err := client.FromUnstructured(scheme, u, like)
+			if err != nil {
+				return zero, false
 			}
+			o, ok := obj.(O)
+			return o, ok
 		},
-		UpdateFunc: func(oldU, u *unstructured.Unstructured) {
-			old, ok1 := as(oldU)
-			o, ok2 := as(u)
-			if ok1 && ok2 && h.OnUpdate != nil {
-				h.OnUpdate(old, o)
-			}
-		},
-		DeleteFunc: func(u *unstructured.Unstructured) {
-			if o, ok := as(u); ok && h.OnDelete != nil {
-				h.OnDelete(o)
-			}
-		},
+		last: map[client.ObjectKey]O{},
 	})
+}
+
+// typedHandler is a [Handler] that tells a [TypedHandler] of the objects that
+// convert. A handler is told of one change at a time.
+type typedHandler[O client.Object] struct {
+	h  TypedHandler[O]
+	as func(u *unstructured.Unstructured) (O, bool)
+	// last is what the handler was last told of each object that no longer
+	// converts
+	last map[client.ObjectKey]O
+}
+
+func (t *typedHandler[O]) OnAdd(u *unstructured.Unstructured, initial bool) {
+	if o, ok := t.as(u); ok && t.h.OnAdd != nil {
+		t.h.OnAdd(o, initial)
+	}
+}
+
+func (t *typedHandler[O]) OnUpdate(oldU, u *unstructured.Unstructured) {
+	key := client.KeyOf(u)
+	old, told := t.last[key]
+	if !told {
+		old, told = t.as(oldU)
+	}
+	o, ok := t.as(u)
+	if !ok {
+		if told {
+			t.last[key] = old
+		}
+		return
+	}
+	delete(t.last, key)
+	switch {
+	case !told && t.h.OnAdd != nil:
+		t.h.OnAdd(o, false)
+	case told && t.h.OnUpdate != nil:
+		t.h.OnUpdate(old, o)
+	}
+}
+
+func (t *typedHandler[O]) OnDelete(u *unstructured.Unstructured) {
+	key := client.KeyOf(u)
+	o, ok := t.as(u)
+	if !ok {
+		o, ok = t.last[key]
+	}
+	delete(t.last, key)
+	if ok && t.h.OnDelete != nil {
+		t.h.OnDelete(o)
+	}
 }
 
 // StripManagedFields is a transform, for [WithTransform], that drops an

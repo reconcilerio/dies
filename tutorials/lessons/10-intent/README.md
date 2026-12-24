@@ -37,18 +37,15 @@ clear .metadata.labels["canary"]
 Feeding a die (lesson 9) replaces its value and discards its intent: what's fed is the new starting point, as the server sent it. So feed first, then write:
 
 ```go
-update, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
-	if err := die.Feed(m, fromServer); err != nil { // the value
-		return err
-	}
+update := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	die.Feed(m, fromServer)    // the value
 	m.Spec().Replicas().Set(3) // the intent
-	return nil
 })
 ```
 
 Decoding JSON into a mutable die, as a client does with a response, is a feed too.
 
-**Task 2.** `Update` returns a die of a Deployment as the server sent it, with its replicas changed as its only intent.
+**Task 2.** `Update` returns a die of a Deployment as the server sent it, with its replicas changed as its only intent. Feeding a Go value can't fail, so its error is always nil.
 
 ## Taring
 
@@ -58,7 +55,7 @@ Decoding JSON into a mutable die, as a client does with a response, is a feed to
 
 ## Rebasing
 
-An update can fail because the object changed on the server meanwhile: a conflict. Then you read it again and retry the same change. `die.Rebase(m, latest)` replaces a mutable root die's value with `latest`, and keeps its intent on top. It takes in `latest`, as a feed does, so it returns an error when the die can't hold it, and goes in a `die.StampE`, whose copy of a root keeps its intent:
+An update can fail because the object changed on the server meanwhile: a conflict. Then you read it again and retry the same change. `die.Rebase(m, latest)` replaces a mutable root die's value with `latest`, and keeps its intent on top. It returns an error if the intent doesn't fit the value, as it may not in an unstructured die (lesson 21), so it goes in a `die.StampE`, whose copy of a root keeps its intent:
 
 ```go
 retry, err := die.StampE(update, func(m *dieappsv1.DeploymentDieMut) error {

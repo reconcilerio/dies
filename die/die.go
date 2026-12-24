@@ -172,7 +172,7 @@ type Map[K ~string, V any] = fields.Map[K, V]
 type MapMut[K ~string, V any] = fields.MapMut[K, V]
 
 // Error is a die's error. Functions that take content from elsewhere return
-// one, for content a die can't hold, as do functions that encode, whose Must
+// one, for content that isn't the die's type's, as do functions that encode, whose Must
 // forms panic with it instead. A mistake in the code, such as a write the
 // die can't hold, panics with one.
 type Error = base.Error

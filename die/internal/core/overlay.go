@@ -47,17 +47,31 @@ type Onode struct {
 	// Wire is the presence of a value set whole, as of a list an element of
 	// which was written by index, or nil, of a value from Go, whose fields
 	// follow the Go rule
-	Wire  *pnode
+	Wire *pnode
+	// Present is that the value is there, as an empty one where it wasn't,
+	// which is all that {} in a patch says: what it already has is kept
+	Present bool
+	// Extra is the fields its Go type doesn't have that are written to it, as
+	// of a value it was replaced with, over those it has
+	Extra map[string]any
+	// Left is that a scope leaves the value out of the patch: see scopes.go
+	Left  bool
 	Kids  map[string]*Onode
 	Steps map[string]Step
 	Order []string
+	// Key is the key a list map's element has now, if it was renamed: see
+	// renames.go
+	Key *Step
+	// Moved are the ids of a list map's kids by the keys that lead to each, but
+	// for those that are its id
+	Moved map[string]string
 }
 
 func (n *Onode) clone() *Onode {
 	if n == nil {
 		return &Onode{}
 	}
-	c := &Onode{Op: n.Op, Val: n.Val, Wire: n.Wire}
+	c := &Onode{Op: n.Op, Val: n.Val, Wire: n.Wire, Present: n.Present, Extra: n.Extra, Left: n.Left, Key: n.Key, Moved: maps.Clone(n.Moved)}
 	if len(n.Order) > 0 {
 		c.Kids = maps.Clone(n.Kids)
 		c.Steps = maps.Clone(n.Steps)
@@ -70,12 +84,36 @@ func (n *Onode) kid(s Step) *Onode {
 	if n == nil {
 		return nil
 	}
-	return n.Kids[s.id()]
+	if s.kind != stepKey || n.Moved == nil {
+		return n.Kids[s.id()]
+	}
+	return n.Kids[n.slot(s)]
 }
 
 // setKid must only be called on a node that is not yet shared.
 func (n *Onode) setKid(s Step, k *Onode) {
-	id := s.id()
+	id := n.slot(s)
+	if s.kind != stepKey {
+		n.put(id, s, k)
+		return
+	}
+	at, ok := n.Steps[id]
+	if !ok {
+		at = s
+		at.exact, at.fresh = false, id != s.id()
+	}
+	if k == nil || at.fresh && k.removes() {
+		// nothing leads to it
+		n.put(id, at, nil)
+		maps.DeleteFunc(n.Moved, func(_, to string) bool { return to == id })
+		return
+	}
+	n.put(id, at, k)
+	n.Kids[id] = n.moved(id, k)
+}
+
+// put is [Onode.setKid] of the kid with an id, whatever its key.
+func (n *Onode) put(id string, s Step, k *Onode) {
 	if k == nil {
 		if _, ok := n.Kids[id]; ok {
 			delete(n.Kids, id)
@@ -94,7 +132,24 @@ func (n *Onode) setKid(s Step, k *Onode) {
 }
 
 // removes reports whether the node only removes its value.
-func (n *Onode) removes() bool { return n.Op == OpClear && len(n.Order) == 0 }
+func (n *Onode) removes() bool { return n.Op == OpClear && n.bare() }
+
+// bare reports whether the node says nothing of what is within its value.
+func (n *Onode) bare() bool { return len(n.Order) == 0 && !n.Present && len(n.Extra) == 0 }
+
+// idle reports whether the node has no intent, as when all that was within it
+// was dropped.
+func (n *Onode) idle() bool {
+	if n.Op != opNone || n.Present || len(n.Extra) > 0 {
+		return false
+	}
+	for _, k := range n.Kids {
+		if !k.idle() {
+			return false
+		}
+	}
+	return true
+}
 
 // replaces reports whether the node replaces its whole value, as opposed to
 // only carrying deeper intent.
@@ -135,10 +190,41 @@ func SetOp(o Op, v reflect.Value) func(*Onode) *Onode {
 // keeps, rather than following the Go rule.
 func SetOpWire(o Op, v reflect.Value, w *pnode) func(*Onode) *Onode {
 	return func(n *Onode) *Onode {
-		n.Op, n.Val, n.Wire = o, v, w
-		n.Kids, n.Steps, n.Order = nil, nil, nil
+		n.Op, n.Val, n.Wire, n.Present, n.Extra, n.Left = o, v, w, false, nil, false
+		n.Kids, n.Steps, n.Order, n.Moved = nil, nil, nil, nil
 		return n
 	}
+}
+
+// addExtra writes fields that a value's Go type doesn't have.
+func addExtra(extra map[string]any) func(*Onode) *Onode {
+	return func(n *Onode) *Onode {
+		all := maps.Clone(n.Extra)
+		if all == nil {
+			all = map[string]any{}
+		}
+		maps.Copy(all, extra)
+		n.Extra = all
+		return n
+	}
+}
+
+// wired reports whether the node has what a Go value can't say, of a value set
+// whole, of fields its Go type doesn't have, or that one is cleared, at any
+// depth.
+func (n *Onode) wired() bool {
+	if n == nil {
+		return false
+	}
+	if n.Wire != nil || len(n.Extra) > 0 || n.Op == OpClear {
+		return true
+	}
+	for _, k := range n.Kids {
+		if k.wired() {
+			return true
+		}
+	}
+	return false
 }
 
 func NodeAt(n *Onode, p Path) *Onode {
@@ -148,60 +234,98 @@ func NodeAt(n *Onode, p Path) *Onode {
 	return n
 }
 
-// matching returns the paths of a node's intent that p matches: p itself, if
-// it isn't of every element, and otherwise those of the elements there's
-// intent for, including ones removed.
-func (n *Onode) matching(p Path) []Path {
-	k := p.each()
-	if k < 0 {
-		return []Path{p}
-	}
-	at := NodeAt(n, p[:k])
-	if at == nil {
-		return nil
-	}
-	var out []Path
-	for _, id := range at.Order {
-		for _, rest := range at.Kids[id].matching(p[k+1:]) {
-			out = append(out, p[:k].child(at.Steps[id]).join(rest))
-		}
-	}
-	return out
-}
-
-func (n *Onode) matchingAll(paths []Path) []Path {
-	var out []Path
-	for _, p := range paths {
-		out = append(out, n.matching(p)...)
-	}
-	return out
-}
-
-// only keeps the intent at and below the given paths.
+// Only keeps the intent at and below the given paths.
 func Only(n *Onode, paths []Path) *Onode {
 	var out *Onode
-	for _, p := range n.matchingAll(paths) {
-		if k := NodeAt(n, p); k != nil {
-			out = with(out, p, func(*Onode) *Onode { return k })
-		}
+	for _, p := range paths {
+		out = keep(out, n, p, false)
 	}
 	return out
 }
 
-// except drops the intent at and below the given paths.
+// keep returns a copy of out with the intent of n at and below p. A path of
+// every element is of those there's intent for, including ones removed. If whole,
+// that within a value written whole is part of it, and isn't kept alone.
+func keep(out, n *Onode, p Path, whole bool) *Onode {
+	if n == nil {
+		return out
+	}
+	if len(p) == 0 {
+		return n
+	}
+	if whole && n.Op != opNone {
+		return out
+	}
+	var c *Onode
+	for _, id := range n.at(p[0]) {
+		var was *Onode
+		if out != nil {
+			was = out.Kids[id]
+		}
+		k := keep(was, n.Kids[id], p[1:], whole)
+		if k == nil {
+			continue
+		}
+		if c == nil {
+			c = out.clone()
+		}
+		c.put(id, n.Steps[id], k)
+	}
+	if c == nil {
+		return out
+	}
+	if n.Moved != nil {
+		c.retally()
+	}
+	return c
+}
+
+// Except drops the intent at and below the given paths.
 func Except(n *Onode, paths []Path) *Onode {
-	for _, p := range n.matchingAll(paths) {
+	for _, p := range paths {
 		if len(p) == 0 {
 			return nil
 		}
-		if NodeAt(n, p) == nil {
-			continue
-		}
-		last := p[len(p)-1]
-		n = with(n, p[:len(p)-1], func(c *Onode) *Onode {
-			c.setKid(last, nil)
-			return c
-		})
+		n = drop(n, p, false)
 	}
 	return n
+}
+
+// drop returns a copy of n without the intent at and below p. If whole, that
+// within a value written whole is part of it, and isn't dropped.
+func drop(n *Onode, p Path, whole bool) *Onode {
+	if n == nil || whole && n.Op != opNone {
+		return n
+	}
+	var c *Onode
+	for _, id := range n.at(p[0]) {
+		was := n.Kids[id]
+		var k *Onode
+		if len(p) > 1 {
+			k = drop(was, p[1:], whole)
+		}
+		if k == was {
+			continue
+		}
+		if c == nil {
+			c = n.clone()
+		}
+		c.put(id, c.Steps[id], k)
+	}
+	if c == nil {
+		return n
+	}
+	if c.Moved != nil {
+		c.retally()
+	}
+	return c
+}
+
+// at returns the ids of the kids a step is of, which are all of them, of a step
+// of every element.
+func (n *Onode) at(s Step) []string {
+	if s.kind == stepEach {
+		return n.Order
+	}
+	return []string{n.slot(s)}
 }

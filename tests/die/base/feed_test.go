@@ -21,7 +21,6 @@ import (
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 // Feeding nil feeds the zero value: a root discards its intent, and a die
@@ -31,7 +30,7 @@ func TestFeedNil(t *testing.T) {
 	d.Metadata().Name().Set("web")
 	d.Spec().Replicas().Set(3)
 
-	dietesting.NoError(t, die.Feed(d.Spec(), nil))
+	die.Feed(d.Spec(), nil)
 	if d.Spec().Replicas().Has() || d.GetName() != "web" {
 		t.Errorf("feeding the spec nil left %d replicas, of %q", d.Spec().Replicas().Get(), d.GetName())
 	}
@@ -39,7 +38,7 @@ func TestFeedNil(t *testing.T) {
 		t.Error("feeding a die within another recorded no intent")
 	}
 
-	dietesting.NoError(t, die.Feed(d, nil))
+	die.Feed(d, nil)
 	if d.GetName() != "" {
 		t.Errorf("feeding the root nil left the name %q", d.GetName())
 	}

@@ -43,17 +43,10 @@ func Update(server *appsv1.Deployment, replicas int32) (*dieappsv1.DeploymentDie
 	// TODO(2): feed the server's Deployment, then set the replicas.
 	return nil, nil
 	*/
-	d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
-		if err := die.Feed(m, server); err != nil {
-			return err
-		}
+	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		die.Feed(m, server)
 		m.Spec().Replicas().Set(replicas)
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return d, nil
+	}), nil
 	/*mentor:end*/
 }
 

@@ -282,8 +282,23 @@ func walk(n node, mutable bool, fn func(node) error) error {
 			for i := range list.Len() {
 				steps[i] = core.KeyStepOf(elem, fd.Keys, list.Index(i))
 			}
+			// elements that share a key are each walked, by index: but for the
+			// last where nothing's written, as it is what the key reads, in the
+			// old value too
+			unread := make([]bool, len(steps))
+			for i, j := range core.LastElems(list, fd.Keys) {
+				if i != j {
+					unread[i], unread[j] = true, unread[j] || mutable
+				}
+			}
 			for i, s := range steps {
+				if unread[i] {
+					s = core.IndexStep(i)
+				}
 				c := n.child(fd, Path{field[0], s}, elem, fp.Index(i), fd.Keys, mutable, func(old node) bool {
+					if unread[i] {
+						return false
+					}
 					l := core.Must(old.h.ValueAt(core.JoinPath(old.at, field)))
 					return core.Must(core.FindElem(l, s)) >= 0
 				})

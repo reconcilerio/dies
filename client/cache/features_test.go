@@ -207,6 +207,102 @@ func TestHandlers(t *testing.T) {
 	remove()
 }
 
+// garble is a transform that makes a pod labelled bad one that no Go type
+// decodes, as of a version of its kind that isn't what the types are.
+func garble(u *unstructured.Unstructured) (*unstructured.Unstructured, error) {
+	if u.GetLabels()["bad"] == "" {
+		return u, nil
+	}
+	return u, unstructured.SetNestedField(u.Object, int64(1), "spec", "nodeName")
+}
+
+// A typed handler is told of an object once it converts, whatever it was
+// before; of its next change that converts, from the last it was told of; and
+// that it's deleted, if it was told of it, whether or not it converts by then.
+func TestTypedHandlerOfObjectsThatDoNotConvert(t *testing.T) {
+	t.Run("of a Go type", testTypedHandlerConverts[*corev1.Pod])
+	t.Run("of a die", testTypedHandlerConverts[*diecorev1.PodDie])
+}
+
+func testTypedHandlerConverts[O client.Object](t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	version := func(name, v string, bad bool) *diecorev1.PodDie {
+		l := map[string]string{"v": v}
+		if bad {
+			l["bad"] = "true"
+		}
+		return labelled(t, "a", name, l)
+	}
+	f := fake.New(schemes.Default(), fake.WithObjects(version("web", "1", false), version("broken", "1", true), version("gone", "1", true)))
+	i := inform(t, ctx, cache.New(f, cache.WithTransform(podGVK, garble)))
+	seen := make(chan string, 100)
+	is := func(o O) string { return o.GetName() + " " + o.GetLabels()["v"] }
+	_, err := cache.AddTypedHandler(i, cache.TypedHandler[O]{
+		OnAdd: func(o O, initial bool) {
+			seen <- "add " + is(o) + map[bool]string{true: " initial"}[initial]
+		},
+		OnUpdate: func(old, o O) { seen <- "update " + is(old) + " to " + is(o) },
+		OnDelete: func(o O) { seen <- "delete " + is(o) },
+	})
+	dietesting.NoError(t, err)
+	told := func(want string) {
+		t.Helper()
+		select {
+		case got := <-seen:
+			if got != want {
+				t.Fatalf("told %q, want %q", got, want)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("not told %q", want)
+		}
+	}
+	pods := client.For[*diecorev1.PodDie](f)
+	set := func(name, v string, bad bool) {
+		t.Helper()
+		label := "null"
+		if bad {
+			label = `"true"`
+		}
+		_, err := pods.Patch(ctx, client.ObjectKey{Namespace: "a", Name: name}, client.RawPatch(types.MergePatchType, []byte(`{"metadata":{"labels":{"v":"`+v+`","bad":`+label+`}}}`)))
+		dietesting.NoError(t, err)
+	}
+	remove := func(name string) {
+		t.Helper()
+		dietesting.NoError(t, pods.Delete(ctx, client.ObjectKey{Namespace: "a", Name: name}))
+	}
+	told("add web 1 initial")
+
+	// it never converted, then did
+	set("broken", "2", true)
+	set("broken", "3", false)
+	told("add broken 3")
+	set("broken", "4", false)
+	told("update broken 3 to broken 4")
+
+	// it did, then didn't for a while, and did
+	set("web", "2", true)
+	set("web", "3", true)
+	set("web", "4", false)
+	told("update web 1 to web 4")
+
+	// it doesn't as it's deleted
+	set("web", "5", true)
+	set("web", "6", true)
+	remove("web")
+	told("delete web 4")
+
+	// it never did, so it was never there
+	remove("gone")
+
+	// and one of the same name is new
+	_, err = pods.Create(ctx, version("web", "7", false))
+	dietesting.NoError(t, err)
+	told("add web 7")
+	remove("broken")
+	told("delete broken 4")
+}
+
 // A watch served from the cache continues from the server once its
 // informers stop, and back to the cache if one informs again.
 func TestWatchOutlivesInformers(t *testing.T) {

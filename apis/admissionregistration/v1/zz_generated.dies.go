@@ -1723,11 +1723,9 @@ func (d *MutatingAdmissionPolicyDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *MutatingAdmissionPolicyDieMut) DieFeed(r *MutatingAdmissionPolicy) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *MutatingAdmissionPolicyDieMut) DieFeed(r *MutatingAdmissionPolicy) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *MutatingAdmissionPolicyDieMut) Equal(o *MutatingAdmissionPolicyDieMut) bool {
@@ -2151,10 +2149,10 @@ func (d *MutatingAdmissionPolicyBindingDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *MutatingAdmissionPolicyBindingDieMut) DieFeed(r *MutatingAdmissionPolicyBinding) error {
-	return diebase.FeedFrom(d, r)
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *MutatingAdmissionPolicyBindingDieMut) DieFeed(r *MutatingAdmissionPolicyBinding) {
+	diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -3716,10 +3714,10 @@ func (d *MutatingWebhookConfigurationDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *MutatingWebhookConfigurationDieMut) DieFeed(r *MutatingWebhookConfiguration) error {
-	return diebase.FeedFrom(d, r)
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *MutatingWebhookConfigurationDieMut) DieFeed(r *MutatingWebhookConfiguration) {
+	diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -5973,10 +5971,10 @@ func (d *ValidatingAdmissionPolicyDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ValidatingAdmissionPolicyDieMut) DieFeed(r *ValidatingAdmissionPolicy) error {
-	return diebase.FeedFrom(d, r)
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ValidatingAdmissionPolicyDieMut) DieFeed(r *ValidatingAdmissionPolicy) {
+	diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -6426,10 +6424,10 @@ func (d *ValidatingAdmissionPolicyBindingDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ValidatingAdmissionPolicyBindingDieMut) DieFeed(r *ValidatingAdmissionPolicyBinding) error {
-	return diebase.FeedFrom(d, r)
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ValidatingAdmissionPolicyBindingDieMut) DieFeed(r *ValidatingAdmissionPolicyBinding) {
+	diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -8211,10 +8209,10 @@ func (d *ValidatingWebhookConfigurationDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ValidatingWebhookConfigurationDieMut) DieFeed(r *ValidatingWebhookConfiguration) error {
-	return diebase.FeedFrom(d, r)
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ValidatingWebhookConfigurationDieMut) DieFeed(r *ValidatingWebhookConfiguration) {
+	diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.

@@ -1298,11 +1298,9 @@ func (d *HorizontalPodAutoscalerDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *HorizontalPodAutoscalerDieMut) DieFeed(r *HorizontalPodAutoscaler) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *HorizontalPodAutoscalerDieMut) DieFeed(r *HorizontalPodAutoscaler) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *HorizontalPodAutoscalerDieMut) Equal(o *HorizontalPodAutoscalerDieMut) bool {
@@ -4075,9 +4073,9 @@ func (d *ScaleDieMut) DieReadOnly() *ScaleDie {
 func (d *ScaleDieMut) DieTypes() (value, other any) { return (*Scale)(nil), (*ScaleDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ScaleDieMut) DieFeed(r *Scale) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ScaleDieMut) DieFeed(r *Scale) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *ScaleDieMut) Equal(o *ScaleDieMut) bool { return diebase.Equal(d, o) }

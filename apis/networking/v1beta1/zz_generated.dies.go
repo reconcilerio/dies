@@ -611,9 +611,9 @@ func (d *IPAddressDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *IPAddressDieMut) DieFeed(r *IPAddress) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *IPAddressDieMut) DieFeed(r *IPAddress) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *IPAddressDieMut) Equal(o *IPAddressDieMut) bool { return diebase.Equal(d, o) }
@@ -1136,9 +1136,9 @@ func (d *IngressDieMut) DieReadOnly() *IngressDie {
 func (d *IngressDieMut) DieTypes() (value, other any) { return (*Ingress)(nil), (*IngressDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *IngressDieMut) DieFeed(r *Ingress) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *IngressDieMut) DieFeed(r *Ingress) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *IngressDieMut) Equal(o *IngressDieMut) bool { return diebase.Equal(d, o) }
@@ -1691,9 +1691,9 @@ func (d *IngressClassDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *IngressClassDieMut) DieFeed(r *IngressClass) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *IngressClassDieMut) DieFeed(r *IngressClass) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *IngressClassDieMut) Equal(o *IngressClassDieMut) bool { return diebase.Equal(d, o) }
@@ -4192,9 +4192,9 @@ func (d *ServiceCIDRDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ServiceCIDRDieMut) DieFeed(r *ServiceCIDR) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ServiceCIDRDieMut) DieFeed(r *ServiceCIDR) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *ServiceCIDRDieMut) Equal(o *ServiceCIDRDieMut) bool { return diebase.Equal(d, o) }

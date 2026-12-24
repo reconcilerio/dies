@@ -19,7 +19,6 @@ package v1_test
 import (
 	"encoding/json"
 	"reflect"
-	"strings"
 	"testing"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -142,15 +141,15 @@ func TestAggregateOfAnUnstructuredObject(t *testing.T) {
 	})
 }
 
-func TestUnstructuredKeysMustBeUnique(t *testing.T) {
+// A key a list repeats reads as the last element with it, as in a typed die.
+func TestUnstructuredKeysCanRepeat(t *testing.T) {
 	u := unstructuredFromJSON(t, `{
 		"apiVersion": "acme.dev/v1", "kind": "Workload",
-		"spec": {"template": {"spec": {"containers": [{"name": "app"}, {"name": "app"}]}}}
+		"spec": {"template": {"spec": {"containers": [{"name": "app"}, {"name": "app", "image": "last"}]}}}
 	}`)
-	// refused when the jig is made, so that its reads can't fail
-	_, _, err := jigsv1.PodSpecableJig.HoldUnstructured(u)
-	if err == nil || !strings.Contains(err.Error(), "has more than one element [name=app]") {
-		t.Errorf("error %v", err)
+	w, _ := jigsv1.PodSpecableJig.MustHoldUnstructured(u)
+	if got := w.Template().Spec().Containers(); got.Len() != 1 || got.At("app").Image().Get() != "last" {
+		t.Errorf("containers %v", got.Get())
 	}
 }
 

@@ -483,6 +483,69 @@ func TestUnstructuredTraversalByKind(t *testing.T) {
 	}
 }
 
+// A value that isn't there is of the kind the first write within it makes it,
+// an object of a field or a list of an element, so a write of the other kind
+// panics, as within a value that is, and Writable says so.
+func TestUnstructuredTraversalOfMissing(t *testing.T) {
+	type node = *dieunstructured.NodeMut
+	for name, tt := range map[string]struct {
+		first, second func(a node) node
+		clear         bool
+		want          string
+	}{
+		"a field, then a field":            {func(a node) node { return a.Field("b") }, func(a node) node { return a.Field("c") }, false, ""},
+		"a field, then an element":         {func(a node) node { return a.Field("b") }, func(a node) node { return a.Item("name", "x").Field("v") }, false, "die: .a is an object, which [name=x] can't step into"},
+		"an element, then a field":         {func(a node) node { return a.Item("name", "x").Field("v") }, func(a node) node { return a.Field("b") }, false, "die: .a is a list, which .b can't step into"},
+		"within a string written":          {func(a node) node { return a.Field("b") }, func(a node) node { return a.Field("b").Field("c") }, false, "die: .a.b is a string, which .c can't step into"},
+		"within an element's list":         {func(a node) node { return a.Item("name", "x").Field("v") }, func(a node) node { return a.Index(0).Field("v").Field("w") }, false, "die: .v is a string, which .w can't step into"},
+		"an element of an element":         {func(a node) node { return a }, func(a node) node { return a.Item("name", "x").Item("name", "y") }, true, "die: .a[name=x] is an object, which [name=y] can't step into"},
+		"an element of one removed":        {func(a node) node { return a.Item("name", "x") }, func(a node) node { return a.Item("name", "x").Item("name", "y") }, true, "die: .a[name=x] is an object, which [name=y] can't step into"},
+		"an element removed, then a field": {func(a node) node { return a.Item("name", "x") }, func(a node) node { return a.Field("b") }, true, ""},
+		"a value removed, then an element": {func(a node) node { return a }, func(a node) node { return a.Item("name", "x").Field("v") }, true, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			d := dieunstructured.Blank.DieMutable()
+			a := d.Node().Field("a")
+			if first := tt.first(a); tt.clear {
+				first.Clear()
+			} else {
+				first.Set("1")
+			}
+			before, n := string(die.MustReleaseJSON(d)), tt.second(a)
+			err := n.Writable()
+			if tt.want == "" {
+				dietesting.NoError(t, err)
+				n.Set("2")
+				if got := n.Get(); got != "2" {
+					t.Errorf("wrote 2, read %v, of %s", got, die.MustReleaseJSON(d))
+				}
+				return
+			}
+			if err == nil || err.Error() != tt.want {
+				t.Errorf("Writable returned %v, want %s", err, tt.want)
+			}
+			assertPanicsWith(t, tt.want, func() { n.Set("2") })
+			if after := string(die.MustReleaseJSON(d)); after != before {
+				t.Errorf("a refused write changed the die:\n%s\n%s", before, after)
+			}
+		})
+	}
+}
+
+// An element by its index is as the writes by its key left it.
+func TestUnstructuredWritableOfIndexAfterKey(t *testing.T) {
+	d := dieunstructured.Blank.DieMutable()
+	dietesting.NoError(t, die.FeedJSON(d, []byte(`{"a": [{"name": "x", "b": {"c": 1}}]}`)))
+	a := d.Node().Field("a")
+	a.Item("name", "x").Field("b").Clear()
+	n := a.Index(0).Field("b").Item("name", "y").Field("v")
+	dietesting.NoError(t, n.Writable())
+	n.Set("2")
+	if got, want := string(die.MustReleaseJSON(d)), `{"a":[{"b":[{"name":"y","v":"2"}],"name":"x"}]}`; got != want {
+		t.Errorf("got %s, want %s", got, want)
+	}
+}
+
 // Writable says, without writing, whether a write at a node would panic,
 // with the error it would panic with.
 func TestUnstructuredNodeWritable(t *testing.T) {

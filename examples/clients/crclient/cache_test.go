@@ -23,9 +23,13 @@ import (
 	"time"
 
 	appsv1 "k8s.io/api/apps/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/types"
 	clienttesting "k8s.io/client-go/testing"
+	toolscache "k8s.io/client-go/tools/cache"
+	crcache "sigs.k8s.io/controller-runtime/pkg/cache"
 	crc "sigs.k8s.io/controller-runtime/pkg/client"
 
 	dieclient "reconciler.io/dies/client/v2"
@@ -68,6 +72,59 @@ func TestOverCache(t *testing.T) {
 		got, err := deployments.Get(ctx, dieclient.KeyOf(d))
 		return err == nil && *got.Spec.Replicas == 3
 	})
+}
+
+// A handler is told of an object once it converts, and that it's deleted even
+// if it no longer does by then.
+func TestInformerOfObjectsThatDoNotConvert(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	gvk := schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"}
+	f := diefake.New(schemes.Default(), diefake.WithObjects(deployment(t)))
+	dies := cache.New(f, cache.WithTransform(gvk, func(u *unstructured.Unstructured) (*unstructured.Unstructured, error) {
+		if u.GetLabels()["bad"] == "" {
+			return u, nil
+		}
+		return u, unstructured.SetNestedField(u.Object, "many", "spec", "replicas")
+	}))
+	set := func(labels string) {
+		t.Helper()
+		_, err := dieclient.For[*appsv1.Deployment](f).Patch(ctx, dieclient.ObjectKey(key), dieclient.RawPatch(types.MergePatchType, []byte(`{"metadata":{"labels":`+labels+`}}`)))
+		dietesting.NoError(t, err)
+	}
+	set(`{"v":"1","bad":"true"}`)
+	c, err := crclient.NewCache(dies, crcache.Options{})
+	dietesting.NoError(t, err)
+	go func() { _ = c.Start(ctx) }()
+	i, err := c.GetInformer(ctx, &appsv1.Deployment{})
+	dietesting.NoError(t, err)
+	seen := make(chan string, 100)
+	v := func(o any) string { return o.(*appsv1.Deployment).Labels["v"] }
+	_, err = i.AddEventHandler(toolscache.ResourceEventHandlerFuncs{
+		AddFunc:    func(o any) { seen <- "add " + v(o) },
+		UpdateFunc: func(old, o any) { seen <- "update " + v(old) + " to " + v(o) },
+		DeleteFunc: func(o any) { seen <- "delete " + v(o) },
+	})
+	dietesting.NoError(t, err)
+	told := func(want string) {
+		t.Helper()
+		select {
+		case got := <-seen:
+			if got != want {
+				t.Fatalf("told %q, want %q", got, want)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("not told %q", want)
+		}
+	}
+	set(`{"v":"2","bad":null}`)
+	told("add 2")
+	set(`{"v":"3","bad":"true"}`)
+	set(`{"v":"4","bad":null}`)
+	told("update 2 to 4")
+	set(`{"v":"5","bad":"true"}`)
+	dietesting.NoError(t, dieclient.For[*appsv1.Deployment](f).Delete(ctx, dieclient.ObjectKey(key)))
+	told("delete 4")
 }
 
 func eventually(t *testing.T, cond func() bool) {

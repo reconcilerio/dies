@@ -27,6 +27,10 @@ import (
 // ListMap is the handle of a list of C elements, each identified by a key
 // K, whose dies are CD, for generic code.
 //
+// A list may have several elements with the same key, as an API server may
+// have stored it. A die keeps them all, and Get returns them, but a key is one
+// element, the last with it: At, Has, Len, Keys and All have each key once.
+//
 // A declared handle also has Map, Reduce, Filter, Find, Any and Every, which
 // generic code calls as [MapSeq] and the like, with what All returns, and a
 // mutable one DieObserve, which it calls as [base.ObserveAt].
@@ -35,10 +39,12 @@ type ListMap[C, CD, K any] interface {
 	// Get returns a copy of the list, or nil when it is absent, as a whole
 	// value, of the elements in list order.
 	Get() []C
-	// Len returns the number of elements.
+	// Len returns the number of elements, one for each key.
 	Len() int
 	// At returns the element with key k. Reading a missing element returns
-	// zero values; the first write creates it with its key fields set.
+	// zero values; the first write creates it with its key fields set. Setting
+	// a key field renames the element, which has the new key from then on; the
+	// old one still leads At to it, until another element has it.
 	At(k K) CD
 	// Has reports whether an element with key k exists.
 	Has(k K) bool
@@ -47,7 +53,7 @@ type ListMap[C, CD, K any] interface {
 	// element that doesn't exist reads as absent, and its die's first write
 	// creates it.
 	Lookup(k K) (CD, bool)
-	// Keys returns the element keys in list order, with defaulted key fields
+	// Keys returns the element keys, each once, in list order, with defaulted key fields
 	// filled in.
 	Keys() []K
 	// All yields each element's key and attached die, in list order. Elements
@@ -72,9 +78,14 @@ type ListMap[C, CD, K any] interface {
 
 // ListMapMut is the handle of the list map of a mutable die, whose element
 // dies, CDM, are mutable, for generic code.
+//
+// A write through a key that several elements have leaves one, where the
+// first was, of the last's value with the write; the elements of other keys
+// stay as they are. A write can't give a list more elements with a key than
+// it had, which panics.
 type ListMapMut[C, CDM, K any] interface {
 	ListMap[C, CDM, K]
-	// Remove removes the element with key k.
+	// Remove removes the element with key k, or every one with it.
 	Remove(k K)
 	// Set sets the element with c's key to c: it is appended if the list
 	// doesn't have one, and replaced if it does, as intent, as Replace
@@ -92,14 +103,18 @@ type ListMapMut[C, CDM, K any] interface {
 	// any root, or removes it, as Clear does, when src is absent. It records
 	// the diff as intent, as writes of each change would: elements src doesn't
 	// have are removed, its new elements are set, and those of both are diffed
-	// by field. The list is a copy, so later writes to src aren't seen here.
+	// by field. The list is in src's order: where those writes would leave it in
+	// another, it is set whole. The list is a copy, so later writes to src
+	// aren't seen here.
 	//
 	//	current.Status().Conditions().Replace(desired.Status().Conditions())
 	Replace(src base.LocatedAs[[]C])
 }
 
 // ListMapBase is the base of a [ListMap].
-type ListMapBase struct{ listState }
+type ListMapBase struct{ listMapReads }
+
+type listMapReads struct{ listState }
 
 // ListMapMutBase is the base of a [ListMapMut].
 type ListMapMutBase struct{ listMapWrites }
@@ -116,6 +131,19 @@ func LocateListMap(l *ListMapBase, d any, t *Table, i int) { l.listState = listO
 // LocateListMapMut is [LocateListMap] for a mutable die.
 func LocateListMapMut(l *ListMapMutBase, d any, t *Table, i int) { l.listState = listOf(d, t, i) }
 
+// Len returns the number of elements, of which a key that the list repeats
+// has one: see Keys.
+func (l *listMapReads) Len() int {
+	v := core.Must(l.h.ValueAt(l.at))
+	if !v.IsValid() {
+		return 0
+	}
+	if unique := core.UniqueElems(v, l.f.fd.Keys); unique != nil {
+		return len(unique)
+	}
+	return v.Len()
+}
+
 // Clear removes the list: null in patches.
 func (l *listMapWrites) Clear() { l.write(nil, core.OpClear, false) }
 
@@ -131,12 +159,21 @@ func (l *ListMapBase) step(key []any) core.Step {
 func ListMapValue(l *ListMapBase) any { return l.value() }
 
 // ListMapKeyed returns a copy of a list map, as [ListMapValue] does, with the
-// elements' unset key fields defaulted.
+// elements' unset key fields defaulted, and one element of each key.
 func ListMapKeyed(l *ListMapBase) any {
 	v := core.Must(l.h.ValueAt(l.at))
-	out := reflect.MakeSlice(reflect.SliceOf(l.elem()), v.Len(), v.Len())
-	for i := range v.Len() {
-		out.Index(i).Set(core.WithKeyDefaults(v.Index(i), l.f.fd.Keys))
+	unique := core.UniqueElems(v, l.f.fd.Keys)
+	n := v.Len()
+	if unique != nil {
+		n = len(unique)
+	}
+	out := reflect.MakeSlice(reflect.SliceOf(l.elem()), n, n)
+	for i := range n {
+		j := i
+		if unique != nil {
+			j = unique[i]
+		}
+		out.Index(i).Set(core.WithKeyDefaults(v.Index(j), l.f.fd.Keys))
 	}
 	return out.Interface()
 }
@@ -155,14 +192,13 @@ func HasKey(l *ListMapBase, key ...any) bool {
 
 // RemoveKey removes the element of a list map with a key.
 func RemoveKey(l *ListMapMutBase, key ...any) {
-	l.write(base.Path{l.step(key)}, core.OpClear, false)
+	l.write(base.Path{core.ExactStep(l.step(key))}, core.OpClear, false)
 }
 
 // SetByKey sets the element of a list map with the key of what c points to.
 func SetByKey(l *ListMapMutBase, c any) {
 	v := core.DeepCopy(reflect.ValueOf(c).Elem())
-	core.Check(core.CheckKeys(v))
-	core.Check(core.ReplaceValueAt(l.h, l.at, base.Path{core.KeyStepOf(l.elem(), l.f.fd.Keys, v)}, true, v))
+	core.Check(core.ReplaceValueAt(l.h, l.at, base.Path{core.ExactStep(core.KeyStepOf(l.elem(), l.f.fd.Keys, v))}, true, v))
 }
 
 // ReplaceListMap replaces a list map with a copy of src's.

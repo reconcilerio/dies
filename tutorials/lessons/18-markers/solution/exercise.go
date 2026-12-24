@@ -88,12 +88,9 @@ func Book(ctx context.Context, booking *Booking) (*BookingDie, error) {
 	// TODO(6): feed the booking to a die, and validate it, CEL rules too.
 	return nil, nil
 	*/
-	d, err := die.StampE(BookingBlank, func(m *BookingDieMut) error {
-		return die.Feed(m, booking)
+	d := BookingBlank.DieStamp(func(m *BookingDieMut) {
+		die.Feed(m, booking)
 	})
-	if err != nil {
-		return nil, err
-	}
 	errs, err := cel.ValidateCreate(ctx, d)
 	if err != nil {
 		return nil, err

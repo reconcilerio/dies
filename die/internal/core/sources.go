@@ -19,7 +19,9 @@ package core
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"reflect"
+	"slices"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -32,9 +34,14 @@ type source interface {
 	// its own type when t is nil
 	valueAt(p Path, t reflect.Type) (reflect.Value, error)
 	has(p Path) (bool, error)
-	// write writes a value at a path; t is the view's type there, for an
+	// presence returns the presence of the value at a path, or nil; t and fd
+	// are the view's type and field there, if any, for an untyped source to
+	// know which of its fields they have
+	presence(p Path, t reflect.Type, fd *FieldDesc) *pnode
+	// write writes a node's value at a path, or the fields its type doesn't
+	// have; t and fd are the view's type and field there, if any, for an
 	// untyped source to know what an empty value is
-	write(p Path, o Op, val reflect.Value, t reflect.Type) error
+	write(p Path, n *Onode, t reflect.Type, fd *FieldDesc) error
 	Mutable() bool
 	// typeAt is the source's own type at a path, or nil for an untyped source
 	typeAt(p Path) reflect.Type
@@ -70,11 +77,18 @@ func (s HolderSource) valueAt(p Path, t reflect.Type) (reflect.Value, error) {
 
 func (s HolderSource) has(p Path) (bool, error) { return s.H.Has(p) }
 
-func (s HolderSource) write(p Path, o Op, val reflect.Value, _ reflect.Type) error {
-	if o == OpSet {
+func (s HolderSource) presence(p Path, _ reflect.Type, _ *FieldDesc) *pnode { return s.H.presence(p) }
+
+func (s HolderSource) write(p Path, n *Onode, _ reflect.Type, _ *FieldDesc) error {
+	if n.Op == opNone {
+		_, err := s.H.Write(nil, p, addExtra(n.Extra), true)
+		return err
+	}
+	val := n.Val
+	if n.Op == OpSet {
 		val = adapt(val, s.typeAt(p))
 	}
-	_, err := s.H.Write(nil, p, SetOp(o, val), o != OpClear)
+	_, err := s.H.Write(nil, p, SetOpWire(n.Op, val, n.Wire), n.Op != OpClear)
 	return err
 }
 
@@ -124,7 +138,7 @@ func (u UnstructuredSource) get(p Path) (any, bool, error) {
 			cur = l[s.index]
 		case stepKey:
 			l, _ := cur.([]any)
-			i, err := findUnstructured(l, s)
+			i, err := FindElem(reflect.ValueOf(l), s)
 			if err != nil || i < 0 {
 				return nil, false, err
 			}
@@ -160,7 +174,26 @@ func (u UnstructuredSource) has(p Path) (bool, error) {
 	return ok && raw != nil, err
 }
 
-func (u UnstructuredSource) write(p Path, o Op, val reflect.Value, t reflect.Type) error {
+func (u UnstructuredSource) presence(p Path, t reflect.Type, fd *FieldDesc) *pnode {
+	raw, ok, err := u.get(p)
+	if err != nil || !ok {
+		return nil
+	}
+	return presenceOf(raw, t, fd)
+}
+
+func (u UnstructuredSource) write(p Path, n *Onode, t reflect.Type, fd *FieldDesc) error {
+	o, val := n.Op, n.Val
+	if o == opNone {
+		return eachExtra(n, func(s Step, v any) error {
+			obj, err := update(u.Obj.Object, p.child(s), func(any) (any, bool) { return v, false })
+			if err != nil {
+				return err
+			}
+			u.Obj.Object = obj.(map[string]any)
+			return nil
+		})
+	}
 	if o == OpClear {
 		has, err := u.has(p)
 		if err != nil || !has {
@@ -177,7 +210,7 @@ func (u UnstructuredSource) write(p Path, o Op, val reflect.Value, t reflect.Typ
 	switch o {
 	case OpSet:
 		var err error
-		if leaf, err = ToUnstructured(val); err != nil {
+		if leaf, err = unstructuredOf(val, n.Wire, t, fd); err != nil {
 			return err
 		}
 	case OpEmpty:
@@ -221,9 +254,17 @@ func update(cur any, p Path, fn func(old any) (v any, remove bool)) (any, error)
 	}
 	if s.kind == stepKey {
 		l, _ := cur.([]any)
-		i, err := findUnstructured(l, s)
+		i, last, count, err := findElems(reflect.ValueOf(l), s)
 		if err != nil {
 			return nil, err
+		}
+		if count > 1 {
+			// what's written leaves one, as it does of a typed list
+			l[i] = l[last]
+			lv := reflect.ValueOf(&l).Elem()
+			if err := keepElem(lv, s, i); err != nil {
+				return nil, err
+			}
 		}
 		if len(p) == 1 {
 			var old any
@@ -270,26 +311,6 @@ func update(cur any, p Path, fn func(old any) (v any, remove bool)) (any, error)
 	}
 	m[s.name] = v
 	return m, nil
-}
-
-// findUnstructured finds the element of an unstructured list with a key,
-// matching unset key fields by their defaults, as a typed list does. A key
-// that is not unique is ambiguous.
-func findUnstructured(l []any, s Step) (int, error) {
-	found := -1
-	for i, el := range l {
-		match, err := matchesDynamic(el, s)
-		if err != nil {
-			return -1, err
-		}
-		if match {
-			if found >= 0 {
-				return -1, Errorf("die: %s is ambiguous: the list has it more than once", s)
-			}
-			found = i
-		}
-	}
-	return found, nil
 }
 
 func matchesUnstructured(el any, s Step) (bool, error) {
@@ -358,6 +379,64 @@ func ToUnstructured(val reflect.Value) (any, error) {
 	return normalize(out), nil
 }
 
+// presenceOf returns the presence of an unstructured value, read as a t, of the
+// field fd if it is one's, or nil if it has none that t's values don't say.
+func presenceOf(raw any, t reflect.Type, fd *FieldDesc) *pnode {
+	if raw == nil || t == nil || !holdsStructs(t) {
+		return nil
+	}
+	// numbers as a decode of the wire has them
+	wire, err := toJSON(reflect.ValueOf(&raw).Elem())
+	if err != nil {
+		return nil
+	}
+	d := &wireDecoder{}
+	if fd == nil {
+		fd = &FieldDesc{Typ: t}
+		if structured(t) {
+			fd.Kind = KindStruct
+		}
+	}
+	if w := d.wireOfField(fd, wire); d.err == nil {
+		return w
+	}
+	return nil
+}
+
+// unstructuredOf is [ToUnstructured] of a t with a presence, of the field fd if
+// it is one's.
+func unstructuredOf(val reflect.Value, w *pnode, t reflect.Type, fd *FieldDesc) (any, error) {
+	if w == nil || !val.IsValid() || t == nil || !holdsStructs(t) || nilable(val) && val.IsNil() {
+		return ToUnstructured(val)
+	}
+	if fd == nil {
+		fd = &FieldDesc{Typ: t}
+		if structured(t) {
+			fd.Kind = KindStruct
+		}
+	}
+	v, err := encodeField(fd, val, nil, w)
+	if err != nil {
+		return nil, err
+	}
+	return normalize(v), nil
+}
+
+// eachExtra calls fn with each field of a node that its Go type doesn't have,
+// in unstructured form.
+func eachExtra(n *Onode, fn func(s Step, v any) error) error {
+	for _, k := range slices.Sorted(maps.Keys(n.Extra)) {
+		v, err := ToUnstructured(reflect.ValueOf(n.Extra[k]))
+		if err != nil {
+			return err
+		}
+		if err := fn(FieldStep(k), v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func normalize(v any) any {
 	switch v := v.(type) {
 	case map[string]any:
@@ -404,7 +483,29 @@ func (s DieSource) valueAt(p Path, t reflect.Type) (reflect.Value, error) {
 
 func (s DieSource) has(p Path) (bool, error) { return s.H.Has(p) }
 
-func (s DieSource) write(p Path, o Op, val reflect.Value, t reflect.Type) error {
+func (s DieSource) presence(p Path, t reflect.Type, fd *FieldDesc) *pnode {
+	v, err := s.H.ValueAt(p)
+	if err != nil || !v.IsValid() || nilable(v) && v.IsNil() {
+		return nil
+	}
+	return presenceOf(v.Interface(), t, fd)
+}
+
+func (s DieSource) write(p Path, n *Onode, t reflect.Type, fd *FieldDesc) error {
+	o, val := n.Op, n.Val
+	if o == opNone {
+		return eachExtra(n, func(f Step, v any) error {
+			_, err := s.H.Write(nil, p.child(f), SetOp(OpSet, reflect.ValueOf(v)), false)
+			return err
+		})
+	}
+	if o == OpSet && n.Wire != nil {
+		v, err := unstructuredOf(val, n.Wire, t, fd)
+		if err != nil {
+			return err
+		}
+		val = reflect.ValueOf(v)
+	}
 	if o == OpEmpty {
 		val = reflect.ValueOf(map[string]any{})
 		if t != nil && Deref(t).Kind() == reflect.Slice {

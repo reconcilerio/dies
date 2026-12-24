@@ -371,28 +371,60 @@ func (i *Informer) AddEventHandlerWithResyncPeriod(h toolscache.ResourceEventHan
 	return i.AddEventHandlerWithOptions(h, toolscache.HandlerOptions{ResyncPeriod: &resync})
 }
 
+// handler tells a controller-runtime handler of the objects that convert to
+// the informer's type, as [diecache.AddTypedHandler] does: of one that didn't
+// as added once it does, and of the deletion of any it was told of.
+type handler struct {
+	i *Informer
+	h toolscache.ResourceEventHandler
+	// last is what the handler was last told of each object that no longer
+	// converts
+	last map[client.ObjectKey]runtime.Object
+}
+
+func (h *handler) OnAdd(u *unstructured.Unstructured, initial bool) {
+	if o, ok := h.i.object(u); ok {
+		h.h.OnAdd(o, initial)
+	}
+}
+
+func (h *handler) OnUpdate(oldU, u *unstructured.Unstructured) {
+	key := client.KeyOf(u)
+	old, told := h.last[key]
+	if !told {
+		old, told = h.i.object(oldU)
+	}
+	o, ok := h.i.object(u)
+	if !ok {
+		if told {
+			h.last[key] = old
+		}
+		return
+	}
+	delete(h.last, key)
+	if told {
+		h.h.OnUpdate(old, o)
+	} else {
+		h.h.OnAdd(o, false)
+	}
+}
+
+func (h *handler) OnDelete(u *unstructured.Unstructured) {
+	key := client.KeyOf(u)
+	o, ok := h.i.object(u)
+	if !ok {
+		o, ok = h.last[key]
+	}
+	delete(h.last, key)
+	if ok {
+		h.h.OnDelete(o)
+	}
+}
+
 // AddEventHandlerWithOptions adds a handler, resynced each period of its
 // options, if it has one, as well as of the informer's sync period.
 func (i *Informer) AddEventHandlerWithOptions(h toolscache.ResourceEventHandler, opts toolscache.HandlerOptions) (toolscache.ResourceEventHandlerRegistration, error) {
-	r, err := i.inf.Handle(diecache.HandlerFuncs{
-		AddFunc: func(u *unstructured.Unstructured, initial bool) {
-			if o, ok := i.object(u); ok {
-				h.OnAdd(o, initial)
-			}
-		},
-		UpdateFunc: func(old, u *unstructured.Unstructured) {
-			oo, ok1 := i.object(old)
-			o, ok2 := i.object(u)
-			if ok1 && ok2 {
-				h.OnUpdate(oo, o)
-			}
-		},
-		DeleteFunc: func(u *unstructured.Unstructured) {
-			if o, ok := i.object(u); ok {
-				h.OnDelete(o)
-			}
-		},
-	})
+	r, err := i.inf.Handle(&handler{i: i, h: h, last: map[client.ObjectKey]runtime.Object{}})
 	if err != nil {
 		return nil, err
 	}

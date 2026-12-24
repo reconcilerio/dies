@@ -238,9 +238,9 @@ func (d *ConfigurationDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ConfigurationDieMut) DieFeed(r *Configuration) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ConfigurationDieMut) DieFeed(r *Configuration) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *ConfigurationDieMut) Equal(o *ConfigurationDieMut) bool { return diebase.Equal(d, o) }
@@ -1361,9 +1361,9 @@ func (d *RevisionDieMut) DieReadOnly() *RevisionDie {
 func (d *RevisionDieMut) DieTypes() (value, other any) { return (*Revision)(nil), (*RevisionDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *RevisionDieMut) DieFeed(r *Revision) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *RevisionDieMut) DieFeed(r *Revision) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RevisionDieMut) Equal(o *RevisionDieMut) bool { return diebase.Equal(d, o) }
@@ -3461,9 +3461,9 @@ func (d *RouteDieMut) DieReadOnly() *RouteDie {
 func (d *RouteDieMut) DieTypes() (value, other any) { return (*Route)(nil), (*RouteDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *RouteDieMut) DieFeed(r *Route) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *RouteDieMut) DieFeed(r *Route) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RouteDieMut) Equal(o *RouteDieMut) bool { return diebase.Equal(d, o) }
@@ -4446,9 +4446,9 @@ func (d *ServiceDieMut) DieReadOnly() *ServiceDie {
 func (d *ServiceDieMut) DieTypes() (value, other any) { return (*Service)(nil), (*ServiceDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ServiceDieMut) DieFeed(r *Service) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ServiceDieMut) DieFeed(r *Service) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *ServiceDieMut) Equal(o *ServiceDieMut) bool { return diebase.Equal(d, o) }

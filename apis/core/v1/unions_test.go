@@ -81,7 +81,7 @@ func TestSeccompProfileUnion(t *testing.T) {
 		t.Errorf("RuntimeDefault keeps the localhost profile: %+v", got)
 	}
 	bad := corev1.SeccompProfileBlank.DieStamp(func(d *corev1.SeccompProfileDieMut) {
-		dietesting.NoError(t, die.Feed(d, &corev1.SeccompProfile{Type: corev1.SeccompProfileTypeLocalhost}))
+		die.Feed(d, &corev1.SeccompProfile{Type: corev1.SeccompProfileTypeLocalhost})
 	})
 	errs, err := die.ValidateCreate(context.Background(), bad)
 	dietesting.NoError(t, err)

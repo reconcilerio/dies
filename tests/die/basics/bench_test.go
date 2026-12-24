@@ -23,7 +23,6 @@ import (
 	"testing"
 
 	corev1 "reconciler.io/dies/apis/v2/core/v1"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 // largeDeployment has n containers with n env vars each.
@@ -45,7 +44,7 @@ func largeDeployment(n int) Deployment {
 func BenchmarkImmutableSet(b *testing.B) {
 	for _, n := range []int{1, 10, 50} {
 		d := DeploymentBlank.DieMutable()
-		dietesting.NoError(b, die.Feed(d, new(largeDeployment(n))))
+		die.Feed(d, new(largeDeployment(n)))
 		b.Run(fmt.Sprintf("size=%d", n), func(b *testing.B) {
 			for b.Loop() {
 				d.Kind().Set("Deployment")
@@ -60,7 +59,7 @@ func BenchmarkDeepCopyBaseline(b *testing.B) {
 		d := largeDeployment(n)
 		b.Run(fmt.Sprintf("size=%d", n), func(b *testing.B) {
 			for b.Loop() {
-				dietesting.NoError(b, die.Feed(DeploymentBlank.DieMutable(), &d))
+				die.Feed(DeploymentBlank.DieMutable(), &d)
 			}
 		})
 	}
@@ -69,7 +68,7 @@ func BenchmarkDeepCopyBaseline(b *testing.B) {
 // A read of a scalar walks the path; it does not materialize the object.
 func BenchmarkReadLeaf(b *testing.B) {
 	for _, n := range []int{1, 10, 50} {
-		stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(b, die.Feed(d, new(largeDeployment(n)))) })
+		stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { die.Feed(d, new(largeDeployment(n))) })
 		d := stamped.DieStamp(func(d *DeploymentDieMut) {
 			d.Spec().Template().Spec().Containers().At("c0").Image().Set("busybox:2")
 		})

@@ -218,13 +218,69 @@ func (v *Viewing) has(p Path) (bool, error) {
 	return false, nil
 }
 
-func (v *Viewing) write(p Path, o Op, val reflect.Value) error {
+// fieldAt returns the field a view path ends at, or nil if it ends elsewhere.
+func (v *Viewing) fieldAt(p Path) *FieldDesc { return listFieldAt(v.Vtype, p) }
+
+// presence returns the presence of the value at a view path: its source's,
+// through its bindings, but for one with a transform, whose value is another.
+func (v *Viewing) presence(p Path) *pnode {
+	if b, rest, ok := v.within(p); ok {
+		switch {
+		case b.agg != nil:
+			return v.presenceOfAggregate(b, rest)
+		case b.tf != nil:
+			return nil
+		}
+		return v.Src.presence(v.source(b, rest), TypeAt(v.Vtype, p), v.fieldAt(p))
+	}
+	var out *pnode
+	for _, b := range v.below(p) {
+		w := v.presence(b.view)
+		gone := w == nil && v.gone(b)
+		if w == nil && !gone {
+			continue
+		}
+		if out == nil {
+			out = &pnode{loose: true}
+		}
+		at := out
+		rel := b.view[len(p):]
+		for _, s := range rel[:len(rel)-1] {
+			k := at.kid(s)
+			if k == nil {
+				k = &pnode{loose: true}
+				at.setKid(s, k)
+			}
+			at = k
+		}
+		if at.setKid(rel[len(rel)-1], w); gone {
+			at.setGone(rel[len(rel)-1])
+		}
+	}
+	return out
+}
+
+// gone reports whether a binding is to a field that its source, a typed die,
+// knows is absent, whatever its value, as it was decoded without it or cleared.
+func (v *Viewing) gone(b Binding) bool {
+	src := v.source(b, nil)
+	n := len(src) - 1
+	if b.agg != nil || b.tf != nil || n < 0 || src[n].kind != stepField || v.Src.typeAt(src[:n]) == nil {
+		return false
+	}
+	w := v.Src.presence(src[:n], nil, nil)
+	return !w.follows(&src[n])
+}
+
+// write writes a node's value, and the fields its type doesn't have, at a view
+// path.
+func (v *Viewing) write(p Path, n *Onode) error {
 	if !v.Src.Mutable() {
 		// the types don't allow it: a jig of an immutable die is immutable
 		panic(ErrReadOnlyJig)
 	}
 	if b, rest, ok := v.within(p); ok {
-		return v.writeBinding(b, rest, o, val)
+		return v.writeBinding(b, rest, n)
 	}
 	// a write above the bindings is split across them
 	bs := v.below(p)
@@ -233,29 +289,39 @@ func (v *Viewing) write(p Path, o Op, val reflect.Value) error {
 		// IsBound first, where a jig may not bind a location
 		panic(Errorf("die: %s is not bound in this jig of %s", p, v.Src))
 	}
+	if n.Op == opNone {
+		// fields a view's type doesn't have aren't bound to any of a source's
+		return nil
+	}
 	for _, b := range bs {
-		sub := val
-		if o == OpSet {
+		sub := &Onode{Op: n.Op, Val: n.Val, Wire: n.Wire}
+		if n.Op == OpSet {
 			for _, s := range b.view[len(p):] {
 				var err error
-				if sub, err = descend(sub, s); err != nil {
+				if sub.Val, err = descend(sub.Val, s); err != nil {
 					return err
 				}
+				sub.Wire = sub.Wire.kid(s)
 			}
 		}
-		if err := v.writeBinding(b, nil, o, sub); err != nil {
+		if err := v.writeBinding(b, nil, sub); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (v *Viewing) writeBinding(b Binding, rest Path, o Op, val reflect.Value) error {
+func (v *Viewing) writeBinding(b Binding, rest Path, n *Onode) error {
 	if b.agg != nil {
-		return v.writeAggregate(b, rest, o, val)
+		return v.writeAggregate(b, rest, n)
 	}
 	if b.tf == nil {
-		return v.writeSource(v.source(b, rest), o, val, TypeAt(v.Vtype, b.view.join(rest)))
+		at := b.view.join(rest)
+		return v.Src.write(v.source(b, rest), n, TypeAt(v.Vtype, at), v.fieldAt(at))
+	}
+	if n.Op == opNone {
+		// a transform is of a value of its type
+		return nil
 	}
 	// apply the write to the view value, transform it back, and record only
 	// what changed in the source as intent
@@ -266,26 +332,35 @@ func (v *Viewing) writeBinding(b Binding, rest Path, o Op, val reflect.Value) er
 	}
 	st := before.Type()
 	view := DeepCopy(adapt(b.tf.To(before), TypeAt(v.Vtype, b.view)))
-	if err := apply(view, with(nil, rest, SetOp(o, val))); err != nil {
+	if err := apply(view, with(nil, rest, SetOp(n.Op, n.Val))); err != nil {
 		return err
 	}
 	after := adapt(b.tf.From(view, before), st)
 	if got := adapt(b.tf.To(after), view.Type()); !reflect.DeepEqual(got.Interface(), view.Interface()) {
 		return Errorf("die: the transform for %s cannot represent %+v in its source; it would read back as %+v", b.view, view.Interface(), got.Interface())
 	}
-	n, err := v.diffSource(sp, st, before, after)
+	// the zero value a field was set to is what its source's is, too
+	how := Became(n.Op == OpClear || n.Val.IsValid() && holdsStructs(n.Val.Type()))
+	d, err := v.diffSource(sp, st, before, after, how)
 	if err != nil {
 		return err
 	}
-	return v.replaySource(n, nil)
+	// from the location that was diffed, as what leads to it may be of an
+	// element that was renamed
+	at := sp
+	if n := len(sp); n > 0 && sp[n-1].kind != stepKey {
+		at = sp[:n-1]
+	}
+	return v.replaySource(NodeAt(d, at), at)
 }
 
 // diffSource records the change to a source value as intent. A field is
 // diffed as part of its struct, so that a change within a list map is
 // recorded on its elements rather than as the whole list.
-func (v *Viewing) diffSource(sp Path, st reflect.Type, before, after reflect.Value) (*Onode, error) {
+func (v *Viewing) diffSource(sp Path, st reflect.Type, before, after reflect.Value, how Became) (*Onode, error) {
+	w := nest(sp, v.Src.presence(sp, st, nil))
 	if len(sp) == 0 || sp[len(sp)-1].kind != stepField || v.Src.typeAt(sp) == nil {
-		return DiffInto(nil, sp, st, before, after)
+		return DiffInto(nil, w, nil, sp, st, before, after, how)
 	}
 	pp := sp[:len(sp)-1]
 	pt := v.Src.typeAt(pp)
@@ -297,16 +372,12 @@ func (v *Viewing) diffSource(sp Path, st reflect.Type, before, after reflect.Val
 	target := pafter
 	if target.Kind() == reflect.Pointer {
 		if target.IsNil() {
-			return DiffInto(nil, sp, st, before, after)
+			return DiffInto(nil, w, nil, sp, st, before, after, how)
 		}
 		target = target.Elem()
 	}
 	target.FieldByIndex(Describe(target.Type()).Field(sp[len(sp)-1].name).index).Set(after)
-	return DiffInto(nil, pp, pt, pbefore, pafter)
-}
-
-func (v *Viewing) writeSource(sp Path, o Op, val reflect.Value, t reflect.Type) error {
-	return v.Src.write(sp, o, val, t)
+	return DiffInto(nil, w, nil, pp, pt, pbefore, pafter, how)
 }
 
 // replaySource writes each operation of an overlay to the source.
@@ -314,13 +385,13 @@ func (v *Viewing) replaySource(n *Onode, p Path) error {
 	if n == nil {
 		return nil
 	}
-	if n.Op != opNone {
-		if err := v.writeSource(p, n.Op, n.Val, nil); err != nil {
+	if n.Op != opNone || len(n.Extra) > 0 {
+		if err := v.Src.write(p, n, nil, nil); err != nil {
 			return err
 		}
 	}
-	for _, id := range n.Order {
-		if err := v.replaySource(n.Kids[id], p.child(n.Steps[id])); err != nil {
+	for _, id := range n.replayed(p) {
+		if err := v.replaySource(n.Kids[id], p.child(n.Steps[id].exactly())); err != nil {
 			return err
 		}
 	}
@@ -333,17 +404,37 @@ func (v *Viewing) replay(n *Onode, p Path) error {
 	if n == nil {
 		return nil
 	}
-	if n.Op != opNone {
-		if err := v.write(p, n.Op, n.Val); err != nil {
+	if n.Op != opNone || len(n.Extra) > 0 {
+		if err := v.write(p, n); err != nil {
 			return err
 		}
 	}
-	for _, id := range n.Order {
-		if err := v.replay(n.Kids[id], p.child(n.Steps[id])); err != nil {
+	if n.Present {
+		if has, err := v.has(p); err != nil {
+			return err
+		} else if !has {
+			if err := v.write(p, &Onode{Op: OpEmpty}); err != nil {
+				return err
+			}
+		}
+	}
+	for _, id := range n.replayed(p) {
+		if err := v.replay(n.Kids[id], p.child(n.Steps[id].exactly())); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// replayed returns the ids of the kids of the node at p in the order to replay
+// them: an element's key last, as the rest is written by the one it has.
+func (n *Onode) replayed(p Path) []string {
+	if len(p) == 0 || p[len(p)-1].kind != stepKey {
+		return n.Order
+	}
+	isKey := func(id string) bool { return p[len(p)-1].hasKey(n.Steps[id]) }
+	return append(slices.DeleteFunc(slices.Clone(n.Order), isKey),
+		slices.DeleteFunc(slices.Clone(n.Order), func(id string) bool { return !isKey(id) })...)
 }
 
 // adapt converts between a value and a pointer to it, as a view and its
@@ -430,7 +521,7 @@ func (v *Viewing) setsBinding(b Binding) *Onode {
 	if err != nil {
 		return nil
 	}
-	return &Onode{Op: OpSet, Val: val}
+	return &Onode{Op: OpSet, Val: val, Wire: v.presence(b.view)}
 }
 
 // graft returns a copy of n with the node at p replaced by k, or removed if k
@@ -472,7 +563,7 @@ func (v *Viewing) CheckShapes() error {
 				}
 				val := reflect.ValueOf(raw)
 				if !stepsInto(val.Kind(), p[i].kind) {
-					return Errorf("die: %s is a %s, which the binding to %s can't step into", p[:i], unstructuredKind(val), p)
+					return Errorf("die: %s is %s, which the binding to %s can't step into", p[:i], aKind(val), p)
 				}
 			}
 		}

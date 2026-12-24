@@ -224,9 +224,9 @@ func (d *CronJobDieMut) DieReadOnly() *CronJobDie {
 func (d *CronJobDieMut) DieTypes() (value, other any) { return (*CronJob)(nil), (*CronJobDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *CronJobDieMut) DieFeed(r *CronJob) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *CronJobDieMut) DieFeed(r *CronJob) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *CronJobDieMut) Equal(o *CronJobDieMut) bool { return diebase.Equal(d, o) }
@@ -1070,9 +1070,9 @@ func (d *JobDieMut) DieReadOnly() *JobDie {
 func (d *JobDieMut) DieTypes() (value, other any) { return (*Job)(nil), (*JobDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *JobDieMut) DieFeed(r *Job) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *JobDieMut) DieFeed(r *Job) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *JobDieMut) Equal(o *JobDieMut) bool { return diebase.Equal(d, o) }

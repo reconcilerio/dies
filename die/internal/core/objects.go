@@ -18,6 +18,7 @@ package core
 
 import (
 	"reflect"
+	"slices"
 
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
@@ -74,6 +75,10 @@ func (k *ObjectKind) setGroupVersionKind(gvk schema.GroupVersionKind) error {
 			return err
 		}
 		paths = append(paths, k.At.join(Path{FieldStep(field)}))
+	}
+	if slices.ContainsFunc(paths, h.Ov.withinWhole) {
+		// what they're within replaces what the base has there
+		return nil
 	}
 	fold := Only(h.Ov, paths)
 	base, err := (&Holder{Base: h.Base, Ov: fold}).Materialize()

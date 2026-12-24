@@ -38,7 +38,11 @@ type Scope = base.Scope
 // whole is intent for the element, not for its fields.
 func Only(at ...Located) Scope { return base.Only(at...) }
 
-// Except keeps the intent but at and below the locations.
+// Except keeps the intent but at and below the locations. One within a value
+// written whole, such as an element that was set, is left out of it, but for an
+// element's key, which identifies it, and within what is only sent whole, as an
+// atomic value is by an apply, and a list by a merge patch: it's sent with the
+// value it has.
 func Except(at ...Located) Scope { return base.Except(at...) }
 
 // Subresource keeps the intent for a subresource, such as "status", as the

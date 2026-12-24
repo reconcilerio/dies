@@ -213,7 +213,8 @@ func appliedAs(t reflect.Type, data []byte) (Die, error) {
 // FeedApplyConfiguration replaces a die's intent with an apply
 // configuration's, of any type, such as the fields a manager owns that
 // client-go's Extract functions return: each value it sets becomes intent,
-// over the die's value. A nil apply configuration clears the intent. The die
+// over the die's value, and an empty object says that there is one, keeping
+// what the value has in it. A nil apply configuration clears the intent. The die
 // is mutable, and changed in place. The die package re-exports it.
 func FeedApplyConfiguration(d MutableDie, ac any) error {
 	r, err := refOf(d)

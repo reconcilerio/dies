@@ -88,6 +88,12 @@ func TestLockPatch(t *testing.T) {
 		"strategic merge": {types.StrategicMergePatchType, `{}`, `{"metadata":{"resourceVersion":"7"}}`},
 		"apply, as YAML":  {types.ApplyYAMLPatchType, "apiVersion: v1\nkind: Pod\n", `{"apiVersion":"v1","kind":"Pod","metadata":{"resourceVersion":"7"}}`},
 		"JSON patch":      {types.JSONPatchType, `[{"op":"remove","path":"/spec/x"}]`, `[{"op":"test","path":"/metadata/resourceVersion","value":"7"},{"op":"remove","path":"/spec/x"}]`},
+		// numbers that a float64 can't hold
+		"merge, numbers":      {types.MergePatchType, `{"metadata":{"generation":9007199254740993},"spec":{"x":9223372036854775807,"y":[0.10000000000000000001]}}`, `{"metadata":{"generation":9007199254740993,"resourceVersion":"7"},"spec":{"x":9223372036854775807,"y":[0.10000000000000000001]}}`},
+		"apply, as JSON":      {types.ApplyYAMLPatchType, `{"spec":{"x":9007199254740993}}`, `{"metadata":{"resourceVersion":"7"},"spec":{"x":9007199254740993}}`},
+		"apply, YAML numbers": {types.ApplyYAMLPatchType, "spec:\n  x: 9007199254740993\n", `{"metadata":{"resourceVersion":"7"},"spec":{"x":9007199254740993}}`},
+		"JSON patch, numbers": {types.JSONPatchType, `[{"op":"test","path":"/spec/x","value":9007199254740993}]`, `[{"op":"test","path":"/metadata/resourceVersion","value":"7"},{"op":"test","path":"/spec/x","value":9007199254740993}]`},
+		"merge, no metadata":  {types.MergePatchType, `{"metadata":null}`, `{"metadata":{"resourceVersion":"7"}}`},
 	} {
 		got, err := client.LockPatch(tc.pt, []byte(tc.data), "7")
 		if err != nil {
@@ -97,6 +103,9 @@ func TestLockPatch(t *testing.T) {
 		if string(got) != tc.want {
 			t.Errorf("%s: %s, want %s", name, got, tc.want)
 		}
+	}
+	if got, err := client.LockPatch(types.MergePatchType, []byte(`{"metadata":"web"}`), "7"); err == nil {
+		t.Errorf("a patch whose metadata isn't an object is locked: %s", got)
 	}
 	if got, _ := client.LockPatch(types.MergePatchType, []byte("{}"), ""); string(got) != "{}" {
 		t.Errorf("unlocked: %s", got)

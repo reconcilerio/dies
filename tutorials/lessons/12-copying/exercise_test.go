@@ -63,7 +63,7 @@ func TestCopying(t *testing.T) {
 		check.Equal(t, "The Deployment SyncSpec returns should have 3 replicas.", d.Spec().Replicas().Get(), int32(3),
 			"die.Replace(m.Spec(), desired.Spec()) copies the desired spec into the current one.")
 		check.Equal(t, "It should have minReadySeconds 0, as the desired spec has none.", d.Spec().MinReadySeconds().Get(), int32(0),
-			"Replace clears the fields the source doesn't have, or, for a field Go holds by value, such as minReadySeconds, sets its zero value.")
+			"Replace clears the fields the source doesn't have, even one Go holds by value, such as minReadySeconds.")
 		check.Equal(t, "It should keep the current resource version.", d.Metadata().ResourceVersion().Get(), "10",
 			"replace only the spec: the rest stays as the current Deployment has it.")
 	})
@@ -74,7 +74,7 @@ func TestCopying(t *testing.T) {
 		check.Todo(t, 3, b != nil)
 		var got, want any
 		check.NoError(t, "Reconcile should return JSON.", json.Unmarshal(b, &got))
-		_ = json.Unmarshal([]byte(`{"metadata":{"labels":{"env":"prod","tier":null}},"spec":{"minReadySeconds":0,"replicas":3}}`), &want)
+		_ = json.Unmarshal([]byte(`{"metadata":{"labels":{"env":"prod","tier":null}},"spec":{"minReadySeconds":null,"replicas":3}}`), &want)
 		check.DeepEqual(t, "The patch should send only what differs.", got, want,
 			"replace the labels and the spec in one stamp of the current Deployment, then release a merge patch of it, as in lesson 11.")
 	})
@@ -95,7 +95,7 @@ func TestCopying(t *testing.T) {
 		check.Todo(t, 5, b != nil)
 		var got, want any
 		check.NoError(t, "Update should return JSON.", json.Unmarshal(b, &got))
-		_ = json.Unmarshal([]byte(`{"metadata":{"finalizers":["example.com/cleanup"],"labels":{"env":"prod","tier":null}},"spec":{"minReadySeconds":0,"replicas":3}}`), &want)
+		_ = json.Unmarshal([]byte(`{"metadata":{"finalizers":["example.com/cleanup"],"labels":{"env":"prod","tier":null}},"spec":{"minReadySeconds":null,"replicas":3}}`), &want)
 		check.DeepEqual(t, "The patch should send what differs, and the finalizer.", got, want,
 			"SyncLabels, of task 1, then SyncSpec, of task 2, of what it returns, then WithFinalizer, of task 4: each carries on from the one before.")
 
