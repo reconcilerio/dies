@@ -37,7 +37,6 @@ import (
 	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/base"
 	"reconciler.io/dies/v2/die/codegen"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 // upstreamDeployment exercises much of the shape of a deployment, built with
@@ -144,7 +143,7 @@ func assertJSON(t *testing.T, got []byte, err error, want string) {
 // libraries without conversion, and the aliases make one import enough.
 func TestUpstreamTypesInAndOut(t *testing.T) {
 	var in *upstreamappsv1.Deployment = upstreamDeployment() //nolint:staticcheck // the types are the point
-	d := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { dietesting.NoError(t, die.Feed(d, in)) })
+	d := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { die.Feed(d, in) })
 
 	var out upstreamappsv1.Deployment = *die.Release(d) //nolint:staticcheck // the types are the point
 	if !reflect.DeepEqual(*in, out) {

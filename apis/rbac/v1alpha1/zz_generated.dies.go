@@ -382,9 +382,9 @@ func (d *ClusterRoleDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ClusterRoleDieMut) DieFeed(r *ClusterRole) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ClusterRoleDieMut) DieFeed(r *ClusterRole) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *ClusterRoleDieMut) Equal(o *ClusterRoleDieMut) bool { return diebase.Equal(d, o) }
@@ -764,11 +764,9 @@ func (d *ClusterRoleBindingDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ClusterRoleBindingDieMut) DieFeed(r *ClusterRoleBinding) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ClusterRoleBindingDieMut) DieFeed(r *ClusterRoleBinding) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *ClusterRoleBindingDieMut) Equal(o *ClusterRoleBindingDieMut) bool {
@@ -1402,9 +1400,9 @@ func (d *RoleDieMut) DieReadOnly() *RoleDie {
 func (d *RoleDieMut) DieTypes() (value, other any) { return (*Role)(nil), (*RoleDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *RoleDieMut) DieFeed(r *Role) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *RoleDieMut) DieFeed(r *Role) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RoleDieMut) Equal(o *RoleDieMut) bool { return diebase.Equal(d, o) }
@@ -1756,9 +1754,9 @@ func (d *RoleBindingDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *RoleBindingDieMut) DieFeed(r *RoleBinding) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *RoleBindingDieMut) DieFeed(r *RoleBinding) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RoleBindingDieMut) Equal(o *RoleBindingDieMut) bool { return diebase.Equal(d, o) }

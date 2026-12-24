@@ -40,7 +40,7 @@ The source may be any die or handle of the same type, mutable or immutable, from
 
 Replace doesn't overwrite the value whole. It records what differs as intent, as if you'd made each change by hand:
 
-- an entry or field the destination has, and the source doesn't, is cleared, or, for a field Go holds by value, such as `minReadySeconds`, set to its zero value, as the source has it;
+- an entry or field the destination has, and the source doesn't, is cleared, even one Go holds by value, such as `minReadySeconds`;
 - one the source has, and the destination doesn't or has differently, is set;
 - one that's the same in both is left alone, with no intent.
 

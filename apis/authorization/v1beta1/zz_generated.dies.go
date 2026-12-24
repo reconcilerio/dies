@@ -258,11 +258,9 @@ func (d *LocalSubjectAccessReviewDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *LocalSubjectAccessReviewDieMut) DieFeed(r *LocalSubjectAccessReview) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *LocalSubjectAccessReviewDieMut) DieFeed(r *LocalSubjectAccessReview) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *LocalSubjectAccessReviewDieMut) Equal(o *LocalSubjectAccessReviewDieMut) bool {
@@ -1507,11 +1505,9 @@ func (d *SelfSubjectAccessReviewDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *SelfSubjectAccessReviewDieMut) DieFeed(r *SelfSubjectAccessReview) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *SelfSubjectAccessReviewDieMut) DieFeed(r *SelfSubjectAccessReview) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *SelfSubjectAccessReviewDieMut) Equal(o *SelfSubjectAccessReviewDieMut) bool {
@@ -2097,11 +2093,9 @@ func (d *SelfSubjectRulesReviewDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *SelfSubjectRulesReviewDieMut) DieFeed(r *SelfSubjectRulesReview) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *SelfSubjectRulesReviewDieMut) DieFeed(r *SelfSubjectRulesReview) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *SelfSubjectRulesReviewDieMut) Equal(o *SelfSubjectRulesReviewDieMut) bool {
@@ -2660,11 +2654,9 @@ func (d *SubjectAccessReviewDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *SubjectAccessReviewDieMut) DieFeed(r *SubjectAccessReview) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *SubjectAccessReviewDieMut) DieFeed(r *SubjectAccessReview) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *SubjectAccessReviewDieMut) Equal(o *SubjectAccessReviewDieMut) bool {

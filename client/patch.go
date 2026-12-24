@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"slices"
 
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/yaml"
@@ -138,32 +139,45 @@ func LockPatch(pt types.PatchType, data []byte, resourceVersion string) ([]byte,
 	if resourceVersion == "" {
 		return data, nil
 	}
+	// what isn't the lock's is sent as it was written, large integers included
 	if pt == types.JSONPatchType {
-		var ops []any
+		var ops []json.RawMessage
 		if err := json.Unmarshal(data, &ops); err != nil {
 			return nil, fmt.Errorf("client: locking a JSON patch: %w", err)
 		}
-		test := map[string]any{"op": "test", "path": "/metadata/resourceVersion", "value": resourceVersion}
-		return json.Marshal(append([]any{test}, ops...))
+		test, err := json.Marshal(JSONPatchOperation{Op: "test", Path: "/metadata/resourceVersion", Value: resourceVersion})
+		if err != nil {
+			return nil, err
+		}
+		return json.Marshal(slices.Insert(ops, 0, test))
 	}
-	if pt == types.ApplyYAMLPatchType {
+	if pt == types.ApplyYAMLPatchType && !json.Valid(data) {
 		var err error
 		if data, err = yaml.YAMLToJSON(data); err != nil {
 			return nil, fmt.Errorf("client: locking an apply: %w", err)
 		}
 	}
-	var obj map[string]any
+	var obj, md map[string]json.RawMessage
 	if err := json.Unmarshal(data, &obj); err != nil {
 		return nil, fmt.Errorf("client: locking a %s patch: %w", pt, err)
 	}
+	if raw, ok := obj["metadata"]; ok {
+		if err := json.Unmarshal(raw, &md); err != nil {
+			return nil, fmt.Errorf("client: locking a %s patch: its metadata: %w", pt, err)
+		}
+	}
 	if obj == nil {
-		obj = map[string]any{}
+		obj = map[string]json.RawMessage{}
 	}
-	md, _ := obj["metadata"].(map[string]any)
 	if md == nil {
-		md = map[string]any{}
+		md = map[string]json.RawMessage{}
 	}
-	md["resourceVersion"] = resourceVersion
-	obj["metadata"] = md
+	var err error
+	if md["resourceVersion"], err = json.Marshal(resourceVersion); err != nil {
+		return nil, err
+	}
+	if obj["metadata"], err = json.Marshal(md); err != nil {
+		return nil, err
+	}
 	return json.Marshal(obj)
 }

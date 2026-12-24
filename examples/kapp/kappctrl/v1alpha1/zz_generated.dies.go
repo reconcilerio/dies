@@ -222,9 +222,9 @@ func (d *AppDieMut) DieReadOnly() *AppDie {
 func (d *AppDieMut) DieTypes() (value, other any) { return (*App)(nil), (*AppDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *AppDieMut) DieFeed(r *App) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *AppDieMut) DieFeed(r *App) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *AppDieMut) Equal(o *AppDieMut) bool { return diebase.Equal(d, o) }

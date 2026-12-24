@@ -21,10 +21,10 @@ limitations under the License.
 package ovens_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/course/kitchen"
 	"reconciler.io/dies/tutorials/internal/check"
@@ -33,10 +33,10 @@ import (
 
 func TestForeign(t *testing.T) {
 	oven := ovens.OvenBlank.DieStamp(func(m *ovens.OvenDieMut) {
-		dietesting.NoError(t, die.Feed(m, &kitchen.Oven{Spec: kitchen.OvenSpec{
+		die.Feed(m, &kitchen.Oven{Spec: kitchen.OvenSpec{
 			Temperature: 20,
 			Racks:       []kitchen.Rack{{Level: 1}, {Level: 2, Dish: "bread"}},
-		}}))
+		}})
 	})
 
 	t.Run("task 1: dies of another package's types", func(t *testing.T) {
@@ -54,10 +54,18 @@ func TestForeign(t *testing.T) {
 	})
 
 	t.Run("task 3: metadata for markers the library hasn't", func(t *testing.T) {
-		twice := &kitchen.Oven{Spec: kitchen.OvenSpec{Racks: []kitchen.Rack{{Level: 1}, {Level: 1}}}}
-		err := check.Do(t, func() error { return die.Feed(ovens.OvenBlank.DieMutable(), twice) })
-		check.True(t, "An oven with two racks at level 1 should be refused.", err != nil,
-			"declare `type _ = kitchen.OvenSpec`, with the marker +die:field:name=racks,listType=map,listMapKey=level above it.")
+		// written as Go values, as the racks have no accessors by level until
+		// they're a list map
+		m := oven.DieMutable()
+		die.Tare(m)
+		die.StampValue(m, func(o *kitchen.Oven) { o.Spec.Racks[1].Dish = "cake" })
+		b, err := check.Call2(t, func() ([]byte, error) { return die.ReleaseApplyPatch(m) })
+		check.NoError(t, "Releasing an apply of the oven should succeed.", err)
+		var apply kitchen.Oven
+		check.NoError(t, "The apply should be an oven's JSON.", json.Unmarshal(b, &apply))
+		check.DeepEqual(t, "An apply that changes the dish on rack 2 should send only that rack, not rack 1.", apply.Spec.Racks,
+			[]kitchen.Rack{{Level: 2, Dish: "cake"}},
+			"declare `type _ = kitchen.OvenSpec`, with the marker +die:field:name=racks,listType=map,listMapKey=level above it: then an apply sends each rack that changed by its level, rather than the whole list.")
 	})
 
 	t.Run("task 4: the list map", func(t *testing.T) {
@@ -73,10 +81,9 @@ func TestForeign(t *testing.T) {
 			Temperature: 20,
 			Racks:       []kitchen.Rack{{Level: 1}, {Level: 2, Dish: "bread"}},
 		}}
-		got, err := check.Call2(t, func() (*kitchen.Oven, error) {
+		got := check.Call(t, func() *kitchen.Oven {
 			return ovens.Dinner(given, 200, map[int32]string{4: "potatoes", 1: "roast", 3: "pie"})
 		})
-		check.NoError(t, "Dinner should succeed.", err)
 		check.Todo(t, 5, got != nil)
 		check.Equal(t, "The oven Dinner returns should be at 200.", got.Spec.Temperature, int32(200),
 			"feed the oven to a die, ovens.OvenBlank.DieStamp(…) with die.Feed(m, oven), then Preheat it, of task 2.")
@@ -85,10 +92,5 @@ func TestForeign(t *testing.T) {
 			"Bake, of task 4, each dish, in the order of the levels, slices.Sorted(maps.Keys(dishes)): it adds a rack that isn't there to the end.")
 		check.Equal(t, "The oven given to Dinner should still be at 20.", given.Spec.Temperature, int32(20),
 			"a die feeds a copy of the oven, and die.Release returns another.")
-
-		twice := &kitchen.Oven{Spec: kitchen.OvenSpec{Racks: []kitchen.Rack{{Level: 1}, {Level: 1}}}}
-		_, err = check.Call2(t, func() (*kitchen.Oven, error) { return ovens.Dinner(twice, 200, map[int32]string{1: "roast"}) })
-		check.True(t, "Dinner of an oven with two racks at level 1 should return an error.", err != nil,
-			"the die refuses the oven, so the feed fails: return its error, before going on.")
 	})
 }

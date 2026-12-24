@@ -4423,9 +4423,9 @@ func (d *DeviceClassDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *DeviceClassDieMut) DieFeed(r *DeviceClass) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *DeviceClassDieMut) DieFeed(r *DeviceClass) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *DeviceClassDieMut) Equal(o *DeviceClassDieMut) bool { return diebase.Equal(d, o) }
@@ -9435,9 +9435,9 @@ func (d *ResourceClaimDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ResourceClaimDieMut) DieFeed(r *ResourceClaim) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ResourceClaimDieMut) DieFeed(r *ResourceClaim) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *ResourceClaimDieMut) Equal(o *ResourceClaimDieMut) bool { return diebase.Equal(d, o) }
@@ -10428,11 +10428,9 @@ func (d *ResourceClaimTemplateDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ResourceClaimTemplateDieMut) DieFeed(r *ResourceClaimTemplate) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ResourceClaimTemplateDieMut) DieFeed(r *ResourceClaimTemplate) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *ResourceClaimTemplateDieMut) Equal(o *ResourceClaimTemplateDieMut) bool {
@@ -11259,9 +11257,9 @@ func (d *ResourceSliceDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ResourceSliceDieMut) DieFeed(r *ResourceSlice) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ResourceSliceDieMut) DieFeed(r *ResourceSlice) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *ResourceSliceDieMut) Equal(o *ResourceSliceDieMut) bool { return diebase.Equal(d, o) }

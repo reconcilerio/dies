@@ -17,7 +17,9 @@ limitations under the License.
 package base_test
 
 import (
+	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -27,7 +29,6 @@ import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 // An object die's DieRelease is die.Release, and its value a copy.
@@ -56,7 +57,7 @@ func TestObjectDieFeed(t *testing.T) {
 	r := &appsv1.Deployment{ObjectMeta: metav1.ObjectMeta{Name: "web", Labels: map[string]string{"app": "web"}}}
 	m := dieappsv1.DeploymentBlank.DieMutable()
 	m.Spec().Replicas().Set(2)
-	dietesting.NoError(t, m.DieFeed(r))
+	m.DieFeed(r)
 	if got := m.DieRelease(); !reflect.DeepEqual(got, r) {
 		t.Errorf("fed %v, want %v", got, r)
 	}
@@ -68,13 +69,48 @@ func TestObjectDieFeed(t *testing.T) {
 		t.Errorf("label %q: the die shares the value it was fed", got)
 	}
 
-	dietesting.NoError(t, m.DieFeed(nil))
+	m.DieFeed(nil)
 	if got := m.DieRelease(); !reflect.DeepEqual(got, &appsv1.Deployment{}) {
 		t.Errorf("fed nil, got %v", got)
 	}
 
+	// what it's fed is held as it is, with a key twice too
 	duplicates := &corev1.Pod{Spec: corev1.PodSpec{Containers: []corev1.Container{{Name: "a"}, {Name: "a"}}}}
-	if err := diecorev1.PodBlank.DieMutable().DieFeed(duplicates); err == nil {
-		t.Error("fed containers with one name, want an error")
+	pod := diecorev1.PodBlank.DieMutable()
+	pod.DieFeed(duplicates)
+	if got := pod.DieRelease(); !reflect.DeepEqual(got, duplicates) {
+		t.Errorf("fed %v, got %v", duplicates, got)
+	}
+}
+
+// Feeding a Go value returns no error: one the die can't hold is a mistake in
+// the code, which panics as a write does, and changes nothing.
+func TestFeedPanics(t *testing.T) {
+	m := dieappsv1.StatefulSetBlank.DieMutable()
+	claim := &corev1.PersistentVolumeClaim{ObjectMeta: metav1.ObjectMeta{Name: "data"}}
+	m.Spec().VolumeClaimTemplates().AppendValue(corev1.PersistentVolumeClaim{})
+	m.Spec().VolumeClaimTemplates().At(0).DieFeed(claim)
+	if got := m.Spec().VolumeClaimTemplates().At(0).DieRelease(); !reflect.DeepEqual(got, claim) {
+		t.Errorf("fed %v, got %v", claim, got)
+	}
+
+	past := m.Spec().VolumeClaimTemplates().At(5)
+	for name, feed := range map[string]func(){
+		"die.Feed": func() { die.Feed(past, claim) },
+		"DieFeed":  func() { past.DieFeed(claim) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			defer func() {
+				err, _ := recover().(error)
+				var de *die.Error
+				if !errors.As(err, &de) || !strings.Contains(err.Error(), "the list has") {
+					t.Errorf("panicked with %v, want a *die.Error of the list's length", err)
+				}
+				if n := m.Spec().VolumeClaimTemplates().Len(); n != 1 {
+					t.Errorf("%d claims, want 1", n)
+				}
+			}()
+			feed()
+		})
 	}
 }

@@ -39,7 +39,9 @@ package base
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"reflect"
+	"slices"
 
 	"reconciler.io/dies/v2/die/internal/core"
 	"reconciler.io/dies/v2/die/internal/dies"
@@ -365,19 +367,27 @@ func describeIntent(n *core.Onode, p Path, lines *[]string) {
 	case core.OpEmpty:
 		*lines = append(*lines, fmt.Sprintf("empty %s", p))
 	}
+	if n.Present && len(n.Order) == 0 {
+		*lines = append(*lines, fmt.Sprintf("present %s", p))
+	}
+	for _, k := range slices.Sorted(maps.Keys(n.Extra)) {
+		v, _ := json.Marshal(n.Extra[k])
+		*lines = append(*lines, fmt.Sprintf("set %s = %s", core.ChildPath(p, core.FieldStep(k)), v))
+	}
 	for _, id := range n.Order {
 		describeIntent(n.Kids[id], core.ChildPath(p, n.Steps[id]), lines)
 	}
 }
 
 // Error is a die's error. Functions that take content from elsewhere, such
-// as feeds and decodes, return one for content a die can't hold, such as a
-// list map with two elements of the same key, as do functions that encode,
-// or take an expression; their Must forms panic with it instead.
-// A die's reads can't fail: content is checked where it enters. Its writes
-// can't fail either: a write the die can't hold, such as an element past the
-// end of a list, or a key another element has, is a mistake in the code, and
-// panics with one, as do a root's operation on a die within another, a
+// as feeds and decodes, return one for content that isn't the die's type's,
+// such as a string for a number, as do functions that encode, or take an
+// expression; their Must forms panic with it instead.
+// A die's reads can't fail: it holds what it's given, and a list map that
+// has elements with the same key reads the last of them. Its writes can't
+// fail either: a write the die can't hold, such as an element past the end of
+// a list, or a key another element has, is a mistake in the code, and panics
+// with one, as do a root's operation on a die within another, a
 // scope's location within another type, a write a jig doesn't bind, and a
 // write the types don't allow. Use
 // [errors.As] to tell a die's error from another, and [errors.Is] with

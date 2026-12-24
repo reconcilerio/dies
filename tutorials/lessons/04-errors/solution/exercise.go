@@ -20,21 +20,20 @@ import (
 	"errors"
 	"fmt"
 
-	appsv1 "k8s.io/api/apps/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
 )
 
-// Load returns a die of a Deployment, or an error when the die can't hold
-// it.
-func Load(deployment *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
+// Load returns a die of a Deployment's JSON, or an error when it isn't a
+// Deployment's.
+func Load(data []byte) (*dieappsv1.DeploymentDie, error) {
 	/*mentor:stub
-	// TODO(1): feed the Deployment to the blank in a die.StampE, and return
-	// its error.
+	// TODO(1): feed the JSON to the blank in a die.StampE, and return its
+	// error.
 	return nil, nil
 	*/
 	d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
-		return die.Feed(m, deployment)
+		return die.FeedJSON(m, data)
 	})
 	if err != nil {
 		return nil, err
@@ -64,9 +63,15 @@ func IsImmutable(err error) bool {
 	/*mentor:end*/
 }
 
+// Export is a Deployment exported from a cluster: its name, and its JSON.
+type Export struct {
+	Name string
+	JSON []byte
+}
+
 // Import loads Deployments into a namespace, returning those it loaded and,
 // joined, an error of each it couldn't, naming it.
-func Import(namespace string, deployments []*appsv1.Deployment) ([]*dieappsv1.DeploymentDie, error) {
+func Import(namespace string, exports []Export) ([]*dieappsv1.DeploymentDie, error) {
 	/*mentor:stub
 	// TODO(4): load each with your function above and set its namespace,
 	// skipping those that fail, and join their errors, each wrapped with its
@@ -75,10 +80,10 @@ func Import(namespace string, deployments []*appsv1.Deployment) ([]*dieappsv1.De
 	*/
 	var loaded []*dieappsv1.DeploymentDie
 	var errs []error
-	for _, deployment := range deployments {
-		d, err := Load(deployment)
+	for _, export := range exports {
+		d, err := Load(export.JSON)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("%s: %w", deployment.Name, err))
+			errs = append(errs, fmt.Errorf("%s: %w", export.Name, err))
 			continue
 		}
 		loaded = append(loaded, d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {

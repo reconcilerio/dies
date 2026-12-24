@@ -504,7 +504,7 @@ func descendants(h *Holder, n jpNode) ([]jpNode, error) {
 
 // jpElement is the i-th element of a list, found as accessors find it: by its
 // keys in a list map, by the field a filter matched it by in an unstructured
-// list, and otherwise by its index.
+// list, and otherwise by its index, as is one whose key isn't its alone.
 func jpElement(n jpNode, list reflect.Value, t reflect.Type, i int, by *jpFilter) jpNode {
 	e := list.Index(i)
 	elemType := anyType
@@ -513,12 +513,10 @@ func jpElement(n jpNode, list reflect.Value, t reflect.Type, i int, by *jpFilter
 	}
 	switch {
 	case n.fd != nil && n.fd.Kind == KindListMap:
-		sd := Describe(elemType)
-		vals := make([]any, len(n.fd.Keys))
-		for j, k := range n.fd.Keys {
-			vals[j] = e.FieldByIndex(sd.Field(k).index).Interface()
+		s := elemStep(n.fd, e)
+		if _, _, count, err := findElems(list, s); err == nil && count == 1 {
+			return jpNode{at: n.at.child(s), v: e, t: elemType}
 		}
-		return jpNode{at: n.at.child(KeyStep(elemType, n.fd.Keys, vals)), v: e, t: elemType}
 	case dynamic(t) && by != nil && by.op == "==" && len(by.rel) == 1:
 		if m, ok := e.Interface().(map[string]any); ok {
 			if kv, ok := m[by.rel[0]]; ok && kv != nil {

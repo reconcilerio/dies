@@ -259,22 +259,29 @@ func Release[P any](d interface {
 // Feed replaces a mutable die's value with a copy of what r points to, or the
 // zero value for nil. On a root die the value becomes the new base and the
 // intent is discarded. On a die within another the value is set as intent. It
-// returns an error if the value can't be held, such as a list with duplicate
-// keys.
+// returns no error, as a Go value is of the die's type, and a root die holds
+// any. As other writes do, it panics if the die can't hold the value, such as
+// one of an element past the end of its list, or one a jig's source can't.
+//
+// Elements of a list map with the same key, which an API server may have
+// stored, are kept, as they are: the key reads the last, and a write through
+// it leaves one.
 func Feed[P any](m interface {
 	MutableDie
 	DieValue(P)
-}, r P) error {
-	return FeedFrom(m, r)
+}, r P) {
+	FeedFrom(m, r)
 }
 
 // Rebase replaces a mutable root die's value with a copy of what r points
 // to, keeping its intent, which is then over the new value: as after a
 // conflict, rebasing what the die would write onto the object as the server
 // now has it, to write again. Unlike decoding, or [Feed], it doesn't
-// discard the intent. As a feed does, it returns an error if the value can't
-// be held, such as a list with duplicate keys. It panics on a die within
-// another.
+// discard the intent. The fields the die has that its Go type doesn't, which r
+// can't have, are kept as the die had them, of what r still has. It returns an
+// error, and leaves the die as it was, if the intent doesn't fit the value: if
+// an unstructured value has another shape where the intent is, such as a string
+// for the object a field was set of. It panics on a die within another.
 //
 //	latest, err := deployments.Get(ctx, client.KeyOf(d)) // of another client, say
 //	err = die.Rebase(d, die.Release(latest))
@@ -293,8 +300,10 @@ func Rebase[P any](m interface {
 // handle of any root, as intent, on a root as on a child: what differs is
 // recorded as writes of each change would record it, so the intent is the
 // diff from the value to src's, and fields src doesn't have are cleared.
-// When src is absent the value is cleared, as [Clear] does. The value is a
-// copy, so later writes to src aren't seen here.
+// When src is absent the value is cleared, as [Clear] does. The fields src has
+// that its Go type doesn't are copied too, while those only the value has are
+// kept, as src may not know of them. The value is a copy, so later writes to
+// src aren't seen here.
 //
 //	die.Replace(current.AggregationRule(), desired.AggregationRule())
 func Replace[P any](m interface {

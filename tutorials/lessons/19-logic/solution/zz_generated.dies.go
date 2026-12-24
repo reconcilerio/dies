@@ -217,9 +217,9 @@ func (d *OrderDieMut) DieReadOnly() *OrderDie {
 func (d *OrderDieMut) DieTypes() (value, other any) { return (*Order)(nil), (*OrderDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *OrderDieMut) DieFeed(r *Order) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *OrderDieMut) DieFeed(r *Order) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *OrderDieMut) Equal(o *OrderDieMut) bool { return diebase.Equal(d, o) }

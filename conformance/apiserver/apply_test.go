@@ -27,7 +27,6 @@ import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 // Server-side apply: what a die sends is what its manager owns.
@@ -173,7 +172,7 @@ func TestApplySendsAtomicStructsWhole(t *testing.T) {
 	// apply is all of a manager's intent, so app applying only this would
 	// drop the rest of what it owns
 	changed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, die.Feed(d, die.Release(actual)))
+		die.Feed(d, die.Release(actual))
 		d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("colour")
 	})
 	got := apply(t, changed, "localizer")

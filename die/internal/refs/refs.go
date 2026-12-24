@@ -27,7 +27,6 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	utiljson "k8s.io/apimachinery/pkg/util/json"
-	"k8s.io/apimachinery/pkg/util/strategicpatch"
 	"sigs.k8s.io/yaml"
 
 	"reconciler.io/dies/v2/die/internal/core"
@@ -79,7 +78,8 @@ func (r Ref) CopyOf(mutable bool) (*core.Holder, error) {
 		if err != nil {
 			return nil, err
 		}
-		out := &core.Holder{Base: v, Mutable: mutable, Schema: h.Schema.At(core.Flat(r.At))}
+		// what its Go type doesn't have is of its value too
+		out := &core.Holder{Base: v, Wire: h.Presence(r.At), Mutable: mutable, Schema: h.Schema.At(core.Flat(r.At))}
 		out.ObserversOf(h, core.Flat(r.At))
 		return out, nil
 	}
@@ -210,15 +210,9 @@ func (r Ref) ReleaseStrategicMergePatch() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	a, err := json.Marshal(before)
-	if err != nil {
-		return nil, err
-	}
-	b, err := json.Marshal(after)
-	if err != nil {
-		return nil, err
-	}
-	patch, err := strategicpatch.CreateTwoWayMergePatch(a, b, reflect.New(t).Interface())
+	a, _ := before.(map[string]any)
+	b, _ := after.(map[string]any)
+	patch, err := strategicPatch(t, a, b)
 	if err != nil {
 		return nil, core.Errorf("die: encoding the intent of %s as a strategic merge patch: %w", r.T, err)
 	}
@@ -265,12 +259,9 @@ func (r Ref) Feed(v reflect.Value) error {
 		return err
 	}
 	if len(r.At) == 0 && r.H.View == nil {
-		if err := core.CheckKeys(v); err != nil {
-			return err
-		}
 		return r.H.Commit(v, nil, nil, nil)
 	}
-	_, err := r.H.Write(r.At, nil, core.SetOp(core.OpSet, fit(core.TypeAt(r.H.Base.Type(), r.At), v)), true)
+	_, err := r.H.WriteHeld(r.At, nil, core.SetOp(core.OpSet, fit(core.TypeAt(r.H.Base.Type(), r.At), v)), true)
 	return err
 }
 
@@ -303,9 +294,6 @@ func (r Ref) FeedJSON(data []byte) error {
 	}
 	if len(r.At) > 0 || r.H.View != nil {
 		return r.Feed(v)
-	}
-	if err := core.CheckKeys(v); err != nil {
-		return core.Errorf("die: feeding %s from JSON: %w", r.T, err)
 	}
 	w, err := core.DecodeWire(r.T, data)
 	if err != nil {
@@ -359,7 +347,7 @@ func (r Ref) Stamp(fn func(p any)) error {
 
 // record records the change from before to after as intent.
 func (r Ref) record(before, after reflect.Value) error {
-	if err := core.CheckKeys(after); err != nil {
+	if err := core.CheckRepeats(r.H.Base.Type(), core.Flat(r.At), before, after); err != nil {
 		return err
 	}
 	if core.FirstIndex(r.At) >= 0 {
@@ -367,21 +355,25 @@ func (r Ref) record(before, after reflect.Value) error {
 		if reflect.DeepEqual(before.Interface(), after.Interface()) {
 			return nil
 		}
-		_, err := r.H.Write(r.At, nil, core.SetOp(core.OpSet, after), false)
+		_, err := r.H.Write(r.At, nil, r.H.Changed(r.At, before, after), false)
 		return err
 	}
 	// of an inlined struct, its fields are those of what inlines it
-	at := core.Flat(r.At)
-	ov, err := core.DiffInto(r.H.Ov, at, r.T, before, after)
+	at := r.H.Led(r.At)
+	w := r.H.Wire
+	if r.H.View != nil {
+		w = r.H.Presence(nil)
+	}
+	ov, err := core.DiffInto(r.H.Ov, w, nil, at, r.T, before, after, core.Assigned)
 	if err != nil {
 		return err
 	}
 	if r.H.View == nil {
-		if err := core.CheckRekeyed(&core.Holder{Base: r.H.Base, Ov: ov}, at); err != nil {
+		if err := r.H.CheckRekeyed(ov, at); err != nil {
 			return err
 		}
 	}
-	_, err = r.H.Replace(r.At, ov)
+	_, err = r.H.Replace(at, ov)
 	return err
 }
 
@@ -407,9 +399,6 @@ func (r Ref) Unmarshal(data []byte) error {
 	if err != nil {
 		return err
 	}
-	if err := core.CheckKeys(v); err != nil {
-		return err
-	}
 	w, err := core.DecodeWire(r.T, data)
 	if err != nil {
 		return err
@@ -418,31 +407,47 @@ func (r Ref) Unmarshal(data []byte) error {
 }
 
 // Rebase replaces a root's base, keeping its intent, which is then over the
-// new base.
+// new base, and what the old base had that a Go value can't say, as of the
+// fields its type doesn't have, of what the new one still has.
 func (r Ref) Rebase(v reflect.Value) error {
 	if len(r.At) > 0 || r.H.View != nil {
 		panic(core.Errorf("die: can only rebase a root die"))
 	}
 	v = core.DeepCopy(v)
-	if err := core.CheckKeys(v); err != nil {
+	if err := (&core.Holder{Base: v, Ov: r.H.Ov}).CheckIntent(); err != nil {
 		return err
 	}
-	return r.H.Commit(v, r.H.Ov, nil, nil)
+	ov := core.Settled(r.H.Ov)
+	if v.IsZero() {
+		// nothing is left of what it was
+		return r.H.Commit(v, ov, nil, nil)
+	}
+	w, err := r.H.ChangedWire(v)
+	if err != nil {
+		return err
+	}
+	return r.H.Commit(v, ov, w, nil)
 }
 
 // Keep returns a new holder of a root's value keeping the intent at the
 // locations, or all but it, with the rest folded into the base.
 func Keep(h *core.Holder, at []core.Located, only bool) (*core.Holder, error) {
 	paths := pathsOf(h.Base.Type(), at)
-	kept, fold := core.Only(h.Ov, paths), core.Except(h.Ov, paths)
-	if !only {
-		kept, fold = fold, kept
+	kept, fold, err := h.Split(paths, only)
+	if err != nil {
+		return nil, err
 	}
 	base, err := (&core.Holder{Base: h.Base, Ov: fold}).Materialize()
 	if err != nil {
 		return nil, err
 	}
 	out := &core.Holder{Base: base, Ov: kept, Wire: core.CommitWire(h.Wire, fold), Mutable: h.Mutable, Schema: h.Schema}
+	if h.Ov.Renames() {
+		// one element's rename may be what makes room for another with its key
+		if err := core.CheckRepeats(h.Base.Type(), nil, h.Base, base); err != nil {
+			return nil, core.Errorf("%w once part of the intent is kept: keep an element's rename with that of what has the key it had, or has now", err)
+		}
+	}
 	out.ObserversOf(h, nil)
 	return out, nil
 }

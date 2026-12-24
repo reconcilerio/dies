@@ -49,9 +49,13 @@ const (
 // its keys, or a map entry.
 type Step struct {
 	kind stepKind
-	name string
-	keys []string
-	vals []any
+	// exact is a list-map step of the element that has the key now, rather
+	// than one that had it, and fresh one of an element that isn't the base's
+	// with the key: see renames.go
+	exact, fresh bool
+	name         string
+	keys         []string
+	vals         []any
 	// elem is the element type of a list-map step, whose keys may have
 	// defaults
 	elem reflect.Type
@@ -290,7 +294,6 @@ func (p Path) join(q Path) Path {
 	return append(append(out, p...), q...)
 }
 
-// indexed returns the position of the first index step in a path, or -1.
 // keyed reports whether a path passes through a list-map element by key.
 func (p Path) keyed() bool {
 	for _, s := range p {
@@ -301,6 +304,18 @@ func (p Path) keyed() bool {
 	return false
 }
 
+// unkeyed returns the location of the first list that a path has an element of
+// by its key, or the path: another key may lead to the element.
+func (p Path) unkeyed() Path {
+	for i, s := range p {
+		if s.kind == stepKey {
+			return p[:i:i]
+		}
+	}
+	return p
+}
+
+// indexed returns the position of the first index step in a path, or -1.
 func (p Path) indexed() int {
 	for i, s := range p {
 		if s.kind == stepIndex {

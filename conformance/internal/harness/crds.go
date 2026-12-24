@@ -17,8 +17,6 @@ limitations under the License.
 package harness
 
 import (
-	"errors"
-
 	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 
 	dieapiextensionsv1 "reconciler.io/dies/apis/v2/apiextensions/v1"
@@ -87,12 +85,8 @@ properties:
 	version.Name().Set("v1")
 	version.Served().Set(true)
 	version.Storage().Set(true)
-	if err := errors.Join(
-		die.Feed(version.Schema().OpenAPIV3Schema(), die.Release(schema)),
-		die.Feed(version.Subresources().Status(), &apiextensionsv1.CustomResourceSubresourceStatus{}),
-	); err != nil {
-		return nil, err
-	}
+	die.Feed(version.Schema().OpenAPIV3Schema(), die.Release(schema))
+	die.Feed(version.Subresources().Status(), &apiextensionsv1.CustomResourceSubresourceStatus{})
 	crd := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) {
 		names := d.Spec().Names()
 		d.Metadata().Name().Set("widgets.example.dev")
@@ -132,12 +126,8 @@ properties:
 		d.Name().Set(name)
 		d.Served().Set(true)
 		d.Storage().Set(storage)
-		if err := errors.Join(
-			die.Feed(d.Schema().OpenAPIV3Schema(), die.Release(schema)),
-			die.Feed(d.Subresources().Status(), &apiextensionsv1.CustomResourceSubresourceStatus{}),
-		); err != nil {
-			return nil, err
-		}
+		die.Feed(d.Schema().OpenAPIV3Schema(), die.Release(schema))
+		die.Feed(d.Subresources().Status(), &apiextensionsv1.CustomResourceSubresourceStatus{})
 		return die.Immutable(d), nil
 	}
 	v1, err := version("v1", false, `

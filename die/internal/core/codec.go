@@ -19,6 +19,7 @@ package core
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"reflect"
 )
 
@@ -39,21 +40,42 @@ import (
 // doesn't have. A loose node is one whose values came from Go, not the wire:
 // below it, a value with no node of its own follows the Go rule. Nodes are
 // never modified after they are shared.
+//
+// Of a loose node, gone has the ids of the fields that were cleared, which the
+// Go rule would have present if they aren't omitempty. An unsaid node, of a
+// struct's field, is only for what is gone within the field's value: whether
+// the value is there itself follows the Go rule.
+//
+// Of the elements of a list map with the same key, the last is the kid, as it
+// is what the key reads, and dups has those before it, in order.
 type pnode struct {
 	kids  map[string]*pnode
+	dups  map[string][]*pnode
 	extra map[string]any
+	gone  map[string]bool
 	loose bool
+
+	unsaid bool
+}
+
+// said reports whether the node says that its value is present.
+func (n *pnode) said() bool { return n != nil && !n.unsaid }
+
+// follows reports whether a field with no node of its own that says it's
+// present is by the Go rule.
+func (n *pnode) follows(s *Step) bool {
+	return n == nil || n.loose && (n.gone == nil || !n.gone[s.id()])
 }
 
 func (n *pnode) kid(s Step) *pnode {
-	if n == nil {
+	if n == nil || s.fresh {
 		return nil
 	}
 	return n.kids[s.id()]
 }
 
 func (n *pnode) clone() *pnode {
-	c := &pnode{loose: n.loose, extra: n.extra}
+	c := &pnode{loose: n.loose, unsaid: n.unsaid, extra: n.extra, dups: maps.Clone(n.dups), gone: maps.Clone(n.gone)}
 	if len(n.kids) > 0 {
 		c.kids = make(map[string]*pnode, len(n.kids))
 		for k, v := range n.kids {
@@ -72,6 +94,82 @@ func (n *pnode) setKid(s Step, k *pnode) {
 		n.kids = map[string]*pnode{}
 	}
 	n.kids[s.id()] = k
+	if n.gone != nil {
+		delete(n.gone, s.id())
+	}
+}
+
+// setGone records that a field was cleared, which a node that isn't loose says
+// by having none for it.
+func (n *pnode) setGone(s Step) {
+	n.setKid(s, nil)
+	if !n.loose || s.kind != stepField {
+		return
+	}
+	if n.gone == nil {
+		n.gone = map[string]bool{}
+	}
+	n.gone[s.id()] = true
+}
+
+// addElem adds the presence of the next element of a list map, which may
+// have the key of one before it.
+func (n *pnode) addElem(s Step, k *pnode) {
+	if prev := n.kid(s); prev != nil {
+		if n.dups == nil {
+			n.dups = map[string][]*pnode{}
+		}
+		n.dups[s.id()] = append(n.dups[s.id()], prev)
+	}
+	if k == nil {
+		k = &pnode{loose: true}
+	}
+	n.setKid(s, k)
+}
+
+// elems returns the presence of each element of a list: of a list map, if fd
+// is one, by its key, and otherwise by its index.
+func (n *pnode) elems(fd *FieldDesc, l reflect.Value) []*pnode {
+	out := make([]*pnode, l.Len())
+	if fd == nil || fd.Kind != KindListMap {
+		for i := range out {
+			out[i] = n.kid(IndexStep(i))
+		}
+		return out
+	}
+	at := n.byKey()
+	for i := range out {
+		out[i] = at(elemStep(fd, l.Index(i)))
+	}
+	return out
+}
+
+// byKey returns a function of the presence of a list map's elements, called
+// with the key of each, in order.
+func (n *pnode) byKey() func(s Step) *pnode {
+	if n == nil || n.dups == nil {
+		return n.kid
+	}
+	seen := map[string]int{}
+	return func(s Step) *pnode {
+		id := s.id()
+		i := seen[id]
+		seen[id]++
+		if dups := n.dups[id]; i < len(dups) {
+			return dups[i]
+		}
+		return n.kids[id]
+	}
+}
+
+// elemStep is the step of an element of a list map.
+func elemStep(fd *FieldDesc, e reflect.Value) Step {
+	sd := Describe(e.Type())
+	vals := make([]any, len(fd.Keys))
+	for i, k := range fd.Keys {
+		vals[i] = e.FieldByIndex(sd.Field(k).index).Interface()
+	}
+	return KeyStep(e.Type(), fd.Keys, vals)
 }
 
 // decodeWire records the presence of the values in data, decoded as t.
@@ -141,7 +239,7 @@ func (d *wireDecoder) wireOfField(fd *FieldDesc, raw any) *pnode {
 				}
 				vals[i] = kv.Interface()
 			}
-			n.setKid(KeyStep(elem, fd.Keys, vals), d.wireOf(elem, e))
+			n.addElem(KeyStep(elem, fd.Keys, vals), d.wireOf(elem, e))
 		}
 		return n
 	case KindMap:
@@ -184,7 +282,7 @@ func CommitWire(w *pnode, n *Onode) *pnode {
 	if n == nil {
 		return w
 	}
-	if n.removes() {
+	if n.Op == OpClear && !n.Val.IsValid() && !creates(n) {
 		return nil
 	}
 	var out *pnode
@@ -198,15 +296,101 @@ func CommitWire(w *pnode, n *Onode) *pnode {
 	default:
 		out = w.clone()
 	}
-	for _, id := range n.Order {
-		s := n.Steps[id]
-		var k *pnode
-		if n.Op == opNone {
-			k = w.kid(s)
+	// intent that only clears what is within a value doesn't make it
+	out.unsaid = n.Op == opNone && !w.said() && !creates(n)
+	w = n.wire(w)
+	kids := make([]*pnode, len(n.Order))
+	for i, id := range n.Order {
+		s := n.keyStep(id)
+		at := s
+		if s.kind == stepKey && n.Moved != nil {
+			at = n.origin(id, func(s Step) bool { return w.kid(s) != nil })
 		}
-		out.setKid(s, CommitWire(k, n.Kids[id]))
+		kids[i] = CommitWire(w.kid(at), n.Kids[id])
+		if s.kind != stepKey || at.fresh {
+			continue
+		}
+		if len(out.dups) > 0 && !n.Kids[id].idle() {
+			// written by key, it is there once
+			delete(out.dups, at.id())
+		}
+		if n.Kids[id].Key != nil {
+			// it is there by the key it has now
+			out.setKid(at, nil)
+		}
+	}
+	for i, id := range n.Order {
+		s, k := n.keyStep(id), kids[i]
+		switch {
+		case k != nil && k.unsaid && s.kind != stepField:
+			// an element, or a map's entry, is there by the value
+			k.unsaid = false
+			out.setKid(s, k)
+		case k != nil && k.unsaid && (!out.loose || out.gone[s.id()] || len(k.gone) == 0 && len(k.kids) == 0):
+			// it isn't there, or nothing is gone within it
+		case k != nil:
+			out.setKid(s, k)
+		case s.kind == stepField && n.Kids[id].Op == OpClear:
+			out.setGone(s)
+		case n.slot(s) == id:
+			out.setKid(s, nil)
+		}
+	}
+	if len(n.Extra) > 0 {
+		extra := maps.Clone(out.extra)
+		if extra == nil {
+			extra = map[string]any{}
+		}
+		maps.Copy(extra, n.Extra)
+		out.extra = extra
 	}
 	return out
+}
+
+// covers reports whether n has every field that o has of those that a Go type
+// doesn't, at any depth, with the same value.
+func (n *pnode) covers(o *pnode) bool {
+	if o == nil {
+		return true
+	}
+	if n == nil {
+		n = &pnode{}
+	}
+	for k, v := range o.extra {
+		if has, ok := n.extra[k]; !ok || !reflect.DeepEqual(has, v) {
+			return false
+		}
+	}
+	for id, k := range o.kids {
+		if !n.kids[id].covers(k) {
+			return false
+		}
+	}
+	for id, dups := range o.dups {
+		for i, k := range dups {
+			var d *pnode
+			if i < len(n.dups[id]) {
+				d = n.dups[id][i]
+			}
+			if !d.covers(k) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// nest returns the presence of a root of which w is the presence at a path.
+func nest(p Path, w *pnode) *pnode {
+	if w == nil {
+		return nil
+	}
+	for i := len(p) - 1; i >= 0; i-- {
+		n := &pnode{loose: true}
+		n.setKid(p[i], w)
+		w = n
+	}
+	return w
 }
 
 // goPresent reports whether a field's Go value is present by the Go rule.
@@ -238,19 +422,21 @@ func (h *Holder) present(p Path) (bool, error) {
 	parent := h.Base.Type()
 	for i, s := range p {
 		w = n.wire(w)
-		k, kw := n.kid(s), w.kid(s)
+		k, kw := n.kid(s), n.downWire(w, s)
 		switch {
 		case s.kind == stepField && k != nil && k.Op == OpClear && !creates(k):
 			return false, nil
-		case k != nil && (k.replaces() || creates(k)):
-			// written, or there for what was written within it
-		case w == nil || w.loose && kw == nil:
+		case k != nil && (k.replaces() || creates(k) || s.kind != stepField && !k.removes() && !k.idle()):
+			// written, or there for what was written within it, which of an
+			// element is anything
+		case kw.said():
+		case w.follows(&p[i]):
 			// by the Go rule, from the parent of what's left
 			present, err := h.goStepPresent(parent, p, i)
 			if err != nil || !present {
 				return false, err
 			}
-		case kw == nil:
+		default:
 			return false, nil
 		}
 		w, n = kw, k
@@ -262,7 +448,7 @@ func (h *Holder) present(p Path) (bool, error) {
 // given its parent is.
 func (h *Holder) goStepPresent(root reflect.Type, p Path, i int) (bool, error) {
 	s := p[i]
-	parent, err := h.ValueAt(p[:i])
+	parent, err := h.peek(p[:i])
 	if err != nil {
 		return false, err
 	}
@@ -287,7 +473,7 @@ func (h *Holder) goStepPresent(root reflect.Type, p Path, i int) (bool, error) {
 		fv, _ := parent.FieldByIndexErr(fd.index)
 		return goPresent(fd, fv), nil
 	}
-	v, err := h.ValueAt(p[:i+1])
+	v, err := h.peek(p[:i+1])
 	if err != nil {
 		return false, err
 	}
@@ -316,23 +502,38 @@ func (h *Holder) EncodeAt(p Path) (any, error) {
 		}
 		return out, nil
 	}
+	p = h.led(p)
+	if k := p.indexed(); k >= 0 && h.View == nil {
+		e, err := h.element(p[:k+1])
+		if err != nil {
+			return nil, err
+		}
+		if e != nil {
+			return e.EncodeAt(p[k+1:])
+		}
+	}
 	t := TypeAt(h.Base.Type(), p)
 	v, err := h.ValueAt(p)
 	if err != nil {
 		return nil, err
 	}
-	// a view has no presence of its own: its values follow the Go rule,
-	// with its intent, which is its source's, as a written die's do
 	n, w := IntentOf(h), h.Wire
-	if h.View != nil {
-		w = nil
-	}
 	for _, s := range p {
 		w = n.wire(w)
-		n, w = n.kid(s), w.kid(s)
+		n, w = n.kid(s), n.downWire(w, s)
 	}
-	w = n.wire(w)
+	if w = n.wire(w); h.View != nil {
+		// a view's presence is its source's, with its intent
+		w = h.View.presence(p)
+	}
 	if !structured(t) {
+		// a list or map field keeps its elements' presence, as it does within
+		// its struct
+		if fd := listFieldAt(h.Base.Type(), p); fd != nil {
+			if c := reflect.Indirect(v); c.IsValid() && (c.Kind() == reflect.Slice || c.Kind() == reflect.Map) && !c.IsNil() {
+				return encodeField(fd, v, n, w)
+			}
+		}
 		// a list of structs keeps its elements' presence, by index
 		if list := reflect.Indirect(v); w != nil && Deref(t).Kind() == reflect.Slice && structured(Deref(t).Elem()) && list.IsValid() && list.Kind() == reflect.Slice && !list.IsNil() {
 			arr := make([]any, list.Len())
@@ -365,7 +566,6 @@ func encode(v reflect.Value, t reflect.Type, n *Onode, w *pnode) (any, error) {
 		return toJSON(v)
 	}
 	obj := map[string]any{}
-	strict := w != nil && !w.loose
 	for _, fd := range Describe(t).Fields {
 		s := FieldStep(fd.Wire)
 		// a value written whole is from Go, by the Go rule, or of the presence
@@ -377,11 +577,8 @@ func encode(v reflect.Value, t reflect.Type, n *Onode, w *pnode) (any, error) {
 		case k != nil && k.Op == OpClear && !creates(k):
 			continue
 		case k != nil && (k.Op == OpSet || k.Op == OpEmpty || creates(k)):
-		case strict:
-			if kw == nil {
-				continue
-			}
-		case kw == nil && !goPresent(fd, fv):
+		case kw.said():
+		case !w.follows(&s) || !goPresent(fd, fv):
 			continue
 		}
 		e, err := encodeField(fd, fv, k, kw)
@@ -397,6 +594,9 @@ func encode(v reflect.Value, t reflect.Type, n *Onode, w *pnode) (any, error) {
 			}
 		}
 	}
+	if n != nil {
+		maps.Copy(obj, n.Extra)
+	}
 	return obj, nil
 }
 
@@ -411,16 +611,19 @@ func encodeField(fd *FieldDesc, v reflect.Value, n *Onode, w *pnode) (any, error
 		list := reflect.Indirect(v)
 		arr := make([]any, 0, list.Len())
 		elem := list.Type().Elem()
-		sd := Describe(elem)
+		var at func(Step) *pnode
+		if w != nil && w.dups != nil {
+			at = w.byKey()
+		}
 		for i := range list.Len() {
 			e := list.Index(i)
-			vals := make([]any, len(fd.Keys))
-			for j, k := range fd.Keys {
-				vals[j] = e.FieldByIndex(sd.Field(k).index).Interface()
-			}
-			s := KeyStep(elem, fd.Keys, vals)
+			s := elemStep(fd, e)
 			k := n.kid(s)
-			ev, err := encode(e, elem, k, k.wire(w.kid(s)))
+			kw := n.downWire(w, s)
+			if at != nil && (k == nil || k.idle()) {
+				kw = at(s)
+			}
+			ev, err := encode(e, elem, k, k.wire(kw))
 			if err != nil {
 				return nil, err
 			}

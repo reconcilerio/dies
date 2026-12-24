@@ -179,6 +179,15 @@ func LocateList(l *ListBase, d any, t *Table, i int) { l.listState = listOf(d, t
 // LocateListMut is [LocateList] for a mutable die.
 func LocateListMut(l *ListMutBase, d any, t *Table, i int) { l.listState = listOf(d, t, i) }
 
+// LocateListOf makes l, of a new handle, the location of a list map, whose
+// elements it finds by index.
+func LocateListOf(l *ListBase, m base.Located) {
+	l.listState = *m.(interface{ handleState() any }).handleState().(*listState)
+}
+
+// LocateListOfMut is [LocateListOf] for a mutable die's list map.
+func LocateListOfMut(l *ListMutBase, m base.Located) { LocateListOf(&l.listBase, m) }
+
 // Has reports whether the list is present.
 func (l *listReads) Has() bool { return core.Must(l.h.Has(l.at)) }
 
@@ -213,62 +222,57 @@ func LocateElem(v *ValueBase, l *ListBase, i int) {
 }
 
 // SetElems sets a list to copies of the items, a slice of dies or handles.
-func SetElems(l *ListMutBase, items any) { l.replace(l.appendLocated(l.empty(0), items)) }
+func SetElems(l *ListMutBase, items any) { l.appendLocated(l.none(), items) }
 
 // SetElemValues sets a list to copies of the values, a slice of its elements'
 // type.
-func SetElemValues(l *ListMutBase, items any) { l.replace(appendValues(l.empty(0), items)) }
+func SetElemValues(l *ListMutBase, items any) { l.appendValues(l.none(), items) }
 
 // AppendElems appends copies of the items, a slice of dies or handles.
-func AppendElems(l *ListMutBase, items any) { l.replace(l.appendLocated(l.current(), items)) }
+func AppendElems(l *ListMutBase, items any) { l.appendLocated(l.elems(), items) }
 
 // AppendElemValues appends copies of the values, a slice of the list's
 // elements' type.
-func AppendElemValues(l *ListMutBase, items any) { l.replace(appendValues(l.current(), items)) }
+func AppendElemValues(l *ListMutBase, items any) { l.appendValues(l.elems(), items) }
 
 // ReplaceList replaces a list with a copy of src's.
-func ReplaceList(l *ListMutBase, src base.Located) { core.Check(core.ReplaceAt(l.h, l.at, nil, src)) }
-
-// empty returns an empty list of the list's type, with room for n elements.
-func (l *listState) empty(n int) reflect.Value { return reflect.MakeSlice(l.f.fd.Typ, 0, n) }
-
-// current returns a copy of the list, of its type, or an empty list of its
-// type when it is absent.
-func (l *listState) current() reflect.Value {
-	v := core.Must(l.h.ValueAt(l.at))
-	if !v.IsValid() {
-		return l.empty(0)
+func ReplaceList(l *ListMutBase, src base.Located) {
+	e := l.none()
+	switch {
+	case core.Must(e.CopyList(src)):
+		core.Check(core.WriteElems(l.h, l.at, e, true))
+	case l.Has():
+		l.Clear()
 	}
-	return reflect.AppendSlice(l.empty(v.Len()+1), v.Convert(l.f.fd.Typ))
 }
 
-// appendLocated appends copies of the items' values to out.
-func (l *listState) appendLocated(out reflect.Value, items any) reflect.Value {
-	t, from := l.elem(), reflect.ValueOf(items)
-	for i := range from.Len() {
-		item, _ := from.Index(i).Interface().(base.Located)
-		ok, v, err := core.ReadLocated(item, t)
-		core.Check(err)
-		if !ok {
-			v = reflect.Zero(t)
-		}
-		out = reflect.Append(out, v)
-	}
-	return out
+// none returns no elements, of the list's type.
+func (l *listState) none() core.Elems {
+	return core.Elems{List: reflect.MakeSlice(l.f.fd.Typ, 0, 0)}
 }
 
-// appendValues appends copies of the items to out.
-func appendValues(out reflect.Value, items any) reflect.Value {
+// elems returns the elements of the list, or none when it is absent.
+func (l *listState) elems() core.Elems {
+	return core.Must(l.h.ElemsAt(l.at, l.f.fd.Typ))
+}
+
+// appendLocated sets the list to e with copies of the items, dies or handles,
+// after them.
+func (l *listState) appendLocated(e core.Elems, items any) {
 	from := reflect.ValueOf(items)
 	for i := range from.Len() {
-		out = reflect.Append(out, core.DeepCopy(from.Index(i)))
+		item, _ := from.Index(i).Interface().(base.Located)
+		core.Check(e.AppendLocated(item))
 	}
-	return out
+	core.Check(core.WriteElems(l.h, l.at, e, true))
 }
 
-// replace sets the list to v, a list of its type that nothing else holds,
-// as intent: nothing is written if the list is v already.
-func (l *listState) replace(v reflect.Value) {
-	core.Check(core.CheckKeys(v))
-	core.Check(core.ReplaceValueAt(l.h, l.at, nil, true, v))
+// appendValues sets the list to e with copies of the items, a slice of its
+// elements' type, after them.
+func (l *listState) appendValues(e core.Elems, items any) {
+	from := reflect.ValueOf(items)
+	for i := range from.Len() {
+		e.Append(core.DeepCopy(from.Index(i)))
+	}
+	core.Check(core.WriteElems(l.h, l.at, e, false))
 }

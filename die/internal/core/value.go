@@ -21,6 +21,7 @@ package core
 
 import (
 	"reflect"
+	"slices"
 )
 
 var ErrImmutable = Errorf("die: an immutable die can't be written; write within DieStamp, or to a DieMutable copy")
@@ -55,6 +56,11 @@ type Holder struct {
 	// pending the paths written while they do
 	holding int
 	pending []Path
+	// leads are the keys that elements had before they were renamed, which the
+	// overlay doesn't know of, and renaming what they are once the write being
+	// made is: see leads.go
+	leads    []lead
+	renaming *[]lead
 	// lineage is the holder's identity, and its source's: see ID
 	lineage lineage
 }
@@ -88,6 +94,7 @@ func (h *Holder) ValueAt(p Path) (reflect.Value, error) {
 		}
 		return inlined(v, *last), nil
 	}
+	p = h.led(p)
 	if h.View != nil {
 		return h.View.valueAt(p)
 	}
@@ -104,9 +111,8 @@ func (h *Holder) ValueAt(p Path) (reflect.Value, error) {
 	src := h.Base
 	n := h.Ov
 	for _, s := range p {
-		src = readOp(src, n)
 		var err error
-		if src, err = descend(src, s); err != nil {
+		if src, err = n.down(readOp(src, n), s); err != nil {
 			return reflect.Value{}, err
 		}
 		n = n.kid(s)
@@ -119,6 +125,19 @@ func (h *Holder) ValueAt(p Path) (reflect.Value, error) {
 		}
 	}
 	return out, nil
+}
+
+// peek is [Holder.ValueAt] of a flat path, to only read: it isn't copied where
+// no intent is within it.
+func (h *Holder) peek(p Path) (reflect.Value, error) {
+	n := h.Ov
+	for _, s := range p {
+		n = n.kid(s)
+	}
+	if h.View == nil && p.indexed() < 0 && (n == nil || n.bare()) {
+		return h.below(p)
+	}
+	return h.ValueAt(p)
 }
 
 func (h *Holder) Has(p Path) (bool, error) {
@@ -138,6 +157,7 @@ func (h *Holder) Has(p Path) (bool, error) {
 		}
 		return false, nil
 	}
+	p = h.led(p)
 	if h.View != nil {
 		return h.View.has(p)
 	}
@@ -170,14 +190,15 @@ func (h *Holder) Has(p Path) (bool, error) {
 		last := p[len(p)-1]
 		switch last.kind {
 		case stepKey:
-			l, err := h.ValueAt(p[:len(p)-1])
+			l, err := h.peek(p[:len(p)-1])
 			if err != nil {
 				return false, err
 			}
 			i, err := FindElem(l, last)
 			return i >= 0, err
 		case stepMapKey, stepField:
-			m, err := h.ValueAt(p[:len(p)-1])
+			// the intent for p, and so its siblings', doesn't say
+			m, err := h.below(p[:len(p)-1])
 			if err != nil {
 				return false, err
 			}
@@ -199,20 +220,37 @@ func (h *Holder) Has(p Path) (bool, error) {
 // write records intent at at+rel. Writes to a mutable holder are made in
 // place. An immutable root returns a new holder, while an immutable child
 // cannot be written.
+//
+// A value written may not give a list map a key twice that it didn't have
+// twice already.
 func (h *Holder) Write(at, rel Path, fn func(*Onode) *Onode, union bool) (*Holder, error) {
+	return h.write(at, rel, fn, union, false)
+}
+
+// WriteHeld is [Holder.Write] of a value that was fed, or that another die
+// holds, whose list maps are kept as they are, with any key they have twice.
+func (h *Holder) WriteHeld(at, rel Path, fn func(*Onode) *Onode, union bool) (*Holder, error) {
+	return h.write(at, rel, fn, union, true)
+}
+
+func (h *Holder) write(at, rel Path, fn func(*Onode) *Onode, union, held bool) (*Holder, error) {
 	if OfEach(at) || OfEach(rel) {
 		return nil, One(at.join(rel))
 	}
 	if q, last := at.join(rel).flat(); last != nil {
 		panic(Errorf("die: %s is a struct inlined in %s: write its fields, as WriteInline does", last.inline, q))
 	}
-	at, rel = Flat(at), Flat(rel)
+	at, rel = h.ledTo(at, rel)
 	if h.View != nil {
 		n := fn(&Onode{})
-		if err := h.View.write(at.join(rel), n.Op, n.Val); err != nil {
+		full := at.join(rel)
+		if err := h.View.write(full, n); err != nil {
 			return h, err
 		}
-		return h, h.Notify(at.join(rel))
+		if len(h.leads) > 0 || full.keyed() {
+			h.leads = h.leadsAfter(intentAt(full, n), full)
+		}
+		return h, h.Notify(full.unkeyed())
 	}
 	if !h.Mutable && len(at) > 0 {
 		// the types don't allow it: an immutable die's handles don't write
@@ -220,7 +258,7 @@ func (h *Holder) Write(at, rel Path, fn func(*Onode) *Onode, union bool) (*Holde
 	}
 	full := at.join(rel)
 	if k := full.indexed(); k >= 0 {
-		return h.writeElement(at, full, k, fn, union)
+		return h.writeElement(at, full, k, fn, union, held)
 	}
 	ov := h.Ov
 	// what the write may change: a union's members are siblings
@@ -256,18 +294,16 @@ func (h *Holder) Write(at, rel Path, fn func(*Onode) *Onode, union bool) (*Holde
 		}
 		return h.replace(at, written, ov)
 	}
-	// a value written whole, and an element whose key a write changes, must
-	// leave every list map with unique keys
-	if n := fn(&Onode{}); n.Op == OpSet {
-		if err := checkKeysAt(h.Base.Type(), full, n.Val); err != nil {
+	// neither a value written whole, nor an element whose key a write
+	// changes, may repeat a key
+	if n := fn(&Onode{}); n.Op == OpSet && !held {
+		if err := h.checkWritten(full, n.Val); err != nil {
 			return nil, err
 		}
 	}
 	ov = with(ov, full, fn)
-	if full.keyed() {
-		if err := checkRekeyed(&Holder{Base: h.Base, Ov: ov}, full); err != nil {
-			return nil, err
-		}
+	if err := h.CheckRekeyed(ov, full); err != nil {
+		return nil, err
 	}
 	return h.replace(at, written, ov)
 }
@@ -302,28 +338,86 @@ func (h *Holder) element(p Path) (*Holder, error) {
 	if !l.IsValid() || i >= l.Len() {
 		return nil, nil
 	}
-	return &Holder{Base: l.Index(i), Mutable: true, Wire: h.wireAt(p[:len(p)-1]).kid(p[len(p)-1])}, nil
+	out := &Holder{Base: l.Index(i), Mutable: true}
+	if wires := h.wiresOf(p[:len(p)-1], l); wires != nil {
+		out.Wire = wires[i]
+	}
+	return out, nil
 }
 
-// wireAt returns the presence of the value at p: the base's, or of a value
-// the overlay set whole, the presence it was set with, or nil, of a value
-// whose fields follow the Go rule.
-func (h *Holder) wireAt(p Path) *pnode {
-	n, w := h.Ov, h.Wire
-	if h.View != nil {
+// wiresOf returns the presence of each element of the list at p, l, or nil if
+// it has none.
+func (h *Holder) wiresOf(p Path, l reflect.Value) []*pnode {
+	w := h.presence(p)
+	if w == nil {
 		return nil
 	}
-	for _, s := range p {
-		w = n.wire(w)
-		n, w = n.kid(s), w.kid(s)
+	return w.elems(listFieldAt(h.Base.Type(), p), l)
+}
+
+// presence returns the presence of the value at p, with that of the intent
+// within it.
+func (h *Holder) presence(p Path) *pnode {
+	if q, last := p.flat(); last != nil {
+		// an inlined struct is of its own fields of what inlines it
+		w := h.presence(q)
+		if w == nil {
+			return nil
+		}
+		out := &pnode{loose: w.loose}
+		for _, fd := range Describe(last.inline).Fields {
+			s := FieldStep(fd.Wire)
+			if w.kid(s) != nil {
+				out.setKid(s, w.kid(s))
+			} else if w.gone[s.id()] {
+				out.setGone(s)
+			}
+		}
+		return out
+	} else {
+		p = h.led(q)
+	}
+	if h.View != nil {
+		return h.View.presence(p)
+	}
+	if k := p.indexed(); k >= 0 {
+		e, err := h.element(p[:k+1])
+		if err != nil || e == nil {
+			return nil
+		}
+		return e.presence(p[k+1:])
+	}
+	n, w := h.at(p)
+	if n != nil && !n.bare() {
+		return CommitWire(w, n)
 	}
 	return n.wire(w)
+}
+
+// Presence is [Holder.presence], for the holder of a copy of the value.
+func (h *Holder) Presence(p Path) *pnode { return h.presence(p) }
+
+// Changed is [SetOp] of the value that code made of the one at p, keeping
+// what is known only of the wire of what is still so of it.
+func (h *Holder) Changed(p Path, before, after reflect.Value) func(*Onode) *Onode {
+	w := Must(setWire(nil, after.Type(), before, after, h.presence(p), nil, Assigned))
+	return SetOpWire(OpSet, after, w)
+}
+
+// at returns the intent at p, and the presence below it of the value there.
+func (h *Holder) at(p Path) (*Onode, *pnode) {
+	n, w := h.Ov, h.Wire
+	for _, s := range p {
+		w = n.wire(w)
+		n, w = n.kid(s), n.downWire(w, s)
+	}
+	return n, w
 }
 
 // writeElement writes through the k-th step of full, an index step, by
 // writing to a detached copy of the element and setting the whole list.
 // Clearing the element itself removes it from the list.
-func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, union bool) (*Holder, error) {
+func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, union, held bool) (*Holder, error) {
 	lp, i, rest := full[:k], full[k].index, full[k+1:]
 	l, err := h.list(lp)
 	if err != nil {
@@ -335,27 +429,19 @@ func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, unio
 	}
 	// the list is set whole, of the presence its elements had, so that what
 	// was on the wire of the others is kept, as of the element written
-	lw := h.wireAt(lp)
-	var nw *pnode
-	if lw != nil {
-		nw = &pnode{loose: lw.loose, extra: lw.extra}
-	}
+	els := Elems{List: l, wires: h.wiresOf(lp, l)}
 	if len(rest) == 0 && fn(&Onode{}).removes() {
 		out := reflect.MakeSlice(l.Type(), 0, l.Len()-1)
-		l = reflect.AppendSlice(reflect.AppendSlice(out, l.Slice(0, i)), l.Slice(i+1, l.Len()))
-		if nw != nil {
-			for j := range l.Len() + 1 {
-				switch {
-				case j < i:
-					nw.setKid(IndexStep(j), lw.kid(IndexStep(j)))
-				case j > i:
-					nw.setKid(IndexStep(j-1), lw.kid(IndexStep(j)))
-				}
-			}
+		els.List = reflect.AppendSlice(reflect.AppendSlice(out, l.Slice(0, i)), l.Slice(i+1, l.Len()))
+		if els.wires != nil {
+			els.wires = slices.Delete(els.wires, i, i+1)
 		}
 	} else {
-		e := &Holder{Base: l.Index(i), Mutable: true, Wire: lw.kid(IndexStep(i))}
-		if _, err := e.Write(nil, rest, fn, union); err != nil {
+		e := &Holder{Base: l.Index(i), Mutable: true}
+		if els.wires != nil {
+			e.Wire = els.wires[i]
+		}
+		if _, err := e.write(nil, rest, fn, union, held); err != nil {
 			return nil, err
 		}
 		v, err := e.Materialize()
@@ -363,15 +449,11 @@ func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, unio
 			return nil, err
 		}
 		l.Index(i).Set(v)
-		if nw != nil {
-			for j := range l.Len() {
-				nw.setKid(IndexStep(j), lw.kid(IndexStep(j)))
-			}
-			ew := CommitWire(e.Wire, e.Ov)
-			if ew == nil {
-				ew = &pnode{loose: true}
-			}
-			nw.setKid(IndexStep(i), ew)
+		if els.wires != nil {
+			els.wires[i] = CommitWire(e.Wire, e.Ov)
+		} else if e.Ov.wired() {
+			els.wires = make([]*pnode, l.Len())
+			els.wires[i] = CommitWire(nil, e.Ov)
 		}
 	}
 	// the list is written at the same depth of at, so that writing through
@@ -379,7 +461,16 @@ func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, unio
 	if len(at) > k {
 		at = lp
 	}
-	return h.Write(at, lp[len(at):], SetOpWire(OpSet, l, nw), false)
+	if len(h.leads) > 0 || Path(rest).keyed() {
+		leads := h.leadsAfter(intentAt(full, fn(&Onode{})), full)
+		if len(rest) == 0 && els.List.Len() != l.Len() {
+			// those after the one removed have other indexes
+			leads = slices.DeleteFunc(leads, func(l lead) bool { return l.list.hasPrefix(lp) })
+		}
+		h.renaming = &leads
+		defer func() { h.renaming = nil }()
+	}
+	return h.writeElems(at, lp[len(at):], els, false, held)
 }
 
 // Replace replaces the overlay of a die at at, notifying observers of the
@@ -460,11 +551,17 @@ func (h *Holder) WriteInline(at Path, o Op, v reflect.Value) (bool, error) {
 // replace replaces the overlay of a die at at, notifying observers of a
 // change at written.
 func (h *Holder) replace(at, written Path, ov *Onode) (*Holder, error) {
+	if len(h.observers) > 0 {
+		written = renamedAlong(written, h.Ov, ov)
+	}
 	if h.View != nil {
 		if err := h.View.replay(NodeAt(ov, at), at); err != nil {
 			return h, err
 		}
-		return h, h.Notify(written)
+		if len(h.leads) > 0 || at.keyed() {
+			h.leads = h.leadsAfter(ov, at)
+		}
+		return h, h.Notify(written.unkeyed())
 	}
 	if h.Mutable {
 		return h, h.Commit(h.Base, ov, h.Wire, written)
@@ -687,33 +784,106 @@ func (h *Holder) shapeError(full Path) error {
 	src, n := h.Base, h.Ov
 	for i, s := range full {
 		src = readOp(src, n)
-		for src.Kind() == reflect.Pointer || src.Kind() == reflect.Interface {
-			if src.IsNil() {
-				return nil
-			}
+		for src.Kind() == reflect.Pointer && !src.IsNil() || src.Kind() == reflect.Interface && !src.IsNil() {
 			src = src.Elem()
 		}
-		if !src.IsValid() {
-			return nil
-		}
-		if src.Kind() != reflect.Struct && !stepsInto(src.Kind(), s.kind) {
-			return Errorf("die: %s is a %s, which %s can't step into", full[:i], unstructuredKind(src), s)
-		}
-		if s.kind == stepIndex {
-			// an element past the end is a write's to refuse, by its index
-			if s.index >= src.Len() {
+		switch {
+		case src.Kind() == reflect.Pointer:
+			src = reflect.Zero(src.Type().Elem())
+		case !src.IsValid() || src.Kind() == reflect.Interface:
+			// a missing value is of the kind the intent within it creates, or
+			// else the write; its elements by index are the write's to refuse
+			if s.kind == stepIndex {
 				return nil
 			}
-			src, n = src.Index(s.index), n.kid(s)
-			continue
+			switch {
+			case i > 0 && full[i-1].kind == stepKey:
+				// an element has its key, whether it's new or removed
+				src = emptyFor(FieldStep(""))
+			case n != nil && n.created().IsValid():
+				src = n.created()
+			default:
+				src = emptyFor(s)
+			}
+		}
+		if src.Kind() != reflect.Struct && !stepsInto(src.Kind(), s.kind) {
+			return Errorf("die: %s is %s, which %s can't step into", full[:i], aKind(src), s)
+		}
+		if s.kind == stepIndex {
+			// the element, as the intent of its key has it, or that it's past
+			// the end, is a write's to check, by its index
+			return nil
 		}
 		var err error
-		if src, err = descend(src, s); err != nil {
+		if src, err = n.down(src, s); err != nil {
 			return err
 		}
 		n = n.kid(s)
 	}
 	return nil
+}
+
+// CheckIntent returns an error if the holder's intent can't be over its value:
+// if it is within an unstructured value of another kind, such as a field of
+// what is now a string, or of a key that more than one element of a list now
+// has. Only a value the intent wasn't written over, as one it's rebased onto,
+// can refuse it.
+func (h *Holder) CheckIntent() error { return checkIntent(h.Base, h.Ov, nil) }
+
+func checkIntent(src reflect.Value, n *Onode, at Path) error {
+	if n == nil || len(n.Order) == 0 {
+		return nil
+	}
+	src = readOp(src, n)
+	for src.Kind() == reflect.Pointer || src.Kind() == reflect.Interface {
+		if src.IsNil() {
+			return nil
+		}
+		src = src.Elem()
+	}
+	if !src.IsValid() {
+		return nil
+	}
+	for _, id := range n.Order {
+		s := n.keyStep(id)
+		p := ChildPath(at, s)
+		if src.Kind() != reflect.Struct && !stepsInto(src.Kind(), s.kind) {
+			if s.kind == stepKey && n.Kids[id].removes() {
+				// what isn't a list has no element to remove
+				continue
+			}
+			return Errorf("die: the intent at %s doesn't fit the value: %s is of kind %s", p, at, unstructuredKind(src))
+		}
+		if err := checkRenamed(src, n, id, p); err != nil {
+			return err
+		}
+		v, err := n.down(src, s)
+		if err != nil {
+			return err
+		}
+		if err := checkIntent(v, n.Kids[id], p); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// checkRenamed returns an error if the element with an id was renamed to a key
+// that another element of the list now has.
+func checkRenamed(src reflect.Value, n *Onode, id string, p Path) error {
+	now := n.Kids[id].Key
+	if now == nil || src.Kind() != reflect.Slice || n.Kids[now.id()] != nil {
+		return nil
+	}
+	is, err := FindElem(src, *now)
+	if err != nil || is < 0 {
+		return err
+	}
+	was, err := FindElem(src, n.Steps[id])
+	if err != nil || was < 0 {
+		return err
+	}
+	return Errorf("die: the intent renames %s to %s, which the value has too", n.Steps[id], p)
 }
 
 // Writable returns the error a write at p would panic with for what is at
@@ -725,7 +895,7 @@ func (h *Holder) Writable(p Path) error {
 	if err := One(p); err != nil {
 		return err
 	}
-	full := Flat(p)
+	full := h.Led(p)
 	if err := h.shapeError(full); err != nil {
 		return err
 	}
@@ -740,8 +910,18 @@ func (h *Holder) Writable(p Path) error {
 		if !l.IsValid() || s.index >= l.Len() {
 			return Errorf("die: writing %s: the list has %d elements", full[:k+1], lenOf(l))
 		}
+		// the rest is a write to the element, as writeElement makes it
+		return (&Holder{Base: l.Index(s.index), Mutable: true}).Writable(full[k+1:])
 	}
 	return nil
+}
+
+// aKind names the kind of an unstructured value, with its article.
+func aKind(v reflect.Value) string {
+	if k := unstructuredKind(v); k != "object" {
+		return "a " + k
+	}
+	return "an object"
 }
 
 // unstructuredKind names the kind of an unstructured value.
@@ -777,7 +957,7 @@ func apply(dst reflect.Value, n *Onode) error {
 // applyKids applies the overlay below n onto dst, which must be a private,
 // settable value.
 func applyKids(dst reflect.Value, n *Onode) error {
-	if len(n.Order) == 0 {
+	if n.bare() {
 		return nil
 	}
 	if dst.Kind() == reflect.Interface {
@@ -787,10 +967,7 @@ func applyKids(dst reflect.Value, n *Onode) error {
 			if !creates(n) {
 				return nil
 			}
-			cur = reflect.ValueOf(map[string]any{})
-			if n.Steps[n.Order[0]].kind == stepKey {
-				cur = reflect.ValueOf([]any{})
-			}
+			cur = n.created()
 		}
 		tmp := reflect.New(cur.Type()).Elem()
 		tmp.Set(cur)
@@ -809,6 +986,12 @@ func applyKids(dst reflect.Value, n *Onode) error {
 		}
 		dst = dst.Elem()
 	}
+	if k := dst.Kind(); n.Present && (k == reflect.Map || k == reflect.Slice) && dst.IsNil() {
+		dst.Set(emptyValue(dst.Type()))
+	}
+	if n.Moved != nil && dst.Kind() == reflect.Slice {
+		return applyRenamed(dst, n)
+	}
 	for _, id := range n.Order {
 		k, s := n.Kids[id], n.Steps[id]
 		if s.kind == stepField && dst.Kind() == reflect.Map {
@@ -820,9 +1003,21 @@ func applyKids(dst reflect.Value, n *Onode) error {
 				return err
 			}
 		case stepKey:
-			i, err := FindElem(dst, s)
+			i, last, count, err := findElems(dst, s)
 			if err != nil {
 				return err
+			}
+			if count > 1 {
+				// a key the list has more than once: what is written to it
+				// is written to the last, as it reads, and leaves it alone,
+				// where the first was, as the server's apply does
+				if k.idle() {
+					continue
+				}
+				dst.Index(i).Set(dst.Index(last))
+				if err := keepElem(dst, s, i); err != nil {
+					return err
+				}
 			}
 			if k.removes() {
 				if i >= 0 {
@@ -861,57 +1056,129 @@ func applyKids(dst reflect.Value, n *Onode) error {
 	return nil
 }
 
+// created returns the empty unstructured value that intent within a missing one
+// creates: a list, of an element's, or an object, of a field's. It is invalid
+// if there is none but to remove elements, which a value of any kind takes.
+func (n *Onode) created() reflect.Value {
+	for _, id := range n.Order {
+		if s := n.Steps[id]; s.kind != stepKey || !n.Kids[id].removes() {
+			return emptyFor(s)
+		}
+	}
+	if n.Present {
+		return reflect.ValueOf(map[string]any{})
+	}
+	return reflect.Value{}
+}
+
+// emptyFor returns an empty unstructured value that a step can step into.
+func emptyFor(s Step) reflect.Value {
+	if s.kind == stepKey {
+		return reflect.ValueOf([]any{})
+	}
+	return reflect.ValueOf(map[string]any{})
+}
+
 func creates(n *Onode) bool {
-	for _, k := range n.Kids {
-		if !k.removes() {
+	if n.Present || len(n.Extra) > 0 {
+		return true
+	}
+	for id, k := range n.Kids {
+		if s := n.Steps[id]; s.kind != stepField {
+			// an element, or a map's entry, is made by any write within it
+			if !k.removes() {
+				return true
+			}
+			continue
+		}
+		if k.Op == OpSet || k.Op == OpEmpty || creates(k) {
 			return true
 		}
 	}
 	return false
 }
 
-// findElem finds the element of a list with a key. A key that is not unique
-// is ambiguous, rather than matching its first element.
+// FindElem finds the element of a list with a key, or -1: the last of them, if
+// the list has the key more than once, as a map decoded of them would have.
+//
+// In an unstructured list whose elements' type isn't known, what a step
+// matches may not be the list's key, so matching more than one is ambiguous.
 func FindElem(list reflect.Value, s Step) (int, error) {
+	_, last, _, err := findElems(list, s)
+	return last, err
+}
+
+// findElems finds the elements of a list with a key: the first, the last, and
+// how many there are.
+func findElems(list reflect.Value, s Step) (first, last, count int, err error) {
 	for list.Kind() == reflect.Interface && !list.IsNil() {
 		list = list.Elem()
 	}
-	if list.Kind() != reflect.Slice {
-		return -1, nil
+	first, last = -1, -1
+	if list.Kind() != reflect.Slice || s.fresh {
+		return first, last, 0, nil
 	}
-	dynamic := list.Type().Elem().Kind() == reflect.Interface
-	var sd *structDesc
-	if !dynamic {
-		sd = Describe(list.Type().Elem())
-	}
-	found := -1
+	sd := elemDesc(list)
+	dynamic := sd == nil
 	for i := range list.Len() {
-		e := list.Index(i)
-		match := true
-		if dynamic {
-			var err error
-			if match, err = matchesDynamic(e.Interface(), s); err != nil {
-				return -1, err
-			}
+		match, err := s.matches(sd, list.Index(i))
+		if err != nil {
+			return -1, -1, 0, err
 		}
-		for j, k := range s.keys {
-			if dynamic {
-				break
-			}
-			fd := sd.Field(k)
-			if fd.keyValue(e.FieldByIndex(fd.index)).Interface() != s.vals[j] {
-				match = false
-				break
-			}
+		if !match {
+			continue
 		}
-		if match {
-			if found >= 0 {
-				return -1, Errorf("die: %s is ambiguous: the list has it more than once", s)
-			}
-			found = i
+		if count++; count == 1 {
+			first = i
+		} else if dynamic && s.elem == nil {
+			return -1, -1, 0, Errorf("die: %s is ambiguous: the list has it more than once", s)
+		}
+		last = i
+	}
+	return first, last, count, nil
+}
+
+// matches reports whether a list element, of a described type or
+// unstructured if sd is nil, has a step's key.
+func (s Step) matches(sd *structDesc, e reflect.Value) (bool, error) {
+	if sd == nil {
+		return matchesDynamic(e.Interface(), s)
+	}
+	for j, k := range s.keys {
+		fd := sd.Field(k)
+		if fd.keyValue(e.FieldByIndex(fd.index)).Interface() != s.vals[j] {
+			return false, nil
 		}
 	}
-	return found, nil
+	return true, nil
+}
+
+// elemDesc returns the description of the elements of a list, or nil if they are
+// unstructured.
+func elemDesc(list reflect.Value) *structDesc {
+	if list.Type().Elem().Kind() == reflect.Interface {
+		return nil
+	}
+	return Describe(list.Type().Elem())
+}
+
+// keepElem removes the elements of a list with a key, but that at an index
+// before the others.
+func keepElem(list reflect.Value, s Step, keep int) error {
+	sd := elemDesc(list)
+	n := keep + 1
+	for i := n; i < list.Len(); i++ {
+		match, err := s.matches(sd, list.Index(i))
+		if err != nil {
+			return err
+		}
+		if !match {
+			list.Index(n).Set(list.Index(i))
+			n++
+		}
+	}
+	list.Set(list.Slice(0, n))
+	return nil
 }
 
 // withKeyDefaults returns a copy of a list-map element with unset key fields

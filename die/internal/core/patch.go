@@ -19,6 +19,7 @@ package core
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"reflect"
 	"strings"
 )
@@ -36,7 +37,8 @@ import (
 //     it through its Go type, and for a nullable field of any other, such as
 //     a custom resource, whose validation rejects null otherwise. Elsewhere
 //     it's omitted, and the server removes it if this manager owned it.
-//   - Empty sends [] or {} (owned and empty)
+//   - Empty sends [] or {} (owned and empty), as does a value that is only
+//     said to be present, as by {} of an apply that was fed
 //   - removing a list-map element or a map entry omits it: an apply can't
 //     remove what another manager owns, and the server removes what this
 //     manager owned and no longer applies (null in a map sets an entry to
@@ -44,6 +46,12 @@ import (
 //   - a list or map with only removals, or a struct with nothing else to
 //     send, is omitted, so that the manager doesn't own it empty
 //   - an atomic struct with intent is sent whole, as the server replaces it
+//   - an element that was renamed is sent whole, by its new key, as it's new to
+//     the server, which keeps the one with the old key if another manager owns it
+//   - an element whose key the base's list repeats is sent whole, as the
+//     server replaces every element with the key by what is applied
+//   - a value that repeats a list map's key can't be sent: the server refuses
+//     it, so it is an error
 //
 // An unstructured die with a schema follows the schema as a typed die
 // follows its type: Clear on an object's field sends null, and atomic
@@ -119,10 +127,14 @@ func encodeApply(h *Holder, t reflect.Type, n *Onode, p Path, sc *Schema) (any, 
 	case n.Op == OpEmpty && len(n.Order) == 0:
 		return emptyJSON(t), nil
 	case n.replaces():
-		return h.EncodeAt(p)
+		v, err := h.encodeApplied(t, p)
+		if err != nil {
+			return nil, err
+		}
+		return n.leaveOut(v, t, sc), nil
 	case sc.atomic():
 		// intent within a value the server replaces whole
-		return h.EncodeAt(p)
+		return h.encodeApplied(t, p)
 	}
 	t = shapeOf(Deref(t), n, sc)
 	switch t.Kind() {
@@ -133,13 +145,13 @@ func encodeApply(h *Holder, t reflect.Type, n *Onode, p Path, sc *Schema) (any, 
 			s := n.Steps[id]
 			fd := sd.Field(s.name)
 			k := n.Kids[id]
-			if k.removes() && !fd.Nullable && !h.acceptsNull() {
+			if k.Left || k.removes() && !fd.Nullable && !h.acceptsNull() {
 				continue
 			}
 			var v any
 			var err error
-			if fd.Atomic && !k.removes() {
-				v, err = h.EncodeAt(p.child(s))
+			if whole := fd.Atomic || fd.Kind == KindLeaf && k.Present; whole && !k.removes() {
+				v, err = h.encodeApplied(fd.Typ, p.child(s))
 			} else {
 				v, err = encodeApply(h, fd.Typ, k, p.child(s), nil)
 			}
@@ -150,18 +162,32 @@ func encodeApply(h *Holder, t reflect.Type, n *Onode, p Path, sc *Schema) (any, 
 				obj[fd.Wire] = v
 			}
 		}
-		if len(obj) == 0 && len(p) > 0 {
+		maps.Copy(obj, n.Extra)
+		if len(obj) == 0 && len(p) > 0 && !n.Present {
 			return omitted, nil
 		}
 		return obj, nil
 	case reflect.Slice:
 		arr := []any{}
+		below, err := h.below(p)
+		if err != nil {
+			return nil, err
+		}
 		for _, id := range n.Order {
-			k, s := n.Kids[id], n.Steps[id]
-			if k.removes() {
+			k, s := n.Kids[id], n.keyStep(id)
+			if k.Left || k.removes() {
 				continue
 			}
-			e, err := encodeApply(h, t.Elem(), k, p.child(s), sc.elem())
+			var e any
+			at := n.fromIn(below, s)
+			_, _, count, ferr := findElems(below, at)
+			// one that has another key than the server's is new to it
+			renamed := count > 0 && at.id() != s.id()
+			if ferr == nil && (count > 1 && !k.idle() || renamed) {
+				e, err = h.encodeApplied(t.Elem(), p.child(s))
+			} else {
+				e, err = encodeApply(h, t.Elem(), k, p.child(s), sc.elem())
+			}
 			if err != nil {
 				return nil, err
 			}
@@ -170,15 +196,10 @@ func encodeApply(h *Holder, t reflect.Type, n *Onode, p Path, sc *Schema) (any, 
 				// else to send
 				e = map[string]any{}
 			}
-			if m, ok := e.(map[string]any); ok {
-				// elements are identified by their keys
-				for j, key := range s.keys {
-					m[key] = s.vals[j]
-				}
-			}
+			s.setKeys(e)
 			arr = append(arr, e)
 		}
-		if len(arr) == 0 {
+		if len(arr) == 0 && !n.Present {
 			return omitted, nil
 		}
 		return arr, nil
@@ -192,6 +213,9 @@ func encodeApply(h *Holder, t reflect.Type, n *Onode, p Path, sc *Schema) (any, 
 			ksc := sc.elem()
 			if object {
 				ksc = sc.field(s.name)
+			}
+			if k.Left {
+				continue
 			}
 			if k.removes() {
 				if object && (h.acceptsNull() || (ksc != nil && ksc.Nullable)) {
@@ -207,12 +231,45 @@ func encodeApply(h *Holder, t reflect.Type, n *Onode, p Path, sc *Schema) (any, 
 				obj[s.name] = v
 			}
 		}
-		if len(obj) == 0 && (!object || len(p) > 0) {
+		if len(obj) == 0 && !n.Present && (!object || len(p) > 0) {
 			return omitted, nil
 		}
 		return obj, nil
 	}
 	return valueJSON(h, p)
+}
+
+// encodeApplied encodes the value at p, a t, for an apply to send whole, or
+// returns an error if it repeats a list map's key, which the server would
+// refuse.
+func (h *Holder) encodeApplied(t reflect.Type, p Path) (any, error) {
+	if e := Deref(t); !structured(e) && (e.Kind() != reflect.Slice && e.Kind() != reflect.Map || !structured(e.Elem())) {
+		// a value that has no list map in it
+		return h.EncodeAt(p)
+	}
+	v, err := h.ValueAt(p)
+	if err != nil {
+		return nil, err
+	}
+	var r repeats
+	r.at(h.Base.Type(), p, v)
+	if err := r.more(&repeats{}); err != nil {
+		return nil, Errorf("%w, which an apply can't send: leave one, or release a merge patch", err)
+	}
+	return h.EncodeAt(p)
+}
+
+// below returns the value at p without the intent within it, not copied.
+func (h *Holder) below(p Path) (reflect.Value, error) {
+	src, n := h.Base, h.Ov
+	for _, s := range p {
+		var err error
+		if src, err = n.down(readOp(src, n), s); err != nil {
+			return src, err
+		}
+		n = n.kid(s)
+	}
+	return readOp(src, n), nil
 }
 
 // valueJSON is the value at p in its generic JSON form.
@@ -225,7 +282,9 @@ func valueJSON(h *Holder, p Path) (any, error) {
 }
 
 // mergePatch encodes the intent as an RFC 7386 JSON merge patch against base.
-// Lists are always sent whole, which is all a merge patch can express.
+// Lists are always sent whole, which is all a merge patch can express, with
+// what is known of their elements only from the wire. A value that the base
+// doesn't have is sent as it is, empty or zero too.
 func (h *Holder) MergePatch() ([]byte, error) {
 	base := &Holder{Base: h.Base, Wire: h.Wire}
 	v, ok, err := encodeMerge(h, base, h.Base.Type(), h.Ov, nil)
@@ -247,16 +306,7 @@ func encodeMerge(h, base *Holder, t reflect.Type, n *Onode, p Path) (any, bool, 
 		return nil, has, err
 	}
 	if n.Op != opNone {
-		a, err := base.EncodeAt(p)
-		if err != nil {
-			return nil, false, err
-		}
-		b, err := h.EncodeAt(p)
-		if err != nil {
-			return nil, false, err
-		}
-		v, ok := mergeDiff(a, b)
-		return v, ok, nil
+		return mergePatchAt(h, base, p)
 	}
 	t = shapeOf(Deref(t), n, nil)
 	switch t.Kind() {
@@ -278,13 +328,46 @@ func encodeMerge(h, base *Holder, t reflect.Type, n *Onode, p Path) (any, bool, 
 				obj[s.name] = v
 			}
 		}
+		if len(n.Extra) > 0 {
+			// what the base has of them
+			var was map[string]any
+			if w := base.presence(p); w != nil {
+				was = w.extra
+			}
+			for k, v := range n.Extra {
+				if a, ok := was[k]; ok {
+					if v, ok = mergeDiff(a, v); !ok {
+						continue
+					}
+				}
+				obj[k] = v
+			}
+		}
+		if len(obj) == 0 && n.Present && len(p) > 0 {
+			has, err := base.Has(p)
+			return obj, !has, err
+		}
 		return obj, len(obj) > 0, nil
 	}
-	a, err := valueJSON(base, p)
+	return mergePatchAt(h, base, p)
+}
+
+// mergePatchAt returns the merge patch that turns base's value at p into h's, and
+// whether they differ. A value base doesn't have is h's, whole, however empty.
+func mergePatchAt(h, base *Holder, p Path) (any, bool, error) {
+	was, err := base.Has(p)
 	if err != nil {
 		return nil, false, err
 	}
-	b, err := valueJSON(h, p)
+	is, err := h.Has(p)
+	if err != nil || !is {
+		return nil, was, err
+	}
+	b, err := h.EncodeAt(p)
+	if err != nil || !was {
+		return b, b != nil, err
+	}
+	a, err := base.EncodeAt(p)
 	if err != nil {
 		return nil, false, err
 	}

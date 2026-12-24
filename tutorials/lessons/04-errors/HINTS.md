@@ -1,12 +1,12 @@
 ## Task 1: Feeding can fail
 
-Feeding is work that can fail, so it goes in a `die.StampE` of the blank, whose function returns the error of `die.Feed(m, deployment)`.
+Feeding is work that can fail, so it goes in a `die.StampE` of the blank, whose function returns the error of `die.FeedJSON(m, data)`.
 
 ## Task 1: Stamps can return errors
 
 ```go
 d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
-	return die.Feed(m, deployment)
+	return die.FeedJSON(m, data)
 })
 if err != nil {
 	return nil, err
@@ -37,8 +37,8 @@ Decoding into an immutable die returns an error that wraps the sentinel `die.Err
 
 ## Task 4: Collect, don't stop
 
-For each Deployment, `Load` it, of task 1, then stamp what it returns with the namespace. Keep the dies that succeed, and collect the errors of those that don't, rather than returning at the first.
+For each export, `Load` its JSON, with task 1's function, then stamp what it returns with the namespace. Keep the dies that succeed, and collect the errors of those that don't, rather than returning at the first.
 
 ## Task 4: Wrap, then join
 
-Wrap each error with its Deployment's name, `fmt.Errorf("%s: %w", deployment.Name, err)`, and return `loaded, errors.Join(errs...)`: it's nil when there are none.
+Wrap each error with its export's name, `fmt.Errorf("%s: %w", export.Name, err)`, and return `loaded, errors.Join(errs...)`: it's nil when there are none.

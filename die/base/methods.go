@@ -112,10 +112,12 @@ func ReleaseTo(d Die, to any) {
 // FeedFrom replaces a mutable die's value with a copy of what r, a pointer to a
 // value of the die's type, points to, or the zero value if it is nil, as
 // [Feed] and an object die's DieFeed do.
-func FeedFrom(m MutableDie, r any) error {
+func FeedFrom(m MutableDie, r any) {
 	v := reflect.ValueOf(r)
 	if v.IsNil() {
-		return mustRef(m).Feed(reflect.Zero(v.Type().Elem()))
+		v = reflect.Zero(v.Type().Elem())
+	} else {
+		v = v.Elem()
 	}
-	return mustRef(m).Feed(v.Elem())
+	core.Check(mustRef(m).Feed(v))
 }

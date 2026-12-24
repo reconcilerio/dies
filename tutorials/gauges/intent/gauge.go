@@ -69,7 +69,5 @@ func Gauge() {
 	}
 
 	// feeding starts over: the value is what's fed, without intent
-	if err := die.Feed(m, latest); err != nil {
-		panic(err)
-	}
+	die.Feed(m, latest)
 }

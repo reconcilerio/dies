@@ -440,9 +440,9 @@ func (d *SelfSubjectReviewDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *SelfSubjectReviewDieMut) DieFeed(r *SelfSubjectReview) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *SelfSubjectReviewDieMut) DieFeed(r *SelfSubjectReview) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *SelfSubjectReviewDieMut) Equal(o *SelfSubjectReviewDieMut) bool { return diebase.Equal(d, o) }
@@ -960,9 +960,9 @@ func (d *TokenRequestDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *TokenRequestDieMut) DieFeed(r *TokenRequest) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *TokenRequestDieMut) DieFeed(r *TokenRequest) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *TokenRequestDieMut) Equal(o *TokenRequestDieMut) bool { return diebase.Equal(d, o) }
@@ -1723,9 +1723,9 @@ func (d *TokenReviewDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *TokenReviewDieMut) DieFeed(r *TokenReview) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *TokenReviewDieMut) DieFeed(r *TokenReview) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *TokenReviewDieMut) Equal(o *TokenReviewDieMut) bool { return diebase.Equal(d, o) }

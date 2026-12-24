@@ -27,7 +27,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
 	blanks "reconciler.io/dies/tutorials/lessons/01-blanks/solution"
@@ -37,7 +36,7 @@ import (
 // teaches: fed from a Go value.
 func web(t *testing.T, replicas *int32) *dieappsv1.DeploymentDie {
 	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, die.Feed(m, &appsv1.Deployment{
+		die.Feed(m, &appsv1.Deployment{
 			Spec: appsv1.DeploymentSpec{
 				Replicas: replicas,
 				Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{Containers: []corev1.Container{
@@ -45,7 +44,7 @@ func web(t *testing.T, replicas *int32) *dieappsv1.DeploymentDie {
 					{Name: "app", Image: "web:1.4"},
 				}}},
 			},
-		}))
+		})
 	})
 }
 

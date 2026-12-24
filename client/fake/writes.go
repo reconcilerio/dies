@@ -32,6 +32,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
+	utiljson "k8s.io/apimachinery/pkg/util/json"
 	"k8s.io/apimachinery/pkg/util/managedfields"
 	"k8s.io/apimachinery/pkg/util/strategicpatch"
 	"k8s.io/apimachinery/pkg/util/validation/field"
@@ -213,7 +214,12 @@ func (t *managedTracker) servePatch(a clienttesting.PatchActionImpl) (runtime.Ob
 	gvr, ns, v := a.GetResource(), a.GetNamespace(), view{t, a.GetSubresource()}
 	if a.PatchType == types.ApplyPatchType {
 		ac := &unstructured.Unstructured{}
-		if err := yaml.Unmarshal(a.Patch, &ac.Object); err != nil {
+		data, err := yaml.YAMLToJSON(a.Patch)
+		if err == nil {
+			// integers as int64, which a float64 rounds
+			err = utiljson.Unmarshal(data, &ac.Object)
+		}
+		if err != nil {
 			return nil, apierrors.NewBadRequest(fmt.Sprintf("decoding an apply configuration: %v", err))
 		}
 		out, warnings, err := v.apply(gvr, ac, ns, a.PatchOptions)

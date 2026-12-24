@@ -73,8 +73,15 @@ func StampMutAtomic[M MutableDie](m M, fns ...func(m M) error) (M, error) {
 //		r.Spec.Paused = true
 //	})
 //
+// A field that fn changes to its zero value is set to it, rather than cleared.
+// A list map is written element by element, but whole where fn put its elements
+// in another order, or a new one before others.
+//
 // Writing through the die, within its DieStamp, records intent as it is
-// written; StampValue suits code written for the Go type.
+// written; StampValue suits code written for the Go type. The fields that a
+// value was decoded with and its Go type doesn't have, which fn can't see, are
+// kept. Those of an element of a list without keys go to the element equal to
+// it, or else the most like it.
 func StampValue[T any](d interface {
 	MutableDie
 	LocatedAs[T]

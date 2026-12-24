@@ -1135,9 +1135,9 @@ func (d *EndpointSliceDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *EndpointSliceDieMut) DieFeed(r *EndpointSlice) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *EndpointSliceDieMut) DieFeed(r *EndpointSlice) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *EndpointSliceDieMut) Equal(o *EndpointSliceDieMut) bool { return diebase.Equal(d, o) }

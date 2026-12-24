@@ -235,9 +235,9 @@ func (d *CSIDriverDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *CSIDriverDieMut) DieFeed(r *CSIDriver) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *CSIDriverDieMut) DieFeed(r *CSIDriver) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *CSIDriverDieMut) Equal(o *CSIDriverDieMut) bool { return diebase.Equal(d, o) }
@@ -1229,9 +1229,9 @@ func (d *CSINodeDieMut) DieReadOnly() *CSINodeDie {
 func (d *CSINodeDieMut) DieTypes() (value, other any) { return (*CSINode)(nil), (*CSINodeDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *CSINodeDieMut) DieFeed(r *CSINode) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *CSINodeDieMut) DieFeed(r *CSINode) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *CSINodeDieMut) Equal(o *CSINodeDieMut) bool { return diebase.Equal(d, o) }
@@ -2401,11 +2401,9 @@ func (d *CSIStorageCapacityDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *CSIStorageCapacityDieMut) DieFeed(r *CSIStorageCapacity) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *CSIStorageCapacityDieMut) DieFeed(r *CSIStorageCapacity) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *CSIStorageCapacityDieMut) Equal(o *CSIStorageCapacityDieMut) bool {
@@ -2910,9 +2908,9 @@ func (d *StorageClassDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *StorageClassDieMut) DieFeed(r *StorageClass) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *StorageClassDieMut) DieFeed(r *StorageClass) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *StorageClassDieMut) Equal(o *StorageClassDieMut) bool { return diebase.Equal(d, o) }
@@ -4017,9 +4015,9 @@ func (d *VolumeAttachmentDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *VolumeAttachmentDieMut) DieFeed(r *VolumeAttachment) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *VolumeAttachmentDieMut) DieFeed(r *VolumeAttachment) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *VolumeAttachmentDieMut) Equal(o *VolumeAttachmentDieMut) bool { return diebase.Equal(d, o) }
@@ -5023,11 +5021,9 @@ func (d *VolumeAttributesClassDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *VolumeAttributesClassDieMut) DieFeed(r *VolumeAttributesClass) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *VolumeAttributesClassDieMut) DieFeed(r *VolumeAttributesClass) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *VolumeAttributesClassDieMut) Equal(o *VolumeAttributesClassDieMut) bool {

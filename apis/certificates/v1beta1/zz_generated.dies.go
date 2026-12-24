@@ -257,10 +257,10 @@ func (d *CertificateSigningRequestDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *CertificateSigningRequestDieMut) DieFeed(r *CertificateSigningRequest) error {
-	return diebase.FeedFrom(d, r)
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *CertificateSigningRequestDieMut) DieFeed(r *CertificateSigningRequest) {
+	diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1511,11 +1511,9 @@ func (d *ClusterTrustBundleDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *ClusterTrustBundleDieMut) DieFeed(r *ClusterTrustBundle) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *ClusterTrustBundleDieMut) DieFeed(r *ClusterTrustBundle) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *ClusterTrustBundleDieMut) Equal(o *ClusterTrustBundleDieMut) bool {
@@ -2153,11 +2151,9 @@ func (d *PodCertificateRequestDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *PodCertificateRequestDieMut) DieFeed(r *PodCertificateRequest) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *PodCertificateRequestDieMut) DieFeed(r *PodCertificateRequest) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *PodCertificateRequestDieMut) Equal(o *PodCertificateRequestDieMut) bool {

@@ -225,9 +225,9 @@ func (d *EvictionDieMut) DieReadOnly() *EvictionDie {
 func (d *EvictionDieMut) DieTypes() (value, other any) { return (*Eviction)(nil), (*EvictionDie)(nil) }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *EvictionDieMut) DieFeed(r *Eviction) error { return diebase.FeedFrom(d, r) }
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *EvictionDieMut) DieFeed(r *Eviction) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *EvictionDieMut) Equal(o *EvictionDieMut) bool { return diebase.Equal(d, o) }
@@ -585,11 +585,9 @@ func (d *PodDisruptionBudgetDieMut) DieTypes() (value, other any) {
 }
 
 // DieFeed replaces the die's value with a copy of what r points to, or the zero
-// value for nil, discarding the intent. It returns an error if the value can't
-// be held, such as a list with duplicate keys.
-func (d *PodDisruptionBudgetDieMut) DieFeed(r *PodDisruptionBudget) error {
-	return diebase.FeedFrom(d, r)
-}
+// value for nil, discarding the intent. It panics if the die can't hold the
+// value, such as one of an element past the end of its list.
+func (d *PodDisruptionBudgetDieMut) DieFeed(r *PodDisruptionBudget) { diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *PodDisruptionBudgetDieMut) Equal(o *PodDisruptionBudgetDieMut) bool {

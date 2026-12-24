@@ -167,10 +167,10 @@ func TestAggregateElementsAreContainerDies(t *testing.T) {
 
 func TestAggregateOfAnAtomicList(t *testing.T) {
 	stamped := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
-		dietesting.NoError(t, die.Feed(d, &jigsv1.Batch{
+		die.Feed(d, &jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "extract", Image: "extract:1"}, {Name: "load", Image: "load:1"}},
 			Init:       &corev1.Container{Name: "prepare"},
-		}))
+		})
 	})
 	batch := stamped.DieMutable()
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(batch)
@@ -211,9 +211,9 @@ func TestAggregateOfAnAtomicList(t *testing.T) {
 func TestAggregateKeysMustBeUnique(t *testing.T) {
 	// an atomic list may repeat a key, which the jig can't tell apart
 	stamped := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
-		dietesting.NoError(t, die.Feed(d, &jigsv1.Batch{
+		die.Feed(d, &jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "work"}, {Name: "work"}},
-		}))
+		})
 	})
 	batch := stamped.DieMutable()
 	if _, _, err := jigsv1.WorkloadJig.HoldMut(batch); err == nil || !strings.Contains(err.Error(), ".containers has more than one element [name=work]") {
@@ -221,10 +221,10 @@ func TestAggregateKeysMustBeUnique(t *testing.T) {
 	}
 
 	stamped2 := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
-		dietesting.NoError(t, die.Feed(d, &jigsv1.Batch{
+		die.Feed(d, &jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "work"}},
 			Init:       &corev1.Container{Name: "work"},
-		}))
+		})
 	})
 	batch = stamped2.DieMutable()
 	if _, _, err := jigsv1.WorkloadJig.HoldMut(batch); err == nil || !strings.Contains(err.Error(), ".containers has more than one element [name=work]") {
@@ -236,7 +236,7 @@ func TestAggregateKeysMustBeUnique(t *testing.T) {
 	batch = jigsv1.BatchBlank.DieMutable()
 	batch.Init().Name().Set("work")
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(batch)
-	dietesting.NoError(t, die.Feed(batch, &jigsv1.Batch{Containers: []corev1.Container{{Name: "work"}}, Init: &corev1.Container{Name: "work"}}))
+	die.Feed(batch, &jigsv1.Batch{Containers: []corev1.Container{{Name: "work"}}, Init: &corev1.Container{Name: "work"}})
 	assertPanicsWith(t, "it is in .containers and .init", func() {
 		w.Containers().At("work").Image().Get()
 	})
@@ -269,7 +269,6 @@ func TestMalformedSourcesAreRefused(t *testing.T) {
 	for name, content := range map[string]string{
 		"a template that isn't an object": `{"apiVersion": "apps/v1", "kind": "Deployment", "spec": {"template": "nope"}}`,
 		"a path through a number":         `{"apiVersion": "batch/v1", "kind": "CronJob", "spec": {"jobTemplate": 7}}`,
-		"a container repeated in a list":  `{"apiVersion": "apps/v1", "kind": "Deployment", "spec": {"template": {"spec": {"containers": [{"name": "a"}, {"name": "a"}]}}}}`,
 	} {
 		u := unstructuredFromJSON(t, content)
 		if _, ok, err := jigsv1.PodSpecableJig.HoldUnstructured(u); !ok || err == nil {

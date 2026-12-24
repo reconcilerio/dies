@@ -21,7 +21,6 @@ import (
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 // refed returns a mutable die of a die's value, in code generic over the die:
@@ -30,7 +29,7 @@ func refed[T any, D die.DieOf[T, D, M], M die.DieMutOf[T, D, M]](t *testing.T, d
 	t.Helper()
 	var value *T = die.Release(d)
 	m := d.DieMutable()
-	dietesting.NoError(t, die.Feed(m, value))
+	die.Feed(m, value)
 	return m
 }
 

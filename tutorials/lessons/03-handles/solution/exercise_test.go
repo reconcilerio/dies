@@ -27,7 +27,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
 	handles "reconciler.io/dies/tutorials/lessons/03-handles/solution"
@@ -35,7 +34,7 @@ import (
 
 func deployment(t *testing.T, d appsv1.Deployment) *dieappsv1.DeploymentDie {
 	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, die.Feed(m, &d))
+		die.Feed(m, &d)
 	})
 }
 

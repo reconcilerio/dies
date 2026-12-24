@@ -89,7 +89,8 @@ func Observers(d Die) []ObserverInfo { return base.Observers(d) }
 func Clear(m MutableDie) { base.Clear(m) }
 
 // Rebase replaces a mutable root die's value with a copy of what r points
-// to, keeping its intent: see [base.Rebase].
+// to, keeping its intent: see [base.Rebase]. It returns an error if the intent
+// doesn't fit the value, which only an unstructured value's may not.
 func Rebase[P any](m interface {
 	MutableDie
 	DieValue(P)

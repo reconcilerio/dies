@@ -17,15 +17,14 @@ limitations under the License.
 package errs
 
 import (
-	appsv1 "k8s.io/api/apps/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 )
 
-// Load returns a die of a Deployment, or an error when the die can't hold
-// it.
-func Load(deployment *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
-	// TODO(1): feed the Deployment to the blank in a die.StampE, and return
-	// its error.
+// Load returns a die of a Deployment's JSON, or an error when it isn't a
+// Deployment's.
+func Load(data []byte) (*dieappsv1.DeploymentDie, error) {
+	// TODO(1): feed the JSON to the blank in a die.StampE, and return its
+	// error.
 	return nil, nil
 }
 
@@ -41,9 +40,15 @@ func IsImmutable(err error) bool {
 	return false
 }
 
+// Export is a Deployment exported from a cluster: its name, and its JSON.
+type Export struct {
+	Name string
+	JSON []byte
+}
+
 // Import loads Deployments into a namespace, returning those it loaded and,
 // joined, an error of each it couldn't, naming it.
-func Import(namespace string, deployments []*appsv1.Deployment) ([]*dieappsv1.DeploymentDie, error) {
+func Import(namespace string, exports []Export) ([]*dieappsv1.DeploymentDie, error) {
 	// TODO(4): load each with your function above and set its namespace,
 	// skipping those that fail, and join their errors, each wrapped with its
 	// name.

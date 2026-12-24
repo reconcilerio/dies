@@ -257,15 +257,12 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// exactly what Extract found, which is what was applied, but for the
-	// empty status Extract adds, which claims nothing, and so isn't sent
+	// exactly what Extract found, which is what was applied, and the empty
+	// status that Extract adds
 	want, _ := json.Marshal(owned)
 	var g, w map[string]any
 	_ = json.Unmarshal(got, &g)
 	_ = json.Unmarshal(want, &w)
-	if status, ok := w["status"].(map[string]any); ok && len(status) == 0 {
-		delete(w, "status")
-	}
 	if !reflect.DeepEqual(g, w) {
 		t.Errorf("owned\n got %s\nwant %s", got, want)
 	}

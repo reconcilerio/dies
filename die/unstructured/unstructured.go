@@ -327,9 +327,7 @@ func eachListItem(h *core.Holder, at die.Path, alloc bool, fn func(runtime.Objec
 		switch {
 		case alloc:
 			o := Blank.DieMutable()
-			if err := base.Feed(o, &m); err != nil {
-				return err
-			}
+			base.Feed(o, &m)
 			obj = o
 		case h.Mutable:
 			obj = dies.Wrap[*ObjectMut](h, itemAt(at, i))
@@ -451,9 +449,7 @@ func (l *ObjectList) setContent(content map[string]any) error {
 	for _, item := range raw {
 		if m, ok := item.(map[string]any); ok {
 			obj := Blank.DieMutable()
-			if err := base.Feed(obj, new(runtime.DeepCopyJSON(m))); err != nil {
-				return err
-			}
+			base.Feed(obj, new(runtime.DeepCopyJSON(m)))
 			l.Items = append(l.Items, obj)
 		}
 	}
@@ -543,7 +539,7 @@ func (n *node) field(name string) node {
 // own is addressed by the key fields its elements are known by. It panics if
 // its arguments aren't pairs of string names and values. A key that is not
 // unique is ambiguous, so reading or writing through it panics, as an
-// unstructured die has no schema to refuse such content with when it is fed;
+// unstructured die has no schema to tell that the list is one of keys;
 // [Node.Find] with a filter finds every element with a key.
 func (n *Node) Item(keysAndValues ...any) *Node { return &Node{n.item(keysAndValues)} }
 
@@ -738,7 +734,8 @@ func (n *NodeMut) EmptyList() {
 //	n.Set("--verbose")
 //
 // A write fails where its path steps into a value of another kind, such as a
-// field of a string, where an [Node.Item] key is more than one element's, and
+// field of a string, or an element of what an earlier write made an object by
+// writing its field, where an [Node.Item] key is more than one element's, and
 // where an [Node.Index] is past the end of its list. A value Set can't
 // convert to unstructured form still panics.
 func (n *NodeMut) Writable() error { return n.h.Writable(n.at) }

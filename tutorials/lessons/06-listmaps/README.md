@@ -20,7 +20,7 @@ Each section introduces an idea, then gives you a task to try it in the editor t
 
 ## Lists with keys
 
-Many Kubernetes lists are really maps: a pod's containers are found by name, and two containers can't share one. Such a list is a **list map**, and its key is the field or fields that tell its elements apart. The server merges a list map element by element, so two controllers can each own a container of the same pod.
+Many Kubernetes lists are really maps: a pod's containers are found by name, and two containers can't share one. Such a list is a **list map**, and its key is the field or fields that tell its elements apart. (A server may still hold a list that repeats a key. A die keeps it, and the key is the last element with it.) The server merges a list map element by element, so two controllers can each own a container of the same pod.
 
 A die's list map is a `die.ListMap`, and its elements are dies:
 

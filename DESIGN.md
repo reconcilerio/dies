@@ -28,13 +28,13 @@ The Go value can't tell `replicas: 0` from "unset", or "cleared" from "never men
 
 **Writing a field's default is intent.** It says what you want, so an apply sends it and the applier owns the field. Only list-map keys are normalized by their defaults, so that an unset key and its default find the same element.
 
-**New list-map elements are appended.** A map is unordered, and server-side apply orders elements it hasn't seen the same way. Ownership is by key, not position. Code that wants an order may sort in an observer or set the list whole.
+**New list-map elements are appended.** A map is unordered, and server-side apply orders elements it hasn't seen the same way. Ownership is by key, not position. Code that wants an order may sort in an observer or set the list whole. A list that's given in another order than this, as by `die.StampValue` or `Replace`, is set whole, as its order can't be said by key. That takes ownership of every element, so it's only done where writes by key would leave another order.
 
 **Scopes fold rather than reset.** `die.Subresource("status")`, `die.Only` and `die.Except` narrow what a release sends. Intent a scope leaves out is folded into the base rather than discarded. Discarding it first lost the object's identity: a status apply had no name, because the name was only intent. Scopes are arguments to a release, not methods that change the die. What a patch sends belongs to the patch, and one scope can serve several releases.
 
 ### Presence is kept beside the base
 
-Decoding records what was present on the wire, zero or not, and the fields the Go type doesn't have, at every level. Releases put back exactly what came in. A value set from Go follows Go's rules, because Go is all it has. Setting a pod template whole once sent `"containers": null` in an apply, which would have cleared another owner's containers. The presence tree exists to prevent that.
+Decoding records what was present on the wire, zero or not, and the fields the Go type doesn't have, at every level. Releases put back exactly what came in. A value set from Go follows Go's rules, because Go is all it has. Setting a pod template whole once sent `"containers": null` in an apply, which would have cleared another owner's containers. The presence tree exists to prevent that. It also records what was cleared once intent is folded into the base, as Go's rules would bring back an empty field that isn't `omitempty`.
 
 ### Decoding resets intent; Rebase keeps it
 
@@ -86,9 +86,11 @@ Go compiles a generic method once per shape of type argument. Every pointer type
 
 **Reads and writes can't fail, and return no error.** Content is checked where it enters a die, so a die can never hold something its reads would fail on.
 
+**A die is liberal in what it accepts, and conservative in what it emits.** An API server can have stored a list map that repeats a key, such as a container's `env`. An earlier design refused it, so a die couldn't read, or fix, an object the cluster had. Now a die holds it unchanged, a key reads the last element with it, as the kubelet does, and a write through the key leaves one, at the first's place, as the server's apply does. The die's own writes can't repeat a key the list didn't, and an apply that would is an error, as the server refuses it. `die.AtomicListOf` reaches the elements that a key hides, by index. It's a function rather than a method, as a method returning a generic type would be compiled for every list map.
+
 A rejected design had writes return an error, which errcheck made every caller check, so `errors.Join` and `NoError` wrapped nearly every stamp and fixture. Almost none of those failures depended on data the die hadn't already checked: an index past the end, a key a write would duplicate, a value a transform can't represent. Those are mistakes in the code, so they panic with a `*die.Error`, as a slice index does.
 
-**Errors stay where dies meet the world:** feeds and decodes, releases, clients, JSONPath, a jig's `Hold` and `Clamp`, molds, and validation hooks.
+**Errors stay where dies meet the world:** feeds and decodes (but not `die.Feed` and `DieFeed`, whose Go value is already of the die's type, so what they can't write is a mistake), releases, clients, JSONPath, a jig's `Hold` and `Clamp`, molds, and validation hooks.
 
 **Unstructured content has no schema to check it,** so code that writes to content of unknown shape checks a node's `Writable()` first, as reflect's callers check a `Kind`.
 

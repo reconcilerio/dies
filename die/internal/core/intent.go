@@ -52,9 +52,12 @@ func IntentJSON(h *Holder, at Path) ([]byte, error) {
 func FeedIntent(h *Holder, at Path, raw any) (*Holder, error) {
 	b := &intentBuilder{}
 	n := b.intentOf(TypeAt(h.Base.Type(), at), raw)
+	// nothing said at the location is no intent
+	n.Present = false
 	if b.err != nil {
 		return nil, b.err
 	}
+	at = h.Led(at)
 	ov := with(h.Ov, at, func(*Onode) *Onode { return n })
 	return h.Replace(at, ov)
 }
@@ -62,6 +65,15 @@ func FeedIntent(h *Holder, at Path, raw any) (*Holder, error) {
 // intentBuilder builds intent, and records the first value it can't
 // convert, such as a string where the type has a number.
 type intentBuilder struct{ err error }
+
+// field is the intent that sets a field as it is, whole.
+func (b *intentBuilder) field(fd *FieldDesc, raw any) *Onode {
+	n, err := setField(fd, raw)
+	if err != nil && b.err == nil {
+		b.err = err
+	}
+	return n
+}
 
 // leaf is the intent that sets a value as it is.
 func (b *intentBuilder) leaf(t reflect.Type, raw any) *Onode {
@@ -84,6 +96,9 @@ func (b *intentBuilder) intentOf(t reflect.Type, raw any) *Onode {
 	if !ok {
 		return b.leaf(t, raw)
 	}
+	if len(m) == 0 {
+		return presentNode()
+	}
 	n := &Onode{}
 	sd := Describe(t)
 	for _, k := range slices.Sorted(maps.Keys(m)) {
@@ -102,6 +117,9 @@ func (b *intentBuilder) intentOfField(fd *FieldDesc, raw any) *Onode {
 		return b.intentOf(fd.Typ, raw)
 	case KindListMap:
 		list, _ := raw.([]any)
+		if len(list) == 0 {
+			return presentNode()
+		}
 		elem := Deref(fd.Typ).Elem()
 		sd := Describe(elem)
 		n := &Onode{}
@@ -134,6 +152,9 @@ func (b *intentBuilder) intentOfField(fd *FieldDesc, raw any) *Onode {
 		return n
 	case KindMap:
 		m, _ := raw.(map[string]any)
+		if len(m) == 0 {
+			return presentNode()
+		}
 		elem := Deref(fd.Typ).Elem()
 		n := &Onode{}
 		for _, k := range slices.Sorted(maps.Keys(m)) {
@@ -148,8 +169,36 @@ func (b *intentBuilder) intentOfField(fd *FieldDesc, raw any) *Onode {
 		}
 		return n
 	}
-	return b.leaf(fd.Typ, raw)
+	return b.field(fd, raw)
 }
+
+// setField is the intent that sets a field as it is, whole, with what is only
+// known of the wire: what is present in it, and the fields that its elements'
+// type doesn't have, which would be lost where the whole replaces another.
+func setField(fd *FieldDesc, raw any) (*Onode, error) {
+	n, err := setLeaf(fd.Typ, raw)
+	if err != nil {
+		return n, err
+	}
+	switch raw.(type) {
+	case map[string]any, []any:
+	default:
+		// nothing is within it
+		return n, nil
+	}
+	// numbers as a decode of the wire has them
+	wire, err := toJSON(reflect.ValueOf(&raw).Elem())
+	if err != nil {
+		return n, err
+	}
+	d := &wireDecoder{}
+	n.Wire = d.wireOfField(fd, wire)
+	return n, d.err
+}
+
+// presentNode is the intent of {}, or of [] for a list map: that the value is
+// there, whatever is in it.
+func presentNode() *Onode { return &Onode{Present: true} }
 
 // setLeaf is the intent that sets a value as it is.
 func setLeaf(t reflect.Type, raw any) (*Onode, error) {

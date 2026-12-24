@@ -19,25 +19,25 @@ Each section introduces an idea, then gives you a task to try it in the editor t
 
 ## Errors at the boundaries
 
-A die checks content where it comes in from outside: a feed or a decode that would leave the die holding something it can't, such as a Pod with two containers of the same name, is refused with an error. So the die always holds something valid: its reads always have an answer, and its writes, which you wrote and the die checked when it took the content in, return nothing.
+A die checks content where it comes in from outside: a feed or a decode of something that isn't the die's type, such as a Deployment whose `replicas` is the string `"three"`, is refused with an error. So what a die holds always has its type's shape: its reads always have an answer, and its writes, which the compiler checked, return nothing.
 
 Errors are where a die meets the world outside your code:
 
-- feeding it content: a Go value, JSON or YAML;
+- feeding it content, such as JSON or YAML;
 - releasing it as JSON or YAML;
 - a client's calls to the API server (lesson 13).
 
 Those return an error, and your code handles it, as any Go code does.
 
-## Feeding a value
+## Feeding JSON
 
-`die.Feed` replaces a mutable die's value with a Go value, and returns an error when the die can't hold it.
+`die.FeedJSON` replaces a mutable die's value with what JSON holds, and returns an error when the JSON isn't of the die's type.
 
 `DieStamp`'s function returns nothing, so work that can fail goes in a `die.StampE`, whose function returns an error. It stamps as `DieStamp` does, and returns the die with the function's error:
 
 ```go
 d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
-	return die.Feed(m, deployment) // a *appsv1.Deployment
+	return die.FeedJSON(m, data) // a []byte
 })
 if err != nil {
 	return nil, err
@@ -45,11 +45,11 @@ if err != nil {
 return d, nil
 ```
 
-Both are also methods: every die has `DieStampE`, as in `dieappsv1.DeploymentBlank.DieStampE(func(…) error { … })`, and the die of an object, such as a Deployment, has `m.DieFeed(deployment)`.
+`die.StampE` is also a method: every die has `DieStampE`, as in `dieappsv1.DeploymentBlank.DieStampE(func(…) error { … })`.
 
-A Deployment whose pod has two containers of the same name can't be fed: containers are a list keyed by name (lesson 6), and a key can't be there twice.
+A die is strict about types, and lenient about the rest: a field its type doesn't have is no error, and is kept (lesson 9).
 
-**Task 1.** `Load` returns a die of a Deployment, or the error when the die can't hold it.
+**Task 1.** `Load` returns a die of a Deployment's JSON, or the error when it isn't a Deployment's.
 
 ## Which error?
 
@@ -66,7 +66,7 @@ Both look through wrapping, such as `fmt.Errorf("saving: %w", err)`.
 
 ## Mistakes panic
 
-A write that can't be made is a mistake in the code, not in the data, as the die already checked its content: writing past the end of a list, say, or adding a second element with a key the list already has. Those panic, with a `*die.Error` that says what went wrong, as indexing past the end of a Go slice does. A test catches them the first time it runs.
+A write that can't be made is a mistake in the code, not in the data: writing past the end of a list, say, or adding a second element with a key the list already has. Those panic, with a `*die.Error` that says what went wrong, as indexing past the end of a Go slice does. A test catches them the first time it runs.
 
 Where the code can't know in advance, it checks first: a list's `Len()` before writing at an index (lesson 7), or an unstructured node's `Writable()` before writing to content of any shape (lesson 21).
 
@@ -74,9 +74,9 @@ Some other mistakes panic too, such as a die definition that doesn't match its t
 
 ## Put it together
 
-A tool imports Deployments from one cluster into a namespace of another. One Deployment the die can't hold shouldn't stop the rest: the tool imports what it can, and reports each it couldn't, by name. Its caller can still ask what went wrong, as `errors.Join` and `fmt.Errorf`'s `%w` wrap the errors, and `errors.As` looks through both.
+A tool imports Deployments from one cluster into a namespace of another. It has an export of each: its name, and its JSON. One that can't be loaded shouldn't stop the rest: the tool imports what it can, and reports each it couldn't, by name. Its caller can still ask what went wrong, as `errors.Join` and `fmt.Errorf`'s `%w` wrap the errors, and `errors.As` looks through both.
 
-**Task 4.** `Import` loads Deployments, each moved into a namespace, and returns those it loaded, in order. It skips each it can't load, and returns their errors joined, each as `<name>: <error>`, so `IsDieError` still reports true of it. Build it from your functions of the tasks above.
+**Task 4.** `Import` loads the exports, each moved into a namespace, and returns those it loaded, in order. It skips each it can't load, and returns their errors joined, each as `<name>: <error>`, so `IsDieError` still reports true of it. Build it from your functions of the tasks above.
 
 ## Check it
 

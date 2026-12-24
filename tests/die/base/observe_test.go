@@ -187,7 +187,7 @@ func TestObserversOfACopyOfAChild(t *testing.T) {
 	}
 	spec.MinReadySeconds().Set(1)
 
-	dietesting.NoError(t, die.Feed(spec, &appsv1.DeploymentSpec{Paused: false}))
+	die.Feed(spec, &appsv1.DeploymentSpec{Paused: false})
 	if paused != 2 {
 		t.Errorf("called %d times after a feed, want 2", paused)
 	}
