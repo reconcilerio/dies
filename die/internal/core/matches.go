@@ -18,8 +18,6 @@ package core
 
 import (
 	"reflect"
-	"slices"
-	"strings"
 )
 
 // Match is a location that a path through every element of a list map, or
@@ -165,8 +163,7 @@ func (h *Holder) each(p Path, every Step) ([]Step, []reflect.Value, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	keys := m.MapKeys()
-	slices.SortFunc(keys, func(a, b reflect.Value) int { return strings.Compare(a.String(), b.String()) })
+	keys := sortedKeys(m)
 	steps, values := make([]Step, len(keys)), make([]reflect.Value, len(keys))
 	for i, k := range keys {
 		steps[i], values[i] = MapKeyStep(k.String()), m.MapIndex(k)

@@ -18,6 +18,8 @@ package core
 
 import (
 	"reflect"
+	"slices"
+	"strings"
 )
 
 // diffInto records the changes from before to after, both of type t at p, as
@@ -122,24 +124,30 @@ func diffMap(ov *Onode, p Path, before, after reflect.Value) *Onode {
 	if after.IsNil() && !before.IsNil() {
 		return with(ov, p, SetOp(OpClear, reflect.Value{}))
 	}
-	for it := after.MapRange(); it.Next(); {
-		bv := reflect.Value{}
+	// in the order of the keys, so that the intent's order doesn't vary
+	for _, k := range sortedKeys(after) {
+		av, bv := after.MapIndex(k), reflect.Value{}
 		if !before.IsNil() {
-			bv = before.MapIndex(it.Key())
+			bv = before.MapIndex(k)
 		}
-		if bv.IsValid() && reflect.DeepEqual(bv.Interface(), it.Value().Interface()) {
+		if bv.IsValid() && reflect.DeepEqual(bv.Interface(), av.Interface()) {
 			continue
 		}
-		ov = with(ov, p.child(MapKeyStep(it.Key().String())), SetOp(OpSet, DeepCopy(it.Value())))
+		ov = with(ov, p.child(MapKeyStep(k.String())), SetOp(OpSet, DeepCopy(av)))
 	}
-	if !before.IsNil() {
-		for it := before.MapRange(); it.Next(); {
-			if after.IsNil() || !after.MapIndex(it.Key()).IsValid() {
-				ov = with(ov, p.child(MapKeyStep(it.Key().String())), SetOp(OpClear, reflect.Value{}))
-			}
+	for _, k := range sortedKeys(before) {
+		if !after.MapIndex(k).IsValid() {
+			ov = with(ov, p.child(MapKeyStep(k.String())), SetOp(OpClear, reflect.Value{}))
 		}
 	}
 	return ov
+}
+
+// sortedKeys returns the keys of a map of strings, in order.
+func sortedKeys(m reflect.Value) []reflect.Value {
+	keys := m.MapKeys()
+	slices.SortFunc(keys, func(a, b reflect.Value) int { return strings.Compare(a.String(), b.String()) })
+	return keys
 }
 
 func nilable(v reflect.Value) bool {
