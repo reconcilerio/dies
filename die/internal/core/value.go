@@ -56,11 +56,8 @@ type Holder struct {
 	// pending the paths written while they do
 	holding int
 	pending []Path
-	// leads are the keys that elements had before they were renamed, which the
-	// overlay doesn't know of, and renaming what they are once the write being
-	// made is: see leads.go
-	leads    []lead
-	renaming *[]lead
+	// home is the source list that an element was taken from through a jig
+	home Path
 	// lineage is the holder's identity, and its source's: see ID
 	lineage lineage
 }
@@ -94,7 +91,6 @@ func (h *Holder) ValueAt(p Path) (reflect.Value, error) {
 		}
 		return inlined(v, *last), nil
 	}
-	p = h.led(p)
 	if h.View != nil {
 		return h.View.valueAt(p)
 	}
@@ -112,7 +108,7 @@ func (h *Holder) ValueAt(p Path) (reflect.Value, error) {
 	n := h.Ov
 	for _, s := range p {
 		var err error
-		if src, err = n.down(readOp(src, n), s); err != nil {
+		if src, err = descend(readOp(src, n), s); err != nil {
 			return reflect.Value{}, err
 		}
 		n = n.kid(s)
@@ -157,7 +153,6 @@ func (h *Holder) Has(p Path) (bool, error) {
 		}
 		return false, nil
 	}
-	p = h.led(p)
 	if h.View != nil {
 		return h.View.has(p)
 	}
@@ -240,23 +235,23 @@ func (h *Holder) write(at, rel Path, fn func(*Onode) *Onode, union, held bool) (
 	if q, last := at.join(rel).flat(); last != nil {
 		panic(Errorf("die: %s is a struct inlined in %s: write its fields, as WriteInline does", last.inline, q))
 	}
-	at, rel = h.ledTo(at, rel)
+	at, rel = Flat(at), Flat(rel)
+	full := at.join(rel)
+	fn, err := h.keyed(full, fn)
+	if err != nil {
+		return nil, err
+	}
 	if h.View != nil {
 		n := fn(&Onode{})
-		full := at.join(rel)
 		if err := h.View.write(full, n); err != nil {
 			return h, err
 		}
-		if len(h.leads) > 0 || full.keyed() {
-			h.leads = h.leadsAfter(intentAt(full, n), full)
-		}
-		return h, h.Notify(full.unkeyed())
+		return h, h.Notify(full)
 	}
 	if !h.Mutable && len(at) > 0 {
 		// the types don't allow it: an immutable die's handles don't write
 		panic(ErrImmutableChild)
 	}
-	full := at.join(rel)
 	if k := full.indexed(); k >= 0 {
 		return h.writeElement(at, full, k, fn, union, held)
 	}
@@ -294,18 +289,13 @@ func (h *Holder) write(at, rel Path, fn func(*Onode) *Onode, union, held bool) (
 		}
 		return h.replace(at, written, ov)
 	}
-	// neither a value written whole, nor an element whose key a write
-	// changes, may repeat a key
+	// a value written whole may not repeat a key
 	if n := fn(&Onode{}); n.Op == OpSet && !held {
 		if err := h.checkWritten(full, n.Val); err != nil {
 			return nil, err
 		}
 	}
-	ov = with(ov, full, fn)
-	if err := h.CheckRekeyed(ov, full); err != nil {
-		return nil, err
-	}
-	return h.replace(at, written, ov)
+	return h.replace(at, written, with(ov, full, fn))
 }
 
 // list returns a private copy of the list at p, or an invalid value when
@@ -375,7 +365,7 @@ func (h *Holder) presence(p Path) *pnode {
 		}
 		return out
 	} else {
-		p = h.led(q)
+		p = q
 	}
 	if h.View != nil {
 		return h.View.presence(p)
@@ -409,7 +399,7 @@ func (h *Holder) at(p Path) (*Onode, *pnode) {
 	n, w := h.Ov, h.Wire
 	for _, s := range p {
 		w = n.wire(w)
-		n, w = n.kid(s), n.downWire(w, s)
+		n, w = n.kid(s), w.kid(s)
 	}
 	return n, w
 }
@@ -460,15 +450,6 @@ func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, unio
 	// a child of an immutable die is still refused
 	if len(at) > k {
 		at = lp
-	}
-	if len(h.leads) > 0 || Path(rest).keyed() {
-		leads := h.leadsAfter(intentAt(full, fn(&Onode{})), full)
-		if len(rest) == 0 && els.List.Len() != l.Len() {
-			// those after the one removed have other indexes
-			leads = slices.DeleteFunc(leads, func(l lead) bool { return l.list.hasPrefix(lp) })
-		}
-		h.renaming = &leads
-		defer func() { h.renaming = nil }()
 	}
 	return h.writeElems(at, lp[len(at):], els, false, held)
 }
@@ -551,17 +532,11 @@ func (h *Holder) WriteInline(at Path, o Op, v reflect.Value) (bool, error) {
 // replace replaces the overlay of a die at at, notifying observers of a
 // change at written.
 func (h *Holder) replace(at, written Path, ov *Onode) (*Holder, error) {
-	if len(h.observers) > 0 {
-		written = renamedAlong(written, h.Ov, ov)
-	}
 	if h.View != nil {
 		if err := h.View.replay(NodeAt(ov, at), at); err != nil {
 			return h, err
 		}
-		if len(h.leads) > 0 || at.keyed() {
-			h.leads = h.leadsAfter(ov, at)
-		}
-		return h, h.Notify(written.unkeyed())
+		return h, h.Notify(written)
 	}
 	if h.Mutable {
 		return h, h.Commit(h.Base, ov, h.Wire, written)
@@ -815,7 +790,7 @@ func (h *Holder) shapeError(full Path) error {
 			return nil
 		}
 		var err error
-		if src, err = n.down(src, s); err != nil {
+		if src, err = descend(src, s); err != nil {
 			return err
 		}
 		n = n.kid(s)
@@ -845,7 +820,7 @@ func checkIntent(src reflect.Value, n *Onode, at Path) error {
 		return nil
 	}
 	for _, id := range n.Order {
-		s := n.keyStep(id)
+		s := n.Steps[id]
 		p := ChildPath(at, s)
 		if src.Kind() != reflect.Struct && !stepsInto(src.Kind(), s.kind) {
 			if s.kind == stepKey && n.Kids[id].removes() {
@@ -854,10 +829,7 @@ func checkIntent(src reflect.Value, n *Onode, at Path) error {
 			}
 			return Errorf("die: the intent at %s doesn't fit the value: %s is of kind %s", p, at, unstructuredKind(src))
 		}
-		if err := checkRenamed(src, n, id, p); err != nil {
-			return err
-		}
-		v, err := n.down(src, s)
+		v, err := descend(src, s)
 		if err != nil {
 			return err
 		}
@@ -866,24 +838,6 @@ func checkIntent(src reflect.Value, n *Onode, at Path) error {
 		}
 	}
 	return nil
-}
-
-// checkRenamed returns an error if the element with an id was renamed to a key
-// that another element of the list now has.
-func checkRenamed(src reflect.Value, n *Onode, id string, p Path) error {
-	now := n.Kids[id].Key
-	if now == nil || src.Kind() != reflect.Slice || n.Kids[now.id()] != nil {
-		return nil
-	}
-	is, err := FindElem(src, *now)
-	if err != nil || is < 0 {
-		return err
-	}
-	was, err := FindElem(src, n.Steps[id])
-	if err != nil || was < 0 {
-		return err
-	}
-	return Errorf("die: the intent renames %s to %s, which the value has too", n.Steps[id], p)
 }
 
 // Writable returns the error a write at p would panic with for what is at
@@ -895,7 +849,10 @@ func (h *Holder) Writable(p Path) error {
 	if err := One(p); err != nil {
 		return err
 	}
-	full := h.Led(p)
+	full := Flat(p)
+	if err := h.unkeyedStep(full); err != nil {
+		return err
+	}
 	if err := h.shapeError(full); err != nil {
 		return err
 	}
@@ -988,9 +945,6 @@ func applyKids(dst reflect.Value, n *Onode) error {
 	}
 	if k := dst.Kind(); n.Present && (k == reflect.Map || k == reflect.Slice) && dst.IsNil() {
 		dst.Set(emptyValue(dst.Type()))
-	}
-	if n.Moved != nil && dst.Kind() == reflect.Slice {
-		return applyRenamed(dst, n)
 	}
 	for _, id := range n.Order {
 		k, s := n.Kids[id], n.Steps[id]
@@ -1115,7 +1069,7 @@ func findElems(list reflect.Value, s Step) (first, last, count int, err error) {
 		list = list.Elem()
 	}
 	first, last = -1, -1
-	if list.Kind() != reflect.Slice || s.fresh {
+	if list.Kind() != reflect.Slice {
 		return first, last, 0, nil
 	}
 	sd := elemDesc(list)

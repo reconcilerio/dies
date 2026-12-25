@@ -40,11 +40,11 @@ if err != nil {
 	return nil, err
 }
 cm = cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
-	m.Metadata().OwnerReferences().Set(ref)
+	m.Metadata().OwnerReferences().SetValue(ref)
 })
 ```
 
-A list map's `Set` writes an element by its key, here the reference's uid.
+A list map's `SetValue` writes an element by its key, here the reference's uid.
 
 **Task 1.** `Desired` returns the ConfigMap a gizmo should have: of its namespace and name, with data `diameter` and `tags` (comma separated), and the gizmo as its controller.
 

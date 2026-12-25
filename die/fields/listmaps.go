@@ -42,9 +42,10 @@ type ListMap[C, CD, K any] interface {
 	// Len returns the number of elements, one for each key.
 	Len() int
 	// At returns the element with key k. Reading a missing element returns
-	// zero values; the first write creates it with its key fields set. Setting
-	// a key field renames the element, which has the new key from then on; the
-	// old one still leads At to it, until another element has it.
+	// zero values; the first write creates it with its key fields set. A write
+	// through it can't change its key: a key's accessor only reads, and a write
+	// of the whole element with another key panics. A mutable list's Remove and
+	// Set change it.
 	At(k K) CD
 	// Has reports whether an element with key k exists.
 	Has(k K) bool
@@ -83,18 +84,37 @@ type ListMap[C, CD, K any] interface {
 // first was, of the last's value with the write; the elements of other keys
 // stay as they are. A write can't give a list more elements with a key than
 // it had, which panics.
-type ListMapMut[C, CDM, K any] interface {
-	ListMap[C, CDM, K]
-	// Remove removes the element with key k, or every one with it.
-	Remove(k K)
-	// Set sets the element with c's key to c: it is appended if the list
+//
+// Its elements, CEM, are the elements' dies, CDM, with keys that only read, as
+// an element is found by its key: see its DieMut, which returns the CDM. An
+// element that was removed is a CDM.
+type ListMapMut[C, CDM, CEM, K any] interface {
+	ListMap[C, CEM, K]
+	// Remove removes the element with key k, or every one with it, and returns
+	// it, or the last, as a die of its own, or nil if there was none. It has
+	// the intent and the unknown fields it had in the list, and what's written
+	// to it isn't written to the list until it's set. To change an element's
+	// key:
+	//
+	//	c := d.Spec().Containers().Remove("web")
+	//	c.Name().Set("app")
+	//	d.Spec().Containers().Set(c)
+	Remove(k K) CDM
+	// Set sets the element with src's key to a copy of src, a die of any root:
+	// it is appended if the list doesn't have one, and replaced if it does. An
+	// element that was removed is set with the intent it has, so setting it as
+	// it was leaves the die as it was. In a list without keys, or a plain
+	// object, that a jig shows as a list map, it goes last. Any other is set as
+	// SetValue sets a value, with its unknown fields.
+	Set(src base.LocatedAs[C])
+	// SetValue sets the element with c's key to c: it is appended if the list
 	// doesn't have one, and replaced if it does, as intent, as Replace
 	// replaces a list: what differs is written, field by field, so fields c
 	// doesn't have are cleared, and nothing is written if they're the same.
 	// The element is a copy of c, so later changes to c aren't seen here.
 	//
-	//	d.Spec().Containers().Set(corev1.Container{Name: "app", Image: "app:2"})
-	Set(c C)
+	//	d.Spec().Containers().SetValue(corev1.Container{Name: "app", Image: "app:2"})
+	SetValue(c C)
 	// Clear removes the list: null in patches.
 	Clear()
 	// Empty sets the list to present and empty: [] in patches.
@@ -190,15 +210,27 @@ func HasKey(l *ListMapBase, key ...any) bool {
 	return core.Must(core.FindElem(list, l.step(key))) >= 0
 }
 
-// RemoveKey removes the element of a list map with a key.
-func RemoveKey(l *ListMapMutBase, key ...any) {
-	l.write(base.Path{core.ExactStep(l.step(key))}, core.OpClear, false)
+// TakeByKey removes the element of a list map with a key, and makes to, a new
+// die, a root of its own of the element removed. It reports whether there was
+// one.
+func TakeByKey(l *ListMapMutBase, to any, key ...any) bool {
+	h := core.Must(l.h.Take(l.at, base.Path{l.step(key)}))
+	if h == nil {
+		return false
+	}
+	core.SetState(to, h, nil)
+	return true
+}
+
+// PutElem sets the element of a list map with src's key to a copy of src.
+func PutElem(l *ListMapMutBase, src base.Located) {
+	core.Check(l.h.Put(l.at, l.f.fd.Keys, src))
 }
 
 // SetByKey sets the element of a list map with the key of what c points to.
 func SetByKey(l *ListMapMutBase, c any) {
 	v := core.DeepCopy(reflect.ValueOf(c).Elem())
-	core.Check(core.ReplaceValueAt(l.h, l.at, base.Path{core.ExactStep(core.KeyStepOf(l.elem(), l.f.fd.Keys, v))}, true, v))
+	core.Check(core.ReplaceValueAt(l.h, l.at, base.Path{core.KeyStepOf(l.elem(), l.f.fd.Keys, v)}, true, v))
 }
 
 // ReplaceListMap replaces a list map with a copy of src's.

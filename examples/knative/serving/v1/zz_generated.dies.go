@@ -6267,9 +6267,9 @@ func (l *TopologySpreadConstraintListMapMut) Get() []diecorev1.TopologySpreadCon
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *TopologySpreadConstraintListMapMut) At(k TopologySpreadConstraintKey) *diecorev1.TopologySpreadConstraintDieMut {
-	d := new(diecorev1.TopologySpreadConstraintDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k.TopologyKey, k.WhenUnsatisfiable)
+func (l *TopologySpreadConstraintListMapMut) At(k TopologySpreadConstraintKey) *TopologySpreadConstraintElemMut {
+	d := new(TopologySpreadConstraintElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.topologySpreadConstraintElemDie, k.TopologyKey, k.WhenUnsatisfiable)
 	return d
 }
 
@@ -6279,7 +6279,7 @@ func (l *TopologySpreadConstraintListMapMut) Has(k TopologySpreadConstraintKey) 
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *TopologySpreadConstraintListMapMut) Lookup(k TopologySpreadConstraintKey) (*diecorev1.TopologySpreadConstraintDieMut, bool) {
+func (l *TopologySpreadConstraintListMapMut) Lookup(k TopologySpreadConstraintKey) (*TopologySpreadConstraintElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -6294,8 +6294,8 @@ func (l *TopologySpreadConstraintListMapMut) Keys() []TopologySpreadConstraintKe
 }
 
 // All yields each element's key and die, in list order.
-func (l *TopologySpreadConstraintListMapMut) All() iter.Seq2[TopologySpreadConstraintKey, *diecorev1.TopologySpreadConstraintDieMut] {
-	return func(yield func(TopologySpreadConstraintKey, *diecorev1.TopologySpreadConstraintDieMut) bool) {
+func (l *TopologySpreadConstraintListMapMut) All() iter.Seq2[TopologySpreadConstraintKey, *TopologySpreadConstraintElemMut] {
+	return func(yield func(TopologySpreadConstraintKey, *TopologySpreadConstraintElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -6306,45 +6306,43 @@ func (l *TopologySpreadConstraintListMapMut) All() iter.Seq2[TopologySpreadConst
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *TopologySpreadConstraintListMapMut) AtEach() *diecorev1.TopologySpreadConstraintDieMut {
-	d := new(diecorev1.TopologySpreadConstraintDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *TopologySpreadConstraintListMapMut) AtEach() *TopologySpreadConstraintElemMut {
+	d := new(TopologySpreadConstraintElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.topologySpreadConstraintElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *TopologySpreadConstraintListMapMut) Map[R any](fn func(t *diecorev1.TopologySpreadConstraintDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ TopologySpreadConstraintKey, e *diecorev1.TopologySpreadConstraintDieMut) R { return fn(e) })
+func (l *TopologySpreadConstraintListMapMut) Map[R any](fn func(t *TopologySpreadConstraintElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ TopologySpreadConstraintKey, e *TopologySpreadConstraintElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *TopologySpreadConstraintListMapMut) Reduce[A any](initial A, fn func(acc A, t *diecorev1.TopologySpreadConstraintDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ TopologySpreadConstraintKey, e *diecorev1.TopologySpreadConstraintDieMut) A {
-		return fn(a, e)
-	})
+func (l *TopologySpreadConstraintListMapMut) Reduce[A any](initial A, fn func(acc A, t *TopologySpreadConstraintElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ TopologySpreadConstraintKey, e *TopologySpreadConstraintElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *TopologySpreadConstraintListMapMut) Filter[T struct{}](fn die.ElemPredicate[*diecorev1.TopologySpreadConstraintDieMut, T]) iter.Seq2[TopologySpreadConstraintKey, *diecorev1.TopologySpreadConstraintDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ TopologySpreadConstraintKey, e *diecorev1.TopologySpreadConstraintDieMut) bool { return fn(e) })
+func (l *TopologySpreadConstraintListMapMut) Filter[T struct{}](fn die.ElemPredicate[*TopologySpreadConstraintElemMut, T]) iter.Seq2[TopologySpreadConstraintKey, *TopologySpreadConstraintElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ TopologySpreadConstraintKey, e *TopologySpreadConstraintElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *TopologySpreadConstraintListMapMut) Find[T struct{}](fn die.ElemPredicate[*diecorev1.TopologySpreadConstraintDieMut, T]) (*diecorev1.TopologySpreadConstraintDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ TopologySpreadConstraintKey, e *diecorev1.TopologySpreadConstraintDieMut) bool { return fn(e) })
+func (l *TopologySpreadConstraintListMapMut) Find[T struct{}](fn die.ElemPredicate[*TopologySpreadConstraintElemMut, T]) (*TopologySpreadConstraintElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ TopologySpreadConstraintKey, e *TopologySpreadConstraintElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *TopologySpreadConstraintListMapMut) Any[T struct{}](fn die.ElemPredicate[*diecorev1.TopologySpreadConstraintDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ TopologySpreadConstraintKey, e *diecorev1.TopologySpreadConstraintDieMut) bool { return fn(e) })
+func (l *TopologySpreadConstraintListMapMut) Any[T struct{}](fn die.ElemPredicate[*TopologySpreadConstraintElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ TopologySpreadConstraintKey, e *TopologySpreadConstraintElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *TopologySpreadConstraintListMapMut) Every[T struct{}](fn die.ElemPredicate[*diecorev1.TopologySpreadConstraintDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ TopologySpreadConstraintKey, e *diecorev1.TopologySpreadConstraintDieMut) bool { return fn(e) })
+func (l *TopologySpreadConstraintListMapMut) Every[T struct{}](fn die.ElemPredicate[*TopologySpreadConstraintElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ TopologySpreadConstraintKey, e *TopologySpreadConstraintElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -6358,13 +6356,23 @@ func (l *TopologySpreadConstraintListMapMut) DieObserve[T struct{}](fn die.Obser
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *TopologySpreadConstraintListMapMut) Remove(k TopologySpreadConstraintKey) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k.TopologyKey, k.WhenUnsatisfiable)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *TopologySpreadConstraintListMapMut) Remove(k TopologySpreadConstraintKey) *diecorev1.TopologySpreadConstraintDieMut {
+	d := new(diecorev1.TopologySpreadConstraintDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k.TopologyKey, k.WhenUnsatisfiable) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *TopologySpreadConstraintListMapMut) Set(c diecorev1.TopologySpreadConstraint) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *TopologySpreadConstraintListMapMut) Set(d die.LocatedAs[diecorev1.TopologySpreadConstraint]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *TopologySpreadConstraintListMapMut) SetValue(c diecorev1.TopologySpreadConstraint) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -6372,6 +6380,68 @@ func (l *TopologySpreadConstraintListMapMut) Set(c diecorev1.TopologySpreadConst
 // absent, as intent.
 func (l *TopologySpreadConstraintListMapMut) Replace(src die.LocatedAs[[]diecorev1.TopologySpreadConstraint]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// topologySpreadConstraintElemDie is [diecorev1.TopologySpreadConstraintDieMut], embedded by an unexported name.
+type topologySpreadConstraintElemDie = diecorev1.TopologySpreadConstraintDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TopologySpreadConstraintElemMut is the die of an element of a mutable die's list map:
+// a [diecorev1.TopologySpreadConstraintDieMut] whose keys, topologyKey, whenUnsatisfiable, only read, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type TopologySpreadConstraintElemMut struct {
+	topologySpreadConstraintElemDie
+}
+
+// DieMut returns the element as a [diecorev1.TopologySpreadConstraintDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *TopologySpreadConstraintElemMut) DieMut() *diecorev1.TopologySpreadConstraintDieMut {
+	return &d.topologySpreadConstraintElemDie
+}
+
+// TopologyKey is a key that the element is found by, so it only reads.
+func (d *TopologySpreadConstraintElemMut) TopologyKey() *die.StringValue {
+	return d.topologySpreadConstraintElemDie.TopologyKey().DieReadOnly()
+}
+
+// WhenUnsatisfiable is a key that the element is found by, so it only reads.
+func (d *TopologySpreadConstraintElemMut) WhenUnsatisfiable() *diecorev1.UnsatisfiableConstraintActionValue {
+	return d.topologySpreadConstraintElemDie.WhenUnsatisfiable().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *TopologySpreadConstraintElemMut) Equal(o *TopologySpreadConstraintElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *TopologySpreadConstraintElemMut) DieStamp(fn func(m *TopologySpreadConstraintElemMut)) *TopologySpreadConstraintElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *TopologySpreadConstraintElemMut) DieStampE[T struct{}](fn die.StampFunc[*TopologySpreadConstraintElemMut, T]) (*TopologySpreadConstraintElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *TopologySpreadConstraintElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*TopologySpreadConstraintElemMut, T]) (*TopologySpreadConstraintElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *TopologySpreadConstraintElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*TopologySpreadConstraintElemMut, *diecorev1.TopologySpreadConstraintDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

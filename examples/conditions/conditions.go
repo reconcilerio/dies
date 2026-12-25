@@ -124,14 +124,14 @@ func (s ConditionSet) Observe(conditions *Conditions, c ConditionsChange) {
 
 // ConditionObserver is an observer of each of a die's conditions, as
 // DieObserve of their AtEach registers it.
-type ConditionObserver = func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie])
+type ConditionObserver = func(condition *diemetav1.ConditionElemMut, c die.Change[*diemetav1.ConditionDie])
 
 // LastTransitionTime returns an observer of each of a die's conditions that
 // sets a condition's lastTransitionTime to now when it is added, or its
 // status, reason or message changes, unless the change set its
 // lastTransitionTime too.
 func LastTransitionTime(now func() metav1.Time) ConditionObserver {
-	return func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) {
+	return func(condition *diemetav1.ConditionElemMut, c die.Change[*diemetav1.ConditionDie]) {
 		before, after := c.Before, c.After
 		was, is := before.LastTransitionTime().Get(), after.LastTransitionTime().Get()
 		switch {

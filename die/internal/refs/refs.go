@@ -347,6 +347,10 @@ func (r Ref) Stamp(fn func(p any)) error {
 
 // record records the change from before to after as intent.
 func (r Ref) record(before, after reflect.Value) error {
+	after, err := r.H.WithKeys(r.At, after)
+	if err != nil {
+		return err
+	}
 	if err := core.CheckRepeats(r.H.Base.Type(), core.Flat(r.At), before, after); err != nil {
 		return err
 	}
@@ -359,7 +363,7 @@ func (r Ref) record(before, after reflect.Value) error {
 		return err
 	}
 	// of an inlined struct, its fields are those of what inlines it
-	at := r.H.Led(r.At)
+	at := core.Flat(r.At)
 	w := r.H.Wire
 	if r.H.View != nil {
 		w = r.H.Presence(nil)
@@ -367,11 +371,6 @@ func (r Ref) record(before, after reflect.Value) error {
 	ov, err := core.DiffInto(r.H.Ov, w, nil, at, r.T, before, after, core.Assigned)
 	if err != nil {
 		return err
-	}
-	if r.H.View == nil {
-		if err := r.H.CheckRekeyed(ov, at); err != nil {
-			return err
-		}
 	}
 	_, err = r.H.Replace(at, ov)
 	return err
@@ -417,7 +416,7 @@ func (r Ref) Rebase(v reflect.Value) error {
 	if err := (&core.Holder{Base: v, Ov: r.H.Ov}).CheckIntent(); err != nil {
 		return err
 	}
-	ov := core.Settled(r.H.Ov)
+	ov := r.H.Ov
 	if v.IsZero() {
 		// nothing is left of what it was
 		return r.H.Commit(v, ov, nil, nil)
@@ -442,12 +441,6 @@ func Keep(h *core.Holder, at []core.Located, only bool) (*core.Holder, error) {
 		return nil, err
 	}
 	out := &core.Holder{Base: base, Ov: kept, Wire: core.CommitWire(h.Wire, fold), Mutable: h.Mutable, Schema: h.Schema}
-	if h.Ov.Renames() {
-		// one element's rename may be what makes room for another with its key
-		if err := core.CheckRepeats(h.Base.Type(), nil, h.Base, base); err != nil {
-			return nil, core.Errorf("%w once part of the intent is kept: keep an element's rename with that of what has the key it had, or has now", err)
-		}
-	}
 	out.ObserversOf(h, nil)
 	return out, nil
 }

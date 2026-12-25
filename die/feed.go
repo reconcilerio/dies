@@ -100,7 +100,7 @@ func FeedYAMLFile[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](d D, n
 		var zero D
 		return zero, err
 	}
-	return Immutable[T, D](m), nil
+	return Immutable[D](m), nil
 }
 
 // MustFeedYAMLFile is [FeedYAMLFile], panicking rather than returning an

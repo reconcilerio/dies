@@ -56,7 +56,7 @@ func applied(t testing.TB) *dieappsv1.DeploymentDie {
 		d.Spec().MinReadySeconds().Clear()
 		d.Spec().Selector().MatchLabels().Set("app", "web")
 		d.Spec().Template().Spec().Tolerations().Empty()
-		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) {
+		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerElemMut) {
 			c.Image().Set("app:1")
 			c.Args().SetValue([]string{"--verbose"}...)
 			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")

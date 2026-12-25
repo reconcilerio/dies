@@ -1410,9 +1410,9 @@ func (l *APIServiceConditionListMapMut) Get() []APIServiceCondition {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *APIServiceConditionListMapMut) At(k APIServiceConditionType) *APIServiceConditionDieMut {
-	d := new(APIServiceConditionDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *APIServiceConditionListMapMut) At(k APIServiceConditionType) *APIServiceConditionElemMut {
+	d := new(APIServiceConditionElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.aPIServiceConditionElemDie, k)
 	return d
 }
 
@@ -1422,7 +1422,7 @@ func (l *APIServiceConditionListMapMut) Has(k APIServiceConditionType) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *APIServiceConditionListMapMut) Lookup(k APIServiceConditionType) (*APIServiceConditionDieMut, bool) {
+func (l *APIServiceConditionListMapMut) Lookup(k APIServiceConditionType) (*APIServiceConditionElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -1437,8 +1437,8 @@ func (l *APIServiceConditionListMapMut) Keys() []APIServiceConditionType {
 }
 
 // All yields each element's key and die, in list order.
-func (l *APIServiceConditionListMapMut) All() iter.Seq2[APIServiceConditionType, *APIServiceConditionDieMut] {
-	return func(yield func(APIServiceConditionType, *APIServiceConditionDieMut) bool) {
+func (l *APIServiceConditionListMapMut) All() iter.Seq2[APIServiceConditionType, *APIServiceConditionElemMut] {
+	return func(yield func(APIServiceConditionType, *APIServiceConditionElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -1449,43 +1449,43 @@ func (l *APIServiceConditionListMapMut) All() iter.Seq2[APIServiceConditionType,
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *APIServiceConditionListMapMut) AtEach() *APIServiceConditionDieMut {
-	d := new(APIServiceConditionDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *APIServiceConditionListMapMut) AtEach() *APIServiceConditionElemMut {
+	d := new(APIServiceConditionElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.aPIServiceConditionElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *APIServiceConditionListMapMut) Map[R any](fn func(a *APIServiceConditionDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) R { return fn(e) })
+func (l *APIServiceConditionListMapMut) Map[R any](fn func(a *APIServiceConditionElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *APIServiceConditionListMapMut) Reduce[A any](initial A, fn func(acc A, a *APIServiceConditionDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ APIServiceConditionType, e *APIServiceConditionDieMut) A { return fn(a, e) })
+func (l *APIServiceConditionListMapMut) Reduce[A any](initial A, fn func(acc A, a *APIServiceConditionElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ APIServiceConditionType, e *APIServiceConditionElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *APIServiceConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*APIServiceConditionDieMut, T]) iter.Seq2[APIServiceConditionType, *APIServiceConditionDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) bool { return fn(e) })
+func (l *APIServiceConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*APIServiceConditionElemMut, T]) iter.Seq2[APIServiceConditionType, *APIServiceConditionElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *APIServiceConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*APIServiceConditionDieMut, T]) (*APIServiceConditionDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) bool { return fn(e) })
+func (l *APIServiceConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*APIServiceConditionElemMut, T]) (*APIServiceConditionElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *APIServiceConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*APIServiceConditionDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) bool { return fn(e) })
+func (l *APIServiceConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*APIServiceConditionElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *APIServiceConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*APIServiceConditionDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) bool { return fn(e) })
+func (l *APIServiceConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*APIServiceConditionElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -1499,13 +1499,23 @@ func (l *APIServiceConditionListMapMut) DieObserve[T struct{}](fn die.ObserveFun
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *APIServiceConditionListMapMut) Remove(k APIServiceConditionType) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *APIServiceConditionListMapMut) Remove(k APIServiceConditionType) *APIServiceConditionDieMut {
+	d := new(APIServiceConditionDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *APIServiceConditionListMapMut) Set(c APIServiceCondition) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *APIServiceConditionListMapMut) Set(d die.LocatedAs[APIServiceCondition]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *APIServiceConditionListMapMut) SetValue(c APIServiceCondition) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -1513,6 +1523,61 @@ func (l *APIServiceConditionListMapMut) Set(c APIServiceCondition) {
 // absent, as intent.
 func (l *APIServiceConditionListMapMut) Replace(src die.LocatedAs[[]APIServiceCondition]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// aPIServiceConditionElemDie is [APIServiceConditionDieMut], embedded by an unexported name.
+type aPIServiceConditionElemDie = APIServiceConditionDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// APIServiceConditionElemMut is the die of an element of a mutable die's list map:
+// a [APIServiceConditionDieMut] whose key, type, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type APIServiceConditionElemMut struct{ aPIServiceConditionElemDie }
+
+// DieMut returns the element as a [APIServiceConditionDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *APIServiceConditionElemMut) DieMut() *APIServiceConditionDieMut {
+	return &d.aPIServiceConditionElemDie
+}
+
+// Type is a key that the element is found by, so it only reads.
+func (d *APIServiceConditionElemMut) Type() *APIServiceConditionTypeValue {
+	return d.aPIServiceConditionElemDie.Type().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *APIServiceConditionElemMut) Equal(o *APIServiceConditionElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *APIServiceConditionElemMut) DieStamp(fn func(m *APIServiceConditionElemMut)) *APIServiceConditionElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *APIServiceConditionElemMut) DieStampE[T struct{}](fn die.StampFunc[*APIServiceConditionElemMut, T]) (*APIServiceConditionElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *APIServiceConditionElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*APIServiceConditionElemMut, T]) (*APIServiceConditionElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *APIServiceConditionElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*APIServiceConditionElemMut, *APIServiceConditionDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

@@ -2045,9 +2045,9 @@ func (l *WidgetPortListMapMut) Get() []WidgetPort {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *WidgetPortListMapMut) At(k string) *WidgetPortDieMut {
-	d := new(WidgetPortDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *WidgetPortListMapMut) At(k string) *WidgetPortElemMut {
+	d := new(WidgetPortElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.widgetPortElemDie, k)
 	return d
 }
 
@@ -2057,7 +2057,7 @@ func (l *WidgetPortListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *WidgetPortListMapMut) Lookup(k string) (*WidgetPortDieMut, bool) { return l.At(k), l.Has(k) }
+func (l *WidgetPortListMapMut) Lookup(k string) (*WidgetPortElemMut, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
 func (l *WidgetPortListMapMut) Keys() []string {
@@ -2070,8 +2070,8 @@ func (l *WidgetPortListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *WidgetPortListMapMut) All() iter.Seq2[string, *WidgetPortDieMut] {
-	return func(yield func(string, *WidgetPortDieMut) bool) {
+func (l *WidgetPortListMapMut) All() iter.Seq2[string, *WidgetPortElemMut] {
+	return func(yield func(string, *WidgetPortElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -2082,43 +2082,43 @@ func (l *WidgetPortListMapMut) All() iter.Seq2[string, *WidgetPortDieMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *WidgetPortListMapMut) AtEach() *WidgetPortDieMut {
-	d := new(WidgetPortDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *WidgetPortListMapMut) AtEach() *WidgetPortElemMut {
+	d := new(WidgetPortElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.widgetPortElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *WidgetPortListMapMut) Map[R any](fn func(w *WidgetPortDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *WidgetPortDieMut) R { return fn(e) })
+func (l *WidgetPortListMapMut) Map[R any](fn func(w *WidgetPortElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *WidgetPortElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *WidgetPortListMapMut) Reduce[A any](initial A, fn func(acc A, w *WidgetPortDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *WidgetPortDieMut) A { return fn(a, e) })
+func (l *WidgetPortListMapMut) Reduce[A any](initial A, fn func(acc A, w *WidgetPortElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *WidgetPortElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *WidgetPortListMapMut) Filter[T struct{}](fn die.ElemPredicate[*WidgetPortDieMut, T]) iter.Seq2[string, *WidgetPortDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *WidgetPortDieMut) bool { return fn(e) })
+func (l *WidgetPortListMapMut) Filter[T struct{}](fn die.ElemPredicate[*WidgetPortElemMut, T]) iter.Seq2[string, *WidgetPortElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *WidgetPortElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *WidgetPortListMapMut) Find[T struct{}](fn die.ElemPredicate[*WidgetPortDieMut, T]) (*WidgetPortDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *WidgetPortDieMut) bool { return fn(e) })
+func (l *WidgetPortListMapMut) Find[T struct{}](fn die.ElemPredicate[*WidgetPortElemMut, T]) (*WidgetPortElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *WidgetPortElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *WidgetPortListMapMut) Any[T struct{}](fn die.ElemPredicate[*WidgetPortDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *WidgetPortDieMut) bool { return fn(e) })
+func (l *WidgetPortListMapMut) Any[T struct{}](fn die.ElemPredicate[*WidgetPortElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *WidgetPortElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *WidgetPortListMapMut) Every[T struct{}](fn die.ElemPredicate[*WidgetPortDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *WidgetPortDieMut) bool { return fn(e) })
+func (l *WidgetPortListMapMut) Every[T struct{}](fn die.ElemPredicate[*WidgetPortElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *WidgetPortElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -2132,13 +2132,23 @@ func (l *WidgetPortListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*Widget
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *WidgetPortListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *WidgetPortListMapMut) Remove(k string) *WidgetPortDieMut {
+	d := new(WidgetPortDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *WidgetPortListMapMut) Set(c WidgetPort) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *WidgetPortListMapMut) Set(d die.LocatedAs[WidgetPort]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *WidgetPortListMapMut) SetValue(c WidgetPort) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -2146,6 +2156,55 @@ func (l *WidgetPortListMapMut) Set(c WidgetPort) {
 // absent, as intent.
 func (l *WidgetPortListMapMut) Replace(src die.LocatedAs[[]WidgetPort]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// widgetPortElemDie is [WidgetPortDieMut], embedded by an unexported name.
+type widgetPortElemDie = WidgetPortDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// WidgetPortElemMut is the die of an element of a mutable die's list map:
+// a [WidgetPortDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type WidgetPortElemMut struct{ widgetPortElemDie }
+
+// DieMut returns the element as a [WidgetPortDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *WidgetPortElemMut) DieMut() *WidgetPortDieMut { return &d.widgetPortElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *WidgetPortElemMut) Name() *die.StringValue { return d.widgetPortElemDie.Name().DieReadOnly() }
+
+// Equal reports whether two elements have the same value and intent.
+func (d *WidgetPortElemMut) Equal(o *WidgetPortElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *WidgetPortElemMut) DieStamp(fn func(m *WidgetPortElemMut)) *WidgetPortElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *WidgetPortElemMut) DieStampE[T struct{}](fn die.StampFunc[*WidgetPortElemMut, T]) (*WidgetPortElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *WidgetPortElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WidgetPortElemMut, T]) (*WidgetPortElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *WidgetPortElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*WidgetPortElemMut, *WidgetPortDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

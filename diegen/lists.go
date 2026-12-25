@@ -23,6 +23,8 @@ import (
 	"maps"
 	"slices"
 	"strings"
+
+	"golang.org/x/tools/go/packages"
 )
 
 // listType is a handle type the package declares for its list fields: a list
@@ -37,41 +39,24 @@ type listType struct {
 // mutable handle's is the name with Mut. A type that no package has yet is
 // declared by this one.
 func (pg *pkgGen) listType(elem types.Type, keys []string) string {
-	suffix := "Items"
 	if len(keys) > 0 {
-		if name, ok := pg.listMapAlias(elem, keys); ok {
-			if !strings.Contains(name, ".") {
-				pg.lists[name] = &listType{elem: elem, keys: keys}
-			}
-			return name
-		}
-		suffix = "ListMap"
-	} else if b, ok := types.Unalias(elem).(*types.Basic); ok && b.Kind() == types.String {
+		return pg.listMapType(elem, keys)
+	}
+	if b, ok := types.Unalias(elem).(*types.Basic); ok && b.Kind() == types.String {
 		return pg.f.use(diePackage) + ".StringItems"
 	}
-	name := elemName(elem)
-	candidates := []string{name + suffix}
-	if len(keys) > 0 {
-		by := name + suffix + "By"
-		for _, k := range keys {
-			by += strings.ToUpper(k[:1]) + k[1:]
-		}
-		if a, ok := pg.aliases[name]; ok && a.ambiguous {
-			candidates = nil
-		}
-		candidates = append(candidates, by)
-	}
+	name := elemName(elem) + "Items"
+	candidates := []string{name}
 	if n, ok := types.Unalias(elem).(*types.Named); ok && n.Obj().Pkg() != nil {
-		p := n.Obj().Pkg().Name()
-		candidates = append(candidates, strings.ToUpper(p[:1])+p[1:]+name+suffix)
+		candidates = append(candidates, upperFirst(n.Obj().Pkg().Name())+name)
 	}
 	return pg.handleName("a list of "+types.TypeString(elem, nil), candidates, func(c string) bool {
 		l, ok := pg.lists[c]
 		if !ok {
-			pg.lists[c] = &listType{elem: elem, keys: keys}
+			pg.lists[c] = &listType{elem: elem}
 			return true
 		}
-		return types.Identical(l.elem, elem) && slices.Equal(l.keys, keys)
+		return types.Identical(l.elem, elem) && len(l.keys) == 0
 	})
 }
 
@@ -80,12 +65,42 @@ func (pg *pkgGen) listType(elem types.Type, keys []string) string {
 // already. It is an error if there is none.
 func (pg *pkgGen) handleName(of string, candidates []string, take func(name string) bool) string {
 	for _, c := range candidates {
-		if !declared(pg.p, c) && !declared(pg.p, c+"Mut") && take(c) {
+		if !declaredHandle(pg.p, c) && take(c) {
 			return c
 		}
 	}
 	pg.err = errors.Join(pg.err, fmt.Errorf("%s: %s needs a handle type, and the package already declares each name it could have, or that name with Mut: %s; rename one", pg.p.PkgPath, of, strings.Join(candidates, ", ")))
 	return candidates[0]
+}
+
+// elemType returns the name of the type of a mutable list map's elements, given
+// the immutable list map's: ContainerElemMut, of ContainerListMap.
+func elemType(listMap string) string {
+	i := strings.LastIndex(listMap, "ListMap")
+	return listMap[:i] + "Elem" + listMap[i+len("ListMap"):] + "Mut"
+}
+
+// keyType returns the name of the key struct of a list map of several keys, given
+// the immutable list map's: ContainerPortKey, of ContainerPortListMap, or
+// PortNameProtocolKey, of PortListMapByNameProtocol.
+func keyType(listMap string) string {
+	i := strings.LastIndex(listMap, "ListMap")
+	return listMap[:i] + strings.TrimPrefix(listMap[i+len("ListMap"):], "By") + "Key"
+}
+
+// elemDie returns the name of the field of such a type that is its die.
+func elemDie(elem string) string {
+	return strings.ToLower(elem[:1]) + strings.TrimSuffix(elem[1:], "Mut") + "Die"
+}
+
+// declaredElem reports whether a package declares by hand a name that the
+// elements of a list map need, if the handle type is a list map.
+func declaredElem(p *packages.Package, handle string) bool {
+	if !strings.Contains(handle, "ListMap") {
+		return false
+	}
+	e := elemType(handle)
+	return declared(p, e) || declared(p, elemDie(e))
 }
 
 func upperFirst(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
@@ -213,8 +228,15 @@ func (pg *pkgGen) emitListType(name string, l *listType) {
 
 func (pg *pkgGen) emitListMapType(name string, l *listType) {
 	f, iter := pg.f, pg.f.use("iter")
-	k, vals, keyOf := pg.listMapKey(l.elem, l.keys)
+	k, vals, keyOf := pg.listMapKey(name, l.elem, l.keys)
 	e, d, m := pg.typeExpr(l.elem), pg.dieExpr(l.elem), pg.dieMutExpr(l.elem)
+	elem := elemType(name)
+	dieOf := func(handle string) string {
+		if handle[1:] == elem {
+			return "&d." + elemDie(elem)
+		}
+		return "d"
+	}
 	each := func(on, handle string) {
 		read := readBase("l", "ListMapBase", "ListMapMutBase", strings.HasSuffix(handle, "Mut"))
 		f.p("")
@@ -227,7 +249,7 @@ func (pg *pkgGen) emitListMapType(name string, l *listType) {
 		f.p("// At returns the element with key k, which its die's first write creates.")
 		f.p("func (l *%s) At(k %s) %s {", on, k, handle)
 		f.p("	d := new(%s)", handle[1:])
-		f.p("	die.ElemByKey(%s, d, %s)", read, vals)
+		f.p("	die.ElemByKey(%s, %s, %s)", read, dieOf(handle), vals)
 		f.p("	return d")
 		f.p("}")
 		f.p("")
@@ -262,7 +284,7 @@ func (pg *pkgGen) emitListMapType(name string, l *listType) {
 		f.p("// see [%s.ListMap].", f.use(diePackage))
 		f.p("func (l *%s) AtEach() %s {", on, handle)
 		f.p("	d := new(%s)", handle[1:])
-		f.p("	die.EachElem(%s, d)", read)
+		f.p("	die.EachElem(%s, %s)", read, dieOf(handle))
 		f.p("	return d")
 		f.p("}")
 		pg.emitFuncs("l", on, k, handle, true)
@@ -279,7 +301,7 @@ func (pg *pkgGen) emitListMapType(name string, l *listType) {
 	f.p("// %s is the list map of a mutable die's %s elements, keyed", mut, e)
 	f.p("// by %s: see [%s.ListMapMut].", keys, f.use(diePackage))
 	f.p("type %s die.ListMapMutBase", mut)
-	each(mut, m)
+	each(mut, "*"+elem)
 	f.p("")
 	f.p("// DieReadOnly returns the immutable list map that shares this one's state.")
 	f.p("func (l *%s) DieReadOnly() *%s { return (*%s)(%s) }", mut, name, name, readBase("l", "ListMapBase", "ListMapMutBase", true))
@@ -288,14 +310,84 @@ func (pg *pkgGen) emitListMapType(name string, l *listType) {
 	f.p("// called with it and the change.")
 	f.p("func (l *%s) DieObserve[T struct{}](fn die.ObserveFunc[*%s, *%s, T]) { die.ObserveLocation(l, fn) }", mut, mut, name)
 	f.p("")
-	f.p("// Remove removes the element with key k.")
-	f.p("func (l *%s) Remove(k %s) { die.RemoveKey((*die.ListMapMutBase)(l), %s) }", mut, k, vals)
+	f.p("// Remove removes the element with key k, and returns it, a die of its own")
+	f.p("// whose key can be written, or nil if there was none.")
+	f.p("func (l *%s) Remove(k %s) %s {", mut, k, m)
+	f.p("	d := new(%s)", m[1:])
+	f.p("	if !die.TakeByKey((*die.ListMapMutBase)(l), d, %s) {", vals)
+	f.p("		return nil")
+	f.p("	}")
+	f.p("	return d")
+	f.p("}")
 	f.p("")
-	f.p("// Set sets the element with c's key to a copy of c, as intent.")
-	f.p("func (l *%s) Set(c %s) { die.SetByKey((*die.ListMapMutBase)(l), &c) }", mut, e)
+	f.p("// Set sets the element with d's key to a copy of d, of any root, as intent.")
+	f.p("func (l *%s) Set(d die.LocatedAs[%s]) { die.PutElem((*die.ListMapMutBase)(l), d) }", mut, e)
+	f.p("")
+	f.p("// SetValue sets the element with c's key to a copy of c, as intent.")
+	f.p("func (l *%s) SetValue(c %s) { die.SetByKey((*die.ListMapMutBase)(l), &c) }", mut, e)
 	f.p("")
 	f.p("// Replace replaces the list with a copy of src's, or removes it when src is")
 	f.p("// absent, as intent.")
 	f.p("func (l *%s) Replace(src die.LocatedAs[[]%s]) { die.ReplaceListMap((*die.ListMapMutBase)(l), src) }", mut, e)
+	f.p("")
+	pg.emitElemType(elem, l, d, m)
+}
+
+// emitElemType writes the type of the elements of a mutable list map: the die
+// of the element, m, with d its immutable die, whose keys only read, as a write
+// through a die can't change the key that finds it.
+func (pg *pkgGen) emitElemType(elem string, l *listType, d, m string) {
+	f, field := pg.f, elemDie(elem)
+	keys := "key, " + l.keys[0] + ", only reads"
+	if len(l.keys) > 1 {
+		keys = "keys, " + strings.Join(l.keys, ", ") + ", only read"
+	}
+	f.p("// %s is [%s], embedded by an unexported name.", field, m[1:])
+	f.p("type %s = %s", field, m[1:])
+	f.p("")
+	f.noDeepCopy()
+	f.p("// %s is the die of an element of a mutable die's list map:", elem)
+	f.p("// a [%s] whose %s, as the element", m[1:], keys)
+	f.p("// is found by it. To change a key, remove the element from the list, change it,")
+	f.p("// and set it.")
+	f.p("type %s struct{ %s }", elem, field)
+	f.p("")
+	f.p("// DieMut returns the element as a [%s], such as for a", m[1:])
+	f.p("// function that takes one. Changing its key through it panics.")
+	f.p("func (d *%s) DieMut() %s { return &d.%s }", elem, m, field)
+	f.p("")
+	en, est, _ := structOf(l.elem)
+	for _, wf := range pg.flatten(en, est) {
+		if !slices.Contains(l.keys, wf.wire) {
+			continue
+		}
+		leaf := pg.leafType(deref(types.Unalias(wf.v.Type())), pg.kind(wf) == fOptional)
+		f.p("// %s is a key that the element is found by, so it only reads.", wf.accessor)
+		f.p("func (d *%s) %s() *%s { return d.%s.%s().DieReadOnly() }", elem, wf.accessor, leaf, field, wf.accessor)
+		f.p("")
+	}
+	f.p("// Equal reports whether two elements have the same value and intent.")
+	f.p("func (d *%s) Equal(o *%s) bool { return die.Equal(d, o) }", elem, elem)
+	f.p("")
+	f.p("// DieStamp passes the element itself to fn, and returns it, as fn left it.")
+	f.p("func (d *%s) DieStamp(fn func(m *%s)) *%s {", elem, elem, elem)
+	f.p("	s := die.StampMut(d)")
+	f.p("	fn(d)")
+	f.p("	s.Done()")
+	f.p("	return d")
+	f.p("}")
+	f.p("")
+	f.p("// DieStampE is DieStamp for a fn that can fail, such as a client reading into")
+	f.p("// the element: it returns the element as fn left it, with fn's error.")
+	f.p("func (d *%s) DieStampE[T struct{}](fn die.StampFunc[*%s, T]) (*%s, error) { return die.StampMutE(d, fn) }", elem, elem, elem)
+	f.p("")
+	f.p("// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to")
+	f.p("// observers. If a fn returns an error, or panics, the die is rolled back to what")
+	f.p("// it was before the stamp.")
+	f.p("func (d *%s) DieStampAtomic[T struct{}](fns ...die.StampFunc[*%s, T]) (*%s, error) { return die.StampMutAtomic(d, die.StampFuncs(fns)...) }", elem, elem, elem)
+	f.p("")
+	f.p("// DieObserve observes the element: after each mutation that changes it, fn is")
+	f.p("// called with it and the change.")
+	f.p("func (d *%s) DieObserve[T struct{}](fn die.ObserveFunc[*%s, %s, T]) { die.ObserveMut(d, fn) }", elem, elem, d)
 	f.p("")
 }

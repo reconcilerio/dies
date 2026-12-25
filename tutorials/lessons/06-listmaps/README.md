@@ -24,12 +24,13 @@ Many Kubernetes lists are really maps: a pod's containers are found by name, and
 
 A die's list map is a `die.ListMap`, and its elements are dies:
 
-| Read                          | Write (mutable dies only)                         |
-| ----------------------------- | ------------------------------------------------- |
-| `At(key)`: the element's die  | write through `At(key)`, adding it if it's not there |
-| `Has(key)`: whether it's there | `Set(element)`: add or replace an element, whole |
-| `Keys()`: the keys, in order  | `Remove(key)`: remove an element                  |
-| `Len()`, `All()`, `Get()`     | `Clear()`, `Empty()`, as other handles            |
+| Read                           | Write (mutable dies only)                              |
+| ------------------------------ | ------------------------------------------------------ |
+| `At(key)`: the element's die   | write through `At(key)`, adding it if it's not there   |
+| `Has(key)`: whether it's there | `SetValue(element)`: add or replace an element, whole  |
+| `Keys()`: the keys, in order   | `Set(die)`: the same, of an element's die              |
+| `Len()`, `All()`, `Get()`      | `Remove(key)`: remove an element, returning its die    |
+|                                | `Clear()`, `Empty()`, as other handles                 |
 
 ## At
 
@@ -67,7 +68,7 @@ latest := containers.Any(func(c *diecorev1.ContainerDie) bool {
 
 **Task 3.** `Images` returns each container's image, by its name.
 
-`Remove(key)` removes an element by its key.
+`Remove(key)` removes an element by its key. It returns the element as a die of its own, or nil if there was none.
 
 **Task 4.** `Without` returns a copy of a Deployment without a container.
 
@@ -85,7 +86,15 @@ A key field with a default, such as the protocol, which defaults to TCP, matches
 
 ## Replacing an element whole
 
-`Set(element)` takes a Go value of an element, such as a `corev1.Container`. It adds the element if there's none with its key, or replaces the one that's there whole, clearing the fields the new element doesn't have.
+`SetValue(element)` takes a Go value of an element, such as a `corev1.Container`. It adds the element if there's none with its key, or replaces the one that's there whole, clearing the fields the new element doesn't have. `Set` does the same with an element's die.
+
+An element's key can't be written through its die, as the die is found by it: `At("web").Name()` has no `Set`. To change a key, remove the element, change it, and set it:
+
+```go
+c := containers.Remove("web")
+c.Name().Set("app")
+containers.Set(c)
+```
 
 **Task 6.** `Replaced` returns a copy with a container replaced whole, or added.
 

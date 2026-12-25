@@ -39,9 +39,9 @@ func TestHasWithinWrittenValues(t *testing.T) {
 	app := corev1.Container{Name: "set", Image: "i", Args: []string{"x"}}
 	pod := func(m *dieappsv1.DeploymentDieMut) *diecorev1.PodSpecDieMut { return m.Spec().Template().Spec() }
 	for name, write := range map[string]func(m *dieappsv1.DeploymentDieMut){
-		"an element set": func(m *dieappsv1.DeploymentDieMut) { pod(m).Containers().Set(app) },
+		"an element set": func(m *dieappsv1.DeploymentDieMut) { pod(m).Containers().SetValue(app) },
 		"an element set, then written within": func(m *dieappsv1.DeploymentDieMut) {
-			pod(m).Containers().Set(app)
+			pod(m).Containers().SetValue(app)
 			pod(m).Containers().At("set").WorkingDir().Set("")
 			pod(m).Containers().At("set").Image().Clear()
 		},
@@ -49,8 +49,8 @@ func TestHasWithinWrittenValues(t *testing.T) {
 			pod(m).Containers().At("set").Image().Set("i")
 		},
 		"an element that was fed, replaced": func(m *dieappsv1.DeploymentDieMut) {
-			pod(m).Containers().Set(corev1.Container{Name: "bare", Image: "i"})
-			pod(m).Containers().Set(corev1.Container{Name: "app", Args: []string{"x"}})
+			pod(m).Containers().SetValue(corev1.Container{Name: "bare", Image: "i"})
+			pod(m).Containers().SetValue(corev1.Container{Name: "app", Args: []string{"x"}})
 		},
 		"an element removed, then written within": func(m *dieappsv1.DeploymentDieMut) {
 			pod(m).Containers().Remove("app")
@@ -58,7 +58,7 @@ func TestHasWithinWrittenValues(t *testing.T) {
 		},
 		"an element removed, then set": func(m *dieappsv1.DeploymentDieMut) {
 			pod(m).Containers().Remove("app")
-			pod(m).Containers().Set(corev1.Container{Name: "app", Args: []string{"x"}})
+			pod(m).Containers().SetValue(corev1.Container{Name: "app", Args: []string{"x"}})
 		},
 		"a list cleared, then written within": func(m *dieappsv1.DeploymentDieMut) {
 			pod(m).Containers().Clear()
@@ -73,7 +73,7 @@ func TestHasWithinWrittenValues(t *testing.T) {
 		},
 		"a parent replaced": func(m *dieappsv1.DeploymentDieMut) {
 			src := diecorev1.PodSpecBlank.DieMutable()
-			src.Containers().Set(app)
+			src.Containers().SetValue(app)
 			die.Replace(pod(m), src)
 		},
 	} {

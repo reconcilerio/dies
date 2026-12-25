@@ -95,7 +95,7 @@ func Replaced(d *dieappsv1.DeploymentDie, c corev1.Container) *dieappsv1.Deploym
 	return nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		m.Spec().Template().Spec().Containers().Set(c)
+		m.Spec().Template().Spec().Containers().SetValue(c)
 	})
 	/*mentor:end*/
 }

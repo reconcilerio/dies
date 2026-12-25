@@ -5123,9 +5123,9 @@ func (l *HorizontalPodAutoscalerConditionListMapMut) Get() []HorizontalPodAutosc
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *HorizontalPodAutoscalerConditionListMapMut) At(k HorizontalPodAutoscalerConditionType) *HorizontalPodAutoscalerConditionDieMut {
-	d := new(HorizontalPodAutoscalerConditionDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *HorizontalPodAutoscalerConditionListMapMut) At(k HorizontalPodAutoscalerConditionType) *HorizontalPodAutoscalerConditionElemMut {
+	d := new(HorizontalPodAutoscalerConditionElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.horizontalPodAutoscalerConditionElemDie, k)
 	return d
 }
 
@@ -5135,7 +5135,7 @@ func (l *HorizontalPodAutoscalerConditionListMapMut) Has(k HorizontalPodAutoscal
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *HorizontalPodAutoscalerConditionListMapMut) Lookup(k HorizontalPodAutoscalerConditionType) (*HorizontalPodAutoscalerConditionDieMut, bool) {
+func (l *HorizontalPodAutoscalerConditionListMapMut) Lookup(k HorizontalPodAutoscalerConditionType) (*HorizontalPodAutoscalerConditionElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -5150,8 +5150,8 @@ func (l *HorizontalPodAutoscalerConditionListMapMut) Keys() []HorizontalPodAutos
 }
 
 // All yields each element's key and die, in list order.
-func (l *HorizontalPodAutoscalerConditionListMapMut) All() iter.Seq2[HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDieMut] {
-	return func(yield func(HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDieMut) bool) {
+func (l *HorizontalPodAutoscalerConditionListMapMut) All() iter.Seq2[HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionElemMut] {
+	return func(yield func(HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -5162,53 +5162,53 @@ func (l *HorizontalPodAutoscalerConditionListMapMut) All() iter.Seq2[HorizontalP
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *HorizontalPodAutoscalerConditionListMapMut) AtEach() *HorizontalPodAutoscalerConditionDieMut {
-	d := new(HorizontalPodAutoscalerConditionDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *HorizontalPodAutoscalerConditionListMapMut) AtEach() *HorizontalPodAutoscalerConditionElemMut {
+	d := new(HorizontalPodAutoscalerConditionElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.horizontalPodAutoscalerConditionElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *HorizontalPodAutoscalerConditionListMapMut) Map[R any](fn func(h *HorizontalPodAutoscalerConditionDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionDieMut) R {
+func (l *HorizontalPodAutoscalerConditionListMapMut) Map[R any](fn func(h *HorizontalPodAutoscalerConditionElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionElemMut) R {
 		return fn(e)
 	})
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *HorizontalPodAutoscalerConditionListMapMut) Reduce[A any](initial A, fn func(acc A, h *HorizontalPodAutoscalerConditionDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionDieMut) A {
+func (l *HorizontalPodAutoscalerConditionListMapMut) Reduce[A any](initial A, fn func(acc A, h *HorizontalPodAutoscalerConditionElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionElemMut) A {
 		return fn(a, e)
 	})
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *HorizontalPodAutoscalerConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*HorizontalPodAutoscalerConditionDieMut, T]) iter.Seq2[HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionDieMut) bool {
+func (l *HorizontalPodAutoscalerConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*HorizontalPodAutoscalerConditionElemMut, T]) iter.Seq2[HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionElemMut) bool {
 		return fn(e)
 	})
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *HorizontalPodAutoscalerConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*HorizontalPodAutoscalerConditionDieMut, T]) (*HorizontalPodAutoscalerConditionDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionDieMut) bool {
+func (l *HorizontalPodAutoscalerConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*HorizontalPodAutoscalerConditionElemMut, T]) (*HorizontalPodAutoscalerConditionElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionElemMut) bool {
 		return fn(e)
 	})
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *HorizontalPodAutoscalerConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*HorizontalPodAutoscalerConditionDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionDieMut) bool {
+func (l *HorizontalPodAutoscalerConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*HorizontalPodAutoscalerConditionElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionElemMut) bool {
 		return fn(e)
 	})
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *HorizontalPodAutoscalerConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*HorizontalPodAutoscalerConditionDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionDieMut) bool {
+func (l *HorizontalPodAutoscalerConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*HorizontalPodAutoscalerConditionElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionElemMut) bool {
 		return fn(e)
 	})
 }
@@ -5224,13 +5224,23 @@ func (l *HorizontalPodAutoscalerConditionListMapMut) DieObserve[T struct{}](fn d
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *HorizontalPodAutoscalerConditionListMapMut) Remove(k HorizontalPodAutoscalerConditionType) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Remove(k HorizontalPodAutoscalerConditionType) *HorizontalPodAutoscalerConditionDieMut {
+	d := new(HorizontalPodAutoscalerConditionDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *HorizontalPodAutoscalerConditionListMapMut) Set(c HorizontalPodAutoscalerCondition) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Set(d die.LocatedAs[HorizontalPodAutoscalerCondition]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *HorizontalPodAutoscalerConditionListMapMut) SetValue(c HorizontalPodAutoscalerCondition) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -5238,6 +5248,63 @@ func (l *HorizontalPodAutoscalerConditionListMapMut) Set(c HorizontalPodAutoscal
 // absent, as intent.
 func (l *HorizontalPodAutoscalerConditionListMapMut) Replace(src die.LocatedAs[[]HorizontalPodAutoscalerCondition]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// horizontalPodAutoscalerConditionElemDie is [HorizontalPodAutoscalerConditionDieMut], embedded by an unexported name.
+type horizontalPodAutoscalerConditionElemDie = HorizontalPodAutoscalerConditionDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HorizontalPodAutoscalerConditionElemMut is the die of an element of a mutable die's list map:
+// a [HorizontalPodAutoscalerConditionDieMut] whose key, type, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type HorizontalPodAutoscalerConditionElemMut struct {
+	horizontalPodAutoscalerConditionElemDie
+}
+
+// DieMut returns the element as a [HorizontalPodAutoscalerConditionDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *HorizontalPodAutoscalerConditionElemMut) DieMut() *HorizontalPodAutoscalerConditionDieMut {
+	return &d.horizontalPodAutoscalerConditionElemDie
+}
+
+// Type is a key that the element is found by, so it only reads.
+func (d *HorizontalPodAutoscalerConditionElemMut) Type() *HorizontalPodAutoscalerConditionTypeValue {
+	return d.horizontalPodAutoscalerConditionElemDie.Type().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *HorizontalPodAutoscalerConditionElemMut) Equal(o *HorizontalPodAutoscalerConditionElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *HorizontalPodAutoscalerConditionElemMut) DieStamp(fn func(m *HorizontalPodAutoscalerConditionElemMut)) *HorizontalPodAutoscalerConditionElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *HorizontalPodAutoscalerConditionElemMut) DieStampE[T struct{}](fn die.StampFunc[*HorizontalPodAutoscalerConditionElemMut, T]) (*HorizontalPodAutoscalerConditionElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *HorizontalPodAutoscalerConditionElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HorizontalPodAutoscalerConditionElemMut, T]) (*HorizontalPodAutoscalerConditionElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *HorizontalPodAutoscalerConditionElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*HorizontalPodAutoscalerConditionElemMut, *HorizontalPodAutoscalerConditionDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

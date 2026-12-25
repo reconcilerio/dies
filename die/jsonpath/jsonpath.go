@@ -30,8 +30,8 @@ limitations under the License.
 //     containers[?(@.name=='app')] are both .containers[name=app], and a write
 //     through either merges by key
 //   - an element of an atomic list is found by its index
-//   - in an unstructured list, a filter that matches one element by one field
-//     finds it by that field; other elements, by index
+//   - an element of an unstructured list is found by its keys if the die's
+//     mold says it's a list map, and otherwise by its index
 //   - a definite path, with no wildcard, slice, filter or recursive descent
 //     before a step, resolves by the schema whether or not the value is set, so that
 //     setting it creates it; other steps only match values that are present

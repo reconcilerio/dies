@@ -6084,9 +6084,9 @@ func (l *CustomResourceDefinitionConditionListMapMut) Get() []CustomResourceDefi
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *CustomResourceDefinitionConditionListMapMut) At(k CustomResourceDefinitionConditionType) *CustomResourceDefinitionConditionDieMut {
-	d := new(CustomResourceDefinitionConditionDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *CustomResourceDefinitionConditionListMapMut) At(k CustomResourceDefinitionConditionType) *CustomResourceDefinitionConditionElemMut {
+	d := new(CustomResourceDefinitionConditionElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.customResourceDefinitionConditionElemDie, k)
 	return d
 }
 
@@ -6096,7 +6096,7 @@ func (l *CustomResourceDefinitionConditionListMapMut) Has(k CustomResourceDefini
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *CustomResourceDefinitionConditionListMapMut) Lookup(k CustomResourceDefinitionConditionType) (*CustomResourceDefinitionConditionDieMut, bool) {
+func (l *CustomResourceDefinitionConditionListMapMut) Lookup(k CustomResourceDefinitionConditionType) (*CustomResourceDefinitionConditionElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -6111,8 +6111,8 @@ func (l *CustomResourceDefinitionConditionListMapMut) Keys() []CustomResourceDef
 }
 
 // All yields each element's key and die, in list order.
-func (l *CustomResourceDefinitionConditionListMapMut) All() iter.Seq2[CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDieMut] {
-	return func(yield func(CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDieMut) bool) {
+func (l *CustomResourceDefinitionConditionListMapMut) All() iter.Seq2[CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionElemMut] {
+	return func(yield func(CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -6123,53 +6123,53 @@ func (l *CustomResourceDefinitionConditionListMapMut) All() iter.Seq2[CustomReso
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *CustomResourceDefinitionConditionListMapMut) AtEach() *CustomResourceDefinitionConditionDieMut {
-	d := new(CustomResourceDefinitionConditionDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *CustomResourceDefinitionConditionListMapMut) AtEach() *CustomResourceDefinitionConditionElemMut {
+	d := new(CustomResourceDefinitionConditionElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.customResourceDefinitionConditionElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *CustomResourceDefinitionConditionListMapMut) Map[R any](fn func(c *CustomResourceDefinitionConditionDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) R {
+func (l *CustomResourceDefinitionConditionListMapMut) Map[R any](fn func(c *CustomResourceDefinitionConditionElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionElemMut) R {
 		return fn(e)
 	})
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CustomResourceDefinitionConditionListMapMut) Reduce[A any](initial A, fn func(acc A, c *CustomResourceDefinitionConditionDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) A {
+func (l *CustomResourceDefinitionConditionListMapMut) Reduce[A any](initial A, fn func(acc A, c *CustomResourceDefinitionConditionElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionElemMut) A {
 		return fn(a, e)
 	})
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CustomResourceDefinitionConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDieMut, T]) iter.Seq2[CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) bool {
+func (l *CustomResourceDefinitionConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionElemMut, T]) iter.Seq2[CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionElemMut) bool {
 		return fn(e)
 	})
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *CustomResourceDefinitionConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDieMut, T]) (*CustomResourceDefinitionConditionDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) bool {
+func (l *CustomResourceDefinitionConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionElemMut, T]) (*CustomResourceDefinitionConditionElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionElemMut) bool {
 		return fn(e)
 	})
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CustomResourceDefinitionConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) bool {
+func (l *CustomResourceDefinitionConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionElemMut) bool {
 		return fn(e)
 	})
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CustomResourceDefinitionConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionDieMut) bool {
+func (l *CustomResourceDefinitionConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*CustomResourceDefinitionConditionElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ CustomResourceDefinitionConditionType, e *CustomResourceDefinitionConditionElemMut) bool {
 		return fn(e)
 	})
 }
@@ -6185,13 +6185,23 @@ func (l *CustomResourceDefinitionConditionListMapMut) DieObserve[T struct{}](fn 
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *CustomResourceDefinitionConditionListMapMut) Remove(k CustomResourceDefinitionConditionType) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *CustomResourceDefinitionConditionListMapMut) Remove(k CustomResourceDefinitionConditionType) *CustomResourceDefinitionConditionDieMut {
+	d := new(CustomResourceDefinitionConditionDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *CustomResourceDefinitionConditionListMapMut) Set(c CustomResourceDefinitionCondition) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *CustomResourceDefinitionConditionListMapMut) Set(d die.LocatedAs[CustomResourceDefinitionCondition]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *CustomResourceDefinitionConditionListMapMut) SetValue(c CustomResourceDefinitionCondition) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -6199,6 +6209,63 @@ func (l *CustomResourceDefinitionConditionListMapMut) Set(c CustomResourceDefini
 // absent, as intent.
 func (l *CustomResourceDefinitionConditionListMapMut) Replace(src die.LocatedAs[[]CustomResourceDefinitionCondition]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// customResourceDefinitionConditionElemDie is [CustomResourceDefinitionConditionDieMut], embedded by an unexported name.
+type customResourceDefinitionConditionElemDie = CustomResourceDefinitionConditionDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CustomResourceDefinitionConditionElemMut is the die of an element of a mutable die's list map:
+// a [CustomResourceDefinitionConditionDieMut] whose key, type, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type CustomResourceDefinitionConditionElemMut struct {
+	customResourceDefinitionConditionElemDie
+}
+
+// DieMut returns the element as a [CustomResourceDefinitionConditionDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *CustomResourceDefinitionConditionElemMut) DieMut() *CustomResourceDefinitionConditionDieMut {
+	return &d.customResourceDefinitionConditionElemDie
+}
+
+// Type is a key that the element is found by, so it only reads.
+func (d *CustomResourceDefinitionConditionElemMut) Type() *CustomResourceDefinitionConditionTypeValue {
+	return d.customResourceDefinitionConditionElemDie.Type().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *CustomResourceDefinitionConditionElemMut) Equal(o *CustomResourceDefinitionConditionElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *CustomResourceDefinitionConditionElemMut) DieStamp(fn func(m *CustomResourceDefinitionConditionElemMut)) *CustomResourceDefinitionConditionElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *CustomResourceDefinitionConditionElemMut) DieStampE[T struct{}](fn die.StampFunc[*CustomResourceDefinitionConditionElemMut, T]) (*CustomResourceDefinitionConditionElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CustomResourceDefinitionConditionElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CustomResourceDefinitionConditionElemMut, T]) (*CustomResourceDefinitionConditionElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *CustomResourceDefinitionConditionElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*CustomResourceDefinitionConditionElemMut, *CustomResourceDefinitionConditionDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -7166,9 +7233,9 @@ func (l *ValidationRuleListMapMut) Get() []ValidationRule {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *ValidationRuleListMapMut) At(k string) *ValidationRuleDieMut {
-	d := new(ValidationRuleDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *ValidationRuleListMapMut) At(k string) *ValidationRuleElemMut {
+	d := new(ValidationRuleElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.validationRuleElemDie, k)
 	return d
 }
 
@@ -7178,7 +7245,7 @@ func (l *ValidationRuleListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *ValidationRuleListMapMut) Lookup(k string) (*ValidationRuleDieMut, bool) {
+func (l *ValidationRuleListMapMut) Lookup(k string) (*ValidationRuleElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -7193,8 +7260,8 @@ func (l *ValidationRuleListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *ValidationRuleListMapMut) All() iter.Seq2[string, *ValidationRuleDieMut] {
-	return func(yield func(string, *ValidationRuleDieMut) bool) {
+func (l *ValidationRuleListMapMut) All() iter.Seq2[string, *ValidationRuleElemMut] {
+	return func(yield func(string, *ValidationRuleElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -7205,43 +7272,43 @@ func (l *ValidationRuleListMapMut) All() iter.Seq2[string, *ValidationRuleDieMut
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *ValidationRuleListMapMut) AtEach() *ValidationRuleDieMut {
-	d := new(ValidationRuleDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *ValidationRuleListMapMut) AtEach() *ValidationRuleElemMut {
+	d := new(ValidationRuleElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.validationRuleElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ValidationRuleListMapMut) Map[R any](fn func(v *ValidationRuleDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *ValidationRuleDieMut) R { return fn(e) })
+func (l *ValidationRuleListMapMut) Map[R any](fn func(v *ValidationRuleElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *ValidationRuleElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ValidationRuleListMapMut) Reduce[A any](initial A, fn func(acc A, v *ValidationRuleDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ValidationRuleDieMut) A { return fn(a, e) })
+func (l *ValidationRuleListMapMut) Reduce[A any](initial A, fn func(acc A, v *ValidationRuleElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ValidationRuleElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ValidationRuleListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ValidationRuleDieMut, T]) iter.Seq2[string, *ValidationRuleDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *ValidationRuleDieMut) bool { return fn(e) })
+func (l *ValidationRuleListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ValidationRuleElemMut, T]) iter.Seq2[string, *ValidationRuleElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ValidationRuleElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ValidationRuleListMapMut) Find[T struct{}](fn die.ElemPredicate[*ValidationRuleDieMut, T]) (*ValidationRuleDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ValidationRuleDieMut) bool { return fn(e) })
+func (l *ValidationRuleListMapMut) Find[T struct{}](fn die.ElemPredicate[*ValidationRuleElemMut, T]) (*ValidationRuleElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ValidationRuleElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ValidationRuleListMapMut) Any[T struct{}](fn die.ElemPredicate[*ValidationRuleDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *ValidationRuleDieMut) bool { return fn(e) })
+func (l *ValidationRuleListMapMut) Any[T struct{}](fn die.ElemPredicate[*ValidationRuleElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ValidationRuleElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ValidationRuleListMapMut) Every[T struct{}](fn die.ElemPredicate[*ValidationRuleDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *ValidationRuleDieMut) bool { return fn(e) })
+func (l *ValidationRuleListMapMut) Every[T struct{}](fn die.ElemPredicate[*ValidationRuleElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ValidationRuleElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -7255,13 +7322,23 @@ func (l *ValidationRuleListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*Va
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *ValidationRuleListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *ValidationRuleListMapMut) Remove(k string) *ValidationRuleDieMut {
+	d := new(ValidationRuleDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *ValidationRuleListMapMut) Set(c ValidationRule) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *ValidationRuleListMapMut) Set(d die.LocatedAs[ValidationRule]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *ValidationRuleListMapMut) SetValue(c ValidationRule) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -7269,6 +7346,57 @@ func (l *ValidationRuleListMapMut) Set(c ValidationRule) {
 // absent, as intent.
 func (l *ValidationRuleListMapMut) Replace(src die.LocatedAs[[]ValidationRule]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// validationRuleElemDie is [ValidationRuleDieMut], embedded by an unexported name.
+type validationRuleElemDie = ValidationRuleDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidationRuleElemMut is the die of an element of a mutable die's list map:
+// a [ValidationRuleDieMut] whose key, rule, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type ValidationRuleElemMut struct{ validationRuleElemDie }
+
+// DieMut returns the element as a [ValidationRuleDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *ValidationRuleElemMut) DieMut() *ValidationRuleDieMut { return &d.validationRuleElemDie }
+
+// Rule is a key that the element is found by, so it only reads.
+func (d *ValidationRuleElemMut) Rule() *die.StringValue {
+	return d.validationRuleElemDie.Rule().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *ValidationRuleElemMut) Equal(o *ValidationRuleElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *ValidationRuleElemMut) DieStamp(fn func(m *ValidationRuleElemMut)) *ValidationRuleElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *ValidationRuleElemMut) DieStampE[T struct{}](fn die.StampFunc[*ValidationRuleElemMut, T]) (*ValidationRuleElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *ValidationRuleElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ValidationRuleElemMut, T]) (*ValidationRuleElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *ValidationRuleElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*ValidationRuleElemMut, *ValidationRuleDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

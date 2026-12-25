@@ -38,7 +38,10 @@ func Observe[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](d D, fn fun
 //		replicas := c.After.Replicas()
 //		spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 //	})
-func ObserveMut[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](m M, fn func(m M, c Change[D])) {
+func ObserveMut[D base.ImmutableDie, M interface {
+	base.MutableDie
+	DieReadOnly() D
+}](m M, fn func(m M, c Change[D])) {
 	base.ObserveMut(m, fn)
 }
 

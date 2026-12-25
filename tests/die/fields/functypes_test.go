@@ -96,7 +96,7 @@ func TestFuncsOfDefaultedKey(t *testing.T) {
 	c := diecorev1.ContainerBlank.DieMutable()
 	die.Feed(c, &corev1.Container{Ports: []corev1.ContainerPort{{ContainerPort: 80}}})
 	var keys []diecorev1.ContainerPortKey
-	for key := range c.Ports().Filter(func(p *diecorev1.ContainerPortDieMut) bool {
+	for key := range c.Ports().Filter(func(p *diecorev1.ContainerPortElemMut) bool {
 		return p.ContainerPort().Get() == 80 && !p.Protocol().Has()
 	}) {
 		keys = append(keys, key)
@@ -110,9 +110,9 @@ func TestFuncsOfDefaultedKey(t *testing.T) {
 // it absent.
 func TestFuncsOfAbsent(t *testing.T) {
 	pod := diecorev1.PodBlank.DieMutable()
-	called := func(*diecorev1.ContainerDieMut) bool { t.Error("called"); return true }
+	called := func(*diecorev1.ContainerElemMut) bool { t.Error("called"); return true }
 	l := pod.Spec().Containers()
-	if got := l.Map(func(*diecorev1.ContainerDieMut) int { return 1 }); got != nil {
+	if got := l.Map(func(*diecorev1.ContainerElemMut) int { return 1 }); got != nil {
 		t.Errorf("mapped %v, want nil", got)
 	}
 	if l.Any(called) || !l.Every(called) {
@@ -158,7 +158,7 @@ func TestFilterRemoveAtomic(t *testing.T) {
 	die.ObserveMut(m, func(mut, die.Change[*dieappsv1.DeploymentDie]) { changes++ })
 	_, err := die.StampMutAtomic(m, func(m mut) error {
 		spec := m.Spec().Template().Spec()
-		for name := range spec.Containers().Filter(func(c *diecorev1.ContainerDieMut) bool { return c.Name().Get() != "proxy" }) {
+		for name := range spec.Containers().Filter(func(c *diecorev1.ContainerElemMut) bool { return c.Name().Get() != "proxy" }) {
 			spec.Containers().Remove(name)
 		}
 		for k := range m.Metadata().Labels().Filter(func(_, v string) bool { return v != "2" }) {

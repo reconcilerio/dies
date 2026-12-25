@@ -34,13 +34,10 @@ import (
 // the other patches don't see it as a change.
 func (h *Holder) Split(paths []Path, only bool) (kept, fold *Onode, err error) {
 	paths = eachFlat(paths)
-	ov, err := h.Ov.known(h.Base)
-	if err != nil {
-		return nil, nil, err
-	}
+	ov := h.Ov
 	if only {
 		kept, fold = Only(ov, paths), Except(ov, paths)
-		return Folded(kept, fold), fold, nil
+		return kept, fold, nil
 	}
 	if slices.ContainsFunc(paths, func(p Path) bool { return len(p) == 0 }) {
 		return nil, ov, nil
@@ -73,17 +70,16 @@ func (h *Holder) Split(paths []Path, only bool) (kept, fold *Onode, err error) {
 			if err != nil {
 				return nil, nil, err
 			}
-			if takes && !ov.renamedOn(q) {
+			if takes {
 				fold = with(fold, q, set)
 			}
 		}
 	}
-	// after what's left out is written, by the keys that the elements have with
-	// all of the intent
+	// after what's left out is written
 	for _, p := range paths {
 		kept, fold = drop(kept, p, true), keep(fold, ov, p, true)
 	}
-	return Folded(kept, fold), fold, nil
+	return kept, fold, nil
 }
 
 // leftOut returns what sets the value at p to what it is, or nil if there's
@@ -156,27 +152,10 @@ func (n *Onode) withinWhole(p Path) bool {
 	return false
 }
 
-// renamedOn reports whether p is of, or within, an element that was renamed, or
-// that is new with the key of one that was.
-func (n *Onode) renamedOn(p Path) bool {
-	for _, s := range p {
-		if n == nil {
-			return false
-		}
-		if n.Moved != nil {
-			if id := n.slot(s); n.Kids[id] != nil && (n.Kids[id].Key != nil || n.Steps[id].fresh) {
-				return true
-			}
-		}
-		n = n.kid(s)
-	}
-	return false
-}
-
 // leaveOut returns the encoding of a value written whole, a t, without what its
 // intent marks as left out. What the server replaces whole is sent whole.
 func (n *Onode) leaveOut(v any, t reflect.Type, sc *Schema) any {
-	if n == nil || len(n.Order) == 0 || sc.atomic() {
+	if n == nil || len(n.Order) == 0 || sc.atomic() || sc.unknownList(t, n) {
 		return v
 	}
 	t = Deref(t)
@@ -215,7 +194,7 @@ func (n *Onode) leaveOut(v any, t reflect.Type, sc *Schema) any {
 			et = t.Elem()
 		}
 		for _, id := range n.Order {
-			k, s := n.Kids[id], n.keyStep(id)
+			k, s := n.Kids[id], n.Steps[id]
 			i := slices.IndexFunc(v, func(e any) bool { return s.matchesJSON(e) })
 			switch {
 			case i < 0:

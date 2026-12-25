@@ -176,8 +176,17 @@ type pkgMeta struct {
 	// byName has the spec of each target, by the qualified name of the type
 	// it is for, so other loads can find it
 	byName map[string]*typeSpec
+	// elems have the +die:listMap markers of other packages' types
+	elems []elemMarkers
 	// spans are the positions of the metadata declarations
 	spans [][2]token.Pos
+}
+
+// elemMarkers are the +die:listMap markers of a type with no die in the package,
+// which lists it.
+type elemMarkers struct {
+	named   *types.Named
+	markers []string
 }
 
 // target is a type marked +die: an alias of an upstream type, or a type
@@ -280,9 +289,14 @@ func (g *generator) collect(p *packages.Package) (*pkgMeta, error) {
 		m.byName[qualified(named)] = spec
 		delete(extra, named)
 	}
-	for named := range extra {
+	for named, doc := range extra {
+		if !slices.ContainsFunc(dieMarkers(doc), func(m dieMarker) bool { return m.name != "die:listMap" }) {
+			m.elems = append(m.elems, elemMarkers{named: named, markers: doc})
+			continue
+		}
 		errs = append(errs, fmt.Errorf("%s: metadata for %s, which has no die in this package", p.PkgPath, named.Obj().Name()))
 	}
+	slices.SortFunc(m.elems, func(a, b elemMarkers) int { return strings.Compare(qualified(a.named), qualified(b.named)) })
 	slices.SortFunc(m.targets, func(a, b *target) int { return strings.Compare(a.name(), b.name()) })
 	return m, errors.Join(errs...)
 }

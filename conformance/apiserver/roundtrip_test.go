@@ -50,7 +50,7 @@ func roundTrips(t testing.TB, ns string) []roundTrip {
 	stamped := diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
-		d.Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) {
+		d.Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerElemMut) {
 			c.Image().Set("app:1")
 			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
 			c.Env().At("COLOR").ValueFrom().ConfigMapKeyRef().DieStamp(func(r *diecorev1.ConfigMapKeySelectorDieMut) {

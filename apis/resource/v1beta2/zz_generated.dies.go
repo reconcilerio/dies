@@ -13008,9 +13008,9 @@ func (l *AllocatedDeviceStatusListMapMut) Get() []AllocatedDeviceStatus {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *AllocatedDeviceStatusListMapMut) At(k AllocatedDeviceStatusKey) *AllocatedDeviceStatusDieMut {
-	d := new(AllocatedDeviceStatusDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k.Driver, k.Device, k.Pool, k.ShareID)
+func (l *AllocatedDeviceStatusListMapMut) At(k AllocatedDeviceStatusKey) *AllocatedDeviceStatusElemMut {
+	d := new(AllocatedDeviceStatusElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.allocatedDeviceStatusElemDie, k.Driver, k.Device, k.Pool, k.ShareID)
 	return d
 }
 
@@ -13020,7 +13020,7 @@ func (l *AllocatedDeviceStatusListMapMut) Has(k AllocatedDeviceStatusKey) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *AllocatedDeviceStatusListMapMut) Lookup(k AllocatedDeviceStatusKey) (*AllocatedDeviceStatusDieMut, bool) {
+func (l *AllocatedDeviceStatusListMapMut) Lookup(k AllocatedDeviceStatusKey) (*AllocatedDeviceStatusElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -13035,8 +13035,8 @@ func (l *AllocatedDeviceStatusListMapMut) Keys() []AllocatedDeviceStatusKey {
 }
 
 // All yields each element's key and die, in list order.
-func (l *AllocatedDeviceStatusListMapMut) All() iter.Seq2[AllocatedDeviceStatusKey, *AllocatedDeviceStatusDieMut] {
-	return func(yield func(AllocatedDeviceStatusKey, *AllocatedDeviceStatusDieMut) bool) {
+func (l *AllocatedDeviceStatusListMapMut) All() iter.Seq2[AllocatedDeviceStatusKey, *AllocatedDeviceStatusElemMut] {
+	return func(yield func(AllocatedDeviceStatusKey, *AllocatedDeviceStatusElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -13047,43 +13047,43 @@ func (l *AllocatedDeviceStatusListMapMut) All() iter.Seq2[AllocatedDeviceStatusK
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *AllocatedDeviceStatusListMapMut) AtEach() *AllocatedDeviceStatusDieMut {
-	d := new(AllocatedDeviceStatusDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *AllocatedDeviceStatusListMapMut) AtEach() *AllocatedDeviceStatusElemMut {
+	d := new(AllocatedDeviceStatusElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.allocatedDeviceStatusElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *AllocatedDeviceStatusListMapMut) Map[R any](fn func(a *AllocatedDeviceStatusDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusDieMut) R { return fn(e) })
+func (l *AllocatedDeviceStatusListMapMut) Map[R any](fn func(a *AllocatedDeviceStatusElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *AllocatedDeviceStatusListMapMut) Reduce[A any](initial A, fn func(acc A, a *AllocatedDeviceStatusDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusDieMut) A { return fn(a, e) })
+func (l *AllocatedDeviceStatusListMapMut) Reduce[A any](initial A, fn func(acc A, a *AllocatedDeviceStatusElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *AllocatedDeviceStatusListMapMut) Filter[T struct{}](fn die.ElemPredicate[*AllocatedDeviceStatusDieMut, T]) iter.Seq2[AllocatedDeviceStatusKey, *AllocatedDeviceStatusDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusDieMut) bool { return fn(e) })
+func (l *AllocatedDeviceStatusListMapMut) Filter[T struct{}](fn die.ElemPredicate[*AllocatedDeviceStatusElemMut, T]) iter.Seq2[AllocatedDeviceStatusKey, *AllocatedDeviceStatusElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *AllocatedDeviceStatusListMapMut) Find[T struct{}](fn die.ElemPredicate[*AllocatedDeviceStatusDieMut, T]) (*AllocatedDeviceStatusDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusDieMut) bool { return fn(e) })
+func (l *AllocatedDeviceStatusListMapMut) Find[T struct{}](fn die.ElemPredicate[*AllocatedDeviceStatusElemMut, T]) (*AllocatedDeviceStatusElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *AllocatedDeviceStatusListMapMut) Any[T struct{}](fn die.ElemPredicate[*AllocatedDeviceStatusDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusDieMut) bool { return fn(e) })
+func (l *AllocatedDeviceStatusListMapMut) Any[T struct{}](fn die.ElemPredicate[*AllocatedDeviceStatusElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *AllocatedDeviceStatusListMapMut) Every[T struct{}](fn die.ElemPredicate[*AllocatedDeviceStatusDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusDieMut) bool { return fn(e) })
+func (l *AllocatedDeviceStatusListMapMut) Every[T struct{}](fn die.ElemPredicate[*AllocatedDeviceStatusElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -13097,13 +13097,23 @@ func (l *AllocatedDeviceStatusListMapMut) DieObserve[T struct{}](fn die.ObserveF
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *AllocatedDeviceStatusListMapMut) Remove(k AllocatedDeviceStatusKey) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k.Driver, k.Device, k.Pool, k.ShareID)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *AllocatedDeviceStatusListMapMut) Remove(k AllocatedDeviceStatusKey) *AllocatedDeviceStatusDieMut {
+	d := new(AllocatedDeviceStatusDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k.Driver, k.Device, k.Pool, k.ShareID) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *AllocatedDeviceStatusListMapMut) Set(c AllocatedDeviceStatus) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *AllocatedDeviceStatusListMapMut) Set(d die.LocatedAs[AllocatedDeviceStatus]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *AllocatedDeviceStatusListMapMut) SetValue(c AllocatedDeviceStatus) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -13111,6 +13121,76 @@ func (l *AllocatedDeviceStatusListMapMut) Set(c AllocatedDeviceStatus) {
 // absent, as intent.
 func (l *AllocatedDeviceStatusListMapMut) Replace(src die.LocatedAs[[]AllocatedDeviceStatus]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// allocatedDeviceStatusElemDie is [AllocatedDeviceStatusDieMut], embedded by an unexported name.
+type allocatedDeviceStatusElemDie = AllocatedDeviceStatusDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AllocatedDeviceStatusElemMut is the die of an element of a mutable die's list map:
+// a [AllocatedDeviceStatusDieMut] whose keys, driver, device, pool, shareID, only read, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type AllocatedDeviceStatusElemMut struct{ allocatedDeviceStatusElemDie }
+
+// DieMut returns the element as a [AllocatedDeviceStatusDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *AllocatedDeviceStatusElemMut) DieMut() *AllocatedDeviceStatusDieMut {
+	return &d.allocatedDeviceStatusElemDie
+}
+
+// Driver is a key that the element is found by, so it only reads.
+func (d *AllocatedDeviceStatusElemMut) Driver() *die.StringValue {
+	return d.allocatedDeviceStatusElemDie.Driver().DieReadOnly()
+}
+
+// Pool is a key that the element is found by, so it only reads.
+func (d *AllocatedDeviceStatusElemMut) Pool() *die.StringValue {
+	return d.allocatedDeviceStatusElemDie.Pool().DieReadOnly()
+}
+
+// Device is a key that the element is found by, so it only reads.
+func (d *AllocatedDeviceStatusElemMut) Device() *die.StringValue {
+	return d.allocatedDeviceStatusElemDie.Device().DieReadOnly()
+}
+
+// ShareID is a key that the element is found by, so it only reads.
+func (d *AllocatedDeviceStatusElemMut) ShareID() *die.StringOptional {
+	return d.allocatedDeviceStatusElemDie.ShareID().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *AllocatedDeviceStatusElemMut) Equal(o *AllocatedDeviceStatusElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *AllocatedDeviceStatusElemMut) DieStamp(fn func(m *AllocatedDeviceStatusElemMut)) *AllocatedDeviceStatusElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *AllocatedDeviceStatusElemMut) DieStampE[T struct{}](fn die.StampFunc[*AllocatedDeviceStatusElemMut, T]) (*AllocatedDeviceStatusElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *AllocatedDeviceStatusElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*AllocatedDeviceStatusElemMut, T]) (*AllocatedDeviceStatusElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *AllocatedDeviceStatusElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*AllocatedDeviceStatusElemMut, *AllocatedDeviceStatusDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -13392,9 +13472,9 @@ func (l *CounterSetConsumptionListMapMut) Get() []CounterSetConsumption {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *CounterSetConsumptionListMapMut) At(k string) *CounterSetConsumptionDieMut {
-	d := new(CounterSetConsumptionDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *CounterSetConsumptionListMapMut) At(k string) *CounterSetConsumptionElemMut {
+	d := new(CounterSetConsumptionElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.counterSetConsumptionElemDie, k)
 	return d
 }
 
@@ -13404,7 +13484,7 @@ func (l *CounterSetConsumptionListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *CounterSetConsumptionListMapMut) Lookup(k string) (*CounterSetConsumptionDieMut, bool) {
+func (l *CounterSetConsumptionListMapMut) Lookup(k string) (*CounterSetConsumptionElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -13419,8 +13499,8 @@ func (l *CounterSetConsumptionListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *CounterSetConsumptionListMapMut) All() iter.Seq2[string, *CounterSetConsumptionDieMut] {
-	return func(yield func(string, *CounterSetConsumptionDieMut) bool) {
+func (l *CounterSetConsumptionListMapMut) All() iter.Seq2[string, *CounterSetConsumptionElemMut] {
+	return func(yield func(string, *CounterSetConsumptionElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -13431,43 +13511,43 @@ func (l *CounterSetConsumptionListMapMut) All() iter.Seq2[string, *CounterSetCon
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *CounterSetConsumptionListMapMut) AtEach() *CounterSetConsumptionDieMut {
-	d := new(CounterSetConsumptionDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *CounterSetConsumptionListMapMut) AtEach() *CounterSetConsumptionElemMut {
+	d := new(CounterSetConsumptionElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.counterSetConsumptionElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *CounterSetConsumptionListMapMut) Map[R any](fn func(c *CounterSetConsumptionDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *CounterSetConsumptionDieMut) R { return fn(e) })
+func (l *CounterSetConsumptionListMapMut) Map[R any](fn func(c *CounterSetConsumptionElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *CounterSetConsumptionElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CounterSetConsumptionListMapMut) Reduce[A any](initial A, fn func(acc A, c *CounterSetConsumptionDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *CounterSetConsumptionDieMut) A { return fn(a, e) })
+func (l *CounterSetConsumptionListMapMut) Reduce[A any](initial A, fn func(acc A, c *CounterSetConsumptionElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *CounterSetConsumptionElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CounterSetConsumptionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CounterSetConsumptionDieMut, T]) iter.Seq2[string, *CounterSetConsumptionDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *CounterSetConsumptionDieMut) bool { return fn(e) })
+func (l *CounterSetConsumptionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CounterSetConsumptionElemMut, T]) iter.Seq2[string, *CounterSetConsumptionElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *CounterSetConsumptionElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *CounterSetConsumptionListMapMut) Find[T struct{}](fn die.ElemPredicate[*CounterSetConsumptionDieMut, T]) (*CounterSetConsumptionDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *CounterSetConsumptionDieMut) bool { return fn(e) })
+func (l *CounterSetConsumptionListMapMut) Find[T struct{}](fn die.ElemPredicate[*CounterSetConsumptionElemMut, T]) (*CounterSetConsumptionElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *CounterSetConsumptionElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CounterSetConsumptionListMapMut) Any[T struct{}](fn die.ElemPredicate[*CounterSetConsumptionDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *CounterSetConsumptionDieMut) bool { return fn(e) })
+func (l *CounterSetConsumptionListMapMut) Any[T struct{}](fn die.ElemPredicate[*CounterSetConsumptionElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *CounterSetConsumptionElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CounterSetConsumptionListMapMut) Every[T struct{}](fn die.ElemPredicate[*CounterSetConsumptionDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *CounterSetConsumptionDieMut) bool { return fn(e) })
+func (l *CounterSetConsumptionListMapMut) Every[T struct{}](fn die.ElemPredicate[*CounterSetConsumptionElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *CounterSetConsumptionElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -13481,13 +13561,23 @@ func (l *CounterSetConsumptionListMapMut) DieObserve[T struct{}](fn die.ObserveF
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *CounterSetConsumptionListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *CounterSetConsumptionListMapMut) Remove(k string) *CounterSetConsumptionDieMut {
+	d := new(CounterSetConsumptionDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *CounterSetConsumptionListMapMut) Set(c CounterSetConsumption) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *CounterSetConsumptionListMapMut) Set(d die.LocatedAs[CounterSetConsumption]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *CounterSetConsumptionListMapMut) SetValue(c CounterSetConsumption) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -13495,6 +13585,61 @@ func (l *CounterSetConsumptionListMapMut) Set(c CounterSetConsumption) {
 // absent, as intent.
 func (l *CounterSetConsumptionListMapMut) Replace(src die.LocatedAs[[]CounterSetConsumption]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// counterSetConsumptionElemDie is [CounterSetConsumptionDieMut], embedded by an unexported name.
+type counterSetConsumptionElemDie = CounterSetConsumptionDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterSetConsumptionElemMut is the die of an element of a mutable die's list map:
+// a [CounterSetConsumptionDieMut] whose key, counterSet, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type CounterSetConsumptionElemMut struct{ counterSetConsumptionElemDie }
+
+// DieMut returns the element as a [CounterSetConsumptionDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *CounterSetConsumptionElemMut) DieMut() *CounterSetConsumptionDieMut {
+	return &d.counterSetConsumptionElemDie
+}
+
+// CounterSet is a key that the element is found by, so it only reads.
+func (d *CounterSetConsumptionElemMut) CounterSet() *die.StringValue {
+	return d.counterSetConsumptionElemDie.CounterSet().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *CounterSetConsumptionElemMut) Equal(o *CounterSetConsumptionElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *CounterSetConsumptionElemMut) DieStamp(fn func(m *CounterSetConsumptionElemMut)) *CounterSetConsumptionElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *CounterSetConsumptionElemMut) DieStampE[T struct{}](fn die.StampFunc[*CounterSetConsumptionElemMut, T]) (*CounterSetConsumptionElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CounterSetConsumptionElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CounterSetConsumptionElemMut, T]) (*CounterSetConsumptionElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *CounterSetConsumptionElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*CounterSetConsumptionElemMut, *CounterSetConsumptionDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -16363,9 +16508,9 @@ func (l *ResourceClaimConsumerReferenceListMapMut) Get() []ResourceClaimConsumer
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *ResourceClaimConsumerReferenceListMapMut) At(k types.UID) *ResourceClaimConsumerReferenceDieMut {
-	d := new(ResourceClaimConsumerReferenceDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *ResourceClaimConsumerReferenceListMapMut) At(k types.UID) *ResourceClaimConsumerReferenceElemMut {
+	d := new(ResourceClaimConsumerReferenceElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.resourceClaimConsumerReferenceElemDie, k)
 	return d
 }
 
@@ -16375,7 +16520,7 @@ func (l *ResourceClaimConsumerReferenceListMapMut) Has(k types.UID) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *ResourceClaimConsumerReferenceListMapMut) Lookup(k types.UID) (*ResourceClaimConsumerReferenceDieMut, bool) {
+func (l *ResourceClaimConsumerReferenceListMapMut) Lookup(k types.UID) (*ResourceClaimConsumerReferenceElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -16390,8 +16535,8 @@ func (l *ResourceClaimConsumerReferenceListMapMut) Keys() []types.UID {
 }
 
 // All yields each element's key and die, in list order.
-func (l *ResourceClaimConsumerReferenceListMapMut) All() iter.Seq2[types.UID, *ResourceClaimConsumerReferenceDieMut] {
-	return func(yield func(types.UID, *ResourceClaimConsumerReferenceDieMut) bool) {
+func (l *ResourceClaimConsumerReferenceListMapMut) All() iter.Seq2[types.UID, *ResourceClaimConsumerReferenceElemMut] {
+	return func(yield func(types.UID, *ResourceClaimConsumerReferenceElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -16402,43 +16547,43 @@ func (l *ResourceClaimConsumerReferenceListMapMut) All() iter.Seq2[types.UID, *R
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *ResourceClaimConsumerReferenceListMapMut) AtEach() *ResourceClaimConsumerReferenceDieMut {
-	d := new(ResourceClaimConsumerReferenceDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *ResourceClaimConsumerReferenceListMapMut) AtEach() *ResourceClaimConsumerReferenceElemMut {
+	d := new(ResourceClaimConsumerReferenceElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.resourceClaimConsumerReferenceElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ResourceClaimConsumerReferenceListMapMut) Map[R any](fn func(r *ResourceClaimConsumerReferenceDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceDieMut) R { return fn(e) })
+func (l *ResourceClaimConsumerReferenceListMapMut) Map[R any](fn func(r *ResourceClaimConsumerReferenceElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ResourceClaimConsumerReferenceListMapMut) Reduce[A any](initial A, fn func(acc A, r *ResourceClaimConsumerReferenceDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ types.UID, e *ResourceClaimConsumerReferenceDieMut) A { return fn(a, e) })
+func (l *ResourceClaimConsumerReferenceListMapMut) Reduce[A any](initial A, fn func(acc A, r *ResourceClaimConsumerReferenceElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ types.UID, e *ResourceClaimConsumerReferenceElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ResourceClaimConsumerReferenceListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ResourceClaimConsumerReferenceDieMut, T]) iter.Seq2[types.UID, *ResourceClaimConsumerReferenceDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceDieMut) bool { return fn(e) })
+func (l *ResourceClaimConsumerReferenceListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ResourceClaimConsumerReferenceElemMut, T]) iter.Seq2[types.UID, *ResourceClaimConsumerReferenceElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ResourceClaimConsumerReferenceListMapMut) Find[T struct{}](fn die.ElemPredicate[*ResourceClaimConsumerReferenceDieMut, T]) (*ResourceClaimConsumerReferenceDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceDieMut) bool { return fn(e) })
+func (l *ResourceClaimConsumerReferenceListMapMut) Find[T struct{}](fn die.ElemPredicate[*ResourceClaimConsumerReferenceElemMut, T]) (*ResourceClaimConsumerReferenceElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ResourceClaimConsumerReferenceListMapMut) Any[T struct{}](fn die.ElemPredicate[*ResourceClaimConsumerReferenceDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceDieMut) bool { return fn(e) })
+func (l *ResourceClaimConsumerReferenceListMapMut) Any[T struct{}](fn die.ElemPredicate[*ResourceClaimConsumerReferenceElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ResourceClaimConsumerReferenceListMapMut) Every[T struct{}](fn die.ElemPredicate[*ResourceClaimConsumerReferenceDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceDieMut) bool { return fn(e) })
+func (l *ResourceClaimConsumerReferenceListMapMut) Every[T struct{}](fn die.ElemPredicate[*ResourceClaimConsumerReferenceElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -16452,13 +16597,23 @@ func (l *ResourceClaimConsumerReferenceListMapMut) DieObserve[T struct{}](fn die
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *ResourceClaimConsumerReferenceListMapMut) Remove(k types.UID) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *ResourceClaimConsumerReferenceListMapMut) Remove(k types.UID) *ResourceClaimConsumerReferenceDieMut {
+	d := new(ResourceClaimConsumerReferenceDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *ResourceClaimConsumerReferenceListMapMut) Set(c ResourceClaimConsumerReference) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *ResourceClaimConsumerReferenceListMapMut) Set(d die.LocatedAs[ResourceClaimConsumerReference]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *ResourceClaimConsumerReferenceListMapMut) SetValue(c ResourceClaimConsumerReference) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -16466,6 +16621,63 @@ func (l *ResourceClaimConsumerReferenceListMapMut) Set(c ResourceClaimConsumerRe
 // absent, as intent.
 func (l *ResourceClaimConsumerReferenceListMapMut) Replace(src die.LocatedAs[[]ResourceClaimConsumerReference]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// resourceClaimConsumerReferenceElemDie is [ResourceClaimConsumerReferenceDieMut], embedded by an unexported name.
+type resourceClaimConsumerReferenceElemDie = ResourceClaimConsumerReferenceDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceClaimConsumerReferenceElemMut is the die of an element of a mutable die's list map:
+// a [ResourceClaimConsumerReferenceDieMut] whose key, uid, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type ResourceClaimConsumerReferenceElemMut struct {
+	resourceClaimConsumerReferenceElemDie
+}
+
+// DieMut returns the element as a [ResourceClaimConsumerReferenceDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *ResourceClaimConsumerReferenceElemMut) DieMut() *ResourceClaimConsumerReferenceDieMut {
+	return &d.resourceClaimConsumerReferenceElemDie
+}
+
+// UID is a key that the element is found by, so it only reads.
+func (d *ResourceClaimConsumerReferenceElemMut) UID() *die.UIDValue {
+	return d.resourceClaimConsumerReferenceElemDie.UID().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *ResourceClaimConsumerReferenceElemMut) Equal(o *ResourceClaimConsumerReferenceElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *ResourceClaimConsumerReferenceElemMut) DieStamp(fn func(m *ResourceClaimConsumerReferenceElemMut)) *ResourceClaimConsumerReferenceElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *ResourceClaimConsumerReferenceElemMut) DieStampE[T struct{}](fn die.StampFunc[*ResourceClaimConsumerReferenceElemMut, T]) (*ResourceClaimConsumerReferenceElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *ResourceClaimConsumerReferenceElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ResourceClaimConsumerReferenceElemMut, T]) (*ResourceClaimConsumerReferenceElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *ResourceClaimConsumerReferenceElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResourceClaimConsumerReferenceElemMut, *ResourceClaimConsumerReferenceDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

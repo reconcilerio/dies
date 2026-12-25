@@ -592,6 +592,12 @@ func (v *Viewing) create(b Binding, rest Path, n *Onode) error {
 		return nil
 	}
 	candidates := v.lists(b, true)
+	for _, m := range candidates {
+		if at := v.At.join(m.Src); v.home != nil && samePath(at, v.home) {
+			candidates = []*Member{m}
+			break
+		}
+	}
 	if len(candidates) == 0 {
 		panic(Errorf("die: can't add %s%s: no source list takes new elements", b.view, rest[0]))
 	}

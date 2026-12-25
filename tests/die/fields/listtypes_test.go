@@ -27,13 +27,13 @@ import (
 
 // The handle types that dies and the library declare are the interfaces.
 var (
-	_ die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]                             = (*diecorev1.ContainerListMap)(nil)
-	_ die.ListMapMut[corev1.Container, *diecorev1.ContainerDieMut, string]                       = (*diecorev1.ContainerListMapMut)(nil)
-	_ die.ListMap[corev1.ContainerPort, *diecorev1.ContainerPortDie, diecorev1.ContainerPortKey] = (*diecorev1.ContainerPortListMap)(nil)
-	_ die.List[corev1.Toleration, *diecorev1.TolerationDie]                                      = (*diecorev1.TolerationItems)(nil)
-	_ die.ListMut[corev1.Toleration, *diecorev1.TolerationDieMut]                                = (*diecorev1.TolerationItemsMut)(nil)
-	_ die.List[string, *die.StringValue]                                                         = (*die.StringItems)(nil)
-	_ die.ListMut[string, *die.StringValueMut]                                                   = (*die.StringItemsMut)(nil)
+	_ die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]                                    = (*diecorev1.ContainerListMap)(nil)
+	_ die.ListMapMut[corev1.Container, *diecorev1.ContainerDieMut, *diecorev1.ContainerElemMut, string] = (*diecorev1.ContainerListMapMut)(nil)
+	_ die.ListMap[corev1.ContainerPort, *diecorev1.ContainerPortDie, diecorev1.ContainerPortKey]        = (*diecorev1.ContainerPortListMap)(nil)
+	_ die.List[corev1.Toleration, *diecorev1.TolerationDie]                                             = (*diecorev1.TolerationItems)(nil)
+	_ die.ListMut[corev1.Toleration, *diecorev1.TolerationDieMut]                                       = (*diecorev1.TolerationItemsMut)(nil)
+	_ die.List[string, *die.StringValue]                                                                = (*die.StringItems)(nil)
+	_ die.ListMut[string, *die.StringValueMut]                                                          = (*die.StringItemsMut)(nil)
 )
 
 // keysOf and countOf are generic code that takes any package's lists.
@@ -53,8 +53,8 @@ func countOf[E, ED any](l die.List[E, ED]) (n int) {
 
 func TestGenericCodeTakesLists(t *testing.T) {
 	spec := diecorev1.PodSpecBlank.DieStamp(func(d *diecorev1.PodSpecDieMut) {
-		d.Containers().Set(corev1.Container{Name: "a", Args: []string{"x", "y"}})
-		d.Containers().Set(corev1.Container{Name: "b"})
+		d.Containers().SetValue(corev1.Container{Name: "a", Args: []string{"x", "y"}})
+		d.Containers().SetValue(corev1.Container{Name: "b"})
 		d.Tolerations().AppendValue(corev1.Toleration{Key: "k"})
 	})
 	if got := keysOf(spec.Containers()); !reflect.DeepEqual(got, []string{"a", "b"}) {

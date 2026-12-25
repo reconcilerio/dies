@@ -183,7 +183,7 @@ func TestApplyCustomResourceStatus(t *testing.T) {
 	var got *widgetv1.WidgetDie
 	for _, manager := range []string{"Ready", "Healthy"} {
 		stamped2 := widget.DieStamp(func(d *widgetv1.WidgetDieMut) {
-			d.Status().Conditions().At(manager).DieStamp(func(c *diemetav1.ConditionDieMut) {
+			d.Status().Conditions().At(manager).DieStamp(func(c *diemetav1.ConditionElemMut) {
 				c.Status().Set(diemetav1.ConditionTrue)
 				c.Reason().Set("Checked")
 			})

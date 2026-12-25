@@ -17,7 +17,7 @@ Each section introduces an idea, then gives you a task to try it in [`exercise.g
 Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
 -->
 
-[`testdata/example.dev-v1.json`](testdata/example.dev-v1.json) is the OpenAPI document of `example.dev/v1`, whose Widgets have `hosts`, an atomic list.
+[`testdata/example.dev-v1.json`](testdata/example.dev-v1.json) is the OpenAPI document of `example.dev/v1`, whose Widgets have `hosts`, a list map keyed by name.
 
 ## What an apply needs to know
 
@@ -26,7 +26,7 @@ A server-side apply (lesson 14) is merged by the kind's schema, which says how e
 - a **list map** element by element, by its keys;
 - an **atomic** list or struct as one value, which an apply replaces whole.
 
-A typed die knows its type's schema, from its markers. An unstructured die (lesson 21) doesn't, so it guesses: every list it reaches by keys is a list map, and every object merges field by field. When the server's list is atomic, an apply of a change to one element sends only that element, and the server replaces the whole list with it, losing the others.
+A typed die knows its type's schema, from its markers. An unstructured die (lesson 21) doesn't, so it guesses: every list is atomic, and every object merges field by field. When the server's list is a list map, an apply of a change to one element sends every element, so its manager comes to own them all. When the server's struct is atomic, an apply of a change to one field sends only that field, and the server replaces the whole struct with it, losing the others.
 
 ## Molds
 
@@ -47,15 +47,15 @@ blank, err := molds.Blank(schema.GroupVersionKind{Group: "example.dev", Version:
 
 **Task 3.** `Shape` returns a widget read without its mold, in its mold.
 
-An apply from a die in its mold merges as a typed die's does: changing one element of an atomic list sends the whole list, and the server keeps every element.
+An apply from a die in its mold merges as a typed die's does: changing one element of a list map sends only that element, and the server keeps the others, and whoever owns them.
 
 Only applies use the mold. A merge patch (lesson 11) replaces lists whole anyway.
 
 ## Put it together
 
-A controller balances a widget's traffic between its hosts, and reweighs one of them at a time. It reads the widget from the server, without its mold, and applies the change. In the widget's mold, its apply sends every host, as the server replaces the atomic list whole; without it, the apply would send only the one host, and the server would drop the others.
+A controller balances a widget's traffic between its hosts, and reweighs one of them at a time. It reads the widget from the server, without its mold, and applies the change. In the widget's mold, its apply sends the one host, by its name; without it, the apply would send every host, and the controller would take over the weights that others set.
 
-**Task 4.** `Reweigh` returns a server-side apply of a change to one host's weight, which sends every host, as the server merges them. Build it from your functions of the tasks above.
+**Task 4.** `Reweigh` returns a server-side apply of a change to one host's weight, which sends only that host, as the server merges them. Build it from your functions of the tasks above.
 
 ## Check it
 

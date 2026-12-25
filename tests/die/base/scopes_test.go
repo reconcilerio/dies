@@ -62,17 +62,17 @@ func TestExceptWithinAValueWrittenWhole(t *testing.T) {
 			d.Spec().SecurityContext().RunAsUser().Set(9)
 			d.Spec().SecurityContext().RunAsGroup().Set(6)
 		}, user, `{"securityContext": {"runAsGroup": 6}}`, `{"securityContext": {"runAsGroup": 6}}`},
-		"an element": {func(d *diecorev1.PodDieMut) { d.Spec().Containers().Set(app) }, image,
+		"an element": {func(d *diecorev1.PodDieMut) { d.Spec().Containers().SetValue(app) }, image,
 			`{"containers": [{"name": "app", "tty": true}]}`,
 			`{"containers": [{"name": "side", "image": "side:1"}, {"name": "app", "image": "app:1", "tty": true}]}`},
 		"an element, written after": {func(d *diecorev1.PodDieMut) {
-			d.Spec().Containers().Set(app)
+			d.Spec().Containers().SetValue(app)
 			d.Spec().Containers().At("app").Image().Set("app:2")
 		}, image,
 			`{"containers": [{"name": "app", "tty": true}]}`,
 			`{"containers": [{"name": "side", "image": "side:1"}, {"name": "app", "image": "app:2", "tty": true}]}`},
 		"every element": {func(d *diecorev1.PodDieMut) {
-			d.Spec().Containers().Set(app)
+			d.Spec().Containers().SetValue(app)
 			d.Spec().Containers().At("app").Image().Set("app:2")
 			d.Spec().Containers().At("side").Image().Set("side:2")
 			d.Spec().Containers().At("side").TTY().Set(true)
@@ -80,7 +80,7 @@ func TestExceptWithinAValueWrittenWhole(t *testing.T) {
 			`{"containers": [{"name": "app", "tty": true}, {"name": "side", "tty": true}]}`,
 			`{"containers": [{"name": "side", "image": "side:2", "tty": true}, {"name": "app", "image": "app:2", "tty": true}]}`},
 		// its key identifies it
-		"an element's name": {func(d *diecorev1.PodDieMut) { d.Spec().Containers().Set(app) },
+		"an element's name": {func(d *diecorev1.PodDieMut) { d.Spec().Containers().SetValue(app) },
 			func(d *diecorev1.PodDieMut) die.Located { return d.Spec().Containers().At("app").Name() },
 			`{"containers": [{"name": "app", "image": "app:1", "tty": true}]}`,
 			`{"containers": [{"name": "side", "image": "side:1"}, {"name": "app", "image": "app:1", "tty": true}]}`},
@@ -141,25 +141,8 @@ func TestExceptWithinAnUnstructuredValue(t *testing.T) {
 	spec.Field("replicas").Set(int64(2))
 	spec.Field("gears").Item("name", "a").Field("teeth").Set(int64(2))
 	got, err := die.ReleaseApplyPatch(d, die.Except(spec.Field("replicas"), spec.Field("gears").Item("name", "a").Field("teeth")))
-	assertJSON(t, got, err, `{"apiVersion": "example.com/v1", "kind": "App", "metadata": {"name": "web"}, "spec": {"size": "s", "gears": [{"name": "a", "f": "x"}]}}`)
+	// a list is sent whole, as nothing says it isn't atomic, with what's in it
+	assertJSON(t, got, err, `{"apiVersion": "example.com/v1", "kind": "App", "metadata": {"name": "web"}, "spec": {"size": "s", "gears": [{"name": "a", "teeth": 2, "f": "x"}]}}`)
 	got, err = die.ReleaseMergePatch(d, die.Except(spec.Field("replicas")))
 	assertJSON(t, got, err, `{"spec": {"size": "s", "gears": [{"name": "a", "teeth": 2, "f": "x"}]}}`)
-}
-
-// An element that is new, renamed, with another now having the name it had, is
-// kept apart from that one.
-func TestScopesOfANewRenamedElement(t *testing.T) {
-	d := renamedDie(t)
-	l := d.Containers()
-	l.Set(corev1.Container{Name: "n", Image: "n:1"})
-	l.At("n").Name().Set("m")
-	l.At("a").Name().Set("n")
-	want, err := die.ReleaseJSON(d)
-	dietesting.NoError(t, err)
-	for _, at := range []die.Located{l.At("n"), l.At("n").Name(), l.At("m")} {
-		for _, scope := range []die.Scope{die.Only(at), die.Except(at)} {
-			got, err := die.ReleaseMergePatch(d, scope)
-			assertJSON(t, got, err, string(want))
-		}
-	}
 }

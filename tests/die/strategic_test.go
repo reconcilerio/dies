@@ -97,7 +97,7 @@ func TestStrategicPatchOfPortsWithOneNumber(t *testing.T) {
 			{Name: "dns", ContainerPort: 53, Protocol: "UDP"}, {Name: "dns-tcp", ContainerPort: 53, Protocol: "TCP"}, {Name: "m", ContainerPort: 9153}}}}}}
 		d := diecorev1.PodBlank.DieMutable()
 		die.Feed(d, pod)
-		write(d.Spec().Containers().At("app"))
+		write(d.Spec().Containers().At("app").DieMut())
 		orig, _ := json.Marshal(pod)
 		patch := die.MustReleaseStrategicMergePatch(d)
 		out, err := strategicpatch.StrategicMergePatch(orig, patch, &corev1.Pod{})

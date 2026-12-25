@@ -138,12 +138,16 @@ func TestUnstructuredDiePatches(t *testing.T) {
 	})
 
 	// an object's field is a map entry to an unstructured die, which an apply
-	// can't remove: it's left out
+	// can't remove: it's left out. A list is atomic, as nothing says it isn't,
+	// so it's sent whole
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "acme.dev/v1", "kind": "Workload",
 		"metadata": {"name": "web", "namespace": "default"},
-		"spec": {"containers": [{"name": "app", "env": [{"name": "MODE", "value": "full"}]}]}
+		"spec": {"containers": [
+			{"name": "app", "image": "app:1", "futureField": {"from": "a newer API"}, "env": [{"name": "MODE", "value": "full"}]},
+			{"name": "proxy", "image": "proxy:1"}
+		]}
 	}`)
 	got, err = die.ReleaseMergePatch(d)
 	assertJSON(t, got, err, `{
@@ -584,6 +588,12 @@ func TestUnstructuredNodeWritable(t *testing.T) {
 			// a write there panics with it
 			assertPanicsWith(t, tt.want, func() { n.Set("v") })
 		default:
+			if name == "an element of an absent list" {
+				// which is found by its key, so it's an object
+				assertPanicsWith(t, "is found by its key, so it must be an object, not a string", func() { n.Set("v") })
+				n.Set(map[string]any{"emptyDir": map[string]any{}})
+				continue
+			}
 			n.Set("v")
 		}
 	}

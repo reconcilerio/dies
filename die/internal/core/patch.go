@@ -46,8 +46,9 @@ import (
 //   - a list or map with only removals, or a struct with nothing else to
 //     send, is omitted, so that the manager doesn't own it empty
 //   - an atomic struct with intent is sent whole, as the server replaces it
-//   - an element that was renamed is sent whole, by its new key, as it's new to
-//     the server, which keeps the one with the old key if another manager owns it
+//   - an element that was removed, and set with another key, is sent whole, as
+//     it's new to the server, which keeps the one with the old key if another
+//     manager owns it
 //   - an element whose key the base's list repeats is sent whole, as the
 //     server replaces every element with the key by what is applied
 //   - a value that repeats a list map's key can't be sent: the server refuses
@@ -56,7 +57,7 @@ import (
 // An unstructured die with a schema follows the schema as a typed die
 // follows its type: Clear on an object's field sends null, and atomic
 // values, lists included, are sent whole. Where its schema is unknown, an
-// object is a map, and a list addressed by keys is a list map.
+// object is a map, and a list is atomic.
 func (h *Holder) ApplyPatch() ([]byte, error) {
 	v, err := encodeApply(h, h.Base.Type(), h.Ov, nil, h.Schema)
 	if err != nil {
@@ -135,6 +136,12 @@ func encodeApply(h *Holder, t reflect.Type, n *Onode, p Path, sc *Schema) (any, 
 	case sc.atomic():
 		// intent within a value the server replaces whole
 		return h.encodeApplied(t, p)
+	case sc.unknownList(t, n):
+		// as a list is, unless its schema says otherwise
+		if has, err := h.Has(p); err != nil || !has {
+			return omitted, err
+		}
+		return h.encodeApplied(t, p)
 	}
 	t = shapeOf(Deref(t), n, sc)
 	switch t.Kind() {
@@ -174,16 +181,12 @@ func encodeApply(h *Holder, t reflect.Type, n *Onode, p Path, sc *Schema) (any, 
 			return nil, err
 		}
 		for _, id := range n.Order {
-			k, s := n.Kids[id], n.keyStep(id)
+			k, s := n.Kids[id], n.Steps[id]
 			if k.Left || k.removes() {
 				continue
 			}
 			var e any
-			at := n.fromIn(below, s)
-			_, _, count, ferr := findElems(below, at)
-			// one that has another key than the server's is new to it
-			renamed := count > 0 && at.id() != s.id()
-			if ferr == nil && (count > 1 && !k.idle() || renamed) {
+			if _, _, count, ferr := findElems(below, s); ferr == nil && count > 1 && !k.idle() {
 				e, err = h.encodeApplied(t.Elem(), p.child(s))
 			} else {
 				e, err = encodeApply(h, t.Elem(), k, p.child(s), sc.elem())
@@ -264,7 +267,7 @@ func (h *Holder) below(p Path) (reflect.Value, error) {
 	src, n := h.Base, h.Ov
 	for _, s := range p {
 		var err error
-		if src, err = n.down(readOp(src, n), s); err != nil {
+		if src, err = descend(readOp(src, n), s); err != nil {
 			return src, err
 		}
 		n = n.kid(s)
@@ -394,6 +397,13 @@ func shapeOf(t reflect.Type, n *Onode, sc *Schema) reflect.Type {
 		}
 	}
 	return reflect.TypeFor[map[string]any]()
+}
+
+// unknownList reports whether intent is within an unstructured list with no
+// schema, which the server replaces whole unless its schema says it's a list
+// map.
+func (s *Schema) unknownList(t reflect.Type, n *Onode) bool {
+	return s == nil && Deref(t).Kind() == reflect.Interface && shapeOf(Deref(t), n, s).Kind() == reflect.Slice
 }
 
 // mergeDiff returns the merge patch that turns a into b.

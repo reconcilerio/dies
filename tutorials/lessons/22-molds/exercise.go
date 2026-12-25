@@ -45,7 +45,7 @@ func Shape(molds *dieunstructured.Molds, d *dieunstructured.Object) (*dieunstruc
 }
 
 // Reweigh returns a server-side apply of a change to the weight of one of
-// a widget's hosts, which the server keeps as one atomic list.
+// a widget's hosts, which the server merges by their names.
 func Reweigh(molds *dieunstructured.Molds, d *dieunstructured.Object, host string, weight int64) ([]byte, error) {
 	// TODO(4): shape the widget, with your function above, set the host's
 	// weight, and release an apply patch.

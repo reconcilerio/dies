@@ -91,7 +91,7 @@ func TestWidgetStatusConditions(t *testing.T) {
 
 	for _, c := range []struct{ condition, manager string }{{"Ready", "controller"}, {"Healthy", "prober"}} {
 		status := widget(t, ns).DieStamp(func(d *widgetv1.WidgetDieMut) {
-			d.Status().Conditions().At(c.condition).DieStamp(func(cd *diemetav1.ConditionDieMut) {
+			d.Status().Conditions().At(c.condition).DieStamp(func(cd *diemetav1.ConditionElemMut) {
 				cd.Status().Set(diemetav1.ConditionTrue)
 				cd.Reason().Set("Checked")
 			})
@@ -129,7 +129,8 @@ func TestUnstructuredWidget(t *testing.T) {
 	}
 	applyObject(t, d.DieMutable(), body, "web", false)
 
-	// another manager's port, by key, from what the server has
+	// another manager's port, by key, from what the server has: without a mold,
+	// the list is sent whole, so the manager owns the other port too
 	read := dieunstructured.BlankFor("example.dev/v1", "Widget").DieMutable()
 	if err := dies.Get(ctx, keyOf(ns, "web"), read); err != nil {
 		t.Fatal(err)
@@ -154,5 +155,7 @@ func TestUnstructuredWidget(t *testing.T) {
 	if ports.Item("name", "http").Field("port").Get() != int64(80) || ports.Item("name", "metrics").Field("port").Get() != int64(9090) {
 		t.Errorf("ports %v", ports.Get())
 	}
-	assertOwned(t, list.Items[0], "monitor", "", `.spec.ports[name="metrics"].name`, `.spec.ports[name="metrics"].port`)
+	assertOwned(t, list.Items[0], "monitor", "",
+		`.spec.ports[name="http"].name`, `.spec.ports[name="http"].port`,
+		`.spec.ports[name="metrics"].name`, `.spec.ports[name="metrics"].port`)
 }

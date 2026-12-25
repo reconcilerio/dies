@@ -57,7 +57,10 @@ func FeedIntent(h *Holder, at Path, raw any) (*Holder, error) {
 	if b.err != nil {
 		return nil, b.err
 	}
-	at = h.Led(at)
+	at = Flat(at)
+	if _, _, err := h.withKeys(at, n); err != nil {
+		return nil, err
+	}
 	ov := with(h.Ov, at, func(*Onode) *Onode { return n })
 	return h.Replace(at, ov)
 }

@@ -541,6 +541,13 @@ func (n *node) field(name string) node {
 // unique is ambiguous, so reading or writing through it panics, as an
 // unstructured die has no schema to tell that the list is one of keys;
 // [Node.Find] with a filter finds every element with a key.
+//
+// If the die's mold says the list is a list map, an element it has is found by
+// the list's keys, whichever fields are given, and one it doesn't have can only
+// be written if its keys are.
+//
+// A write through the node can't change the fields it's found by, which panics:
+// [Node.Index] and [Node.Find] without a mold find an element by its index.
 func (n *Node) Item(keysAndValues ...any) *Node { return &Node{n.item(keysAndValues)} }
 
 func (n *node) item(keysAndValues []any) node {
@@ -557,7 +564,7 @@ func (n *node) item(keysAndValues []any) node {
 		keys = append(keys, k)
 		vals = append(vals, core.Must(core.ToUnstructured(reflect.ValueOf(keysAndValues[i+1]))))
 	}
-	return node{h: n.h, at: core.ChildPath(n.at, core.UnstructuredKeyStep(keys, vals))}
+	return node{h: n.h, at: core.ChildPath(n.at, n.h.ItemStep(n.at, keys, vals))}
 }
 
 // Index returns the node for the element of this list at an index. Unlike
@@ -575,10 +582,10 @@ func (n *node) index(i int) node {
 
 // Find returns the nodes that a JSONPath expression matches, as the jsonpath
 // package resolves them: $ is the die's root, and an expression that doesn't
-// start with it starts at this node; an element of a list is found by the
-// field a filter matched it by when it matched one element by one field,
-// otherwise by its index, and a definite path finds a node whether or not it
-// has a value, so that setting it creates it.
+// start with it starts at this node; an element of a list is found by its keys
+// if the die's mold says the list is a list map, and otherwise by its index,
+// whatever a filter matched it by, and a definite path finds a node whether or
+// not it has a value, so that setting it creates it.
 func (n *Node) Find(expr string) ([]*Node, error) {
 	found, err := n.find(expr)
 	if err != nil {

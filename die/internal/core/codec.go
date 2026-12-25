@@ -68,7 +68,7 @@ func (n *pnode) follows(s *Step) bool {
 }
 
 func (n *pnode) kid(s Step) *pnode {
-	if n == nil || s.fresh {
+	if n == nil {
 		return nil
 	}
 	return n.kids[s.id()]
@@ -301,26 +301,15 @@ func CommitWire(w *pnode, n *Onode) *pnode {
 	w = n.wire(w)
 	kids := make([]*pnode, len(n.Order))
 	for i, id := range n.Order {
-		s := n.keyStep(id)
-		at := s
-		if s.kind == stepKey && n.Moved != nil {
-			at = n.origin(id, func(s Step) bool { return w.kid(s) != nil })
-		}
-		kids[i] = CommitWire(w.kid(at), n.Kids[id])
-		if s.kind != stepKey || at.fresh {
-			continue
-		}
-		if len(out.dups) > 0 && !n.Kids[id].idle() {
+		s := n.Steps[id]
+		kids[i] = CommitWire(w.kid(s), n.Kids[id])
+		if s.kind == stepKey && len(out.dups) > 0 && !n.Kids[id].idle() {
 			// written by key, it is there once
-			delete(out.dups, at.id())
-		}
-		if n.Kids[id].Key != nil {
-			// it is there by the key it has now
-			out.setKid(at, nil)
+			delete(out.dups, s.id())
 		}
 	}
 	for i, id := range n.Order {
-		s, k := n.keyStep(id), kids[i]
+		s, k := n.Steps[id], kids[i]
 		switch {
 		case k != nil && k.unsaid && s.kind != stepField:
 			// an element, or a map's entry, is there by the value
@@ -332,7 +321,7 @@ func CommitWire(w *pnode, n *Onode) *pnode {
 			out.setKid(s, k)
 		case s.kind == stepField && n.Kids[id].Op == OpClear:
 			out.setGone(s)
-		case n.slot(s) == id:
+		default:
 			out.setKid(s, nil)
 		}
 	}
@@ -422,7 +411,7 @@ func (h *Holder) present(p Path) (bool, error) {
 	parent := h.Base.Type()
 	for i, s := range p {
 		w = n.wire(w)
-		k, kw := n.kid(s), n.downWire(w, s)
+		k, kw := n.kid(s), w.kid(s)
 		switch {
 		case s.kind == stepField && k != nil && k.Op == OpClear && !creates(k):
 			return false, nil
@@ -502,7 +491,6 @@ func (h *Holder) EncodeAt(p Path) (any, error) {
 		}
 		return out, nil
 	}
-	p = h.led(p)
 	if k := p.indexed(); k >= 0 && h.View == nil {
 		e, err := h.element(p[:k+1])
 		if err != nil {
@@ -520,7 +508,7 @@ func (h *Holder) EncodeAt(p Path) (any, error) {
 	n, w := IntentOf(h), h.Wire
 	for _, s := range p {
 		w = n.wire(w)
-		n, w = n.kid(s), n.downWire(w, s)
+		n, w = n.kid(s), w.kid(s)
 	}
 	if w = n.wire(w); h.View != nil {
 		// a view's presence is its source's, with its intent
@@ -619,7 +607,7 @@ func encodeField(fd *FieldDesc, v reflect.Value, n *Onode, w *pnode) (any, error
 			e := list.Index(i)
 			s := elemStep(fd, e)
 			k := n.kid(s)
-			kw := n.downWire(w, s)
+			kw := w.kid(s)
 			if at != nil && (k == nil || k.idle()) {
 				kw = at(s)
 			}
