@@ -118,7 +118,7 @@ func TestDieObserveOfEveryElement(t *testing.T) {
 	var log []string
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	pod := d.Spec().Template().Spec()
-	pod.Containers().AtEach().DieObserve(func(m *diecorev1.ContainerDieMut, c die.Change[*diecorev1.ContainerDie]) {
+	pod.Containers().AtEach().DieObserve(func(m *diecorev1.ContainerElemMut, c die.Change[*diecorev1.ContainerDie]) {
 		log = append(log, fmt.Sprintf("%s %t to %t", m.DiePath(), die.Has(c.Before), die.Has(c.After)))
 	})
 	pod.Containers().AtEach().Image().DieObserve(func(v *die.StringValueMut, c die.Change[*die.StringValue]) {
@@ -170,7 +170,7 @@ func TestCopiesKeepHandlesObservers(t *testing.T) {
 	}
 	// the die that ObserveMut takes may be of every element too
 	each := d.Spec().Template().Spec().Containers().AtEach()
-	die.ObserveMut(each, func(*diecorev1.ContainerDieMut, die.Change[*diecorev1.ContainerDie]) { calls["each"]++ })
+	die.ObserveMut(each, func(*diecorev1.ContainerElemMut, die.Change[*diecorev1.ContainerDie]) { calls["each"]++ })
 	image.Set("y")
 	if calls["handle"] != 2 || calls["root"] != 1 || calls["each"] != 1 {
 		t.Errorf("the die called %v", calls)
@@ -194,7 +194,7 @@ func TestCopiesOfAnElementKeepItsObservers(t *testing.T) {
 	pod.Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http")
 	pod.Containers().At("proxy").Image().Set("proxy:1")
 
-	each.DieObserve(func(m *diecorev1.ContainerDieMut, c die.Change[*diecorev1.ContainerDie]) {
+	each.DieObserve(func(m *diecorev1.ContainerElemMut, c die.Change[*diecorev1.ContainerDie]) {
 		log = append(log, fmt.Sprintf("die %s %q to %q", m.DiePath(), c.Before.Image().Get(), c.After.Image().Get()))
 	})
 	each.Image().DieObserve(note("image"))

@@ -43,7 +43,7 @@ type generator struct {
 	// kubebuilder has the packages of custom resources, by import path
 	kubebuilder map[string]*kubebuilderPackage
 	// listMaps has the list maps each die package names, by import path
-	listMaps map[string]map[string]*listMapAlias
+	listMaps map[string]map[string]*listMapNames
 	// leaves has the leaf handle types each die package declares for its own
 	// types, by import path
 	leaves map[string]map[string]bool
@@ -58,7 +58,7 @@ func newGenerator() *generator {
 		exists:    map[string]bool{},
 
 		kubebuilder: map[string]*kubebuilderPackage{},
-		listMaps:    map[string]map[string]*listMapAlias{},
+		listMaps:    map[string]map[string]*listMapNames{},
 		leaves:      map[string]map[string]bool{},
 	}
 }

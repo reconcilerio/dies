@@ -3327,9 +3327,9 @@ func (l *CertificateSigningRequestConditionListMapMut) Get() []CertificateSignin
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *CertificateSigningRequestConditionListMapMut) At(k RequestConditionType) *CertificateSigningRequestConditionDieMut {
-	d := new(CertificateSigningRequestConditionDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *CertificateSigningRequestConditionListMapMut) At(k RequestConditionType) *CertificateSigningRequestConditionElemMut {
+	d := new(CertificateSigningRequestConditionElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.certificateSigningRequestConditionElemDie, k)
 	return d
 }
 
@@ -3339,7 +3339,7 @@ func (l *CertificateSigningRequestConditionListMapMut) Has(k RequestConditionTyp
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *CertificateSigningRequestConditionListMapMut) Lookup(k RequestConditionType) (*CertificateSigningRequestConditionDieMut, bool) {
+func (l *CertificateSigningRequestConditionListMapMut) Lookup(k RequestConditionType) (*CertificateSigningRequestConditionElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -3354,8 +3354,8 @@ func (l *CertificateSigningRequestConditionListMapMut) Keys() []RequestCondition
 }
 
 // All yields each element's key and die, in list order.
-func (l *CertificateSigningRequestConditionListMapMut) All() iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionDieMut] {
-	return func(yield func(RequestConditionType, *CertificateSigningRequestConditionDieMut) bool) {
+func (l *CertificateSigningRequestConditionListMapMut) All() iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionElemMut] {
+	return func(yield func(RequestConditionType, *CertificateSigningRequestConditionElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -3366,43 +3366,43 @@ func (l *CertificateSigningRequestConditionListMapMut) All() iter.Seq2[RequestCo
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *CertificateSigningRequestConditionListMapMut) AtEach() *CertificateSigningRequestConditionDieMut {
-	d := new(CertificateSigningRequestConditionDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *CertificateSigningRequestConditionListMapMut) AtEach() *CertificateSigningRequestConditionElemMut {
+	d := new(CertificateSigningRequestConditionElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.certificateSigningRequestConditionElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *CertificateSigningRequestConditionListMapMut) Map[R any](fn func(c *CertificateSigningRequestConditionDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) R { return fn(e) })
+func (l *CertificateSigningRequestConditionListMapMut) Map[R any](fn func(c *CertificateSigningRequestConditionElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CertificateSigningRequestConditionListMapMut) Reduce[A any](initial A, fn func(acc A, c *CertificateSigningRequestConditionDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ RequestConditionType, e *CertificateSigningRequestConditionDieMut) A { return fn(a, e) })
+func (l *CertificateSigningRequestConditionListMapMut) Reduce[A any](initial A, fn func(acc A, c *CertificateSigningRequestConditionElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ RequestConditionType, e *CertificateSigningRequestConditionElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CertificateSigningRequestConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDieMut, T]) iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) bool { return fn(e) })
+func (l *CertificateSigningRequestConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionElemMut, T]) iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *CertificateSigningRequestConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDieMut, T]) (*CertificateSigningRequestConditionDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) bool { return fn(e) })
+func (l *CertificateSigningRequestConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionElemMut, T]) (*CertificateSigningRequestConditionElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CertificateSigningRequestConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) bool { return fn(e) })
+func (l *CertificateSigningRequestConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CertificateSigningRequestConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) bool { return fn(e) })
+func (l *CertificateSigningRequestConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*CertificateSigningRequestConditionElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -3416,13 +3416,23 @@ func (l *CertificateSigningRequestConditionListMapMut) DieObserve[T struct{}](fn
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *CertificateSigningRequestConditionListMapMut) Remove(k RequestConditionType) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *CertificateSigningRequestConditionListMapMut) Remove(k RequestConditionType) *CertificateSigningRequestConditionDieMut {
+	d := new(CertificateSigningRequestConditionDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *CertificateSigningRequestConditionListMapMut) Set(c CertificateSigningRequestCondition) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *CertificateSigningRequestConditionListMapMut) Set(d die.LocatedAs[CertificateSigningRequestCondition]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *CertificateSigningRequestConditionListMapMut) SetValue(c CertificateSigningRequestCondition) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -3430,6 +3440,63 @@ func (l *CertificateSigningRequestConditionListMapMut) Set(c CertificateSigningR
 // absent, as intent.
 func (l *CertificateSigningRequestConditionListMapMut) Replace(src die.LocatedAs[[]CertificateSigningRequestCondition]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// certificateSigningRequestConditionElemDie is [CertificateSigningRequestConditionDieMut], embedded by an unexported name.
+type certificateSigningRequestConditionElemDie = CertificateSigningRequestConditionDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CertificateSigningRequestConditionElemMut is the die of an element of a mutable die's list map:
+// a [CertificateSigningRequestConditionDieMut] whose key, type, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type CertificateSigningRequestConditionElemMut struct {
+	certificateSigningRequestConditionElemDie
+}
+
+// DieMut returns the element as a [CertificateSigningRequestConditionDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *CertificateSigningRequestConditionElemMut) DieMut() *CertificateSigningRequestConditionDieMut {
+	return &d.certificateSigningRequestConditionElemDie
+}
+
+// Type is a key that the element is found by, so it only reads.
+func (d *CertificateSigningRequestConditionElemMut) Type() *RequestConditionTypeValue {
+	return d.certificateSigningRequestConditionElemDie.Type().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *CertificateSigningRequestConditionElemMut) Equal(o *CertificateSigningRequestConditionElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *CertificateSigningRequestConditionElemMut) DieStamp(fn func(m *CertificateSigningRequestConditionElemMut)) *CertificateSigningRequestConditionElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *CertificateSigningRequestConditionElemMut) DieStampE[T struct{}](fn die.StampFunc[*CertificateSigningRequestConditionElemMut, T]) (*CertificateSigningRequestConditionElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CertificateSigningRequestConditionElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CertificateSigningRequestConditionElemMut, T]) (*CertificateSigningRequestConditionElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *CertificateSigningRequestConditionElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*CertificateSigningRequestConditionElemMut, *CertificateSigningRequestConditionDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

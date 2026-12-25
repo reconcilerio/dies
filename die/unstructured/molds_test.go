@@ -346,3 +346,132 @@ func panicsWithDieError(t *testing.T, name string, fn func()) {
 	}()
 	fn()
 }
+
+// keyedSchema has a list map, one with a key that has a default, and a list
+// that isn't one.
+const keyedSchema = `{"components": {"schemas": {
+	"dev.acme.v1.Thing": {
+		"type": "object",
+		"x-kubernetes-group-version-kind": [{"group": "acme.dev", "version": "v1", "kind": "Thing"}],
+		"properties": {
+			"apiVersion": {"type": "string"},
+			"kind": {"type": "string"},
+			"conditions": {
+				"type": "array",
+				"x-kubernetes-list-type": "map",
+				"x-kubernetes-list-map-keys": ["type"],
+				"items": {"$ref": "#/components/schemas/dev.acme.v1.Condition"}
+			},
+			"history": {"type": "array", "items": {"$ref": "#/components/schemas/dev.acme.v1.Condition"}},
+			"ports": {
+				"type": "array",
+				"x-kubernetes-list-type": "map",
+				"x-kubernetes-list-map-keys": ["port", "protocol", "level"],
+				"items": {"type": "object", "properties": {
+					"port": {"type": "integer"}, "protocol": {"type": "string", "default": "TCP"},
+					"level": {"type": "integer", "default": 4}, "name": {"type": "string"}
+				}}
+			}
+		}
+	},
+	"dev.acme.v1.Condition": {"type": "object", "properties": {"type": {"type": "string"}, "status": {"type": "string"}, "reason": {"type": "string"}}}
+}}}`
+
+func keyedThing(t *testing.T, mold bool) *dieunstructured.ObjectMut {
+	t.Helper()
+	d := dieunstructured.Blank
+	if mold {
+		var err error
+		d, err = dieunstructured.NewMolds(&fakeSpecs{docs: map[schema.GroupVersion]string{acmeV1: keyedSchema}}).Blank(thingGVK)
+		dietesting.NoError(t, err)
+	}
+	const conditions = `[{"type": "Ready", "status": "False"}, {"type": "Live", "status": "True"}]`
+	m := d.DieMutable()
+	dietesting.NoError(t, die.FeedJSON(m, []byte(`{"apiVersion": "acme.dev/v1", "kind": "Thing",
+		"conditions": `+conditions+`, "history": `+conditions+`, "ports": [{"port": 53, "name": "dns"}, {"port": 53, "protocol": "UDP", "name": "udp"}]}`)))
+	return m
+}
+
+// What Find and Item return is at the element's identity: a list map's keys,
+// if the mold says it's one, or otherwise its index for Find, and the fields
+// given for Item. Only the fields of that path are locked.
+func TestElementsAreFoundByTheirKeys(t *testing.T) {
+	type object = *dieunstructured.ObjectMut
+	find := func(expr string) func(object) *dieunstructured.NodeMut {
+		return func(d object) *dieunstructured.NodeMut { return d.Node().MustFind(expr)[0] }
+	}
+	item := func(list, field, value string) func(object) *dieunstructured.NodeMut {
+		return func(d object) *dieunstructured.NodeMut { return d.Node().Field(list).Item(field, value) }
+	}
+	for _, tt := range []struct {
+		mold   bool
+		at     func(object) *dieunstructured.NodeMut
+		path   string
+		locked string
+	}{
+		{true, find(`$.conditions[?(@.status=='False')]`), `.conditions[type=Ready]`, "type"},
+		{true, find(`$.conditions[0]`), `.conditions[type=Ready]`, "type"},
+		{true, item("conditions", "status", "False"), `.conditions[type=Ready]`, "type"},
+		{true, item("conditions", "type", "Ready"), `.conditions[type=Ready]`, "type"},
+		{true, find(`$.history[?(@.status=='False')]`), `.history[0]`, ""},
+		{true, item("history", "status", "False"), `.history[status=False]`, "status"},
+		{false, find(`$.conditions[?(@.status=='False')]`), `.conditions[0]`, ""},
+		{false, find(`$.conditions[?(@.type=='Ready')]`), `.conditions[0]`, ""},
+		{false, item("conditions", "type", "Ready"), `.conditions[type=Ready]`, "type"},
+	} {
+		d := keyedThing(t, tt.mold)
+		n := tt.at(d)
+		if got := n.DiePath().String(); got != tt.path {
+			t.Errorf("mold %v: found at %s, want %s", tt.mold, got, tt.path)
+			continue
+		}
+		for _, field := range []string{"reason", "status", "type"} {
+			if field == tt.locked {
+				assertPanicsWith(t, "is found by its "+field+", so writing through it can't change it", func() { n.Field(field).Set("New") })
+				continue
+			}
+			n.Field(field).Set("New")
+			if got := n.Field(field).Get(); got != "New" {
+				t.Errorf("mold %v %s: %s is %v after it's written", tt.mold, tt.path, field, got)
+			}
+		}
+	}
+}
+
+// An element is added to a list map by its keys. A key with a default may be
+// left out, and then it's the default's.
+func TestAddingToAMoldsListMap(t *testing.T) {
+	d := keyedThing(t, true)
+	n := d.Node().Field("conditions").Item("status", "Unknown")
+	if err := n.Field("reason").Writable(); err == nil || !strings.Contains(err.Error(), "to add one, give its type") {
+		t.Errorf("writable: %v", err)
+	}
+	assertPanicsWith(t, "has no element [status=Unknown], and the list is keyed by [type]: to add one, give its type", func() { n.Field("reason").Set("x") })
+	d.Node().Field("conditions").Item("type", "New").Field("status").Set("True")
+	port := d.Node().Field("ports").Item("port", int64(80))
+	port.Field("name").Set("http")
+	port.Field("level").Set(int64(4))
+	port.Field("protocol").Set("TCP")
+	assertPanicsWith(t, "is found by its level", func() { port.Field("level").Set(int64(5)) })
+	assertPanicsWith(t, "is found by its protocol", func() { port.Field("protocol").Set("UDP") })
+	got, err := die.ReleaseApplyPatch(d)
+	assertJSON(t, got, err, `{"apiVersion": "acme.dev/v1", "kind": "Thing",
+		"conditions": [{"type": "New", "status": "True"}],
+		"ports": [{"port": 80, "name": "http", "level": 4, "protocol": "TCP"}]}`)
+}
+
+// Without a mold, a list is sent whole, as the server replaces it whole unless
+// its schema says otherwise. Nothing is sent of one that isn't there.
+func TestListsWithoutAMoldAreSentWhole(t *testing.T) {
+	d := keyedThing(t, false)
+	d.Node().Field("conditions").Item("type", "Ready").Field("status").Set("True")
+	d.Node().Field("other").Item("type", "Ready").Clear()
+	got, err := die.ReleaseApplyPatch(d)
+	assertJSON(t, got, err, `{"apiVersion": "acme.dev/v1", "kind": "Thing",
+		"conditions": [{"type": "Ready", "status": "True"}, {"type": "Live", "status": "True"}]}`)
+
+	d = keyedThing(t, false)
+	d.Node().Field("conditions").Item("type", "Ready").Clear()
+	got, err = die.ReleaseApplyPatch(d)
+	assertJSON(t, got, err, `{"apiVersion": "acme.dev/v1", "kind": "Thing", "conditions": [{"type": "Live", "status": "True"}]}`)
+}

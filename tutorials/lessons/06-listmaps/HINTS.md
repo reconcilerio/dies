@@ -50,7 +50,7 @@ A container's ports are a list map too, keyed by a `diecorev1.ContainerPortKey`,
 
 ## Task 6: Elements know their own keys
 
-`return m.Spec().Template().Spec().Containers().Set(c)`.
+`return m.Spec().Template().Spec().Containers().SetValue(c)`.
 
 ## Task 7: Remove, then add
 

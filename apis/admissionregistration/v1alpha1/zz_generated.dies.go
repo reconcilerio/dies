@@ -6754,9 +6754,9 @@ func (l *MatchConditionListMapMut) Get() []MatchCondition {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *MatchConditionListMapMut) At(k string) *MatchConditionDieMut {
-	d := new(MatchConditionDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *MatchConditionListMapMut) At(k string) *MatchConditionElemMut {
+	d := new(MatchConditionElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.matchConditionElemDie, k)
 	return d
 }
 
@@ -6766,7 +6766,7 @@ func (l *MatchConditionListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *MatchConditionListMapMut) Lookup(k string) (*MatchConditionDieMut, bool) {
+func (l *MatchConditionListMapMut) Lookup(k string) (*MatchConditionElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -6781,8 +6781,8 @@ func (l *MatchConditionListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *MatchConditionListMapMut) All() iter.Seq2[string, *MatchConditionDieMut] {
-	return func(yield func(string, *MatchConditionDieMut) bool) {
+func (l *MatchConditionListMapMut) All() iter.Seq2[string, *MatchConditionElemMut] {
+	return func(yield func(string, *MatchConditionElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -6793,43 +6793,43 @@ func (l *MatchConditionListMapMut) All() iter.Seq2[string, *MatchConditionDieMut
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *MatchConditionListMapMut) AtEach() *MatchConditionDieMut {
-	d := new(MatchConditionDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *MatchConditionListMapMut) AtEach() *MatchConditionElemMut {
+	d := new(MatchConditionElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.matchConditionElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *MatchConditionListMapMut) Map[R any](fn func(m *MatchConditionDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *MatchConditionDieMut) R { return fn(e) })
+func (l *MatchConditionListMapMut) Map[R any](fn func(m *MatchConditionElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *MatchConditionElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *MatchConditionListMapMut) Reduce[A any](initial A, fn func(acc A, m *MatchConditionDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *MatchConditionDieMut) A { return fn(a, e) })
+func (l *MatchConditionListMapMut) Reduce[A any](initial A, fn func(acc A, m *MatchConditionElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *MatchConditionElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *MatchConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*MatchConditionDieMut, T]) iter.Seq2[string, *MatchConditionDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *MatchConditionDieMut) bool { return fn(e) })
+func (l *MatchConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*MatchConditionElemMut, T]) iter.Seq2[string, *MatchConditionElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *MatchConditionElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *MatchConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*MatchConditionDieMut, T]) (*MatchConditionDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *MatchConditionDieMut) bool { return fn(e) })
+func (l *MatchConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*MatchConditionElemMut, T]) (*MatchConditionElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *MatchConditionElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *MatchConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*MatchConditionDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *MatchConditionDieMut) bool { return fn(e) })
+func (l *MatchConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*MatchConditionElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *MatchConditionElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *MatchConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*MatchConditionDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *MatchConditionDieMut) bool { return fn(e) })
+func (l *MatchConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*MatchConditionElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *MatchConditionElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -6843,13 +6843,23 @@ func (l *MatchConditionListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*Ma
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *MatchConditionListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *MatchConditionListMapMut) Remove(k string) *MatchConditionDieMut {
+	d := new(MatchConditionDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *MatchConditionListMapMut) Set(c MatchCondition) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *MatchConditionListMapMut) Set(d die.LocatedAs[MatchCondition]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *MatchConditionListMapMut) SetValue(c MatchCondition) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -6857,6 +6867,57 @@ func (l *MatchConditionListMapMut) Set(c MatchCondition) {
 // absent, as intent.
 func (l *MatchConditionListMapMut) Replace(src die.LocatedAs[[]MatchCondition]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// matchConditionElemDie is [MatchConditionDieMut], embedded by an unexported name.
+type matchConditionElemDie = MatchConditionDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MatchConditionElemMut is the die of an element of a mutable die's list map:
+// a [MatchConditionDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type MatchConditionElemMut struct{ matchConditionElemDie }
+
+// DieMut returns the element as a [MatchConditionDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *MatchConditionElemMut) DieMut() *MatchConditionDieMut { return &d.matchConditionElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *MatchConditionElemMut) Name() *die.StringValue {
+	return d.matchConditionElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *MatchConditionElemMut) Equal(o *MatchConditionElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *MatchConditionElemMut) DieStamp(fn func(m *MatchConditionElemMut)) *MatchConditionElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *MatchConditionElemMut) DieStampE[T struct{}](fn die.StampFunc[*MatchConditionElemMut, T]) (*MatchConditionElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *MatchConditionElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*MatchConditionElemMut, T]) (*MatchConditionElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *MatchConditionElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*MatchConditionElemMut, *MatchConditionDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -7999,9 +8060,9 @@ func (l *VariableListMapMut) Get() []Variable {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *VariableListMapMut) At(k string) *VariableDieMut {
-	d := new(VariableDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *VariableListMapMut) At(k string) *VariableElemMut {
+	d := new(VariableElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.variableElemDie, k)
 	return d
 }
 
@@ -8011,7 +8072,7 @@ func (l *VariableListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *VariableListMapMut) Lookup(k string) (*VariableDieMut, bool) { return l.At(k), l.Has(k) }
+func (l *VariableListMapMut) Lookup(k string) (*VariableElemMut, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
 func (l *VariableListMapMut) Keys() []string {
@@ -8024,8 +8085,8 @@ func (l *VariableListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *VariableListMapMut) All() iter.Seq2[string, *VariableDieMut] {
-	return func(yield func(string, *VariableDieMut) bool) {
+func (l *VariableListMapMut) All() iter.Seq2[string, *VariableElemMut] {
+	return func(yield func(string, *VariableElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -8036,43 +8097,43 @@ func (l *VariableListMapMut) All() iter.Seq2[string, *VariableDieMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *VariableListMapMut) AtEach() *VariableDieMut {
-	d := new(VariableDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *VariableListMapMut) AtEach() *VariableElemMut {
+	d := new(VariableElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.variableElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *VariableListMapMut) Map[R any](fn func(v *VariableDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *VariableDieMut) R { return fn(e) })
+func (l *VariableListMapMut) Map[R any](fn func(v *VariableElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *VariableElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *VariableListMapMut) Reduce[A any](initial A, fn func(acc A, v *VariableDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *VariableDieMut) A { return fn(a, e) })
+func (l *VariableListMapMut) Reduce[A any](initial A, fn func(acc A, v *VariableElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *VariableElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *VariableListMapMut) Filter[T struct{}](fn die.ElemPredicate[*VariableDieMut, T]) iter.Seq2[string, *VariableDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *VariableDieMut) bool { return fn(e) })
+func (l *VariableListMapMut) Filter[T struct{}](fn die.ElemPredicate[*VariableElemMut, T]) iter.Seq2[string, *VariableElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *VariableElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *VariableListMapMut) Find[T struct{}](fn die.ElemPredicate[*VariableDieMut, T]) (*VariableDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *VariableDieMut) bool { return fn(e) })
+func (l *VariableListMapMut) Find[T struct{}](fn die.ElemPredicate[*VariableElemMut, T]) (*VariableElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *VariableElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *VariableListMapMut) Any[T struct{}](fn die.ElemPredicate[*VariableDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *VariableDieMut) bool { return fn(e) })
+func (l *VariableListMapMut) Any[T struct{}](fn die.ElemPredicate[*VariableElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *VariableElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *VariableListMapMut) Every[T struct{}](fn die.ElemPredicate[*VariableDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *VariableDieMut) bool { return fn(e) })
+func (l *VariableListMapMut) Every[T struct{}](fn die.ElemPredicate[*VariableElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *VariableElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -8086,16 +8147,79 @@ func (l *VariableListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*Variable
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *VariableListMapMut) Remove(k string) { diefields.RemoveKey((*diefields.ListMapMutBase)(l), k) }
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *VariableListMapMut) Remove(k string) *VariableDieMut {
+	d := new(VariableDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
+}
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *VariableListMapMut) Set(c Variable) { diefields.SetByKey((*diefields.ListMapMutBase)(l), &c) }
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *VariableListMapMut) Set(d die.LocatedAs[Variable]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *VariableListMapMut) SetValue(c Variable) {
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
+}
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
 func (l *VariableListMapMut) Replace(src die.LocatedAs[[]Variable]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// variableElemDie is [VariableDieMut], embedded by an unexported name.
+type variableElemDie = VariableDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VariableElemMut is the die of an element of a mutable die's list map:
+// a [VariableDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type VariableElemMut struct{ variableElemDie }
+
+// DieMut returns the element as a [VariableDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *VariableElemMut) DieMut() *VariableDieMut { return &d.variableElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *VariableElemMut) Name() *die.StringValue { return d.variableElemDie.Name().DieReadOnly() }
+
+// Equal reports whether two elements have the same value and intent.
+func (d *VariableElemMut) Equal(o *VariableElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *VariableElemMut) DieStamp(fn func(m *VariableElemMut)) *VariableElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *VariableElemMut) DieStampE[T struct{}](fn die.StampFunc[*VariableElemMut, T]) (*VariableElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *VariableElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VariableElemMut, T]) (*VariableElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *VariableElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*VariableElemMut, *VariableDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

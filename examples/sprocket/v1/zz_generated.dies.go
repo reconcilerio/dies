@@ -1044,9 +1044,9 @@ func (l *GearListMapMut) Get() []Gear {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *GearListMapMut) At(k string) *GearDieMut {
-	d := new(GearDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *GearListMapMut) At(k string) *GearElemMut {
+	d := new(GearElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.gearElemDie, k)
 	return d
 }
 
@@ -1056,7 +1056,7 @@ func (l *GearListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *GearListMapMut) Lookup(k string) (*GearDieMut, bool) { return l.At(k), l.Has(k) }
+func (l *GearListMapMut) Lookup(k string) (*GearElemMut, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
 func (l *GearListMapMut) Keys() []string {
@@ -1069,8 +1069,8 @@ func (l *GearListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *GearListMapMut) All() iter.Seq2[string, *GearDieMut] {
-	return func(yield func(string, *GearDieMut) bool) {
+func (l *GearListMapMut) All() iter.Seq2[string, *GearElemMut] {
+	return func(yield func(string, *GearElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -1081,43 +1081,43 @@ func (l *GearListMapMut) All() iter.Seq2[string, *GearDieMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *GearListMapMut) AtEach() *GearDieMut {
-	d := new(GearDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *GearListMapMut) AtEach() *GearElemMut {
+	d := new(GearElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.gearElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *GearListMapMut) Map[R any](fn func(g *GearDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *GearDieMut) R { return fn(e) })
+func (l *GearListMapMut) Map[R any](fn func(g *GearElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *GearElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *GearListMapMut) Reduce[A any](initial A, fn func(acc A, g *GearDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *GearDieMut) A { return fn(a, e) })
+func (l *GearListMapMut) Reduce[A any](initial A, fn func(acc A, g *GearElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *GearElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *GearListMapMut) Filter[T struct{}](fn die.ElemPredicate[*GearDieMut, T]) iter.Seq2[string, *GearDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *GearDieMut) bool { return fn(e) })
+func (l *GearListMapMut) Filter[T struct{}](fn die.ElemPredicate[*GearElemMut, T]) iter.Seq2[string, *GearElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *GearElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *GearListMapMut) Find[T struct{}](fn die.ElemPredicate[*GearDieMut, T]) (*GearDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *GearDieMut) bool { return fn(e) })
+func (l *GearListMapMut) Find[T struct{}](fn die.ElemPredicate[*GearElemMut, T]) (*GearElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *GearElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *GearListMapMut) Any[T struct{}](fn die.ElemPredicate[*GearDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *GearDieMut) bool { return fn(e) })
+func (l *GearListMapMut) Any[T struct{}](fn die.ElemPredicate[*GearElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *GearElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *GearListMapMut) Every[T struct{}](fn die.ElemPredicate[*GearDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *GearDieMut) bool { return fn(e) })
+func (l *GearListMapMut) Every[T struct{}](fn die.ElemPredicate[*GearElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *GearElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -1131,16 +1131,77 @@ func (l *GearListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*GearListMapM
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *GearListMapMut) Remove(k string) { diefields.RemoveKey((*diefields.ListMapMutBase)(l), k) }
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *GearListMapMut) Remove(k string) *GearDieMut {
+	d := new(GearDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
+}
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *GearListMapMut) Set(c Gear) { diefields.SetByKey((*diefields.ListMapMutBase)(l), &c) }
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *GearListMapMut) Set(d die.LocatedAs[Gear]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *GearListMapMut) SetValue(c Gear) { diefields.SetByKey((*diefields.ListMapMutBase)(l), &c) }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
 func (l *GearListMapMut) Replace(src die.LocatedAs[[]Gear]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// gearElemDie is [GearDieMut], embedded by an unexported name.
+type gearElemDie = GearDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GearElemMut is the die of an element of a mutable die's list map:
+// a [GearDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type GearElemMut struct{ gearElemDie }
+
+// DieMut returns the element as a [GearDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *GearElemMut) DieMut() *GearDieMut { return &d.gearElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *GearElemMut) Name() *die.StringValue { return d.gearElemDie.Name().DieReadOnly() }
+
+// Equal reports whether two elements have the same value and intent.
+func (d *GearElemMut) Equal(o *GearElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *GearElemMut) DieStamp(fn func(m *GearElemMut)) *GearElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *GearElemMut) DieStampE[T struct{}](fn die.StampFunc[*GearElemMut, T]) (*GearElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *GearElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GearElemMut, T]) (*GearElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *GearElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*GearElemMut, *GearDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

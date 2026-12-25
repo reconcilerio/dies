@@ -5611,9 +5611,9 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) Get() []dieschedulingv1.Worklo
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *WorkloadPodGroupResourceClaimListMapMut) At(k string) *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut {
-	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *WorkloadPodGroupResourceClaimListMapMut) At(k string) *WorkloadPodGroupResourceClaimElemMut {
+	d := new(WorkloadPodGroupResourceClaimElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.workloadPodGroupResourceClaimElemDie, k)
 	return d
 }
 
@@ -5623,7 +5623,7 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Lookup(k string) (*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, bool) {
+func (l *WorkloadPodGroupResourceClaimListMapMut) Lookup(k string) (*WorkloadPodGroupResourceClaimElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -5638,8 +5638,8 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *WorkloadPodGroupResourceClaimListMapMut) All() iter.Seq2[string, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut] {
-	return func(yield func(string, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) bool) {
+func (l *WorkloadPodGroupResourceClaimListMapMut) All() iter.Seq2[string, *WorkloadPodGroupResourceClaimElemMut] {
+	return func(yield func(string, *WorkloadPodGroupResourceClaimElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -5650,43 +5650,43 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) All() iter.Seq2[string, *diesc
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *WorkloadPodGroupResourceClaimListMapMut) AtEach() *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut {
-	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *WorkloadPodGroupResourceClaimListMapMut) AtEach() *WorkloadPodGroupResourceClaimElemMut {
+	d := new(WorkloadPodGroupResourceClaimElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.workloadPodGroupResourceClaimElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Map[R any](fn func(w *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) R { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMapMut) Map[R any](fn func(w *WorkloadPodGroupResourceClaimElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *WorkloadPodGroupResourceClaimElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Reduce[A any](initial A, fn func(acc A, w *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) A { return fn(a, e) })
+func (l *WorkloadPodGroupResourceClaimListMapMut) Reduce[A any](initial A, fn func(acc A, w *WorkloadPodGroupResourceClaimElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *WorkloadPodGroupResourceClaimElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Filter[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, T]) iter.Seq2[string, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) bool { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMapMut) Filter[T struct{}](fn die.ElemPredicate[*WorkloadPodGroupResourceClaimElemMut, T]) iter.Seq2[string, *WorkloadPodGroupResourceClaimElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *WorkloadPodGroupResourceClaimElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Find[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, T]) (*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) bool { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMapMut) Find[T struct{}](fn die.ElemPredicate[*WorkloadPodGroupResourceClaimElemMut, T]) (*WorkloadPodGroupResourceClaimElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *WorkloadPodGroupResourceClaimElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Any[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) bool { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMapMut) Any[T struct{}](fn die.ElemPredicate[*WorkloadPodGroupResourceClaimElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *WorkloadPodGroupResourceClaimElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Every[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) bool { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMapMut) Every[T struct{}](fn die.ElemPredicate[*WorkloadPodGroupResourceClaimElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *WorkloadPodGroupResourceClaimElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -5700,13 +5700,23 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) DieObserve[T struct{}](fn die.
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *WorkloadPodGroupResourceClaimListMapMut) Remove(k string) *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut {
+	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Set(c dieschedulingv1.WorkloadPodGroupResourceClaim) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *WorkloadPodGroupResourceClaimListMapMut) Set(d die.LocatedAs[dieschedulingv1.WorkloadPodGroupResourceClaim]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *WorkloadPodGroupResourceClaimListMapMut) SetValue(c dieschedulingv1.WorkloadPodGroupResourceClaim) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -5714,6 +5724,63 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) Set(c dieschedulingv1.Workload
 // absent, as intent.
 func (l *WorkloadPodGroupResourceClaimListMapMut) Replace(src die.LocatedAs[[]dieschedulingv1.WorkloadPodGroupResourceClaim]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// workloadPodGroupResourceClaimElemDie is [dieschedulingv1.WorkloadPodGroupResourceClaimDieMut], embedded by an unexported name.
+type workloadPodGroupResourceClaimElemDie = dieschedulingv1.WorkloadPodGroupResourceClaimDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// WorkloadPodGroupResourceClaimElemMut is the die of an element of a mutable die's list map:
+// a [dieschedulingv1.WorkloadPodGroupResourceClaimDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type WorkloadPodGroupResourceClaimElemMut struct {
+	workloadPodGroupResourceClaimElemDie
+}
+
+// DieMut returns the element as a [dieschedulingv1.WorkloadPodGroupResourceClaimDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *WorkloadPodGroupResourceClaimElemMut) DieMut() *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut {
+	return &d.workloadPodGroupResourceClaimElemDie
+}
+
+// Name is a key that the element is found by, so it only reads.
+func (d *WorkloadPodGroupResourceClaimElemMut) Name() *die.StringValue {
+	return d.workloadPodGroupResourceClaimElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *WorkloadPodGroupResourceClaimElemMut) Equal(o *WorkloadPodGroupResourceClaimElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *WorkloadPodGroupResourceClaimElemMut) DieStamp(fn func(m *WorkloadPodGroupResourceClaimElemMut)) *WorkloadPodGroupResourceClaimElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *WorkloadPodGroupResourceClaimElemMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupResourceClaimElemMut, T]) (*WorkloadPodGroupResourceClaimElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *WorkloadPodGroupResourceClaimElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupResourceClaimElemMut, T]) (*WorkloadPodGroupResourceClaimElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *WorkloadPodGroupResourceClaimElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadPodGroupResourceClaimElemMut, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

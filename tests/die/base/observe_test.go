@@ -498,7 +498,7 @@ func TestAtEach(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	containers := d.Spec().Template().Spec().Containers()
 	var calls []string
-	d.DieObserveAt(containers.AtEach(), func(c *diecorev1.ContainerDieMut, ch die.Change[*diecorev1.ContainerDie]) {
+	d.DieObserveAt(containers.AtEach(), func(c *diecorev1.ContainerElemMut, ch die.Change[*diecorev1.ContainerDie]) {
 		// a removed element's die reads as absent; its change has its key
 		had, has := die.Has(ch.Before), die.Has(ch.After)
 		name := ch.After.Name().Get()
@@ -553,7 +553,7 @@ func TestAtEach(t *testing.T) {
 // The list of an immutable root is observed within a stamp of the root.
 func TestAtEachOfAnImmutableDie(t *testing.T) {
 	observed := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		m.DieObserveAt(m.Spec().Template().Spec().Containers().AtEach(), func(c *diecorev1.ContainerDieMut, ch die.Change[*diecorev1.ContainerDie]) {
+		m.DieObserveAt(m.Spec().Template().Spec().Containers().AtEach(), func(c *diecorev1.ContainerElemMut, ch die.Change[*diecorev1.ContainerDie]) {
 			if !die.Has(ch.After) {
 				return
 			}

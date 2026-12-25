@@ -362,38 +362,3 @@ func listFieldAt(root reflect.Type, at Path) *FieldDesc {
 	}
 	return fd
 }
-
-// CheckRekeyed checks the lists that a write within their elements, which
-// makes a holder's intent ov, could have repeated a key of: a write to an
-// element whole, or to one of its key fields, can make its key another's.
-func (h *Holder) CheckRekeyed(ov *Onode, full Path) error {
-	if !full.keyed() {
-		return nil
-	}
-	for j, s := range full {
-		if s.kind != stepKey || j+1 < len(full) && !s.hasKey(full[j+1]) {
-			continue
-		}
-		l, err := (&Holder{Base: h.Base, Ov: ov}).ValueAt(full[:j])
-		if err != nil {
-			return err
-		}
-		if err := h.checkList(full[:j], l); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// hasKey reports whether a step names one of a list-map step's key fields.
-func (s Step) hasKey(next Step) bool {
-	if next.kind != stepField {
-		return false
-	}
-	for _, k := range s.keys {
-		if k == next.name {
-			return true
-		}
-	}
-	return false
-}

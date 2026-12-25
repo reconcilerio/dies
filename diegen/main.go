@@ -82,7 +82,10 @@ limitations under the License.
 // A die package declares the list maps of the element types its list-map fields
 // list, <Elem>ListMap and <Elem>ListMapMut, which its accessors return, and
 // those of a type marked with the keys it is listed by elsewhere,
-// +die:listMap:keys=type, as metav1.Condition is. An accessor of another
+// +die:listMap:keys=type, as metav1.Condition is. Those of a type listed by more
+// than one set of keys are named by them, <Elem>ListMapBy<Keys>, and
+// +die:listMap:keys={number,protocol},name=Endpoint names them EndpointListMap
+// and EndpointListMapMut instead. An accessor of another
 // package's elements, keyed by one field, returns that package's. It
 // declares the types of its dies' other lists too, <Elem>Items and
 // <Elem>ItemsMut; lists of strings are fields.StringItems. It declares the

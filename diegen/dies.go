@@ -52,8 +52,9 @@ type pkgGen struct {
 	// byHand is the methods the package declares by hand, and those shared
 	// from them, as Type.Method: see sharedMethods
 	byHand map[string]bool
-	// aliases are the list maps the package names, by element die name
-	aliases map[string]*listMapAlias
+	// listMaps are the list maps of the package's fields and markers: see
+	// listMapNames
+	listMaps map[string]*listMapNames
 	// lists are the list handle types the package declares, by name
 	lists map[string]*listType
 	// leaves are the leaf handle types the package declares, by name
@@ -533,7 +534,12 @@ func (pg *pkgGen) emit() error {
 	if err != nil {
 		return err
 	}
-	pg.aliases, pg.lists, pg.leaves, pg.maps = pg.listMapAliases(), map[string]*listType{}, map[string]*leafType{}, map[string]*mapType{}
+	pg.listMaps, pg.lists, pg.leaves, pg.maps = pg.listMapNames(), map[string]*listType{}, map[string]*leafType{}, map[string]*mapType{}
+	if pg.err != nil {
+		return pg.err
+	}
+	// the names that markers give are taken before any other
+	pg.nameListMaps(true)
 	for _, tg := range pg.targets {
 		if items, ok := pg.listItemType(tg); ok {
 			if err := pg.emitList(tg, items); err != nil {
@@ -605,7 +611,7 @@ func (pg *pkgGen) emit() error {
 	if err := pg.emitRegister(); err != nil {
 		return err
 	}
-	pg.nameListMaps()
+	pg.nameListMaps(false)
 	pg.emitLists()
 	pg.emitMaps()
 	pg.emitLeaves()
@@ -1189,7 +1195,7 @@ const diePackage = "reconciler.io/dies/v2/die"
 // values of its key fields, of a key k, and the key of elems[i], an element. A
 // single key uses the key field's type; several keys use a key struct,
 // generated in this package.
-func (pg *pkgGen) listMapKey(elem types.Type, keys []string) (key, vals, keyOf string) {
+func (pg *pkgGen) listMapKey(listMap string, elem types.Type, keys []string) (key, vals, keyOf string) {
 	en, est, _ := structOf(elem)
 	fields := pg.flatten(en, est)
 	var kfs []wfield
@@ -1203,8 +1209,7 @@ func (pg *pkgGen) listMapKey(elem types.Type, keys []string) (key, vals, keyOf s
 	if len(kfs) == 1 {
 		return pg.typeExpr(kfs[0].v.Type()), "k", "elems[i]." + kfs[0].v.Name()
 	}
-	_, name, _ := pg.dieOf(elem)
-	key = name + "Key"
+	key = keyType(listMap)
 	pg.keys[key] = kfs
 	var args, inits []string
 	for _, kf := range kfs {

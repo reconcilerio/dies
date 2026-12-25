@@ -87,13 +87,13 @@ func TestWritesMayNotDuplicateKeys(t *testing.T) {
 	}
 
 	d := dieappsv1.DeploymentBlank.DieMutable()
-	// an element renamed to another's key, whole or by its key field
+	// an element isn't renamed, to another's key or any other
 	d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("proxy:1")
-	assertDuplicatePanics(t, "renaming by the key field", func() {
-		d.Spec().Template().Spec().Containers().At("sidecar").Name().Set("app")
+	assertLocked(t, "renaming by the key field", "name", func() {
+		d.Spec().Template().Spec().Containers().At("sidecar").DieMut().Name().Set("app")
 	})
-	assertDuplicatePanics(t, "feeding an element", func() {
+	assertLocked(t, "feeding an element", "name", func() {
 		die.Feed(d.Spec().Template().Spec().Containers().At("sidecar"), &corev1.Container{Name: "app"})
 	})
 	if got := d.Spec().Template().Spec().Containers().Keys(); len(got) != 2 || got[0] != "app" || got[1] != "sidecar" {

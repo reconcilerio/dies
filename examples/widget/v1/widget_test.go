@@ -155,7 +155,7 @@ func TestDefaultAndValidate(t *testing.T) {
 	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Spec().Ports().At("http").Port().Set(8080)
 		d.Spec().Ports().At("admin").Port().Set(70000)
-		d.Spec().Ports().At("web").Name().Set("web")
+		d.Spec().Ports().SetValue(widgetv1.WidgetPort{Name: "web"})
 		d.Spec().Ports().At("SSH").Port().Set(22)
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox")
 	})

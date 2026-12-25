@@ -38,7 +38,12 @@ const doc = "testdata/example.dev-v1.json"
 
 // widget is a widget as the server has it, read without its mold.
 func widget(t *testing.T) *dieunstructured.Object {
-	d, err := die.StampE(dieunstructured.BlankFor("example.dev/v1", "Widget"), func(m *dieunstructured.ObjectMut) error {
+	return widgetOf(t, dieunstructured.BlankFor("example.dev/v1", "Widget"))
+}
+
+// widgetOf is the widget, decoded into a blank.
+func widgetOf(t *testing.T, blank *dieunstructured.Object) *dieunstructured.Object {
+	d, err := die.StampE(blank, func(m *dieunstructured.ObjectMut) error {
 		return die.FeedJSON(m, []byte(`{
 		"apiVersion": "example.dev/v1", "kind": "Widget",
 		"metadata": {"namespace": "default", "name": "web"},
@@ -98,10 +103,7 @@ func TestMolds(t *testing.T) {
 		check.NoError(t, "Blank should succeed.", err)
 		check.Todo(t, 2, blank != nil)
 		check.Equal(t, "The blank should be a Widget.", blank.Node().Field("kind").Get(), any("Widget"))
-		hosts := hostsApplied(t, blank.DieStamp(func(m *dieunstructured.ObjectMut) {
-			m.Node().Field("spec").Field("hosts").Item("name", "b").Field("weight").Set(int64(2))
-		}))
-		check.Equal(t, "An apply of a change to one host should send every host, as the mold says hosts are atomic.", len(hosts), 2,
+		check.Equal(t, "An apply of a change to one host should send only that host, as the mold says hosts are keyed by name.", len(hostsApplied(t, widgetOf(t, blank))), 1,
 			"molds.Blank(WidgetKind) is a blank in its mold.")
 
 		_, err = check.Call2(t, func() (*dieunstructured.Object, error) { return molds.Blank(none) })
@@ -111,11 +113,11 @@ func TestMolds(t *testing.T) {
 
 	t.Run("task 3: casting into a mold", func(t *testing.T) {
 		m := load(t)
-		check.Equal(t, "Without its mold, an apply of a change to one host sends only that host.", len(hostsApplied(t, widget(t))), 1)
+		check.Equal(t, "Without its mold, an apply of a change to one host sends every host.", len(hostsApplied(t, widget(t))), 2)
 		shaped, err := check.Call2(t, func() (*dieunstructured.Object, error) { return molds.Shape(m, widget(t)) })
 		check.NoError(t, "Shape should succeed.", err)
 		check.Todo(t, 3, shaped != nil)
-		check.Equal(t, "In its mold, an apply of a change to one host should send every host.", len(hostsApplied(t, shaped)), 2,
+		check.Equal(t, "In its mold, an apply of a change to one host should send only that host.", len(hostsApplied(t, shaped)), 1,
 			"molds.Cast(d) returns the die in its kind's mold.")
 		check.Equal(t, "The widget Shape returns should keep its value.", shaped.Node().Field("spec").Field("ref").Field("key").Get(), any("color"))
 
@@ -132,8 +134,8 @@ func TestMolds(t *testing.T) {
 		var got, want any
 		check.NoError(t, "Reweigh should return JSON.", json.Unmarshal(b, &got))
 		_ = json.Unmarshal([]byte(`{"apiVersion": "example.dev/v1", "kind": "Widget", "metadata": {"namespace": "default", "name": "web"},
-			"spec": {"hosts": [{"name": "a", "weight": 5}, {"name": "b", "weight": 2}]}}`), &want)
-		check.DeepEqual(t, "Reweigh should apply both hosts, a's weight changed.", got, want,
+			"spec": {"hosts": [{"name": "a", "weight": 5}]}}`), &want)
+		check.DeepEqual(t, "Reweigh should apply host a alone, its weight changed.", got, want,
 			"Shape the widget into its mold first, with your function of task 3, then stamp the weight, and release die.ReleaseApplyPatch of the stamp.")
 
 		_, err = check.Call2(t, func() ([]byte, error) { return molds.Reweigh(none, widget(t), "a", 5) })

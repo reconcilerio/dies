@@ -221,7 +221,7 @@ func TestIgnoreFieldsOfEveryCondition(t *testing.T) {
 		return named(t, "web").DieStamp(func(d *deploy) {
 			for _, ct := range []appsv1.DeploymentConditionType{"Available", "Progressing"} {
 				if whole {
-					d.Status().Conditions().Set(appsv1.DeploymentCondition{Type: ct, Status: "True", LastTransitionTime: metav1.Unix(s, 0)})
+					d.Status().Conditions().SetValue(appsv1.DeploymentCondition{Type: ct, Status: "True", LastTransitionTime: metav1.Unix(s, 0)})
 					continue
 				}
 				c := d.Status().Conditions().At(ct)

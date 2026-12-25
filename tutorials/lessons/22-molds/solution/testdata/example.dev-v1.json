@@ -19,7 +19,8 @@
               },
               "hosts": {
                 "type": "array",
-                "x-kubernetes-list-type": "atomic",
+                "x-kubernetes-list-type": "map",
+                "x-kubernetes-list-map-keys": ["name"],
                 "items": {"type": "object", "properties": {"name": {"type": "string"}, "weight": {"type": "integer"}}}
               },
               "ref": {

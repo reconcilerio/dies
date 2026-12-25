@@ -60,7 +60,10 @@ func DeepCopy[D Die](d D) D { return base.DeepCopy(d) }
 // and intent; of a die within another, or presented by a jig, a new root
 // holding its current value. Later writes to the die never reach the copy. It is
 // the die's DieImmutable, as a function.
-func Immutable[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](m M) D {
+func Immutable[D base.ImmutableDie, M interface {
+	base.MutableDie
+	DieReadOnly() D
+}](m M) D {
 	return base.Immutable(m)
 }
 

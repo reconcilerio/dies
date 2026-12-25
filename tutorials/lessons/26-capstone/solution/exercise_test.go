@@ -202,7 +202,7 @@ func TestCapstone(t *testing.T) {
 			yes := true
 			m.Metadata().Namespace().Set(key.Namespace)
 			m.Metadata().Name().Set(key.Name)
-			m.Metadata().OwnerReferences().Set(metav1.OwnerReference{APIVersion: "v1", Kind: "Pod", Name: "other", UID: "other-uid", Controller: &yes})
+			m.Metadata().OwnerReferences().SetValue(metav1.OwnerReference{APIVersion: "v1", Kind: "Pod", Name: "other", UID: "other-uid", Controller: &yes})
 			m.Data().Set("diameter", "1")
 		})
 		conflicted := fake.New(schemes.Default(), fake.WithObjects(gizmo(t), taken))

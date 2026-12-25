@@ -59,19 +59,13 @@ type Onode struct {
 	Kids  map[string]*Onode
 	Steps map[string]Step
 	Order []string
-	// Key is the key a list map's element has now, if it was renamed: see
-	// renames.go
-	Key *Step
-	// Moved are the ids of a list map's kids by the keys that lead to each, but
-	// for those that are its id
-	Moved map[string]string
 }
 
 func (n *Onode) clone() *Onode {
 	if n == nil {
 		return &Onode{}
 	}
-	c := &Onode{Op: n.Op, Val: n.Val, Wire: n.Wire, Present: n.Present, Extra: n.Extra, Left: n.Left, Key: n.Key, Moved: maps.Clone(n.Moved)}
+	c := &Onode{Op: n.Op, Val: n.Val, Wire: n.Wire, Present: n.Present, Extra: n.Extra, Left: n.Left}
 	if len(n.Order) > 0 {
 		c.Kids = maps.Clone(n.Kids)
 		c.Steps = maps.Clone(n.Steps)
@@ -84,36 +78,12 @@ func (n *Onode) kid(s Step) *Onode {
 	if n == nil {
 		return nil
 	}
-	if s.kind != stepKey || n.Moved == nil {
-		return n.Kids[s.id()]
-	}
-	return n.Kids[n.slot(s)]
+	return n.Kids[s.id()]
 }
 
 // setKid must only be called on a node that is not yet shared.
 func (n *Onode) setKid(s Step, k *Onode) {
-	id := n.slot(s)
-	if s.kind != stepKey {
-		n.put(id, s, k)
-		return
-	}
-	at, ok := n.Steps[id]
-	if !ok {
-		at = s
-		at.exact, at.fresh = false, id != s.id()
-	}
-	if k == nil || at.fresh && k.removes() {
-		// nothing leads to it
-		n.put(id, at, nil)
-		maps.DeleteFunc(n.Moved, func(_, to string) bool { return to == id })
-		return
-	}
-	n.put(id, at, k)
-	n.Kids[id] = n.moved(id, k)
-}
-
-// put is [Onode.setKid] of the kid with an id, whatever its key.
-func (n *Onode) put(id string, s Step, k *Onode) {
+	id := s.id()
 	if k == nil {
 		if _, ok := n.Kids[id]; ok {
 			delete(n.Kids, id)
@@ -191,7 +161,7 @@ func SetOp(o Op, v reflect.Value) func(*Onode) *Onode {
 func SetOpWire(o Op, v reflect.Value, w *pnode) func(*Onode) *Onode {
 	return func(n *Onode) *Onode {
 		n.Op, n.Val, n.Wire, n.Present, n.Extra, n.Left = o, v, w, false, nil, false
-		n.Kids, n.Steps, n.Order, n.Moved = nil, nil, nil, nil
+		n.Kids, n.Steps, n.Order = nil, nil, nil
 		return n
 	}
 }
@@ -269,13 +239,10 @@ func keep(out, n *Onode, p Path, whole bool) *Onode {
 		if c == nil {
 			c = out.clone()
 		}
-		c.put(id, n.Steps[id], k)
+		c.setKid(n.Steps[id], k)
 	}
 	if c == nil {
 		return out
-	}
-	if n.Moved != nil {
-		c.retally()
 	}
 	return c
 }
@@ -310,13 +277,10 @@ func drop(n *Onode, p Path, whole bool) *Onode {
 		if c == nil {
 			c = n.clone()
 		}
-		c.put(id, c.Steps[id], k)
+		c.setKid(c.Steps[id], k)
 	}
 	if c == nil {
 		return n
-	}
-	if c.Moved != nil {
-		c.retally()
 	}
 	return c
 }
@@ -327,5 +291,5 @@ func (n *Onode) at(s Step) []string {
 	if s.kind == stepEach {
 		return n.Order
 	}
-	return []string{n.slot(s)}
+	return []string{s.id()}
 }

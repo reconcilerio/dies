@@ -182,13 +182,14 @@ func TestStructuredJigOfAnUnstructuredDie(t *testing.T) {
 	ps.Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
 	injectSidecar(ps)
 
+	// the server's schema isn't known, so the list is sent whole
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "acme.dev/v1", "kind": "Workload", "metadata": {"name": "web"},
 		"spec": {"template": {
 			"metadata": {"annotations": {"sidecar.example.dev/injected": "true"}},
 			"spec": {"containers": [
-				{"name": "app", "ports": [{"containerPort": 8080, "protocol": "TCP", "name": "http"}]},
+				{"name": "app", "image": "app:1", "ports": [{"containerPort": 8080, "name": "http"}], "futureField": {"from": "a newer API"}},
 				{"name": "sidecar", "image": "proxy:1"}
 			]}
 		}}

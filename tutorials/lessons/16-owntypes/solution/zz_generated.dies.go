@@ -997,9 +997,9 @@ func (l *IngredientListMapMut) Get() []Ingredient {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *IngredientListMapMut) At(k string) *IngredientDieMut {
-	d := new(IngredientDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *IngredientListMapMut) At(k string) *IngredientElemMut {
+	d := new(IngredientElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.ingredientElemDie, k)
 	return d
 }
 
@@ -1009,7 +1009,7 @@ func (l *IngredientListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *IngredientListMapMut) Lookup(k string) (*IngredientDieMut, bool) { return l.At(k), l.Has(k) }
+func (l *IngredientListMapMut) Lookup(k string) (*IngredientElemMut, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
 func (l *IngredientListMapMut) Keys() []string {
@@ -1022,8 +1022,8 @@ func (l *IngredientListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *IngredientListMapMut) All() iter.Seq2[string, *IngredientDieMut] {
-	return func(yield func(string, *IngredientDieMut) bool) {
+func (l *IngredientListMapMut) All() iter.Seq2[string, *IngredientElemMut] {
+	return func(yield func(string, *IngredientElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -1034,43 +1034,43 @@ func (l *IngredientListMapMut) All() iter.Seq2[string, *IngredientDieMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *IngredientListMapMut) AtEach() *IngredientDieMut {
-	d := new(IngredientDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *IngredientListMapMut) AtEach() *IngredientElemMut {
+	d := new(IngredientElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.ingredientElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *IngredientListMapMut) Map[R any](fn func(i *IngredientDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *IngredientDieMut) R { return fn(e) })
+func (l *IngredientListMapMut) Map[R any](fn func(i *IngredientElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *IngredientElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngredientListMapMut) Reduce[A any](initial A, fn func(acc A, i *IngredientDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *IngredientDieMut) A { return fn(a, e) })
+func (l *IngredientListMapMut) Reduce[A any](initial A, fn func(acc A, i *IngredientElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *IngredientElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngredientListMapMut) Filter[T struct{}](fn die.ElemPredicate[*IngredientDieMut, T]) iter.Seq2[string, *IngredientDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *IngredientDieMut) bool { return fn(e) })
+func (l *IngredientListMapMut) Filter[T struct{}](fn die.ElemPredicate[*IngredientElemMut, T]) iter.Seq2[string, *IngredientElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *IngredientElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *IngredientListMapMut) Find[T struct{}](fn die.ElemPredicate[*IngredientDieMut, T]) (*IngredientDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *IngredientDieMut) bool { return fn(e) })
+func (l *IngredientListMapMut) Find[T struct{}](fn die.ElemPredicate[*IngredientElemMut, T]) (*IngredientElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *IngredientElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngredientListMapMut) Any[T struct{}](fn die.ElemPredicate[*IngredientDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *IngredientDieMut) bool { return fn(e) })
+func (l *IngredientListMapMut) Any[T struct{}](fn die.ElemPredicate[*IngredientElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *IngredientElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngredientListMapMut) Every[T struct{}](fn die.ElemPredicate[*IngredientDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *IngredientDieMut) bool { return fn(e) })
+func (l *IngredientListMapMut) Every[T struct{}](fn die.ElemPredicate[*IngredientElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *IngredientElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -1084,13 +1084,23 @@ func (l *IngredientListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*Ingred
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *IngredientListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *IngredientListMapMut) Remove(k string) *IngredientDieMut {
+	d := new(IngredientDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *IngredientListMapMut) Set(c Ingredient) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *IngredientListMapMut) Set(d die.LocatedAs[Ingredient]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *IngredientListMapMut) SetValue(c Ingredient) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -1098,6 +1108,55 @@ func (l *IngredientListMapMut) Set(c Ingredient) {
 // absent, as intent.
 func (l *IngredientListMapMut) Replace(src die.LocatedAs[[]Ingredient]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// ingredientElemDie is [IngredientDieMut], embedded by an unexported name.
+type ingredientElemDie = IngredientDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngredientElemMut is the die of an element of a mutable die's list map:
+// a [IngredientDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type IngredientElemMut struct{ ingredientElemDie }
+
+// DieMut returns the element as a [IngredientDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *IngredientElemMut) DieMut() *IngredientDieMut { return &d.ingredientElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *IngredientElemMut) Name() *die.StringValue { return d.ingredientElemDie.Name().DieReadOnly() }
+
+// Equal reports whether two elements have the same value and intent.
+func (d *IngredientElemMut) Equal(o *IngredientElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *IngredientElemMut) DieStamp(fn func(m *IngredientElemMut)) *IngredientElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *IngredientElemMut) DieStampE[T struct{}](fn die.StampFunc[*IngredientElemMut, T]) (*IngredientElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *IngredientElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngredientElemMut, T]) (*IngredientElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *IngredientElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngredientElemMut, *IngredientDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

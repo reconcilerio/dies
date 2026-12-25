@@ -77,7 +77,7 @@ func TestAtEachNested(t *testing.T) {
 	var log []string
 	m := dieappsv1.DeploymentBlank.DieMutable()
 	containers := m.Spec().Template().Spec().Containers()
-	m.DieObserveAt(containers.AtEach().Ports().AtEach(), func(p *diecorev1.ContainerPortDieMut, c die.Change[*diecorev1.ContainerPortDie]) {
+	m.DieObserveAt(containers.AtEach().Ports().AtEach(), func(p *diecorev1.ContainerPortElemMut, c die.Change[*diecorev1.ContainerPortDie]) {
 		log = append(log, fmt.Sprintf("%s %t to %t", p.DiePath()[4:], die.Has(c.Before), die.Has(c.After)))
 	})
 	port := diecorev1.ContainerPortKey{ContainerPort: 80, Protocol: "TCP"}
@@ -327,7 +327,7 @@ func TestAtEachScopes(t *testing.T) {
 		t.Errorf("apply\n%s\nwant\n%s", got, want)
 	}
 	// one set whole is intent for the element, as it is of an element by key
-	cs.Set(corev1.Container{Name: "whole", Image: "whole:1"})
+	cs.SetValue(corev1.Container{Name: "whole", Image: "whole:1"})
 	if got := images(); got != want {
 		t.Errorf("apply with an element set whole\n%s\nwant\n%s", got, want)
 	}

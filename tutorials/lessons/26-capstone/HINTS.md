@@ -4,7 +4,7 @@ Stamp `diecorev1.ConfigMapBlank`, as in lesson 14, with the gizmo's namespace an
 
 ## Task 1: Owned, once it exists
 
-The controller reference needs the ConfigMap, so make it after the first stamp: `ref, err := client.ControllerReferenceOf(c, gizmo, cm)`, then stamp `cm` again with `m.Metadata().OwnerReferences().Set(ref)`.
+The controller reference needs the ConfigMap, so make it after the first stamp: `ref, err := client.ControllerReferenceOf(c, gizmo, cm)`, then stamp `cm` again with `m.Metadata().OwnerReferences().SetValue(ref)`.
 
 ## Task 2: Apply, and take ownership
 

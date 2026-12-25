@@ -29,6 +29,9 @@ type Schema struct {
 	Elem *Schema
 	// Keys are a list map's key fields.
 	Keys []string
+	// Defaults are the defaults of a list map's key fields that have one, which
+	// an element may leave out.
+	Defaults map[string]any
 	// Nullable is set for a value whose schema accepts null.
 	Nullable bool
 	// GoTypes is set on the schema of a kind its server converts through Go

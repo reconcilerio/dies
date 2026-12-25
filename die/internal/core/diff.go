@@ -219,7 +219,7 @@ func diffList(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after refl
 // repeat a key, whatever their order, which it tells places.
 func diffElems(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after reflect.Value, how Became, places *placing) (*Onode, error) {
 	elem := fd.Typ.Elem()
-	stepOf := func(e reflect.Value) Step { return elemStep(fd, e).exactly() }
+	stepOf := func(e reflect.Value) Step { return elemStep(fd, e) }
 	seen := map[string]bool{}
 	for i := range after.Len() {
 		ae := after.Index(i)
@@ -289,7 +289,7 @@ func diffRepeated(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after 
 	group := func(l reflect.Value) (map[string][]int, []Step) {
 		byID, steps := map[string][]int{}, make([]Step, l.Len())
 		for i := range steps {
-			steps[i] = elemStep(fd, l.Index(i)).exactly()
+			steps[i] = elemStep(fd, l.Index(i))
 			byID[steps[i].id()] = append(byID[steps[i].id()], i)
 		}
 		return byID, steps

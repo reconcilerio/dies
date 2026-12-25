@@ -314,7 +314,7 @@ func widgets(t *testing.T, opts ...fake.Option) client.TypedClient[*examplewidge
 func TestAdmission(t *testing.T) {
 	ctx := context.Background()
 	http := func(m *examplewidgetv1.WidgetDieMut) {
-		m.Spec().Ports().At("http").Name().Set("http")
+		m.Spec().Ports().SetValue(examplewidgetv1.WidgetPort{Name: "http"})
 	}
 
 	// not defaulted by default
@@ -365,7 +365,7 @@ func TestAdmission(t *testing.T) {
 	lax := widgets(t, fake.WithoutValidation())
 	got, err := lax.Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) {
 		m.Spec().Ports().At("ssh").Port().Set(22)
-		m.Spec().Ports().At("http").Name().Set("http")
+		m.Spec().Ports().SetValue(examplewidgetv1.WidgetPort{Name: "http"})
 	}))
 	dietesting.NoError(t, err)
 	if got.Spec().Ports().At("http").Port().Get() != 0 {
@@ -388,7 +388,7 @@ func TestAdmissionByKind(t *testing.T) {
 		t.Errorf("only widgets are validated: %v", err)
 	}
 	created, err := widgets(t, fake.WithDefaulting(), fake.WithoutDefaulting(gvk)).Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) {
-		m.Spec().Ports().At("http").Name().Set("http")
+		m.Spec().Ports().SetValue(examplewidgetv1.WidgetPort{Name: "http"})
 	}))
 	dietesting.NoError(t, err)
 	if got := created.Spec().Ports().At("http").Port().Get(); got != 0 {

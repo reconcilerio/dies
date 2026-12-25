@@ -117,7 +117,7 @@ func TestHandleReplace(t *testing.T) {
 	c := current(t)
 	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Spec().Replicas().Set(5)
-		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) {
+		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerElemMut) {
 			c.Image().Set("app:2")
 			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
 		})
@@ -191,7 +191,7 @@ func TestReplaceRecordsTheDiff(t *testing.T) {
 		d.Metadata().Labels().Set("app", "web")
 		d.Metadata().Labels().Set("tier", "frontend")
 		d.Spec().Replicas().Set(3)
-		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) {
+		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerElemMut) {
 			c.Image().Set("app:2")
 			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http")
 		})
@@ -296,8 +296,8 @@ func TestListMapSet(t *testing.T) {
 	containers := c.Spec().Template().Spec().Containers()
 	// app has image app:1 and port 80; the port is the same, and so isn't
 	// written
-	containers.Set(corev1.Container{Name: "app", Image: "app:2", Ports: []corev1.ContainerPort{{ContainerPort: 80}}})
-	containers.Set(corev1.Container{Name: "sidecar", Image: "proxy:1"})
+	containers.SetValue(corev1.Container{Name: "app", Image: "app:2", Ports: []corev1.ContainerPort{{ContainerPort: 80}}})
+	containers.SetValue(corev1.Container{Name: "sidecar", Image: "proxy:1"})
 	if got, want := containers.DieReadOnly().Keys(), []string{"app", "sidecar"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("keys %v, want %v", got, want)
 	}
@@ -311,27 +311,27 @@ func TestListMapSet(t *testing.T) {
 
 	// a field the element doesn't have is cleared; the same element writes
 	// nothing more
-	containers.Set(corev1.Container{Name: "app", Image: "app:2"})
+	containers.SetValue(corev1.Container{Name: "app", Image: "app:2"})
 	if containers.At("app").Ports().DieReadOnly().Len() != 0 {
 		t.Errorf("ports %v, want none", containers.At("app").Ports().DieReadOnly().Keys())
 	}
 	before := die.Intent(c)
-	containers.Set(corev1.Container{Name: "app", Image: "app:2"})
+	containers.SetValue(corev1.Container{Name: "app", Image: "app:2"})
 	if got := die.Intent(c); got != before {
 		t.Errorf("setting the same element wrote:\n%s\nwas:\n%s", got, before)
 	}
 
 	// keyed with its key fields' defaults, as the list keys it
 	ports := containers.At("app").Ports()
-	ports.Set(corev1.ContainerPort{ContainerPort: 8080, Name: "http"})
-	ports.Set(corev1.ContainerPort{ContainerPort: 8080, Protocol: corev1.ProtocolTCP, Name: "web"})
+	ports.SetValue(corev1.ContainerPort{ContainerPort: 8080, Name: "http"})
+	ports.SetValue(corev1.ContainerPort{ContainerPort: 8080, Protocol: corev1.ProtocolTCP, Name: "web"})
 	if got := ports.DieReadOnly().Keys(); len(got) != 1 || ports.At(got[0]).Name().Get() != "web" {
 		t.Errorf("ports %v, want one, web", got)
 	}
 
 	// the element is a copy
 	e := corev1.Container{Name: "copy", Args: []string{"a"}}
-	containers.Set(e)
+	containers.SetValue(e)
 	e.Args[0] = "changed"
 	if got := containers.At("copy").Args().Get(); got[0] != "a" {
 		t.Errorf("args %v, want [a]", got)

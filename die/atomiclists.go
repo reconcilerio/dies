@@ -63,8 +63,12 @@ func AtomicListOf[E, ED, K any](l ListMap[E, ED, K]) *AtomicList[E, ED] {
 // Each write is of the whole list, as an atomic list's is, so an apply of it
 // takes ownership of every element. A write may not repeat a key the list
 // didn't, which panics, as a write by key does.
-func AtomicListMutOf[E, EDM, K any](l ListMapMut[E, EDM, K]) *AtomicListMut[E, EDM] {
-	a := &AtomicListMut[E, EDM]{die: newElem[E, EDM, K](l)}
+//
+// An element found by its index has no key in its path, so its die is an EDM,
+// whose keys can be written.
+func AtomicListMutOf[E, EDM any, EEM interface{ DieMut() EDM }, K any](l ListMapMut[E, EDM, EEM, K]) *AtomicListMut[E, EDM] {
+	elem := newElem[E, EEM, K](l)
+	a := &AtomicListMut[E, EDM]{die: func() EDM { return elem().DieMut() }}
 	fields.LocateListOfMut(&a.listMutBase, l)
 	return a
 }

@@ -3286,9 +3286,9 @@ func (l *RequesterListMapMut) Get() []Requester {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *RequesterListMapMut) At(k string) *RequesterDieMut {
-	d := new(RequesterDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *RequesterListMapMut) At(k string) *RequesterElemMut {
+	d := new(RequesterElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.requesterElemDie, k)
 	return d
 }
 
@@ -3298,7 +3298,7 @@ func (l *RequesterListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *RequesterListMapMut) Lookup(k string) (*RequesterDieMut, bool) { return l.At(k), l.Has(k) }
+func (l *RequesterListMapMut) Lookup(k string) (*RequesterElemMut, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
 func (l *RequesterListMapMut) Keys() []string {
@@ -3311,8 +3311,8 @@ func (l *RequesterListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *RequesterListMapMut) All() iter.Seq2[string, *RequesterDieMut] {
-	return func(yield func(string, *RequesterDieMut) bool) {
+func (l *RequesterListMapMut) All() iter.Seq2[string, *RequesterElemMut] {
+	return func(yield func(string, *RequesterElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -3323,43 +3323,43 @@ func (l *RequesterListMapMut) All() iter.Seq2[string, *RequesterDieMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *RequesterListMapMut) AtEach() *RequesterDieMut {
-	d := new(RequesterDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *RequesterListMapMut) AtEach() *RequesterElemMut {
+	d := new(RequesterElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.requesterElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *RequesterListMapMut) Map[R any](fn func(r *RequesterDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *RequesterDieMut) R { return fn(e) })
+func (l *RequesterListMapMut) Map[R any](fn func(r *RequesterElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *RequesterElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *RequesterListMapMut) Reduce[A any](initial A, fn func(acc A, r *RequesterDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *RequesterDieMut) A { return fn(a, e) })
+func (l *RequesterListMapMut) Reduce[A any](initial A, fn func(acc A, r *RequesterElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *RequesterElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *RequesterListMapMut) Filter[T struct{}](fn die.ElemPredicate[*RequesterDieMut, T]) iter.Seq2[string, *RequesterDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterDieMut) bool { return fn(e) })
+func (l *RequesterListMapMut) Filter[T struct{}](fn die.ElemPredicate[*RequesterElemMut, T]) iter.Seq2[string, *RequesterElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *RequesterListMapMut) Find[T struct{}](fn die.ElemPredicate[*RequesterDieMut, T]) (*RequesterDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterDieMut) bool { return fn(e) })
+func (l *RequesterListMapMut) Find[T struct{}](fn die.ElemPredicate[*RequesterElemMut, T]) (*RequesterElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *RequesterListMapMut) Any[T struct{}](fn die.ElemPredicate[*RequesterDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *RequesterDieMut) bool { return fn(e) })
+func (l *RequesterListMapMut) Any[T struct{}](fn die.ElemPredicate[*RequesterElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *RequesterElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *RequesterListMapMut) Every[T struct{}](fn die.ElemPredicate[*RequesterDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *RequesterDieMut) bool { return fn(e) })
+func (l *RequesterListMapMut) Every[T struct{}](fn die.ElemPredicate[*RequesterElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *RequesterElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -3373,13 +3373,23 @@ func (l *RequesterListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*Request
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *RequesterListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *RequesterListMapMut) Remove(k string) *RequesterDieMut {
+	d := new(RequesterDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *RequesterListMapMut) Set(c Requester) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *RequesterListMapMut) Set(d die.LocatedAs[Requester]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *RequesterListMapMut) SetValue(c Requester) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -3387,6 +3397,55 @@ func (l *RequesterListMapMut) Set(c Requester) {
 // absent, as intent.
 func (l *RequesterListMapMut) Replace(src die.LocatedAs[[]Requester]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// requesterElemDie is [RequesterDieMut], embedded by an unexported name.
+type requesterElemDie = RequesterDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RequesterElemMut is the die of an element of a mutable die's list map:
+// a [RequesterDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type RequesterElemMut struct{ requesterElemDie }
+
+// DieMut returns the element as a [RequesterDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *RequesterElemMut) DieMut() *RequesterDieMut { return &d.requesterElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *RequesterElemMut) Name() *die.StringValue { return d.requesterElemDie.Name().DieReadOnly() }
+
+// Equal reports whether two elements have the same value and intent.
+func (d *RequesterElemMut) Equal(o *RequesterElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *RequesterElemMut) DieStamp(fn func(m *RequesterElemMut)) *RequesterElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *RequesterElemMut) DieStampE[T struct{}](fn die.StampFunc[*RequesterElemMut, T]) (*RequesterElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *RequesterElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RequesterElemMut, T]) (*RequesterElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *RequesterElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequesterElemMut, *RequesterDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -3499,9 +3558,9 @@ func (l *ResponderStatusListMapMut) Get() []ResponderStatus {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *ResponderStatusListMapMut) At(k string) *ResponderStatusDieMut {
-	d := new(ResponderStatusDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *ResponderStatusListMapMut) At(k string) *ResponderStatusElemMut {
+	d := new(ResponderStatusElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.responderStatusElemDie, k)
 	return d
 }
 
@@ -3511,7 +3570,7 @@ func (l *ResponderStatusListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *ResponderStatusListMapMut) Lookup(k string) (*ResponderStatusDieMut, bool) {
+func (l *ResponderStatusListMapMut) Lookup(k string) (*ResponderStatusElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -3526,8 +3585,8 @@ func (l *ResponderStatusListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *ResponderStatusListMapMut) All() iter.Seq2[string, *ResponderStatusDieMut] {
-	return func(yield func(string, *ResponderStatusDieMut) bool) {
+func (l *ResponderStatusListMapMut) All() iter.Seq2[string, *ResponderStatusElemMut] {
+	return func(yield func(string, *ResponderStatusElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -3538,43 +3597,43 @@ func (l *ResponderStatusListMapMut) All() iter.Seq2[string, *ResponderStatusDieM
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *ResponderStatusListMapMut) AtEach() *ResponderStatusDieMut {
-	d := new(ResponderStatusDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *ResponderStatusListMapMut) AtEach() *ResponderStatusElemMut {
+	d := new(ResponderStatusElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.responderStatusElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ResponderStatusListMapMut) Map[R any](fn func(r *ResponderStatusDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *ResponderStatusDieMut) R { return fn(e) })
+func (l *ResponderStatusListMapMut) Map[R any](fn func(r *ResponderStatusElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *ResponderStatusElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ResponderStatusListMapMut) Reduce[A any](initial A, fn func(acc A, r *ResponderStatusDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ResponderStatusDieMut) A { return fn(a, e) })
+func (l *ResponderStatusListMapMut) Reduce[A any](initial A, fn func(acc A, r *ResponderStatusElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ResponderStatusElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ResponderStatusListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ResponderStatusDieMut, T]) iter.Seq2[string, *ResponderStatusDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusDieMut) bool { return fn(e) })
+func (l *ResponderStatusListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ResponderStatusElemMut, T]) iter.Seq2[string, *ResponderStatusElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ResponderStatusListMapMut) Find[T struct{}](fn die.ElemPredicate[*ResponderStatusDieMut, T]) (*ResponderStatusDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusDieMut) bool { return fn(e) })
+func (l *ResponderStatusListMapMut) Find[T struct{}](fn die.ElemPredicate[*ResponderStatusElemMut, T]) (*ResponderStatusElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ResponderStatusListMapMut) Any[T struct{}](fn die.ElemPredicate[*ResponderStatusDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusDieMut) bool { return fn(e) })
+func (l *ResponderStatusListMapMut) Any[T struct{}](fn die.ElemPredicate[*ResponderStatusElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ResponderStatusListMapMut) Every[T struct{}](fn die.ElemPredicate[*ResponderStatusDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusDieMut) bool { return fn(e) })
+func (l *ResponderStatusListMapMut) Every[T struct{}](fn die.ElemPredicate[*ResponderStatusElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -3588,13 +3647,23 @@ func (l *ResponderStatusListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*R
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *ResponderStatusListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *ResponderStatusListMapMut) Remove(k string) *ResponderStatusDieMut {
+	d := new(ResponderStatusDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *ResponderStatusListMapMut) Set(c ResponderStatus) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *ResponderStatusListMapMut) Set(d die.LocatedAs[ResponderStatus]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *ResponderStatusListMapMut) SetValue(c ResponderStatus) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -3602,6 +3671,57 @@ func (l *ResponderStatusListMapMut) Set(c ResponderStatus) {
 // absent, as intent.
 func (l *ResponderStatusListMapMut) Replace(src die.LocatedAs[[]ResponderStatus]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// responderStatusElemDie is [ResponderStatusDieMut], embedded by an unexported name.
+type responderStatusElemDie = ResponderStatusDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResponderStatusElemMut is the die of an element of a mutable die's list map:
+// a [ResponderStatusDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type ResponderStatusElemMut struct{ responderStatusElemDie }
+
+// DieMut returns the element as a [ResponderStatusDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *ResponderStatusElemMut) DieMut() *ResponderStatusDieMut { return &d.responderStatusElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *ResponderStatusElemMut) Name() *die.StringValue {
+	return d.responderStatusElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *ResponderStatusElemMut) Equal(o *ResponderStatusElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *ResponderStatusElemMut) DieStamp(fn func(m *ResponderStatusElemMut)) *ResponderStatusElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *ResponderStatusElemMut) DieStampE[T struct{}](fn die.StampFunc[*ResponderStatusElemMut, T]) (*ResponderStatusElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *ResponderStatusElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ResponderStatusElemMut, T]) (*ResponderStatusElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *ResponderStatusElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResponderStatusElemMut, *ResponderStatusDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -3714,9 +3834,9 @@ func (l *TargetResponderListMapMut) Get() []TargetResponder {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *TargetResponderListMapMut) At(k string) *TargetResponderDieMut {
-	d := new(TargetResponderDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *TargetResponderListMapMut) At(k string) *TargetResponderElemMut {
+	d := new(TargetResponderElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.targetResponderElemDie, k)
 	return d
 }
 
@@ -3726,7 +3846,7 @@ func (l *TargetResponderListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *TargetResponderListMapMut) Lookup(k string) (*TargetResponderDieMut, bool) {
+func (l *TargetResponderListMapMut) Lookup(k string) (*TargetResponderElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -3741,8 +3861,8 @@ func (l *TargetResponderListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *TargetResponderListMapMut) All() iter.Seq2[string, *TargetResponderDieMut] {
-	return func(yield func(string, *TargetResponderDieMut) bool) {
+func (l *TargetResponderListMapMut) All() iter.Seq2[string, *TargetResponderElemMut] {
+	return func(yield func(string, *TargetResponderElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -3753,43 +3873,43 @@ func (l *TargetResponderListMapMut) All() iter.Seq2[string, *TargetResponderDieM
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *TargetResponderListMapMut) AtEach() *TargetResponderDieMut {
-	d := new(TargetResponderDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *TargetResponderListMapMut) AtEach() *TargetResponderElemMut {
+	d := new(TargetResponderElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.targetResponderElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *TargetResponderListMapMut) Map[R any](fn func(t *TargetResponderDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *TargetResponderDieMut) R { return fn(e) })
+func (l *TargetResponderListMapMut) Map[R any](fn func(t *TargetResponderElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *TargetResponderElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *TargetResponderListMapMut) Reduce[A any](initial A, fn func(acc A, t *TargetResponderDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *TargetResponderDieMut) A { return fn(a, e) })
+func (l *TargetResponderListMapMut) Reduce[A any](initial A, fn func(acc A, t *TargetResponderElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *TargetResponderElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *TargetResponderListMapMut) Filter[T struct{}](fn die.ElemPredicate[*TargetResponderDieMut, T]) iter.Seq2[string, *TargetResponderDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderDieMut) bool { return fn(e) })
+func (l *TargetResponderListMapMut) Filter[T struct{}](fn die.ElemPredicate[*TargetResponderElemMut, T]) iter.Seq2[string, *TargetResponderElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *TargetResponderListMapMut) Find[T struct{}](fn die.ElemPredicate[*TargetResponderDieMut, T]) (*TargetResponderDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderDieMut) bool { return fn(e) })
+func (l *TargetResponderListMapMut) Find[T struct{}](fn die.ElemPredicate[*TargetResponderElemMut, T]) (*TargetResponderElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *TargetResponderListMapMut) Any[T struct{}](fn die.ElemPredicate[*TargetResponderDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderDieMut) bool { return fn(e) })
+func (l *TargetResponderListMapMut) Any[T struct{}](fn die.ElemPredicate[*TargetResponderElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *TargetResponderListMapMut) Every[T struct{}](fn die.ElemPredicate[*TargetResponderDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderDieMut) bool { return fn(e) })
+func (l *TargetResponderListMapMut) Every[T struct{}](fn die.ElemPredicate[*TargetResponderElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -3803,13 +3923,23 @@ func (l *TargetResponderListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*T
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *TargetResponderListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *TargetResponderListMapMut) Remove(k string) *TargetResponderDieMut {
+	d := new(TargetResponderDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *TargetResponderListMapMut) Set(c TargetResponder) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *TargetResponderListMapMut) Set(d die.LocatedAs[TargetResponder]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *TargetResponderListMapMut) SetValue(c TargetResponder) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -3817,6 +3947,57 @@ func (l *TargetResponderListMapMut) Set(c TargetResponder) {
 // absent, as intent.
 func (l *TargetResponderListMapMut) Replace(src die.LocatedAs[[]TargetResponder]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// targetResponderElemDie is [TargetResponderDieMut], embedded by an unexported name.
+type targetResponderElemDie = TargetResponderDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TargetResponderElemMut is the die of an element of a mutable die's list map:
+// a [TargetResponderDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type TargetResponderElemMut struct{ targetResponderElemDie }
+
+// DieMut returns the element as a [TargetResponderDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *TargetResponderElemMut) DieMut() *TargetResponderDieMut { return &d.targetResponderElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *TargetResponderElemMut) Name() *die.StringValue {
+	return d.targetResponderElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *TargetResponderElemMut) Equal(o *TargetResponderElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *TargetResponderElemMut) DieStamp(fn func(m *TargetResponderElemMut)) *TargetResponderElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *TargetResponderElemMut) DieStampE[T struct{}](fn die.StampFunc[*TargetResponderElemMut, T]) (*TargetResponderElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *TargetResponderElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*TargetResponderElemMut, T]) (*TargetResponderElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *TargetResponderElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*TargetResponderElemMut, *TargetResponderDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

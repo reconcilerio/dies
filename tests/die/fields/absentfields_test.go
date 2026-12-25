@@ -48,9 +48,9 @@ const fullContainer = `{"containers": [{"name": "app", "image": "app:1", "imageP
 func TestGivenValueClearsFieldsItDoesNotHave(t *testing.T) {
 	given := corev1.Container{Name: "app", Image: "app:2", Env: []corev1.EnvVar{{Name: "A"}}}
 	for name, write := range map[string]func(l *diecorev1.ContainerListMapMut){
-		"Set": func(l *diecorev1.ContainerListMapMut) { l.Set(given) },
+		"Set": func(l *diecorev1.ContainerListMapMut) { l.SetValue(given) },
 		"Replace of the list": func(l *diecorev1.ContainerListMapMut) {
-			l.Replace(diecorev1.PodSpecBlank.DieStamp(func(s *diecorev1.PodSpecDieMut) { s.Containers().Set(given) }).Containers())
+			l.Replace(diecorev1.PodSpecBlank.DieStamp(func(s *diecorev1.PodSpecDieMut) { s.Containers().SetValue(given) }).Containers())
 		},
 		"Replace of the element": func(l *diecorev1.ContainerListMapMut) {
 			die.Replace(l.At("app"), diecorev1.ContainerBlank.DieStamp(func(c *diecorev1.ContainerDieMut) { die.Feed(c, &given) }))

@@ -71,6 +71,26 @@ func TestListTypeNamesAvoidDeclarations(t *testing.T) {
 	}
 }
 
+// So of a list map, a name whose elements' type is declared by hand, or the
+// die that type embeds.
+func TestListMapTypeNamesAvoidDeclarations(t *testing.T) {
+	for _, taken := range []string{"DuckListMap", "DuckListMapMut", "DuckElemMut", "duckElemDie"} {
+		pg, _ := listGen(t, "type "+taken+" struct{}\n")
+		got := pg.handleName("a list of ducks", []string{"DuckListMap", "DuckListMapByName"}, func(string) bool { return true })
+		if got != "DuckListMapByName" {
+			t.Errorf("with %s declared, a list map of ducks is %s, want DuckListMapByName", taken, got)
+		}
+		if pg.err != nil {
+			t.Error(pg.err)
+		}
+	}
+	for list, want := range map[string]string{"DuckListMap": "DuckElemMut", "DuckListMapByName": "DuckElemByNameMut"} {
+		if got := elemType(list); got != want {
+			t.Errorf("the elements of %s are %s, want %s", list, got, want)
+		}
+	}
+}
+
 // Generation fails, saying which names are taken, when all of them are.
 func TestListTypeNamesAllDeclared(t *testing.T) {
 	pg, named := listGen(t, "type DuckItems struct{}\ntype V1DuckItems struct{}\n")

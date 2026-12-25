@@ -55,7 +55,9 @@ func repeatedPod(t *testing.T) *diecorev1.PodDieMut {
 	return d
 }
 
-func app(d *diecorev1.PodDieMut) *diecorev1.ContainerDieMut { return d.Spec().Containers().At("app") }
+func app(d *diecorev1.PodDieMut) *diecorev1.ContainerDieMut {
+	return d.Spec().Containers().At("app").DieMut()
+}
 
 func generic(t *testing.T, b []byte) any {
 	t.Helper()
@@ -148,7 +150,7 @@ func TestWritesOfRepeatedKeys(t *testing.T) {
 		"removing another":   {write: func(c *diecorev1.ContainerDieMut) { c.Env().Remove("B") }, want: "A=first/1 A=last/3 C=/4"},
 		"the key":            {write: func(c *diecorev1.ContainerDieMut) { c.Env().At("A").Value().Set("x") }, want: "A=x/3 B=b/2 C=/4"},
 		"the key, as it is":  {write: func(c *diecorev1.ContainerDieMut) { c.Env().At("A").Value().Set("last") }, want: "A=last/3 B=b/2 C=/4"},
-		"the key, whole":     {write: func(c *diecorev1.ContainerDieMut) { c.Env().Set(corev1.EnvVar{Name: "A", Value: "last"}) }, want: "A=last/3 B=b/2 C=/4"},
+		"the key, whole":     {write: func(c *diecorev1.ContainerDieMut) { c.Env().SetValue(corev1.EnvVar{Name: "A", Value: "last"}) }, want: "A=last/3 B=b/2 C=/4"},
 		"removing the key":   {write: func(c *diecorev1.ContainerDieMut) { c.Env().Remove("A") }, want: "B=b/2 C=/4"},
 		"clearing the list":  {write: func(c *diecorev1.ContainerDieMut) { c.Env().Clear() }, want: ""},
 		"stamping elsewhere": {write: func(c *diecorev1.ContainerDieMut) { die.StampValue(c, func(r *corev1.Container) { r.Image = "x" }) }, want: as},
@@ -265,7 +267,6 @@ func TestWritesMayNotRepeatKeys(t *testing.T) {
 		"stamping one more": func(c *diecorev1.ContainerDieMut) {
 			die.StampValue(c, func(r *corev1.Container) { r.Env = append(r.Env, r.Env[0]) })
 		},
-		"renaming":                func(c *diecorev1.ContainerDieMut) { c.Env().At("B").Name().Set("C") },
 		"by index, renaming":      func(c *diecorev1.ContainerDieMut) { die.AtomicListMutOf(c.Env()).At(1).Name().Set("C") },
 		"by index, appending":     func(c *diecorev1.ContainerDieMut) { die.AtomicListMutOf(c.Env()).AppendValue(corev1.EnvVar{Name: "B"}) },
 		"by index, appending die": func(c *diecorev1.ContainerDieMut) { die.AtomicListMutOf(c.Env()).Append(c.Env().At("B")) },

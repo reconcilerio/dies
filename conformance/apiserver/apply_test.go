@@ -244,7 +244,7 @@ func TestApplyStatusSubresource(t *testing.T) {
 
 	status := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Status().ObservedGeneration().Set(1)
-		d.Status().Conditions().At(dieappsv1.DeploymentAvailable).DieStamp(func(c *dieappsv1.DeploymentConditionDieMut) {
+		d.Status().Conditions().At(dieappsv1.DeploymentAvailable).DieStamp(func(c *dieappsv1.DeploymentConditionElemMut) {
 			c.Status().Set(diecorev1.ConditionTrue)
 			c.Reason().Set("Reconciled")
 		})

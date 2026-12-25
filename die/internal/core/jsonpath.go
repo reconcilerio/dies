@@ -360,7 +360,7 @@ func selectJSONPath(h *Holder, n jpNode, sel jpSel, definite bool, expr string) 
 		}
 		var out []jpNode
 		for _, i := range indexes(*sel.array, v.Len()) {
-			out = append(out, jpElement(n, v, t, i, nil))
+			out = append(out, jpElement(h, n, v, t, i))
 		}
 		return out, nil
 	case sel.filter != nil:
@@ -379,11 +379,7 @@ func selectJSONPath(h *Holder, n jpNode, sel jpSel, definite bool, expr string) 
 		}
 		var out []jpNode
 		for _, i := range idx {
-			var by *jpFilter
-			if len(idx) == 1 {
-				by = sel.filter
-			}
-			out = append(out, jpElement(n, v, t, i, by))
+			out = append(out, jpElement(h, n, v, t, i))
 		}
 		return out, nil
 	}
@@ -452,7 +448,7 @@ func children(h *Holder, n jpNode) ([]jpNode, error) {
 	switch {
 	case v.Kind() == reflect.Slice:
 		for i := range v.Len() {
-			out = append(out, jpElement(n, v, t, i, nil))
+			out = append(out, jpElement(h, n, v, t, i))
 		}
 	case t.Kind() == reflect.Struct && structured(t):
 		for _, fd := range Describe(t).Fields {
@@ -503,9 +499,9 @@ func descendants(h *Holder, n jpNode) ([]jpNode, error) {
 }
 
 // jpElement is the i-th element of a list, found as accessors find it: by its
-// keys in a list map, by the field a filter matched it by in an unstructured
-// list, and otherwise by its index, as is one whose key isn't its alone.
-func jpElement(n jpNode, list reflect.Value, t reflect.Type, i int, by *jpFilter) jpNode {
+// keys in a list map, which an unstructured list is if its schema says so, and
+// otherwise by its index, as is one whose key isn't its alone.
+func jpElement(h *Holder, n jpNode, list reflect.Value, t reflect.Type, i int) jpNode {
 	e := list.Index(i)
 	elemType := anyType
 	if !dynamic(t) {
@@ -517,11 +513,9 @@ func jpElement(n jpNode, list reflect.Value, t reflect.Type, i int, by *jpFilter
 		if _, _, count, err := findElems(list, s); err == nil && count == 1 {
 			return jpNode{at: n.at.child(s), v: e, t: elemType}
 		}
-	case dynamic(t) && by != nil && by.op == "==" && len(by.rel) == 1:
-		if m, ok := e.Interface().(map[string]any); ok {
-			if kv, ok := m[by.rel[0]]; ok && kv != nil {
-				return jpNode{at: n.at.child(UnstructuredKeyStep([]string{by.rel[0]}, []any{kv})), v: e, t: anyType}
-			}
+	case dynamic(t):
+		if s, ok := h.canonicalKey(n.at, list, e); ok {
+			return jpNode{at: n.at.child(s), v: e, t: anyType}
 		}
 	}
 	return jpNode{at: n.at.child(IndexStep(i)), v: e, t: elemType}

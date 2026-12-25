@@ -71,13 +71,13 @@ var ReadOnly = func(d any) any { return d }
 // A jig's reads go to its source, so its value is copied. The root die of
 // the frozen holder is the read-only form of the holder's.
 func (h *Holder) frozen() (*Holder, error) {
-	f := &Holder{Base: h.Base, Ov: h.Ov, Wire: h.Wire, Schema: h.Schema, leads: h.leads}
+	f := &Holder{Base: h.Base, Ov: h.Ov, Wire: h.Wire, Schema: h.Schema}
 	if h.View != nil {
 		v, err := h.ValueAt(nil)
 		if err != nil {
 			return nil, err
 		}
-		f = &Holder{Base: v, Schema: h.Schema, leads: h.leads}
+		f = &Holder{Base: v, Schema: h.Schema}
 	}
 	f.root = func(f *Holder) any {
 		if h.root == nil {
@@ -238,11 +238,10 @@ type Snapshot struct {
 	seen      []reflect.Value
 	seenHas   []bool
 	seenAt    []*Holder
-	leads     []lead
 }
 
 func (h *Holder) snapshot() *Snapshot {
-	s := &Snapshot{base: h.Base, ov: h.Ov, wire: h.Wire, observers: h.observers, leads: h.leads}
+	s := &Snapshot{base: h.Base, ov: h.Ov, wire: h.Wire, observers: h.observers}
 	for _, o := range h.observers {
 		s.seen, s.seenHas, s.seenAt = append(s.seen, o.seen), append(s.seenHas, o.seenHas), append(s.seenAt, o.seenAt)
 	}
@@ -251,7 +250,7 @@ func (h *Holder) snapshot() *Snapshot {
 
 // restore restores a holder to a snapshot, its observers included.
 func (h *Holder) restore(s *Snapshot) {
-	h.Base, h.Ov, h.Wire, h.observers, h.leads = s.base, s.ov, s.wire, s.observers, s.leads
+	h.Base, h.Ov, h.Wire, h.observers = s.base, s.ov, s.wire, s.observers
 	for i, o := range s.observers {
 		o.seen, o.seenHas, o.seenAt, o.running = s.seen[i], s.seenHas[i], s.seenAt[i], false
 	}
@@ -263,7 +262,6 @@ func (h *Holder) restore(s *Snapshot) {
 // wrote, is kept: only an atomic stamp rolls back, at the boundary its
 // caller draws.
 func (h *Holder) Commit(base reflect.Value, ov *Onode, wire *pnode, p Path) error {
-	h.leads, h.renaming = h.leadsOver(ov), nil
 	h.Base, h.Ov, h.Wire = base, ov, wire
 	return h.Notify(p)
 }

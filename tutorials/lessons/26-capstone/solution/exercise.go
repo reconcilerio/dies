@@ -54,7 +54,7 @@ func Desired(c client.Retypeable, gizmo *gizmov2.GizmoDie) (*diecorev1.ConfigMap
 		return nil, err
 	}
 	return cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
-		m.Metadata().OwnerReferences().Set(ref)
+		m.Metadata().OwnerReferences().SetValue(ref)
 	}), nil
 	/*mentor:end*/
 }
@@ -86,7 +86,7 @@ func Status(gizmo *gizmov2.GizmoDie, reconcileErr error, now func() metav1.Time)
 	*/
 	return gizmo.DieStamp(func(m *gizmov2.GizmoDieMut) {
 		conditions := m.Status().Conditions()
-		conditions.AtEach().DieObserve(func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) {
+		conditions.AtEach().DieObserve(func(condition *diemetav1.ConditionElemMut, c die.Change[*diemetav1.ConditionDie]) {
 			if !die.Has(c.After) || die.Has(c.Before) && c.Before.Status().Get() == c.After.Status().Get() {
 				return
 			}

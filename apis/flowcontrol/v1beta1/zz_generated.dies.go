@@ -4790,9 +4790,9 @@ func (l *FlowSchemaConditionListMapMut) Get() []FlowSchemaCondition {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *FlowSchemaConditionListMapMut) At(k FlowSchemaConditionType) *FlowSchemaConditionDieMut {
-	d := new(FlowSchemaConditionDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *FlowSchemaConditionListMapMut) At(k FlowSchemaConditionType) *FlowSchemaConditionElemMut {
+	d := new(FlowSchemaConditionElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.flowSchemaConditionElemDie, k)
 	return d
 }
 
@@ -4802,7 +4802,7 @@ func (l *FlowSchemaConditionListMapMut) Has(k FlowSchemaConditionType) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *FlowSchemaConditionListMapMut) Lookup(k FlowSchemaConditionType) (*FlowSchemaConditionDieMut, bool) {
+func (l *FlowSchemaConditionListMapMut) Lookup(k FlowSchemaConditionType) (*FlowSchemaConditionElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -4817,8 +4817,8 @@ func (l *FlowSchemaConditionListMapMut) Keys() []FlowSchemaConditionType {
 }
 
 // All yields each element's key and die, in list order.
-func (l *FlowSchemaConditionListMapMut) All() iter.Seq2[FlowSchemaConditionType, *FlowSchemaConditionDieMut] {
-	return func(yield func(FlowSchemaConditionType, *FlowSchemaConditionDieMut) bool) {
+func (l *FlowSchemaConditionListMapMut) All() iter.Seq2[FlowSchemaConditionType, *FlowSchemaConditionElemMut] {
+	return func(yield func(FlowSchemaConditionType, *FlowSchemaConditionElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -4829,43 +4829,43 @@ func (l *FlowSchemaConditionListMapMut) All() iter.Seq2[FlowSchemaConditionType,
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *FlowSchemaConditionListMapMut) AtEach() *FlowSchemaConditionDieMut {
-	d := new(FlowSchemaConditionDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *FlowSchemaConditionListMapMut) AtEach() *FlowSchemaConditionElemMut {
+	d := new(FlowSchemaConditionElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.flowSchemaConditionElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *FlowSchemaConditionListMapMut) Map[R any](fn func(f *FlowSchemaConditionDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ FlowSchemaConditionType, e *FlowSchemaConditionDieMut) R { return fn(e) })
+func (l *FlowSchemaConditionListMapMut) Map[R any](fn func(f *FlowSchemaConditionElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ FlowSchemaConditionType, e *FlowSchemaConditionElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *FlowSchemaConditionListMapMut) Reduce[A any](initial A, fn func(acc A, f *FlowSchemaConditionDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ FlowSchemaConditionType, e *FlowSchemaConditionDieMut) A { return fn(a, e) })
+func (l *FlowSchemaConditionListMapMut) Reduce[A any](initial A, fn func(acc A, f *FlowSchemaConditionElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ FlowSchemaConditionType, e *FlowSchemaConditionElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *FlowSchemaConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*FlowSchemaConditionDieMut, T]) iter.Seq2[FlowSchemaConditionType, *FlowSchemaConditionDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ FlowSchemaConditionType, e *FlowSchemaConditionDieMut) bool { return fn(e) })
+func (l *FlowSchemaConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*FlowSchemaConditionElemMut, T]) iter.Seq2[FlowSchemaConditionType, *FlowSchemaConditionElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ FlowSchemaConditionType, e *FlowSchemaConditionElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *FlowSchemaConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*FlowSchemaConditionDieMut, T]) (*FlowSchemaConditionDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ FlowSchemaConditionType, e *FlowSchemaConditionDieMut) bool { return fn(e) })
+func (l *FlowSchemaConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*FlowSchemaConditionElemMut, T]) (*FlowSchemaConditionElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ FlowSchemaConditionType, e *FlowSchemaConditionElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *FlowSchemaConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*FlowSchemaConditionDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ FlowSchemaConditionType, e *FlowSchemaConditionDieMut) bool { return fn(e) })
+func (l *FlowSchemaConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*FlowSchemaConditionElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ FlowSchemaConditionType, e *FlowSchemaConditionElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *FlowSchemaConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*FlowSchemaConditionDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ FlowSchemaConditionType, e *FlowSchemaConditionDieMut) bool { return fn(e) })
+func (l *FlowSchemaConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*FlowSchemaConditionElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ FlowSchemaConditionType, e *FlowSchemaConditionElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -4879,13 +4879,23 @@ func (l *FlowSchemaConditionListMapMut) DieObserve[T struct{}](fn die.ObserveFun
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *FlowSchemaConditionListMapMut) Remove(k FlowSchemaConditionType) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *FlowSchemaConditionListMapMut) Remove(k FlowSchemaConditionType) *FlowSchemaConditionDieMut {
+	d := new(FlowSchemaConditionDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *FlowSchemaConditionListMapMut) Set(c FlowSchemaCondition) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *FlowSchemaConditionListMapMut) Set(d die.LocatedAs[FlowSchemaCondition]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *FlowSchemaConditionListMapMut) SetValue(c FlowSchemaCondition) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -4893,6 +4903,61 @@ func (l *FlowSchemaConditionListMapMut) Set(c FlowSchemaCondition) {
 // absent, as intent.
 func (l *FlowSchemaConditionListMapMut) Replace(src die.LocatedAs[[]FlowSchemaCondition]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// flowSchemaConditionElemDie is [FlowSchemaConditionDieMut], embedded by an unexported name.
+type flowSchemaConditionElemDie = FlowSchemaConditionDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowSchemaConditionElemMut is the die of an element of a mutable die's list map:
+// a [FlowSchemaConditionDieMut] whose key, type, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type FlowSchemaConditionElemMut struct{ flowSchemaConditionElemDie }
+
+// DieMut returns the element as a [FlowSchemaConditionDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *FlowSchemaConditionElemMut) DieMut() *FlowSchemaConditionDieMut {
+	return &d.flowSchemaConditionElemDie
+}
+
+// Type is a key that the element is found by, so it only reads.
+func (d *FlowSchemaConditionElemMut) Type() *FlowSchemaConditionTypeValue {
+	return d.flowSchemaConditionElemDie.Type().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *FlowSchemaConditionElemMut) Equal(o *FlowSchemaConditionElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *FlowSchemaConditionElemMut) DieStamp(fn func(m *FlowSchemaConditionElemMut)) *FlowSchemaConditionElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *FlowSchemaConditionElemMut) DieStampE[T struct{}](fn die.StampFunc[*FlowSchemaConditionElemMut, T]) (*FlowSchemaConditionElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *FlowSchemaConditionElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*FlowSchemaConditionElemMut, T]) (*FlowSchemaConditionElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *FlowSchemaConditionElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*FlowSchemaConditionElemMut, *FlowSchemaConditionDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -5368,9 +5433,9 @@ func (l *PriorityLevelConfigurationConditionListMapMut) Get() []PriorityLevelCon
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *PriorityLevelConfigurationConditionListMapMut) At(k PriorityLevelConfigurationConditionType) *PriorityLevelConfigurationConditionDieMut {
-	d := new(PriorityLevelConfigurationConditionDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *PriorityLevelConfigurationConditionListMapMut) At(k PriorityLevelConfigurationConditionType) *PriorityLevelConfigurationConditionElemMut {
+	d := new(PriorityLevelConfigurationConditionElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.priorityLevelConfigurationConditionElemDie, k)
 	return d
 }
 
@@ -5380,7 +5445,7 @@ func (l *PriorityLevelConfigurationConditionListMapMut) Has(k PriorityLevelConfi
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *PriorityLevelConfigurationConditionListMapMut) Lookup(k PriorityLevelConfigurationConditionType) (*PriorityLevelConfigurationConditionDieMut, bool) {
+func (l *PriorityLevelConfigurationConditionListMapMut) Lookup(k PriorityLevelConfigurationConditionType) (*PriorityLevelConfigurationConditionElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -5395,8 +5460,8 @@ func (l *PriorityLevelConfigurationConditionListMapMut) Keys() []PriorityLevelCo
 }
 
 // All yields each element's key and die, in list order.
-func (l *PriorityLevelConfigurationConditionListMapMut) All() iter.Seq2[PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDieMut] {
-	return func(yield func(PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDieMut) bool) {
+func (l *PriorityLevelConfigurationConditionListMapMut) All() iter.Seq2[PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionElemMut] {
+	return func(yield func(PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -5407,53 +5472,53 @@ func (l *PriorityLevelConfigurationConditionListMapMut) All() iter.Seq2[Priority
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *PriorityLevelConfigurationConditionListMapMut) AtEach() *PriorityLevelConfigurationConditionDieMut {
-	d := new(PriorityLevelConfigurationConditionDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *PriorityLevelConfigurationConditionListMapMut) AtEach() *PriorityLevelConfigurationConditionElemMut {
+	d := new(PriorityLevelConfigurationConditionElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.priorityLevelConfigurationConditionElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *PriorityLevelConfigurationConditionListMapMut) Map[R any](fn func(p *PriorityLevelConfigurationConditionDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionDieMut) R {
+func (l *PriorityLevelConfigurationConditionListMapMut) Map[R any](fn func(p *PriorityLevelConfigurationConditionElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionElemMut) R {
 		return fn(e)
 	})
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PriorityLevelConfigurationConditionListMapMut) Reduce[A any](initial A, fn func(acc A, p *PriorityLevelConfigurationConditionDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionDieMut) A {
+func (l *PriorityLevelConfigurationConditionListMapMut) Reduce[A any](initial A, fn func(acc A, p *PriorityLevelConfigurationConditionElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionElemMut) A {
 		return fn(a, e)
 	})
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PriorityLevelConfigurationConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*PriorityLevelConfigurationConditionDieMut, T]) iter.Seq2[PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionDieMut) bool {
+func (l *PriorityLevelConfigurationConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*PriorityLevelConfigurationConditionElemMut, T]) iter.Seq2[PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionElemMut) bool {
 		return fn(e)
 	})
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *PriorityLevelConfigurationConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*PriorityLevelConfigurationConditionDieMut, T]) (*PriorityLevelConfigurationConditionDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionDieMut) bool {
+func (l *PriorityLevelConfigurationConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*PriorityLevelConfigurationConditionElemMut, T]) (*PriorityLevelConfigurationConditionElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionElemMut) bool {
 		return fn(e)
 	})
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PriorityLevelConfigurationConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*PriorityLevelConfigurationConditionDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionDieMut) bool {
+func (l *PriorityLevelConfigurationConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*PriorityLevelConfigurationConditionElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionElemMut) bool {
 		return fn(e)
 	})
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PriorityLevelConfigurationConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*PriorityLevelConfigurationConditionDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionDieMut) bool {
+func (l *PriorityLevelConfigurationConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*PriorityLevelConfigurationConditionElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ PriorityLevelConfigurationConditionType, e *PriorityLevelConfigurationConditionElemMut) bool {
 		return fn(e)
 	})
 }
@@ -5469,13 +5534,23 @@ func (l *PriorityLevelConfigurationConditionListMapMut) DieObserve[T struct{}](f
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *PriorityLevelConfigurationConditionListMapMut) Remove(k PriorityLevelConfigurationConditionType) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *PriorityLevelConfigurationConditionListMapMut) Remove(k PriorityLevelConfigurationConditionType) *PriorityLevelConfigurationConditionDieMut {
+	d := new(PriorityLevelConfigurationConditionDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *PriorityLevelConfigurationConditionListMapMut) Set(c PriorityLevelConfigurationCondition) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *PriorityLevelConfigurationConditionListMapMut) Set(d die.LocatedAs[PriorityLevelConfigurationCondition]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *PriorityLevelConfigurationConditionListMapMut) SetValue(c PriorityLevelConfigurationCondition) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -5483,6 +5558,63 @@ func (l *PriorityLevelConfigurationConditionListMapMut) Set(c PriorityLevelConfi
 // absent, as intent.
 func (l *PriorityLevelConfigurationConditionListMapMut) Replace(src die.LocatedAs[[]PriorityLevelConfigurationCondition]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// priorityLevelConfigurationConditionElemDie is [PriorityLevelConfigurationConditionDieMut], embedded by an unexported name.
+type priorityLevelConfigurationConditionElemDie = PriorityLevelConfigurationConditionDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelConfigurationConditionElemMut is the die of an element of a mutable die's list map:
+// a [PriorityLevelConfigurationConditionDieMut] whose key, type, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type PriorityLevelConfigurationConditionElemMut struct {
+	priorityLevelConfigurationConditionElemDie
+}
+
+// DieMut returns the element as a [PriorityLevelConfigurationConditionDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *PriorityLevelConfigurationConditionElemMut) DieMut() *PriorityLevelConfigurationConditionDieMut {
+	return &d.priorityLevelConfigurationConditionElemDie
+}
+
+// Type is a key that the element is found by, so it only reads.
+func (d *PriorityLevelConfigurationConditionElemMut) Type() *PriorityLevelConfigurationConditionTypeValue {
+	return d.priorityLevelConfigurationConditionElemDie.Type().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *PriorityLevelConfigurationConditionElemMut) Equal(o *PriorityLevelConfigurationConditionElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *PriorityLevelConfigurationConditionElemMut) DieStamp(fn func(m *PriorityLevelConfigurationConditionElemMut)) *PriorityLevelConfigurationConditionElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *PriorityLevelConfigurationConditionElemMut) DieStampE[T struct{}](fn die.StampFunc[*PriorityLevelConfigurationConditionElemMut, T]) (*PriorityLevelConfigurationConditionElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PriorityLevelConfigurationConditionElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PriorityLevelConfigurationConditionElemMut, T]) (*PriorityLevelConfigurationConditionElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *PriorityLevelConfigurationConditionElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*PriorityLevelConfigurationConditionElemMut, *PriorityLevelConfigurationConditionDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

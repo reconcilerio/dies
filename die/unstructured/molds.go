@@ -41,9 +41,8 @@ import (
 // resource; elsewhere, it's left out.
 //
 // An unstructured die without a mold can only guess: every object is a map,
-// so a field it clears is left out of an apply, and a list addressed by keys
-// is a list map, which, if the server's list is atomic, replaces the list
-// with what the die sent.
+// so a field it clears is left out of an apply, and every list is atomic, so a
+// write within one sends all of it.
 //
 // Molds reads the schemas from [Specs]: a server's, through an OpenAPI
 // client, as reconciler.io/dies/client/v2's OpenAPISpecs adapts
@@ -60,10 +59,12 @@ import (
 //     with it, so making a blank right after installing a CRD can fail.
 //   - Below x-kubernetes-preserve-unknown-fields, and wherever else the schema
 //     doesn't say, the die guesses as it does without a mold.
-//   - Only apply patches use the mold. Merge patches don't need it: RFC 7386
-//     merges objects and maps alike, and replaces lists.
-//   - Defaults aren't used: a list-map key left to its default, such as a
-//     port's protocol, doesn't match the element with the default set.
+//   - Only apply patches, and finding a list's elements, use the mold. Merge
+//     patches don't need it: RFC 7386 merges objects and maps alike, and
+//     replaces lists.
+//   - A list-map key left to its default, such as a port's protocol, doesn't
+//     match an element with the default set. An element may be added without
+//     it, and then it can only be set to the default.
 //   - Subresources aren't known: die.Subresource and die.MainResource have no
 //     effect.
 //   - A client zeroes the object it decodes into, mold included. DieStamp keeps
@@ -234,6 +235,7 @@ type openAPISchema struct {
 	MapType              string                    `json:"x-kubernetes-map-type"`
 	IntOrString          bool                      `json:"x-kubernetes-int-or-string"`
 	Nullable             bool                      `json:"nullable"`
+	Default              any                       `json:"default"`
 	GroupVersionKinds    []schema.GroupVersionKind `json:"x-kubernetes-group-version-kind"`
 }
 
@@ -331,6 +333,30 @@ func (c *converter) convert(p *openAPISchema, mapType string) *core.Schema {
 	return sc
 }
 
+// defaults returns the defaults of those of an element's fields that have one.
+func (c *converter) defaults(p *openAPISchema, fields []string) map[string]any {
+	for p != nil && p.ref() != "" {
+		p = c.defs[p.ref()]
+	}
+	if p == nil {
+		return nil
+	}
+	var out map[string]any
+	for _, f := range fields {
+		if prop := p.Properties[f]; prop != nil && prop.Default != nil {
+			if out == nil {
+				out = map[string]any{}
+			}
+			out[f] = prop.Default
+			if n, ok := prop.Default.(float64); ok && n == float64(int64(n)) {
+				// as an unstructured object has it
+				out[f] = int64(n)
+			}
+		}
+	}
+	return out
+}
+
 func (c *converter) convertType(p *openAPISchema, mapType string) *core.Schema {
 	if p == nil {
 		return nil
@@ -347,7 +373,7 @@ func (c *converter) convertType(p *openAPISchema, mapType string) *core.Schema {
 	switch p.Type {
 	case "array":
 		if p.ListType == "map" {
-			return &core.Schema{Kind: core.SchemaListMap, Keys: p.ListMapKeys, Elem: c.convert(p.Items, "")}
+			return &core.Schema{Kind: core.SchemaListMap, Keys: p.ListMapKeys, Defaults: c.defaults(p.Items, p.ListMapKeys), Elem: c.convert(p.Items, "")}
 		}
 		// atomic, the default, or a set, which the die sends whole
 		return &core.Schema{Kind: core.SchemaAtomic}

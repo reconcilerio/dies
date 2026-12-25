@@ -6396,9 +6396,9 @@ func (l *CompositePodGroupTemplateListMapMut) Get() []CompositePodGroupTemplate 
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *CompositePodGroupTemplateListMapMut) At(k string) *CompositePodGroupTemplateDieMut {
-	d := new(CompositePodGroupTemplateDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *CompositePodGroupTemplateListMapMut) At(k string) *CompositePodGroupTemplateElemMut {
+	d := new(CompositePodGroupTemplateElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.compositePodGroupTemplateElemDie, k)
 	return d
 }
 
@@ -6408,7 +6408,7 @@ func (l *CompositePodGroupTemplateListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *CompositePodGroupTemplateListMapMut) Lookup(k string) (*CompositePodGroupTemplateDieMut, bool) {
+func (l *CompositePodGroupTemplateListMapMut) Lookup(k string) (*CompositePodGroupTemplateElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -6423,8 +6423,8 @@ func (l *CompositePodGroupTemplateListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *CompositePodGroupTemplateListMapMut) All() iter.Seq2[string, *CompositePodGroupTemplateDieMut] {
-	return func(yield func(string, *CompositePodGroupTemplateDieMut) bool) {
+func (l *CompositePodGroupTemplateListMapMut) All() iter.Seq2[string, *CompositePodGroupTemplateElemMut] {
+	return func(yield func(string, *CompositePodGroupTemplateElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -6435,43 +6435,43 @@ func (l *CompositePodGroupTemplateListMapMut) All() iter.Seq2[string, *Composite
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *CompositePodGroupTemplateListMapMut) AtEach() *CompositePodGroupTemplateDieMut {
-	d := new(CompositePodGroupTemplateDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *CompositePodGroupTemplateListMapMut) AtEach() *CompositePodGroupTemplateElemMut {
+	d := new(CompositePodGroupTemplateElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.compositePodGroupTemplateElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *CompositePodGroupTemplateListMapMut) Map[R any](fn func(c *CompositePodGroupTemplateDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *CompositePodGroupTemplateDieMut) R { return fn(e) })
+func (l *CompositePodGroupTemplateListMapMut) Map[R any](fn func(c *CompositePodGroupTemplateElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *CompositePodGroupTemplateElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CompositePodGroupTemplateListMapMut) Reduce[A any](initial A, fn func(acc A, c *CompositePodGroupTemplateDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *CompositePodGroupTemplateDieMut) A { return fn(a, e) })
+func (l *CompositePodGroupTemplateListMapMut) Reduce[A any](initial A, fn func(acc A, c *CompositePodGroupTemplateElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *CompositePodGroupTemplateElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CompositePodGroupTemplateListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CompositePodGroupTemplateDieMut, T]) iter.Seq2[string, *CompositePodGroupTemplateDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *CompositePodGroupTemplateDieMut) bool { return fn(e) })
+func (l *CompositePodGroupTemplateListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CompositePodGroupTemplateElemMut, T]) iter.Seq2[string, *CompositePodGroupTemplateElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *CompositePodGroupTemplateElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *CompositePodGroupTemplateListMapMut) Find[T struct{}](fn die.ElemPredicate[*CompositePodGroupTemplateDieMut, T]) (*CompositePodGroupTemplateDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *CompositePodGroupTemplateDieMut) bool { return fn(e) })
+func (l *CompositePodGroupTemplateListMapMut) Find[T struct{}](fn die.ElemPredicate[*CompositePodGroupTemplateElemMut, T]) (*CompositePodGroupTemplateElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *CompositePodGroupTemplateElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CompositePodGroupTemplateListMapMut) Any[T struct{}](fn die.ElemPredicate[*CompositePodGroupTemplateDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *CompositePodGroupTemplateDieMut) bool { return fn(e) })
+func (l *CompositePodGroupTemplateListMapMut) Any[T struct{}](fn die.ElemPredicate[*CompositePodGroupTemplateElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *CompositePodGroupTemplateElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CompositePodGroupTemplateListMapMut) Every[T struct{}](fn die.ElemPredicate[*CompositePodGroupTemplateDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *CompositePodGroupTemplateDieMut) bool { return fn(e) })
+func (l *CompositePodGroupTemplateListMapMut) Every[T struct{}](fn die.ElemPredicate[*CompositePodGroupTemplateElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *CompositePodGroupTemplateElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -6485,13 +6485,23 @@ func (l *CompositePodGroupTemplateListMapMut) DieObserve[T struct{}](fn die.Obse
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *CompositePodGroupTemplateListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *CompositePodGroupTemplateListMapMut) Remove(k string) *CompositePodGroupTemplateDieMut {
+	d := new(CompositePodGroupTemplateDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *CompositePodGroupTemplateListMapMut) Set(c CompositePodGroupTemplate) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *CompositePodGroupTemplateListMapMut) Set(d die.LocatedAs[CompositePodGroupTemplate]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *CompositePodGroupTemplateListMapMut) SetValue(c CompositePodGroupTemplate) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -6499,6 +6509,63 @@ func (l *CompositePodGroupTemplateListMapMut) Set(c CompositePodGroupTemplate) {
 // absent, as intent.
 func (l *CompositePodGroupTemplateListMapMut) Replace(src die.LocatedAs[[]CompositePodGroupTemplate]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// compositePodGroupTemplateElemDie is [CompositePodGroupTemplateDieMut], embedded by an unexported name.
+type compositePodGroupTemplateElemDie = CompositePodGroupTemplateDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CompositePodGroupTemplateElemMut is the die of an element of a mutable die's list map:
+// a [CompositePodGroupTemplateDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type CompositePodGroupTemplateElemMut struct {
+	compositePodGroupTemplateElemDie
+}
+
+// DieMut returns the element as a [CompositePodGroupTemplateDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *CompositePodGroupTemplateElemMut) DieMut() *CompositePodGroupTemplateDieMut {
+	return &d.compositePodGroupTemplateElemDie
+}
+
+// Name is a key that the element is found by, so it only reads.
+func (d *CompositePodGroupTemplateElemMut) Name() *die.StringValue {
+	return d.compositePodGroupTemplateElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *CompositePodGroupTemplateElemMut) Equal(o *CompositePodGroupTemplateElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *CompositePodGroupTemplateElemMut) DieStamp(fn func(m *CompositePodGroupTemplateElemMut)) *CompositePodGroupTemplateElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *CompositePodGroupTemplateElemMut) DieStampE[T struct{}](fn die.StampFunc[*CompositePodGroupTemplateElemMut, T]) (*CompositePodGroupTemplateElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CompositePodGroupTemplateElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CompositePodGroupTemplateElemMut, T]) (*CompositePodGroupTemplateElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *CompositePodGroupTemplateElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*CompositePodGroupTemplateElemMut, *CompositePodGroupTemplateDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -6611,9 +6678,9 @@ func (l *PodGroupResourceClaimListMapMut) Get() []PodGroupResourceClaim {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *PodGroupResourceClaimListMapMut) At(k string) *PodGroupResourceClaimDieMut {
-	d := new(PodGroupResourceClaimDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *PodGroupResourceClaimListMapMut) At(k string) *PodGroupResourceClaimElemMut {
+	d := new(PodGroupResourceClaimElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.podGroupResourceClaimElemDie, k)
 	return d
 }
 
@@ -6623,7 +6690,7 @@ func (l *PodGroupResourceClaimListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *PodGroupResourceClaimListMapMut) Lookup(k string) (*PodGroupResourceClaimDieMut, bool) {
+func (l *PodGroupResourceClaimListMapMut) Lookup(k string) (*PodGroupResourceClaimElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -6638,8 +6705,8 @@ func (l *PodGroupResourceClaimListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *PodGroupResourceClaimListMapMut) All() iter.Seq2[string, *PodGroupResourceClaimDieMut] {
-	return func(yield func(string, *PodGroupResourceClaimDieMut) bool) {
+func (l *PodGroupResourceClaimListMapMut) All() iter.Seq2[string, *PodGroupResourceClaimElemMut] {
+	return func(yield func(string, *PodGroupResourceClaimElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -6650,43 +6717,43 @@ func (l *PodGroupResourceClaimListMapMut) All() iter.Seq2[string, *PodGroupResou
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *PodGroupResourceClaimListMapMut) AtEach() *PodGroupResourceClaimDieMut {
-	d := new(PodGroupResourceClaimDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *PodGroupResourceClaimListMapMut) AtEach() *PodGroupResourceClaimElemMut {
+	d := new(PodGroupResourceClaimElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.podGroupResourceClaimElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *PodGroupResourceClaimListMapMut) Map[R any](fn func(p *PodGroupResourceClaimDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *PodGroupResourceClaimDieMut) R { return fn(e) })
+func (l *PodGroupResourceClaimListMapMut) Map[R any](fn func(p *PodGroupResourceClaimElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *PodGroupResourceClaimElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PodGroupResourceClaimListMapMut) Reduce[A any](initial A, fn func(acc A, p *PodGroupResourceClaimDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *PodGroupResourceClaimDieMut) A { return fn(a, e) })
+func (l *PodGroupResourceClaimListMapMut) Reduce[A any](initial A, fn func(acc A, p *PodGroupResourceClaimElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *PodGroupResourceClaimElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PodGroupResourceClaimListMapMut) Filter[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimDieMut, T]) iter.Seq2[string, *PodGroupResourceClaimDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *PodGroupResourceClaimDieMut) bool { return fn(e) })
+func (l *PodGroupResourceClaimListMapMut) Filter[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimElemMut, T]) iter.Seq2[string, *PodGroupResourceClaimElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *PodGroupResourceClaimElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *PodGroupResourceClaimListMapMut) Find[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimDieMut, T]) (*PodGroupResourceClaimDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *PodGroupResourceClaimDieMut) bool { return fn(e) })
+func (l *PodGroupResourceClaimListMapMut) Find[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimElemMut, T]) (*PodGroupResourceClaimElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *PodGroupResourceClaimElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PodGroupResourceClaimListMapMut) Any[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *PodGroupResourceClaimDieMut) bool { return fn(e) })
+func (l *PodGroupResourceClaimListMapMut) Any[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *PodGroupResourceClaimElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PodGroupResourceClaimListMapMut) Every[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *PodGroupResourceClaimDieMut) bool { return fn(e) })
+func (l *PodGroupResourceClaimListMapMut) Every[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *PodGroupResourceClaimElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -6700,13 +6767,23 @@ func (l *PodGroupResourceClaimListMapMut) DieObserve[T struct{}](fn die.ObserveF
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *PodGroupResourceClaimListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *PodGroupResourceClaimListMapMut) Remove(k string) *PodGroupResourceClaimDieMut {
+	d := new(PodGroupResourceClaimDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *PodGroupResourceClaimListMapMut) Set(c PodGroupResourceClaim) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *PodGroupResourceClaimListMapMut) Set(d die.LocatedAs[PodGroupResourceClaim]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *PodGroupResourceClaimListMapMut) SetValue(c PodGroupResourceClaim) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -6714,6 +6791,61 @@ func (l *PodGroupResourceClaimListMapMut) Set(c PodGroupResourceClaim) {
 // absent, as intent.
 func (l *PodGroupResourceClaimListMapMut) Replace(src die.LocatedAs[[]PodGroupResourceClaim]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// podGroupResourceClaimElemDie is [PodGroupResourceClaimDieMut], embedded by an unexported name.
+type podGroupResourceClaimElemDie = PodGroupResourceClaimDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodGroupResourceClaimElemMut is the die of an element of a mutable die's list map:
+// a [PodGroupResourceClaimDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type PodGroupResourceClaimElemMut struct{ podGroupResourceClaimElemDie }
+
+// DieMut returns the element as a [PodGroupResourceClaimDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *PodGroupResourceClaimElemMut) DieMut() *PodGroupResourceClaimDieMut {
+	return &d.podGroupResourceClaimElemDie
+}
+
+// Name is a key that the element is found by, so it only reads.
+func (d *PodGroupResourceClaimElemMut) Name() *die.StringValue {
+	return d.podGroupResourceClaimElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *PodGroupResourceClaimElemMut) Equal(o *PodGroupResourceClaimElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *PodGroupResourceClaimElemMut) DieStamp(fn func(m *PodGroupResourceClaimElemMut)) *PodGroupResourceClaimElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *PodGroupResourceClaimElemMut) DieStampE[T struct{}](fn die.StampFunc[*PodGroupResourceClaimElemMut, T]) (*PodGroupResourceClaimElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupResourceClaimElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodGroupResourceClaimElemMut, T]) (*PodGroupResourceClaimElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *PodGroupResourceClaimElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodGroupResourceClaimElemMut, *PodGroupResourceClaimDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -6826,9 +6958,9 @@ func (l *PodGroupResourceClaimStatusListMapMut) Get() []PodGroupResourceClaimSta
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *PodGroupResourceClaimStatusListMapMut) At(k string) *PodGroupResourceClaimStatusDieMut {
-	d := new(PodGroupResourceClaimStatusDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *PodGroupResourceClaimStatusListMapMut) At(k string) *PodGroupResourceClaimStatusElemMut {
+	d := new(PodGroupResourceClaimStatusElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.podGroupResourceClaimStatusElemDie, k)
 	return d
 }
 
@@ -6838,7 +6970,7 @@ func (l *PodGroupResourceClaimStatusListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *PodGroupResourceClaimStatusListMapMut) Lookup(k string) (*PodGroupResourceClaimStatusDieMut, bool) {
+func (l *PodGroupResourceClaimStatusListMapMut) Lookup(k string) (*PodGroupResourceClaimStatusElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -6853,8 +6985,8 @@ func (l *PodGroupResourceClaimStatusListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *PodGroupResourceClaimStatusListMapMut) All() iter.Seq2[string, *PodGroupResourceClaimStatusDieMut] {
-	return func(yield func(string, *PodGroupResourceClaimStatusDieMut) bool) {
+func (l *PodGroupResourceClaimStatusListMapMut) All() iter.Seq2[string, *PodGroupResourceClaimStatusElemMut] {
+	return func(yield func(string, *PodGroupResourceClaimStatusElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -6865,43 +6997,43 @@ func (l *PodGroupResourceClaimStatusListMapMut) All() iter.Seq2[string, *PodGrou
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *PodGroupResourceClaimStatusListMapMut) AtEach() *PodGroupResourceClaimStatusDieMut {
-	d := new(PodGroupResourceClaimStatusDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *PodGroupResourceClaimStatusListMapMut) AtEach() *PodGroupResourceClaimStatusElemMut {
+	d := new(PodGroupResourceClaimStatusElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.podGroupResourceClaimStatusElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *PodGroupResourceClaimStatusListMapMut) Map[R any](fn func(p *PodGroupResourceClaimStatusDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusDieMut) R { return fn(e) })
+func (l *PodGroupResourceClaimStatusListMapMut) Map[R any](fn func(p *PodGroupResourceClaimStatusElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PodGroupResourceClaimStatusListMapMut) Reduce[A any](initial A, fn func(acc A, p *PodGroupResourceClaimStatusDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *PodGroupResourceClaimStatusDieMut) A { return fn(a, e) })
+func (l *PodGroupResourceClaimStatusListMapMut) Reduce[A any](initial A, fn func(acc A, p *PodGroupResourceClaimStatusElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *PodGroupResourceClaimStatusElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PodGroupResourceClaimStatusListMapMut) Filter[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimStatusDieMut, T]) iter.Seq2[string, *PodGroupResourceClaimStatusDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusDieMut) bool { return fn(e) })
+func (l *PodGroupResourceClaimStatusListMapMut) Filter[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimStatusElemMut, T]) iter.Seq2[string, *PodGroupResourceClaimStatusElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *PodGroupResourceClaimStatusListMapMut) Find[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimStatusDieMut, T]) (*PodGroupResourceClaimStatusDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusDieMut) bool { return fn(e) })
+func (l *PodGroupResourceClaimStatusListMapMut) Find[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimStatusElemMut, T]) (*PodGroupResourceClaimStatusElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PodGroupResourceClaimStatusListMapMut) Any[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimStatusDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusDieMut) bool { return fn(e) })
+func (l *PodGroupResourceClaimStatusListMapMut) Any[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimStatusElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PodGroupResourceClaimStatusListMapMut) Every[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimStatusDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusDieMut) bool { return fn(e) })
+func (l *PodGroupResourceClaimStatusListMapMut) Every[T struct{}](fn die.ElemPredicate[*PodGroupResourceClaimStatusElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -6915,13 +7047,23 @@ func (l *PodGroupResourceClaimStatusListMapMut) DieObserve[T struct{}](fn die.Ob
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *PodGroupResourceClaimStatusListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *PodGroupResourceClaimStatusListMapMut) Remove(k string) *PodGroupResourceClaimStatusDieMut {
+	d := new(PodGroupResourceClaimStatusDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *PodGroupResourceClaimStatusListMapMut) Set(c PodGroupResourceClaimStatus) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *PodGroupResourceClaimStatusListMapMut) Set(d die.LocatedAs[PodGroupResourceClaimStatus]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *PodGroupResourceClaimStatusListMapMut) SetValue(c PodGroupResourceClaimStatus) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -6929,6 +7071,63 @@ func (l *PodGroupResourceClaimStatusListMapMut) Set(c PodGroupResourceClaimStatu
 // absent, as intent.
 func (l *PodGroupResourceClaimStatusListMapMut) Replace(src die.LocatedAs[[]PodGroupResourceClaimStatus]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// podGroupResourceClaimStatusElemDie is [PodGroupResourceClaimStatusDieMut], embedded by an unexported name.
+type podGroupResourceClaimStatusElemDie = PodGroupResourceClaimStatusDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodGroupResourceClaimStatusElemMut is the die of an element of a mutable die's list map:
+// a [PodGroupResourceClaimStatusDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type PodGroupResourceClaimStatusElemMut struct {
+	podGroupResourceClaimStatusElemDie
+}
+
+// DieMut returns the element as a [PodGroupResourceClaimStatusDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *PodGroupResourceClaimStatusElemMut) DieMut() *PodGroupResourceClaimStatusDieMut {
+	return &d.podGroupResourceClaimStatusElemDie
+}
+
+// Name is a key that the element is found by, so it only reads.
+func (d *PodGroupResourceClaimStatusElemMut) Name() *die.StringValue {
+	return d.podGroupResourceClaimStatusElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *PodGroupResourceClaimStatusElemMut) Equal(o *PodGroupResourceClaimStatusElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *PodGroupResourceClaimStatusElemMut) DieStamp(fn func(m *PodGroupResourceClaimStatusElemMut)) *PodGroupResourceClaimStatusElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *PodGroupResourceClaimStatusElemMut) DieStampE[T struct{}](fn die.StampFunc[*PodGroupResourceClaimStatusElemMut, T]) (*PodGroupResourceClaimStatusElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupResourceClaimStatusElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodGroupResourceClaimStatusElemMut, T]) (*PodGroupResourceClaimStatusElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *PodGroupResourceClaimStatusElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodGroupResourceClaimStatusElemMut, *PodGroupResourceClaimStatusDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -7041,9 +7240,9 @@ func (l *PodGroupTemplateListMapMut) Get() []PodGroupTemplate {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *PodGroupTemplateListMapMut) At(k string) *PodGroupTemplateDieMut {
-	d := new(PodGroupTemplateDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *PodGroupTemplateListMapMut) At(k string) *PodGroupTemplateElemMut {
+	d := new(PodGroupTemplateElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.podGroupTemplateElemDie, k)
 	return d
 }
 
@@ -7053,7 +7252,7 @@ func (l *PodGroupTemplateListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *PodGroupTemplateListMapMut) Lookup(k string) (*PodGroupTemplateDieMut, bool) {
+func (l *PodGroupTemplateListMapMut) Lookup(k string) (*PodGroupTemplateElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -7068,8 +7267,8 @@ func (l *PodGroupTemplateListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *PodGroupTemplateListMapMut) All() iter.Seq2[string, *PodGroupTemplateDieMut] {
-	return func(yield func(string, *PodGroupTemplateDieMut) bool) {
+func (l *PodGroupTemplateListMapMut) All() iter.Seq2[string, *PodGroupTemplateElemMut] {
+	return func(yield func(string, *PodGroupTemplateElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -7080,43 +7279,43 @@ func (l *PodGroupTemplateListMapMut) All() iter.Seq2[string, *PodGroupTemplateDi
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *PodGroupTemplateListMapMut) AtEach() *PodGroupTemplateDieMut {
-	d := new(PodGroupTemplateDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *PodGroupTemplateListMapMut) AtEach() *PodGroupTemplateElemMut {
+	d := new(PodGroupTemplateElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.podGroupTemplateElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *PodGroupTemplateListMapMut) Map[R any](fn func(p *PodGroupTemplateDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *PodGroupTemplateDieMut) R { return fn(e) })
+func (l *PodGroupTemplateListMapMut) Map[R any](fn func(p *PodGroupTemplateElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *PodGroupTemplateElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PodGroupTemplateListMapMut) Reduce[A any](initial A, fn func(acc A, p *PodGroupTemplateDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *PodGroupTemplateDieMut) A { return fn(a, e) })
+func (l *PodGroupTemplateListMapMut) Reduce[A any](initial A, fn func(acc A, p *PodGroupTemplateElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *PodGroupTemplateElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PodGroupTemplateListMapMut) Filter[T struct{}](fn die.ElemPredicate[*PodGroupTemplateDieMut, T]) iter.Seq2[string, *PodGroupTemplateDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *PodGroupTemplateDieMut) bool { return fn(e) })
+func (l *PodGroupTemplateListMapMut) Filter[T struct{}](fn die.ElemPredicate[*PodGroupTemplateElemMut, T]) iter.Seq2[string, *PodGroupTemplateElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *PodGroupTemplateElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *PodGroupTemplateListMapMut) Find[T struct{}](fn die.ElemPredicate[*PodGroupTemplateDieMut, T]) (*PodGroupTemplateDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *PodGroupTemplateDieMut) bool { return fn(e) })
+func (l *PodGroupTemplateListMapMut) Find[T struct{}](fn die.ElemPredicate[*PodGroupTemplateElemMut, T]) (*PodGroupTemplateElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *PodGroupTemplateElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PodGroupTemplateListMapMut) Any[T struct{}](fn die.ElemPredicate[*PodGroupTemplateDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *PodGroupTemplateDieMut) bool { return fn(e) })
+func (l *PodGroupTemplateListMapMut) Any[T struct{}](fn die.ElemPredicate[*PodGroupTemplateElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *PodGroupTemplateElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PodGroupTemplateListMapMut) Every[T struct{}](fn die.ElemPredicate[*PodGroupTemplateDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *PodGroupTemplateDieMut) bool { return fn(e) })
+func (l *PodGroupTemplateListMapMut) Every[T struct{}](fn die.ElemPredicate[*PodGroupTemplateElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *PodGroupTemplateElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -7130,13 +7329,23 @@ func (l *PodGroupTemplateListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *PodGroupTemplateListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *PodGroupTemplateListMapMut) Remove(k string) *PodGroupTemplateDieMut {
+	d := new(PodGroupTemplateDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *PodGroupTemplateListMapMut) Set(c PodGroupTemplate) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *PodGroupTemplateListMapMut) Set(d die.LocatedAs[PodGroupTemplate]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *PodGroupTemplateListMapMut) SetValue(c PodGroupTemplate) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -7144,6 +7353,57 @@ func (l *PodGroupTemplateListMapMut) Set(c PodGroupTemplate) {
 // absent, as intent.
 func (l *PodGroupTemplateListMapMut) Replace(src die.LocatedAs[[]PodGroupTemplate]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// podGroupTemplateElemDie is [PodGroupTemplateDieMut], embedded by an unexported name.
+type podGroupTemplateElemDie = PodGroupTemplateDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodGroupTemplateElemMut is the die of an element of a mutable die's list map:
+// a [PodGroupTemplateDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type PodGroupTemplateElemMut struct{ podGroupTemplateElemDie }
+
+// DieMut returns the element as a [PodGroupTemplateDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *PodGroupTemplateElemMut) DieMut() *PodGroupTemplateDieMut { return &d.podGroupTemplateElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *PodGroupTemplateElemMut) Name() *die.StringValue {
+	return d.podGroupTemplateElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *PodGroupTemplateElemMut) Equal(o *PodGroupTemplateElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *PodGroupTemplateElemMut) DieStamp(fn func(m *PodGroupTemplateElemMut)) *PodGroupTemplateElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *PodGroupTemplateElemMut) DieStampE[T struct{}](fn die.StampFunc[*PodGroupTemplateElemMut, T]) (*PodGroupTemplateElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupTemplateElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodGroupTemplateElemMut, T]) (*PodGroupTemplateElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *PodGroupTemplateElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodGroupTemplateElemMut, *PodGroupTemplateDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

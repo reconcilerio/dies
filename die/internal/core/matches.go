@@ -204,8 +204,8 @@ func (h *Holder) elements(p Path) (func(s Step) (*Holder, error), error) {
 	n, w := h.at(p)
 	w = n.wire(w)
 	return func(s Step) (*Holder, error) {
-		e, err := n.down(src, s)
-		return &Holder{Base: e, Ov: n.kid(s), Wire: n.downWire(w, s)}, err
+		e, err := descend(src, s)
+		return &Holder{Base: e, Ov: n.kid(s), Wire: w.kid(s)}, err
 	}, nil
 }
 

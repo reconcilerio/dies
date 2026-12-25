@@ -208,9 +208,8 @@ func TestUnstructuredFind(t *testing.T) {
 		}
 		return nodes
 	}
-	// a filter matching one element by one field finds it by that field, as
-	// Item does; otherwise, by index
-	if got := find(d, "$.spec.containers[?(@.name=='app')].image"); len(got) != 1 || got[0].DiePath().String() != ".spec.containers[name=app].image" || got[0].Get() != "app:1" {
+	// an element is found by its index, as nothing says what the list's keys are
+	if got := find(d, "$.spec.containers[?(@.name=='app')].image"); len(got) != 1 || got[0].DiePath().String() != ".spec.containers[0].image" || got[0].Get() != "app:1" {
 		t.Errorf("app image %v", got)
 	}
 	if got := find(d, "$.spec.containers[*].image"); len(got) != 2 || got[1].DiePath().String() != ".spec.containers[1].image" {

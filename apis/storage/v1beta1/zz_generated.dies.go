@@ -5814,9 +5814,9 @@ func (l *CSINodeDriverListMapMut) Get() []CSINodeDriver {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *CSINodeDriverListMapMut) At(k string) *CSINodeDriverDieMut {
-	d := new(CSINodeDriverDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *CSINodeDriverListMapMut) At(k string) *CSINodeDriverElemMut {
+	d := new(CSINodeDriverElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.cSINodeDriverElemDie, k)
 	return d
 }
 
@@ -5826,7 +5826,7 @@ func (l *CSINodeDriverListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *CSINodeDriverListMapMut) Lookup(k string) (*CSINodeDriverDieMut, bool) {
+func (l *CSINodeDriverListMapMut) Lookup(k string) (*CSINodeDriverElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -5841,8 +5841,8 @@ func (l *CSINodeDriverListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *CSINodeDriverListMapMut) All() iter.Seq2[string, *CSINodeDriverDieMut] {
-	return func(yield func(string, *CSINodeDriverDieMut) bool) {
+func (l *CSINodeDriverListMapMut) All() iter.Seq2[string, *CSINodeDriverElemMut] {
+	return func(yield func(string, *CSINodeDriverElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -5853,43 +5853,43 @@ func (l *CSINodeDriverListMapMut) All() iter.Seq2[string, *CSINodeDriverDieMut] 
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *CSINodeDriverListMapMut) AtEach() *CSINodeDriverDieMut {
-	d := new(CSINodeDriverDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *CSINodeDriverListMapMut) AtEach() *CSINodeDriverElemMut {
+	d := new(CSINodeDriverElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.cSINodeDriverElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *CSINodeDriverListMapMut) Map[R any](fn func(c *CSINodeDriverDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *CSINodeDriverDieMut) R { return fn(e) })
+func (l *CSINodeDriverListMapMut) Map[R any](fn func(c *CSINodeDriverElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *CSINodeDriverElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CSINodeDriverListMapMut) Reduce[A any](initial A, fn func(acc A, c *CSINodeDriverDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *CSINodeDriverDieMut) A { return fn(a, e) })
+func (l *CSINodeDriverListMapMut) Reduce[A any](initial A, fn func(acc A, c *CSINodeDriverElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *CSINodeDriverElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CSINodeDriverListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CSINodeDriverDieMut, T]) iter.Seq2[string, *CSINodeDriverDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *CSINodeDriverDieMut) bool { return fn(e) })
+func (l *CSINodeDriverListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CSINodeDriverElemMut, T]) iter.Seq2[string, *CSINodeDriverElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *CSINodeDriverElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *CSINodeDriverListMapMut) Find[T struct{}](fn die.ElemPredicate[*CSINodeDriverDieMut, T]) (*CSINodeDriverDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *CSINodeDriverDieMut) bool { return fn(e) })
+func (l *CSINodeDriverListMapMut) Find[T struct{}](fn die.ElemPredicate[*CSINodeDriverElemMut, T]) (*CSINodeDriverElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *CSINodeDriverElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CSINodeDriverListMapMut) Any[T struct{}](fn die.ElemPredicate[*CSINodeDriverDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *CSINodeDriverDieMut) bool { return fn(e) })
+func (l *CSINodeDriverListMapMut) Any[T struct{}](fn die.ElemPredicate[*CSINodeDriverElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *CSINodeDriverElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CSINodeDriverListMapMut) Every[T struct{}](fn die.ElemPredicate[*CSINodeDriverDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *CSINodeDriverDieMut) bool { return fn(e) })
+func (l *CSINodeDriverListMapMut) Every[T struct{}](fn die.ElemPredicate[*CSINodeDriverElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *CSINodeDriverElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -5903,13 +5903,23 @@ func (l *CSINodeDriverListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*CSI
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *CSINodeDriverListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *CSINodeDriverListMapMut) Remove(k string) *CSINodeDriverDieMut {
+	d := new(CSINodeDriverDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *CSINodeDriverListMapMut) Set(c CSINodeDriver) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *CSINodeDriverListMapMut) Set(d die.LocatedAs[CSINodeDriver]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *CSINodeDriverListMapMut) SetValue(c CSINodeDriver) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -5917,6 +5927,57 @@ func (l *CSINodeDriverListMapMut) Set(c CSINodeDriver) {
 // absent, as intent.
 func (l *CSINodeDriverListMapMut) Replace(src die.LocatedAs[[]CSINodeDriver]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// cSINodeDriverElemDie is [CSINodeDriverDieMut], embedded by an unexported name.
+type cSINodeDriverElemDie = CSINodeDriverDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CSINodeDriverElemMut is the die of an element of a mutable die's list map:
+// a [CSINodeDriverDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type CSINodeDriverElemMut struct{ cSINodeDriverElemDie }
+
+// DieMut returns the element as a [CSINodeDriverDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *CSINodeDriverElemMut) DieMut() *CSINodeDriverDieMut { return &d.cSINodeDriverElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *CSINodeDriverElemMut) Name() *die.StringValue {
+	return d.cSINodeDriverElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *CSINodeDriverElemMut) Equal(o *CSINodeDriverElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *CSINodeDriverElemMut) DieStamp(fn func(m *CSINodeDriverElemMut)) *CSINodeDriverElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *CSINodeDriverElemMut) DieStampE[T struct{}](fn die.StampFunc[*CSINodeDriverElemMut, T]) (*CSINodeDriverElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CSINodeDriverElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CSINodeDriverElemMut, T]) (*CSINodeDriverElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *CSINodeDriverElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*CSINodeDriverElemMut, *CSINodeDriverDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -6029,9 +6090,9 @@ func (l *CSINodeDriverRegistrationListMapMut) Get() []CSINodeDriverRegistration 
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *CSINodeDriverRegistrationListMapMut) At(k string) *CSINodeDriverRegistrationDieMut {
-	d := new(CSINodeDriverRegistrationDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *CSINodeDriverRegistrationListMapMut) At(k string) *CSINodeDriverRegistrationElemMut {
+	d := new(CSINodeDriverRegistrationElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.cSINodeDriverRegistrationElemDie, k)
 	return d
 }
 
@@ -6041,7 +6102,7 @@ func (l *CSINodeDriverRegistrationListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *CSINodeDriverRegistrationListMapMut) Lookup(k string) (*CSINodeDriverRegistrationDieMut, bool) {
+func (l *CSINodeDriverRegistrationListMapMut) Lookup(k string) (*CSINodeDriverRegistrationElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -6056,8 +6117,8 @@ func (l *CSINodeDriverRegistrationListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *CSINodeDriverRegistrationListMapMut) All() iter.Seq2[string, *CSINodeDriverRegistrationDieMut] {
-	return func(yield func(string, *CSINodeDriverRegistrationDieMut) bool) {
+func (l *CSINodeDriverRegistrationListMapMut) All() iter.Seq2[string, *CSINodeDriverRegistrationElemMut] {
+	return func(yield func(string, *CSINodeDriverRegistrationElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -6068,43 +6129,43 @@ func (l *CSINodeDriverRegistrationListMapMut) All() iter.Seq2[string, *CSINodeDr
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *CSINodeDriverRegistrationListMapMut) AtEach() *CSINodeDriverRegistrationDieMut {
-	d := new(CSINodeDriverRegistrationDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *CSINodeDriverRegistrationListMapMut) AtEach() *CSINodeDriverRegistrationElemMut {
+	d := new(CSINodeDriverRegistrationElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.cSINodeDriverRegistrationElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *CSINodeDriverRegistrationListMapMut) Map[R any](fn func(c *CSINodeDriverRegistrationDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *CSINodeDriverRegistrationDieMut) R { return fn(e) })
+func (l *CSINodeDriverRegistrationListMapMut) Map[R any](fn func(c *CSINodeDriverRegistrationElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *CSINodeDriverRegistrationElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *CSINodeDriverRegistrationListMapMut) Reduce[A any](initial A, fn func(acc A, c *CSINodeDriverRegistrationDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *CSINodeDriverRegistrationDieMut) A { return fn(a, e) })
+func (l *CSINodeDriverRegistrationListMapMut) Reduce[A any](initial A, fn func(acc A, c *CSINodeDriverRegistrationElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *CSINodeDriverRegistrationElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *CSINodeDriverRegistrationListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CSINodeDriverRegistrationDieMut, T]) iter.Seq2[string, *CSINodeDriverRegistrationDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *CSINodeDriverRegistrationDieMut) bool { return fn(e) })
+func (l *CSINodeDriverRegistrationListMapMut) Filter[T struct{}](fn die.ElemPredicate[*CSINodeDriverRegistrationElemMut, T]) iter.Seq2[string, *CSINodeDriverRegistrationElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *CSINodeDriverRegistrationElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *CSINodeDriverRegistrationListMapMut) Find[T struct{}](fn die.ElemPredicate[*CSINodeDriverRegistrationDieMut, T]) (*CSINodeDriverRegistrationDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *CSINodeDriverRegistrationDieMut) bool { return fn(e) })
+func (l *CSINodeDriverRegistrationListMapMut) Find[T struct{}](fn die.ElemPredicate[*CSINodeDriverRegistrationElemMut, T]) (*CSINodeDriverRegistrationElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *CSINodeDriverRegistrationElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *CSINodeDriverRegistrationListMapMut) Any[T struct{}](fn die.ElemPredicate[*CSINodeDriverRegistrationDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *CSINodeDriverRegistrationDieMut) bool { return fn(e) })
+func (l *CSINodeDriverRegistrationListMapMut) Any[T struct{}](fn die.ElemPredicate[*CSINodeDriverRegistrationElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *CSINodeDriverRegistrationElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *CSINodeDriverRegistrationListMapMut) Every[T struct{}](fn die.ElemPredicate[*CSINodeDriverRegistrationDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *CSINodeDriverRegistrationDieMut) bool { return fn(e) })
+func (l *CSINodeDriverRegistrationListMapMut) Every[T struct{}](fn die.ElemPredicate[*CSINodeDriverRegistrationElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *CSINodeDriverRegistrationElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -6118,13 +6179,23 @@ func (l *CSINodeDriverRegistrationListMapMut) DieObserve[T struct{}](fn die.Obse
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *CSINodeDriverRegistrationListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *CSINodeDriverRegistrationListMapMut) Remove(k string) *CSINodeDriverRegistrationDieMut {
+	d := new(CSINodeDriverRegistrationDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *CSINodeDriverRegistrationListMapMut) Set(c CSINodeDriverRegistration) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *CSINodeDriverRegistrationListMapMut) Set(d die.LocatedAs[CSINodeDriverRegistration]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *CSINodeDriverRegistrationListMapMut) SetValue(c CSINodeDriverRegistration) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -6132,6 +6203,63 @@ func (l *CSINodeDriverRegistrationListMapMut) Set(c CSINodeDriverRegistration) {
 // absent, as intent.
 func (l *CSINodeDriverRegistrationListMapMut) Replace(src die.LocatedAs[[]CSINodeDriverRegistration]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// cSINodeDriverRegistrationElemDie is [CSINodeDriverRegistrationDieMut], embedded by an unexported name.
+type cSINodeDriverRegistrationElemDie = CSINodeDriverRegistrationDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CSINodeDriverRegistrationElemMut is the die of an element of a mutable die's list map:
+// a [CSINodeDriverRegistrationDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type CSINodeDriverRegistrationElemMut struct {
+	cSINodeDriverRegistrationElemDie
+}
+
+// DieMut returns the element as a [CSINodeDriverRegistrationDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *CSINodeDriverRegistrationElemMut) DieMut() *CSINodeDriverRegistrationDieMut {
+	return &d.cSINodeDriverRegistrationElemDie
+}
+
+// Name is a key that the element is found by, so it only reads.
+func (d *CSINodeDriverRegistrationElemMut) Name() *die.StringValue {
+	return d.cSINodeDriverRegistrationElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *CSINodeDriverRegistrationElemMut) Equal(o *CSINodeDriverRegistrationElemMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *CSINodeDriverRegistrationElemMut) DieStamp(fn func(m *CSINodeDriverRegistrationElemMut)) *CSINodeDriverRegistrationElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *CSINodeDriverRegistrationElemMut) DieStampE[T struct{}](fn die.StampFunc[*CSINodeDriverRegistrationElemMut, T]) (*CSINodeDriverRegistrationElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CSINodeDriverRegistrationElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CSINodeDriverRegistrationElemMut, T]) (*CSINodeDriverRegistrationElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *CSINodeDriverRegistrationElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*CSINodeDriverRegistrationElemMut, *CSINodeDriverRegistrationDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
@@ -6417,9 +6545,9 @@ func (l *StorageHealthListMapMut) Get() []StorageHealth {
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *StorageHealthListMapMut) At(k string) *StorageHealthDieMut {
-	d := new(StorageHealthDieMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
+func (l *StorageHealthListMapMut) At(k string) *StorageHealthElemMut {
+	d := new(StorageHealthElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.storageHealthElemDie, k)
 	return d
 }
 
@@ -6429,7 +6557,7 @@ func (l *StorageHealthListMapMut) Has(k string) bool {
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *StorageHealthListMapMut) Lookup(k string) (*StorageHealthDieMut, bool) {
+func (l *StorageHealthListMapMut) Lookup(k string) (*StorageHealthElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
@@ -6444,8 +6572,8 @@ func (l *StorageHealthListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *StorageHealthListMapMut) All() iter.Seq2[string, *StorageHealthDieMut] {
-	return func(yield func(string, *StorageHealthDieMut) bool) {
+func (l *StorageHealthListMapMut) All() iter.Seq2[string, *StorageHealthElemMut] {
+	return func(yield func(string, *StorageHealthElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -6456,43 +6584,43 @@ func (l *StorageHealthListMapMut) All() iter.Seq2[string, *StorageHealthDieMut] 
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *StorageHealthListMapMut) AtEach() *StorageHealthDieMut {
-	d := new(StorageHealthDieMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
+func (l *StorageHealthListMapMut) AtEach() *StorageHealthElemMut {
+	d := new(StorageHealthElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.storageHealthElemDie)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *StorageHealthListMapMut) Map[R any](fn func(s *StorageHealthDieMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *StorageHealthDieMut) R { return fn(e) })
+func (l *StorageHealthListMapMut) Map[R any](fn func(s *StorageHealthElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *StorageHealthElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *StorageHealthListMapMut) Reduce[A any](initial A, fn func(acc A, s *StorageHealthDieMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *StorageHealthDieMut) A { return fn(a, e) })
+func (l *StorageHealthListMapMut) Reduce[A any](initial A, fn func(acc A, s *StorageHealthElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *StorageHealthElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *StorageHealthListMapMut) Filter[T struct{}](fn die.ElemPredicate[*StorageHealthDieMut, T]) iter.Seq2[string, *StorageHealthDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *StorageHealthDieMut) bool { return fn(e) })
+func (l *StorageHealthListMapMut) Filter[T struct{}](fn die.ElemPredicate[*StorageHealthElemMut, T]) iter.Seq2[string, *StorageHealthElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *StorageHealthElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *StorageHealthListMapMut) Find[T struct{}](fn die.ElemPredicate[*StorageHealthDieMut, T]) (*StorageHealthDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *StorageHealthDieMut) bool { return fn(e) })
+func (l *StorageHealthListMapMut) Find[T struct{}](fn die.ElemPredicate[*StorageHealthElemMut, T]) (*StorageHealthElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *StorageHealthElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *StorageHealthListMapMut) Any[T struct{}](fn die.ElemPredicate[*StorageHealthDieMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *StorageHealthDieMut) bool { return fn(e) })
+func (l *StorageHealthListMapMut) Any[T struct{}](fn die.ElemPredicate[*StorageHealthElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *StorageHealthElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *StorageHealthListMapMut) Every[T struct{}](fn die.ElemPredicate[*StorageHealthDieMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *StorageHealthDieMut) bool { return fn(e) })
+func (l *StorageHealthListMapMut) Every[T struct{}](fn die.ElemPredicate[*StorageHealthElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *StorageHealthElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -6506,13 +6634,23 @@ func (l *StorageHealthListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*Sto
 	diebase.ObserveLocation(l, fn)
 }
 
-// Remove removes the element with key k.
-func (l *StorageHealthListMapMut) Remove(k string) {
-	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+// Remove removes the element with key k, and returns it, a die of its own
+// whose key can be written, or nil if there was none.
+func (l *StorageHealthListMapMut) Remove(k string) *StorageHealthDieMut {
+	d := new(StorageHealthDieMut)
+	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
+		return nil
+	}
+	return d
 }
 
-// Set sets the element with c's key to a copy of c, as intent.
-func (l *StorageHealthListMapMut) Set(c StorageHealth) {
+// Set sets the element with d's key to a copy of d, of any root, as intent.
+func (l *StorageHealthListMapMut) Set(d die.LocatedAs[StorageHealth]) {
+	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
+}
+
+// SetValue sets the element with c's key to a copy of c, as intent.
+func (l *StorageHealthListMapMut) SetValue(c StorageHealth) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
@@ -6520,6 +6658,57 @@ func (l *StorageHealthListMapMut) Set(c StorageHealth) {
 // absent, as intent.
 func (l *StorageHealthListMapMut) Replace(src die.LocatedAs[[]StorageHealth]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
+}
+
+// storageHealthElemDie is [StorageHealthDieMut], embedded by an unexported name.
+type storageHealthElemDie = StorageHealthDieMut
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageHealthElemMut is the die of an element of a mutable die's list map:
+// a [StorageHealthDieMut] whose key, name, only reads, as the element
+// is found by it. To change a key, remove the element from the list, change it,
+// and set it.
+type StorageHealthElemMut struct{ storageHealthElemDie }
+
+// DieMut returns the element as a [StorageHealthDieMut], such as for a
+// function that takes one. Changing its key through it panics.
+func (d *StorageHealthElemMut) DieMut() *StorageHealthDieMut { return &d.storageHealthElemDie }
+
+// Name is a key that the element is found by, so it only reads.
+func (d *StorageHealthElemMut) Name() *die.StringValue {
+	return d.storageHealthElemDie.Name().DieReadOnly()
+}
+
+// Equal reports whether two elements have the same value and intent.
+func (d *StorageHealthElemMut) Equal(o *StorageHealthElemMut) bool { return diebase.Equal(d, o) }
+
+// DieStamp passes the element itself to fn, and returns it, as fn left it.
+func (d *StorageHealthElemMut) DieStamp(fn func(m *StorageHealthElemMut)) *StorageHealthElemMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the element: it returns the element as fn left it, with fn's error.
+func (d *StorageHealthElemMut) DieStampE[T struct{}](fn die.StampFunc[*StorageHealthElemMut, T]) (*StorageHealthElemMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *StorageHealthElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*StorageHealthElemMut, T]) (*StorageHealthElemMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the element: after each mutation that changes it, fn is
+// called with it and the change.
+func (d *StorageHealthElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*StorageHealthElemMut, *StorageHealthDie, T]) {
+	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false

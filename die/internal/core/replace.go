@@ -71,8 +71,19 @@ func ReplaceValueAt(h *Holder, at, rel Path, present bool, after reflect.Value) 
 // replaceValueAt is [ReplaceValueAt], of a value another die holds, if held,
 // whose list maps are kept as they are, and whose presence is aw.
 func replaceValueAt(h *Holder, at, rel Path, present bool, after reflect.Value, aw *pnode, held bool) error {
-	at, rel = h.ledTo(at, rel)
+	at, rel = Flat(at), Flat(rel)
 	full := at.join(rel)
+	op := SetOpWire(OpSet, after, aw)
+	if !present {
+		op = SetOp(OpClear, reflect.Value{})
+	}
+	op, err := h.keyed(full, op)
+	if err != nil {
+		return err
+	}
+	if n := op(&Onode{}); present {
+		after, aw = n.Val, n.Wire
+	}
 	t := TypeAt(h.Base.Type(), full)
 	has, err := h.Has(full)
 	if err != nil {
@@ -124,11 +135,6 @@ func replaceValueAt(h *Holder, at, rel Path, present bool, after reflect.Value, 
 	if err != nil {
 		return err
 	}
-	if h.View == nil {
-		if err := h.CheckRekeyed(ov, full); err != nil {
-			return err
-		}
-	}
 	_, err = h.replace(at, full, ov)
 	return err
 }
@@ -153,11 +159,7 @@ func (h *Holder) repeated(p Path) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	s := p[len(p)-1]
-	if h.View == nil && p.indexed() < 0 {
-		s = NodeAt(h.Ov, at).fromIn(l, s)
-	}
-	_, _, count, err := findElems(l, s)
+	_, _, count, err := findElems(l, p[len(p)-1])
 	return count > 1, err
 }
 

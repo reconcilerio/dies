@@ -22,9 +22,9 @@ Putting a die into its mold is casting it.
 
 `return molds.Cast(d)`.
 
-## Task 4: The mold knows what's atomic
+## Task 4: The mold knows the keys
 
-Shape `d` first, with your `Shape` of task 3: in its mold, the die knows the server keeps the hosts as one atomic list, and so its apply sends them all.
+Shape `d` first, with your `Shape` of task 3: in its mold, the die knows the server merges the hosts by their names, and so its apply sends only the one that changed.
 
 ## Task 4: Shape, stamp, apply
 

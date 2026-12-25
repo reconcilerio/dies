@@ -100,6 +100,8 @@ type Viewing struct {
 	At    Path
 	Binds []Binding
 	Vtype reflect.Type
+	// home is the source list that an element being put is to go back to
+	home Path
 }
 
 var ErrReadOnlyJig = Errorf("die: a jig of an immutable die is read-only")
@@ -345,13 +347,7 @@ func (v *Viewing) writeBinding(b Binding, rest Path, n *Onode) error {
 	if err != nil {
 		return err
 	}
-	// from the location that was diffed, as what leads to it may be of an
-	// element that was renamed
-	at := sp
-	if n := len(sp); n > 0 && sp[n-1].kind != stepKey {
-		at = sp[:n-1]
-	}
-	return v.replaySource(NodeAt(d, at), at)
+	return v.replaySource(d, nil)
 }
 
 // diffSource records the change to a source value as intent. A field is
@@ -390,8 +386,8 @@ func (v *Viewing) replaySource(n *Onode, p Path) error {
 			return err
 		}
 	}
-	for _, id := range n.replayed(p) {
-		if err := v.replaySource(n.Kids[id], p.child(n.Steps[id].exactly())); err != nil {
+	for _, id := range n.Order {
+		if err := v.replaySource(n.Kids[id], p.child(n.Steps[id])); err != nil {
 			return err
 		}
 	}
@@ -418,23 +414,12 @@ func (v *Viewing) replay(n *Onode, p Path) error {
 			}
 		}
 	}
-	for _, id := range n.replayed(p) {
-		if err := v.replay(n.Kids[id], p.child(n.Steps[id].exactly())); err != nil {
+	for _, id := range n.Order {
+		if err := v.replay(n.Kids[id], p.child(n.Steps[id])); err != nil {
 			return err
 		}
 	}
 	return nil
-}
-
-// replayed returns the ids of the kids of the node at p in the order to replay
-// them: an element's key last, as the rest is written by the one it has.
-func (n *Onode) replayed(p Path) []string {
-	if len(p) == 0 || p[len(p)-1].kind != stepKey {
-		return n.Order
-	}
-	isKey := func(id string) bool { return p[len(p)-1].hasKey(n.Steps[id]) }
-	return append(slices.DeleteFunc(slices.Clone(n.Order), isKey),
-		slices.DeleteFunc(slices.Clone(n.Order), func(id string) bool { return !isKey(id) })...)
 }
 
 // adapt converts between a value and a pointer to it, as a view and its
