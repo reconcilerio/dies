@@ -560,3 +560,42 @@ func TestRemovedHandlersAreLetGo(t *testing.T) {
 		t.Errorf("%d handlers and %d views left", len(i.handlers), views)
 	}
 }
+
+// A watch of metadata by a field that metadata doesn't have isn't moved to a
+// source of metadata the server didn't select by it, once its informer stops,
+// which would tell it that every object is deleted. It continues from the server.
+func TestWatchOfMetadataByFieldsOnceInformersStop(t *testing.T) {
+	f, _, c := gatedCache()
+	ctx := context.Background()
+	sel := fields.OneTermEqualSelector("spec.nodeName", "node-1")
+	ictx, stop := context.WithCancel(ctx)
+	i := informed(t, ictx, c, MetadataOnly, Fields(sel))
+	w, err := c.Watch(ctx, client.OfKind(podKind), client.MetadataOnly, client.MatchingFieldsSelector{Selector: sel})
+	dietesting.NoError(t, err)
+	defer w.Stop()
+	var told events
+	go told.follow(w)
+	if !within(time.Second, func() bool { return len(told.state()) == 2 }) {
+		t.Fatalf("told of %v", told.get())
+	}
+	informed(t, ctx, c, MetadataOnly)
+	stop()
+	<-i.Done()
+	// the handover to metadata alone is done once it is all that is watched
+	if !within(3*time.Second, func() bool {
+		i.kc.mu.Lock()
+		defer i.kc.mu.Unlock()
+		for spec := range i.kc.sources {
+			if !spec.metadata {
+				return false
+			}
+		}
+		return len(i.kc.sources) == 1
+	}) {
+		t.Fatal("never handed over")
+	}
+	createPod(t, f, nodePod("a", "new", nil))
+	if !within(3*time.Second, func() bool { return len(told.state()) == 3 }) || len(told.get()) != 3 {
+		t.Errorf("told of %v", told.get())
+	}
+}

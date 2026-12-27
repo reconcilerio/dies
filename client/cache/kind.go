@@ -130,6 +130,20 @@ func (s sourceSpec) serves(ls labels.Selector, fs fields.Selector) bool {
 	return impliesLabels(ls, mustLabels(s.labels)) && impliesFields(fs, mustFields(s.fields))
 }
 
+// tells reports whether what a source holds tells which of it a field selector
+// selects: metadata doesn't, by a field it hasn't, unless the server selected
+// the source's by it, or an index has it.
+func (k *kindCache) tells(s sourceSpec, fs fields.Selector) bool {
+	if !s.metadata || fs == nil {
+		return true
+	}
+	selected := mustFields(s.fields)
+	return !slices.ContainsFunc(fs.Requirements(), func(r fields.Requirement) bool {
+		_, indexed := k.index(r.Field)
+		return !everyKindsField(r.Field) && !indexed && !impliesFields(selected, fieldSelector(r))
+	})
+}
+
 // IndexFunc returns the values of an object's field that an index looks it
 // up by, as [Client.IndexField] says.
 type IndexFunc func(*unstructured.Unstructured) []string
@@ -500,7 +514,7 @@ func allSynced(srcs []*source) bool {
 // a handover hasn't stopped yet, then those wanted, and none of those
 // stopping. It is called with mu held.
 func (k *kindCache) sourcesFor(namespace string, metadata bool, ls labels.Selector, fs fields.Selector, anySelected bool, stopping map[*source]bool) []*source {
-	serves := func(spec sourceSpec) bool { return anySelected || spec.serves(ls, fs) }
+	serves := func(spec sourceSpec) bool { return anySelected || (spec.serves(ls, fs) && k.tells(spec, fs)) }
 	best := func(match func(sourceSpec) bool) *source {
 		var out *source
 		rank := 4
