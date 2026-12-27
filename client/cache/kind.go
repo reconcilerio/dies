@@ -37,6 +37,7 @@ import (
 	toolscache "k8s.io/client-go/tools/cache"
 
 	"reconciler.io/dies/client/v2"
+	"reconciler.io/dies/client/v2/internal/selectable"
 	"reconciler.io/dies/v2/die/lists"
 )
 
@@ -59,6 +60,15 @@ type registration struct {
 func (r registration) key() registration {
 	r.resync = 0
 	return r
+}
+
+// validate refuses selectors that don't parse, as the server would.
+func (r registration) validate() error {
+	if _, err := labels.Parse(r.labels); err != nil {
+		return err
+	}
+	_, err := fields.ParseSelector(r.fields)
+	return err
 }
 
 func (r registration) labelSelector() labels.Selector { return mustLabels(r.labels) }
@@ -646,18 +656,22 @@ func uncovered(namespace string, metadata bool, ls labels.Selector, fs fields.Se
 	if namespace != "" {
 		where = "of namespace " + namespace
 	}
-	sel := ""
+	var sels []string
 	if ls != nil && !ls.Empty() {
-		sel += " selected by " + ls.String()
+		sels = append(sels, ls.String())
 	}
 	if fs != nil && !fs.Empty() {
-		sel += " and " + fs.String()
+		sels = append(sels, fs.String())
+	}
+	sel := ""
+	if len(sels) > 0 {
+		sel = " selected by " + strings.Join(sels, " and ")
 	}
 	return "isn't informed of all " + what + " " + where + sel
 }
 
 // fieldValues returns the values of an object's field: of an index's
-// function, if it is indexed, or else of its path.
+// function, if it is indexed, or else the one the server selects it by.
 func (k *kindCache) fieldValues(field string, u *unstructured.Unstructured) []string {
 	switch field {
 	case "metadata.name":
@@ -668,11 +682,7 @@ func (k *kindCache) fieldValues(field string, u *unstructured.Unstructured) []st
 	if fn, ok := k.index(field); ok {
 		return fn(u)
 	}
-	v, ok, _ := unstructured.NestedFieldNoCopy(u.Object, strings.Split(field, ".")...)
-	if !ok {
-		return []string{""}
-	}
-	return []string{fmt.Sprint(v)}
+	return []string{selectable.Value(k.gvk.GroupKind(), field, u)}
 }
 
 // matches reports whether a query selects an object, one a field selector,
@@ -690,7 +700,7 @@ func (k *kindCache) matches(q query, selected fields.Selector, u *unstructured.U
 		return true
 	}
 	for _, r := range q.fields.Requirements() {
-		if _, ok := k.index(r.Field); !ok && requires(selected, r) {
+		if _, ok := k.index(r.Field); !ok && impliesFields(selected, fieldSelector(r)) {
 			continue
 		}
 		has := slices.Contains(k.fieldValues(r.Field, u), r.Value)

@@ -336,7 +336,17 @@ func (r listerResource) List(ctx context.Context, opts metav1.ListOptions) (*uns
 }
 
 func (r listerResource) Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
+	if err := checkSelectors(opts); err != nil {
+		return nil, err
+	}
 	return endWith(ctx)(r.NamespaceableResourceInterface.Watch(ctx, opts))
+}
+
+func (r listerResource) DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error {
+	if err := checkSelectors(listOpts); err != nil {
+		return err
+	}
+	return r.NamespaceableResourceInterface.DeleteCollection(ctx, opts, listOpts)
 }
 
 func (r listerResource) Create(ctx context.Context, obj *unstructured.Unstructured, opts metav1.CreateOptions, subresources ...string) (*unstructured.Unstructured, error) {
@@ -363,7 +373,17 @@ func (r namespacedLister) List(ctx context.Context, opts metav1.ListOptions) (*u
 }
 
 func (r namespacedLister) Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
+	if err := checkSelectors(opts); err != nil {
+		return nil, err
+	}
 	return endWith(ctx)(r.ResourceInterface.Watch(ctx, opts))
+}
+
+func (r namespacedLister) DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error {
+	if err := checkSelectors(listOpts); err != nil {
+		return err
+	}
+	return r.ResourceInterface.DeleteCollection(ctx, opts, listOpts)
 }
 
 func (r namespacedLister) Create(ctx context.Context, obj *unstructured.Unstructured, opts metav1.CreateOptions, subresources ...string) (*unstructured.Unstructured, error) {
@@ -432,6 +452,9 @@ func (l lister) IsWatchListSemanticsUnSupported() bool { return false }
 // list lists a resource by the fake's reactions, as the fake dynamic client
 // does, of the kind the mapper maps it to.
 func (l lister) list(gvr schema.GroupVersionResource, namespace string, opts metav1.ListOptions) (*unstructured.UnstructuredList, error) {
+	if err := checkSelectors(opts); err != nil {
+		return nil, err
+	}
 	gvk, err := l.mapper.KindFor(gvr)
 	if err != nil {
 		return nil, err

@@ -45,8 +45,11 @@ import (
 	_ "reconciler.io/dies/apis/v2/apiextensions/v1"
 	_ "reconciler.io/dies/apis/v2/apps/v1"
 	_ "reconciler.io/dies/apis/v2/autoscaling/v1"
+	_ "reconciler.io/dies/apis/v2/batch/v1"
+	_ "reconciler.io/dies/apis/v2/certificates/v1"
 	_ "reconciler.io/dies/apis/v2/core/v1"
 	_ "reconciler.io/dies/apis/v2/events/v1"
+	_ "reconciler.io/dies/apis/v2/resource/v1"
 	"reconciler.io/dies/client/v2"
 )
 

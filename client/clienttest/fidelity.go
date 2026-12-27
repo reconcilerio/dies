@@ -18,6 +18,8 @@ package clienttest
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -32,6 +34,7 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/fields"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/watch"
@@ -128,6 +131,97 @@ var _ = register("FieldSelectors", func(t *testing.T, s *suite) {
 	}
 	if _, err := gadgets.List(ctx, client.InNamespace(s.namespace()), client.MatchingFields{"spec.size": "1"}); !apierrors.IsBadRequest(err) {
 		t.Errorf("a field that isn't selectable: %v", err)
+	}
+})
+
+// A field an object doesn't have is selected by the value the API server has of
+// it: its type's zero, or its default, of a built-in kind, and "" of a custom
+// resource's. A few fields are the value of another.
+var _ = register("FieldSelectorsOfAbsentFields", func(t *testing.T, s *suite) {
+	ctx := s.ctx()
+	template := `{"metadata":{"labels":{"app":"web"}},"spec":{"restartPolicy":"%s","containers":[{"name":"app","image":"app:1"}]}}`
+	event := `"involvedObject":{"namespace":"` + s.namespace() + `"}`
+	crd := s.gadgets()
+	crd.Spec.Versions[0].Schema.OpenAPIV3Schema.Properties["spec"].Properties["shape"] = apiextensionsv1.JSONSchemaProps{Type: "string", Nullable: true}
+	crd.Spec.Versions[0].SelectableFields = []apiextensionsv1.SelectableField{{JSONPath: ".spec.color"}, {JSONPath: ".spec.size"}, {JSONPath: ".spec.shape"}}
+	s.installCRD(crd)
+	for name, tc := range map[string]struct {
+		apiVersion, kind string
+		cluster          bool
+		object           string
+		want             map[string]string
+	}{
+		"pod":                    {"v1", "Pod", false, `"spec":{"containers":[{"name":"app","image":"app:1"}]}`, map[string]string{"spec.hostNetwork": "false", "spec.restartPolicy": "Always", "spec.schedulerName": "default-scheduler", "status.phase": "Pending", "status.podIP": "", "status.podIPs": "", "status.nominatedNodeName": ""}},
+		"pod of the host":        {"v1", "Pod", false, `"spec":{"hostNetwork":true,"restartPolicy":"Never","containers":[{"name":"app","image":"app:1"}]}`, map[string]string{"spec.hostNetwork": "true", "spec.restartPolicy": "Never"}},
+		"node":                   {"v1", "Node", true, `"spec":{}`, map[string]string{"spec.unschedulable": "false"}},
+		"cordoned node":          {"v1", "Node", true, `"spec":{"unschedulable":true}`, map[string]string{"spec.unschedulable": "true"}},
+		"namespace":              {"v1", "Namespace", true, `"spec":{}`, map[string]string{"status.phase": "Active"}},
+		"secret":                 {"v1", "Secret", false, `"data":{}`, map[string]string{"type": "Opaque"}},
+		"service":                {"v1", "Service", false, `"spec":{"clusterIP":"None","ports":[{"port":80}]}`, map[string]string{"spec.type": "ClusterIP", "spec.clusterIP": "None"}},
+		"replication controller": {"v1", "ReplicationController", false, `"spec":{"replicas":0,"selector":{"app":"web"},"template":` + fmt.Sprintf(template, "Always") + `}`, map[string]string{"status.replicas": "0"}},
+		"job":                    {"batch/v1", "Job", false, `"spec":{"suspend":true,"template":` + fmt.Sprintf(template, "Never") + `}`, map[string]string{"status.successful": "0"}},
+		"event":                  {"v1", "Event", false, event, map[string]string{"source": "", "reportingComponent": "", "reason": "", "involvedObject.kind": "", "involvedObject.namespace": s.namespace()}},
+		"event of a source":      {"v1", "Event", false, event + `,"source":{"component":"kubelet"},"reportingComponent":"kubelet-2"`, map[string]string{"source": "kubelet", "reportingComponent": "kubelet-2"}},
+		"event of a reporter":    {"v1", "Event", false, event + `,"reportingComponent":"kubelet"`, map[string]string{"source": "kubelet"}},
+		"custom resource":        {s.group() + "/v1", "Gadget", false, `"spec":{"shape":null}`, map[string]string{"spec.color": "", "spec.size": "", "spec.shape": ""}},
+		"custom resource, zero":  {s.group() + "/v1", "Gadget", false, `"spec":{"size":0}`, map[string]string{"spec.size": "0"}},
+	} {
+		u := &unstructured.Unstructured{}
+		s.noError(json.Unmarshal(fmt.Appendf(nil, `{"apiVersion":%q,"kind":%q,%s}`, tc.apiVersion, tc.kind, tc.object), &u.Object))
+		u.SetName("suite-" + suffix())
+		opts := []client.ListOption{client.MatchingFields{"metadata.name": u.GetName()}}
+		if !tc.cluster {
+			u.SetNamespace(s.namespace())
+			opts = append(opts, client.InNamespace(s.namespace()))
+		}
+		objects := client.ForKind[*unstructured.Unstructured](s.Client, u.GroupVersionKind())
+		created, err := objects.Create(ctx, u)
+		s.noError(err)
+		if tc.cluster {
+			t.Cleanup(func() { _ = objects.Delete(context.Background(), client.KeyOf(created)) })
+		}
+		for field, value := range tc.want {
+			l, err := objects.List(ctx, append(opts, client.MatchingFields{field: value})...)
+			s.noError(err)
+			if len(l.Items) != 1 {
+				t.Errorf("%s: not selected by %s=%s", name, field, value)
+			}
+			l, err = objects.List(ctx, append(opts, client.MatchingFieldsSelector{Selector: fields.OneTermNotEqualSelector(field, value)})...)
+			s.noError(err)
+			if len(l.Items) != 0 {
+				t.Errorf("%s: selected by %s!=%s", name, field, value)
+			}
+		}
+	}
+})
+
+// Kinds are selected by the fields the API server selects them by, and no
+// others.
+var _ = register("SelectableFields", func(t *testing.T, s *suite) {
+	for gvk, tc := range map[schema.GroupVersionKind]struct{ selectable, not []string }{
+		{Version: "v1", Kind: "Pod"}:                                                     {[]string{"spec.nodeName", "spec.serviceAccountName", "status.podIPs"}, []string{"spec.hostPID"}},
+		{Version: "v1", Kind: "Service"}:                                                 {[]string{"spec.clusterIP", "spec.type"}, []string{"spec.externalName"}},
+		{Version: "v1", Kind: "ConfigMap"}:                                               {nil, []string{"immutable"}},
+		{Group: "apps", Version: "v1", Kind: "ReplicaSet"}:                               {nil, []string{"status.replicas"}},
+		{Group: "batch", Version: "v1", Kind: "Job"}:                                     {[]string{"status.successful"}, []string{"status.succeeded"}},
+		{Version: "v1", Kind: "Event"}:                                                   {[]string{"involvedObject.uid", "source"}, []string{"regarding.uid", "reportingController"}},
+		{Group: "events.k8s.io", Version: "v1", Kind: "Event"}:                           {[]string{"regarding.uid", "regarding.fieldPath", "reason", "reportingController", "type"}, []string{"involvedObject.uid", "source"}},
+		{Group: "certificates.k8s.io", Version: "v1", Kind: "CertificateSigningRequest"}: {[]string{"spec.signerName"}, []string{"spec.username"}},
+		{Group: "certificates.k8s.io", Version: "v1", Kind: "ClusterTrustBundle"}:        {[]string{"spec.signerName"}, nil},
+		{Group: "certificates.k8s.io", Version: "v1", Kind: "PodCertificateRequest"}:     {[]string{"spec.nodeName", "spec.podName", "spec.signerName"}, []string{"spec.podUID"}},
+		{Group: "resource.k8s.io", Version: "v1", Kind: "ResourceSlice"}:                 {[]string{"spec.driver", "spec.nodeName", "spec.pool.name"}, []string{"spec.allNodes"}},
+	} {
+		objects := client.ForKind[*unstructured.Unstructured](s.Client, gvk)
+		for _, field := range tc.selectable {
+			if _, err := objects.List(s.ctx(), client.MatchingFields{field: "x"}); err != nil {
+				t.Errorf("%s by %s: %v", gvk.Kind, field, err)
+			}
+		}
+		for _, field := range tc.not {
+			if _, err := objects.List(s.ctx(), client.MatchingFields{field: "x"}); !apierrors.IsBadRequest(err) {
+				t.Errorf("%s by %s, which it isn't selected by: %v", gvk.Kind, field, err)
+			}
+		}
 	}
 })
 

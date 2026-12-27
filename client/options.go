@@ -17,12 +17,14 @@ limitations under the License.
 package client
 
 import (
+	"strconv"
 	"strings"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/fields"
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/selection"
 )
 
 // Options are the API's own option types, with the kind of the request, and
@@ -138,23 +140,26 @@ func (o InNamespace) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 // The selector options each select by their requirements and those of the
 // options before them: all of them must hold of an object.
 
-// MatchingLabels lists, watches or deletes the objects with the labels.
+// MatchingLabels lists, watches or deletes the objects with the labels. The
+// API server refuses labels that aren't valid.
 type MatchingLabels map[string]string
 
 func (o MatchingLabels) ApplyToList(opts *ListOptions) {
-	opts.LabelSelector = and(opts.LabelSelector, labels.SelectorFromSet(labels.Set(o)).String())
+	MatchingLabelsSelector{labels.SelectorFromSet(labels.Set(o))}.ApplyToList(opts)
 }
 func (o MatchingLabels) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 	o.ApplyToList(&opts.ListOptions)
 }
 
 // HasLabels lists, watches or deletes the objects that have the labels, of
-// any value.
+// any value. The API server refuses keys that aren't valid.
 type HasLabels []string
 
 func (o HasLabels) ApplyToList(opts *ListOptions) {
-	// a key alone requires the label, of any value
-	opts.LabelSelector = and(opts.LabelSelector, strings.Join(o, ","))
+	for _, key := range o {
+		// a key alone requires the label, of any value
+		opts.LabelSelector = and(opts.LabelSelector, validKey(key))
+	}
 }
 func (o HasLabels) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 	o.ApplyToList(&opts.ListOptions)
@@ -165,11 +170,13 @@ func (o HasLabels) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 type MatchingLabelsSelector struct{ labels.Selector }
 
 func (o MatchingLabelsSelector) ApplyToList(opts *ListOptions) {
-	sel := o.String()
-	if sel == "" && !o.Empty() {
-		sel = nothingLabels
+	reqs, selectable := o.Requirements()
+	if !selectable {
+		opts.LabelSelector = and(opts.LabelSelector, nothingLabels)
 	}
-	opts.LabelSelector = and(opts.LabelSelector, sel)
+	for _, r := range reqs {
+		opts.LabelSelector = and(opts.LabelSelector, validRequirement(r))
+	}
 }
 func (o MatchingLabelsSelector) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 	o.ApplyToList(&opts.ListOptions)
@@ -211,6 +218,31 @@ const (
 	nothingLabels = "reconciler.io/nothing,!reconciler.io/nothing"
 	nothingFields = "metadata.name="
 )
+
+// A label selector's string has no escapes, so that a key or a value that isn't
+// valid may read as other requirements, or as none: a value of "web,tier" as
+// one of web, of objects that have a tier. It is sent quoted, which no key or
+// value may be, so that the API server refuses it, as it does any other that
+// isn't valid, rather than list, or delete, what wasn't asked for.
+
+// validKey returns a label's key as a selector's string has it.
+func validKey(key string) string {
+	if _, err := labels.NewRequirement(key, selection.Exists, nil); err != nil {
+		return strconv.Quote(key)
+	}
+	return key
+}
+
+// validRequirement returns a requirement of a label as a selector's string has
+// it. One that isn't valid is of a set of labels, each of a value, as others
+// are validated as they're made.
+func validRequirement(r labels.Requirement) string {
+	values := r.ValuesUnsorted()
+	if _, err := labels.NewRequirement(r.Key(), r.Operator(), values); err != nil {
+		return validKey(r.Key()) + "=" + strconv.Quote(strings.Join(values, ","))
+	}
+	return r.String()
+}
 
 // and returns a selector, of labels or fields, of the requirements of two:
 // a selector's requirements are separated by commas, all of which must
