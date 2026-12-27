@@ -360,6 +360,46 @@ var _ = register("SelectorsOfNothing", func(t *testing.T, s *suite) {
 	}
 })
 
+// Labels that aren't valid, which no object has, are refused, rather than read
+// as other requirements, such as a value with a comma, or of none, such as a
+// key of "".
+var _ = register("InvalidLabels", func(t *testing.T, s *suite) {
+	ctx := s.ctx()
+	cms := client.For[*corev1.ConfigMap](s.Client)
+	_, err := cms.Create(ctx, s.configMap("web", map[string]string{"app": "web", "tier": "front"}, nil))
+	s.noError(err)
+	for name, invalid := range map[string]interface {
+		client.ListOption
+		client.DeleteAllOfOption
+	}{
+		"a value with a comma":              client.MatchingLabels{"app": "web,tier"},
+		"a value with a comma, and another": client.MatchingLabels{"app": "web,!other", "tier": "front"},
+		"a value with a space":              client.MatchingLabels{"app": "web "},
+		"a value with a quote":              client.MatchingLabels{"app": `"web"`},
+		"a key with a comma":                client.MatchingLabels{"tier,app": "web"},
+		"a key of nothing":                  client.MatchingLabels{"": "web"},
+		"has a key with a comma":            client.HasLabels{"app,tier"},
+		"has a key negated":                 client.HasLabels{"!other"},
+		"has a key with a value":            client.HasLabels{"app=web"},
+		"has a key of nothing":              client.HasLabels{""},
+		"a selector":                        client.MatchingLabelsSelector{Selector: labels.SelectorFromSet(labels.Set{"app": "web,tier"})},
+	} {
+		if l, err := cms.List(ctx, client.InNamespace(s.namespace()), invalid); !apierrors.IsBadRequest(err) {
+			t.Errorf("%s: listed %v, %v", name, l, err)
+		}
+		if w, err := cms.Watch(ctx, client.InNamespace(s.namespace()), invalid); !apierrors.IsBadRequest(err) {
+			t.Errorf("%s: watched: %v", name, err)
+			if err == nil {
+				w.Stop()
+			}
+		}
+		if err := cms.DeleteAllOf(ctx, client.InNamespace(s.namespace()), invalid); !apierrors.IsBadRequest(err) {
+			t.Errorf("%s: deleted: %v", name, err)
+			_, _ = cms.Create(ctx, s.configMap("web", map[string]string{"app": "web", "tier": "front"}, nil))
+		}
+	}
+})
+
 // A delete of a collection by a field is only of the objects with it.
 var _ = register("DeleteAllOfByField", func(t *testing.T, s *suite) {
 	ctx := s.ctx()

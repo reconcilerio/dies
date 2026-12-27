@@ -25,44 +25,27 @@ import (
 	"strings"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/fields"
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	clienttesting "k8s.io/client-go/testing"
+
+	"reconciler.io/dies/client/v2/internal/selectable"
 )
 
 // The fake lists as the API server does: of the objects its label and field
 // selectors select, by the fields each kind is selected by, in pages of a
 // limit, continued by a token, in the order of their namespaces and names.
 
-// selectableFields are the fields of the built-in kinds that field
-// selectors select by, other than metadata.name and metadata.namespace,
-// which every kind's are.
-var selectableFields = map[schema.GroupKind][]string{
-	{Kind: "Pod"}:                       {"spec.nodeName", "spec.restartPolicy", "spec.schedulerName", "spec.serviceAccountName", "spec.hostNetwork", "status.phase", "status.podIP", "status.nominatedNodeName"},
-	{Kind: "Event"}:                     {"involvedObject.kind", "involvedObject.namespace", "involvedObject.name", "involvedObject.uid", "involvedObject.apiVersion", "involvedObject.resourceVersion", "involvedObject.fieldPath", "reason", "reportingComponent", "source", "type"},
-	{Kind: "Secret"}:                    {"type"},
-	{Kind: "Namespace"}:                 {"status.phase"},
-	{Kind: "Node"}:                      {"spec.unschedulable"},
-	{Kind: "ReplicationController"}:     {"status.replicas"},
-	{Group: "apps", Kind: "ReplicaSet"}: {"status.replicas"},
-	{Group: "batch", Kind: "Job"}:       {"status.successful"},
-	{Group: "certificates.k8s.io", Kind: "CertificateSigningRequest"}: {"spec.signerName"},
-}
-
 // fieldsOf returns the fields of an object that field selectors select by,
 // of its kind.
 func (t *managedTracker) fieldsOf(gvk schema.GroupVersionKind, u *unstructured.Unstructured) fields.Set {
 	set := fields.Set{"metadata.name": u.GetName(), "metadata.namespace": u.GetNamespace()}
 	for _, f := range t.selectable(gvk) {
-		v, ok, _ := unstructured.NestedFieldNoCopy(u.Object, strings.Split(f, ".")...)
-		if !ok {
-			set[f] = ""
-			continue
-		}
-		set[f] = fmt.Sprint(v)
+		set[f] = selectable.Value(gvk.GroupKind(), f, u)
 	}
 	return set
 }
@@ -73,7 +56,19 @@ func (t *managedTracker) selectable(gvk schema.GroupVersionKind) []string {
 	if ck := t.custom(gvk); ck != nil {
 		return ck.selectable
 	}
-	return selectableFields[gvk.GroupKind()]
+	return selectable.Fields(gvk.GroupKind())
+}
+
+// checkSelectors refuses selectors that don't parse, as the API server does,
+// where client-go's fake actions panic.
+func checkSelectors(opts metav1.ListOptions) error {
+	if _, err := labels.Parse(opts.LabelSelector); err != nil {
+		return apierrors.NewBadRequest(err.Error())
+	}
+	if _, err := fields.ParseSelector(opts.FieldSelector); err != nil {
+		return apierrors.NewBadRequest(err.Error())
+	}
+	return nil
 }
 
 // checkFields refuses a field selector of a field the kind isn't selected

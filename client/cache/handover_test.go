@@ -352,6 +352,101 @@ func TestMetadataSelectedByFields(t *testing.T) {
 	}
 }
 
+// Informers of a field that share a source of every object, and lists from one of
+// a looser selector, select objects without the field by the value the server has
+// of it.
+func TestSelectedByAbsentFields(t *testing.T) {
+	_, _, c := gatedCache()
+	ctx := context.Background()
+	guest := fields.OneTermEqualSelector("spec.hostNetwork", "false")
+	informed(t, ctx, c)
+	for want, sel := range map[int]fields.Selector{
+		2: guest,
+		0: fields.OneTermNotEqualSelector("spec.hostNetwork", "false"),
+	} {
+		var h events
+		r, err := informed(t, ctx, c, Fields(sel)).Handle(HandlerFuncs{AddFunc: func(o *unstructured.Unstructured, _ bool) { h.add(o.GetNamespace()) }})
+		dietesting.NoError(t, err)
+		if !within(time.Second, r.HasSynced) || len(h.get()) != want {
+			t.Errorf("the handler of %s was told of %v, want %d", sel, h.get(), want)
+		}
+	}
+
+	_, _, c = gatedCache()
+	informed(t, ctx, c, Fields(fields.OneTermNotEqualSelector("spec.hostNetwork", "true")))
+	l, err := c.List(ctx, client.OfKind(podKind), client.MatchingFieldsSelector{Selector: guest})
+	dietesting.NoError(t, err)
+	if len(l.Items) != 2 {
+		t.Errorf("listed %d by %s", len(l.Items), guest)
+	}
+}
+
+// Metadata doesn't tell of a field it hasn't, so a read of it by one the server
+// didn't select by isn't served, nor is an informer synced by it.
+func TestMetadataNotSelectedByFields(t *testing.T) {
+	_, g, c := gatedCache()
+	ctx := context.Background()
+	informed(t, ctx, c, MetadataOnly, Fields(fields.OneTermNotEqualSelector("spec.nodeName", "node-2")))
+	by := func(s string) (int, error) {
+		sel, err := fields.ParseSelector(s)
+		dietesting.NoError(t, err)
+		l, err := c.List(ctx, client.OfKind(podKind), client.MetadataOnly, client.MatchingFieldsSelector{Selector: sel})
+		if err != nil {
+			return 0, err
+		}
+		return len(l.Items), nil
+	}
+	if n, err := by("spec.nodeName!=node-2"); err != nil || n != 2 {
+		t.Errorf("listed %d by the server's selector: %v", n, err)
+	}
+	if n, err := by("spec.nodeName!=node-2,metadata.namespace=a"); err != nil || n != 1 {
+		t.Errorf("listed %d by it, and a field of metadata: %v", n, err)
+	}
+	if n, err := by("spec.nodeName=node-1"); !IsNotCached(err) {
+		t.Errorf("listed %d by a field metadata hasn't: %v", n, err)
+	}
+
+	// the source of whole objects, which tells, doesn't sync until it's let
+	open := make(chan struct{})
+	g.set(func(o client.ListOptions, _ client.Event[*unstructured.Unstructured]) bool {
+		select {
+		case <-open:
+			return false
+		default:
+			return !o.MetadataOnly
+		}
+	})
+	i, err := c.Inform(ctx, podKind, MetadataOnly, Fields(fields.OneTermEqualSelector("spec.nodeName", "node-1")))
+	dietesting.NoError(t, err)
+	if within(100*time.Millisecond, i.HasSynced) {
+		t.Error("synced by metadata of a field it hasn't")
+	}
+	close(open)
+	if !within(3*time.Second, i.HasSynced) {
+		t.Fatal("never synced")
+	}
+	var h events
+	r, err := i.Handle(HandlerFuncs{AddFunc: func(o *unstructured.Unstructured, _ bool) { h.add(o.GetNamespace()) }})
+	dietesting.NoError(t, err)
+	if !within(time.Second, r.HasSynced) || len(h.get()) != 2 {
+		t.Errorf("the handler was told of %v", h.get())
+	}
+}
+
+// An informer of labels that aren't valid is refused, rather than one of nothing
+// that watches everything.
+func TestInformerOfInvalidLabels(t *testing.T) {
+	f, _, c := gatedCache()
+	for _, set := range []labels.Set{{"app": "web,tier"}, {"app": "a b"}, {"": "web"}} {
+		if _, err := c.Inform(context.Background(), podKind, Labels(labels.SelectorFromSet(set))); err == nil {
+			t.Errorf("informed of %v", set)
+		}
+	}
+	if n := len(f.ActionsOf(podKind, "watch")); n != 0 {
+		t.Errorf("%d watches", n)
+	}
+}
+
 // A handler added as its informer stops is removed, or refused.
 func TestHandlerAddedAsItsInformerStops(t *testing.T) {
 	_, _, c := gatedCache()

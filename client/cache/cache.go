@@ -225,6 +225,9 @@ func (c *Client) Inform(ctx context.Context, gvk schema.GroupVersionKind, opts .
 	for _, opt := range opts {
 		opt.applyToInform(&r)
 	}
+	if err := r.validate(); err != nil {
+		return nil, fmt.Errorf("cache: can't inform of %s: %w", gvk, err)
+	}
 	kc, err := c.kindCache(ctx, gvk)
 	if err != nil {
 		return nil, err

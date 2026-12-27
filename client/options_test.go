@@ -76,6 +76,50 @@ func TestSelectors(t *testing.T) {
 	}
 }
 
+// Labels that aren't valid don't read as other requirements, or as none, but as
+// a selector that doesn't parse, which says which label it is.
+func TestInvalidLabels(t *testing.T) {
+	for _, tc := range []struct {
+		opt  client.ListOption
+		want string
+	}{
+		{client.MatchingLabels{"app": "web,tier"}, `app="web,tier"`},
+		{client.MatchingLabels{"app": "web,!tier", "env": "prod"}, `app="web,!tier",env=prod`},
+		{client.MatchingLabels{"app": "=web"}, `app="=web"`},
+		{client.MatchingLabels{"app": `"`}, `app="\""`},
+		{client.MatchingLabels{"app,tier": "web"}, `"app,tier"="web"`},
+		{client.HasLabels{"app", "!tier"}, `app,"!tier"`},
+		{client.HasLabels{""}, `""`},
+		{client.MatchingLabelsSelector{Selector: labels.SelectorFromSet(labels.Set{"app": "web,tier"})}, `app="web,tier"`},
+	} {
+		got := client.ApplyListOptions(client.MatchingLabels{"a": "b"}, tc.opt).LabelSelector
+		if want := "a=b," + tc.want; got != want {
+			t.Errorf("%#v: %s, want %s", tc.opt, got, want)
+		}
+		if sel, err := labels.Parse(got); err == nil {
+			t.Errorf("%#v reads as %s", tc.opt, sel)
+		}
+	}
+	// valid ones are as they were, of none too
+	for want, opt := range map[string]client.ListOption{
+		"":                                    client.MatchingLabels{},
+		"app=":                                client.MatchingLabels{"app": ""},
+		"dies.dev/app=web.1,tier=front_2":     client.MatchingLabels{"dies.dev/app": "web.1", "tier": "front_2"},
+		"app in (api,web),n>1,!old,tier!=x,z": client.MatchingLabelsSelector{Selector: mustParse(t, "app in (web,api),n>1,!old,tier!=x,z")},
+	} {
+		if got := client.ApplyListOptions(opt).LabelSelector; got != want {
+			t.Errorf("%#v: %q, want %q", opt, got, want)
+		}
+	}
+}
+
+func mustParse(t *testing.T, s string) labels.Selector {
+	t.Helper()
+	sel, err := labels.Parse(s)
+	dietesting.NoError(t, err)
+	return sel
+}
+
 // A patch is locked to a resource version as its type allows.
 func TestLockPatch(t *testing.T) {
 	for name, tc := range map[string]struct {
