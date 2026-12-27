@@ -165,7 +165,11 @@ func (o HasLabels) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 type MatchingLabelsSelector struct{ labels.Selector }
 
 func (o MatchingLabelsSelector) ApplyToList(opts *ListOptions) {
-	opts.LabelSelector = and(opts.LabelSelector, o.String())
+	sel := o.String()
+	if sel == "" && !o.Empty() {
+		sel = nothingLabels
+	}
+	opts.LabelSelector = and(opts.LabelSelector, sel)
 }
 func (o MatchingLabelsSelector) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 	o.ApplyToList(&opts.ListOptions)
@@ -189,11 +193,24 @@ func (o MatchingFields) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 type MatchingFieldsSelector struct{ fields.Selector }
 
 func (o MatchingFieldsSelector) ApplyToList(opts *ListOptions) {
-	opts.FieldSelector = and(opts.FieldSelector, o.String())
+	sel := o.String()
+	if sel == "" && !o.Empty() {
+		sel = nothingFields
+	}
+	opts.FieldSelector = and(opts.FieldSelector, sel)
 }
 func (o MatchingFieldsSelector) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 	o.ApplyToList(&opts.ListOptions)
 }
+
+// A selector of nothing, as labels.Nothing, which metav1.LabelSelectorAsSelector
+// returns of a nil selector, has no requirements, and "" as its string, as one
+// of everything does: a request of it would list, or delete, every object. It is
+// sent as requirements no object meets.
+const (
+	nothingLabels = "reconciler.io/nothing,!reconciler.io/nothing"
+	nothingFields = "metadata.name="
+)
 
 // and returns a selector, of labels or fields, of the requirements of two:
 // a selector's requirements are separated by commas, all of which must

@@ -24,8 +24,6 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
-	"k8s.io/apimachinery/pkg/fields"
-	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 	clienttesting "k8s.io/client-go/testing"
@@ -168,18 +166,15 @@ func (t *managedTracker) deleteCollection(action clienttesting.DeleteCollectionA
 		return err
 	}
 	selected := action.GetListRestrictions()
-	if selected.Labels == nil {
-		selected.Labels = labels.Everything()
-	}
-	if selected.Fields == nil {
-		selected.Fields = fields.Everything()
+	if err := t.checkFields(gvk, selected.Fields); err != nil {
+		return err
 	}
 	for _, item := range items {
 		u, ok := item.(*unstructured.Unstructured)
 		if !ok {
 			continue
 		}
-		if !selected.Labels.Matches(labels.Set(u.GetLabels())) || !selected.Fields.Matches(fields.Set{"metadata.name": u.GetName(), "metadata.namespace": u.GetNamespace()}) {
+		if !t.selects(gvk, u, selected.Labels, selected.Fields) {
 			continue
 		}
 		if err := t.delete(gvr, u.GetNamespace(), u.GetName(), action.GetDeleteOptions()); err != nil && !apierrors.IsNotFound(err) {

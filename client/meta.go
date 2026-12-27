@@ -212,10 +212,12 @@ func OwnersOf(c Retypeable, obj metav1.Object, gk schema.GroupKind) ([]ObjectKey
 			continue
 		}
 		if scoped == nil {
-			ns, err := namespaced(c.Untyped(), gv.WithKind(r.Kind))
+			// of any version, as a reference may be of one no longer served
+			m, err := c.Untyped().RESTMapper().RESTMapping(gk)
 			if err != nil {
 				return nil, err
 			}
+			ns := m.Scope.Name() == meta.RESTScopeNameNamespace
 			scoped = &ns
 		}
 		key := ObjectKey{Name: r.Name}

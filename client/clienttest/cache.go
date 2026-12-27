@@ -24,6 +24,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/labels"
+	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/watch"
 
 	"reconciler.io/dies/client/v2"
@@ -55,6 +56,46 @@ var _ = register("Informers", func(t *testing.T, s *suite) {
 		_, err := cms.Get(ctx, s.key("api"))
 		return err == nil
 	})
+})
+
+// A watch served from the cache continues from the server once its informers
+// stop, and from the cache once it's informed again, told of each change once.
+var _ = register("WatchOutlivesInformers", func(t *testing.T, s *suite) {
+	ctx := s.ctx()
+	writer := client.For[*corev1.ConfigMap](s.Client)
+	_, err := writer.Create(ctx, s.configMap("before", nil, nil))
+	s.noError(err)
+	c := cache.New(s.Client)
+	cms := client.For[*corev1.ConfigMap](c)
+	inform := func() (*cache.Informer, context.CancelFunc) {
+		ictx, cancel := context.WithCancel(ctx)
+		i, err := cache.Inform(ictx, cms, cache.Namespace(s.namespace()))
+		s.noError(err)
+		s.noError(i.WaitForSync(ctx))
+		return i, cancel
+	}
+	i, cancel := inform()
+	w, err := cms.Watch(ctx, client.InNamespace(s.namespace()))
+	s.noError(err)
+	defer w.Stop()
+	s.expectEvent(w, watch.Added, "before")
+
+	cancel()
+	<-i.Done()
+	_, err = writer.Create(ctx, s.configMap("without", nil, nil))
+	s.noError(err)
+	s.expectEvent(w, watch.Added, "without")
+	if _, err := cms.Get(ctx, s.key("without")); err != nil {
+		t.Errorf("get without an informer: %v", err)
+	}
+	s.noError(writer.Delete(ctx, s.key("before")))
+	s.expectEvent(w, watch.Deleted, "before")
+
+	_, cancel = inform()
+	defer cancel()
+	_, err = writer.Patch(ctx, s.key("without"), client.RawPatch(types.MergePatchType, []byte(`{"data":{"a":"1"}}`)))
+	s.noError(err)
+	s.expectEvent(w, watch.Modified, "without")
 })
 
 var _ = register("InformerSelectorsAndHandlers", func(t *testing.T, s *suite) {

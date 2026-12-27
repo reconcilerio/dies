@@ -61,6 +61,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"time"
 
 	"github.com/go-logr/logr"
 	"k8s.io/apimachinery/pkg/api/meta"
@@ -102,7 +103,8 @@ import (
 // client.NoDeepCopy reads the cache's own objects. A Watch
 // served from the cache starts with an ADDED event of each object, as a
 // watch from no resource version does; once no informer serves it, it
-// continues from the server, from where the cache was. A Get of the status
+// continues from the server, telling of what changed since the cache last
+// told it. A Get of the status
 // subresource is served from the cache, of an informer of whole objects.
 type Client struct {
 	c      client.Client
@@ -160,7 +162,8 @@ func WithDefaultTransform(fn func(*unstructured.Unstructured) (*unstructured.Uns
 // of each, by which a List or Watch of client.MatchingFields{field: value}
 // of the field is served from the cache, as controller-runtime's cache
 // does: of a field the server selects by, or of any other the function
-// says. A field of each kind may be indexed once.
+// says. A field of each kind may be indexed once. The function is given what
+// the cache holds: of informers of metadata only, objects' metadata.
 func (c *Client) IndexField(gvk schema.GroupVersionKind, field string, fn IndexFunc) error {
 	c.mu.Lock()
 	if c.indexes[gvk] == nil {
@@ -230,14 +233,14 @@ func (c *Client) Inform(ctx context.Context, gvk schema.GroupVersionKind, opts .
 		return nil, fmt.Errorf("cache: %s is cluster-scoped, so it isn't informed of a namespace", gvk)
 	}
 	kc.register(r)
-	i := &Informer{kc: kc, r: r, done: make(chan struct{})}
+	i := &Informer{kc: kc, r: r, done: make(chan struct{}), handlers: map[*view]struct{}{}}
 	go func() {
 		<-ctx.Done()
 		i.mu.Lock()
 		handlers := i.handlers
-		i.handlers = nil
+		i.handlers, i.stopped = nil, true
 		i.mu.Unlock()
-		for _, v := range handlers {
+		for v := range handlers {
 			v.Stop()
 		}
 		kc.release(r)
@@ -287,11 +290,15 @@ func (c *Client) kindCache(ctx context.Context, gvk schema.GroupVersionKind) (*k
 	return kc, nil
 }
 
-// informed returns the cache of a kind, if it has one.
+// informed returns the cache of a kind, if any informer informs of it.
 func (c *Client) informed(gvk schema.GroupVersionKind) *kindCache {
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.kinds[gvk]
+	kc := c.kinds[gvk]
+	c.mu.Unlock()
+	if kc == nil || !kc.informed() {
+		return nil
+	}
+	return kc
 }
 
 func (c *Client) log(ctx context.Context) logr.Logger {
@@ -309,7 +316,9 @@ type Informer struct {
 	done chan struct{}
 
 	mu       sync.Mutex
-	handlers []*view
+	handlers map[*view]struct{}
+	// stopped is set once its handlers have been, so that none are added
+	stopped bool
 }
 
 // Kind is the kind the informer informs of.
@@ -384,6 +393,10 @@ func (c *Client) Get(ctx context.Context, key client.ObjectKey, opts ...client.G
 	}
 	u, reason, err := kc.get(ctx, key, o.MetadataOnly, o.NoDeepCopy)
 	if reason != "" {
+		if !kc.informed() {
+			// its informers stopped meanwhile
+			return c.c.Get(ctx, key, opts...)
+		}
 		return nil, &ErrNotCached{GVK: o.GVK, Reason: reason}
 	}
 	return u, err
@@ -405,6 +418,9 @@ func (c *Client) List(ctx context.Context, opts ...client.ListOption) (*lists.Li
 			return l, err
 		}
 	}
+	if !kc.informed() {
+		return c.c.List(ctx, opts...)
+	}
 	return nil, &ErrNotCached{GVK: o.GVK, Reason: reason}
 }
 
@@ -420,9 +436,16 @@ func (c *Client) Watch(ctx context.Context, opts ...client.ListOption) (client.W
 	}
 	if reason == "" {
 		var w client.Watcher[*unstructured.Unstructured]
-		if w, reason, err = kc.watch(ctx, q); reason == "" {
+		var timeout time.Duration
+		if o.TimeoutSeconds != nil {
+			timeout = time.Duration(*o.TimeoutSeconds) * time.Second
+		}
+		if w, reason, err = kc.watch(ctx, q, timeout); reason == "" {
 			return w, err
 		}
+	}
+	if !kc.informed() {
+		return c.c.Watch(ctx, opts...)
 	}
 	return nil, &ErrNotCached{GVK: o.GVK, Reason: reason}
 }
@@ -476,6 +499,9 @@ func (s statusClient) Get(ctx context.Context, key client.ObjectKey, opts ...cli
 	}
 	u, reason, err := kc.get(ctx, key, false, o.NoDeepCopy)
 	if reason != "" {
+		if !kc.informed() {
+			return s.SubResourceClient.Get(ctx, key, opts...)
+		}
 		return nil, &ErrNotCached{GVK: o.GVK, Reason: reason}
 	}
 	return u, err

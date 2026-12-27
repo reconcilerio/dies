@@ -38,7 +38,7 @@ type labelsOption struct{ labels.Selector }
 
 func (o labelsOption) applyToInform(r *registration) {
 	if o.Selector != nil {
-		r.labels = o.String()
+		r.labels = labelString(o.Selector)
 	}
 }
 
@@ -50,7 +50,7 @@ type fieldsOption struct{ fields.Selector }
 
 func (o fieldsOption) applyToInform(r *registration) {
 	if o.Selector != nil {
-		r.fields = o.String()
+		r.fields = fieldString(o.Selector)
 	}
 }
 
@@ -114,26 +114,34 @@ func (i *Informer) AddHandler(h Handler) (remove func(), err error) {
 // registration, which says when the handler has been told of every object
 // there when it was added, as a client-go informer's registration does.
 func (i *Informer) Handle(h Handler) (*Registration, error) {
-	select {
-	case <-i.done:
+	// with mu held, so that an informer that stops meanwhile stops it too
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	if i.stopped {
 		return nil, fmt.Errorf("cache: the informer of %s was stopped", i.kc.gvk)
-	default:
 	}
 	v := i.kc.handle(i.r, h)
-	i.mu.Lock()
-	i.handlers = append(i.handlers, v)
-	i.mu.Unlock()
-	return &Registration{v: v}, nil
+	i.handlers[v] = struct{}{}
+	return &Registration{i: i, v: v}, nil
 }
 
 // Registration is a handler added to an informer.
-type Registration struct{ v *view }
+type Registration struct {
+	i *Informer
+	v *view
+}
 
-// Remove removes the handler: it is told of nothing more.
-func (r *Registration) Remove() { r.v.Stop() }
+// Remove removes the handler: it is told of nothing more, once what it is
+// being told of, if anything, returns.
+func (r *Registration) Remove() {
+	r.v.Stop()
+	r.i.mu.Lock()
+	defer r.i.mu.Unlock()
+	delete(r.i.handlers, r.v)
+}
 
 // HasSynced reports whether the handler has been told of every object
-// there when it was added, as of the initial list.
+// there when it was added, as of the initial list. Once it has, it stays so.
 func (r *Registration) HasSynced() bool { return r.v.synced() }
 
 // TypedHandler is told of the changes of objects of type O.

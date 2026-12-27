@@ -42,11 +42,15 @@ const (
 // raw assignment that does not change the value cannot be seen, so explicit
 // zero values must be written with setters.
 //
+// old is the root's intent before the changes, which says what elements a list
+// map had removed. That is ov, but of a view, whose changes are recorded alone
+// and then replayed to its source.
+//
 // w is the presence of the root's base, or nil. What it knows only of the wire,
 // as of the fields a Go type doesn't have, is kept of a value that is set whole:
 // see [changedWire]. aw is the presence of after, or nil of a value from Go,
 // which has no such fields: those it has are written, as the rest of it is.
-func DiffInto(ov *Onode, w, aw *pnode, p Path, t reflect.Type, before, after reflect.Value, how Became) (*Onode, error) {
+func DiffInto(ov, old *Onode, w, aw *pnode, p Path, t reflect.Type, before, after reflect.Value, how Became) (*Onode, error) {
 	same := reflect.DeepEqual(before.Interface(), after.Interface())
 	if same && (aw == nil || presenceIn(ov, w, p).covers(aw)) {
 		return ov, nil
@@ -65,7 +69,7 @@ func DiffInto(ov *Onode, w, aw *pnode, p Path, t reflect.Type, before, after ref
 		if before.IsNil() || Deref(t).Kind() != reflect.Struct || customJSON(t.Elem()) {
 			return set()
 		}
-		return DiffInto(ov, w, aw, p, t.Elem(), before.Elem(), after.Elem(), how)
+		return DiffInto(ov, old, w, aw, p, t.Elem(), before.Elem(), after.Elem(), how)
 	case reflect.Struct:
 		if customJSON(t) {
 			return set()
@@ -80,9 +84,9 @@ func DiffInto(ov *Onode, w, aw *pnode, p Path, t reflect.Type, before, after ref
 			var err error
 			switch fd.Kind {
 			case KindStruct:
-				ov, err = DiffInto(ov, w, fw, fp, fd.Typ, bv, av, how)
+				ov, err = DiffInto(ov, old, w, fw, fp, fd.Typ, bv, av, how)
 			case KindListMap:
-				ov, err = diffList(ov, w, fw, fp, fd, bv, av, how)
+				ov, err = diffList(ov, old, w, fw, fp, fd, bv, av, how)
 			case KindMap:
 				ov, err = diffMap(ov, w, fw, fp, fd, bv, av, how)
 			default:
@@ -187,7 +191,7 @@ func changedWire(t reflect.Type, before, after reflect.Value, w, aw *pnode, how 
 	if w == nil {
 		return aw, nil
 	}
-	ov, err := DiffInto(nil, w, aw, nil, t, before, after, how)
+	ov, err := DiffInto(nil, nil, w, aw, nil, t, before, after, how)
 	if err != nil {
 		return nil, err
 	}
@@ -197,18 +201,22 @@ func changedWire(t reflect.Type, before, after reflect.Value, w, aw *pnode, how 
 // diffList records the changes to a list map's elements by their keys, so what
 // others change of the rest is kept. Those leave its elements where they were,
 // and add new ones after them: a list in another order than that is set whole.
-func diffList(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after reflect.Value, how Became) (*Onode, error) {
+func diffList(ov, old *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after reflect.Value, how Became) (*Onode, error) {
 	if after.IsNil() && !before.IsNil() {
 		return with(ov, p, SetOp(OpClear, reflect.Value{})), nil
 	}
 	if before.IsNil() && after.IsNil() {
 		return ov, nil
 	}
-	if LastElems(before, fd.Keys) != nil || LastElems(after, fd.Keys) != nil {
-		return diffRepeated(ov, w, aw, p, fd, before, after, how)
+	if before.IsNil() && after.Len() == 0 {
+		// no element says that it's there
+		return with(ov, p, SetOp(OpEmpty, reflect.Value{})), nil
 	}
-	places := placing{was: NodeAt(ov, p)}
-	ov, err := diffElems(ov, w, aw, p, fd, before, after, how, &places)
+	if LastElems(before, fd.Keys) != nil || LastElems(after, fd.Keys) != nil {
+		return diffRepeated(ov, old, w, aw, p, fd, before, after, how)
+	}
+	places := placing{was: NodeAt(old, p)}
+	ov, err := diffElems(ov, old, w, aw, p, fd, before, after, how, &places)
 	if err != nil {
 		return nil, err
 	}
@@ -217,7 +225,7 @@ func diffList(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after refl
 
 // diffElems records the changes to the elements of a list map that doesn't
 // repeat a key, whatever their order, which it tells places.
-func diffElems(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after reflect.Value, how Became, places *placing) (*Onode, error) {
+func diffElems(ov, old *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after reflect.Value, how Became, places *placing) (*Onode, error) {
 	elem := fd.Typ.Elem()
 	stepOf := func(e reflect.Value) Step { return elemStep(fd, e) }
 	seen := map[string]bool{}
@@ -231,7 +239,7 @@ func diffElems(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after ref
 		}
 		places.next(s, j)
 		if j >= 0 {
-			if ov, err = DiffInto(ov, w, aw.kid(s), p.child(s), elem, before.Index(j), ae, how); err != nil {
+			if ov, err = DiffInto(ov, old, w, aw.kid(s), p.child(s), elem, before.Index(j), ae, how); err != nil {
 				return nil, err
 			}
 		} else {
@@ -266,7 +274,7 @@ func (o *placing) next(s Step, was int) {
 	default:
 		// one that was removed is put back where it was
 		k := o.was.kid(s)
-		o.added, o.moved = true, o.moved || k != nil && k.removes()
+		o.added, o.moved = true, o.moved || k != nil && k.removes() || o.was != nil && o.was.combined
 	}
 }
 
@@ -284,7 +292,7 @@ func (o *placing) order(ov *Onode, w *pnode, p Path, fd *FieldDesc, after reflec
 // An element that a key still has once, or still doesn't, is written by it.
 // The elements that share a key can't be written one by one, so where they
 // change, but for one of them being left, the list is set whole.
-func diffRepeated(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after reflect.Value, how Became) (*Onode, error) {
+func diffRepeated(ov, old *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after reflect.Value, how Became) (*Onode, error) {
 	elem := fd.Typ.Elem()
 	group := func(l reflect.Value) (map[string][]int, []Step) {
 		byID, steps := map[string][]int{}, make([]Step, l.Len())
@@ -319,7 +327,7 @@ func diffRepeated(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after 
 		}
 	}
 	var err error
-	places := placing{was: NodeAt(ov, p)}
+	places := placing{was: NodeAt(old, p)}
 	for i, s := range isSteps {
 		a, b := was[s.id()], is[s.id()]
 		switch {
@@ -335,7 +343,7 @@ func diffRepeated(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after 
 		case len(b) > 1:
 			// as they were
 		case len(a) == 1:
-			if ov, err = DiffInto(ov, w, awires[i], p.child(s), elem, before.Index(a[0]), after.Index(i), how); err != nil {
+			if ov, err = DiffInto(ov, old, w, awires[i], p.child(s), elem, before.Index(a[0]), after.Index(i), how); err != nil {
 				return nil, err
 			}
 		case len(a) > 1:
@@ -350,7 +358,7 @@ func diffRepeated(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after 
 				ov = with(ov, p.child(s), SetOpWire(OpSet, DeepCopy(after.Index(i)), ew))
 				continue
 			}
-			if ov, err = DiffInto(ov, w, awires[i], p.child(s), elem, before.Index(last), after.Index(i), how); err != nil {
+			if ov, err = DiffInto(ov, old, w, awires[i], p.child(s), elem, before.Index(last), after.Index(i), how); err != nil {
 				return nil, err
 			}
 		default:
@@ -455,6 +463,10 @@ func likeness(b, a reflect.Value) int {
 func diffMap(ov *Onode, w, aw *pnode, p Path, fd *FieldDesc, before, after reflect.Value, how Became) (*Onode, error) {
 	if after.IsNil() && !before.IsNil() {
 		return with(ov, p, SetOp(OpClear, reflect.Value{})), nil
+	}
+	if before.IsNil() && !after.IsNil() && after.Len() == 0 {
+		// no entry says that it's there
+		return with(ov, p, SetOp(OpEmpty, reflect.Value{})), nil
 	}
 	elem := Deref(fd.Typ).Elem()
 	structs := structured(elem)

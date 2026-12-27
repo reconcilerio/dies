@@ -55,17 +55,20 @@ type Onode struct {
 	// of a value it was replaced with, over those it has
 	Extra map[string]any
 	// Left is that a scope leaves the value out of the patch: see scopes.go
-	Left  bool
-	Kids  map[string]*Onode
-	Steps map[string]Step
-	Order []string
+	Left bool
+	// combined is that the intent is of a list that a jig combines from others,
+	// which doesn't say what elements those had removed
+	combined bool
+	Kids     map[string]*Onode
+	Steps    map[string]Step
+	Order    []string
 }
 
 func (n *Onode) clone() *Onode {
 	if n == nil {
 		return &Onode{}
 	}
-	c := &Onode{Op: n.Op, Val: n.Val, Wire: n.Wire, Present: n.Present, Extra: n.Extra, Left: n.Left}
+	c := &Onode{Op: n.Op, Val: n.Val, Wire: n.Wire, Present: n.Present, Extra: n.Extra, Left: n.Left, combined: n.combined}
 	if len(n.Order) > 0 {
 		c.Kids = maps.Clone(n.Kids)
 		c.Steps = maps.Clone(n.Steps)
@@ -104,6 +107,13 @@ func (n *Onode) setKid(s Step, k *Onode) {
 // removes reports whether the node only removes its value.
 func (n *Onode) removes() bool { return n.Op == OpClear && n.bare() }
 
+// gone reports whether the node, which the step s is to, leaves nothing there:
+// it removes its value, and what is within it, of a field, doesn't make it
+// again. An element or a map's entry is made by any write within it.
+func (n *Onode) gone(s Step) bool {
+	return n.removes() || s.kind == stepField && n.Op == OpClear && !n.Val.IsValid() && !creates(n)
+}
+
 // bare reports whether the node says nothing of what is within its value.
 func (n *Onode) bare() bool { return len(n.Order) == 0 && !n.Present && len(n.Extra) == 0 }
 
@@ -127,16 +137,30 @@ func (n *Onode) replaces() bool { return n.Op != opNone && !n.removes() }
 
 // with returns a copy of n with fn applied to a private copy of the node at p.
 func with(n *Onode, p Path, fn func(*Onode) *Onode) *Onode {
+	return withOf(nil, n, p, fn)
+}
+
+// withOf is [with] of the intent for a t. An element that is made is of its
+// list's type, which isn't that of a step into an unstructured list by a jig,
+// whose steps are of the jig's types. If t is nil, it is the step's.
+func withOf(t reflect.Type, n *Onode, p Path, fn func(*Onode) *Onode) *Onode {
 	c := n.clone()
 	if len(p) == 0 {
 		return fn(c)
 	}
-	k := with(n.kid(p[0]), p[1:], fn)
+	if t != nil {
+		t = TypeAt(t, p[:1])
+	}
+	k := withOf(t, n.kid(p[0]), p[1:], fn)
 	if p[0].kind == stepKey && k != nil && k.Op == OpClear && len(k.Order) > 0 && !k.Val.IsValid() {
 		// an element removed, then written within, is a new one with its key.
 		// fn may have returned a node that is shared
 		k = k.clone()
-		k.Val = newElem(p[0].elemType(), p[0])
+		if t == nil {
+			k.Val = newElem(p[0].elemType(), p[0])
+		} else {
+			k.Val = newElem(t, p[0])
+		}
 	}
 	c.setKid(p[0], k)
 	return c

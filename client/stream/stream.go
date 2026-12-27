@@ -222,6 +222,10 @@ func PortForward(ctx context.Context, c client.Retypeable, key client.ObjectKey,
 	if err != nil {
 		return err
 	}
+	// forwarding may end first, as when it can't connect, or loses its
+	// connection
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	go func() {
 		<-ctx.Done()
 		close(stop)

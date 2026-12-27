@@ -167,18 +167,18 @@ func (h *Holder) repeated(p Path) (bool, error) {
 // after. A field is diffed as part of its struct, as a view diffs its
 // source, so that a map or list map field's change is recorded by key.
 func diffAt(h *Holder, p Path, t reflect.Type, before, after reflect.Value, aw *pnode) (*Onode, error) {
-	ov, w := h.Ov, h.Wire
+	ov, old, w := h.Ov, IntentOf(h), h.Wire
 	if h.View != nil {
 		// a view's writes go to its source, replayed from this diff alone
 		ov, w = nil, nest(p, h.presence(p))
 	}
 	if len(p) == 0 || p[len(p)-1].kind != stepField {
-		return DiffInto(ov, w, aw, p, t, before, after, Given)
+		return DiffInto(ov, old, w, aw, p, t, before, after, Given)
 	}
 	pp := p[:len(p)-1]
 	pt := TypeAt(h.Base.Type(), pp)
 	if Deref(pt).Kind() != reflect.Struct {
-		return DiffInto(ov, w, aw, p, t, before, after, Given)
+		return DiffInto(ov, old, w, aw, p, t, before, after, Given)
 	}
 	if aw == nil && !holdsStructs(t) {
 		// a value that is given is there, though it's a zero value
@@ -192,12 +192,12 @@ func diffAt(h *Holder, p Path, t reflect.Type, before, after reflect.Value, aw *
 	target := pafter
 	if target.Kind() == reflect.Pointer {
 		if target.IsNil() {
-			return DiffInto(ov, w, aw, p, t, before, after, Given)
+			return DiffInto(ov, old, w, aw, p, t, before, after, Given)
 		}
 		target = target.Elem()
 	}
 	target.FieldByIndex(Describe(target.Type()).Field(p[len(p)-1].name).index).Set(after)
-	return DiffInto(ov, w, nest(p[len(p)-1:], aw), pp, pt, pbefore, pafter, Given)
+	return DiffInto(ov, old, w, nest(p[len(p)-1:], aw), pp, pt, pbefore, pafter, Given)
 }
 
 // ReadLocated returns whether src, a die or a handle, is present and, if it

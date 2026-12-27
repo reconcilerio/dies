@@ -18,6 +18,7 @@ package clienttest
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -25,6 +26,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/fields"
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/watch"
@@ -307,6 +309,74 @@ var _ = register("Watch", func(t *testing.T, s *suite) {
 })
 
 // expectEvent waits for the next event of a watch, other than a bookmark.
+// A watch by a selector is told of an object as added when it starts to match,
+// and as deleted, at the version it did, when it stops.
+var _ = register("WatchOfWhatIsSelected", func(t *testing.T, s *suite) {
+	ctx := s.ctx()
+	cms := client.For[*corev1.ConfigMap](s.Client)
+	w, err := cms.Watch(ctx, client.InNamespace(s.namespace()), client.MatchingLabels{"app": "web"})
+	s.noError(err)
+	defer w.Stop()
+	_, err = cms.Create(ctx, s.configMap("one", nil, nil))
+	s.noError(err)
+	for i, step := range []struct {
+		app  string
+		told watch.EventType
+	}{{"web", watch.Added}, {"web", watch.Modified}, {"api", watch.Deleted}, {"api", ""}, {"web", watch.Added}} {
+		cm, err := cms.Patch(ctx, s.key("one"), client.RawPatch(types.MergePatchType, fmt.Appendf(nil, `{"metadata":{"labels":{"app":%q}},"data":{"i":"%d"}}`, step.app, i)))
+		s.noError(err)
+		if step.told == "" {
+			continue
+		}
+		if e := s.expectEvent(w, step.told, "one"); e.ResourceVersion != cm.ResourceVersion {
+			t.Errorf("%d: %s @%s, want @%s", i, step.told, e.ResourceVersion, cm.ResourceVersion)
+		}
+	}
+})
+
+// A selector of nothing selects nothing, rather than everything, whose string is
+// the same.
+var _ = register("SelectorsOfNothing", func(t *testing.T, s *suite) {
+	ctx := s.ctx()
+	cms := client.For[*corev1.ConfigMap](s.Client)
+	_, err := cms.Create(ctx, s.configMap("web", map[string]string{"app": "web"}, nil))
+	s.noError(err)
+	for name, nothing := range map[string]interface {
+		client.ListOption
+		client.DeleteAllOfOption
+	}{
+		"labels": client.MatchingLabelsSelector{Selector: labels.Nothing()},
+		"fields": client.MatchingFieldsSelector{Selector: fields.Nothing()},
+	} {
+		l, err := cms.List(ctx, client.InNamespace(s.namespace()), nothing)
+		s.noError(err)
+		if len(l.Items) != 0 {
+			t.Errorf("%s: nothing selected %d", name, len(l.Items))
+		}
+		s.noError(cms.DeleteAllOf(ctx, client.InNamespace(s.namespace()), nothing))
+		if _, err := cms.Get(ctx, s.key("web")); err != nil {
+			t.Errorf("%s: a delete of nothing: %v", name, err)
+		}
+	}
+})
+
+// A delete of a collection by a field is only of the objects with it.
+var _ = register("DeleteAllOfByField", func(t *testing.T, s *suite) {
+	ctx := s.ctx()
+	secrets := client.For[*corev1.Secret](s.Client)
+	for name, typ := range map[string]corev1.SecretType{"one": "acme.dev/a", "two": "acme.dev/b"} {
+		_, err := secrets.Create(ctx, &corev1.Secret{TypeMeta: metav1.TypeMeta{APIVersion: "v1", Kind: "Secret"}, ObjectMeta: metav1.ObjectMeta{Namespace: s.namespace(), Name: name}, Type: typ})
+		s.noError(err)
+	}
+	s.noError(secrets.DeleteAllOf(ctx, client.InNamespace(s.namespace()), client.MatchingFields{"type": "acme.dev/a"}))
+	if _, err := secrets.Get(ctx, s.key("one")); !apierrors.IsNotFound(err) {
+		t.Errorf("one, of the field: %v", err)
+	}
+	if _, err := secrets.Get(ctx, s.key("two")); err != nil {
+		t.Errorf("two, of another: %v", err)
+	}
+})
+
 func (s *suite) expectEvent(w client.Watcher[*corev1.ConfigMap], typ watch.EventType, name string) *corev1.ConfigMap {
 	s.t.Helper()
 	timeout := time.After(10 * time.Second)

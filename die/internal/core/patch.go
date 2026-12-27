@@ -152,12 +152,12 @@ func encodeApply(h *Holder, t reflect.Type, n *Onode, p Path, sc *Schema) (any, 
 			s := n.Steps[id]
 			fd := sd.Field(s.name)
 			k := n.Kids[id]
-			if k.Left || k.removes() && !fd.Nullable && !h.acceptsNull() {
+			if k.Left || k.gone(s) && !fd.Nullable && !h.acceptsNull() {
 				continue
 			}
 			var v any
 			var err error
-			if whole := fd.Atomic || fd.Kind == KindLeaf && k.Present; whole && !k.removes() {
+			if whole := fd.Atomic || fd.Kind == KindLeaf && k.Present; whole && !k.gone(s) {
 				v, err = h.encodeApplied(fd.Typ, p.child(s))
 			} else {
 				v, err = encodeApply(h, fd.Typ, k, p.child(s), nil)
@@ -220,7 +220,7 @@ func encodeApply(h *Holder, t reflect.Type, n *Onode, p Path, sc *Schema) (any, 
 			if k.Left {
 				continue
 			}
-			if k.removes() {
+			if k.gone(s) {
 				if object && (h.acceptsNull() || (ksc != nil && ksc.Nullable)) {
 					obj[s.name] = nil
 				}
