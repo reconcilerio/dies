@@ -112,6 +112,19 @@ func (s sourceSpec) covers(namespace string, metadata bool) bool {
 	return !slices.Contains(s.excluded(), namespace)
 }
 
+// overlaps reports whether two sources watch any of the same namespaces.
+func (s sourceSpec) overlaps(o sourceSpec) bool {
+	switch {
+	case s.namespace == "" && o.namespace == "":
+		return true
+	case s.namespace == "":
+		return !slices.Contains(s.excluded(), o.namespace)
+	case o.namespace == "":
+		return !slices.Contains(o.excluded(), s.namespace)
+	}
+	return s.namespace == o.namespace
+}
+
 // serves reports whether a source holds every object selectors select.
 func (s sourceSpec) serves(ls labels.Selector, fs fields.Selector) bool {
 	return impliesLabels(ls, mustLabels(s.labels)) && impliesFields(fs, mustFields(s.fields))
@@ -123,6 +136,12 @@ type IndexFunc func(*unstructured.Unstructured) []string
 
 // allNamespaces is the namespace of an index's keys of all namespaces.
 const allNamespaces = "__all_namespaces"
+
+// everyKindsField reports whether a field is one every kind is selected by,
+// which objects' metadata has.
+func everyKindsField(field string) bool {
+	return field == "metadata.name" || field == "metadata.namespace"
+}
 
 func indexName(field string) string { return "field:" + field }
 
@@ -253,6 +272,24 @@ func (s selections) and(others ...selections) selections {
 	return out
 }
 
+// whole reports whether whole objects are needed to tell which of the
+// objects of the selections' union each selects: if one selects by a field
+// the union doesn't, other than of metadata.
+func (s selections) whole() bool {
+	union := unionFields(s.fields)
+	for _, sel := range s.fields {
+		if selectsNothing(sel) {
+			continue
+		}
+		for _, r := range sel.Requirements() {
+			if !everyKindsField(r.Field) && !requires(union, r) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // union returns the selectors, as strings, each selection implies.
 func (s selections) union() (string, string) {
 	return unionLabels(s.labels).String(), unionFields(s.fields).String()
@@ -269,7 +306,8 @@ func (s selections) union() (string, string) {
 //     it, and the informers of its metadata, select;
 //   - of metadata, of what no source of whole objects holds, a source of
 //     all namespaces but those, likewise, or else one of each namespace
-//     informed.
+//     informed: of whole objects, if its informers select by fields of
+//     them it doesn't.
 func (k *kindCache) want() map[sourceSpec]bool {
 	want := map[sourceSpec]bool{}
 	var fullAll, metaAll selections
@@ -351,24 +389,26 @@ func (k *kindCache) want() map[sourceSpec]bool {
 		exclude := slices.Clone(namespaces)
 		for _, ns := range metaOnly {
 			x := metaAll.and(of(metaNS, ns))
-			if xl, xf := x.union(); xl == l && xf == f {
+			if xl, xf := x.union(); xl == l && xf == f && x.whole() == metaAll.whole() {
 				continue
 			}
-			want[spec(ns, true, x, nil)] = true
+			want[spec(ns, !x.whole(), x, nil)] = true
 			exclude = append(exclude, ns)
 		}
-		want[spec("", true, metaAll, exclude)] = true
+		want[spec("", !metaAll.whole(), metaAll, exclude)] = true
 		return want
 	}
 	for _, ns := range metaOnly {
-		want[spec(ns, true, of(metaNS, ns), nil)] = true
+		x := of(metaNS, ns)
+		want[spec(ns, !x.whole(), x, nil)] = true
 	}
 	return want
 }
 
-// reconcile starts the sources wanted, and hands over to them: once each has
-// synced, the sources no longer wanted are stopped, and views served from
-// the cache move to those that serve them. It is called with mu held.
+// reconcile starts the sources wanted, and hands over to them: once those of
+// what a source no longer wanted holds have synced, and caught up with what
+// it told views of, it is stopped, and the views served from it move to those
+// that serve them. It is called with mu held.
 func (k *kindCache) reconcile() {
 	k.wanted = k.want()
 	for spec := range k.wanted {
@@ -380,9 +420,8 @@ func (k *kindCache) reconcile() {
 	go k.handover(k.gen)
 }
 
-// handover stops the sources no longer wanted, and moves views, once the
-// sources wanted have synced, unless the sources wanted change first, when
-// a later handover does.
+// handover hands over to the sources wanted, unless those wanted change
+// first, when a later handover does.
 func (k *kindCache) handover(gen int) {
 	for {
 		k.mu.Lock()
@@ -390,64 +429,83 @@ func (k *kindCache) handover(gen int) {
 			k.mu.Unlock()
 			return
 		}
-		ready := true
-		for spec := range k.wanted {
-			if !k.sources[spec].synced() {
-				ready = false
-				break
-			}
-		}
-		if ready {
-			// views move before the sources they leave stop, so that a view
-			// no source serves continues from the server where they were
-			stopping := map[*source]bool{}
-			for spec, s := range k.sources {
-				if !k.wanted[spec] {
-					stopping[s] = true
-				}
-			}
-			for v := range k.views {
-				v.bind(k.servingView(v, stopping))
-			}
-			for spec, s := range k.sources {
-				if stopping[s] {
-					s.stop()
-					delete(k.sources, spec)
-				}
-			}
-			k.mu.Unlock()
+		done := k.handOver()
+		k.mu.Unlock()
+		if done {
 			return
 		}
-		k.mu.Unlock()
 		time.Sleep(syncPoll)
 	}
 }
 
-// servingView returns the sources that serve a view, of those not stopping.
-// It is called with mu held.
-func (k *kindCache) servingView(v *view, stopping map[*source]bool) []*source {
-	srcs := k.sourcesFor(v.q.namespace, v.q.metadata, v.q.labels, v.q.fields, false)
-	for _, s := range srcs {
-		if stopping[s] {
-			return nil
+// handOver moves the views, and stops the sources no longer wanted, that can
+// be now, and reports whether all have been. It is called with mu held.
+func (k *kindCache) handOver() bool {
+	stopping := map[*source]bool{}
+	for spec, s := range k.sources {
+		if !k.wanted[spec] && k.replaced(spec) {
+			stopping[s] = true
 		}
 	}
-	return srcs
+	moves := map[*view][]*source{}
+	done := true
+	for v := range k.views {
+		srcs := k.sourcesFor(v.q.namespace, v.q.metadata, v.q.labels, v.q.fields, false, stopping)
+		if len(srcs) > 0 && (!allSynced(srcs) || v.behind(srcs)) {
+			// it stays where it is, until those that serve it catch up
+			for _, s := range v.sources() {
+				delete(stopping, s)
+			}
+			done = false
+			continue
+		}
+		moves[v] = srcs
+	}
+	// views move before the sources they leave stop, so that a view no
+	// source serves continues from the server where they were
+	for v, srcs := range moves {
+		if len(srcs) > 0 || v.boundToAny(stopping) {
+			v.bind(srcs)
+		}
+	}
+	for spec, s := range k.sources {
+		if stopping[s] {
+			s.stop()
+			delete(k.sources, spec)
+		}
+	}
+	// and every source wanted, of any namespace, has synced
+	return done && len(k.sources) == len(k.wanted) && k.replaced(sourceSpec{})
+}
+
+// replaced reports whether the sources wanted of any of what a source holds
+// have synced, so that it may stop. It is called with mu held.
+func (k *kindCache) replaced(spec sourceSpec) bool {
+	for w := range k.wanted {
+		if w.overlaps(spec) && !k.sources[w].synced() {
+			return false
+		}
+	}
+	return true
+}
+
+func allSynced(srcs []*source) bool {
+	return !slices.ContainsFunc(srcs, func(s *source) bool { return !s.synced() })
 }
 
 // sourcesFor returns the sources that together serve a read of a namespace,
 // or of all, of whole objects or of metadata, of objects selectors select,
 // or none if no sources do; of any selectors, if anySelected, as a get
 // is. It prefers sources that are wanted and synced, then those synced that
-// a handover hasn't stopped yet, then those wanted. It is called with mu
-// held.
-func (k *kindCache) sourcesFor(namespace string, metadata bool, ls labels.Selector, fs fields.Selector, anySelected bool) []*source {
+// a handover hasn't stopped yet, then those wanted, and none of those
+// stopping. It is called with mu held.
+func (k *kindCache) sourcesFor(namespace string, metadata bool, ls labels.Selector, fs fields.Selector, anySelected bool, stopping map[*source]bool) []*source {
 	serves := func(spec sourceSpec) bool { return anySelected || spec.serves(ls, fs) }
 	best := func(match func(sourceSpec) bool) *source {
 		var out *source
 		rank := 4
 		for spec, s := range k.sources {
-			if !match(spec) || !serves(spec) {
+			if stopping[s] || !match(spec) || !serves(spec) {
 				continue
 			}
 			r := 3
@@ -496,7 +554,7 @@ func (k *kindCache) sourcesFor(namespace string, metadata bool, ls labels.Select
 func (k *kindCache) await(ctx context.Context, namespace string, metadata bool, ls labels.Selector, fs fields.Selector, anySelected bool) ([]*source, bool, error) {
 	for {
 		k.mu.Lock()
-		srcs := k.sourcesFor(namespace, metadata, ls, fs, anySelected)
+		srcs := k.sourcesFor(namespace, metadata, ls, fs, anySelected, nil)
 		k.mu.Unlock()
 		if len(srcs) == 0 {
 			return nil, false, nil
@@ -521,7 +579,7 @@ func (k *kindCache) await(ctx context.Context, namespace string, metadata bool, 
 func (k *kindCache) synced(r registration) bool {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	srcs := k.sourcesFor(r.namespace, r.metadata, r.labelSelector(), r.fieldSelector(), false)
+	srcs := k.sourcesFor(r.namespace, r.metadata, r.labelSelector(), r.fieldSelector(), false, nil)
 	for _, s := range srcs {
 		if !s.synced() {
 			return false
@@ -535,7 +593,11 @@ func (k *kindCache) synced(r registration) bool {
 // sources don't hold is NotFound, even of sources of selectors, which it
 // may be outside of, as controller-runtime's cache has it.
 func (k *kindCache) get(ctx context.Context, key client.ObjectKey, metadata, noCopy bool) (*unstructured.Unstructured, string, error) {
-	if k.namespaced && key.Namespace == "" {
+	if !k.namespaced {
+		// a cluster-scoped kind's namespace is ignored, as the server's client
+		// ignores it
+		key.Namespace = ""
+	} else if key.Namespace == "" {
 		return nil, "", apierrors.NewNotFound(k.resource, key.Name)
 	}
 	srcs, served, err := k.await(ctx, key.Namespace, metadata, nil, nil, true)
@@ -599,8 +661,11 @@ func (k *kindCache) fieldValues(field string, u *unstructured.Unstructured) []st
 	return []string{fmt.Sprint(v)}
 }
 
-// matches reports whether a query selects an object.
-func (k *kindCache) matches(q query, u *unstructured.Unstructured) bool {
+// matches reports whether a query selects an object, one a field selector,
+// selected, the server's, has selected already: what the server says of a
+// field isn't always the value at its path, which an object's metadata
+// doesn't have.
+func (k *kindCache) matches(q query, selected fields.Selector, u *unstructured.Unstructured) bool {
 	if q.namespace != "" && k.namespaced && u.GetNamespace() != q.namespace {
 		return false
 	}
@@ -611,6 +676,9 @@ func (k *kindCache) matches(q query, u *unstructured.Unstructured) bool {
 		return true
 	}
 	for _, r := range q.fields.Requirements() {
+		if _, ok := k.index(r.Field); !ok && requires(selected, r) {
+			continue
+		}
 		has := slices.Contains(k.fieldValues(r.Field, u), r.Value)
 		if (r.Operator == selection.NotEquals) == has {
 			return false
@@ -626,7 +694,7 @@ func (k *kindCache) unservedField(q query, srcs []*source) string {
 		return ""
 	}
 	for _, r := range q.fields.Requirements() {
-		if r.Field == "metadata.name" || r.Field == "metadata.namespace" {
+		if everyKindsField(r.Field) {
 			continue
 		}
 		if _, ok := k.index(r.Field); ok {
@@ -659,7 +727,8 @@ func (k *kindCache) list(ctx context.Context, q query) (*lists.List[*unstructure
 	out := &lists.List[*unstructured.Unstructured]{Items: []*unstructured.Unstructured{}}
 	out.SetGroupVersionKind(k.gvk.GroupVersion().WithKind(k.gvk.Kind + "List"))
 	if len(srcs) == 1 {
-		out.SetResourceVersion(srcs[0].inf.LastSyncResourceVersion())
+		// before its objects are read, so that a watch from it misses nothing
+		out.SetResourceVersion(srcs[0].resourceVersion())
 	}
 	for _, s := range srcs {
 		objs, err := k.candidates(s, q)
@@ -667,7 +736,7 @@ func (k *kindCache) list(ctx context.Context, q query) (*lists.List[*unstructure
 			return nil, "", err
 		}
 		for _, obj := range objs {
-			if u := obj.(*unstructured.Unstructured); k.matches(q, u) {
+			if u := obj.(*unstructured.Unstructured); k.matches(q, s.fields, u) {
 				out.Items = append(out.Items, s.out(u, q.metadata, q.noCopy))
 			}
 		}
@@ -714,11 +783,12 @@ func (k *kindCache) candidates(s *source, q query) ([]any, error) {
 }
 
 // watch returns a watch from the cache of the objects a query selects, or
-// why the cache can't answer it. It ends when ctx is done.
-func (k *kindCache) watch(ctx context.Context, q query) (client.Watcher[*unstructured.Unstructured], string, error) {
+// why the cache can't answer it. It ends when ctx is done, or after its
+// timeout, if it has one.
+func (k *kindCache) watch(ctx context.Context, q query, timeout time.Duration) (client.Watcher[*unstructured.Unstructured], string, error) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	srcs := k.sourcesFor(q.namespace, q.metadata, q.labels, q.fields, false)
+	srcs := k.sourcesFor(q.namespace, q.metadata, q.labels, q.fields, false, nil)
 	if len(srcs) == 0 {
 		return nil, uncovered(q.namespace, q.metadata, q.labels, q.fields), nil
 	}
@@ -730,8 +800,16 @@ func (k *kindCache) watch(ctx context.Context, q query) (client.Watcher[*unstruc
 	k.views[v] = struct{}{}
 	v.bind(srcs)
 	go func() {
+		var timedOut <-chan time.Time
+		if timeout > 0 {
+			t := time.NewTimer(timeout)
+			defer t.Stop()
+			timedOut = t.C
+		}
 		select {
 		case <-ctx.Done():
+			v.Stop()
+		case <-timedOut:
 			v.Stop()
 		case <-v.done:
 		}
@@ -746,7 +824,7 @@ func (k *kindCache) handle(r registration, h Handler) *view {
 	q := query{namespace: r.namespace, metadata: r.metadata, labels: r.labelSelector(), fields: r.fieldSelector()}
 	v := newView(k, q, handlerSink{h}, r.resync)
 	k.views[v] = struct{}{}
-	v.bind(k.sourcesFor(q.namespace, q.metadata, q.labels, q.fields, false))
+	v.bind(k.sourcesFor(q.namespace, q.metadata, q.labels, q.fields, false, nil))
 	return v
 }
 

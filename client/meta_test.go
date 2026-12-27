@@ -18,12 +18,14 @@ package client_test
 
 import (
 	"errors"
+	"slices"
 	"testing"
 
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
+	_ "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/fake"
@@ -114,5 +116,19 @@ func TestOwnerReferences(t *testing.T) {
 	}
 	if _, err := client.OwnerReferenceOf(c, &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: "a", Name: "new"}}, owned); err == nil {
 		t.Error("an owner without a uid")
+	}
+}
+
+// A reference to an owner of a version that is no longer served is still to an
+// owner of the kind.
+func TestOwnersOfAVersionNoLongerServed(t *testing.T) {
+	obj := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: "a", Name: "owned", OwnerReferences: []metav1.OwnerReference{
+		{APIVersion: "apps/v1beta1", Kind: "Deployment", Name: "old"},
+		{APIVersion: "apps/v1", Kind: "Deployment", Name: "new"},
+	}}}
+	keys, err := client.OwnersOf(fake.New(schemes.Default()), obj, schema.GroupKind{Group: "apps", Kind: "Deployment"})
+	dietesting.NoError(t, err)
+	if want := []client.ObjectKey{{Namespace: "a", Name: "old"}, {Namespace: "a", Name: "new"}}; !slices.Equal(keys, want) {
+		t.Errorf("owners %v, want %v", keys, want)
 	}
 }

@@ -52,7 +52,10 @@ func TestOneSourceEach(t *testing.T) {
 	cancels := map[string]func(){}
 	check := func(when string, want int) {
 		t.Helper()
-		kc := c.informed(gvk)
+		// its cache, whether or not any informer still informs of it
+		c.mu.Lock()
+		kc := c.kinds[gvk]
+		c.mu.Unlock()
 		deadline := time.Now().Add(5 * time.Second)
 		for {
 			kc.mu.Lock()

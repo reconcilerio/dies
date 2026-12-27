@@ -368,7 +368,7 @@ func (r Ref) record(before, after reflect.Value) error {
 	if r.H.View != nil {
 		w = r.H.Presence(nil)
 	}
-	ov, err := core.DiffInto(r.H.Ov, w, nil, at, r.T, before, after, core.Assigned)
+	ov, err := core.DiffInto(r.H.Ov, core.IntentOf(r.H), w, nil, at, r.T, before, after, core.Assigned)
 	if err != nil {
 		return err
 	}

@@ -25,6 +25,7 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/fields"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/watch"
 	toolscache "k8s.io/client-go/tools/cache"
@@ -37,7 +38,10 @@ import (
 // an interrupted watch with a backoff, as client-go's reflector does,
 // until it is stopped, which stops its watch.
 type source struct {
-	spec   sourceSpec
+	spec sourceSpec
+	// fields is the spec's field selector, which the server selected the
+	// objects the source holds by
+	fields fields.Selector
 	inf    toolscache.SharedIndexInformer
 	cancel context.CancelFunc
 }
@@ -95,7 +99,7 @@ func (k *kindCache) start(spec sourceSpec) *source {
 		indexers[indexName(field)] = indexOf(fn)
 	}
 	inf := toolscache.NewSharedIndexInformerWithOptions(
-		toolscache.ToListWatcherWithWatchListSemantics(lw, engine),
+		toolscache.ToListWatcherWithWatchListSemantics(lw, listStreamer(engine)),
 		example,
 		toolscache.SharedIndexInformerOptions{Indexers: indexers, ObjectDescription: gvk.String()},
 	)
@@ -109,10 +113,38 @@ func (k *kindCache) start(spec sourceSpec) *source {
 	}
 	ctx, cancel := context.WithCancel(logr.NewContext(context.Background(), k.logger))
 	go inf.RunWithContext(ctx)
-	return &source{spec: spec, inf: inf, cancel: cancel}
+	return &source{spec: spec, fields: mustFields(spec.fields), inf: inf, cancel: cancel}
+}
+
+// listStreamer returns what says whether a client doesn't stream lists: the
+// client it wraps, such as one of client.WithHooks, that does, or else the
+// client, which does stream them. Of one that doesn't, but isn't known not
+// to, a reflector would wait for the stream's end forever.
+func listStreamer(engine client.Client) any {
+	if s, ok := client.Capable[interface{ IsWatchListSemanticsUnSupported() bool }](engine); ok {
+		return s
+	}
+	return engine
 }
 
 func (s *source) synced() bool { return s.inf.HasSynced() }
+
+// resourceVersion returns the resource version of what the source holds, or
+// "" if it isn't known: not the reflector's, which is of what it saw, some of
+// which the source may not hold yet.
+func (s *source) resourceVersion() string {
+	return s.inf.GetIndexer().LastStoreSyncResourceVersion()
+}
+
+// version returns the resource version of what the source holds, as
+// [versionOf] does an object's, or if it isn't known, of what it saw.
+func (s *source) version() (uint64, bool) {
+	rv := s.resourceVersion()
+	if rv == "" {
+		rv = s.inf.LastSyncResourceVersion()
+	}
+	return parseVersion(rv)
+}
 
 // stop stops the source, and its watch.
 func (s *source) stop() { s.cancel() }

@@ -175,34 +175,36 @@ type liveDiscovery struct {
 	mu sync.Mutex
 }
 
-func (d *liveDiscovery) refresh() {
+// refresh reads the kinds served, and holds them, for the request they're
+// read for, until the function it returns is called.
+func (d *liveDiscovery) refresh() func() {
 	d.mu.Lock()
-	defer d.mu.Unlock()
 	d.Resources = d.t.apiResources()
+	return d.mu.Unlock
 }
 
 func (d *liveDiscovery) ServerGroups() (*metav1.APIGroupList, error) {
-	d.refresh()
+	defer d.refresh()()
 	return d.FakeDiscovery.ServerGroups()
 }
 
 func (d *liveDiscovery) ServerResourcesForGroupVersion(gv string) (*metav1.APIResourceList, error) {
-	d.refresh()
+	defer d.refresh()()
 	return d.FakeDiscovery.ServerResourcesForGroupVersion(gv)
 }
 
 func (d *liveDiscovery) ServerGroupsAndResources() ([]*metav1.APIGroup, []*metav1.APIResourceList, error) {
-	d.refresh()
+	defer d.refresh()()
 	return d.FakeDiscovery.ServerGroupsAndResources()
 }
 
 func (d *liveDiscovery) ServerPreferredResources() ([]*metav1.APIResourceList, error) {
-	d.refresh()
+	defer d.refresh()()
 	return d.FakeDiscovery.ServerPreferredResources()
 }
 
 func (d *liveDiscovery) ServerPreferredNamespacedResources() ([]*metav1.APIResourceList, error) {
-	d.refresh()
+	defer d.refresh()()
 	return d.FakeDiscovery.ServerPreferredNamespacedResources()
 }
 

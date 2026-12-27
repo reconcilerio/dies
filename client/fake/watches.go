@@ -39,17 +39,41 @@ import (
 // resource's recent events, or is expired, if it is older than the
 // history; one that sends initial events, a streaming list, ends them with
 // a bookmark. A watch sees the objects its label and field selectors
-// select.
+// select: one a change makes them select is added, and one it makes them no
+// longer select is deleted.
 
 // historyLimit is how many of each resource's events the fake keeps, to
 // watch from.
 const historyLimit = 1000
 
-// event is a change to an object, of its resource version.
+// event is a change to an object, of its resource version, and the object
+// before it, if it was held.
 type event struct {
 	rv  int64
 	typ watch.EventType
 	obj *unstructured.Unstructured
+	old *unstructured.Unstructured
+}
+
+// selected returns the event as a watch of the objects a selector selects
+// sees it, or false if it doesn't: a change of an object to one it selects is
+// its addition, and to one it doesn't, its deletion, as it was.
+func (e event) selected(selects func(*unstructured.Unstructured) bool) (watch.Event, bool) {
+	typ, obj := e.typ, e.obj
+	if typ == watch.Modified && e.old != nil {
+		switch was, is := selects(e.old), selects(e.obj); {
+		case was && !is:
+			obj = e.old.DeepCopy()
+			obj.SetResourceVersion(e.obj.GetResourceVersion())
+			return watch.Event{Type: watch.Deleted, Object: obj}, true
+		case !was && is:
+			typ = watch.Added
+		}
+	}
+	if !selects(obj) {
+		return watch.Event{}, false
+	}
+	return watch.Event{Type: typ, Object: obj.DeepCopy()}, true
 }
 
 // history is a resource's recent events.
@@ -80,8 +104,27 @@ func newRecorder(base clienttesting.ObjectTracker, nextRV func() string) *record
 	}
 }
 
-// record records a change, and passes it on. It is called with mu held.
-func (r *recorder) record(gvr schema.GroupVersionResource, typ watch.EventType, obj runtime.Object) {
+// before returns the object held that a write of another will replace, or nil
+// if there is none. It is called with mu held.
+func (r *recorder) before(gvr schema.GroupVersionResource, obj runtime.Object, ns string) *unstructured.Unstructured {
+	acc, err := meta.Accessor(obj)
+	if err != nil {
+		return nil
+	}
+	held, err := r.Get(gvr, ns, acc.GetName())
+	if err != nil {
+		return nil
+	}
+	u, ok := held.(*unstructured.Unstructured)
+	if !ok {
+		return nil
+	}
+	return u.DeepCopy()
+}
+
+// record records a change to an object, which was old, or nil, and passes it
+// on. It is called with mu held.
+func (r *recorder) record(gvr schema.GroupVersionResource, typ watch.EventType, obj runtime.Object, old *unstructured.Unstructured) {
 	u, ok := obj.(*unstructured.Unstructured)
 	if !ok {
 		return
@@ -93,13 +136,14 @@ func (r *recorder) record(gvr schema.GroupVersionResource, typ watch.EventType, 
 		h = &history{}
 		r.history[gvr] = h
 	}
-	h.events = append(h.events, event{rv: rv, typ: typ, obj: u})
+	e := event{rv: rv, typ: typ, obj: u, old: old}
+	h.events = append(h.events, e)
 	if len(h.events) > historyLimit {
 		h.events = h.events[len(h.events)-historyLimit:]
 		h.truncated = true
 	}
 	for w := range r.watches[gvr] {
-		w.observe(typ, u)
+		w.observe(e)
 	}
 }
 
@@ -113,27 +157,29 @@ func (r *recorder) Create(gvr schema.GroupVersionResource, obj runtime.Object, n
 	if err := r.ObjectTracker.Create(gvr, obj, ns, opts...); err != nil {
 		return err
 	}
-	r.record(gvr, watch.Added, obj)
+	r.record(gvr, watch.Added, obj, nil)
 	return nil
 }
 
 func (r *recorder) Update(gvr schema.GroupVersionResource, obj runtime.Object, ns string, opts ...metav1.UpdateOptions) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	old := r.before(gvr, obj, ns)
 	if err := r.ObjectTracker.Update(gvr, obj, ns, opts...); err != nil {
 		return err
 	}
-	r.record(gvr, watch.Modified, obj)
+	r.record(gvr, watch.Modified, obj, old)
 	return nil
 }
 
 func (r *recorder) Patch(gvr schema.GroupVersionResource, obj runtime.Object, ns string, opts ...metav1.PatchOptions) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	old := r.before(gvr, obj, ns)
 	if err := r.ObjectTracker.Patch(gvr, obj, ns, opts...); err != nil {
 		return err
 	}
-	r.record(gvr, watch.Modified, obj)
+	r.record(gvr, watch.Modified, obj, old)
 	return nil
 }
 
@@ -153,7 +199,7 @@ func (r *recorder) Delete(gvr schema.GroupVersionResource, ns, name string, opts
 	if o, err := meta.Accessor(obj); err == nil {
 		o.SetResourceVersion(r.nextRV())
 	}
-	r.record(gvr, watch.Deleted, obj)
+	r.record(gvr, watch.Deleted, obj, nil)
 	return nil
 }
 
@@ -245,8 +291,11 @@ func (t *managedTracker) watchFrom(gvr schema.GroupVersionResource, gvk schema.G
 		}
 		if h != nil {
 			for _, e := range h.events {
-				if e.rv > from && selects(e.obj) {
-					initial = append(initial, watch.Event{Type: e.typ, Object: e.obj.DeepCopy()})
+				if e.rv <= from {
+					continue
+				}
+				if we, ok := e.selected(selects); ok {
+					initial = append(initial, we)
 				}
 			}
 		}
@@ -281,14 +330,15 @@ func (w *resourceWatch) Stop() {
 	})
 }
 
-// observe queues a change, of an object it selects. It is called with the
+// observe queues a change, if the watch sees it. It is called with the
 // recorder's mu held.
-func (w *resourceWatch) observe(typ watch.EventType, u *unstructured.Unstructured) {
-	if !w.selects(u) {
+func (w *resourceWatch) observe(e event) {
+	we, ok := e.selected(w.selects)
+	if !ok {
 		return
 	}
 	w.mu.Lock()
-	w.queue = append(w.queue, watch.Event{Type: typ, Object: u.DeepCopy()})
+	w.queue = append(w.queue, we)
 	w.mu.Unlock()
 	w.notify()
 }

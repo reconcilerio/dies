@@ -43,73 +43,83 @@ type refreshingMapper struct {
 	last time.Time
 }
 
-// again reports whether to look again, after an error, having rediscovered
-// the server's resources, if they weren't found, and the mapper hasn't
-// rediscovered within its interval.
-func (r *refreshingMapper) again(err error) bool {
+// again reports whether to look again, after an error of a look since a time,
+// having rediscovered the server's resources, if they weren't found, and the
+// mapper hasn't rediscovered within its interval; or if another request
+// rediscovered them since, which the look may not have seen.
+func (r *refreshingMapper) again(since time.Time, err error) bool {
 	if !meta.IsNoMatchError(err) {
 		return false
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.last.After(since) {
+		return true
+	}
 	if !r.last.IsZero() && time.Since(r.last) < r.interval {
 		return false
 	}
-	r.last = time.Now()
 	r.m.Reset()
+	r.last = time.Now()
 	return true
 }
 
 func (r *refreshingMapper) Reset() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.last = time.Now()
 	r.m.Reset()
+	r.last = time.Now()
 }
 
 func (r *refreshingMapper) KindFor(resource schema.GroupVersionResource) (schema.GroupVersionKind, error) {
+	start := time.Now()
 	gvk, err := r.m.KindFor(resource)
-	if r.again(err) {
+	if r.again(start, err) {
 		return r.m.KindFor(resource)
 	}
 	return gvk, err
 }
 
 func (r *refreshingMapper) KindsFor(resource schema.GroupVersionResource) ([]schema.GroupVersionKind, error) {
+	start := time.Now()
 	gvks, err := r.m.KindsFor(resource)
-	if r.again(err) {
+	if r.again(start, err) {
 		return r.m.KindsFor(resource)
 	}
 	return gvks, err
 }
 
 func (r *refreshingMapper) ResourceFor(input schema.GroupVersionResource) (schema.GroupVersionResource, error) {
+	start := time.Now()
 	gvr, err := r.m.ResourceFor(input)
-	if r.again(err) {
+	if r.again(start, err) {
 		return r.m.ResourceFor(input)
 	}
 	return gvr, err
 }
 
 func (r *refreshingMapper) ResourcesFor(input schema.GroupVersionResource) ([]schema.GroupVersionResource, error) {
+	start := time.Now()
 	gvrs, err := r.m.ResourcesFor(input)
-	if r.again(err) {
+	if r.again(start, err) {
 		return r.m.ResourcesFor(input)
 	}
 	return gvrs, err
 }
 
 func (r *refreshingMapper) RESTMapping(gk schema.GroupKind, versions ...string) (*meta.RESTMapping, error) {
+	start := time.Now()
 	m, err := r.m.RESTMapping(gk, versions...)
-	if r.again(err) {
+	if r.again(start, err) {
 		return r.m.RESTMapping(gk, versions...)
 	}
 	return m, err
 }
 
 func (r *refreshingMapper) RESTMappings(gk schema.GroupKind, versions ...string) ([]*meta.RESTMapping, error) {
+	start := time.Now()
 	ms, err := r.m.RESTMappings(gk, versions...)
-	if r.again(err) {
+	if r.again(start, err) {
 		return r.m.RESTMappings(gk, versions...)
 	}
 	return ms, err

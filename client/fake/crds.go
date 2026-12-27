@@ -45,6 +45,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/util/managedfields"
 	"k8s.io/apimachinery/pkg/util/validation/field"
+	"k8s.io/apimachinery/pkg/watch"
 	celconfig "k8s.io/apiserver/pkg/apis/cel"
 	k8sdynamic "k8s.io/client-go/dynamic"
 	dynamicfake "k8s.io/client-go/dynamic/fake"
@@ -334,6 +335,10 @@ func (r listerResource) List(ctx context.Context, opts metav1.ListOptions) (*uns
 	return r.l.list(r.gvr, "", opts)
 }
 
+func (r listerResource) Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
+	return endWith(ctx)(r.NamespaceableResourceInterface.Watch(ctx, opts))
+}
+
 func (r listerResource) Create(ctx context.Context, obj *unstructured.Unstructured, opts metav1.CreateOptions, subresources ...string) (*unstructured.Unstructured, error) {
 	return r.l.warned(ctx)(r.NamespaceableResourceInterface.Create(ctx, obj, opts, subresources...))
 }
@@ -357,6 +362,10 @@ func (r namespacedLister) List(ctx context.Context, opts metav1.ListOptions) (*u
 	return r.l.list(r.gvr, r.namespace, opts)
 }
 
+func (r namespacedLister) Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
+	return endWith(ctx)(r.ResourceInterface.Watch(ctx, opts))
+}
+
 func (r namespacedLister) Create(ctx context.Context, obj *unstructured.Unstructured, opts metav1.CreateOptions, subresources ...string) (*unstructured.Unstructured, error) {
 	return r.l.warned(ctx)(r.ResourceInterface.Create(ctx, obj, opts, subresources...))
 }
@@ -367,6 +376,28 @@ func (r namespacedLister) Update(ctx context.Context, obj *unstructured.Unstruct
 
 func (r namespacedLister) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts metav1.PatchOptions, subresources ...string) (*unstructured.Unstructured, error) {
 	return r.l.warned(ctx)(r.ResourceInterface.Patch(ctx, name, pt, data, opts, subresources...))
+}
+
+// endWith returns a function that stops a watch once a request's context is
+// done, as the connection of a real server's watch ends with it, which the
+// fake dynamic client's doesn't.
+func endWith(ctx context.Context) func(watch.Interface, error) (watch.Interface, error) {
+	return func(w watch.Interface, err error) (watch.Interface, error) {
+		if err != nil {
+			return nil, err
+		}
+		return &contextWatch{Interface: w, forget: context.AfterFunc(ctx, w.Stop)}, nil
+	}
+}
+
+type contextWatch struct {
+	watch.Interface
+	forget func() bool
+}
+
+func (w *contextWatch) Stop() {
+	w.forget()
+	w.Interface.Stop()
 }
 
 // warned returns a function that takes the warnings of a response, and

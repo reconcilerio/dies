@@ -415,7 +415,7 @@ func (v *Viewing) setAggregate(b Binding, n *Onode) error {
 	if LastElems(after, fd.Keys) != nil {
 		return Errorf("die: %s can't have two elements with a key: its elements are of %s", b.view, describeMembers(v.lists(b, true)))
 	}
-	d, err := diffElems(nil, nest(b.view, v.presenceOfAggregate(b, nil)), n.Wire, b.view, fd, before, after, Given, &placing{})
+	d, err := diffElems(nil, nil, nest(b.view, v.presenceOfAggregate(b, nil)), n.Wire, b.view, fd, before, after, Given, &placing{})
 	if err != nil {
 		return err
 	}

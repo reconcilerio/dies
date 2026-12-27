@@ -241,3 +241,34 @@ func TestReplaceMapIntentOrder(t *testing.T) {
 	}
 	t.Log(want)
 }
+
+// A list map or a map that code makes empty is there, and empty, whether it had
+// elements or was absent, as an atomic list or map is.
+func TestStampValueToEmpty(t *testing.T) {
+	for name, tt := range map[string]struct{ base, value, patch string }{
+		"absent": {
+			base:  `{"metadata": {"name": "web"}, "spec": {}}`,
+			value: `{"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "web", "labels": {}}, "spec": {"containers": [], "tolerations": [], "volumes": [], "nodeSelector": {}}}`,
+			patch: `{"metadata": {"labels": {}}, "spec": {"containers": [], "tolerations": [], "volumes": [], "nodeSelector": {}}}`,
+		},
+		"with elements": {
+			base:  `{"metadata": {"name": "web", "labels": {"a": "1"}}, "spec": {"containers": [{"name": "app"}], "tolerations": [{"key": "a"}], "volumes": [{"name": "v"}], "nodeSelector": {"a": "1"}}}`,
+			value: `{"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "web", "labels": {}}, "spec": {"containers": [], "tolerations": [], "volumes": [], "nodeSelector": {}}}`,
+			patch: `{"metadata": {"labels": {"a": null}}, "spec": {"containers": [], "tolerations": [], "volumes": [], "nodeSelector": {"a": null}}}`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			d := diecorev1.PodBlank.DieMutable()
+			dietesting.NoError(t, die.FeedJSON(d, []byte(`{"apiVersion": "v1", "kind": "Pod", `+tt.base[1:])))
+			die.StampValue(d, func(p *corev1.Pod) {
+				p.Labels = map[string]string{}
+				p.Spec.Containers = []corev1.Container{}
+				p.Spec.Tolerations = []corev1.Toleration{}
+				p.Spec.Volumes = []corev1.Volume{}
+				p.Spec.NodeSelector = map[string]string{}
+			})
+			assertJSON(t, die.MustReleaseJSON(d), nil, tt.value)
+			assertJSON(t, die.MustReleaseMergePatch(d), nil, tt.patch)
+		})
+	}
+}

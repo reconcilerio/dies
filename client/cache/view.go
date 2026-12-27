@@ -18,13 +18,16 @@ package cache
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
 
+	"github.com/go-logr/logr"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/fields"
 	"k8s.io/apimachinery/pkg/watch"
 	toolscache "k8s.io/client-go/tools/cache"
 
@@ -34,10 +37,10 @@ import (
 // A view is of what a watch served from the cache, or a handler, sees: of
 // the sources that serve its query, whose changes it passes on, telling of
 // each object once, as a watch of the server would. A handover moves it to
-// other sources, of which it passes on only what changed. When no source
-// serves it any more, as when its informers stop, it continues from the
-// server, watching from where its sources were, and back to the cache if a
-// source serves it again.
+// other sources, once they have caught up with what it told of, of which it
+// passes on only what changed. When no source serves it any more, as when its
+// informers stop, it continues from the server, listing what changed since it
+// was last told, and back to the cache if a source serves it again.
 
 // viewEvent is a change a view passes on: an object, and as it was before.
 type viewEvent struct {
@@ -64,16 +67,18 @@ type view struct {
 	bound map[*source]toolscache.ResourceEventHandlerRegistration
 	known map[string]*unstructured.Unstructured
 	queue []viewEvent
-	// pending counts the changes queued, or being passed on
-	pending  int
+	// emitted and delivered count the changes queued, and those passed on
+	emitted, delivered int
+	// initial is how many changes to pass on for the view to be synced, once
+	// its sources have told it of what they held, or -1 until then
+	initial  int
+	told     bool
 	fallback context.CancelFunc
 	signal   chan struct{}
-	// seen is the newest resource version the view saw of the server, while
-	// it continued from it; floor is it as of the view's move back to the
-	// cache, whose sources may lag behind it, of which a change that old
-	// is passed over, so that the view never goes back
-	seen  uint64
-	floor uint64
+	// newest is the newest resource version of the changes the view passed
+	// on, or passed over as it had, of each namespace. A source whose store
+	// is older is behind the view: moved to it, the view would go back.
+	newest map[string]uint64
 
 	done chan struct{}
 	once sync.Once
@@ -81,14 +86,16 @@ type view struct {
 
 func newView(k *kindCache, q query, s sink, resync time.Duration) *view {
 	v := &view{
-		k:      k,
-		q:      q,
-		sink:   s,
-		resync: resync,
-		bound:  map[*source]toolscache.ResourceEventHandlerRegistration{},
-		known:  map[string]*unstructured.Unstructured{},
-		signal: make(chan struct{}, 1),
-		done:   make(chan struct{}),
+		k:       k,
+		q:       q,
+		sink:    s,
+		resync:  resync,
+		bound:   map[*source]toolscache.ResourceEventHandlerRegistration{},
+		known:   map[string]*unstructured.Unstructured{},
+		initial: -1,
+		newest:  map[string]uint64{},
+		signal:  make(chan struct{}, 1),
+		done:    make(chan struct{}),
 	}
 	go v.pump()
 	if resync > 0 {
@@ -133,19 +140,16 @@ func (v *view) bind(srcs []*source) {
 		if v.fallback != nil {
 			return
 		}
-		rv := ""
-		for s := range v.bound {
-			rv = s.inf.LastSyncResourceVersion()
-		}
+		// what the sources saw, but haven't told the view of, isn't told
+		// once it leaves them, so it lists what it hasn't been told of
 		v.unbindAll()
-		v.serve(rv)
+		v.serve()
 		return
 	}
 	moved := false
 	if v.fallback != nil {
 		v.fallback()
 		v.fallback = nil
-		v.floor = v.seen
 		moved = true
 	}
 	want := map[*source]bool{}
@@ -176,7 +180,7 @@ func (v *view) bind(srcs []*source) {
 	for key, prev := range v.known {
 		held := false
 		for s := range v.bound {
-			if obj, ok, _ := s.inf.GetIndexer().GetByKey(key); ok && v.k.matches(v.q, obj.(*unstructured.Unstructured)) {
+			if obj, ok, _ := s.inf.GetIndexer().GetByKey(key); ok && v.k.matches(v.q, s.fields, obj.(*unstructured.Unstructured)) {
 				held = true
 				break
 			}
@@ -186,6 +190,45 @@ func (v *view) bind(srcs []*source) {
 			v.emit(viewEvent{typ: watch.Deleted, obj: prev})
 		}
 	}
+}
+
+// sources returns the sources the view is bound to.
+func (v *view) sources() []*source {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return slices.Collect(maps.Keys(v.bound))
+}
+
+// boundToAny reports whether the view is bound to any of sources, or to
+// nothing yet.
+func (v *view) boundToAny(sources map[*source]bool) bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	for s := range v.bound {
+		if sources[s] {
+			return true
+		}
+	}
+	return len(v.bound) == 0 && v.fallback == nil
+}
+
+// behind reports whether any of sources hasn't yet seen a change the view
+// passed on, which it would then take back: tell of an object added since as
+// deleted, or of one deleted since as added.
+func (v *view) behind(sources []*source) bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	for ns, newest := range v.newest {
+		for _, s := range sources {
+			if !s.spec.covers(ns, v.q.metadata) {
+				continue
+			}
+			if rv, ok := s.version(); ok && rv < newest {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // handler passes on a source's changes, while the view is bound to it.
@@ -211,32 +254,31 @@ func (v *view) observe(s *source, obj any, deleted, initial bool) {
 	if _, ok := v.bound[s]; !ok {
 		return
 	}
-	v.change(u, deleted, initial, func(u *unstructured.Unstructured) *unstructured.Unstructured { return s.out(u, v.q.metadata, false) })
+	v.change(u, s.fields, deleted, initial, func(u *unstructured.Unstructured) *unstructured.Unstructured { return s.out(u, v.q.metadata, false) })
 }
 
 // change passes on a change to an object: as added, of one it hasn't told
 // of; modified, of one whose resource version it hasn't; deleted, of one it
-// told of that was deleted or is no longer selected. It is called with mu
-// held.
-func (v *view) change(u *unstructured.Unstructured, deleted, initial bool, out func(*unstructured.Unstructured) *unstructured.Unstructured) {
+// told of that was deleted or is no longer selected. The object is one a
+// field selector, selected, has selected already. It is called with mu held.
+func (v *view) change(u *unstructured.Unstructured, selected fields.Selector, deleted, initial bool, out func(*unstructured.Unstructured) *unstructured.Unstructured) {
 	key, err := toolscache.MetaNamespaceKeyFunc(u)
 	if err != nil {
 		return
 	}
 	prev, had := v.known[key]
-	// a change older than what the view told of is passed over, as of a
-	// source behind the server the view continued from: an object it hasn't
-	// told of, of a version it saw past, was deleted since
-	if rv, ok := versionOf(u); ok && !deleted {
-		if had {
-			if prv, ok := versionOf(prev); ok && rv < prv {
-				return
-			}
-		} else if rv <= v.floor {
+	rv, versioned := versionOf(u)
+	// a change older than what the view told of is passed over
+	if versioned && had && !deleted {
+		if prv, ok := versionOf(prev); ok && rv < prv {
 			return
 		}
 	}
-	if deleted || !v.k.matches(v.q, u) {
+	matches := !deleted && v.k.matches(v.q, selected, u)
+	if ns := u.GetNamespace(); versioned && (had || matches) && rv > v.newest[ns] {
+		v.newest[ns] = rv
+	}
+	if !matches {
 		if had {
 			delete(v.known, key)
 			v.emit(viewEvent{typ: watch.Deleted, obj: prev})
@@ -258,25 +300,28 @@ func (v *view) change(u *unstructured.Unstructured, deleted, initial bool, out f
 // emit queues a change. It is called with mu held.
 func (v *view) emit(e viewEvent) {
 	v.queue = append(v.queue, e)
-	v.pending++
+	v.emitted++
 	v.notify()
 }
 
-// synced reports whether the view has passed on what its sources held
-// when it was bound to them: each has told it of them, and the changes
-// queued have been passed on.
+// synced reports whether the view has passed on what its sources held when
+// it was bound to them. Once it has, it stays synced, whatever changes since.
 func (v *view) synced() bool {
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	if v.pending > 0 {
-		return false
+	if v.told {
+		return true
 	}
-	for _, reg := range v.bound {
-		if !reg.HasSynced() {
-			return false
+	if v.initial < 0 {
+		for _, reg := range v.bound {
+			if !reg.HasSynced() {
+				return false
+			}
 		}
+		v.initial = v.emitted
 	}
-	return true
+	v.told = v.delivered >= v.initial
+	return v.told
 }
 
 func (v *view) notify() {
@@ -304,7 +349,7 @@ func (v *view) pump() {
 				return
 			}
 			v.mu.Lock()
-			v.pending--
+			v.delivered++
 			v.mu.Unlock()
 		}
 	}
@@ -329,101 +374,128 @@ func (v *view) resyncing() {
 	}
 }
 
-// serve continues the view from the server, watching from a resource
-// version, until a source serves it again, or it is stopped. A watch that
-// ends is resumed from the last change it saw; one too old to resume lists,
-// telling of what changed since, and watches from the list. It is called
-// with mu held.
-func (v *view) serve(rv string) {
-	ctx, cancel := context.WithCancel(context.Background())
+// The delays between a view's requests of the server that fail, or watches
+// that end without an event, doubling from the first to the last.
+const (
+	minBackoff = 100 * time.Millisecond
+	maxBackoff = 10 * time.Second
+)
+
+// serve continues the view from the server, until a source serves it again,
+// or it is stopped: it lists, telling of what changed since what it told of,
+// and watches from the list. A watch that ends is resumed from the last
+// change it saw, or if that is too old, lists again. It is called with mu
+// held.
+func (v *view) serve() {
+	ctx, cancel := context.WithCancel(logr.NewContext(context.Background(), v.k.logger))
 	v.fallback = cancel
-	opts := func(rv string) client.ListOptions {
-		o := client.ListOptions{GVK: v.k.gvk, Namespace: v.q.namespace, MetadataOnly: v.q.metadata}
-		if v.q.labels != nil {
-			o.LabelSelector = v.q.labels.String()
-		}
-		if v.q.fields != nil {
-			o.FieldSelector = v.q.fields.String()
-		}
-		o.ResourceVersion = rv
-		return o
-	}
-	same := func(u *unstructured.Unstructured) *unstructured.Unstructured { return u }
+	r := v.k.request(v.q)
 	go func() {
-		backoff := 100 * time.Millisecond
+		rv := ""
+		backoff := minBackoff
+		// failed waits after a request that failed, or did nothing
+		failed := func(err error) {
+			if err != nil && ctx.Err() == nil {
+				v.k.logger.Error(err, "continuing a watch from the server, which will be retried", "kind", v.k.gvk.String())
+			}
+			select {
+			case <-ctx.Done():
+			case <-time.After(backoff):
+			}
+			backoff = min(2*backoff, maxBackoff)
+		}
 		for ctx.Err() == nil {
 			if rv == "" {
-				rv = v.relist(ctx, opts(""))
-				continue
-			}
-			o := opts(rv)
-			o.AllowWatchBookmarks = true
-			w, err := v.k.engine.Watch(ctx, o)
-			if err != nil {
-				if apierrors.IsResourceExpired(err) || apierrors.IsGone(err) {
-					rv = ""
+				var err error
+				if rv, err = v.relist(ctx, r); err != nil || rv == "" {
+					failed(err)
 					continue
 				}
-				select {
-				case <-ctx.Done():
-				case <-time.After(backoff):
-				}
-				backoff = min(2*backoff, 10*time.Second)
-				continue
 			}
-			for e := range w.ResultChan() {
-				if e.Err != nil {
-					if apierrors.IsResourceExpired(e.Err) || apierrors.IsGone(e.Err) {
-						rv = ""
-					}
-					break
-				}
-				if e.Object == nil {
-					continue
-				}
-				rv = e.Object.GetResourceVersion()
-				v.mu.Lock()
-				if n, ok := versionOf(e.Object); ok && n > v.seen {
-					v.seen = n
-				}
-				v.mu.Unlock()
-				if e.Type == watch.Bookmark {
-					continue
-				}
-				v.mu.Lock()
-				if ctx.Err() == nil {
-					v.change(e.Object, e.Type == watch.Deleted, false, same)
-				}
-				v.mu.Unlock()
+			start := time.Now()
+			next, progressed, err := v.watch(ctx, r, rv)
+			if progressed || time.Since(start) > maxBackoff {
+				backoff = minBackoff
 			}
-			w.Stop()
+			expired := err != nil && (apierrors.IsResourceExpired(err) || apierrors.IsGone(err))
+			if rv = next; expired {
+				rv = ""
+				err = nil
+			}
+			if !progressed {
+				failed(err)
+			}
 		}
 	}()
 }
 
-// relist lists from the server what the view sees, tells of what changed
-// since what it told of, and returns the list's resource version, or "" if
-// it couldn't list.
-func (v *view) relist(ctx context.Context, o client.ListOptions) string {
-	l, err := v.k.engine.List(ctx, o)
+// watch watches from the server from a resource version, telling of what
+// changes, until the watch ends, or ctx does. It returns the resource
+// version it saw last, to resume from, whether it saw any, and the error it
+// ended with, if any.
+func (v *view) watch(ctx context.Context, r serverRequest, rv string) (string, bool, error) {
+	o := r.options
+	o.ResourceVersion = rv
+	o.AllowWatchBookmarks = true
+	w, err := v.k.engine.Watch(ctx, o)
 	if err != nil {
-		select {
-		case <-ctx.Done():
-		case <-time.After(time.Second):
-		}
-		return ""
+		return rv, false, err
 	}
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	if ctx.Err() != nil {
-		return ""
+	defer w.Stop()
+	// not every client's watch ends with its context
+	defer context.AfterFunc(ctx, w.Stop)()
+	progressed := false
+	for e := range w.ResultChan() {
+		if e.Err != nil {
+			return rv, progressed, e.Err
+		}
+		if e.Object == nil {
+			continue
+		}
+		if e.Type != watch.Bookmark {
+			version := e.Object.GetResourceVersion()
+			u, ok := r.held(e.Object)
+			v.mu.Lock()
+			if ctx.Err() != nil {
+				v.mu.Unlock()
+				return rv, progressed, nil
+			}
+			if ok {
+				v.change(u, r.selected, e.Type == watch.Deleted, false, r.out)
+			}
+			v.mu.Unlock()
+			rv, progressed = version, true
+			continue
+		}
+		rv, progressed = e.Object.GetResourceVersion(), true
+	}
+	return rv, progressed, nil
+}
+
+// relist lists from the server what the view sees, tells of what changed
+// since what it told of, and returns the list's resource version.
+func (v *view) relist(ctx context.Context, r serverRequest) (string, error) {
+	l, err := v.k.engine.List(ctx, r.options)
+	if err != nil {
+		return "", err
 	}
 	seen := map[string]bool{}
+	items := make([]*unstructured.Unstructured, 0, len(l.Items))
 	for _, u := range l.Items {
 		if key, err := toolscache.MetaNamespaceKeyFunc(u); err == nil {
 			seen[key] = true
 		}
-		v.change(u, false, false, func(u *unstructured.Unstructured) *unstructured.Unstructured { return u })
+		if u, ok := r.held(u); ok {
+			items = append(items, u)
+		}
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if ctx.Err() != nil {
+		return "", nil
+	}
+	for _, u := range items {
+		v.change(u, r.selected, false, false, r.out)
 	}
 	for key, prev := range v.known {
 		if !seen[key] {
@@ -431,17 +503,74 @@ func (v *view) relist(ctx context.Context, o client.ListOptions) string {
 			v.emit(viewEvent{typ: watch.Deleted, obj: prev})
 		}
 	}
-	if n, err := strconv.ParseUint(l.ResourceVersion, 10, 64); err == nil && n > v.seen {
-		v.seen = n
+	return l.ResourceVersion, nil
+}
+
+// serverRequest is how a query is asked of the server, in place of the
+// cache.
+type serverRequest struct {
+	options client.ListOptions
+	// selected is the field selector the server selects by
+	selected fields.Selector
+	// held returns an object as the cache would hold it, transformed, or
+	// false if its transform errs, when the cache would pass it over
+	held func(*unstructured.Unstructured) (*unstructured.Unstructured, bool)
+	// out returns an object held as the query sees it
+	out func(*unstructured.Unstructured) *unstructured.Unstructured
+}
+
+// request returns how to ask the server for what a query selects. The
+// server isn't asked to select by fields the cache indexes, which it may not
+// know, or may have other values of: whole objects are asked for, for the
+// index to select.
+func (k *kindCache) request(q query) serverRequest {
+	r := serverRequest{
+		options:  client.ListOptions{GVK: k.gvk, Namespace: q.namespace, MetadataOnly: q.metadata},
+		selected: fields.Everything(),
+		held:     func(u *unstructured.Unstructured) (*unstructured.Unstructured, bool) { return u, true },
+		out:      func(u *unstructured.Unstructured) *unstructured.Unstructured { return u },
 	}
-	return l.ResourceVersion
+	if q.labels != nil {
+		r.options.LabelSelector = q.labels.String()
+	}
+	if q.fields != nil {
+		var asked []fields.Selector
+		for _, req := range q.fields.Requirements() {
+			if _, ok := k.index(req.Field); ok && !everyKindsField(req.Field) {
+				r.options.MetadataOnly = false
+				continue
+			}
+			asked = append(asked, fieldSelector(req))
+		}
+		r.selected = fields.AndSelectors(asked...)
+		r.options.FieldSelector = r.selected.String()
+	}
+	if k.transform != nil {
+		r.held = func(u *unstructured.Unstructured) (*unstructured.Unstructured, bool) {
+			key := client.KeyOf(u)
+			out, err := k.transform(u)
+			if err != nil {
+				k.logger.Error(err, "transforming an object, which is passed over", "kind", k.gvk.String(), "object", key.String())
+				return nil, false
+			}
+			return out, true
+		}
+	}
+	if q.metadata && !r.options.MetadataOnly {
+		r.out = client.StripToMetadata
+	}
+	return r
 }
 
 // versionOf returns an object's resource version as a number, as an API
 // server of etcd's are, which order its changes, or false if it isn't one,
 // when the view doesn't order them.
 func versionOf(u *unstructured.Unstructured) (uint64, bool) {
-	n, err := strconv.ParseUint(u.GetResourceVersion(), 10, 64)
+	return parseVersion(u.GetResourceVersion())
+}
+
+func parseVersion(rv string) (uint64, bool) {
+	n, err := strconv.ParseUint(rv, 10, 64)
 	return n, err == nil && n > 0
 }
 
@@ -501,5 +630,3 @@ func (s handlerSink) deliver(e viewEvent, done <-chan struct{}) bool {
 }
 
 func (handlerSink) close() {}
-
-var _ = metav1.Now

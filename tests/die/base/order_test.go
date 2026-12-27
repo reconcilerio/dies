@@ -17,6 +17,7 @@ limitations under the License.
 package base_test
 
 import (
+	"encoding/json"
 	"reflect"
 	"slices"
 	"strings"
@@ -27,8 +28,11 @@ import (
 	"k8s.io/apimachinery/pkg/util/strategicpatch"
 
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	jigsv1 "reconciler.io/dies/examples/jigs/v1"
 	"reconciler.io/dies/v2/die"
+	"reconciler.io/dies/v2/die/jigs"
 	dietesting "reconciler.io/dies/v2/die/testing"
+	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
 
 func orderedPod(t *testing.T) *diecorev1.PodDieMut {
@@ -146,4 +150,56 @@ func fedPod(p *corev1.Pod) *diecorev1.PodDieMut {
 	d := diecorev1.PodBlank.DieMutable()
 	die.Feed(d, p)
 	return d
+}
+
+// A list map given through a jig is in the order given, too, where one of its
+// elements was removed before: put back by its key, it would be where it was.
+func TestListMapOrderThroughJigs(t *testing.T) {
+	const pod = `{"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "web"}, "spec": {"containers": [{"name": "a"}, {"name": "b"}]}}`
+	names := func(d die.Die) string {
+		var p corev1.Pod
+		dietesting.NoError(t, json.Unmarshal(die.MustReleaseJSON(d), &p))
+		var out []string
+		for _, c := range p.Spec.Containers {
+			out = append(out, c.Name+c.Image)
+		}
+		return strings.Join(out, " ")
+	}
+	given := []corev1.Container{{Name: "b"}, {Name: "n"}, {Name: "a", Image: ":2"}}
+	held := func(b jigs.Binding, src *diecorev1.PodDieMut) *jigsv1.WorkloadDieMut {
+		w, _ := jigs.NewJig(jigsv1.WorkloadBlank).MustClamp(diecorev1.PodBlank, b).MustHoldMut(src)
+		return w
+	}
+	typed := func() *diecorev1.PodDieMut {
+		d := diecorev1.PodBlank.DieMutable()
+		dietesting.NoError(t, die.FeedJSON(d, []byte(pod)))
+		return d
+	}
+	for name, hold := range map[string]func() (die.Die, *diecorev1.ContainerListMapMut, func()){
+		"a binding": func() (die.Die, *diecorev1.ContainerListMapMut, func()) {
+			d := typed()
+			w := held(jigs.Bind(jigsv1.WorkloadBlank.Containers(), diecorev1.PodBlank.Spec().Containers()), d)
+			return d, w.Containers(), func() { die.StampValue(w, func(w *jigsv1.Workload) { w.Containers = given }) }
+		},
+		"a binding of all of a list": func() (die.Die, *diecorev1.ContainerListMapMut, func()) {
+			d := typed()
+			w := held(jigs.BindAll(jigsv1.WorkloadBlank.Containers(), jigs.Each(diecorev1.PodBlank.Spec().Containers())), d)
+			return d, w.Containers(), func() { die.StampValue(w, func(w *jigsv1.Workload) { w.Containers = given }) }
+		},
+		"an unstructured die": func() (die.Die, *diecorev1.ContainerListMapMut, func()) {
+			u := dieunstructured.BlankFor("v1", "Pod").DieMutable()
+			dietesting.NoError(t, die.FeedJSON(u, []byte(pod)))
+			p := dieunstructured.JigAsMut[*diecorev1.PodDieMut](u)
+			return u, p.Spec().Containers(), func() { die.StampValue(p.Spec(), func(s *corev1.PodSpec) { s.Containers = given }) }
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			src, containers, stamp := hold()
+			containers.Remove("a")
+			stamp()
+			if got, want := names(src), "b n a:2"; got != want {
+				t.Errorf("containers %q, want %q", got, want)
+			}
+		})
+	}
 }

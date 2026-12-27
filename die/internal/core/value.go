@@ -164,20 +164,20 @@ func (h *Holder) Has(p Path) (bool, error) {
 		return e.Has(p[k+1:])
 	}
 	n := h.Ov
-	for _, s := range p {
+	for i, s := range p {
 		if n == nil {
 			break
 		}
-		if n.removes() {
+		if n.removes() || i > 0 && n.gone(p[i-1]) {
 			return false, nil
 		}
 		n = n.kid(s)
 	}
 	if n != nil {
 		switch {
-		case n.removes():
+		case n.removes() || len(p) > 0 && n.gone(p[len(p)-1]):
 			return false, nil
-		case n.Op == OpSet || n.Op == OpEmpty, creates(n):
+		case n.Op != opNone, creates(n):
 			return true, nil
 		}
 	}
@@ -272,7 +272,7 @@ func (h *Holder) write(at, rel Path, fn func(*Onode) *Onode, union, held bool) (
 		h.checkShape(full)
 		// values written into an unstructured value take unstructured form
 		var convErr error
-		ov = with(ov, full, func(n *Onode) *Onode {
+		ov = withOf(h.Base.Type(), ov, full, func(n *Onode) *Onode {
 			n = fn(n)
 			if n.Op == OpSet && n.Val.IsValid() {
 				u, err := ToUnstructured(n.Val)
@@ -697,6 +697,10 @@ func descend(src reflect.Value, s Step) (reflect.Value, error) {
 	for src.Kind() == reflect.Pointer || src.Kind() == reflect.Interface {
 		if src.IsNil() {
 			if src.Kind() == reflect.Interface {
+				if s.kind == stepKey {
+					// as of a list that doesn't have it
+					return newElem(anyType, s), nil
+				}
 				return reflect.Zero(anyType), nil
 			}
 			src = reflect.Zero(src.Type().Elem())
@@ -988,17 +992,23 @@ func applyKids(dst reflect.Value, n *Onode) error {
 			}
 		case stepMapKey:
 			key := reflect.ValueOf(s.name).Convert(dst.Type().Key())
-			if k.removes() {
+			if k.gone(n.Steps[id]) {
 				if !dst.IsNil() {
 					dst.SetMapIndex(key, reflect.Value{})
 				}
+				continue
+			}
+			cur := dst.MapIndex(key)
+			if !cur.IsValid() && n.Steps[id].kind == stepField && k.Op == opNone && !creates(k) {
+				// an unstructured object's field, which clearing what is within
+				// it doesn't make, as of a struct's
 				continue
 			}
 			if dst.IsNil() {
 				dst.Set(reflect.MakeMap(dst.Type()))
 			}
 			v := reflect.New(dst.Type().Elem()).Elem()
-			if cur := dst.MapIndex(key); cur.IsValid() {
+			if cur.IsValid() {
 				v.Set(cur)
 			}
 			if err := apply(v, k); err != nil {

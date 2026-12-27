@@ -354,9 +354,9 @@ func (v *Viewing) writeBinding(b Binding, rest Path, n *Onode) error {
 // diffed as part of its struct, so that a change within a list map is
 // recorded on its elements rather than as the whole list.
 func (v *Viewing) diffSource(sp Path, st reflect.Type, before, after reflect.Value, how Became) (*Onode, error) {
-	w := nest(sp, v.Src.presence(sp, st, nil))
+	w, old := nest(sp, v.Src.presence(sp, st, nil)), v.Src.intent()
 	if len(sp) == 0 || sp[len(sp)-1].kind != stepField || v.Src.typeAt(sp) == nil {
-		return DiffInto(nil, w, nil, sp, st, before, after, how)
+		return DiffInto(nil, old, w, nil, sp, st, before, after, how)
 	}
 	pp := sp[:len(sp)-1]
 	pt := v.Src.typeAt(pp)
@@ -368,12 +368,12 @@ func (v *Viewing) diffSource(sp Path, st reflect.Type, before, after reflect.Val
 	target := pafter
 	if target.Kind() == reflect.Pointer {
 		if target.IsNil() {
-			return DiffInto(nil, w, nil, sp, st, before, after, how)
+			return DiffInto(nil, old, w, nil, sp, st, before, after, how)
 		}
 		target = target.Elem()
 	}
 	target.FieldByIndex(Describe(target.Type()).Field(sp[len(sp)-1].name).index).Set(after)
-	return DiffInto(nil, w, nil, pp, pt, pbefore, pafter, how)
+	return DiffInto(nil, old, w, nil, pp, pt, pbefore, pafter, how)
 }
 
 // replaySource writes each operation of an overlay to the source.
@@ -483,7 +483,9 @@ func (v *Viewing) intent() *Onode {
 		case b.agg != nil:
 			for _, m := range b.agg.Members {
 				if NodeAt(src, v.At.join(m.Src.fixed())) != nil {
-					n = v.setsBinding(b)
+					if n = v.setsBinding(b); n != nil {
+						n.combined = true
+					}
 					break
 				}
 			}
