@@ -62,7 +62,7 @@ func TestObjectMetadataMethods(t *testing.T) {
 	}
 	// zero dies, as a decoder allocates, and dies of blanks
 	for name, m := range map[string]metav1.Object{
-		"typed":             dieappsv1.DeploymentBlank.DieMutable(),
+		"typed":             dieappsv1.DeploymentDieBlank.DieMutable(),
 		"typed zero":        &dieappsv1.DeploymentDieMut{},
 		"unstructured":      dieunstructured.BlankFor("apps/v1", "Deployment").DieMutable(),
 		"unstructured zero": &dieunstructured.ObjectMut{},
@@ -91,7 +91,7 @@ func TestObjectMetadataMethods(t *testing.T) {
 
 func TestObjectMetadataMethodsOfImmutable(t *testing.T) {
 	for name, d := range map[string]metav1.Object{
-		"typed":        dieappsv1.DeploymentBlank,
+		"typed":        dieappsv1.DeploymentDieBlank,
 		"unstructured": dieunstructured.BlankFor("apps/v1", "Deployment"),
 	} {
 		for field, v := range metadataValues() {

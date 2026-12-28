@@ -43,7 +43,7 @@ func largeDeployment(n int) Deployment {
 // its cost should not depend on the size of the object.
 func BenchmarkImmutableSet(b *testing.B) {
 	for _, n := range []int{1, 10, 50} {
-		d := DeploymentBlank.DieMutable()
+		d := DeploymentDieBlank.DieMutable()
 		die.Feed(d, new(largeDeployment(n)))
 		b.Run(fmt.Sprintf("size=%d", n), func(b *testing.B) {
 			for b.Loop() {
@@ -59,7 +59,7 @@ func BenchmarkDeepCopyBaseline(b *testing.B) {
 		d := largeDeployment(n)
 		b.Run(fmt.Sprintf("size=%d", n), func(b *testing.B) {
 			for b.Loop() {
-				die.Feed(DeploymentBlank.DieMutable(), &d)
+				die.Feed(DeploymentDieBlank.DieMutable(), &d)
 			}
 		})
 	}
@@ -68,7 +68,7 @@ func BenchmarkDeepCopyBaseline(b *testing.B) {
 // A read of a scalar walks the path; it does not materialize the object.
 func BenchmarkReadLeaf(b *testing.B) {
 	for _, n := range []int{1, 10, 50} {
-		stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { die.Feed(d, new(largeDeployment(n))) })
+		stamped := DeploymentDieBlank.DieStamp(func(d *DeploymentDieMut) { die.Feed(d, new(largeDeployment(n))) })
 		d := stamped.DieStamp(func(d *DeploymentDieMut) {
 			d.Spec().Template().Spec().Containers().At("c0").Image().Set("busybox:2")
 		})

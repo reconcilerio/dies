@@ -39,7 +39,7 @@ func assertIntent(t *testing.T, what, got, want string) {
 // through the jig, or to the source, at the locations the jig binds, at the
 // jig's own locations.
 func TestJigIntentIsTheSources(t *testing.T) {
-	deploy := dieappsv1.DeploymentBlank.DieMutable()
+	deploy := dieappsv1.DeploymentDieBlank.DieMutable()
 	ps, _ := jigsv1.PodSpecableJig.MustHoldMut(deploy)
 	ps.Template().Spec().Containers().At("app").Image().Set("app:1")
 	// not bound by the jig, so not its intent
@@ -55,7 +55,7 @@ func TestJigIntentIsTheSources(t *testing.T) {
 
 // Two jig locations bound to the same source location both have its intent.
 func TestOverlappingBindingsShareIntent(t *testing.T) {
-	pod := diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) {
+	pod := diecorev1.PodDieBlank.DieStamp(func(d *diecorev1.PodDieMut) {
 		d.Metadata().Labels().Set("app", "web")
 	})
 	ps, _ := jigsv1.PodSpecableJig.MustHold(pod)
@@ -65,7 +65,7 @@ func TestOverlappingBindingsShareIntent(t *testing.T) {
 // Where a transform presents the source, its operations can't be mapped:
 // any intent below the binding sets the binding's whole value.
 func TestTransformedIntentSetsTheBinding(t *testing.T) {
-	container := diecorev1.ContainerBlank.DieStamp(func(d *diecorev1.ContainerDieMut) {
+	container := diecorev1.ContainerDieBlank.DieStamp(func(d *diecorev1.ContainerDieMut) {
 		d.Name().Set("app")
 		d.Image().Set("registry.example/app:1")
 	})
@@ -73,13 +73,13 @@ func TestTransformedIntentSetsTheBinding(t *testing.T) {
 	assertIntent(t, "jig", die.Intent(ci), "set .name = \"app\"\nset .image = {\"repository\":\"registry.example/app\",\"tag\":\"1\"}")
 
 	// the binding's value, not the source's: none of it was written
-	unwritten, _ := jigsv1.ContainerImageJig.MustHold(diecorev1.ContainerBlank)
+	unwritten, _ := jigsv1.ContainerImageJig.MustHold(diecorev1.ContainerDieBlank)
 	assertIntent(t, "unwritten jig", die.Intent(unwritten), "")
 }
 
 // As for an aggregate of several source locations.
 func TestAggregatedIntentSetsTheBinding(t *testing.T) {
-	deploy := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	deploy := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
 	w, _ := jigsv1.WorkloadJig.MustHold(deploy)
@@ -89,7 +89,7 @@ func TestAggregatedIntentSetsTheBinding(t *testing.T) {
 // Jigs of different types compare by what the jig binds, value and intent.
 func TestJigsOfDifferentTypesCompare(t *testing.T) {
 	deploy := func(image string) *jigsv1.PodSpecableDie {
-		stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 			d.Spec().Replicas().Set(3)
 			d.Spec().Template().Spec().Containers().At("app").Image().Set(image)
 		})
@@ -97,7 +97,7 @@ func TestJigsOfDifferentTypesCompare(t *testing.T) {
 		return ps
 	}
 	cron := func(image string) *jigsv1.PodSpecableDie {
-		stamped2 := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
+		stamped2 := diebatchv1.CronJobDieBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
 			d.Spec().Schedule().Set("@daily")
 			d.Spec().JobTemplate().Spec().Template().Spec().Containers().At("app").Image().Set(image)
 		})
@@ -112,7 +112,7 @@ func TestJigsOfDifferentTypesCompare(t *testing.T) {
 	}
 
 	// the same value, with different intent, differs
-	fed := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
+	fed := diebatchv1.CronJobDieBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
 		dietesting.NoError(t, die.FeedJSON(d, []byte(`{"spec": {"jobTemplate": {"spec": {"template": {"spec": {"containers": [{"name": "app", "image": "app:1"}]}}}}}}`)))
 	})
 	y, _ := jigsv1.PodSpecableJig.MustHold(fed)
@@ -129,17 +129,17 @@ func TestJigsOfDifferentTypesCompare(t *testing.T) {
 // Jigs of different types compare by what the jig binds, ignoring what the
 // comparison doesn't care about by the jig's own locations.
 func TestJigsCompareIgnoringFields(t *testing.T) {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Name().Set("web")
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
 	deploy, _ := jigsv1.PodSpecableJig.MustHold(stamped)
-	stamped2 := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
+	stamped2 := diebatchv1.CronJobDieBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
 		d.Metadata().Name().Set("nightly")
 		d.Spec().JobTemplate().Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
 	cron, _ := jigsv1.PodSpecableJig.MustHold(stamped2)
-	ignore := diecmp.IgnoreFields(jigsv1.PodSpecableBlank.Metadata())
+	ignore := diecmp.IgnoreFields(jigsv1.PodSpecableDieBlank.Metadata())
 	if diff := diecmp.Diff(deploy, cron); diff == "" {
 		t.Errorf("expected the names to differ")
 	}

@@ -45,7 +45,7 @@ var epoch = time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 func TestGenerateName(t *testing.T) {
 	ctx := context.Background()
 	pods := client.For[*diecorev1.PodDie](fake.New(scheme(t)))
-	stamped := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	stamped := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().GenerateName().Set("web-")
 		m.Spec().Containers().At("app").Image().Set("app:1")
@@ -59,7 +59,7 @@ func TestGenerateName(t *testing.T) {
 		t.Errorf("get by the generated name: %v", err)
 	}
 	// the counter is the client's, of every kind
-	stamped2 := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+	stamped2 := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().GenerateName().Set("config-")
 	})
@@ -68,7 +68,7 @@ func TestGenerateName(t *testing.T) {
 	if name := cm.GetName(); name != "config-002" {
 		t.Errorf("name %q", name)
 	}
-	stamped3 := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	stamped3 := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Spec().Containers().At("app").Image().Set("app:1")
 	})
@@ -249,7 +249,7 @@ func TestGarbageCollection(t *testing.T) {
 		t.Run(string(tc.policy), func(t *testing.T) {
 			c := fake.New(scheme(t))
 			cms := client.For[*diecorev1.ConfigMapDie](c)
-			stamped := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+			stamped := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 				m.Metadata().Namespace().Set("default")
 				m.Metadata().Name().Set("owner")
 			})
@@ -291,7 +291,7 @@ func TestGarbageCollection(t *testing.T) {
 
 func widget(t *testing.T, fns ...func(*examplewidgetv1.WidgetDieMut)) *examplewidgetv1.WidgetDie {
 	t.Helper()
-	d := examplewidgetv1.WidgetBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) {
+	d := examplewidgetv1.WidgetDieBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("web")
 		m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
@@ -339,7 +339,7 @@ func TestAdmission(t *testing.T) {
 	})); !apierrors.IsInvalid(err) || !strings.Contains(err.Error(), "reserved for ssh") {
 		t.Errorf("port 22: %v", err)
 	}
-	stamped := examplewidgetv1.WidgetBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) {
+	stamped := examplewidgetv1.WidgetDieBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("bare")
 	})

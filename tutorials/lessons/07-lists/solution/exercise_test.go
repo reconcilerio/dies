@@ -32,10 +32,10 @@ import (
 )
 
 func TestLists(t *testing.T) {
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	web := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Template().Spec().Containers().At("app").Args().SetValue("--port=8080")
 	})
-	role := dierbacv1.RoleBlank.DieStamp(func(m *dierbacv1.RoleDieMut) {
+	role := dierbacv1.RoleDieBlank.DieStamp(func(m *dierbacv1.RoleDieMut) {
 		m.Rules().SetValue(
 			rbacv1.PolicyRule{APIGroups: []string{""}, Resources: []string{"configmaps"}, Verbs: []string{"get", "list"}},
 			rbacv1.PolicyRule{APIGroups: []string{"apps"}, Resources: []string{"deployments", "replicasets"}, Verbs: []string{"get"}},
@@ -84,7 +84,7 @@ func TestLists(t *testing.T) {
 	})
 
 	t.Run("task 6: setting a list of dies", func(t *testing.T) {
-		read := dierbacv1.PolicyRuleBlank.DieStamp(func(m *dierbacv1.PolicyRuleDieMut) {
+		read := dierbacv1.PolicyRuleDieBlank.DieStamp(func(m *dierbacv1.PolicyRuleDieMut) {
 			m.Resources().SetValue("secrets")
 			m.Verbs().SetValue("get")
 		})
@@ -100,7 +100,7 @@ func TestLists(t *testing.T) {
 	})
 
 	t.Run("task 7: revoking a resource", func(t *testing.T) {
-		role := dierbacv1.RoleBlank.DieStamp(func(m *dierbacv1.RoleDieMut) {
+		role := dierbacv1.RoleDieBlank.DieStamp(func(m *dierbacv1.RoleDieMut) {
 			m.Rules().SetValue(
 				rbacv1.PolicyRule{Resources: []string{"configmaps"}, Verbs: []string{"get"}},
 				rbacv1.PolicyRule{Resources: []string{"deployments", "configmaps"}, Verbs: []string{"list"}},

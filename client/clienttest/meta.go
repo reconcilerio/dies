@@ -85,7 +85,7 @@ var _ = register("OwnerReferences", func(t *testing.T, s *suite) {
 	owner, err := client.For[*corev1.ConfigMap](s.Client).Create(ctx, s.configMap("owner", nil, nil))
 	s.noError(err)
 	secrets := client.For[*diecorev1.SecretDie](s.Client)
-	owned := diecorev1.SecretBlank.DieStamp(func(m *diecorev1.SecretDieMut) {
+	owned := diecorev1.SecretDieBlank.DieStamp(func(m *diecorev1.SecretDieMut) {
 		m.Metadata().Namespace().Set(s.namespace())
 		m.Metadata().Name().Set("owned")
 	})

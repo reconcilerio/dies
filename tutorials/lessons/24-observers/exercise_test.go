@@ -38,7 +38,7 @@ func TestObservers(t *testing.T) {
 	}
 
 	t.Run("task 1: observing a die", func(t *testing.T) {
-		m := dieappsv1.DeploymentBlank.DieMutable()
+		m := dieappsv1.DeploymentDieBlank.DieMutable()
 		check.Run(t, func() { observers.PauseAtZero(m) })
 		m.Spec().Replicas().Set(0)
 		check.Todo(t, 1, m.Spec().Paused().Get())
@@ -49,7 +49,7 @@ func TestObservers(t *testing.T) {
 	})
 
 	t.Run("task 2: observing a location", func(t *testing.T) {
-		m := gizmov2.GizmoBlank.DieMutable()
+		m := gizmov2.GizmoDieBlank.DieMutable()
 		check.Run(t, func() { observers.ReadyWhen(m) })
 		mark(t, m, "Configured", metav1.ConditionTrue)
 		check.Todo(t, 2, m.Status().Conditions().Has("Ready"))
@@ -66,7 +66,7 @@ func TestObservers(t *testing.T) {
 	now := func() metav1.Time { return at }
 
 	t.Run("task 3: observing each element", func(t *testing.T) {
-		m := gizmov2.GizmoBlank.DieMutable()
+		m := gizmov2.GizmoDieBlank.DieMutable()
 		check.Run(t, func() { observers.TrackTransitions(m, now) })
 		mark(t, m, "Configured", metav1.ConditionTrue)
 		configured := m.Status().Conditions().At("Configured")
@@ -82,7 +82,7 @@ func TestObservers(t *testing.T) {
 	})
 
 	t.Run("task 4: an atomic stamp", func(t *testing.T) {
-		m := gizmov2.GizmoBlank.DieMutable()
+		m := gizmov2.GizmoDieBlank.DieMutable()
 		observers.ReadyWhen(m)
 		mark(t, m, "Configured", metav1.ConditionTrue)
 		failed := errors.New("the deploy failed")
@@ -109,7 +109,7 @@ func TestObservers(t *testing.T) {
 	t.Run("task 5: a reconcile's step", func(t *testing.T) {
 		at := metav1.Unix(1000, 0)
 		now := func() metav1.Time { return at }
-		g := gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) {
+		g := gizmov2.GizmoDieBlank.DieStamp(func(m *gizmov2.GizmoDieMut) {
 			m.Status().Conditions().At("Configured").Status().Set(metav1.ConditionTrue)
 		})
 		d, err := check.Call2(t, func() (*gizmov2.GizmoDie, error) {

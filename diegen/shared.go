@@ -57,8 +57,8 @@ import (
 func (pg *pkgGen) sharedMethods() (map[string][]*types.Func, error) {
 	dies, muts := map[string]bool{}, map[string]bool{}
 	for _, tg := range pg.targets {
-		dies[tg.name()+"Die"] = true
-		muts[tg.name()+"DieMut"] = true
+		dies[dieTypeName(tg.name())] = true
+		muts[mutName(dieTypeName(tg.name()))] = true
 	}
 	shared := map[string][]*types.Func{}
 	byHand := map[string]bool{}
@@ -120,10 +120,10 @@ func (pg *pkgGen) sharedMethods() (map[string][]*types.Func, error) {
 // counterpart returns the name of the mutable die of an immutable die, or of
 // the immutable die of a mutable one, by its name.
 func counterpart(name string) string {
-	if d, ok := strings.CutSuffix(name, "DieMut"); ok {
-		return d + "Die"
+	if d, ok := strings.CutSuffix(name, dieSuffix+mutSuffix); ok {
+		return dieTypeName(d)
 	}
-	return name + "Mut"
+	return mutName(name)
 }
 
 // dieResults returns how many of a method's results are a pointer to the

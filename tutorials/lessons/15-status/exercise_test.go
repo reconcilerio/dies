@@ -36,7 +36,7 @@ import (
 func TestStatus(t *testing.T) {
 	ctx := context.Background()
 	deployment := func(namespace, name, tier string) *dieappsv1.DeploymentDie {
-		return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		return dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 			m.Metadata().Namespace().Set(namespace)
 			m.Metadata().Name().Set(name)
 			m.Metadata().Labels().Set("tier", tier)
@@ -128,7 +128,7 @@ func TestStatus(t *testing.T) {
 		c := server()
 		// the Deployment controller reports each Deployment's ready replicas
 		for _, name := range []string{"web", "api", "cache"} {
-			ready := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			ready := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 				m.Metadata().Namespace().Set("default")
 				m.Metadata().Name().Set(name)
 				m.Status().ReadyReplicas().Set(3)

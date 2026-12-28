@@ -209,7 +209,7 @@ func op(r *rand.Rand, d *diecorev1.PodDieMut, m *model) string {
 		return "remove env " + n + e
 	case 5, 6:
 		p, pr, v := pick[int32](r, 53, 80), pick(r, corev1.ProtocolTCP, corev1.ProtocolUDP), pick(r, "x", "y")
-		cs.At(n).Ports().At(diecorev1.ContainerPortKey{ContainerPort: p, Protocol: pr}).Name().Set(v)
+		cs.At(n).Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: p, Protocol: pr}).Name().Set(v)
 		c := m.container(n)
 		i := slices.IndexFunc(c.Ports, func(x corev1.ContainerPort) bool { return x.ContainerPort == p && x.Protocol == pr })
 		if i < 0 {
@@ -223,7 +223,7 @@ func op(r *rand.Rand, d *diecorev1.PodDieMut, m *model) string {
 			return "-"
 		}
 		p, pr := pick[int32](r, 53, 80), pick(r, corev1.ProtocolTCP, corev1.ProtocolUDP)
-		cs.At(n).Ports().Remove(diecorev1.ContainerPortKey{ContainerPort: p, Protocol: pr})
+		cs.At(n).Ports().Remove(diecorev1.ContainerPortDieKey{ContainerPort: p, Protocol: pr})
 		c := m.container(n)
 		c.Ports = removeBy(c.Ports, func(x corev1.ContainerPort) bool { return x.ContainerPort == p && x.Protocol == pr })
 		return fmt.Sprintf("remove port %s %d/%s", n, p, pr)
@@ -278,7 +278,7 @@ func op(r *rand.Rand, d *diecorev1.PodDieMut, m *model) string {
 		return "args " + n
 	case 16:
 		p := randPod(r)
-		cs.Replace(diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) { die.Feed(d, p.DeepCopy()) }).Spec().Containers())
+		cs.Replace(diecorev1.PodDieBlank.DieStamp(func(d *diecorev1.PodDieMut) { die.Feed(d, p.DeepCopy()) }).Spec().Containers())
 		m.p.Spec.Containers = p.DeepCopy().Spec.Containers
 		return "replace containers " + js(p.Spec.Containers)
 	case 17:
@@ -325,7 +325,7 @@ func op(r *rand.Rand, d *diecorev1.PodDieMut, m *model) string {
 		return "take/put " + n
 	case 24:
 		c := randContainer(r, n)
-		cs.At(n).Env().Replace(diecorev1.ContainerBlank.DieStamp(func(d *diecorev1.ContainerDieMut) { die.Feed(d, c.DeepCopy()) }).Env())
+		cs.At(n).Env().Replace(diecorev1.ContainerDieBlank.DieStamp(func(d *diecorev1.ContainerDieMut) { die.Feed(d, c.DeepCopy()) }).Env())
 		mc := (*corev1.Container)(nil)
 		if len(c.Env) > 0 || slices.ContainsFunc(m.p.Spec.Containers, func(x corev1.Container) bool { return x.Name == n }) {
 			mc = m.container(n)
@@ -334,7 +334,7 @@ func op(r *rand.Rand, d *diecorev1.PodDieMut, m *model) string {
 		return "replace env " + n + js(c.Env)
 	case 25:
 		c := randContainer(r, n)
-		cs.Set(diecorev1.ContainerBlank.DieStamp(func(d *diecorev1.ContainerDieMut) { die.Feed(d, c.DeepCopy()) }))
+		cs.Set(diecorev1.ContainerDieBlank.DieStamp(func(d *diecorev1.ContainerDieMut) { die.Feed(d, c.DeepCopy()) }))
 		*m.container(n) = *c.DeepCopy()
 		return "set die " + js(c)
 	}
@@ -400,7 +400,7 @@ func randWrite(r *rand.Rand, adds bool) write {
 	case 2:
 		p, pr, v := pick[int32](r, 53, 80), pick(r, corev1.ProtocolTCP, corev1.ProtocolUDP), pick(r, "x", "y")
 		return write{fmt.Sprint("port ", n, p, pr, v), func(d *diecorev1.PodDieMut) {
-			d.Spec().Containers().At(n).Ports().At(diecorev1.ContainerPortKey{ContainerPort: p, Protocol: pr}).Name().Set(v)
+			d.Spec().Containers().At(n).Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: p, Protocol: pr}).Name().Set(v)
 		}}
 	case 3:
 		u := int64(r.Intn(3))
@@ -450,7 +450,7 @@ func podOf(t *testing.T, data []byte) *corev1.Pod {
 // podFed is a pod die fed what a server holds.
 func podFed(t *testing.T, data []byte) *diecorev1.PodDieMut {
 	t.Helper()
-	d := diecorev1.PodBlank.DieMutable()
+	d := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(d, data))
 	return d
 }
@@ -614,13 +614,13 @@ func TestRandomWritesOverOthers(t *testing.T) {
 // A jig of all the elements of two lists writes each where it is from, in the
 // order it's given.
 func TestRandomWritesOfCombinedLists(t *testing.T) {
-	spec := diecorev1.PodBlank.Spec()
-	containers := jigsv1.WorkloadBlank.Containers()
-	jig := jigs.NewJig(jigsv1.WorkloadBlank).
-		MustClamp(diecorev1.PodBlank, jigs.BindAll(containers, jigs.Each(spec.InitContainers()), jigs.Each(spec.Containers()))).
+	spec := diecorev1.PodDieBlank.Spec()
+	containers := jigsv1.WorkloadDieBlank.Containers()
+	jig := jigs.NewJig(jigsv1.WorkloadDieBlank).
+		MustClamp(diecorev1.PodDieBlank, jigs.BindAll(containers, jigs.Each(spec.InitContainers()), jigs.Each(spec.Containers()))).
 		MustClampUnknownKinds(jigs.BindAll(containers, jigs.All[corev1.Container](".spec.initContainers[*]"), jigs.All[corev1.Container](".spec.containers[*]")))
 	for name, blank := range map[string]func() die.MutableDie{
-		"typed":        func() die.MutableDie { return diecorev1.PodBlank.DieMutable() },
+		"typed":        func() die.MutableDie { return diecorev1.PodDieBlank.DieMutable() },
 		"unstructured": func() die.MutableDie { return dieunstructured.BlankFor("v1", "Pod").DieMutable() },
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -665,7 +665,7 @@ func TestRandomWritesOfCombinedLists(t *testing.T) {
 					case 3:
 						r.Shuffle(len(list), func(i, j int) { list[i], list[j] = list[j], list[i] })
 						x.writes = append(x.writes, "replace "+js(list))
-						w.Containers().Replace(jigsv1.WorkloadBlank.DieStamp(func(d *jigsv1.WorkloadDieMut) {
+						w.Containers().Replace(jigsv1.WorkloadDieBlank.DieStamp(func(d *jigsv1.WorkloadDieMut) {
 							die.StampValue(d, func(w *jigsv1.Workload) { w.Containers = slices.Clone(list) })
 						}).Containers())
 						whole = true

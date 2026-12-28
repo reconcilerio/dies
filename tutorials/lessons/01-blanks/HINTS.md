@@ -1,10 +1,10 @@
 ## Task 1: A blank is a die too
 
-A blank is a die like any other: `dieappsv1.DeploymentBlank.Kind()` is the handle of its kind.
+A blank is a die like any other: `dieappsv1.DeploymentDieBlank.Kind()` is the handle of its kind.
 
 ## Task 1: A handle's value is one call away
 
-A handle's `Get()` reads its value: `return dieappsv1.DeploymentBlank.Kind().Get()`.
+A handle's `Get()` reads its value: `return dieappsv1.DeploymentDieBlank.Kind().Get()`.
 
 ## Task 2: Accessors nest as the YAML does
 
@@ -28,7 +28,7 @@ A handle is a location too: `DiePath()` returns where it is.
 
 ## Task 4: Blanks can be navigated too
 
-There's no Deployment to start from, so navigate from the blank: `dieappsv1.DeploymentBlank.Spec().Replicas().DiePath()`, and call `String()` on the path.
+There's no Deployment to start from, so navigate from the blank: `dieappsv1.DeploymentDieBlank.Spec().Replicas().DiePath()`, and call `String()` on the path.
 
 ## Task 5: Build on what you've written
 

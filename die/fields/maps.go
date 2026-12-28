@@ -29,7 +29,7 @@ import (
 // The handles of maps are types declared for each type of map, as those of
 // lists are, and for the same reason: see [ListBase]. Package die declares
 // die.StringMap, such as an object's labels, and generated dies declare others,
-// such as QuantityMapByResourceName, over [MapBase] and the functions here.
+// such as QuantityDieMapByResourceName, over [MapBase] and the functions here.
 // [Map] and [MapMut] are interfaces of them, for generic code.
 
 // Map is the handle of a map of string-kinded keys K to V values of an

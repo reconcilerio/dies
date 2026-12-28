@@ -56,7 +56,7 @@ func TestUnstructuredBuiltInAppliesAsTyped(t *testing.T) {
 		d.Spec().Template().Metadata().Labels().Set("app", "web")
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example/app:1")
 	}
-	typed := dieappsv1.DeploymentBlank.DieStamp(change)
+	typed := dieappsv1.DeploymentDieBlank.DieStamp(change)
 	u := blank.DieStamp(func(u *dieunstructured.ObjectMut) {
 		change(dieunstructured.JigAsMut[*dieappsv1.DeploymentDieMut](u.Node()))
 	})

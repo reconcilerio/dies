@@ -41,7 +41,7 @@ func scheme(t *testing.T) *schemes.Composite {
 // pod is a pod die of a name, in the default namespace.
 func pod(t *testing.T, name string, fns ...func(*diecorev1.PodDieMut)) *diecorev1.PodDie {
 	t.Helper()
-	d := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	d := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set(name)
 		m.Spec().Containers().At("app").Image().Set("app:1")

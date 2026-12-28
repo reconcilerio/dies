@@ -35,10 +35,10 @@ var (
 	_ die.OptionalMut[int64]          = (*die.Int64OptionalMut)(nil)
 	_ die.Value[string]               = (*die.AnyValue[string])(nil)
 	_ die.ValueMut[string]            = (*die.AnyValueMut[string])(nil)
-	_ die.Value[corev1.PullPolicy]    = (*diecorev1.PullPolicyValue)(nil)
-	_ die.ValueMut[corev1.PullPolicy] = (*diecorev1.PullPolicyValueMut)(nil)
-	_ die.Optional[metav1.Time]       = (*diemetav1.TimeOptional)(nil)
-	_ die.OptionalMut[metav1.Time]    = (*diemetav1.TimeOptionalMut)(nil)
+	_ die.Value[corev1.PullPolicy]    = (*diecorev1.PullPolicyDieValue)(nil)
+	_ die.ValueMut[corev1.PullPolicy] = (*diecorev1.PullPolicyDieValueMut)(nil)
+	_ die.Optional[metav1.Time]       = (*diemetav1.TimeDieOptional)(nil)
+	_ die.OptionalMut[metav1.Time]    = (*diemetav1.TimeDieOptionalMut)(nil)
 )
 
 func valueOf[V any](v die.Value[V]) V { return v.Get() }
@@ -58,12 +58,12 @@ func orElse[V any](o die.Optional[V], value V) V {
 
 // Generic code takes any package's leaf handles, by the interfaces.
 func TestGenericCodeTakesLeaves(t *testing.T) {
-	pod := diecorev1.PodSpecBlank.DieMutable()
+	pod := diecorev1.PodSpecDieBlank.DieMutable()
 	app := pod.Containers().At("app")
 	setDefault(app.Image(), "app:1")
 	setDefault(app.Image(), "app:2")
 	setDefault(app.ImagePullPolicy(), corev1.PullAlways)
-	labels := diecorev1.PodBlank.DieMutable().Metadata().Labels()
+	labels := diecorev1.PodDieBlank.DieMutable().Metadata().Labels()
 	setDefault(labels.Entry("zone"), "a")
 	if got := valueOf(app.DieReadOnly().Image()); got != "app:1" {
 		t.Errorf("image %q", got)
@@ -86,7 +86,7 @@ func TestGenericCodeTakesLeaves(t *testing.T) {
 // A handle JSONPath finds writes the field an accessor's handle reads, and can
 // be observed.
 func TestAnyValueOfAField(t *testing.T) {
-	pod := diecorev1.PodSpecBlank.DieMutable()
+	pod := diecorev1.PodSpecDieBlank.DieMutable()
 	pod.Containers().At("app").Image().Set("app:1")
 	image := func(d *diecorev1.PodSpecDieMut) *die.AnyValueMut[string] {
 		return jsonpath.MustFindValuesMut[string](d, "{.containers[0].image}")[0]

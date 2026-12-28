@@ -27,12 +27,12 @@ import (
 // Locations navigated from a blank are typed and can be declared at package
 // level, with no die at hand.
 var (
-	statusConditions = DeploymentBlank.Status().Conditions()
-	specReplicas     = DeploymentBlank.Spec().Replicas()
+	statusConditions = DeploymentDieBlank.Status().Conditions()
+	specReplicas     = DeploymentDieBlank.Spec().Replicas()
 )
 
 func TestBlankLocations(t *testing.T) {
-	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
+	d := DeploymentDieBlank.DieStamp(func(d *DeploymentDieMut) {
 		d.Metadata().Name().Set("my-app")
 		d.Spec().Replicas().Set(2)
 		d.Spec().Paused().Set(true)
@@ -59,7 +59,7 @@ func TestBlankLocations(t *testing.T) {
 				t.Error("a scope of a location within another type was accepted")
 			}
 		}()
-		_, _ = die.ReleaseApplyPatch(d, die.Only(corev1.ContainerBlank.Image()))
+		_, _ = die.ReleaseApplyPatch(d, die.Only(corev1.ContainerDieBlank.Image()))
 	}()
 }
 
@@ -70,10 +70,10 @@ func bind[CD die.Located](view, source CD) [2]string {
 }
 
 func TestTypedBinding(t *testing.T) {
-	got := bind(corev1.PodTemplateSpecBlank, DeploymentBlank.Spec().Template())
+	got := bind(corev1.PodTemplateSpecDieBlank, DeploymentDieBlank.Spec().Template())
 	if want := [2]string{".", ".spec.template"}; got != want {
 		t.Errorf("got %v, want %v", got, want)
 	}
 	// does not compile: *PodSpecDie and *PodTemplateSpecDie differ
-	// bind(corev1.PodSpecBlank, DeploymentBlank.Spec().Template())
+	// bind(corev1.PodSpecDieBlank, DeploymentDieBlank.Spec().Template())
 }

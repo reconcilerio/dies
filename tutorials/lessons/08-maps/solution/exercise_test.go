@@ -30,7 +30,7 @@ import (
 )
 
 func TestMaps(t *testing.T) {
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	web := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		labels := m.Metadata().Labels()
 		labels.Set("app", "web")
 		labels.Set("tier", "frontend")
@@ -64,13 +64,13 @@ func TestMaps(t *testing.T) {
 			"At(key) reads an entry's value.")
 		check.Equal(t, "Tier of a frontend Deployment should report that it has one.", ok, true,
 			"Has(key) reports whether the entry is there.")
-		empty := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		empty := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 			m.Metadata().Labels().Set("tier", "")
 		})
 		_, ok = check.Call2(t, func() (string, bool) { return maps.Tier(empty) })
 		check.Equal(t, "Tier of a Deployment labeled tier: \"\" should report that it has one.", ok, true,
 			"an entry can be there with an empty value: ask Has(key), rather than comparing the value with \"\".")
-		_, ok = check.Call2(t, func() (string, bool) { return maps.Tier(dieappsv1.DeploymentBlank) })
+		_, ok = check.Call2(t, func() (string, bool) { return maps.Tier(dieappsv1.DeploymentDieBlank) })
 		check.Equal(t, "Tier of a Deployment without labels should report that it has none.", ok, false)
 	})
 

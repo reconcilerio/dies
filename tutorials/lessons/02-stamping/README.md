@@ -32,7 +32,7 @@ Most code keeps immutable dies, and writes only briefly, to a mutable copy.
 `DieStamp` is how you change an immutable die. It copies the die into a mutable die, passes that to your function to write, and returns an immutable die of the result. The die you called it on doesn't change:
 
 ```go
-web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+web := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 	m.Metadata().Name().Set("web")
 })
 // web is a new, immutable Deployment named "web"; the blank is still blank

@@ -23,7 +23,7 @@ import (
 )
 
 // A resource lists its conditions by type, so the list maps of conditions are
-// named: ConditionListMap and ConditionListMapMut.
+// named: ConditionDieListMap and ConditionDieListMapMut.
 //
 // +die:listMap:keys=type
 type _ = Condition

@@ -33,13 +33,13 @@ func TestStamping(t *testing.T) {
 		check.Equal(t, "The Deployment Named returns should be named \"web\".", d.Metadata().Name().Get(), "web",
 			"inside DieStamp, the function gets a mutable copy of the blank: set the name on it.")
 		check.Equal(t, "The Deployment Named returns should still be a Deployment.", d.Kind().Get(), "Deployment",
-			"start from dieappsv1.DeploymentBlank, which has the kind already.")
-		check.Equal(t, "The Deployment blank should still have no name.", dieappsv1.DeploymentBlank.Metadata().Name().Get(), "",
+			"start from dieappsv1.DeploymentDieBlank, which has the kind already.")
+		check.Equal(t, "The Deployment blank should still have no name.", dieappsv1.DeploymentDieBlank.Metadata().Name().Get(), "",
 			"a blank is immutable: DieStamp copies it, and the function writes to the copy.")
 	})
 
 	t.Run("task 2: a scaled copy", func(t *testing.T) {
-		web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		web := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 			m.Metadata().Name().Set("web")
 			m.Spec().Replicas().Set(1)
 		})
@@ -54,14 +54,14 @@ func TestStamping(t *testing.T) {
 	})
 
 	t.Run("task 3: scaling a mutable die in place", func(t *testing.T) {
-		m := dieappsv1.DeploymentBlank.DieMutable()
+		m := dieappsv1.DeploymentDieBlank.DieMutable()
 		check.Run(t, func() { stamping.ScaleInPlace(m, 5) })
 		check.Equal(t, "The mutable Deployment given to ScaleInPlace should have 5 replicas.", m.Spec().Replicas().Get(), int32(5),
 			"a mutable die is written in place: set the replicas on m itself.")
 	})
 
 	t.Run("task 4: an immutable snapshot", func(t *testing.T) {
-		m := dieappsv1.DeploymentBlank.DieMutable()
+		m := dieappsv1.DeploymentDieBlank.DieMutable()
 		m.Spec().Replicas().Set(2)
 		d := check.Call(t, func() *dieappsv1.DeploymentDie { return stamping.Snapshot(m) })
 		check.Todo(t, 4, d != nil)

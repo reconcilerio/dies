@@ -50,7 +50,7 @@ func update(base *dieappsv1.DeploymentDie, replicas int32, fail bool) (__r0 *die
 func TestCalls(t *testing.T) {
 	recording, result = true, Result{}
 	defer func() { recording, result = false, Result{} }()
-	base := dieappsv1.DeploymentBlank
+	base := dieappsv1.DeploymentDieBlank
 
 	update(base, 3, false)
 	func() {
@@ -126,7 +126,7 @@ func TestCalls(t *testing.T) {
 func TestLocalNil(t *testing.T) {
 	dies, depth = nil, 1
 	defer func() { dies, depth = nil, 0 }()
-	Local("f.d", dieappsv1.DeploymentBlank)
+	Local("f.d", dieappsv1.DeploymentDieBlank)
 	if len(dies) != 1 {
 		t.Fatalf("a die should be shown: %d", len(dies))
 	}
@@ -136,13 +136,13 @@ func TestLocalNil(t *testing.T) {
 	if len(dies) != 0 {
 		t.Errorf("a nil die shouldn't be shown, nor the die before it: %d", len(dies))
 	}
-	Local("f.d", dieappsv1.DeploymentBlank)
+	Local("f.d", dieappsv1.DeploymentDieBlank)
 	Local("f.d", nil)
 	if len(dies) != 0 {
 		t.Errorf("nil shouldn't be shown, nor the die before it: %d", len(dies))
 	}
 	// a value that isn't a die changes nothing
-	Local("f.d", dieappsv1.DeploymentBlank)
+	Local("f.d", dieappsv1.DeploymentDieBlank)
 	Local("f.n", 3)
 	if len(dies) != 1 {
 		t.Errorf("a value that isn't a die shouldn't be shown: %d", len(dies))

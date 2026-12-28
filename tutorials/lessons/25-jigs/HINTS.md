@@ -4,7 +4,7 @@ A binding pairs a location of the jig's type, a Workload, with the Deployment's,
 
 ## Task 1: Metadata and template
 
-`jigs.Bind(workload.WorkloadBlank.Metadata(), dieappsv1.DeploymentBlank.Metadata())`, and `jigs.Bind(workload.WorkloadBlank.Template(), dieappsv1.DeploymentBlank.Spec().Template())`.
+`jigs.Bind(workload.WorkloadDieBlank.Metadata(), dieappsv1.DeploymentDieBlank.Metadata())`, and `jigs.Bind(workload.WorkloadDieBlank.Template(), dieappsv1.DeploymentDieBlank.Spec().Template())`.
 
 ## Task 2: Same jig, deeper template
 
@@ -12,7 +12,7 @@ A CronJob binds as a Deployment does, in task 1: only its template is deeper.
 
 ## Task 2: The CronJob's template
 
-A CronJob's template: `diebatchv1.CronJobBlank.Spec().JobTemplate().Spec().Template()`.
+A CronJob's template: `diebatchv1.CronJobDieBlank.Spec().JobTemplate().Spec().Template()`.
 
 ## Task 3: A workload is a die
 
@@ -43,7 +43,7 @@ An unstructured die has no blank to navigate, so bind the Workload's locations b
 
 ## Task 5: Paths for unstructured
 
-`jigs.BindPath(workload.WorkloadBlank.Metadata(), ".metadata")`, and `jigs.BindPath(workload.WorkloadBlank.Template(), ".spec.template")`.
+`jigs.BindPath(workload.WorkloadDieBlank.Metadata(), ".metadata")`, and `jigs.BindPath(workload.WorkloadDieBlank.Template(), ".spec.template")`.
 
 ## Task 6: Skip the injected
 

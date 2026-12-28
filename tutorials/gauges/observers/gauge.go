@@ -34,7 +34,7 @@ var input []byte
 func Gauge() {
 	// a blank is an immutable die, of the kind's empty value: nothing
 	// changes it, so it's safe to share
-	blank := dieappsv1.DeploymentBlank
+	blank := dieappsv1.DeploymentDieBlank
 
 	// a mutable copy of it, fed input.yaml: the value fed is the base,
 	// without intent. Watch blank: it never changes

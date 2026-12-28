@@ -329,9 +329,9 @@ func (d *PackageInstallDieMut) DieRelease() *PackageInstall {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PackageInstallDieMut) DieValue(*PackageInstall) {}
 
-var PackageInstallBlank = diebase.BlankOf(new(PackageInstallDie), PackageInstall{TypeMeta: metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageInstall"}})
+var PackageInstallDieBlank = diebase.BlankOf(new(PackageInstallDie), PackageInstall{TypeMeta: metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageInstall"}})
 
-var packageInstallFields = diefields.Table{Of: (*PackageInstall)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var packageInstallDieFields = diefields.Table{Of: (*PackageInstall)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -346,7 +346,7 @@ var packageInstallFields = diefields.Table{Of: (*PackageInstall)(nil), Annotated
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PackageInstallDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallDieFields, 0)
 	return v
 }
 
@@ -356,21 +356,21 @@ func (d *PackageInstallDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PackageInstallDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallDieFields, 1)
 	return v
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
 func (d *PackageInstallDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &packageInstallFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &packageInstallDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *PackageInstallDie) Spec() *PackageInstallSpecDie {
-	return diefields.Child(d, &packageInstallFields, 3).(*PackageInstallSpecDie)
+	return diefields.Child(d, &packageInstallDieFields, 3).(*PackageInstallSpecDie)
 }
 
 func (d *PackageInstallDie) Status() *PackageInstallStatusDie {
-	return diefields.Child(d, &packageInstallFields, 4).(*PackageInstallStatusDie)
+	return diefields.Child(d, &packageInstallDieFields, 4).(*PackageInstallStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -380,7 +380,7 @@ func (d *PackageInstallDie) Status() *PackageInstallStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PackageInstallDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallDieFields, 0)
 	return v
 }
 
@@ -390,28 +390,28 @@ func (d *PackageInstallDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PackageInstallDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallDieFields, 1)
 	return v
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
 func (d *PackageInstallDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &packageInstallFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &packageInstallDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *PackageInstallDieMut) Spec() *PackageInstallSpecDieMut {
-	return diefields.ChildMut(d, &packageInstallFields, 3).(*PackageInstallSpecDieMut)
+	return diefields.ChildMut(d, &packageInstallDieFields, 3).(*PackageInstallSpecDieMut)
 }
 
 func (d *PackageInstallDieMut) Status() *PackageInstallStatusDieMut {
-	return diefields.ChildMut(d, &packageInstallFields, 4).(*PackageInstallStatusDieMut)
+	return diefields.ChildMut(d, &packageInstallDieFields, 4).(*PackageInstallStatusDieMut)
 }
 
 // PackageInstallListDie is the PackageInstallList of immutable dies, PackageInstallDie.
 type PackageInstallListDie = dielists.List[*PackageInstallDie]
 
-// NewPackageInstallList returns a list with items.
-func NewPackageInstallList(items ...*PackageInstallDie) *PackageInstallListDie {
+// NewPackageInstallListDie returns a list with items.
+func NewPackageInstallListDie(items ...*PackageInstallDie) *PackageInstallListDie {
 	l := dielists.NewList("packaging.carvel.dev/v1alpha1", "PackageInstallList", items...)
 	return &l
 }
@@ -419,8 +419,8 @@ func NewPackageInstallList(items ...*PackageInstallDie) *PackageInstallListDie {
 // PackageInstallListDieMut is the PackageInstallList of mutable dies, PackageInstallDieMut.
 type PackageInstallListDieMut = dielists.List[*PackageInstallDieMut]
 
-// NewPackageInstallListMut returns a list with items.
-func NewPackageInstallListMut(items ...*PackageInstallDieMut) *PackageInstallListDieMut {
+// NewPackageInstallListDieMut returns a list with items.
+func NewPackageInstallListDieMut(items ...*PackageInstallDieMut) *PackageInstallListDieMut {
 	l := dielists.NewList("packaging.carvel.dev/v1alpha1", "PackageInstallList", items...)
 	return &l
 }
@@ -559,9 +559,9 @@ func (d *PackageInstallSpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PackageInstallSpecDieMut) DieValue(*PackageInstallSpec) {}
 
-var PackageInstallSpecBlank = diebase.BlankOf(new(PackageInstallSpecDie), nil)
+var PackageInstallSpecDieBlank = diebase.BlankOf(new(PackageInstallSpecDie), nil)
 
-var packageInstallSpecFields = diefields.Table{Of: (*PackageInstallSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var packageInstallSpecDieFields = diefields.Table{Of: (*PackageInstallSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "serviceAccountName", Type: (*string)(nil)},
 	{Wire: "cluster", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppClusterDie)(nil), DieMut: (*kappctrlv1alpha1.AppClusterDieMut)(nil)},
 	{Wire: "packageRef", Kind: diefields.Struct, Die: (*PackageRefDie)(nil), DieMut: (*PackageRefDieMut)(nil)},
@@ -576,26 +576,26 @@ var packageInstallSpecFields = diefields.Table{Of: (*PackageInstallSpec)(nil), A
 // Specifies service account that will be used to install underlying package contents
 func (d *PackageInstallSpecDie) ServiceAccountName() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecDieFields, 0)
 	return v
 }
 
 // Specifies that Package should be deployed to destination cluster;
 // by default, cluster is same as where this resource resides (optional)
 func (d *PackageInstallSpecDie) Cluster() *kappctrlv1alpha1.AppClusterDie {
-	return diefields.Child(d, &packageInstallSpecFields, 1).(*kappctrlv1alpha1.AppClusterDie)
+	return diefields.Child(d, &packageInstallSpecDieFields, 1).(*kappctrlv1alpha1.AppClusterDie)
 }
 
 // Specifies the name of the package to install (required)
 func (d *PackageInstallSpecDie) PackageRef() *PackageRefDie {
-	return diefields.Child(d, &packageInstallSpecFields, 2).(*PackageRefDie)
+	return diefields.Child(d, &packageInstallSpecDieFields, 2).(*PackageRefDie)
 }
 
 // Values to be included in package's templating step
 // (currently only included in the first templating step) (optional)
-func (d *PackageInstallSpecDie) Values() *PackageInstallValuesItems {
-	l := new(PackageInstallValuesItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &packageInstallSpecFields, 3)
+func (d *PackageInstallSpecDie) Values() *PackageInstallValuesDieItems {
+	l := new(PackageInstallValuesDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &packageInstallSpecDieFields, 3)
 	return l
 }
 
@@ -603,23 +603,23 @@ func (d *PackageInstallSpecDie) Values() *PackageInstallValuesItems {
 // once it set back to false, pending changes will be applied
 func (d *PackageInstallSpecDie) Paused() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecFields, 4)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecDieFields, 4)
 	return v
 }
 
 // Canceled when set to true will stop all active changes
 func (d *PackageInstallSpecDie) Canceled() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecDieFields, 5)
 	return v
 }
 
 // Controls frequency of App reconciliation in time + unit
 // format. Always >= 30s. If value below 30s is specified,
 // 30s will be used.
-func (d *PackageInstallSpecDie) SyncPeriod() *DurationOptional {
-	v := new(DurationOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecFields, 6)
+func (d *PackageInstallSpecDie) SyncPeriod() *DurationDieOptional {
+	v := new(DurationDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecDieFields, 6)
 	return v
 }
 
@@ -628,7 +628,7 @@ func (d *PackageInstallSpecDie) SyncPeriod() *DurationOptional {
 // associated resources.
 func (d *PackageInstallSpecDie) NoopDelete() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecFields, 7)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecDieFields, 7)
 	return v
 }
 
@@ -636,33 +636,33 @@ func (d *PackageInstallSpecDie) NoopDelete() *die.BoolValue {
 // same as the PackageInstall namespace (optional; v0.48.0+)
 func (d *PackageInstallSpecDie) DefaultNamespace() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecFields, 8)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallSpecDieFields, 8)
 	return v
 }
 
 // Specifies service account that will be used to install underlying package contents
 func (d *PackageInstallSpecDieMut) ServiceAccountName() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallSpecDieFields, 0)
 	return v
 }
 
 // Specifies that Package should be deployed to destination cluster;
 // by default, cluster is same as where this resource resides (optional)
 func (d *PackageInstallSpecDieMut) Cluster() *kappctrlv1alpha1.AppClusterDieMut {
-	return diefields.ChildMut(d, &packageInstallSpecFields, 1).(*kappctrlv1alpha1.AppClusterDieMut)
+	return diefields.ChildMut(d, &packageInstallSpecDieFields, 1).(*kappctrlv1alpha1.AppClusterDieMut)
 }
 
 // Specifies the name of the package to install (required)
 func (d *PackageInstallSpecDieMut) PackageRef() *PackageRefDieMut {
-	return diefields.ChildMut(d, &packageInstallSpecFields, 2).(*PackageRefDieMut)
+	return diefields.ChildMut(d, &packageInstallSpecDieFields, 2).(*PackageRefDieMut)
 }
 
 // Values to be included in package's templating step
 // (currently only included in the first templating step) (optional)
-func (d *PackageInstallSpecDieMut) Values() *PackageInstallValuesItemsMut {
-	l := new(PackageInstallValuesItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &packageInstallSpecFields, 3)
+func (d *PackageInstallSpecDieMut) Values() *PackageInstallValuesDieItemsMut {
+	l := new(PackageInstallValuesDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &packageInstallSpecDieFields, 3)
 	return l
 }
 
@@ -670,23 +670,23 @@ func (d *PackageInstallSpecDieMut) Values() *PackageInstallValuesItemsMut {
 // once it set back to false, pending changes will be applied
 func (d *PackageInstallSpecDieMut) Paused() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallSpecFields, 4)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallSpecDieFields, 4)
 	return v
 }
 
 // Canceled when set to true will stop all active changes
 func (d *PackageInstallSpecDieMut) Canceled() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallSpecFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallSpecDieFields, 5)
 	return v
 }
 
 // Controls frequency of App reconciliation in time + unit
 // format. Always >= 30s. If value below 30s is specified,
 // 30s will be used.
-func (d *PackageInstallSpecDieMut) SyncPeriod() *DurationOptionalMut {
-	v := new(DurationOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &packageInstallSpecFields, 6)
+func (d *PackageInstallSpecDieMut) SyncPeriod() *DurationDieOptionalMut {
+	v := new(DurationDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &packageInstallSpecDieFields, 6)
 	return v
 }
 
@@ -695,7 +695,7 @@ func (d *PackageInstallSpecDieMut) SyncPeriod() *DurationOptionalMut {
 // associated resources.
 func (d *PackageInstallSpecDieMut) NoopDelete() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallSpecFields, 7)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallSpecDieFields, 7)
 	return v
 }
 
@@ -703,7 +703,7 @@ func (d *PackageInstallSpecDieMut) NoopDelete() *die.BoolValueMut {
 // same as the PackageInstall namespace (optional; v0.48.0+)
 func (d *PackageInstallSpecDieMut) DefaultNamespace() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallSpecFields, 8)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallSpecDieFields, 8)
 	return v
 }
 
@@ -841,9 +841,9 @@ func (d *PackageInstallStatusDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PackageInstallStatusDieMut) DieValue(*PackageInstallStatus) {}
 
-var PackageInstallStatusBlank = diebase.BlankOf(new(PackageInstallStatusDie), nil)
+var PackageInstallStatusDieBlank = diebase.BlankOf(new(PackageInstallStatusDie), nil)
 
-var packageInstallStatusFields = diefields.Table{Of: (*PackageInstallStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var packageInstallStatusDieFields = diefields.Table{Of: (*PackageInstallStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
 	{Wire: "conditions", Kind: diefields.Items, Type: (*kappctrlv1alpha1.Condition)(nil), Die: (*kappctrlv1alpha1.ConditionDie)(nil), DieMut: (*kappctrlv1alpha1.ConditionDieMut)(nil)},
 	{Wire: "friendlyDescription", Type: (*string)(nil)},
@@ -858,32 +858,32 @@ var packageInstallStatusFields = diefields.Table{Of: (*PackageInstallStatus)(nil
 // out of data, other status fields do not reflect latest state
 func (d *PackageInstallStatusDie) ObservedGeneration() *die.Int64Value {
 	v := new(die.Int64Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallStatusDieFields, 0)
 	return v
 }
 
-func (d *PackageInstallStatusDie) Conditions() *ConditionItems {
-	l := new(ConditionItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &packageInstallStatusFields, 1)
+func (d *PackageInstallStatusDie) Conditions() *ConditionDieItems {
+	l := new(ConditionDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &packageInstallStatusDieFields, 1)
 	return l
 }
 
 func (d *PackageInstallStatusDie) FriendlyDescription() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallStatusFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallStatusDieFields, 2)
 	return v
 }
 
 func (d *PackageInstallStatusDie) UsefulErrorMessage() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallStatusFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallStatusDieFields, 3)
 	return v
 }
 
 // TODO this is desired resolved version (not actually deployed)
 func (d *PackageInstallStatusDie) Version() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallStatusFields, 4)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallStatusDieFields, 4)
 	return v
 }
 
@@ -891,13 +891,13 @@ func (d *PackageInstallStatusDie) Version() *die.StringValue {
 // It does _not_ indicate it was successfully installed.
 func (d *PackageInstallStatusDie) LastAttemptedVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallStatusFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallStatusDieFields, 5)
 	return v
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
 func (d *PackageInstallStatusDie) GenericStatus() *kappctrlv1alpha1.GenericStatusDie {
-	return diefields.Child(d, &packageInstallStatusFields, 6).(*kappctrlv1alpha1.GenericStatusDie)
+	return diefields.Child(d, &packageInstallStatusDieFields, 6).(*kappctrlv1alpha1.GenericStatusDie)
 }
 
 // Populated based on metadata.generation when controller
@@ -905,32 +905,32 @@ func (d *PackageInstallStatusDie) GenericStatus() *kappctrlv1alpha1.GenericStatu
 // out of data, other status fields do not reflect latest state
 func (d *PackageInstallStatusDieMut) ObservedGeneration() *die.Int64ValueMut {
 	v := new(die.Int64ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallStatusDieFields, 0)
 	return v
 }
 
-func (d *PackageInstallStatusDieMut) Conditions() *ConditionItemsMut {
-	l := new(ConditionItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &packageInstallStatusFields, 1)
+func (d *PackageInstallStatusDieMut) Conditions() *ConditionDieItemsMut {
+	l := new(ConditionDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &packageInstallStatusDieFields, 1)
 	return l
 }
 
 func (d *PackageInstallStatusDieMut) FriendlyDescription() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallStatusFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallStatusDieFields, 2)
 	return v
 }
 
 func (d *PackageInstallStatusDieMut) UsefulErrorMessage() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallStatusFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallStatusDieFields, 3)
 	return v
 }
 
 // TODO this is desired resolved version (not actually deployed)
 func (d *PackageInstallStatusDieMut) Version() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallStatusFields, 4)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallStatusDieFields, 4)
 	return v
 }
 
@@ -938,13 +938,13 @@ func (d *PackageInstallStatusDieMut) Version() *die.StringValueMut {
 // It does _not_ indicate it was successfully installed.
 func (d *PackageInstallStatusDieMut) LastAttemptedVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallStatusFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallStatusDieFields, 5)
 	return v
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
 func (d *PackageInstallStatusDieMut) GenericStatus() *kappctrlv1alpha1.GenericStatusDieMut {
-	return diefields.ChildMut(d, &packageInstallStatusFields, 6).(*kappctrlv1alpha1.GenericStatusDieMut)
+	return diefields.ChildMut(d, &packageInstallStatusDieFields, 6).(*kappctrlv1alpha1.GenericStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1081,18 +1081,18 @@ func (d *PackageInstallValuesDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PackageInstallValuesDieMut) DieValue(*PackageInstallValues) {}
 
-var PackageInstallValuesBlank = diebase.BlankOf(new(PackageInstallValuesDie), nil)
+var PackageInstallValuesDieBlank = diebase.BlankOf(new(PackageInstallValuesDie), nil)
 
-var packageInstallValuesFields = diefields.Table{Of: (*PackageInstallValues)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var packageInstallValuesDieFields = diefields.Table{Of: (*PackageInstallValues)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "secretRef", Kind: diefields.Struct, Die: (*PackageInstallValuesSecretRefDie)(nil), DieMut: (*PackageInstallValuesSecretRefDieMut)(nil)},
 }}
 
 func (d *PackageInstallValuesDie) SecretRef() *PackageInstallValuesSecretRefDie {
-	return diefields.Child(d, &packageInstallValuesFields, 0).(*PackageInstallValuesSecretRefDie)
+	return diefields.Child(d, &packageInstallValuesDieFields, 0).(*PackageInstallValuesSecretRefDie)
 }
 
 func (d *PackageInstallValuesDieMut) SecretRef() *PackageInstallValuesSecretRefDieMut {
-	return diefields.ChildMut(d, &packageInstallValuesFields, 0).(*PackageInstallValuesSecretRefDieMut)
+	return diefields.ChildMut(d, &packageInstallValuesDieFields, 0).(*PackageInstallValuesSecretRefDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1235,34 +1235,34 @@ func (d *PackageInstallValuesSecretRefDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PackageInstallValuesSecretRefDieMut) DieValue(*PackageInstallValuesSecretRef) {}
 
-var PackageInstallValuesSecretRefBlank = diebase.BlankOf(new(PackageInstallValuesSecretRefDie), nil)
+var PackageInstallValuesSecretRefDieBlank = diebase.BlankOf(new(PackageInstallValuesSecretRefDie), nil)
 
-var packageInstallValuesSecretRefFields = diefields.Table{Of: (*PackageInstallValuesSecretRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var packageInstallValuesSecretRefDieFields = diefields.Table{Of: (*PackageInstallValuesSecretRef)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "key", Type: (*string)(nil)},
 }}
 
 func (d *PackageInstallValuesSecretRefDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallValuesSecretRefFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallValuesSecretRefDieFields, 0)
 	return v
 }
 
 func (d *PackageInstallValuesSecretRefDie) Key() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallValuesSecretRefFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageInstallValuesSecretRefDieFields, 1)
 	return v
 }
 
 func (d *PackageInstallValuesSecretRefDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallValuesSecretRefFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallValuesSecretRefDieFields, 0)
 	return v
 }
 
 func (d *PackageInstallValuesSecretRefDieMut) Key() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallValuesSecretRefFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageInstallValuesSecretRefDieFields, 1)
 	return v
 }
 
@@ -1396,31 +1396,31 @@ func (d *PackageRefDieMut) UnmarshalJSON(data []byte) error { return diebase.Unm
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PackageRefDieMut) DieValue(*PackageRef) {}
 
-var PackageRefBlank = diebase.BlankOf(new(PackageRefDie), nil)
+var PackageRefDieBlank = diebase.BlankOf(new(PackageRefDie), nil)
 
-var packageRefFields = diefields.Table{Of: (*PackageRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var packageRefDieFields = diefields.Table{Of: (*PackageRef)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "refName", Type: (*string)(nil)},
 	{Wire: "versionSelection", Kind: diefields.Struct, Die: (*vendirv1alpha1.VersionSelectionSemverDie)(nil), DieMut: (*vendirv1alpha1.VersionSelectionSemverDieMut)(nil)},
 }}
 
 func (d *PackageRefDie) RefName() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRefFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRefDieFields, 0)
 	return v
 }
 
 func (d *PackageRefDie) VersionSelection() *vendirv1alpha1.VersionSelectionSemverDie {
-	return diefields.Child(d, &packageRefFields, 1).(*vendirv1alpha1.VersionSelectionSemverDie)
+	return diefields.Child(d, &packageRefDieFields, 1).(*vendirv1alpha1.VersionSelectionSemverDie)
 }
 
 func (d *PackageRefDieMut) RefName() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRefFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRefDieFields, 0)
 	return v
 }
 
 func (d *PackageRefDieMut) VersionSelection() *vendirv1alpha1.VersionSelectionSemverDieMut {
-	return diefields.ChildMut(d, &packageRefFields, 1).(*vendirv1alpha1.VersionSelectionSemverDieMut)
+	return diefields.ChildMut(d, &packageRefDieFields, 1).(*vendirv1alpha1.VersionSelectionSemverDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1721,9 +1721,9 @@ func (d *PackageRepositoryDieMut) DieRelease() *PackageRepository {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PackageRepositoryDieMut) DieValue(*PackageRepository) {}
 
-var PackageRepositoryBlank = diebase.BlankOf(new(PackageRepositoryDie), PackageRepository{TypeMeta: metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageRepository"}})
+var PackageRepositoryDieBlank = diebase.BlankOf(new(PackageRepositoryDie), PackageRepository{TypeMeta: metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageRepository"}})
 
-var packageRepositoryFields = diefields.Table{Of: (*PackageRepository)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var packageRepositoryDieFields = diefields.Table{Of: (*PackageRepository)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -1738,7 +1738,7 @@ var packageRepositoryFields = diefields.Table{Of: (*PackageRepository)(nil), Ann
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PackageRepositoryDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryDieFields, 0)
 	return v
 }
 
@@ -1748,21 +1748,21 @@ func (d *PackageRepositoryDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PackageRepositoryDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryDieFields, 1)
 	return v
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
 func (d *PackageRepositoryDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &packageRepositoryFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &packageRepositoryDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *PackageRepositoryDie) Spec() *PackageRepositorySpecDie {
-	return diefields.Child(d, &packageRepositoryFields, 3).(*PackageRepositorySpecDie)
+	return diefields.Child(d, &packageRepositoryDieFields, 3).(*PackageRepositorySpecDie)
 }
 
 func (d *PackageRepositoryDie) Status() *PackageRepositoryStatusDie {
-	return diefields.Child(d, &packageRepositoryFields, 4).(*PackageRepositoryStatusDie)
+	return diefields.Child(d, &packageRepositoryDieFields, 4).(*PackageRepositoryStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1772,7 +1772,7 @@ func (d *PackageRepositoryDie) Status() *PackageRepositoryStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PackageRepositoryDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryDieFields, 0)
 	return v
 }
 
@@ -1782,21 +1782,21 @@ func (d *PackageRepositoryDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PackageRepositoryDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryDieFields, 1)
 	return v
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
 func (d *PackageRepositoryDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &packageRepositoryFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &packageRepositoryDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *PackageRepositoryDieMut) Spec() *PackageRepositorySpecDieMut {
-	return diefields.ChildMut(d, &packageRepositoryFields, 3).(*PackageRepositorySpecDieMut)
+	return diefields.ChildMut(d, &packageRepositoryDieFields, 3).(*PackageRepositorySpecDieMut)
 }
 
 func (d *PackageRepositoryDieMut) Status() *PackageRepositoryStatusDieMut {
-	return diefields.ChildMut(d, &packageRepositoryFields, 4).(*PackageRepositoryStatusDieMut)
+	return diefields.ChildMut(d, &packageRepositoryDieFields, 4).(*PackageRepositoryStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1937,9 +1937,9 @@ func (d *PackageRepositoryFetchDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PackageRepositoryFetchDieMut) DieValue(*PackageRepositoryFetch) {}
 
-var PackageRepositoryFetchBlank = diebase.BlankOf(new(PackageRepositoryFetchDie), nil)
+var PackageRepositoryFetchDieBlank = diebase.BlankOf(new(PackageRepositoryFetchDie), nil)
 
-var packageRepositoryFetchFields = diefields.Table{Of: (*PackageRepositoryFetch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var packageRepositoryFetchDieFields = diefields.Table{Of: (*PackageRepositoryFetch)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "image", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppFetchImageDie)(nil), DieMut: (*kappctrlv1alpha1.AppFetchImageDieMut)(nil)},
 	{Wire: "http", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppFetchHTTPDie)(nil), DieMut: (*kappctrlv1alpha1.AppFetchHTTPDieMut)(nil)},
 	{Wire: "git", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppFetchGitDie)(nil), DieMut: (*kappctrlv1alpha1.AppFetchGitDieMut)(nil)},
@@ -1950,60 +1950,60 @@ var packageRepositoryFetchFields = diefields.Table{Of: (*PackageRepositoryFetch)
 // Image url; unqualified, tagged, or
 // digest references supported (required)
 func (d *PackageRepositoryFetchDie) Image() *kappctrlv1alpha1.AppFetchImageDie {
-	return diefields.Child(d, &packageRepositoryFetchFields, 0).(*kappctrlv1alpha1.AppFetchImageDie)
+	return diefields.Child(d, &packageRepositoryFetchDieFields, 0).(*kappctrlv1alpha1.AppFetchImageDie)
 }
 
 // Uses http library to fetch file containing packages
 func (d *PackageRepositoryFetchDie) HTTP() *kappctrlv1alpha1.AppFetchHTTPDie {
-	return diefields.Child(d, &packageRepositoryFetchFields, 1).(*kappctrlv1alpha1.AppFetchHTTPDie)
+	return diefields.Child(d, &packageRepositoryFetchDieFields, 1).(*kappctrlv1alpha1.AppFetchHTTPDie)
 }
 
 // Uses git to clone repository containing package list
 func (d *PackageRepositoryFetchDie) Git() *kappctrlv1alpha1.AppFetchGitDie {
-	return diefields.Child(d, &packageRepositoryFetchFields, 2).(*kappctrlv1alpha1.AppFetchGitDie)
+	return diefields.Child(d, &packageRepositoryFetchDieFields, 2).(*kappctrlv1alpha1.AppFetchGitDie)
 }
 
 // Pulls imgpkg bundle from Docker/OCI registry
 func (d *PackageRepositoryFetchDie) ImgpkgBundle() *kappctrlv1alpha1.AppFetchImgpkgBundleDie {
-	return diefields.Child(d, &packageRepositoryFetchFields, 3).(*kappctrlv1alpha1.AppFetchImgpkgBundleDie)
+	return diefields.Child(d, &packageRepositoryFetchDieFields, 3).(*kappctrlv1alpha1.AppFetchImgpkgBundleDie)
 }
 
 // Pull content from within this resource; or other resources in the cluster
 func (d *PackageRepositoryFetchDie) Inline() *kappctrlv1alpha1.AppFetchInlineDie {
-	return diefields.Child(d, &packageRepositoryFetchFields, 4).(*kappctrlv1alpha1.AppFetchInlineDie)
+	return diefields.Child(d, &packageRepositoryFetchDieFields, 4).(*kappctrlv1alpha1.AppFetchInlineDie)
 }
 
 // Image url; unqualified, tagged, or
 // digest references supported (required)
 func (d *PackageRepositoryFetchDieMut) Image() *kappctrlv1alpha1.AppFetchImageDieMut {
-	return diefields.ChildMut(d, &packageRepositoryFetchFields, 0).(*kappctrlv1alpha1.AppFetchImageDieMut)
+	return diefields.ChildMut(d, &packageRepositoryFetchDieFields, 0).(*kappctrlv1alpha1.AppFetchImageDieMut)
 }
 
 // Uses http library to fetch file containing packages
 func (d *PackageRepositoryFetchDieMut) HTTP() *kappctrlv1alpha1.AppFetchHTTPDieMut {
-	return diefields.ChildMut(d, &packageRepositoryFetchFields, 1).(*kappctrlv1alpha1.AppFetchHTTPDieMut)
+	return diefields.ChildMut(d, &packageRepositoryFetchDieFields, 1).(*kappctrlv1alpha1.AppFetchHTTPDieMut)
 }
 
 // Uses git to clone repository containing package list
 func (d *PackageRepositoryFetchDieMut) Git() *kappctrlv1alpha1.AppFetchGitDieMut {
-	return diefields.ChildMut(d, &packageRepositoryFetchFields, 2).(*kappctrlv1alpha1.AppFetchGitDieMut)
+	return diefields.ChildMut(d, &packageRepositoryFetchDieFields, 2).(*kappctrlv1alpha1.AppFetchGitDieMut)
 }
 
 // Pulls imgpkg bundle from Docker/OCI registry
 func (d *PackageRepositoryFetchDieMut) ImgpkgBundle() *kappctrlv1alpha1.AppFetchImgpkgBundleDieMut {
-	return diefields.ChildMut(d, &packageRepositoryFetchFields, 3).(*kappctrlv1alpha1.AppFetchImgpkgBundleDieMut)
+	return diefields.ChildMut(d, &packageRepositoryFetchDieFields, 3).(*kappctrlv1alpha1.AppFetchImgpkgBundleDieMut)
 }
 
 // Pull content from within this resource; or other resources in the cluster
 func (d *PackageRepositoryFetchDieMut) Inline() *kappctrlv1alpha1.AppFetchInlineDieMut {
-	return diefields.ChildMut(d, &packageRepositoryFetchFields, 4).(*kappctrlv1alpha1.AppFetchInlineDieMut)
+	return diefields.ChildMut(d, &packageRepositoryFetchDieFields, 4).(*kappctrlv1alpha1.AppFetchInlineDieMut)
 }
 
 // PackageRepositoryListDie is the PackageRepositoryList of immutable dies, PackageRepositoryDie.
 type PackageRepositoryListDie = dielists.List[*PackageRepositoryDie]
 
-// NewPackageRepositoryList returns a list with items.
-func NewPackageRepositoryList(items ...*PackageRepositoryDie) *PackageRepositoryListDie {
+// NewPackageRepositoryListDie returns a list with items.
+func NewPackageRepositoryListDie(items ...*PackageRepositoryDie) *PackageRepositoryListDie {
 	l := dielists.NewList("packaging.carvel.dev/v1alpha1", "PackageRepositoryList", items...)
 	return &l
 }
@@ -2011,8 +2011,8 @@ func NewPackageRepositoryList(items ...*PackageRepositoryDie) *PackageRepository
 // PackageRepositoryListDieMut is the PackageRepositoryList of mutable dies, PackageRepositoryDieMut.
 type PackageRepositoryListDieMut = dielists.List[*PackageRepositoryDieMut]
 
-// NewPackageRepositoryListMut returns a list with items.
-func NewPackageRepositoryListMut(items ...*PackageRepositoryDieMut) *PackageRepositoryListDieMut {
+// NewPackageRepositoryListDieMut returns a list with items.
+func NewPackageRepositoryListDieMut(items ...*PackageRepositoryDieMut) *PackageRepositoryListDieMut {
 	l := dielists.NewList("packaging.carvel.dev/v1alpha1", "PackageRepositoryList", items...)
 	return &l
 }
@@ -2155,9 +2155,9 @@ func (d *PackageRepositorySpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PackageRepositorySpecDieMut) DieValue(*PackageRepositorySpec) {}
 
-var PackageRepositorySpecBlank = diebase.BlankOf(new(PackageRepositorySpecDie), nil)
+var PackageRepositorySpecDieBlank = diebase.BlankOf(new(PackageRepositorySpecDie), nil)
 
-var packageRepositorySpecFields = diefields.Table{Of: (*PackageRepositorySpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var packageRepositorySpecDieFields = diefields.Table{Of: (*PackageRepositorySpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "paused", Type: (*bool)(nil)},
 	{Wire: "syncPeriod", Type: (**diemetav1.Duration)(nil)},
 	{Wire: "fetch", Kind: diefields.Struct, Die: (*PackageRepositoryFetchDie)(nil), DieMut: (*PackageRepositoryFetchDieMut)(nil)},
@@ -2167,38 +2167,38 @@ var packageRepositorySpecFields = diefields.Table{Of: (*PackageRepositorySpec)(n
 // once it set back to false, pending changes will be applied
 func (d *PackageRepositorySpecDie) Paused() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositorySpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositorySpecDieFields, 0)
 	return v
 }
 
 // Controls frequency of PackageRepository reconciliation
-func (d *PackageRepositorySpecDie) SyncPeriod() *DurationOptional {
-	v := new(DurationOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositorySpecFields, 1)
+func (d *PackageRepositorySpecDie) SyncPeriod() *DurationDieOptional {
+	v := new(DurationDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositorySpecDieFields, 1)
 	return v
 }
 
 func (d *PackageRepositorySpecDie) Fetch() *PackageRepositoryFetchDie {
-	return diefields.Child(d, &packageRepositorySpecFields, 2).(*PackageRepositoryFetchDie)
+	return diefields.Child(d, &packageRepositorySpecDieFields, 2).(*PackageRepositoryFetchDie)
 }
 
 // Paused when set to true will ignore all pending changes,
 // once it set back to false, pending changes will be applied
 func (d *PackageRepositorySpecDieMut) Paused() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositorySpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositorySpecDieFields, 0)
 	return v
 }
 
 // Controls frequency of PackageRepository reconciliation
-func (d *PackageRepositorySpecDieMut) SyncPeriod() *DurationOptionalMut {
-	v := new(DurationOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &packageRepositorySpecFields, 1)
+func (d *PackageRepositorySpecDieMut) SyncPeriod() *DurationDieOptionalMut {
+	v := new(DurationDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &packageRepositorySpecDieFields, 1)
 	return v
 }
 
 func (d *PackageRepositorySpecDieMut) Fetch() *PackageRepositoryFetchDieMut {
-	return diefields.ChildMut(d, &packageRepositorySpecFields, 2).(*PackageRepositoryFetchDieMut)
+	return diefields.ChildMut(d, &packageRepositorySpecDieFields, 2).(*PackageRepositoryFetchDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2339,9 +2339,9 @@ func (d *PackageRepositoryStatusDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PackageRepositoryStatusDieMut) DieValue(*PackageRepositoryStatus) {}
 
-var PackageRepositoryStatusBlank = diebase.BlankOf(new(PackageRepositoryStatusDie), nil)
+var PackageRepositoryStatusDieBlank = diebase.BlankOf(new(PackageRepositoryStatusDie), nil)
 
-var packageRepositoryStatusFields = diefields.Table{Of: (*PackageRepositoryStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var packageRepositoryStatusDieFields = diefields.Table{Of: (*PackageRepositoryStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "fetch", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppStatusFetchDie)(nil), DieMut: (*kappctrlv1alpha1.AppStatusFetchDieMut)(nil)},
 	{Wire: "template", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppStatusTemplateDie)(nil), DieMut: (*kappctrlv1alpha1.AppStatusTemplateDieMut)(nil)},
 	{Wire: "deploy", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppStatusDeployDie)(nil), DieMut: (*kappctrlv1alpha1.AppStatusDeployDieMut)(nil)},
@@ -2355,26 +2355,26 @@ var packageRepositoryStatusFields = diefields.Table{Of: (*PackageRepositoryStatu
 }}
 
 func (d *PackageRepositoryStatusDie) Fetch() *kappctrlv1alpha1.AppStatusFetchDie {
-	return diefields.Child(d, &packageRepositoryStatusFields, 0).(*kappctrlv1alpha1.AppStatusFetchDie)
+	return diefields.Child(d, &packageRepositoryStatusDieFields, 0).(*kappctrlv1alpha1.AppStatusFetchDie)
 }
 
 func (d *PackageRepositoryStatusDie) Template() *kappctrlv1alpha1.AppStatusTemplateDie {
-	return diefields.Child(d, &packageRepositoryStatusFields, 1).(*kappctrlv1alpha1.AppStatusTemplateDie)
+	return diefields.Child(d, &packageRepositoryStatusDieFields, 1).(*kappctrlv1alpha1.AppStatusTemplateDie)
 }
 
 func (d *PackageRepositoryStatusDie) Deploy() *kappctrlv1alpha1.AppStatusDeployDie {
-	return diefields.Child(d, &packageRepositoryStatusFields, 2).(*kappctrlv1alpha1.AppStatusDeployDie)
+	return diefields.Child(d, &packageRepositoryStatusDieFields, 2).(*kappctrlv1alpha1.AppStatusDeployDie)
 }
 
-func (d *PackageRepositoryStatusDie) ConsecutiveReconcileSuccesses() *IntValue {
-	v := new(IntValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryStatusFields, 3)
+func (d *PackageRepositoryStatusDie) ConsecutiveReconcileSuccesses() *IntDieValue {
+	v := new(IntDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryStatusDieFields, 3)
 	return v
 }
 
-func (d *PackageRepositoryStatusDie) ConsecutiveReconcileFailures() *IntValue {
-	v := new(IntValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryStatusFields, 4)
+func (d *PackageRepositoryStatusDie) ConsecutiveReconcileFailures() *IntDieValue {
+	v := new(IntDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryStatusDieFields, 4)
 	return v
 }
 
@@ -2383,54 +2383,54 @@ func (d *PackageRepositoryStatusDie) ConsecutiveReconcileFailures() *IntValue {
 // out of data, other status fields do not reflect latest state
 func (d *PackageRepositoryStatusDie) ObservedGeneration() *die.Int64Value {
 	v := new(die.Int64Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryStatusFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryStatusDieFields, 5)
 	return v
 }
 
-func (d *PackageRepositoryStatusDie) Conditions() *ConditionItems {
-	l := new(ConditionItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &packageRepositoryStatusFields, 6)
+func (d *PackageRepositoryStatusDie) Conditions() *ConditionDieItems {
+	l := new(ConditionDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &packageRepositoryStatusDieFields, 6)
 	return l
 }
 
 func (d *PackageRepositoryStatusDie) FriendlyDescription() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryStatusFields, 7)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryStatusDieFields, 7)
 	return v
 }
 
 func (d *PackageRepositoryStatusDie) UsefulErrorMessage() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryStatusFields, 8)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &packageRepositoryStatusDieFields, 8)
 	return v
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
 func (d *PackageRepositoryStatusDie) GenericStatus() *kappctrlv1alpha1.GenericStatusDie {
-	return diefields.Child(d, &packageRepositoryStatusFields, 9).(*kappctrlv1alpha1.GenericStatusDie)
+	return diefields.Child(d, &packageRepositoryStatusDieFields, 9).(*kappctrlv1alpha1.GenericStatusDie)
 }
 
 func (d *PackageRepositoryStatusDieMut) Fetch() *kappctrlv1alpha1.AppStatusFetchDieMut {
-	return diefields.ChildMut(d, &packageRepositoryStatusFields, 0).(*kappctrlv1alpha1.AppStatusFetchDieMut)
+	return diefields.ChildMut(d, &packageRepositoryStatusDieFields, 0).(*kappctrlv1alpha1.AppStatusFetchDieMut)
 }
 
 func (d *PackageRepositoryStatusDieMut) Template() *kappctrlv1alpha1.AppStatusTemplateDieMut {
-	return diefields.ChildMut(d, &packageRepositoryStatusFields, 1).(*kappctrlv1alpha1.AppStatusTemplateDieMut)
+	return diefields.ChildMut(d, &packageRepositoryStatusDieFields, 1).(*kappctrlv1alpha1.AppStatusTemplateDieMut)
 }
 
 func (d *PackageRepositoryStatusDieMut) Deploy() *kappctrlv1alpha1.AppStatusDeployDieMut {
-	return diefields.ChildMut(d, &packageRepositoryStatusFields, 2).(*kappctrlv1alpha1.AppStatusDeployDieMut)
+	return diefields.ChildMut(d, &packageRepositoryStatusDieFields, 2).(*kappctrlv1alpha1.AppStatusDeployDieMut)
 }
 
-func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileSuccesses() *IntValueMut {
-	v := new(IntValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryStatusFields, 3)
+func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileSuccesses() *IntDieValueMut {
+	v := new(IntDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryStatusDieFields, 3)
 	return v
 }
 
-func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileFailures() *IntValueMut {
-	v := new(IntValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryStatusFields, 4)
+func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileFailures() *IntDieValueMut {
+	v := new(IntDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryStatusDieFields, 4)
 	return v
 }
 
@@ -2439,31 +2439,31 @@ func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileFailures() *IntValue
 // out of data, other status fields do not reflect latest state
 func (d *PackageRepositoryStatusDieMut) ObservedGeneration() *die.Int64ValueMut {
 	v := new(die.Int64ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryStatusFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryStatusDieFields, 5)
 	return v
 }
 
-func (d *PackageRepositoryStatusDieMut) Conditions() *ConditionItemsMut {
-	l := new(ConditionItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &packageRepositoryStatusFields, 6)
+func (d *PackageRepositoryStatusDieMut) Conditions() *ConditionDieItemsMut {
+	l := new(ConditionDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &packageRepositoryStatusDieFields, 6)
 	return l
 }
 
 func (d *PackageRepositoryStatusDieMut) FriendlyDescription() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryStatusFields, 7)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryStatusDieFields, 7)
 	return v
 }
 
 func (d *PackageRepositoryStatusDieMut) UsefulErrorMessage() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryStatusFields, 8)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &packageRepositoryStatusDieFields, 8)
 	return v
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
 func (d *PackageRepositoryStatusDieMut) GenericStatus() *kappctrlv1alpha1.GenericStatusDieMut {
-	return diefields.ChildMut(d, &packageRepositoryStatusFields, 9).(*kappctrlv1alpha1.GenericStatusDieMut)
+	return diefields.ChildMut(d, &packageRepositoryStatusDieFields, 9).(*kappctrlv1alpha1.GenericStatusDieMut)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2515,30 +2515,30 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ConditionItems is the handle of a list of kappctrlv1alpha1.Condition elements of an immutable die: see
+// ConditionDieItems is the handle of a list of kappctrlv1alpha1.Condition elements of an immutable die: see
 // [die.List].
-type ConditionItems diefields.ListBase
+type ConditionDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ConditionItems) DieValue(*[]kappctrlv1alpha1.Condition) {}
+func (*ConditionDieItems) DieValue(*[]kappctrlv1alpha1.Condition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ConditionItems) Get() []kappctrlv1alpha1.Condition {
+func (l *ConditionDieItems) Get() []kappctrlv1alpha1.Condition {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]kappctrlv1alpha1.Condition)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ConditionItems) Lookup() ([]kappctrlv1alpha1.Condition, bool) { return l.Get(), l.Has() }
+func (l *ConditionDieItems) Lookup() ([]kappctrlv1alpha1.Condition, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ConditionItems) At(i int) *kappctrlv1alpha1.ConditionDie {
+func (l *ConditionDieItems) At(i int) *kappctrlv1alpha1.ConditionDie {
 	d := new(kappctrlv1alpha1.ConditionDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ConditionItems) All() iter.Seq2[int, *kappctrlv1alpha1.ConditionDie] {
+func (l *ConditionDieItems) All() iter.Seq2[int, *kappctrlv1alpha1.ConditionDie] {
 	return func(yield func(int, *kappctrlv1alpha1.ConditionDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -2549,63 +2549,63 @@ func (l *ConditionItems) All() iter.Seq2[int, *kappctrlv1alpha1.ConditionDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ConditionItems) Map[R any](fn func(i int, c *kappctrlv1alpha1.ConditionDie) R) []R {
+func (l *ConditionDieItems) Map[R any](fn func(i int, c *kappctrlv1alpha1.ConditionDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ConditionItems) Reduce[A any](initial A, fn func(acc A, i int, c *kappctrlv1alpha1.ConditionDie) A) A {
+func (l *ConditionDieItems) Reduce[A any](initial A, fn func(acc A, i int, c *kappctrlv1alpha1.ConditionDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ConditionItems) Filter[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDie, T]) iter.Seq2[int, *kappctrlv1alpha1.ConditionDie] {
+func (l *ConditionDieItems) Filter[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDie, T]) iter.Seq2[int, *kappctrlv1alpha1.ConditionDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ConditionItems) Find[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDie, T]) (int, *kappctrlv1alpha1.ConditionDie, bool) {
+func (l *ConditionDieItems) Find[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDie, T]) (int, *kappctrlv1alpha1.ConditionDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ConditionItems) Any[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDie, T]) bool {
+func (l *ConditionDieItems) Any[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ConditionItems) Every[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDie, T]) bool {
+func (l *ConditionDieItems) Every[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ConditionItemsMut is the handle of a list of kappctrlv1alpha1.Condition elements of a mutable die: see
+// ConditionDieItemsMut is the handle of a list of kappctrlv1alpha1.Condition elements of a mutable die: see
 // [die.ListMut].
-type ConditionItemsMut diefields.ListMutBase
+type ConditionDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ConditionItemsMut) DieValue(*[]kappctrlv1alpha1.Condition) {}
+func (*ConditionDieItemsMut) DieValue(*[]kappctrlv1alpha1.Condition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ConditionItemsMut) Get() []kappctrlv1alpha1.Condition {
+func (l *ConditionDieItemsMut) Get() []kappctrlv1alpha1.Condition {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]kappctrlv1alpha1.Condition)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ConditionItemsMut) Lookup() ([]kappctrlv1alpha1.Condition, bool) { return l.Get(), l.Has() }
+func (l *ConditionDieItemsMut) Lookup() ([]kappctrlv1alpha1.Condition, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ConditionItemsMut) At(i int) *kappctrlv1alpha1.ConditionDieMut {
+func (l *ConditionDieItemsMut) At(i int) *kappctrlv1alpha1.ConditionDieMut {
 	d := new(kappctrlv1alpha1.ConditionDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ConditionItemsMut) All() iter.Seq2[int, *kappctrlv1alpha1.ConditionDieMut] {
+func (l *ConditionDieItemsMut) All() iter.Seq2[int, *kappctrlv1alpha1.ConditionDieMut] {
 	return func(yield func(int, *kappctrlv1alpha1.ConditionDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -2616,100 +2616,102 @@ func (l *ConditionItemsMut) All() iter.Seq2[int, *kappctrlv1alpha1.ConditionDieM
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ConditionItemsMut) Map[R any](fn func(i int, c *kappctrlv1alpha1.ConditionDieMut) R) []R {
+func (l *ConditionDieItemsMut) Map[R any](fn func(i int, c *kappctrlv1alpha1.ConditionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ConditionItemsMut) Reduce[A any](initial A, fn func(acc A, i int, c *kappctrlv1alpha1.ConditionDieMut) A) A {
+func (l *ConditionDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, c *kappctrlv1alpha1.ConditionDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ConditionItemsMut) Filter[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDieMut, T]) iter.Seq2[int, *kappctrlv1alpha1.ConditionDieMut] {
+func (l *ConditionDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDieMut, T]) iter.Seq2[int, *kappctrlv1alpha1.ConditionDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ConditionItemsMut) Find[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDieMut, T]) (int, *kappctrlv1alpha1.ConditionDieMut, bool) {
+func (l *ConditionDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDieMut, T]) (int, *kappctrlv1alpha1.ConditionDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ConditionItemsMut) Any[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDieMut, T]) bool {
+func (l *ConditionDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ConditionItemsMut) Every[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDieMut, T]) bool {
+func (l *ConditionDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*kappctrlv1alpha1.ConditionDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *ConditionItemsMut) DieReadOnly() *ConditionItems {
-	return (*ConditionItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *ConditionDieItemsMut) DieReadOnly() *ConditionDieItems {
+	return (*ConditionDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ConditionItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConditionItemsMut, *ConditionItems, T]) {
+func (l *ConditionDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConditionDieItemsMut, *ConditionDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ConditionItemsMut) Set(items ...die.LocatedAs[kappctrlv1alpha1.Condition]) {
+func (l *ConditionDieItemsMut) Set(items ...die.LocatedAs[kappctrlv1alpha1.Condition]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *ConditionItemsMut) SetValue(items ...kappctrlv1alpha1.Condition) {
+func (l *ConditionDieItemsMut) SetValue(items ...kappctrlv1alpha1.Condition) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ConditionItemsMut) Append(items ...die.LocatedAs[kappctrlv1alpha1.Condition]) {
+func (l *ConditionDieItemsMut) Append(items ...die.LocatedAs[kappctrlv1alpha1.Condition]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *ConditionItemsMut) AppendValue(items ...kappctrlv1alpha1.Condition) {
+func (l *ConditionDieItemsMut) AppendValue(items ...kappctrlv1alpha1.Condition) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ConditionItemsMut) Replace(src die.LocatedAs[[]kappctrlv1alpha1.Condition]) {
+func (l *ConditionDieItemsMut) Replace(src die.LocatedAs[[]kappctrlv1alpha1.Condition]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PackageInstallValuesItems is the handle of a list of PackageInstallValues elements of an immutable die: see
+// PackageInstallValuesDieItems is the handle of a list of PackageInstallValues elements of an immutable die: see
 // [die.List].
-type PackageInstallValuesItems diefields.ListBase
+type PackageInstallValuesDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*PackageInstallValuesItems) DieValue(*[]PackageInstallValues) {}
+func (*PackageInstallValuesDieItems) DieValue(*[]PackageInstallValues) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *PackageInstallValuesItems) Get() []PackageInstallValues {
+func (l *PackageInstallValuesDieItems) Get() []PackageInstallValues {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]PackageInstallValues)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *PackageInstallValuesItems) Lookup() ([]PackageInstallValues, bool) { return l.Get(), l.Has() }
+func (l *PackageInstallValuesDieItems) Lookup() ([]PackageInstallValues, bool) {
+	return l.Get(), l.Has()
+}
 
 // At returns the handle of the element at index i.
-func (l *PackageInstallValuesItems) At(i int) *PackageInstallValuesDie {
+func (l *PackageInstallValuesDieItems) At(i int) *PackageInstallValuesDie {
 	d := new(PackageInstallValuesDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *PackageInstallValuesItems) All() iter.Seq2[int, *PackageInstallValuesDie] {
+func (l *PackageInstallValuesDieItems) All() iter.Seq2[int, *PackageInstallValuesDie] {
 	return func(yield func(int, *PackageInstallValuesDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -2720,65 +2722,65 @@ func (l *PackageInstallValuesItems) All() iter.Seq2[int, *PackageInstallValuesDi
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *PackageInstallValuesItems) Map[R any](fn func(i int, p *PackageInstallValuesDie) R) []R {
+func (l *PackageInstallValuesDieItems) Map[R any](fn func(i int, p *PackageInstallValuesDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PackageInstallValuesItems) Reduce[A any](initial A, fn func(acc A, i int, p *PackageInstallValuesDie) A) A {
+func (l *PackageInstallValuesDieItems) Reduce[A any](initial A, fn func(acc A, i int, p *PackageInstallValuesDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PackageInstallValuesItems) Filter[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDie, T]) iter.Seq2[int, *PackageInstallValuesDie] {
+func (l *PackageInstallValuesDieItems) Filter[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDie, T]) iter.Seq2[int, *PackageInstallValuesDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *PackageInstallValuesItems) Find[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDie, T]) (int, *PackageInstallValuesDie, bool) {
+func (l *PackageInstallValuesDieItems) Find[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDie, T]) (int, *PackageInstallValuesDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PackageInstallValuesItems) Any[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDie, T]) bool {
+func (l *PackageInstallValuesDieItems) Any[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PackageInstallValuesItems) Every[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDie, T]) bool {
+func (l *PackageInstallValuesDieItems) Every[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PackageInstallValuesItemsMut is the handle of a list of PackageInstallValues elements of a mutable die: see
+// PackageInstallValuesDieItemsMut is the handle of a list of PackageInstallValues elements of a mutable die: see
 // [die.ListMut].
-type PackageInstallValuesItemsMut diefields.ListMutBase
+type PackageInstallValuesDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*PackageInstallValuesItemsMut) DieValue(*[]PackageInstallValues) {}
+func (*PackageInstallValuesDieItemsMut) DieValue(*[]PackageInstallValues) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *PackageInstallValuesItemsMut) Get() []PackageInstallValues {
+func (l *PackageInstallValuesDieItemsMut) Get() []PackageInstallValues {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]PackageInstallValues)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *PackageInstallValuesItemsMut) Lookup() ([]PackageInstallValues, bool) {
+func (l *PackageInstallValuesDieItemsMut) Lookup() ([]PackageInstallValues, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *PackageInstallValuesItemsMut) At(i int) *PackageInstallValuesDieMut {
+func (l *PackageInstallValuesDieItemsMut) At(i int) *PackageInstallValuesDieMut {
 	d := new(PackageInstallValuesDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *PackageInstallValuesItemsMut) All() iter.Seq2[int, *PackageInstallValuesDieMut] {
+func (l *PackageInstallValuesDieItemsMut) All() iter.Seq2[int, *PackageInstallValuesDieMut] {
 	return func(yield func(int, *PackageInstallValuesDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -2789,85 +2791,85 @@ func (l *PackageInstallValuesItemsMut) All() iter.Seq2[int, *PackageInstallValue
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *PackageInstallValuesItemsMut) Map[R any](fn func(i int, p *PackageInstallValuesDieMut) R) []R {
+func (l *PackageInstallValuesDieItemsMut) Map[R any](fn func(i int, p *PackageInstallValuesDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PackageInstallValuesItemsMut) Reduce[A any](initial A, fn func(acc A, i int, p *PackageInstallValuesDieMut) A) A {
+func (l *PackageInstallValuesDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, p *PackageInstallValuesDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PackageInstallValuesItemsMut) Filter[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDieMut, T]) iter.Seq2[int, *PackageInstallValuesDieMut] {
+func (l *PackageInstallValuesDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDieMut, T]) iter.Seq2[int, *PackageInstallValuesDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *PackageInstallValuesItemsMut) Find[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDieMut, T]) (int, *PackageInstallValuesDieMut, bool) {
+func (l *PackageInstallValuesDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDieMut, T]) (int, *PackageInstallValuesDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PackageInstallValuesItemsMut) Any[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDieMut, T]) bool {
+func (l *PackageInstallValuesDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PackageInstallValuesItemsMut) Every[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDieMut, T]) bool {
+func (l *PackageInstallValuesDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*PackageInstallValuesDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *PackageInstallValuesItemsMut) DieReadOnly() *PackageInstallValuesItems {
-	return (*PackageInstallValuesItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *PackageInstallValuesDieItemsMut) DieReadOnly() *PackageInstallValuesDieItems {
+	return (*PackageInstallValuesDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *PackageInstallValuesItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*PackageInstallValuesItemsMut, *PackageInstallValuesItems, T]) {
+func (l *PackageInstallValuesDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*PackageInstallValuesDieItemsMut, *PackageInstallValuesDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *PackageInstallValuesItemsMut) Set(items ...die.LocatedAs[PackageInstallValues]) {
+func (l *PackageInstallValuesDieItemsMut) Set(items ...die.LocatedAs[PackageInstallValues]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *PackageInstallValuesItemsMut) SetValue(items ...PackageInstallValues) {
+func (l *PackageInstallValuesDieItemsMut) SetValue(items ...PackageInstallValues) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *PackageInstallValuesItemsMut) Append(items ...die.LocatedAs[PackageInstallValues]) {
+func (l *PackageInstallValuesDieItemsMut) Append(items ...die.LocatedAs[PackageInstallValues]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *PackageInstallValuesItemsMut) AppendValue(items ...PackageInstallValues) {
+func (l *PackageInstallValuesDieItemsMut) AppendValue(items ...PackageInstallValues) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *PackageInstallValuesItemsMut) Replace(src die.LocatedAs[[]PackageInstallValues]) {
+func (l *PackageInstallValuesDieItemsMut) Replace(src die.LocatedAs[[]PackageInstallValues]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// DurationOptional is the handle of a pointer leaf of type diemetav1.Duration of an immutable die: see
+// DurationDieOptional is the handle of a pointer leaf of type diemetav1.Duration of an immutable die: see
 // [die.Optional].
-type DurationOptional diefields.ValueBase
+type DurationDieOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*DurationOptional) DieValue(**diemetav1.Duration) {}
+func (*DurationDieOptional) DieValue(**diemetav1.Duration) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *DurationOptional) Get() (x diemetav1.Duration) {
+func (v *DurationDieOptional) Get() (x diemetav1.Duration) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -2875,25 +2877,25 @@ func (v *DurationOptional) Get() (x diemetav1.Duration) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *DurationOptional) Ptr() *diemetav1.Duration {
+func (v *DurationDieOptional) Ptr() *diemetav1.Duration {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(*diemetav1.Duration)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *DurationOptional) Lookup() (diemetav1.Duration, bool) { return v.Get(), v.Has() }
+func (v *DurationDieOptional) Lookup() (diemetav1.Duration, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// DurationOptionalMut is the handle of a pointer leaf of type diemetav1.Duration of a mutable die: see
+// DurationDieOptionalMut is the handle of a pointer leaf of type diemetav1.Duration of a mutable die: see
 // [die.OptionalMut].
-type DurationOptionalMut diefields.OptionalMutBase
+type DurationDieOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*DurationOptionalMut) DieValue(**diemetav1.Duration) {}
+func (*DurationDieOptionalMut) DieValue(**diemetav1.Duration) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *DurationOptionalMut) Get() (x diemetav1.Duration) {
+func (v *DurationDieOptionalMut) Get() (x diemetav1.Duration) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -2901,88 +2903,88 @@ func (v *DurationOptionalMut) Get() (x diemetav1.Duration) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *DurationOptionalMut) Ptr() *diemetav1.Duration {
+func (v *DurationDieOptionalMut) Ptr() *diemetav1.Duration {
 	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*diemetav1.Duration)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *DurationOptionalMut) Lookup() (diemetav1.Duration, bool) { return v.Get(), v.Has() }
+func (v *DurationDieOptionalMut) Lookup() (diemetav1.Duration, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *DurationOptionalMut) DieReadOnly() *DurationOptional {
-	return (*DurationOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
+func (v *DurationDieOptionalMut) DieReadOnly() *DurationDieOptional {
+	return (*DurationDieOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *DurationOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*DurationOptionalMut, *DurationOptional, T]) {
+func (v *DurationDieOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*DurationDieOptionalMut, *DurationDieOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *DurationOptionalMut) Set(x diemetav1.Duration) {
+func (v *DurationDieOptionalMut) Set(x diemetav1.Duration) {
 	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *DurationOptionalMut) Replace(src die.LocatedAs[*diemetav1.Duration]) {
+func (v *DurationDieOptionalMut) Replace(src die.LocatedAs[*diemetav1.Duration]) {
 	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IntValue is the handle of a leaf of type int of an immutable die: see
+// IntDieValue is the handle of a leaf of type int of an immutable die: see
 // [die.Value].
-type IntValue diefields.ValueBase
+type IntDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*IntValue) DieValue(*int) {}
+func (*IntDieValue) DieValue(*int) {}
 
 // Get returns a copy of the current value.
-func (v *IntValue) Get() int { return diefields.ReadValue((*diefields.ValueBase)(v)).(int) }
+func (v *IntDieValue) Get() int { return diefields.ReadValue((*diefields.ValueBase)(v)).(int) }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *IntValue) Lookup() (int, bool) { return v.Get(), v.Has() }
+func (v *IntDieValue) Lookup() (int, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IntValueMut is the handle of a leaf of type int of a mutable die: see
+// IntDieValueMut is the handle of a leaf of type int of a mutable die: see
 // [die.ValueMut].
-type IntValueMut diefields.ValueMutBase
+type IntDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*IntValueMut) DieValue(*int) {}
+func (*IntDieValueMut) DieValue(*int) {}
 
 // Get returns a copy of the current value.
-func (v *IntValueMut) Get() int {
+func (v *IntDieValueMut) Get() int {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(int)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *IntValueMut) Lookup() (int, bool) { return v.Get(), v.Has() }
+func (v *IntDieValueMut) Lookup() (int, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *IntValueMut) DieReadOnly() *IntValue {
-	return (*IntValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *IntDieValueMut) DieReadOnly() *IntDieValue {
+	return (*IntDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *IntValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*IntValueMut, *IntValue, T]) {
+func (v *IntDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*IntDieValueMut, *IntDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *IntValueMut) Set(x int) { diefields.SetValue((*diefields.ValueMutBase)(v), &x) }
+func (v *IntDieValueMut) Set(x int) { diefields.SetValue((*diefields.ValueMutBase)(v), &x) }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *IntValueMut) Replace(src die.LocatedAs[int]) {
+func (v *IntDieValueMut) Replace(src die.LocatedAs[int]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"reconciler.io/dies/examples/kapp/packaging/v1alpha1",
 	},
@@ -3016,15 +3018,15 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/kapp/packaging/v1alpha1",
 	},
 	Tables: func() {
-		packageInstallFields.Build()
-		packageInstallSpecFields.Build()
-		packageInstallStatusFields.Build()
-		packageInstallValuesFields.Build()
-		packageInstallValuesSecretRefFields.Build()
-		packageRefFields.Build()
-		packageRepositoryFields.Build()
-		packageRepositoryFetchFields.Build()
-		packageRepositorySpecFields.Build()
-		packageRepositoryStatusFields.Build()
+		packageInstallDieFields.Build()
+		packageInstallSpecDieFields.Build()
+		packageInstallStatusDieFields.Build()
+		packageInstallValuesDieFields.Build()
+		packageInstallValuesSecretRefDieFields.Build()
+		packageRefDieFields.Build()
+		packageRepositoryDieFields.Build()
+		packageRepositoryFetchDieFields.Build()
+		packageRepositorySpecDieFields.Build()
+		packageRepositoryStatusDieFields.Build()
 	},
 })

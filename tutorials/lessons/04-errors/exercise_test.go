@@ -47,7 +47,7 @@ func TestErrors(t *testing.T) {
 			"a Deployment's replicas are a number, so die.FeedJSON refuses a string: return its error, rather than dropping it.")
 	})
 
-	immutable := json.Unmarshal([]byte(`{}`), dieappsv1.DeploymentBlank)
+	immutable := json.Unmarshal([]byte(`{}`), dieappsv1.DeploymentDieBlank)
 
 	t.Run("task 2: telling a die's error from another", func(t *testing.T) {
 		got := check.Call(t, func() bool { return errs.IsDieError(fmt.Errorf("saving: %w", immutable)) })

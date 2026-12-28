@@ -36,7 +36,7 @@ import (
 
 func deployment(t *testing.T, yaml string) *dieappsv1.DeploymentDie {
 	t.Helper()
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	if err := die.FeedYAML(m, []byte(yaml)); err != nil {
 		t.Fatal(err)
 	}
@@ -215,7 +215,7 @@ spec:
 	)
 
 	// +enum of a list's items
-	m := dieappsv1.StatefulSetBlank.DieMutable()
+	m := dieappsv1.StatefulSetDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedYAML(m, []byte(`
 spec:
   selector: {}
@@ -236,7 +236,7 @@ spec:
 func TestValidateKubebuilderMarkers(t *testing.T) {
 	// metav1.Condition is validated by kubebuilder's markers, for custom
 	// resources that use it
-	c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+	c := diemetav1.ConditionDieBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
 		d.Type().Set("Ready!")
 		d.Status().Set("Maybe")
 		d.ObservedGeneration().Set(-1)
@@ -255,7 +255,7 @@ func TestValidateKubebuilderMarkers(t *testing.T) {
 // unless skipped; those gated by a validation option are made only when it's
 // defined.
 func TestValidateGatedMarkers(t *testing.T) {
-	stamped := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+	stamped := diemetav1.ConditionDieBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
 		d.Type().Set("Ready")
 		d.Status().Set("True")
 		d.Reason().Set("Done")
@@ -277,7 +277,7 @@ func TestValidateGatedMarkers(t *testing.T) {
 	assertErrors(t, validated(t)(die.ValidateCreate(ctx, c)), pattern)
 
 	// +k8s:ifDisabled(InPlacePodVerticalScalingSchedulerPreemption)=+k8s:forbidden
-	n := diecorev1.NodeSpecBlank.DieStamp(func(d *diecorev1.NodeSpecDieMut) {
+	n := diecorev1.NodeSpecDieBlank.DieStamp(func(d *diecorev1.NodeSpecDieMut) {
 		die.Feed(d, &diecorev1.NodeSpec{PodPreemptionPolicy: &diecorev1.NodePodPreemptionPolicy{}})
 	})
 	gate := "InPlacePodVerticalScalingSchedulerPreemption"
@@ -313,7 +313,7 @@ spec:
 	spec := m.Spec().Template().Spec()
 	// +default, set where the field is absent: a list map's defaulted key is
 	// the same element, with its key set
-	if got := spec.Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).Protocol().Get(); got != "TCP" {
+	if got := spec.Containers().At("app").Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 80}).Protocol().Get(); got != "TCP" {
 		t.Errorf("protocol %q", got)
 	}
 	disk := spec.Volumes().At("disk").AzureDisk()
@@ -377,7 +377,7 @@ func validated(t *testing.T) func(field.ErrorList, error) field.ErrorList {
 
 // An update's checks may be gated too: a Secret's type is beta immutable.
 func TestValidateGatedUpdate(t *testing.T) {
-	old := diecorev1.SecretBlank.DieStamp(func(d *diecorev1.SecretDieMut) {
+	old := diecorev1.SecretDieBlank.DieStamp(func(d *diecorev1.SecretDieMut) {
 		d.Metadata().Name().Set("creds")
 		d.Type().Set(corev1.SecretTypeOpaque)
 	})

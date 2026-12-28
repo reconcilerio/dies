@@ -24,7 +24,7 @@ Dies exchange values with the code around them: a Go value from a library, JSON 
 Feeding replaces a die's value: the feeds take a mutable die, and those that decode return an error when what they're given isn't of the die's type, as content from outside may be anything, so they go in a `die.StampE`, as in lesson 4. You met `die.FeedJSON` there. The `die` package has a function for each other form:
 
 ```go
-d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
+d, err := die.StampE(dieappsv1.DeploymentDieBlank, func(m *dieappsv1.DeploymentDieMut) error {
 	return die.FeedYAML(m, data) // or die.FeedJSON(m, data)
 })
 ```
@@ -33,7 +33,7 @@ d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieM
 
 They're functions, rather than methods of each die, so that Go compiles them once rather than for each type of die.
 
-For test fixtures, `die.FeedYAMLFile(dieappsv1.DeploymentBlank, "testdata/web.yaml")` reads a file into a new immutable die, with no mutable die to make, and `die.MustFeedYAMLFile` panics on an error, for fixtures in package variables.
+For test fixtures, `die.FeedYAMLFile(dieappsv1.DeploymentDieBlank, "testdata/web.yaml")` reads a file into a new immutable die, with no mutable die to make, and `die.MustFeedYAMLFile` panics on an error, for fixtures in package variables.
 
 **Task 1.** `FromYAML` returns a die of a Deployment's YAML.
 

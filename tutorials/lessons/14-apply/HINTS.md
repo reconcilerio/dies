@@ -1,6 +1,6 @@
 ## Task 1: Say only what you care about
 
-Stamp `dieappsv1.DeploymentBlank`, and write only what the controller cares about: the namespace and name, the labels, and the container's image.
+Stamp `dieappsv1.DeploymentDieBlank`, and write only what the controller cares about: the namespace and name, the labels, and the container's image.
 
 ## Task 1: Selector and pod labels match
 

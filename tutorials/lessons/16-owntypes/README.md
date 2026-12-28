@@ -71,7 +71,7 @@ A struct field whose type has no die is a plain value, so mark every type you wa
 
 The markers are the same as Kubernetes' and kubebuilder's, so the types of a custom resource need few new ones: a list a CRD merges by key is already marked so.
 
-**Task 1.** Mark `Recipe` for an object's die, of `kitchen.example.dev/v1` and kind `Recipe`, and each of the other types for a die. Until then, the tests can't compile: they use `RecipeBlank`, which doesn't exist yet.
+**Task 1.** Mark `Recipe` for an object's die, of `kitchen.example.dev/v1` and kind `Recipe`, and each of the other types for a die. Until then, the tests can't compile: they use `RecipeDieBlank`, which doesn't exist yet.
 
 **Task 2.** Make the ingredients a list map, keyed by name.
 
@@ -86,7 +86,7 @@ For each package, diegen writes:
 
 Don't edit them: generate them again when the types change.
 
-Your dies are used as any others: `RecipeBlank` stamps, and `m.Spec().Ingredients()` is a list map.
+Your dies are used as any others: `RecipeDieBlank` stamps, and `m.Spec().Ingredients()` is a list map.
 
 **Task 4.** Write `Pancakes`, which returns a recipe for pancakes, for 4: 200g of flour and 2 eggs, in that order.
 

@@ -301,9 +301,9 @@ func (d *GizmoDieMut) DieRelease() *Gizmo {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*GizmoDieMut) DieValue(*Gizmo) {}
 
-var GizmoBlank = diebase.BlankOf(new(GizmoDie), Gizmo{TypeMeta: metav1.TypeMeta{APIVersion: "course.dies.reconciler.io/v1", Kind: "Gizmo"}})
+var GizmoDieBlank = diebase.BlankOf(new(GizmoDie), Gizmo{TypeMeta: metav1.TypeMeta{APIVersion: "course.dies.reconciler.io/v1", Kind: "Gizmo"}})
 
-var gizmoFields = diefields.Table{Of: (*Gizmo)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var gizmoDieFields = diefields.Table{Of: (*Gizmo)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -318,7 +318,7 @@ var gizmoFields = diefields.Table{Of: (*Gizmo)(nil), Annotated: &annotated, Fiel
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *GizmoDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoDieFields, 0)
 	return v
 }
 
@@ -328,18 +328,20 @@ func (d *GizmoDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *GizmoDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoDieFields, 1)
 	return v
 }
 
 func (d *GizmoDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &gizmoFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &gizmoDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *GizmoDie) Spec() *GizmoSpecDie { return diefields.Child(d, &gizmoFields, 3).(*GizmoSpecDie) }
+func (d *GizmoDie) Spec() *GizmoSpecDie {
+	return diefields.Child(d, &gizmoDieFields, 3).(*GizmoSpecDie)
+}
 
 func (d *GizmoDie) Status() *GizmoStatusDie {
-	return diefields.Child(d, &gizmoFields, 4).(*GizmoStatusDie)
+	return diefields.Child(d, &gizmoDieFields, 4).(*GizmoStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -349,7 +351,7 @@ func (d *GizmoDie) Status() *GizmoStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *GizmoDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoDieFields, 0)
 	return v
 }
 
@@ -359,20 +361,20 @@ func (d *GizmoDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *GizmoDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoDieFields, 1)
 	return v
 }
 
 func (d *GizmoDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &gizmoFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &gizmoDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *GizmoDieMut) Spec() *GizmoSpecDieMut {
-	return diefields.ChildMut(d, &gizmoFields, 3).(*GizmoSpecDieMut)
+	return diefields.ChildMut(d, &gizmoDieFields, 3).(*GizmoSpecDieMut)
 }
 
 func (d *GizmoDieMut) Status() *GizmoStatusDieMut {
-	return diefields.ChildMut(d, &gizmoFields, 4).(*GizmoStatusDieMut)
+	return diefields.ChildMut(d, &gizmoDieFields, 4).(*GizmoStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -505,9 +507,9 @@ func (d *GizmoSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unma
 // DieValue marks the die as a location of its value. It does nothing.
 func (*GizmoSpecDieMut) DieValue(*GizmoSpec) {}
 
-var GizmoSpecBlank = diebase.BlankOf(new(GizmoSpecDie), nil)
+var GizmoSpecDieBlank = diebase.BlankOf(new(GizmoSpecDie), nil)
 
-var gizmoSpecFields = diefields.Table{Of: (*GizmoSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var gizmoSpecDieFields = diefields.Table{Of: (*GizmoSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "size", Type: (*int32)(nil)},
 	{Wire: "tags", Type: (*string)(nil)},
 	{Wire: "mode", Type: (*string)(nil)},
@@ -516,42 +518,42 @@ var gizmoSpecFields = diefields.Table{Of: (*GizmoSpec)(nil), Annotated: &annotat
 // Size is the gizmo's diameter: v2 calls it diameter.
 func (d *GizmoSpecDie) Size() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoSpecDieFields, 0)
 	return v
 }
 
 // Tags are comma separated, such as "red,round": v2 lists them.
 func (d *GizmoSpecDie) Tags() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoSpecFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoSpecDieFields, 1)
 	return v
 }
 
 // Mode has no place in v2.
 func (d *GizmoSpecDie) Mode() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoSpecFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoSpecDieFields, 2)
 	return v
 }
 
 // Size is the gizmo's diameter: v2 calls it diameter.
 func (d *GizmoSpecDieMut) Size() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoSpecDieFields, 0)
 	return v
 }
 
 // Tags are comma separated, such as "red,round": v2 lists them.
 func (d *GizmoSpecDieMut) Tags() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoSpecFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoSpecDieFields, 1)
 	return v
 }
 
 // Mode has no place in v2.
 func (d *GizmoSpecDieMut) Mode() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoSpecFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoSpecDieFields, 2)
 	return v
 }
 
@@ -685,34 +687,34 @@ func (d *GizmoStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Un
 // DieValue marks the die as a location of its value. It does nothing.
 func (*GizmoStatusDieMut) DieValue(*GizmoStatus) {}
 
-var GizmoStatusBlank = diebase.BlankOf(new(GizmoStatusDie), nil)
+var GizmoStatusDieBlank = diebase.BlankOf(new(GizmoStatusDie), nil)
 
-var gizmoStatusFields = diefields.Table{Of: (*GizmoStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var gizmoStatusDieFields = diefields.Table{Of: (*GizmoStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 func (d *GizmoStatusDie) ObservedGeneration() *die.Int64Value {
 	v := new(die.Int64Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoStatusDieFields, 0)
 	return v
 }
 
-func (d *GizmoStatusDie) Conditions() *diemetav1.ConditionListMap {
-	l := new(diemetav1.ConditionListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &gizmoStatusFields, 1)
+func (d *GizmoStatusDie) Conditions() *diemetav1.ConditionDieListMap {
+	l := new(diemetav1.ConditionDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &gizmoStatusDieFields, 1)
 	return l
 }
 
 func (d *GizmoStatusDieMut) ObservedGeneration() *die.Int64ValueMut {
 	v := new(die.Int64ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoStatusDieFields, 0)
 	return v
 }
 
-func (d *GizmoStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	l := new(diemetav1.ConditionListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &gizmoStatusFields, 1)
+func (d *GizmoStatusDieMut) Conditions() *diemetav1.ConditionDieListMapMut {
+	l := new(diemetav1.ConditionDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &gizmoStatusDieFields, 1)
 	return l
 }
 
@@ -755,7 +757,7 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Gizmo": {Plural: "gizmos", Singular: "gizmo", Namespaced: true, Subresources: []string{"status"}},
 })
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"reconciler.io/dies/tutorials/course/gizmo/v1",
 	},
@@ -775,8 +777,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/course/gizmo/v1",
 	},
 	Tables: func() {
-		gizmoFields.Build()
-		gizmoSpecFields.Build()
-		gizmoStatusFields.Build()
+		gizmoDieFields.Build()
+		gizmoSpecDieFields.Build()
+		gizmoStatusDieFields.Build()
 	},
 })

@@ -312,9 +312,9 @@ func (d *EvictionDieMut) DieRelease() *Eviction {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionDieMut) DieValue(*Eviction) {}
 
-var EvictionBlank = diebase.BlankOf(new(EvictionDie), Eviction{TypeMeta: metav1.TypeMeta{APIVersion: "policy/v1beta1", Kind: "Eviction"}})
+var EvictionDieBlank = diebase.BlankOf(new(EvictionDie), Eviction{TypeMeta: metav1.TypeMeta{APIVersion: "policy/v1beta1", Kind: "Eviction"}})
 
-var evictionFields = diefields.Table{Of: (*Eviction)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionDieFields = diefields.Table{Of: (*Eviction)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -328,7 +328,7 @@ var evictionFields = diefields.Table{Of: (*Eviction)(nil), Annotated: &annotated
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EvictionDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionDieFields, 0)
 	return v
 }
 
@@ -338,18 +338,18 @@ func (d *EvictionDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EvictionDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionDieFields, 1)
 	return v
 }
 
 // metadata describes the pod that is being evicted.
 func (d *EvictionDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &evictionFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &evictionDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // deleteOptions may be provided
 func (d *EvictionDie) DeleteOptions() *diemetav1.DeleteOptionsDie {
-	return diefields.Child(d, &evictionFields, 3).(*diemetav1.DeleteOptionsDie)
+	return diefields.Child(d, &evictionDieFields, 3).(*diemetav1.DeleteOptionsDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -359,7 +359,7 @@ func (d *EvictionDie) DeleteOptions() *diemetav1.DeleteOptionsDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EvictionDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionDieFields, 0)
 	return v
 }
 
@@ -369,18 +369,18 @@ func (d *EvictionDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EvictionDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionDieFields, 1)
 	return v
 }
 
 // metadata describes the pod that is being evicted.
 func (d *EvictionDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &evictionFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &evictionDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // deleteOptions may be provided
 func (d *EvictionDieMut) DeleteOptions() *diemetav1.DeleteOptionsDieMut {
-	return diefields.ChildMut(d, &evictionFields, 3).(*diemetav1.DeleteOptionsDieMut)
+	return diefields.ChildMut(d, &evictionDieFields, 3).(*diemetav1.DeleteOptionsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -694,9 +694,9 @@ func (d *PodDisruptionBudgetDieMut) DieRelease() *PodDisruptionBudget {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PodDisruptionBudgetDieMut) DieValue(*PodDisruptionBudget) {}
 
-var PodDisruptionBudgetBlank = diebase.BlankOf(new(PodDisruptionBudgetDie), PodDisruptionBudget{TypeMeta: metav1.TypeMeta{APIVersion: "policy/v1beta1", Kind: "PodDisruptionBudget"}})
+var PodDisruptionBudgetDieBlank = diebase.BlankOf(new(PodDisruptionBudgetDie), PodDisruptionBudget{TypeMeta: metav1.TypeMeta{APIVersion: "policy/v1beta1", Kind: "PodDisruptionBudget"}})
 
-var podDisruptionBudgetFields = diefields.Table{Of: (*PodDisruptionBudget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var podDisruptionBudgetDieFields = diefields.Table{Of: (*PodDisruptionBudget)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -711,7 +711,7 @@ var podDisruptionBudgetFields = diefields.Table{Of: (*PodDisruptionBudget)(nil),
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PodDisruptionBudgetDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetDieFields, 0)
 	return v
 }
 
@@ -721,24 +721,24 @@ func (d *PodDisruptionBudgetDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PodDisruptionBudgetDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodDisruptionBudgetDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &podDisruptionBudgetFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &podDisruptionBudgetDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of the desired behavior of the PodDisruptionBudget.
 func (d *PodDisruptionBudgetDie) Spec() *PodDisruptionBudgetSpecDie {
-	return diefields.Child(d, &podDisruptionBudgetFields, 3).(*PodDisruptionBudgetSpecDie)
+	return diefields.Child(d, &podDisruptionBudgetDieFields, 3).(*PodDisruptionBudgetSpecDie)
 }
 
 // status is the most recently observed status of the PodDisruptionBudget.
 func (d *PodDisruptionBudgetDie) Status() *PodDisruptionBudgetStatusDie {
-	return diefields.Child(d, &podDisruptionBudgetFields, 4).(*PodDisruptionBudgetStatusDie)
+	return diefields.Child(d, &podDisruptionBudgetDieFields, 4).(*PodDisruptionBudgetStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -748,7 +748,7 @@ func (d *PodDisruptionBudgetDie) Status() *PodDisruptionBudgetStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PodDisruptionBudgetDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetDieFields, 0)
 	return v
 }
 
@@ -758,24 +758,24 @@ func (d *PodDisruptionBudgetDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PodDisruptionBudgetDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodDisruptionBudgetDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &podDisruptionBudgetFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &podDisruptionBudgetDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of the desired behavior of the PodDisruptionBudget.
 func (d *PodDisruptionBudgetDieMut) Spec() *PodDisruptionBudgetSpecDieMut {
-	return diefields.ChildMut(d, &podDisruptionBudgetFields, 3).(*PodDisruptionBudgetSpecDieMut)
+	return diefields.ChildMut(d, &podDisruptionBudgetDieFields, 3).(*PodDisruptionBudgetSpecDieMut)
 }
 
 // status is the most recently observed status of the PodDisruptionBudget.
 func (d *PodDisruptionBudgetDieMut) Status() *PodDisruptionBudgetStatusDieMut {
-	return diefields.ChildMut(d, &podDisruptionBudgetFields, 4).(*PodDisruptionBudgetStatusDieMut)
+	return diefields.ChildMut(d, &podDisruptionBudgetDieFields, 4).(*PodDisruptionBudgetStatusDieMut)
 }
 
 // PodDisruptionBudgetList is a collection of PodDisruptionBudgets.
@@ -783,8 +783,8 @@ func (d *PodDisruptionBudgetDieMut) Status() *PodDisruptionBudgetStatusDieMut {
 // PodDisruptionBudgetListDie is the PodDisruptionBudgetList of immutable dies, PodDisruptionBudgetDie.
 type PodDisruptionBudgetListDie = dielists.List[*PodDisruptionBudgetDie]
 
-// NewPodDisruptionBudgetList returns a list with items.
-func NewPodDisruptionBudgetList(items ...*PodDisruptionBudgetDie) *PodDisruptionBudgetListDie {
+// NewPodDisruptionBudgetListDie returns a list with items.
+func NewPodDisruptionBudgetListDie(items ...*PodDisruptionBudgetDie) *PodDisruptionBudgetListDie {
 	l := dielists.NewList("policy/v1beta1", "PodDisruptionBudgetList", items...)
 	return &l
 }
@@ -794,8 +794,8 @@ func NewPodDisruptionBudgetList(items ...*PodDisruptionBudgetDie) *PodDisruption
 // PodDisruptionBudgetListDieMut is the PodDisruptionBudgetList of mutable dies, PodDisruptionBudgetDieMut.
 type PodDisruptionBudgetListDieMut = dielists.List[*PodDisruptionBudgetDieMut]
 
-// NewPodDisruptionBudgetListMut returns a list with items.
-func NewPodDisruptionBudgetListMut(items ...*PodDisruptionBudgetDieMut) *PodDisruptionBudgetListDieMut {
+// NewPodDisruptionBudgetListDieMut returns a list with items.
+func NewPodDisruptionBudgetListDieMut(items ...*PodDisruptionBudgetDieMut) *PodDisruptionBudgetListDieMut {
 	l := dielists.NewList("policy/v1beta1", "PodDisruptionBudgetList", items...)
 	return &l
 }
@@ -940,9 +940,9 @@ func (d *PodDisruptionBudgetSpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PodDisruptionBudgetSpecDieMut) DieValue(*PodDisruptionBudgetSpec) {}
 
-var PodDisruptionBudgetSpecBlank = diebase.BlankOf(new(PodDisruptionBudgetSpecDie), nil)
+var PodDisruptionBudgetSpecDieBlank = diebase.BlankOf(new(PodDisruptionBudgetSpecDie), nil)
 
-var podDisruptionBudgetSpecFields = diefields.Table{Of: (*PodDisruptionBudgetSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var podDisruptionBudgetSpecDieFields = diefields.Table{Of: (*PodDisruptionBudgetSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "minAvailable", Type: (**intstr.IntOrString)(nil)},
 	{Wire: "selector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
 	{Wire: "maxUnavailable", Type: (**intstr.IntOrString)(nil)},
@@ -955,7 +955,7 @@ var podDisruptionBudgetSpecFields = diefields.Table{Of: (*PodDisruptionBudgetSpe
 // evictions by specifying "100%".
 func (d *PodDisruptionBudgetSpecDie) MinAvailable() *die.IntOrStringOptional {
 	v := new(die.IntOrStringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetSpecDieFields, 0)
 	return v
 }
 
@@ -965,7 +965,7 @@ func (d *PodDisruptionBudgetSpecDie) MinAvailable() *die.IntOrStringOptional {
 // An empty selector ({}) also selects no pods, which differs from standard behavior of selecting all pods.
 // In policy/v1, an empty selector will select all pods in the namespace.
 func (d *PodDisruptionBudgetSpecDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, &podDisruptionBudgetSpecFields, 1).(*diemetav1.LabelSelectorDie)
+	return diefields.Child(d, &podDisruptionBudgetSpecDieFields, 1).(*diemetav1.LabelSelectorDie)
 }
 
 // maxUnavailable indicates that an eviction is allowed if at most "maxUnavailable" pods selected by
@@ -974,7 +974,7 @@ func (d *PodDisruptionBudgetSpecDie) Selector() *diemetav1.LabelSelectorDie {
 // by specifying 0. This is a mutually exclusive setting with "minAvailable".
 func (d *PodDisruptionBudgetSpecDie) MaxUnavailable() *die.IntOrStringOptional {
 	v := new(die.IntOrStringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetSpecFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetSpecDieFields, 2)
 	return v
 }
 
@@ -1000,9 +1000,9 @@ func (d *PodDisruptionBudgetSpecDie) MaxUnavailable() *die.IntOrStringOptional {
 // Additional policies may be added in the future.
 // Clients making eviction decisions should disallow eviction of unhealthy pods
 // if they encounter an unrecognized policy in this field.
-func (d *PodDisruptionBudgetSpecDie) UnhealthyPodEvictionPolicy() *UnhealthyPodEvictionPolicyTypeOptional {
-	v := new(UnhealthyPodEvictionPolicyTypeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetSpecFields, 3)
+func (d *PodDisruptionBudgetSpecDie) UnhealthyPodEvictionPolicy() *UnhealthyPodEvictionPolicyTypeDieOptional {
+	v := new(UnhealthyPodEvictionPolicyTypeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetSpecDieFields, 3)
 	return v
 }
 
@@ -1012,7 +1012,7 @@ func (d *PodDisruptionBudgetSpecDie) UnhealthyPodEvictionPolicy() *UnhealthyPodE
 // evictions by specifying "100%".
 func (d *PodDisruptionBudgetSpecDieMut) MinAvailable() *die.IntOrStringOptionalMut {
 	v := new(die.IntOrStringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podDisruptionBudgetSpecFields, 0)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podDisruptionBudgetSpecDieFields, 0)
 	return v
 }
 
@@ -1022,7 +1022,7 @@ func (d *PodDisruptionBudgetSpecDieMut) MinAvailable() *die.IntOrStringOptionalM
 // An empty selector ({}) also selects no pods, which differs from standard behavior of selecting all pods.
 // In policy/v1, an empty selector will select all pods in the namespace.
 func (d *PodDisruptionBudgetSpecDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, &podDisruptionBudgetSpecFields, 1).(*diemetav1.LabelSelectorDieMut)
+	return diefields.ChildMut(d, &podDisruptionBudgetSpecDieFields, 1).(*diemetav1.LabelSelectorDieMut)
 }
 
 // maxUnavailable indicates that an eviction is allowed if at most "maxUnavailable" pods selected by
@@ -1031,7 +1031,7 @@ func (d *PodDisruptionBudgetSpecDieMut) Selector() *diemetav1.LabelSelectorDieMu
 // by specifying 0. This is a mutually exclusive setting with "minAvailable".
 func (d *PodDisruptionBudgetSpecDieMut) MaxUnavailable() *die.IntOrStringOptionalMut {
 	v := new(die.IntOrStringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podDisruptionBudgetSpecFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podDisruptionBudgetSpecDieFields, 2)
 	return v
 }
 
@@ -1057,9 +1057,9 @@ func (d *PodDisruptionBudgetSpecDieMut) MaxUnavailable() *die.IntOrStringOptiona
 // Additional policies may be added in the future.
 // Clients making eviction decisions should disallow eviction of unhealthy pods
 // if they encounter an unrecognized policy in this field.
-func (d *PodDisruptionBudgetSpecDieMut) UnhealthyPodEvictionPolicy() *UnhealthyPodEvictionPolicyTypeOptionalMut {
-	v := new(UnhealthyPodEvictionPolicyTypeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podDisruptionBudgetSpecFields, 3)
+func (d *PodDisruptionBudgetSpecDieMut) UnhealthyPodEvictionPolicy() *UnhealthyPodEvictionPolicyTypeDieOptionalMut {
+	v := new(UnhealthyPodEvictionPolicyTypeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podDisruptionBudgetSpecDieFields, 3)
 	return v
 }
 
@@ -1204,9 +1204,9 @@ func (d *PodDisruptionBudgetStatusDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PodDisruptionBudgetStatusDieMut) DieValue(*PodDisruptionBudgetStatus) {}
 
-var PodDisruptionBudgetStatusBlank = diebase.BlankOf(new(PodDisruptionBudgetStatusDie), nil)
+var PodDisruptionBudgetStatusDieBlank = diebase.BlankOf(new(PodDisruptionBudgetStatusDie), nil)
 
-var podDisruptionBudgetStatusFields = diefields.Table{Of: (*PodDisruptionBudgetStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var podDisruptionBudgetStatusDieFields = diefields.Table{Of: (*PodDisruptionBudgetStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
 	{Wire: "disruptedPods", Kind: diefields.Entries, Type: (*map[string]diemetav1.Time)(nil)},
 	{Wire: "disruptionsAllowed", Type: (*int32)(nil)},
@@ -1220,7 +1220,7 @@ var podDisruptionBudgetStatusFields = diefields.Table{Of: (*PodDisruptionBudgetS
 // status information is valid only if observedGeneration equals to PDB's object generation.
 func (d *PodDisruptionBudgetStatusDie) ObservedGeneration() *die.Int64Value {
 	v := new(die.Int64Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetStatusDieFields, 0)
 	return v
 }
 
@@ -1235,37 +1235,37 @@ func (d *PodDisruptionBudgetStatusDie) ObservedGeneration() *die.Int64Value {
 // the list automatically by PodDisruptionBudget controller after some time.
 // If everything goes smooth this map should be empty for the most of the time.
 // Large number of entries in the map may indicate problems with pod deletions.
-func (d *PodDisruptionBudgetStatusDie) DisruptedPods() *TimeMap {
-	m := new(TimeMap)
-	diefields.LocateMap((*diefields.MapBase)(m), d, &podDisruptionBudgetStatusFields, 1)
+func (d *PodDisruptionBudgetStatusDie) DisruptedPods() *TimeDieMap {
+	m := new(TimeDieMap)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &podDisruptionBudgetStatusDieFields, 1)
 	return m
 }
 
 // Number of pod disruptions that are currently allowed.
 func (d *PodDisruptionBudgetStatusDie) DisruptionsAllowed() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetStatusFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetStatusDieFields, 2)
 	return v
 }
 
 // current number of healthy pods
 func (d *PodDisruptionBudgetStatusDie) CurrentHealthy() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetStatusFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetStatusDieFields, 3)
 	return v
 }
 
 // minimum desired number of healthy pods
 func (d *PodDisruptionBudgetStatusDie) DesiredHealthy() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetStatusFields, 4)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetStatusDieFields, 4)
 	return v
 }
 
 // total number of pods counted by this disruption budget
 func (d *PodDisruptionBudgetStatusDie) ExpectedPods() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetStatusFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podDisruptionBudgetStatusDieFields, 5)
 	return v
 }
 
@@ -1281,9 +1281,9 @@ func (d *PodDisruptionBudgetStatusDie) ExpectedPods() *die.Int32Value {
 //   - SufficientPods: There are more pods than required by the PodDisruptionBudget.
 //     The condition will be True, and the number of allowed
 //     disruptions are provided by the disruptionsAllowed property.
-func (d *PodDisruptionBudgetStatusDie) Conditions() *diemetav1.ConditionListMap {
-	l := new(diemetav1.ConditionListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &podDisruptionBudgetStatusFields, 6)
+func (d *PodDisruptionBudgetStatusDie) Conditions() *diemetav1.ConditionDieListMap {
+	l := new(diemetav1.ConditionDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &podDisruptionBudgetStatusDieFields, 6)
 	return l
 }
 
@@ -1291,7 +1291,7 @@ func (d *PodDisruptionBudgetStatusDie) Conditions() *diemetav1.ConditionListMap 
 // status information is valid only if observedGeneration equals to PDB's object generation.
 func (d *PodDisruptionBudgetStatusDieMut) ObservedGeneration() *die.Int64ValueMut {
 	v := new(die.Int64ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetStatusDieFields, 0)
 	return v
 }
 
@@ -1306,37 +1306,37 @@ func (d *PodDisruptionBudgetStatusDieMut) ObservedGeneration() *die.Int64ValueMu
 // the list automatically by PodDisruptionBudget controller after some time.
 // If everything goes smooth this map should be empty for the most of the time.
 // Large number of entries in the map may indicate problems with pod deletions.
-func (d *PodDisruptionBudgetStatusDieMut) DisruptedPods() *TimeMapMut {
-	m := new(TimeMapMut)
-	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &podDisruptionBudgetStatusFields, 1)
+func (d *PodDisruptionBudgetStatusDieMut) DisruptedPods() *TimeDieMapMut {
+	m := new(TimeDieMapMut)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &podDisruptionBudgetStatusDieFields, 1)
 	return m
 }
 
 // Number of pod disruptions that are currently allowed.
 func (d *PodDisruptionBudgetStatusDieMut) DisruptionsAllowed() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetStatusFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetStatusDieFields, 2)
 	return v
 }
 
 // current number of healthy pods
 func (d *PodDisruptionBudgetStatusDieMut) CurrentHealthy() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetStatusFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetStatusDieFields, 3)
 	return v
 }
 
 // minimum desired number of healthy pods
 func (d *PodDisruptionBudgetStatusDieMut) DesiredHealthy() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetStatusFields, 4)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetStatusDieFields, 4)
 	return v
 }
 
 // total number of pods counted by this disruption budget
 func (d *PodDisruptionBudgetStatusDieMut) ExpectedPods() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetStatusFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podDisruptionBudgetStatusDieFields, 5)
 	return v
 }
 
@@ -1352,9 +1352,9 @@ func (d *PodDisruptionBudgetStatusDieMut) ExpectedPods() *die.Int32ValueMut {
 //   - SufficientPods: There are more pods than required by the PodDisruptionBudget.
 //     The condition will be True, and the number of allowed
 //     disruptions are provided by the disruptionsAllowed property.
-func (d *PodDisruptionBudgetStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	l := new(diemetav1.ConditionListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &podDisruptionBudgetStatusFields, 6)
+func (d *PodDisruptionBudgetStatusDieMut) Conditions() *diemetav1.ConditionDieListMapMut {
+	l := new(diemetav1.ConditionDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &podDisruptionBudgetStatusDieFields, 6)
 	return l
 }
 
@@ -1408,51 +1408,51 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// TimeMap is the handle of a map of string to diemetav1.Time of an immutable die: see
+// TimeDieMap is the handle of a map of string to diemetav1.Time of an immutable die: see
 // [die.Map].
-type TimeMap diefields.MapBase
+type TimeDieMap diefields.MapBase
 
 // DieValue marks the map as a location of its value. It does nothing.
-func (*TimeMap) DieValue(*map[string]diemetav1.Time) {}
+func (*TimeDieMap) DieValue(*map[string]diemetav1.Time) {}
 
 // Get returns a copy of the map, or nil when it is absent.
-func (m *TimeMap) Get() (out map[string]diemetav1.Time) {
+func (m *TimeDieMap) Get() (out map[string]diemetav1.Time) {
 	diefields.ReadMap((*diefields.MapBase)(m), &out)
 	return out
 }
 
 // At returns the value for key k, or the zero value.
-func (m *TimeMap) At(k string) diemetav1.Time {
+func (m *TimeDieMap) At(k string) diemetav1.Time {
 	return diefields.ReadEntry((*diefields.MapBase)(m), k).(diemetav1.Time)
 }
 
 // Entry returns the handle of the value for key k, whether or not the map
 // has it.
-func (m *TimeMap) Entry(k string) *diemetav1.TimeValue {
-	v := new(diemetav1.TimeValue)
+func (m *TimeDieMap) Entry(k string) *diemetav1.TimeDieValue {
+	v := new(diemetav1.TimeDieValue)
 	diefields.LocateEntry((*diefields.ValueBase)(v), (*diefields.MapBase)(m), k)
 	return v
 }
 
 // AtEach returns the handle of every entry's value, as a location, such as
 // to observe: see [die.ListMap].
-func (m *TimeMap) AtEach() *diemetav1.TimeValue {
-	v := new(diemetav1.TimeValue)
+func (m *TimeDieMap) AtEach() *diemetav1.TimeDieValue {
+	v := new(diemetav1.TimeDieValue)
 	diefields.EachEntry((*diefields.ValueBase)(v), (*diefields.MapBase)(m))
 	return v
 }
 
 // Has reports whether the map has key k.
-func (m *TimeMap) Has(k string) bool { return diefields.HasEntry((*diefields.MapBase)(m), k) }
+func (m *TimeDieMap) Has(k string) bool { return diefields.HasEntry((*diefields.MapBase)(m), k) }
 
 // Lookup returns the value for key k, and whether the map has it.
-func (m *TimeMap) Lookup(k string) (diemetav1.Time, bool) { return m.At(k), m.Has(k) }
+func (m *TimeDieMap) Lookup(k string) (diemetav1.Time, bool) { return m.At(k), m.Has(k) }
 
 // Keys returns the keys, in sorted order.
-func (m *TimeMap) Keys() []string { return diefields.MapKeys((*diefields.MapBase)(m)) }
+func (m *TimeDieMap) Keys() []string { return diefields.MapKeys((*diefields.MapBase)(m)) }
 
 // All yields each entry, in sorted key order.
-func (m *TimeMap) All() iter.Seq2[string, diemetav1.Time] {
+func (m *TimeDieMap) All() iter.Seq2[string, diemetav1.Time] {
 	return func(yield func(string, diemetav1.Time) bool) {
 		values := m.Get()
 		for _, k := range m.Keys() {
@@ -1464,88 +1464,88 @@ func (m *TimeMap) All() iter.Seq2[string, diemetav1.Time] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (m *TimeMap) Map[R any](fn func(key string, value diemetav1.Time) R) []R {
+func (m *TimeDieMap) Map[R any](fn func(key string, value diemetav1.Time) R) []R {
 	return diefields.MapSeq(m.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (m *TimeMap) Reduce[A any](initial A, fn func(acc A, key string, value diemetav1.Time) A) A {
+func (m *TimeDieMap) Reduce[A any](initial A, fn func(acc A, key string, value diemetav1.Time) A) A {
 	return diefields.ReduceSeq(m.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (m *TimeMap) Filter[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) iter.Seq2[string, diemetav1.Time] {
+func (m *TimeDieMap) Filter[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) iter.Seq2[string, diemetav1.Time] {
 	return diefields.FilterSeq(m.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (m *TimeMap) Find[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) (string, diemetav1.Time, bool) {
+func (m *TimeDieMap) Find[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) (string, diemetav1.Time, bool) {
 	return diefields.FindSeq(m.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (m *TimeMap) Any[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) bool {
+func (m *TimeDieMap) Any[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) bool {
 	return diefields.AnySeq(m.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (m *TimeMap) Every[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) bool {
+func (m *TimeDieMap) Every[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) bool {
 	return diefields.EverySeq(m.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// TimeMapMut is the handle of a map of string to diemetav1.Time of a mutable die: see
+// TimeDieMapMut is the handle of a map of string to diemetav1.Time of a mutable die: see
 // [die.MapMut].
-type TimeMapMut diefields.MapMutBase
+type TimeDieMapMut diefields.MapMutBase
 
 // DieValue marks the map as a location of its value. It does nothing.
-func (*TimeMapMut) DieValue(*map[string]diemetav1.Time) {}
+func (*TimeDieMapMut) DieValue(*map[string]diemetav1.Time) {}
 
 // Get returns a copy of the map, or nil when it is absent.
-func (m *TimeMapMut) Get() (out map[string]diemetav1.Time) {
+func (m *TimeDieMapMut) Get() (out map[string]diemetav1.Time) {
 	diefields.ReadMap(diefields.MapOfMut((*diefields.MapMutBase)(m)), &out)
 	return out
 }
 
 // At returns the value for key k, or the zero value.
-func (m *TimeMapMut) At(k string) diemetav1.Time {
+func (m *TimeDieMapMut) At(k string) diemetav1.Time {
 	return diefields.ReadEntry(diefields.MapOfMut((*diefields.MapMutBase)(m)), k).(diemetav1.Time)
 }
 
 // Entry returns the handle of the value for key k, whether or not the map
 // has it.
-func (m *TimeMapMut) Entry(k string) *diemetav1.TimeValueMut {
-	v := new(diemetav1.TimeValueMut)
+func (m *TimeDieMapMut) Entry(k string) *diemetav1.TimeDieValueMut {
+	v := new(diemetav1.TimeDieValueMut)
 	diefields.LocateEntry(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.MapOfMut((*diefields.MapMutBase)(m)), k)
 	return v
 }
 
 // AtEach returns the handle of every entry's value, as a location, such as
 // to observe: see [die.ListMap].
-func (m *TimeMapMut) AtEach() *diemetav1.TimeValueMut {
-	v := new(diemetav1.TimeValueMut)
+func (m *TimeDieMapMut) AtEach() *diemetav1.TimeDieValueMut {
+	v := new(diemetav1.TimeDieValueMut)
 	diefields.EachEntry(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.MapOfMut((*diefields.MapMutBase)(m)))
 	return v
 }
 
 // Has reports whether the map has key k.
-func (m *TimeMapMut) Has(k string) bool {
+func (m *TimeDieMapMut) Has(k string) bool {
 	return diefields.HasEntry(diefields.MapOfMut((*diefields.MapMutBase)(m)), k)
 }
 
 // Lookup returns the value for key k, and whether the map has it.
-func (m *TimeMapMut) Lookup(k string) (diemetav1.Time, bool) { return m.At(k), m.Has(k) }
+func (m *TimeDieMapMut) Lookup(k string) (diemetav1.Time, bool) { return m.At(k), m.Has(k) }
 
 // Keys returns the keys, in sorted order.
-func (m *TimeMapMut) Keys() []string {
+func (m *TimeDieMapMut) Keys() []string {
 	return diefields.MapKeys(diefields.MapOfMut((*diefields.MapMutBase)(m)))
 }
 
 // All yields each entry, in sorted key order.
-func (m *TimeMapMut) All() iter.Seq2[string, diemetav1.Time] {
+func (m *TimeDieMapMut) All() iter.Seq2[string, diemetav1.Time] {
 	return func(yield func(string, diemetav1.Time) bool) {
 		values := m.Get()
 		for _, k := range m.Keys() {
@@ -1557,73 +1557,73 @@ func (m *TimeMapMut) All() iter.Seq2[string, diemetav1.Time] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (m *TimeMapMut) Map[R any](fn func(key string, value diemetav1.Time) R) []R {
+func (m *TimeDieMapMut) Map[R any](fn func(key string, value diemetav1.Time) R) []R {
 	return diefields.MapSeq(m.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (m *TimeMapMut) Reduce[A any](initial A, fn func(acc A, key string, value diemetav1.Time) A) A {
+func (m *TimeDieMapMut) Reduce[A any](initial A, fn func(acc A, key string, value diemetav1.Time) A) A {
 	return diefields.ReduceSeq(m.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (m *TimeMapMut) Filter[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) iter.Seq2[string, diemetav1.Time] {
+func (m *TimeDieMapMut) Filter[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) iter.Seq2[string, diemetav1.Time] {
 	return diefields.FilterSeq(m.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (m *TimeMapMut) Find[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) (string, diemetav1.Time, bool) {
+func (m *TimeDieMapMut) Find[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) (string, diemetav1.Time, bool) {
 	return diefields.FindSeq(m.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (m *TimeMapMut) Any[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) bool {
+func (m *TimeDieMapMut) Any[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) bool {
 	return diefields.AnySeq(m.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (m *TimeMapMut) Every[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) bool {
+func (m *TimeDieMapMut) Every[T struct{}](fn die.EntryPredicate[string, diemetav1.Time, T]) bool {
 	return diefields.EverySeq(m.All(), fn)
 }
 
 // DieReadOnly returns the immutable map that shares this one's state.
-func (m *TimeMapMut) DieReadOnly() *TimeMap {
-	return (*TimeMap)(diefields.MapOfMut((*diefields.MapMutBase)(m)))
+func (m *TimeDieMapMut) DieReadOnly() *TimeDieMap {
+	return (*TimeDieMap)(diefields.MapOfMut((*diefields.MapMutBase)(m)))
 }
 
 // DieObserve observes the map: after each mutation that changes it, fn is
 // called with it and the change.
-func (m *TimeMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*TimeMapMut, *TimeMap, T]) {
+func (m *TimeDieMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*TimeDieMapMut, *TimeDieMap, T]) {
 	diebase.ObserveLocation(m, fn)
 }
 
 // Set sets the value for key k.
-func (m *TimeMapMut) Set(k string, v diemetav1.Time) {
+func (m *TimeDieMapMut) Set(k string, v diemetav1.Time) {
 	diefields.SetEntry((*diefields.MapMutBase)(m), k, &v)
 }
 
 // Remove removes key k.
-func (m *TimeMapMut) Remove(k string) { diefields.RemoveEntry((*diefields.MapMutBase)(m), k) }
+func (m *TimeDieMapMut) Remove(k string) { diefields.RemoveEntry((*diefields.MapMutBase)(m), k) }
 
 // Replace replaces the map with a copy of src's, or removes it when src is
 // absent, as intent.
-func (m *TimeMapMut) Replace(src die.LocatedAs[map[string]diemetav1.Time]) {
+func (m *TimeDieMapMut) Replace(src die.LocatedAs[map[string]diemetav1.Time]) {
 	diefields.ReplaceMap((*diefields.MapMutBase)(m), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// UnhealthyPodEvictionPolicyTypeOptional is the handle of a pointer leaf of type UnhealthyPodEvictionPolicyType of an immutable die: see
+// UnhealthyPodEvictionPolicyTypeDieOptional is the handle of a pointer leaf of type UnhealthyPodEvictionPolicyType of an immutable die: see
 // [die.Optional].
-type UnhealthyPodEvictionPolicyTypeOptional diefields.ValueBase
+type UnhealthyPodEvictionPolicyTypeDieOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*UnhealthyPodEvictionPolicyTypeOptional) DieValue(**UnhealthyPodEvictionPolicyType) {}
+func (*UnhealthyPodEvictionPolicyTypeDieOptional) DieValue(**UnhealthyPodEvictionPolicyType) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *UnhealthyPodEvictionPolicyTypeOptional) Get() (x UnhealthyPodEvictionPolicyType) {
+func (v *UnhealthyPodEvictionPolicyTypeDieOptional) Get() (x UnhealthyPodEvictionPolicyType) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -1631,27 +1631,27 @@ func (v *UnhealthyPodEvictionPolicyTypeOptional) Get() (x UnhealthyPodEvictionPo
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *UnhealthyPodEvictionPolicyTypeOptional) Ptr() *UnhealthyPodEvictionPolicyType {
+func (v *UnhealthyPodEvictionPolicyTypeDieOptional) Ptr() *UnhealthyPodEvictionPolicyType {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(*UnhealthyPodEvictionPolicyType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *UnhealthyPodEvictionPolicyTypeOptional) Lookup() (UnhealthyPodEvictionPolicyType, bool) {
+func (v *UnhealthyPodEvictionPolicyTypeDieOptional) Lookup() (UnhealthyPodEvictionPolicyType, bool) {
 	return v.Get(), v.Has()
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// UnhealthyPodEvictionPolicyTypeOptionalMut is the handle of a pointer leaf of type UnhealthyPodEvictionPolicyType of a mutable die: see
+// UnhealthyPodEvictionPolicyTypeDieOptionalMut is the handle of a pointer leaf of type UnhealthyPodEvictionPolicyType of a mutable die: see
 // [die.OptionalMut].
-type UnhealthyPodEvictionPolicyTypeOptionalMut diefields.OptionalMutBase
+type UnhealthyPodEvictionPolicyTypeDieOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*UnhealthyPodEvictionPolicyTypeOptionalMut) DieValue(**UnhealthyPodEvictionPolicyType) {}
+func (*UnhealthyPodEvictionPolicyTypeDieOptionalMut) DieValue(**UnhealthyPodEvictionPolicyType) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Get() (x UnhealthyPodEvictionPolicyType) {
+func (v *UnhealthyPodEvictionPolicyTypeDieOptionalMut) Get() (x UnhealthyPodEvictionPolicyType) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -1659,37 +1659,37 @@ func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Get() (x UnhealthyPodEvictio
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Ptr() *UnhealthyPodEvictionPolicyType {
+func (v *UnhealthyPodEvictionPolicyTypeDieOptionalMut) Ptr() *UnhealthyPodEvictionPolicyType {
 	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*UnhealthyPodEvictionPolicyType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Lookup() (UnhealthyPodEvictionPolicyType, bool) {
+func (v *UnhealthyPodEvictionPolicyTypeDieOptionalMut) Lookup() (UnhealthyPodEvictionPolicyType, bool) {
 	return v.Get(), v.Has()
 }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) DieReadOnly() *UnhealthyPodEvictionPolicyTypeOptional {
-	return (*UnhealthyPodEvictionPolicyTypeOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
+func (v *UnhealthyPodEvictionPolicyTypeDieOptionalMut) DieReadOnly() *UnhealthyPodEvictionPolicyTypeDieOptional {
+	return (*UnhealthyPodEvictionPolicyTypeDieOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*UnhealthyPodEvictionPolicyTypeOptionalMut, *UnhealthyPodEvictionPolicyTypeOptional, T]) {
+func (v *UnhealthyPodEvictionPolicyTypeDieOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*UnhealthyPodEvictionPolicyTypeDieOptionalMut, *UnhealthyPodEvictionPolicyTypeDieOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Set(x UnhealthyPodEvictionPolicyType) {
+func (v *UnhealthyPodEvictionPolicyTypeDieOptionalMut) Set(x UnhealthyPodEvictionPolicyType) {
 	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Replace(src die.LocatedAs[*UnhealthyPodEvictionPolicyType]) {
+func (v *UnhealthyPodEvictionPolicyTypeDieOptionalMut) Replace(src die.LocatedAs[*UnhealthyPodEvictionPolicyType]) {
 	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/policy/v1beta1",
 	},
@@ -1715,9 +1715,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/policy/v1beta1",
 	},
 	Tables: func() {
-		evictionFields.Build()
-		podDisruptionBudgetFields.Build()
-		podDisruptionBudgetSpecFields.Build()
-		podDisruptionBudgetStatusFields.Build()
+		evictionDieFields.Build()
+		podDisruptionBudgetDieFields.Build()
+		podDisruptionBudgetSpecDieFields.Build()
+		podDisruptionBudgetStatusDieFields.Build()
 	},
 })

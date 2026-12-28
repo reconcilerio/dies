@@ -40,7 +40,7 @@ func TestHooks(t *testing.T) {
 	tracer := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans)).Tracer("test")
 	c := client.WithHooks(client.WithHooks(fake.New(schemes.Default()), observability.NewMetrics(reg)), observability.NewTracing(tracer))
 	pods := client.For[*diecorev1.PodDie](c)
-	pod := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	pod := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("web")
 		m.Spec().Containers().At("app").Image().Set("app:1")

@@ -32,7 +32,7 @@ import (
 
 func rule(t *testing.T, verbs ...string) *dierbacv1.PolicyRuleDie {
 	t.Helper()
-	stamped := dierbacv1.PolicyRuleBlank.DieStamp(func(d *dierbacv1.PolicyRuleDieMut) {
+	stamped := dierbacv1.PolicyRuleDieBlank.DieStamp(func(d *dierbacv1.PolicyRuleDieMut) {
 		d.APIGroups().SetValue("apps")
 		d.Resources().SetValue("deployments")
 		d.Verbs().SetValue(verbs...)
@@ -43,8 +43,8 @@ func rule(t *testing.T, verbs ...string) *dierbacv1.PolicyRuleDie {
 // A list is set from dies and handles of either mutability, mixed, or from
 // values, and appended to alike.
 func TestListSetAndAppend(t *testing.T) {
-	role := dierbacv1.ClusterRoleBlank.DieMutable()
-	other := dierbacv1.ClusterRoleBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) {
+	role := dierbacv1.ClusterRoleDieBlank.DieMutable()
+	other := dierbacv1.ClusterRoleDieBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) {
 		d.Rules().SetValue(rbacv1.PolicyRule{Verbs: []string{"watch"}})
 	})
 	role.Rules().Set(rule(t, "get"), rule(t, "list").DieMutable(), other.Rules().At(0))
@@ -62,7 +62,7 @@ func TestListSetAndAppend(t *testing.T) {
 	}
 
 	// appending to an absent list creates it; setting no items empties it
-	fresh := dierbacv1.ClusterRoleBlank.DieMutable()
+	fresh := dierbacv1.ClusterRoleDieBlank.DieMutable()
 	fresh.Rules().AppendValue(rbacv1.PolicyRule{Verbs: []string{"get"}})
 	if fresh.Rules().Len() != 1 {
 		t.Errorf("len %d, want 1", fresh.Rules().Len())
@@ -76,7 +76,7 @@ func TestListSetAndAppend(t *testing.T) {
 	sameJSON(t, patch, `{"rules": []}`)
 
 	// a scalar list, by its values or other lists' elements
-	r := dierbacv1.PolicyRuleBlank.DieMutable()
+	r := dierbacv1.PolicyRuleDieBlank.DieMutable()
 	r.Verbs().SetValue("get", "list")
 	r.Resources().Set(r.Verbs().At(1), r.Verbs().At(0))
 	if got := r.Resources().Get(); !reflect.DeepEqual(got, []string{"list", "get"}) {
@@ -95,7 +95,7 @@ func verbsOf(rules []rbacv1.PolicyRule) []string {
 // An element is reached by its index, and written through its die or
 // handle: the list is written whole, as the API server replaces it.
 func TestListAt(t *testing.T) {
-	role := dierbacv1.ClusterRoleBlank.DieMutable()
+	role := dierbacv1.ClusterRoleDieBlank.DieMutable()
 	role.Rules().Set(rule(t, "get"), rule(t, "list"))
 	die.Tare(role)
 
@@ -133,7 +133,7 @@ func TestListAt(t *testing.T) {
 
 // An element's die and handle are at its index, for validation errors.
 func TestListElementPath(t *testing.T) {
-	role := dierbacv1.ClusterRoleBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) {
+	role := dierbacv1.ClusterRoleDieBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) {
 		d.Rules().Set(rule(t, "get"), rule(t, "frobnicate"))
 	})
 	err := validation.Invalid(role.Rules().At(1).Verbs().At(0), "is not a verb")
@@ -147,10 +147,10 @@ func TestListElementPath(t *testing.T) {
 // which panics, as Remove's does, and changes nothing: through an element's handle or die, clearing it,
 // and on an absent list.
 func TestListWritePastTheEnd(t *testing.T) {
-	absent := dierbacv1.PolicyRuleBlank.DieMutable()
-	r := dierbacv1.PolicyRuleBlank.DieMutable()
+	absent := dierbacv1.PolicyRuleDieBlank.DieMutable()
+	r := dierbacv1.PolicyRuleDieBlank.DieMutable()
 	r.Verbs().SetValue("get")
-	role := dierbacv1.ClusterRoleBlank.DieMutable()
+	role := dierbacv1.ClusterRoleDieBlank.DieMutable()
 	for name, write := range map[string]func(){
 		"an absent list": func() {
 			absent.Verbs().At(0).Set("get")
@@ -195,7 +195,7 @@ func panicked(fn func()) (err error) {
 // An element is removed by its index; removing one the list doesn't have
 // panics.
 func TestListRemove(t *testing.T) {
-	r := dierbacv1.PolicyRuleBlank.DieMutable()
+	r := dierbacv1.PolicyRuleDieBlank.DieMutable()
 	r.Verbs().SetValue("get", "list", "watch")
 	r.Verbs().Remove(1)
 	if got := r.Verbs().Get(); !reflect.DeepEqual(got, []string{"get", "watch"}) {
@@ -213,7 +213,7 @@ func TestListRemove(t *testing.T) {
 // What a list is set to is a copy of its items.
 func TestListItemsAreCopies(t *testing.T) {
 	src := rule(t, "get").DieMutable()
-	role := dierbacv1.ClusterRoleBlank.DieMutable()
+	role := dierbacv1.ClusterRoleDieBlank.DieMutable()
 	role.Rules().Set(src)
 	src.Verbs().At(0).Set("changed")
 	values := []string{"a"}

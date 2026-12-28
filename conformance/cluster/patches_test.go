@@ -42,7 +42,7 @@ func keyOf(namespace, name string) client.ObjectKey {
 
 // identity is a Deployment with only its identity, to apply nothing else.
 func identity(t testing.TB, ns string) *dieappsv1.DeploymentDie {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
 	})
@@ -171,7 +171,7 @@ func TestApplySendsAtomicStructsWhole(t *testing.T) {
 // each owning its own condition.
 func TestApplyCustomResourceStatus(t *testing.T) {
 	ns := harness.Namespace(t, dies)
-	widget := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	widget := widgetv1.WidgetDieBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
 	})
@@ -183,7 +183,7 @@ func TestApplyCustomResourceStatus(t *testing.T) {
 	var got *widgetv1.WidgetDie
 	for _, manager := range []string{"Ready", "Healthy"} {
 		stamped2 := widget.DieStamp(func(d *widgetv1.WidgetDieMut) {
-			d.Status().Conditions().At(manager).DieStamp(func(c *diemetav1.ConditionElemMut) {
+			d.Status().Conditions().At(manager).DieStamp(func(c *diemetav1.ConditionDieElemMut) {
 				c.Status().Set(diemetav1.ConditionTrue)
 				c.Reason().Set("Checked")
 			})
@@ -209,7 +209,7 @@ func TestMergePatchCarriesOnlyIntent(t *testing.T) {
 	})
 	apply(t, stamped, "app", false)
 
-	current := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	current := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, dies.Get(ctx, keyOf(ns, "web"), d))
 	})
 	stamped2 := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {

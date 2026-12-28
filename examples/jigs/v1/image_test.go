@@ -66,7 +66,7 @@ func TestLossyTransformIsRejected(t *testing.T) {
 // Jigs compose: the workload jig finds the containers, and the container
 // jig presents each image in parts. Setting a tag rewrites only the image.
 func TestRetagThroughJigs(t *testing.T) {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Name().Set("web")
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example:5000/team/app:v1@sha256:abc")
 		d.Spec().Template().Spec().Containers().At("proxy").Image().Set("proxy:1")
@@ -99,7 +99,7 @@ func TestRetagThroughJigs(t *testing.T) {
 // A jig value the source can't represent is refused, rather than written
 // and read back as something else.
 func TestTransformRefusesWhatTheSourceCannotHold(t *testing.T) {
-	container := diecorev1.ContainerBlank.DieMutable()
+	container := diecorev1.ContainerDieBlank.DieMutable()
 	c, _ := jigsv1.ContainerImageJig.MustHoldMut(container)
 	c.Image().Repository().Set("app")
 
@@ -119,7 +119,7 @@ func TestZeroValuesThroughATransform(t *testing.T) {
 		`{"name":"app"}`:            func(c *jigsv1.ImageReferenceDieMut) { c.Repository().Clear() },
 		`{"name":"app" }`:           func(c *jigsv1.ImageReferenceDieMut) { die.Feed(c, &jigsv1.ImageReference{}) },
 	} {
-		container := die.Tare(diecorev1.ContainerBlank.DieStamp(func(c *diecorev1.ContainerDieMut) {
+		container := die.Tare(diecorev1.ContainerDieBlank.DieStamp(func(c *diecorev1.ContainerDieMut) {
 			c.Name().Set("app")
 			c.Image().Set("app")
 		})).DieMutable()

@@ -73,7 +73,7 @@ func TestPatches(t *testing.T) {
 	}
 	// an update of the server's Deployment, as lesson 10 made: 3 replicas,
 	// without the canary label, and 3 replicas ready in its status
-	update := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	update := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		die.Feed(m, server)
 		m.Spec().Replicas().Set(3)
 		m.Metadata().Labels().Remove("canary")

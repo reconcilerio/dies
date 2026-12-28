@@ -61,7 +61,7 @@ func TestKeyOf(t *testing.T) {
 	}
 
 	// a cluster-scoped object's key is its name alone
-	ns := diecorev1.NamespaceBlank.DieStamp(func(m *diecorev1.NamespaceDieMut) {
+	ns := diecorev1.NamespaceDieBlank.DieStamp(func(m *diecorev1.NamespaceDieMut) {
 		m.Metadata().Name().Set("team-a")
 	})
 	namespaces := client.For[*diecorev1.NamespaceDie](fake.New(schemes.Default(), fake.WithObjects(ns)))

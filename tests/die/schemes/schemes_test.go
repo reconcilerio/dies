@@ -103,10 +103,10 @@ func TestCompositeSchemeFor(t *testing.T) {
 		kind schema.GroupVersionKind
 	}{
 		{"a type", &appsv1.Deployment{}, schemes.Types, deployment},
-		{"an immutable die", dieappsv1.DeploymentBlank, schemes.Dies, deployment},
-		{"a mutable die", dieappsv1.DeploymentBlank.DieMutable(), schemes.DieMuts, deployment},
-		{"a list of immutable dies", dieappsv1.NewDeploymentList(), schemes.Dies, deployment.GroupVersion().WithKind("DeploymentList")},
-		{"a list of mutable dies", dieappsv1.NewDeploymentListMut(), schemes.DieMuts, deployment.GroupVersion().WithKind("DeploymentList")},
+		{"an immutable die", dieappsv1.DeploymentDieBlank, schemes.Dies, deployment},
+		{"a mutable die", dieappsv1.DeploymentDieBlank.DieMutable(), schemes.DieMuts, deployment},
+		{"a list of immutable dies", dieappsv1.NewDeploymentListDie(), schemes.Dies, deployment.GroupVersion().WithKind("DeploymentList")},
+		{"a list of mutable dies", dieappsv1.NewDeploymentListDieMut(), schemes.DieMuts, deployment.GroupVersion().WithKind("DeploymentList")},
 		{"a meta type", &metav1.Status{}, schemes.Types, schema.GroupVersionKind{Version: "v1", Kind: "Status"}},
 		{"an unstructured object", u, schemes.Types, deployment},
 	} {

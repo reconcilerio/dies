@@ -29,7 +29,7 @@ import (
 // The root type of a die is of its root's value, whether the die is a root,
 // within another, or within a jig, which is a root of its own type.
 func TestRootType(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	ps, ok := jigsv1.PodSpecableJig.MustHoldMut(d)
 	if !ok {
 		t.Fatal("no jig")
@@ -38,7 +38,7 @@ func TestRootType(t *testing.T) {
 		d    die.Die
 		want reflect.Type
 	}{
-		"a root":          {dieappsv1.DeploymentBlank, reflect.TypeFor[dieappsv1.Deployment]()},
+		"a root":          {dieappsv1.DeploymentDieBlank, reflect.TypeFor[dieappsv1.Deployment]()},
 		"a die":           {d.Spec().Template().Spec(), reflect.TypeFor[dieappsv1.Deployment]()},
 		"a copy of a die": {die.DeepCopy(d.Spec().Template().Spec()), reflect.TypeFor[diecorev1.PodSpec]()},
 		"a zero die":      {new(dieappsv1.DeploymentDie), reflect.TypeFor[dieappsv1.Deployment]()},
@@ -53,13 +53,13 @@ func TestRootType(t *testing.T) {
 // A location within a die of another type is refused, rather than silently
 // matching nothing, whether it is a die or a handle.
 func TestLocationsOfAnotherTypeAreRefused(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) { m.Spec().Replicas().Set(3) })
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) { m.Spec().Replicas().Set(3) })
 	for name, l := range map[string]die.Located{
-		"a root":         diecorev1.PodBlank,
-		"a die":          diecorev1.PodBlank.Spec(),
-		"a mutable die":  diecorev1.PodBlank.DieMutable().Spec(),
-		"a handle":       diecorev1.PodBlank.Spec().NodeName(),
-		"a list of dies": diecorev1.PodBlank.Spec().Containers(),
+		"a root":         diecorev1.PodDieBlank,
+		"a die":          diecorev1.PodDieBlank.Spec(),
+		"a mutable die":  diecorev1.PodDieBlank.DieMutable().Spec(),
+		"a handle":       diecorev1.PodDieBlank.Spec().NodeName(),
+		"a list of dies": diecorev1.PodDieBlank.Spec().Containers(),
 	} {
 		t.Run(name, func(t *testing.T) {
 			panicsWith(t, "is within v1.Pod, not v1.Deployment", func() {
@@ -68,7 +68,7 @@ func TestLocationsOfAnotherTypeAreRefused(t *testing.T) {
 		})
 	}
 	// of its own type, or a bare path, which has none, it isn't
-	for _, l := range []die.Located{d.Spec(), dieappsv1.DeploymentBlank.Spec().Replicas(), d.Spec().DiePath()} {
+	for _, l := range []die.Located{d.Spec(), dieappsv1.DeploymentDieBlank.Spec().Replicas(), d.Spec().DiePath()} {
 		if _, err := die.ReleaseApplyPatch(d, die.Only(l)); err != nil {
 			t.Error(err)
 		}

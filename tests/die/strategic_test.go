@@ -38,7 +38,7 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 	served := &corev1.Pod{}
 	served.Name = "web"
 	served.Spec.Containers = []corev1.Container{{Name: "app", Image: "app:1"}, {Name: "sidecar", Image: "sidecar:1"}, {Name: "debug", Image: "debug:1"}}
-	read := diecorev1.PodBlank.DieMutable()
+	read := diecorev1.PodDieBlank.DieMutable()
 	die.Feed(read, served)
 
 	changed := die.Immutable(read).DieStamp(func(m *diecorev1.PodDieMut) {
@@ -81,21 +81,21 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 // Ports of one number and different protocols are different elements of the
 // die's list map, and of the server's, but share a strategic merge patch's key.
 func TestStrategicPatchOfPortsWithOneNumber(t *testing.T) {
-	udp := diecorev1.ContainerPortKey{ContainerPort: 53, Protocol: corev1.ProtocolUDP}
-	tcp := diecorev1.ContainerPortKey{ContainerPort: 53, Protocol: corev1.ProtocolTCP}
+	udp := diecorev1.ContainerPortDieKey{ContainerPort: 53, Protocol: corev1.ProtocolUDP}
+	tcp := diecorev1.ContainerPortDieKey{ContainerPort: 53, Protocol: corev1.ProtocolTCP}
 	for name, write := range map[string]func(c *diecorev1.ContainerDieMut){
 		"rename udp": func(c *diecorev1.ContainerDieMut) { c.Ports().At(udp).Name().Set("x") },
 		"rename tcp": func(c *diecorev1.ContainerDieMut) { c.Ports().At(tcp).Name().Set("x") },
 		"remove tcp": func(c *diecorev1.ContainerDieMut) { c.Ports().Remove(tcp) },
 		"remove udp": func(c *diecorev1.ContainerDieMut) { c.Ports().Remove(udp); c.Image().Set("app:2") },
 		"add": func(c *diecorev1.ContainerDieMut) {
-			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http")
+			c.Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 80}).Name().Set("http")
 		},
 		"image": func(c *diecorev1.ContainerDieMut) { c.Image().Set("app:2") },
 	} {
 		pod := &corev1.Pod{Spec: corev1.PodSpec{Containers: []corev1.Container{{Name: "side"}, {Name: "app", Ports: []corev1.ContainerPort{
 			{Name: "dns", ContainerPort: 53, Protocol: "UDP"}, {Name: "dns-tcp", ContainerPort: 53, Protocol: "TCP"}, {Name: "m", ContainerPort: 9153}}}}}}
-		d := diecorev1.PodBlank.DieMutable()
+		d := diecorev1.PodDieBlank.DieMutable()
 		die.Feed(d, pod)
 		write(d.Spec().Containers().At("app").DieMut())
 		orig, _ := json.Marshal(pod)

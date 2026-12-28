@@ -74,13 +74,13 @@ latest := containers.Any(func(c *diecorev1.ContainerDie) bool {
 
 ## Keys of more than one field
 
-A container's ports are keyed by both the port and its protocol, as port 53 may be both TCP and UDP. A list map of more than one key takes a generated key type, such as `diecorev1.ContainerPortKey`:
+A container's ports are keyed by both the port and its protocol, as port 53 may be both TCP and UDP. A list map of more than one key takes a generated key type, such as `diecorev1.ContainerPortDieKey`:
 
 ```go
-ports.At(diecorev1.ContainerPortKey{ContainerPort: 8080})
+ports.At(diecorev1.ContainerPortDieKey{ContainerPort: 8080})
 ```
 
-A key field with a default, such as the protocol, which defaults to TCP, matches whether it's set or not: `ContainerPortKey{ContainerPort: 8080}` finds the TCP port 8080.
+A key field with a default, such as the protocol, which defaults to TCP, matches whether it's set or not: `ContainerPortDieKey{ContainerPort: 8080}` finds the TCP port 8080.
 
 **Task 5.** `Exposed` returns a copy whose container has a named TCP port.
 

@@ -82,7 +82,7 @@ func Exposed(d *dieappsv1.DeploymentDie, container, name string, port int32) *di
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		ports := m.Spec().Template().Spec().Containers().At(container).Ports()
-		ports.At(diecorev1.ContainerPortKey{ContainerPort: port}).Name().Set(name)
+		ports.At(diecorev1.ContainerPortDieKey{ContainerPort: port}).Name().Set(name)
 	})
 	/*mentor:end*/
 }

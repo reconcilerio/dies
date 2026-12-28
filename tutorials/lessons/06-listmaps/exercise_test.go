@@ -28,7 +28,7 @@ import (
 )
 
 func TestListMaps(t *testing.T) {
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	web := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		containers := m.Spec().Template().Spec().Containers()
 		containers.At("app").Image().Set("app:1")
 		containers.At("app").Args().SetValue("--port=8080")
@@ -80,8 +80,8 @@ func TestListMaps(t *testing.T) {
 		ports := d.Spec().Template().Spec().Containers().At("app").Ports()
 		check.Equal(t, "The app container should have 1 port.", ports.Len(), 1)
 		check.Equal(t, "The app container's port 8080 should be named \"http\".",
-			ports.At(diecorev1.ContainerPortKey{ContainerPort: 8080, Protocol: corev1.ProtocolTCP}).Name().Get(), "http",
-			"ports are keyed by port and protocol: At(diecorev1.ContainerPortKey{ContainerPort: port}), as TCP is the protocol's default.")
+			ports.At(diecorev1.ContainerPortDieKey{ContainerPort: 8080, Protocol: corev1.ProtocolTCP}).Name().Get(), "http",
+			"ports are keyed by port and protocol: At(diecorev1.ContainerPortDieKey{ContainerPort: port}), as TCP is the protocol's default.")
 	})
 
 	t.Run("task 6: replacing an element whole", func(t *testing.T) {

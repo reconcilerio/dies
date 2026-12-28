@@ -28,7 +28,7 @@ import (
 // A map entry's handle is the location of its value, so an error about the
 // value is at the key, with the value, rather than at the map.
 func TestErrorAtAMapEntry(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Labels().Set("app", "not valid!")
 	})
 	labels := d.Metadata().Labels()

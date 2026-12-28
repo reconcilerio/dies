@@ -49,7 +49,7 @@ func TestDeploymentConditionsAreLossless(t *testing.T) {
 }
 
 func TestHarmonizedConditionsKeepWhatTheJigDoesNotShow(t *testing.T) {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Name().Set("web")
 		die.StampValue(d.Status(), func(r *appsv1.DeploymentStatus) {
 			r.Conditions = legacyConditions()

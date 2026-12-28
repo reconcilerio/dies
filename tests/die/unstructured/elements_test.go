@@ -122,7 +122,7 @@ func TestNewElementReadsWithItsKey(t *testing.T) {
 // element that was removed, which is then a new one.
 func TestJigAsOfRemovedElements(t *testing.T) {
 	const pod = `{"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "web"}, "spec": {"containers": [{"name": "app", "image": "app:1", "tty": true}]}}`
-	hold := func(t *testing.T, pod string) (*dieunstructured.ObjectMut, *diecorev1.ContainerListMapMut) {
+	hold := func(t *testing.T, pod string) (*dieunstructured.ObjectMut, *diecorev1.ContainerDieListMapMut) {
 		u := dieunstructured.BlankFor("v1", "Pod").DieMutable()
 		dietesting.NoError(t, die.FeedJSON(u, []byte(pod)))
 		return u, dieunstructured.JigAsMut[*diecorev1.PodDieMut](u).Spec().Containers()

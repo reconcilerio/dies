@@ -50,7 +50,7 @@ var key = client.ObjectKey{Namespace: "default", Name: "web"}
 
 func deployment(t *testing.T, fns ...func(*dieappsv1.DeploymentDieMut)) *dieappsv1.DeploymentDie {
 	t.Helper()
-	out := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	out := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set("default")
 		d.Metadata().Name().Set("web")
 		d.Spec().Replicas().Set(2)
@@ -86,7 +86,7 @@ func TestObjects(t *testing.T) {
 		t.Errorf("typed %+v", typed.Spec)
 	}
 
-	mut := dieappsv1.DeploymentBlank.DieMutable()
+	mut := dieappsv1.DeploymentDieBlank.DieMutable()
 	dietesting.NoError(t, c.Get(ctx, key, mut))
 	mut.Spec().Replicas().Set(3)
 	dietesting.NoError(t, c.Update(ctx, mut))
@@ -103,7 +103,7 @@ func TestObjects(t *testing.T) {
 		t.Errorf("unstructured replicas %d", r)
 	}
 
-	if err := c.Get(ctx, key, dieappsv1.DeploymentBlank); !errors.Is(err, die.ErrImmutable) {
+	if err := c.Get(ctx, key, dieappsv1.DeploymentDieBlank); !errors.Is(err, die.ErrImmutable) {
 		t.Errorf("into an immutable die: %v", err)
 	}
 
@@ -156,7 +156,7 @@ func TestObjects(t *testing.T) {
 	if err != nil || !ns {
 		t.Errorf("namespaced %v, %v", ns, err)
 	}
-	if gvk, err := c.GroupVersionKindFor(dieappsv1.DeploymentBlank); err != nil || gvk.Kind != "Deployment" {
+	if gvk, err := c.GroupVersionKindFor(dieappsv1.DeploymentDieBlank); err != nil || gvk.Kind != "Deployment" {
 		t.Errorf("kind %s, %v", gvk, err)
 	}
 }

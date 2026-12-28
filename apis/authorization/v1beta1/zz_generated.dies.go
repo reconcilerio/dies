@@ -377,9 +377,9 @@ func (d *LocalSubjectAccessReviewDieMut) DieRelease() *LocalSubjectAccessReview 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*LocalSubjectAccessReviewDieMut) DieValue(*LocalSubjectAccessReview) {}
 
-var LocalSubjectAccessReviewBlank = diebase.BlankOf(new(LocalSubjectAccessReviewDie), LocalSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "LocalSubjectAccessReview"}})
+var LocalSubjectAccessReviewDieBlank = diebase.BlankOf(new(LocalSubjectAccessReviewDie), LocalSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "LocalSubjectAccessReview"}})
 
-var localSubjectAccessReviewFields = diefields.Table{Of: (*LocalSubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var localSubjectAccessReviewDieFields = diefields.Table{Of: (*LocalSubjectAccessReview)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -394,7 +394,7 @@ var localSubjectAccessReviewFields = diefields.Table{Of: (*LocalSubjectAccessRev
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *LocalSubjectAccessReviewDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &localSubjectAccessReviewFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &localSubjectAccessReviewDieFields, 0)
 	return v
 }
 
@@ -404,25 +404,25 @@ func (d *LocalSubjectAccessReviewDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *LocalSubjectAccessReviewDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &localSubjectAccessReviewFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &localSubjectAccessReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LocalSubjectAccessReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &localSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &localSubjectAccessReviewDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated.  spec.namespace must be equal to the namespace
 // you made the request against.  If empty, it is defaulted.
 func (d *LocalSubjectAccessReviewDie) Spec() *SubjectAccessReviewSpecDie {
-	return diefields.Child(d, &localSubjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDie)
+	return diefields.Child(d, &localSubjectAccessReviewDieFields, 3).(*SubjectAccessReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *LocalSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
-	return diefields.Child(d, &localSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDie)
+	return diefields.Child(d, &localSubjectAccessReviewDieFields, 4).(*SubjectAccessReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -432,7 +432,7 @@ func (d *LocalSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *LocalSubjectAccessReviewDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &localSubjectAccessReviewFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &localSubjectAccessReviewDieFields, 0)
 	return v
 }
 
@@ -442,25 +442,25 @@ func (d *LocalSubjectAccessReviewDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *LocalSubjectAccessReviewDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &localSubjectAccessReviewFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &localSubjectAccessReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LocalSubjectAccessReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &localSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &localSubjectAccessReviewDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated.  spec.namespace must be equal to the namespace
 // you made the request against.  If empty, it is defaulted.
 func (d *LocalSubjectAccessReviewDieMut) Spec() *SubjectAccessReviewSpecDieMut {
-	return diefields.ChildMut(d, &localSubjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDieMut)
+	return diefields.ChildMut(d, &localSubjectAccessReviewDieFields, 3).(*SubjectAccessReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *LocalSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
-	return diefields.ChildMut(d, &localSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDieMut)
+	return diefields.ChildMut(d, &localSubjectAccessReviewDieFields, 4).(*SubjectAccessReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -603,9 +603,9 @@ func (d *NonResourceAttributesDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*NonResourceAttributesDieMut) DieValue(*NonResourceAttributes) {}
 
-var NonResourceAttributesBlank = diebase.BlankOf(new(NonResourceAttributesDie), nil)
+var NonResourceAttributesDieBlank = diebase.BlankOf(new(NonResourceAttributesDie), nil)
 
-var nonResourceAttributesFields = diefields.Table{Of: (*NonResourceAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var nonResourceAttributesDieFields = diefields.Table{Of: (*NonResourceAttributes)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "path", Type: (*string)(nil)},
 	{Wire: "verb", Type: (*string)(nil)},
 }}
@@ -613,28 +613,28 @@ var nonResourceAttributesFields = diefields.Table{Of: (*NonResourceAttributes)(n
 // path is the URL path of the request
 func (d *NonResourceAttributesDie) Path() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &nonResourceAttributesFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &nonResourceAttributesDieFields, 0)
 	return v
 }
 
 // verb is the standard HTTP verb
 func (d *NonResourceAttributesDie) Verb() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &nonResourceAttributesFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &nonResourceAttributesDieFields, 1)
 	return v
 }
 
 // path is the URL path of the request
 func (d *NonResourceAttributesDieMut) Path() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &nonResourceAttributesFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &nonResourceAttributesDieFields, 0)
 	return v
 }
 
 // verb is the standard HTTP verb
 func (d *NonResourceAttributesDieMut) Verb() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &nonResourceAttributesFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &nonResourceAttributesDieFields, 1)
 	return v
 }
 
@@ -770,9 +770,9 @@ func (d *NonResourceRuleDieMut) UnmarshalJSON(data []byte) error { return diebas
 // DieValue marks the die as a location of its value. It does nothing.
 func (*NonResourceRuleDieMut) DieValue(*NonResourceRule) {}
 
-var NonResourceRuleBlank = diebase.BlankOf(new(NonResourceRuleDie), nil)
+var NonResourceRuleDieBlank = diebase.BlankOf(new(NonResourceRuleDie), nil)
 
-var nonResourceRuleFields = diefields.Table{Of: (*NonResourceRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var nonResourceRuleDieFields = diefields.Table{Of: (*NonResourceRule)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
 	{Wire: "nonResourceURLs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
@@ -780,7 +780,7 @@ var nonResourceRuleFields = diefields.Table{Of: (*NonResourceRule)(nil), Annotat
 // verbs is a list of kubernetes non-resource API verbs, like: get, post, put, delete, patch, head, options.  "*" means all.
 func (d *NonResourceRuleDie) Verbs() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &nonResourceRuleFields, 0)
+	diefields.LocateList((*diefields.ListBase)(l), d, &nonResourceRuleDieFields, 0)
 	return l
 }
 
@@ -788,14 +788,14 @@ func (d *NonResourceRuleDie) Verbs() *die.StringItems {
 // final step in the path.  "*" means all.
 func (d *NonResourceRuleDie) NonResourceURLs() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &nonResourceRuleFields, 1)
+	diefields.LocateList((*diefields.ListBase)(l), d, &nonResourceRuleDieFields, 1)
 	return l
 }
 
 // verbs is a list of kubernetes non-resource API verbs, like: get, post, put, delete, patch, head, options.  "*" means all.
 func (d *NonResourceRuleDieMut) Verbs() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &nonResourceRuleFields, 0)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &nonResourceRuleDieFields, 0)
 	return l
 }
 
@@ -803,7 +803,7 @@ func (d *NonResourceRuleDieMut) Verbs() *die.StringItemsMut {
 // final step in the path.  "*" means all.
 func (d *NonResourceRuleDieMut) NonResourceURLs() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &nonResourceRuleFields, 1)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &nonResourceRuleDieFields, 1)
 	return l
 }
 
@@ -943,9 +943,9 @@ func (d *ResourceAttributesDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ResourceAttributesDieMut) DieValue(*ResourceAttributes) {}
 
-var ResourceAttributesBlank = diebase.BlankOf(new(ResourceAttributesDie), nil)
+var ResourceAttributesDieBlank = diebase.BlankOf(new(ResourceAttributesDie), nil)
 
-var resourceAttributesFields = diefields.Table{Of: (*ResourceAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var resourceAttributesDieFields = diefields.Table{Of: (*ResourceAttributes)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "namespace", Type: (*string)(nil)},
 	{Wire: "verb", Type: (*string)(nil)},
 	{Wire: "group", Type: (*string)(nil)},
@@ -963,60 +963,60 @@ var resourceAttributesFields = diefields.Table{Of: (*ResourceAttributes)(nil), A
 // "" (empty) means "all" for namespace scoped resources from a SubjectAccessReview or SelfSubjectAccessReview
 func (d *ResourceAttributesDie) Namespace() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesDieFields, 0)
 	return v
 }
 
 // verb is a kubernetes resource API verb, like: get, list, watch, create, update, delete, proxy.  "*" means all.
 func (d *ResourceAttributesDie) Verb() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesDieFields, 1)
 	return v
 }
 
 // group is the API Group of the Resource.  "*" means all.
 func (d *ResourceAttributesDie) Group() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesDieFields, 2)
 	return v
 }
 
 // version is the API Version of the Resource.  "*" means all.
 func (d *ResourceAttributesDie) Version() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesDieFields, 3)
 	return v
 }
 
 // resource is one of the existing resource types.  "*" means all.
 func (d *ResourceAttributesDie) Resource() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesFields, 4)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesDieFields, 4)
 	return v
 }
 
 // subresource is one of the existing resource types.  "" means none.
 func (d *ResourceAttributesDie) Subresource() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesDieFields, 5)
 	return v
 }
 
 // name is the name of the resource being requested for a "get" or deleted for a "delete". "" (empty) means all.
 func (d *ResourceAttributesDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesFields, 6)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &resourceAttributesDieFields, 6)
 	return v
 }
 
 // fieldSelector describes the limitation on access based on field.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDie) FieldSelector() *dieauthorizationv1.FieldSelectorAttributesDie {
-	return diefields.Child(d, &resourceAttributesFields, 7).(*dieauthorizationv1.FieldSelectorAttributesDie)
+	return diefields.Child(d, &resourceAttributesDieFields, 7).(*dieauthorizationv1.FieldSelectorAttributesDie)
 }
 
 // labelSelector describes the limitation on access based on labels.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDie) LabelSelector() *dieauthorizationv1.LabelSelectorAttributesDie {
-	return diefields.Child(d, &resourceAttributesFields, 8).(*dieauthorizationv1.LabelSelectorAttributesDie)
+	return diefields.Child(d, &resourceAttributesDieFields, 8).(*dieauthorizationv1.LabelSelectorAttributesDie)
 }
 
 // namespace is the namespace of the action being requested.  Currently, there is no distinction between no namespace and all namespaces
@@ -1025,60 +1025,60 @@ func (d *ResourceAttributesDie) LabelSelector() *dieauthorizationv1.LabelSelecto
 // "" (empty) means "all" for namespace scoped resources from a SubjectAccessReview or SelfSubjectAccessReview
 func (d *ResourceAttributesDieMut) Namespace() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesDieFields, 0)
 	return v
 }
 
 // verb is a kubernetes resource API verb, like: get, list, watch, create, update, delete, proxy.  "*" means all.
 func (d *ResourceAttributesDieMut) Verb() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesDieFields, 1)
 	return v
 }
 
 // group is the API Group of the Resource.  "*" means all.
 func (d *ResourceAttributesDieMut) Group() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesDieFields, 2)
 	return v
 }
 
 // version is the API Version of the Resource.  "*" means all.
 func (d *ResourceAttributesDieMut) Version() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesDieFields, 3)
 	return v
 }
 
 // resource is one of the existing resource types.  "*" means all.
 func (d *ResourceAttributesDieMut) Resource() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesFields, 4)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesDieFields, 4)
 	return v
 }
 
 // subresource is one of the existing resource types.  "" means none.
 func (d *ResourceAttributesDieMut) Subresource() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesDieFields, 5)
 	return v
 }
 
 // name is the name of the resource being requested for a "get" or deleted for a "delete". "" (empty) means all.
 func (d *ResourceAttributesDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesFields, 6)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &resourceAttributesDieFields, 6)
 	return v
 }
 
 // fieldSelector describes the limitation on access based on field.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDieMut) FieldSelector() *dieauthorizationv1.FieldSelectorAttributesDieMut {
-	return diefields.ChildMut(d, &resourceAttributesFields, 7).(*dieauthorizationv1.FieldSelectorAttributesDieMut)
+	return diefields.ChildMut(d, &resourceAttributesDieFields, 7).(*dieauthorizationv1.FieldSelectorAttributesDieMut)
 }
 
 // labelSelector describes the limitation on access based on labels.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDieMut) LabelSelector() *dieauthorizationv1.LabelSelectorAttributesDieMut {
-	return diefields.ChildMut(d, &resourceAttributesFields, 8).(*dieauthorizationv1.LabelSelectorAttributesDieMut)
+	return diefields.ChildMut(d, &resourceAttributesDieFields, 8).(*dieauthorizationv1.LabelSelectorAttributesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1214,9 +1214,9 @@ func (d *ResourceRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.U
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ResourceRuleDieMut) DieValue(*ResourceRule) {}
 
-var ResourceRuleBlank = diebase.BlankOf(new(ResourceRuleDie), nil)
+var ResourceRuleDieBlank = diebase.BlankOf(new(ResourceRuleDie), nil)
 
-var resourceRuleFields = diefields.Table{Of: (*ResourceRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var resourceRuleDieFields = diefields.Table{Of: (*ResourceRule)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
 	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
 	{Wire: "resources", Kind: diefields.Items, Type: (*string)(nil)},
@@ -1226,7 +1226,7 @@ var resourceRuleFields = diefields.Table{Of: (*ResourceRule)(nil), Annotated: &a
 // verbs is a list of kubernetes resource API verbs, like: get, list, watch, create, update, delete, proxy.  "*" means all.
 func (d *ResourceRuleDie) Verbs() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &resourceRuleFields, 0)
+	diefields.LocateList((*diefields.ListBase)(l), d, &resourceRuleDieFields, 0)
 	return l
 }
 
@@ -1234,7 +1234,7 @@ func (d *ResourceRuleDie) Verbs() *die.StringItems {
 // the enumerated resources in any API group will be allowed.  "*" means all.
 func (d *ResourceRuleDie) APIGroups() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &resourceRuleFields, 1)
+	diefields.LocateList((*diefields.ListBase)(l), d, &resourceRuleDieFields, 1)
 	return l
 }
 
@@ -1243,21 +1243,21 @@ func (d *ResourceRuleDie) APIGroups() *die.StringItems {
 //	"*/foo" represents the subresource 'foo' for all resources in the specified apiGroups.
 func (d *ResourceRuleDie) Resources() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &resourceRuleFields, 2)
+	diefields.LocateList((*diefields.ListBase)(l), d, &resourceRuleDieFields, 2)
 	return l
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.  "*" means all.
 func (d *ResourceRuleDie) ResourceNames() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &resourceRuleFields, 3)
+	diefields.LocateList((*diefields.ListBase)(l), d, &resourceRuleDieFields, 3)
 	return l
 }
 
 // verbs is a list of kubernetes resource API verbs, like: get, list, watch, create, update, delete, proxy.  "*" means all.
 func (d *ResourceRuleDieMut) Verbs() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &resourceRuleFields, 0)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &resourceRuleDieFields, 0)
 	return l
 }
 
@@ -1265,7 +1265,7 @@ func (d *ResourceRuleDieMut) Verbs() *die.StringItemsMut {
 // the enumerated resources in any API group will be allowed.  "*" means all.
 func (d *ResourceRuleDieMut) APIGroups() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &resourceRuleFields, 1)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &resourceRuleDieFields, 1)
 	return l
 }
 
@@ -1274,14 +1274,14 @@ func (d *ResourceRuleDieMut) APIGroups() *die.StringItemsMut {
 //	"*/foo" represents the subresource 'foo' for all resources in the specified apiGroups.
 func (d *ResourceRuleDieMut) Resources() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &resourceRuleFields, 2)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &resourceRuleDieFields, 2)
 	return l
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.  "*" means all.
 func (d *ResourceRuleDieMut) ResourceNames() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &resourceRuleFields, 3)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &resourceRuleDieFields, 3)
 	return l
 }
 
@@ -1622,9 +1622,9 @@ func (d *SelfSubjectAccessReviewDieMut) DieRelease() *SelfSubjectAccessReview {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SelfSubjectAccessReviewDieMut) DieValue(*SelfSubjectAccessReview) {}
 
-var SelfSubjectAccessReviewBlank = diebase.BlankOf(new(SelfSubjectAccessReviewDie), SelfSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SelfSubjectAccessReview"}})
+var SelfSubjectAccessReviewDieBlank = diebase.BlankOf(new(SelfSubjectAccessReviewDie), SelfSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SelfSubjectAccessReview"}})
 
-var selfSubjectAccessReviewFields = diefields.Table{Of: (*SelfSubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var selfSubjectAccessReviewDieFields = diefields.Table{Of: (*SelfSubjectAccessReview)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -1639,7 +1639,7 @@ var selfSubjectAccessReviewFields = diefields.Table{Of: (*SelfSubjectAccessRevie
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectAccessReviewDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectAccessReviewFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectAccessReviewDieFields, 0)
 	return v
 }
 
@@ -1649,24 +1649,24 @@ func (d *SelfSubjectAccessReviewDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectAccessReviewDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectAccessReviewFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectAccessReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectAccessReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &selfSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &selfSubjectAccessReviewDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated.  user and groups must be empty
 func (d *SelfSubjectAccessReviewDie) Spec() *SelfSubjectAccessReviewSpecDie {
-	return diefields.Child(d, &selfSubjectAccessReviewFields, 3).(*SelfSubjectAccessReviewSpecDie)
+	return diefields.Child(d, &selfSubjectAccessReviewDieFields, 3).(*SelfSubjectAccessReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SelfSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
-	return diefields.Child(d, &selfSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDie)
+	return diefields.Child(d, &selfSubjectAccessReviewDieFields, 4).(*SubjectAccessReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1676,7 +1676,7 @@ func (d *SelfSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectAccessReviewDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectAccessReviewFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectAccessReviewDieFields, 0)
 	return v
 }
 
@@ -1686,24 +1686,24 @@ func (d *SelfSubjectAccessReviewDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectAccessReviewDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectAccessReviewFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectAccessReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectAccessReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &selfSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated.  user and groups must be empty
 func (d *SelfSubjectAccessReviewDieMut) Spec() *SelfSubjectAccessReviewSpecDieMut {
-	return diefields.ChildMut(d, &selfSubjectAccessReviewFields, 3).(*SelfSubjectAccessReviewSpecDieMut)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewDieFields, 3).(*SelfSubjectAccessReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SelfSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
-	return diefields.ChildMut(d, &selfSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDieMut)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewDieFields, 4).(*SubjectAccessReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1847,31 +1847,31 @@ func (d *SelfSubjectAccessReviewSpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SelfSubjectAccessReviewSpecDieMut) DieValue(*SelfSubjectAccessReviewSpec) {}
 
-var SelfSubjectAccessReviewSpecBlank = diebase.BlankOf(new(SelfSubjectAccessReviewSpecDie), nil)
+var SelfSubjectAccessReviewSpecDieBlank = diebase.BlankOf(new(SelfSubjectAccessReviewSpecDie), nil)
 
-var selfSubjectAccessReviewSpecFields = diefields.Table{Of: (*SelfSubjectAccessReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var selfSubjectAccessReviewSpecDieFields = diefields.Table{Of: (*SelfSubjectAccessReviewSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "resourceAttributes", Kind: diefields.Struct, Die: (*ResourceAttributesDie)(nil), DieMut: (*ResourceAttributesDieMut)(nil)},
 	{Wire: "nonResourceAttributes", Kind: diefields.Struct, Die: (*NonResourceAttributesDie)(nil), DieMut: (*NonResourceAttributesDieMut)(nil)},
 }}
 
 // resourceAttributes describes information for a resource access request
 func (d *SelfSubjectAccessReviewSpecDie) ResourceAttributes() *ResourceAttributesDie {
-	return diefields.Child(d, &selfSubjectAccessReviewSpecFields, 0).(*ResourceAttributesDie)
+	return diefields.Child(d, &selfSubjectAccessReviewSpecDieFields, 0).(*ResourceAttributesDie)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SelfSubjectAccessReviewSpecDie) NonResourceAttributes() *NonResourceAttributesDie {
-	return diefields.Child(d, &selfSubjectAccessReviewSpecFields, 1).(*NonResourceAttributesDie)
+	return diefields.Child(d, &selfSubjectAccessReviewSpecDieFields, 1).(*NonResourceAttributesDie)
 }
 
 // resourceAttributes describes information for a resource access request
 func (d *SelfSubjectAccessReviewSpecDieMut) ResourceAttributes() *ResourceAttributesDieMut {
-	return diefields.ChildMut(d, &selfSubjectAccessReviewSpecFields, 0).(*ResourceAttributesDieMut)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewSpecDieFields, 0).(*ResourceAttributesDieMut)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SelfSubjectAccessReviewSpecDieMut) NonResourceAttributes() *NonResourceAttributesDieMut {
-	return diefields.ChildMut(d, &selfSubjectAccessReviewSpecFields, 1).(*NonResourceAttributesDieMut)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewSpecDieFields, 1).(*NonResourceAttributesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2208,9 +2208,9 @@ func (d *SelfSubjectRulesReviewDieMut) DieRelease() *SelfSubjectRulesReview {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SelfSubjectRulesReviewDieMut) DieValue(*SelfSubjectRulesReview) {}
 
-var SelfSubjectRulesReviewBlank = diebase.BlankOf(new(SelfSubjectRulesReviewDie), SelfSubjectRulesReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SelfSubjectRulesReview"}})
+var SelfSubjectRulesReviewDieBlank = diebase.BlankOf(new(SelfSubjectRulesReviewDie), SelfSubjectRulesReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SelfSubjectRulesReview"}})
 
-var selfSubjectRulesReviewFields = diefields.Table{Of: (*SelfSubjectRulesReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var selfSubjectRulesReviewDieFields = diefields.Table{Of: (*SelfSubjectRulesReview)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -2225,7 +2225,7 @@ var selfSubjectRulesReviewFields = diefields.Table{Of: (*SelfSubjectRulesReview)
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectRulesReviewDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectRulesReviewFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectRulesReviewDieFields, 0)
 	return v
 }
 
@@ -2235,24 +2235,24 @@ func (d *SelfSubjectRulesReviewDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectRulesReviewDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectRulesReviewFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectRulesReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectRulesReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &selfSubjectRulesReviewFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &selfSubjectRulesReviewDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated.
 func (d *SelfSubjectRulesReviewDie) Spec() *SelfSubjectRulesReviewSpecDie {
-	return diefields.Child(d, &selfSubjectRulesReviewFields, 3).(*SelfSubjectRulesReviewSpecDie)
+	return diefields.Child(d, &selfSubjectRulesReviewDieFields, 3).(*SelfSubjectRulesReviewSpecDie)
 }
 
 // status is filled in by the server and indicates the set of actions a user can perform.
 func (d *SelfSubjectRulesReviewDie) Status() *SubjectRulesReviewStatusDie {
-	return diefields.Child(d, &selfSubjectRulesReviewFields, 4).(*SubjectRulesReviewStatusDie)
+	return diefields.Child(d, &selfSubjectRulesReviewDieFields, 4).(*SubjectRulesReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2262,7 +2262,7 @@ func (d *SelfSubjectRulesReviewDie) Status() *SubjectRulesReviewStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectRulesReviewDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectRulesReviewFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectRulesReviewDieFields, 0)
 	return v
 }
 
@@ -2272,24 +2272,24 @@ func (d *SelfSubjectRulesReviewDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectRulesReviewDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectRulesReviewFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectRulesReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectRulesReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &selfSubjectRulesReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &selfSubjectRulesReviewDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated.
 func (d *SelfSubjectRulesReviewDieMut) Spec() *SelfSubjectRulesReviewSpecDieMut {
-	return diefields.ChildMut(d, &selfSubjectRulesReviewFields, 3).(*SelfSubjectRulesReviewSpecDieMut)
+	return diefields.ChildMut(d, &selfSubjectRulesReviewDieFields, 3).(*SelfSubjectRulesReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates the set of actions a user can perform.
 func (d *SelfSubjectRulesReviewDieMut) Status() *SubjectRulesReviewStatusDieMut {
-	return diefields.ChildMut(d, &selfSubjectRulesReviewFields, 4).(*SubjectRulesReviewStatusDieMut)
+	return diefields.ChildMut(d, &selfSubjectRulesReviewDieFields, 4).(*SubjectRulesReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2432,23 +2432,23 @@ func (d *SelfSubjectRulesReviewSpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SelfSubjectRulesReviewSpecDieMut) DieValue(*SelfSubjectRulesReviewSpec) {}
 
-var SelfSubjectRulesReviewSpecBlank = diebase.BlankOf(new(SelfSubjectRulesReviewSpecDie), nil)
+var SelfSubjectRulesReviewSpecDieBlank = diebase.BlankOf(new(SelfSubjectRulesReviewSpecDie), nil)
 
-var selfSubjectRulesReviewSpecFields = diefields.Table{Of: (*SelfSubjectRulesReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var selfSubjectRulesReviewSpecDieFields = diefields.Table{Of: (*SelfSubjectRulesReviewSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "namespace", Type: (*string)(nil)},
 }}
 
 // namespace to evaluate rules for. Required.
 func (d *SelfSubjectRulesReviewSpecDie) Namespace() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectRulesReviewSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectRulesReviewSpecDieFields, 0)
 	return v
 }
 
 // namespace to evaluate rules for. Required.
 func (d *SelfSubjectRulesReviewSpecDieMut) Namespace() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectRulesReviewSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectRulesReviewSpecDieFields, 0)
 	return v
 }
 
@@ -2763,9 +2763,9 @@ func (d *SubjectAccessReviewDieMut) DieRelease() *SubjectAccessReview {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SubjectAccessReviewDieMut) DieValue(*SubjectAccessReview) {}
 
-var SubjectAccessReviewBlank = diebase.BlankOf(new(SubjectAccessReviewDie), SubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SubjectAccessReview"}})
+var SubjectAccessReviewDieBlank = diebase.BlankOf(new(SubjectAccessReviewDie), SubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1beta1", Kind: "SubjectAccessReview"}})
 
-var subjectAccessReviewFields = diefields.Table{Of: (*SubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var subjectAccessReviewDieFields = diefields.Table{Of: (*SubjectAccessReview)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -2780,7 +2780,7 @@ var subjectAccessReviewFields = diefields.Table{Of: (*SubjectAccessReview)(nil),
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SubjectAccessReviewDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewDieFields, 0)
 	return v
 }
 
@@ -2790,24 +2790,24 @@ func (d *SubjectAccessReviewDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SubjectAccessReviewDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SubjectAccessReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &subjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &subjectAccessReviewDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated
 func (d *SubjectAccessReviewDie) Spec() *SubjectAccessReviewSpecDie {
-	return diefields.Child(d, &subjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDie)
+	return diefields.Child(d, &subjectAccessReviewDieFields, 3).(*SubjectAccessReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
-	return diefields.Child(d, &subjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDie)
+	return diefields.Child(d, &subjectAccessReviewDieFields, 4).(*SubjectAccessReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2817,7 +2817,7 @@ func (d *SubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SubjectAccessReviewDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewDieFields, 0)
 	return v
 }
 
@@ -2827,24 +2827,24 @@ func (d *SubjectAccessReviewDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SubjectAccessReviewDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SubjectAccessReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &subjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &subjectAccessReviewDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated
 func (d *SubjectAccessReviewDieMut) Spec() *SubjectAccessReviewSpecDieMut {
-	return diefields.ChildMut(d, &subjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDieMut)
+	return diefields.ChildMut(d, &subjectAccessReviewDieFields, 3).(*SubjectAccessReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
-	return diefields.ChildMut(d, &subjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDieMut)
+	return diefields.ChildMut(d, &subjectAccessReviewDieFields, 4).(*SubjectAccessReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2988,9 +2988,9 @@ func (d *SubjectAccessReviewSpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SubjectAccessReviewSpecDieMut) DieValue(*SubjectAccessReviewSpec) {}
 
-var SubjectAccessReviewSpecBlank = diebase.BlankOf(new(SubjectAccessReviewSpecDie), nil)
+var SubjectAccessReviewSpecDieBlank = diebase.BlankOf(new(SubjectAccessReviewSpecDie), nil)
 
-var subjectAccessReviewSpecFields = diefields.Table{Of: (*SubjectAccessReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var subjectAccessReviewSpecDieFields = diefields.Table{Of: (*SubjectAccessReviewSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "resourceAttributes", Kind: diefields.Struct, Die: (*ResourceAttributesDie)(nil), DieMut: (*ResourceAttributesDieMut)(nil)},
 	{Wire: "nonResourceAttributes", Kind: diefields.Struct, Die: (*NonResourceAttributesDie)(nil), DieMut: (*NonResourceAttributesDieMut)(nil)},
 	{Wire: "user", Type: (*string)(nil)},
@@ -3001,81 +3001,81 @@ var subjectAccessReviewSpecFields = diefields.Table{Of: (*SubjectAccessReviewSpe
 
 // resourceAttributes describes information for a resource access request
 func (d *SubjectAccessReviewSpecDie) ResourceAttributes() *ResourceAttributesDie {
-	return diefields.Child(d, &subjectAccessReviewSpecFields, 0).(*ResourceAttributesDie)
+	return diefields.Child(d, &subjectAccessReviewSpecDieFields, 0).(*ResourceAttributesDie)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SubjectAccessReviewSpecDie) NonResourceAttributes() *NonResourceAttributesDie {
-	return diefields.Child(d, &subjectAccessReviewSpecFields, 1).(*NonResourceAttributesDie)
+	return diefields.Child(d, &subjectAccessReviewSpecDieFields, 1).(*NonResourceAttributesDie)
 }
 
 // user is the user you're testing for.
 // If you specify "User" but not "Group", then is it interpreted as "What if User were not a member of any groups
 func (d *SubjectAccessReviewSpecDie) User() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewSpecFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewSpecDieFields, 2)
 	return v
 }
 
 // group is the groups you're testing for.
 func (d *SubjectAccessReviewSpecDie) Groups() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &subjectAccessReviewSpecFields, 3)
+	diefields.LocateList((*diefields.ListBase)(l), d, &subjectAccessReviewSpecDieFields, 3)
 	return l
 }
 
 // extra corresponds to the user.Info.GetExtra() method from the authenticator.  Since that is input to the authorizer
 // it needs a reflection here.
-func (d *SubjectAccessReviewSpecDie) Extra() *ExtraValueMap {
-	m := new(ExtraValueMap)
-	diefields.LocateMap((*diefields.MapBase)(m), d, &subjectAccessReviewSpecFields, 4)
+func (d *SubjectAccessReviewSpecDie) Extra() *ExtraValueDieMap {
+	m := new(ExtraValueDieMap)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &subjectAccessReviewSpecDieFields, 4)
 	return m
 }
 
 // uid information about the requesting user.
 func (d *SubjectAccessReviewSpecDie) UID() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewSpecFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewSpecDieFields, 5)
 	return v
 }
 
 // resourceAttributes describes information for a resource access request
 func (d *SubjectAccessReviewSpecDieMut) ResourceAttributes() *ResourceAttributesDieMut {
-	return diefields.ChildMut(d, &subjectAccessReviewSpecFields, 0).(*ResourceAttributesDieMut)
+	return diefields.ChildMut(d, &subjectAccessReviewSpecDieFields, 0).(*ResourceAttributesDieMut)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SubjectAccessReviewSpecDieMut) NonResourceAttributes() *NonResourceAttributesDieMut {
-	return diefields.ChildMut(d, &subjectAccessReviewSpecFields, 1).(*NonResourceAttributesDieMut)
+	return diefields.ChildMut(d, &subjectAccessReviewSpecDieFields, 1).(*NonResourceAttributesDieMut)
 }
 
 // user is the user you're testing for.
 // If you specify "User" but not "Group", then is it interpreted as "What if User were not a member of any groups
 func (d *SubjectAccessReviewSpecDieMut) User() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewSpecFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewSpecDieFields, 2)
 	return v
 }
 
 // group is the groups you're testing for.
 func (d *SubjectAccessReviewSpecDieMut) Groups() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &subjectAccessReviewSpecFields, 3)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &subjectAccessReviewSpecDieFields, 3)
 	return l
 }
 
 // extra corresponds to the user.Info.GetExtra() method from the authenticator.  Since that is input to the authorizer
 // it needs a reflection here.
-func (d *SubjectAccessReviewSpecDieMut) Extra() *ExtraValueMapMut {
-	m := new(ExtraValueMapMut)
-	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &subjectAccessReviewSpecFields, 4)
+func (d *SubjectAccessReviewSpecDieMut) Extra() *ExtraValueDieMapMut {
+	m := new(ExtraValueDieMapMut)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &subjectAccessReviewSpecDieFields, 4)
 	return m
 }
 
 // uid information about the requesting user.
 func (d *SubjectAccessReviewSpecDieMut) UID() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewSpecFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewSpecDieFields, 5)
 	return v
 }
 
@@ -3219,9 +3219,9 @@ func (d *SubjectAccessReviewStatusDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SubjectAccessReviewStatusDieMut) DieValue(*SubjectAccessReviewStatus) {}
 
-var SubjectAccessReviewStatusBlank = diebase.BlankOf(new(SubjectAccessReviewStatusDie), nil)
+var SubjectAccessReviewStatusDieBlank = diebase.BlankOf(new(SubjectAccessReviewStatusDie), nil)
 
-var subjectAccessReviewStatusFields = diefields.Table{Of: (*SubjectAccessReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var subjectAccessReviewStatusDieFields = diefields.Table{Of: (*SubjectAccessReviewStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "allowed", Type: (*bool)(nil)},
 	{Wire: "denied", Type: (*bool)(nil)},
 	{Wire: "reason", Type: (*string)(nil)},
@@ -3231,7 +3231,7 @@ var subjectAccessReviewStatusFields = diefields.Table{Of: (*SubjectAccessReviewS
 // allowed is set to true if the action is allowed, and should be set to false otherwise.
 func (d *SubjectAccessReviewStatusDie) Allowed() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewStatusDieFields, 0)
 	return v
 }
 
@@ -3241,14 +3241,14 @@ func (d *SubjectAccessReviewStatusDie) Allowed() *die.BoolValue {
 // may not be true if Allowed is true.
 func (d *SubjectAccessReviewStatusDie) Denied() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewStatusFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewStatusDieFields, 1)
 	return v
 }
 
 // reason is optional.  It indicates why a request was allowed or denied.
 func (d *SubjectAccessReviewStatusDie) Reason() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewStatusFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewStatusDieFields, 2)
 	return v
 }
 
@@ -3257,14 +3257,14 @@ func (d *SubjectAccessReviewStatusDie) Reason() *die.StringValue {
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
 func (d *SubjectAccessReviewStatusDie) EvaluationError() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewStatusFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectAccessReviewStatusDieFields, 3)
 	return v
 }
 
 // allowed is set to true if the action is allowed, and should be set to false otherwise.
 func (d *SubjectAccessReviewStatusDieMut) Allowed() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewStatusDieFields, 0)
 	return v
 }
 
@@ -3274,14 +3274,14 @@ func (d *SubjectAccessReviewStatusDieMut) Allowed() *die.BoolValueMut {
 // may not be true if Allowed is true.
 func (d *SubjectAccessReviewStatusDieMut) Denied() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewStatusFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewStatusDieFields, 1)
 	return v
 }
 
 // reason is optional.  It indicates why a request was allowed or denied.
 func (d *SubjectAccessReviewStatusDieMut) Reason() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewStatusFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewStatusDieFields, 2)
 	return v
 }
 
@@ -3290,7 +3290,7 @@ func (d *SubjectAccessReviewStatusDieMut) Reason() *die.StringValueMut {
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
 func (d *SubjectAccessReviewStatusDieMut) EvaluationError() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewStatusFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectAccessReviewStatusDieFields, 3)
 	return v
 }
 
@@ -3437,9 +3437,9 @@ func (d *SubjectRulesReviewStatusDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SubjectRulesReviewStatusDieMut) DieValue(*SubjectRulesReviewStatus) {}
 
-var SubjectRulesReviewStatusBlank = diebase.BlankOf(new(SubjectRulesReviewStatusDie), nil)
+var SubjectRulesReviewStatusDieBlank = diebase.BlankOf(new(SubjectRulesReviewStatusDie), nil)
 
-var subjectRulesReviewStatusFields = diefields.Table{Of: (*SubjectRulesReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var subjectRulesReviewStatusDieFields = diefields.Table{Of: (*SubjectRulesReviewStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "resourceRules", Kind: diefields.Items, Type: (*ResourceRule)(nil), Die: (*ResourceRuleDie)(nil), DieMut: (*ResourceRuleDieMut)(nil)},
 	{Wire: "nonResourceRules", Kind: diefields.Items, Type: (*NonResourceRule)(nil), Die: (*NonResourceRuleDie)(nil), DieMut: (*NonResourceRuleDieMut)(nil)},
 	{Wire: "incomplete", Type: (*bool)(nil)},
@@ -3448,17 +3448,17 @@ var subjectRulesReviewStatusFields = diefields.Table{Of: (*SubjectRulesReviewSta
 
 // resourceRules is the list of actions the subject is allowed to perform on resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDie) ResourceRules() *ResourceRuleItems {
-	l := new(ResourceRuleItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &subjectRulesReviewStatusFields, 0)
+func (d *SubjectRulesReviewStatusDie) ResourceRules() *ResourceRuleDieItems {
+	l := new(ResourceRuleDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &subjectRulesReviewStatusDieFields, 0)
 	return l
 }
 
 // nonResourceRules is the list of actions the subject is allowed to perform on non-resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDie) NonResourceRules() *NonResourceRuleItems {
-	l := new(NonResourceRuleItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &subjectRulesReviewStatusFields, 1)
+func (d *SubjectRulesReviewStatusDie) NonResourceRules() *NonResourceRuleDieItems {
+	l := new(NonResourceRuleDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &subjectRulesReviewStatusDieFields, 1)
 	return l
 }
 
@@ -3466,7 +3466,7 @@ func (d *SubjectRulesReviewStatusDie) NonResourceRules() *NonResourceRuleItems {
 // encountered when an authorizer, such as an external authorizer, doesn't support rules evaluation.
 func (d *SubjectRulesReviewStatusDie) Incomplete() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectRulesReviewStatusFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectRulesReviewStatusDieFields, 2)
 	return v
 }
 
@@ -3475,23 +3475,23 @@ func (d *SubjectRulesReviewStatusDie) Incomplete() *die.BoolValue {
 // ResourceRules and/or NonResourceRules may be incomplete.
 func (d *SubjectRulesReviewStatusDie) EvaluationError() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectRulesReviewStatusFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectRulesReviewStatusDieFields, 3)
 	return v
 }
 
 // resourceRules is the list of actions the subject is allowed to perform on resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDieMut) ResourceRules() *ResourceRuleItemsMut {
-	l := new(ResourceRuleItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &subjectRulesReviewStatusFields, 0)
+func (d *SubjectRulesReviewStatusDieMut) ResourceRules() *ResourceRuleDieItemsMut {
+	l := new(ResourceRuleDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &subjectRulesReviewStatusDieFields, 0)
 	return l
 }
 
 // nonResourceRules is the list of actions the subject is allowed to perform on non-resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDieMut) NonResourceRules() *NonResourceRuleItemsMut {
-	l := new(NonResourceRuleItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &subjectRulesReviewStatusFields, 1)
+func (d *SubjectRulesReviewStatusDieMut) NonResourceRules() *NonResourceRuleDieItemsMut {
+	l := new(NonResourceRuleDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &subjectRulesReviewStatusDieFields, 1)
 	return l
 }
 
@@ -3499,7 +3499,7 @@ func (d *SubjectRulesReviewStatusDieMut) NonResourceRules() *NonResourceRuleItem
 // encountered when an authorizer, such as an external authorizer, doesn't support rules evaluation.
 func (d *SubjectRulesReviewStatusDieMut) Incomplete() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectRulesReviewStatusFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectRulesReviewStatusDieFields, 2)
 	return v
 }
 
@@ -3508,7 +3508,7 @@ func (d *SubjectRulesReviewStatusDieMut) Incomplete() *die.BoolValueMut {
 // ResourceRules and/or NonResourceRules may be incomplete.
 func (d *SubjectRulesReviewStatusDieMut) EvaluationError() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectRulesReviewStatusFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectRulesReviewStatusDieFields, 3)
 	return v
 }
 
@@ -3567,30 +3567,30 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// NonResourceRuleItems is the handle of a list of NonResourceRule elements of an immutable die: see
+// NonResourceRuleDieItems is the handle of a list of NonResourceRule elements of an immutable die: see
 // [die.List].
-type NonResourceRuleItems diefields.ListBase
+type NonResourceRuleDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*NonResourceRuleItems) DieValue(*[]NonResourceRule) {}
+func (*NonResourceRuleDieItems) DieValue(*[]NonResourceRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *NonResourceRuleItems) Get() []NonResourceRule {
+func (l *NonResourceRuleDieItems) Get() []NonResourceRule {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]NonResourceRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *NonResourceRuleItems) Lookup() ([]NonResourceRule, bool) { return l.Get(), l.Has() }
+func (l *NonResourceRuleDieItems) Lookup() ([]NonResourceRule, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *NonResourceRuleItems) At(i int) *NonResourceRuleDie {
+func (l *NonResourceRuleDieItems) At(i int) *NonResourceRuleDie {
 	d := new(NonResourceRuleDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *NonResourceRuleItems) All() iter.Seq2[int, *NonResourceRuleDie] {
+func (l *NonResourceRuleDieItems) All() iter.Seq2[int, *NonResourceRuleDie] {
 	return func(yield func(int, *NonResourceRuleDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -3601,63 +3601,63 @@ func (l *NonResourceRuleItems) All() iter.Seq2[int, *NonResourceRuleDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *NonResourceRuleItems) Map[R any](fn func(i int, n *NonResourceRuleDie) R) []R {
+func (l *NonResourceRuleDieItems) Map[R any](fn func(i int, n *NonResourceRuleDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *NonResourceRuleItems) Reduce[A any](initial A, fn func(acc A, i int, n *NonResourceRuleDie) A) A {
+func (l *NonResourceRuleDieItems) Reduce[A any](initial A, fn func(acc A, i int, n *NonResourceRuleDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *NonResourceRuleItems) Filter[T struct{}](fn die.ItemPredicate[*NonResourceRuleDie, T]) iter.Seq2[int, *NonResourceRuleDie] {
+func (l *NonResourceRuleDieItems) Filter[T struct{}](fn die.ItemPredicate[*NonResourceRuleDie, T]) iter.Seq2[int, *NonResourceRuleDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *NonResourceRuleItems) Find[T struct{}](fn die.ItemPredicate[*NonResourceRuleDie, T]) (int, *NonResourceRuleDie, bool) {
+func (l *NonResourceRuleDieItems) Find[T struct{}](fn die.ItemPredicate[*NonResourceRuleDie, T]) (int, *NonResourceRuleDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *NonResourceRuleItems) Any[T struct{}](fn die.ItemPredicate[*NonResourceRuleDie, T]) bool {
+func (l *NonResourceRuleDieItems) Any[T struct{}](fn die.ItemPredicate[*NonResourceRuleDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *NonResourceRuleItems) Every[T struct{}](fn die.ItemPredicate[*NonResourceRuleDie, T]) bool {
+func (l *NonResourceRuleDieItems) Every[T struct{}](fn die.ItemPredicate[*NonResourceRuleDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// NonResourceRuleItemsMut is the handle of a list of NonResourceRule elements of a mutable die: see
+// NonResourceRuleDieItemsMut is the handle of a list of NonResourceRule elements of a mutable die: see
 // [die.ListMut].
-type NonResourceRuleItemsMut diefields.ListMutBase
+type NonResourceRuleDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*NonResourceRuleItemsMut) DieValue(*[]NonResourceRule) {}
+func (*NonResourceRuleDieItemsMut) DieValue(*[]NonResourceRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *NonResourceRuleItemsMut) Get() []NonResourceRule {
+func (l *NonResourceRuleDieItemsMut) Get() []NonResourceRule {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]NonResourceRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *NonResourceRuleItemsMut) Lookup() ([]NonResourceRule, bool) { return l.Get(), l.Has() }
+func (l *NonResourceRuleDieItemsMut) Lookup() ([]NonResourceRule, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *NonResourceRuleItemsMut) At(i int) *NonResourceRuleDieMut {
+func (l *NonResourceRuleDieItemsMut) At(i int) *NonResourceRuleDieMut {
 	d := new(NonResourceRuleDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *NonResourceRuleItemsMut) All() iter.Seq2[int, *NonResourceRuleDieMut] {
+func (l *NonResourceRuleDieItemsMut) All() iter.Seq2[int, *NonResourceRuleDieMut] {
 	return func(yield func(int, *NonResourceRuleDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -3668,100 +3668,100 @@ func (l *NonResourceRuleItemsMut) All() iter.Seq2[int, *NonResourceRuleDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *NonResourceRuleItemsMut) Map[R any](fn func(i int, n *NonResourceRuleDieMut) R) []R {
+func (l *NonResourceRuleDieItemsMut) Map[R any](fn func(i int, n *NonResourceRuleDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *NonResourceRuleItemsMut) Reduce[A any](initial A, fn func(acc A, i int, n *NonResourceRuleDieMut) A) A {
+func (l *NonResourceRuleDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, n *NonResourceRuleDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *NonResourceRuleItemsMut) Filter[T struct{}](fn die.ItemPredicate[*NonResourceRuleDieMut, T]) iter.Seq2[int, *NonResourceRuleDieMut] {
+func (l *NonResourceRuleDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*NonResourceRuleDieMut, T]) iter.Seq2[int, *NonResourceRuleDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *NonResourceRuleItemsMut) Find[T struct{}](fn die.ItemPredicate[*NonResourceRuleDieMut, T]) (int, *NonResourceRuleDieMut, bool) {
+func (l *NonResourceRuleDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*NonResourceRuleDieMut, T]) (int, *NonResourceRuleDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *NonResourceRuleItemsMut) Any[T struct{}](fn die.ItemPredicate[*NonResourceRuleDieMut, T]) bool {
+func (l *NonResourceRuleDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*NonResourceRuleDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *NonResourceRuleItemsMut) Every[T struct{}](fn die.ItemPredicate[*NonResourceRuleDieMut, T]) bool {
+func (l *NonResourceRuleDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*NonResourceRuleDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *NonResourceRuleItemsMut) DieReadOnly() *NonResourceRuleItems {
-	return (*NonResourceRuleItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *NonResourceRuleDieItemsMut) DieReadOnly() *NonResourceRuleDieItems {
+	return (*NonResourceRuleDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *NonResourceRuleItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*NonResourceRuleItemsMut, *NonResourceRuleItems, T]) {
+func (l *NonResourceRuleDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*NonResourceRuleDieItemsMut, *NonResourceRuleDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *NonResourceRuleItemsMut) Set(items ...die.LocatedAs[NonResourceRule]) {
+func (l *NonResourceRuleDieItemsMut) Set(items ...die.LocatedAs[NonResourceRule]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *NonResourceRuleItemsMut) SetValue(items ...NonResourceRule) {
+func (l *NonResourceRuleDieItemsMut) SetValue(items ...NonResourceRule) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *NonResourceRuleItemsMut) Append(items ...die.LocatedAs[NonResourceRule]) {
+func (l *NonResourceRuleDieItemsMut) Append(items ...die.LocatedAs[NonResourceRule]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *NonResourceRuleItemsMut) AppendValue(items ...NonResourceRule) {
+func (l *NonResourceRuleDieItemsMut) AppendValue(items ...NonResourceRule) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *NonResourceRuleItemsMut) Replace(src die.LocatedAs[[]NonResourceRule]) {
+func (l *NonResourceRuleDieItemsMut) Replace(src die.LocatedAs[[]NonResourceRule]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ResourceRuleItems is the handle of a list of ResourceRule elements of an immutable die: see
+// ResourceRuleDieItems is the handle of a list of ResourceRule elements of an immutable die: see
 // [die.List].
-type ResourceRuleItems diefields.ListBase
+type ResourceRuleDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ResourceRuleItems) DieValue(*[]ResourceRule) {}
+func (*ResourceRuleDieItems) DieValue(*[]ResourceRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ResourceRuleItems) Get() []ResourceRule {
+func (l *ResourceRuleDieItems) Get() []ResourceRule {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]ResourceRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ResourceRuleItems) Lookup() ([]ResourceRule, bool) { return l.Get(), l.Has() }
+func (l *ResourceRuleDieItems) Lookup() ([]ResourceRule, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ResourceRuleItems) At(i int) *ResourceRuleDie {
+func (l *ResourceRuleDieItems) At(i int) *ResourceRuleDie {
 	d := new(ResourceRuleDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ResourceRuleItems) All() iter.Seq2[int, *ResourceRuleDie] {
+func (l *ResourceRuleDieItems) All() iter.Seq2[int, *ResourceRuleDie] {
 	return func(yield func(int, *ResourceRuleDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -3772,63 +3772,63 @@ func (l *ResourceRuleItems) All() iter.Seq2[int, *ResourceRuleDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ResourceRuleItems) Map[R any](fn func(i int, r *ResourceRuleDie) R) []R {
+func (l *ResourceRuleDieItems) Map[R any](fn func(i int, r *ResourceRuleDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ResourceRuleItems) Reduce[A any](initial A, fn func(acc A, i int, r *ResourceRuleDie) A) A {
+func (l *ResourceRuleDieItems) Reduce[A any](initial A, fn func(acc A, i int, r *ResourceRuleDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ResourceRuleItems) Filter[T struct{}](fn die.ItemPredicate[*ResourceRuleDie, T]) iter.Seq2[int, *ResourceRuleDie] {
+func (l *ResourceRuleDieItems) Filter[T struct{}](fn die.ItemPredicate[*ResourceRuleDie, T]) iter.Seq2[int, *ResourceRuleDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ResourceRuleItems) Find[T struct{}](fn die.ItemPredicate[*ResourceRuleDie, T]) (int, *ResourceRuleDie, bool) {
+func (l *ResourceRuleDieItems) Find[T struct{}](fn die.ItemPredicate[*ResourceRuleDie, T]) (int, *ResourceRuleDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ResourceRuleItems) Any[T struct{}](fn die.ItemPredicate[*ResourceRuleDie, T]) bool {
+func (l *ResourceRuleDieItems) Any[T struct{}](fn die.ItemPredicate[*ResourceRuleDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ResourceRuleItems) Every[T struct{}](fn die.ItemPredicate[*ResourceRuleDie, T]) bool {
+func (l *ResourceRuleDieItems) Every[T struct{}](fn die.ItemPredicate[*ResourceRuleDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ResourceRuleItemsMut is the handle of a list of ResourceRule elements of a mutable die: see
+// ResourceRuleDieItemsMut is the handle of a list of ResourceRule elements of a mutable die: see
 // [die.ListMut].
-type ResourceRuleItemsMut diefields.ListMutBase
+type ResourceRuleDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ResourceRuleItemsMut) DieValue(*[]ResourceRule) {}
+func (*ResourceRuleDieItemsMut) DieValue(*[]ResourceRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ResourceRuleItemsMut) Get() []ResourceRule {
+func (l *ResourceRuleDieItemsMut) Get() []ResourceRule {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]ResourceRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ResourceRuleItemsMut) Lookup() ([]ResourceRule, bool) { return l.Get(), l.Has() }
+func (l *ResourceRuleDieItemsMut) Lookup() ([]ResourceRule, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ResourceRuleItemsMut) At(i int) *ResourceRuleDieMut {
+func (l *ResourceRuleDieItemsMut) At(i int) *ResourceRuleDieMut {
 	d := new(ResourceRuleDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ResourceRuleItemsMut) All() iter.Seq2[int, *ResourceRuleDieMut] {
+func (l *ResourceRuleDieItemsMut) All() iter.Seq2[int, *ResourceRuleDieMut] {
 	return func(yield func(int, *ResourceRuleDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -3839,121 +3839,121 @@ func (l *ResourceRuleItemsMut) All() iter.Seq2[int, *ResourceRuleDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ResourceRuleItemsMut) Map[R any](fn func(i int, r *ResourceRuleDieMut) R) []R {
+func (l *ResourceRuleDieItemsMut) Map[R any](fn func(i int, r *ResourceRuleDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ResourceRuleItemsMut) Reduce[A any](initial A, fn func(acc A, i int, r *ResourceRuleDieMut) A) A {
+func (l *ResourceRuleDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, r *ResourceRuleDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ResourceRuleItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ResourceRuleDieMut, T]) iter.Seq2[int, *ResourceRuleDieMut] {
+func (l *ResourceRuleDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ResourceRuleDieMut, T]) iter.Seq2[int, *ResourceRuleDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ResourceRuleItemsMut) Find[T struct{}](fn die.ItemPredicate[*ResourceRuleDieMut, T]) (int, *ResourceRuleDieMut, bool) {
+func (l *ResourceRuleDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*ResourceRuleDieMut, T]) (int, *ResourceRuleDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ResourceRuleItemsMut) Any[T struct{}](fn die.ItemPredicate[*ResourceRuleDieMut, T]) bool {
+func (l *ResourceRuleDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*ResourceRuleDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ResourceRuleItemsMut) Every[T struct{}](fn die.ItemPredicate[*ResourceRuleDieMut, T]) bool {
+func (l *ResourceRuleDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*ResourceRuleDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *ResourceRuleItemsMut) DieReadOnly() *ResourceRuleItems {
-	return (*ResourceRuleItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *ResourceRuleDieItemsMut) DieReadOnly() *ResourceRuleDieItems {
+	return (*ResourceRuleDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ResourceRuleItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResourceRuleItemsMut, *ResourceRuleItems, T]) {
+func (l *ResourceRuleDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResourceRuleDieItemsMut, *ResourceRuleDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ResourceRuleItemsMut) Set(items ...die.LocatedAs[ResourceRule]) {
+func (l *ResourceRuleDieItemsMut) Set(items ...die.LocatedAs[ResourceRule]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *ResourceRuleItemsMut) SetValue(items ...ResourceRule) {
+func (l *ResourceRuleDieItemsMut) SetValue(items ...ResourceRule) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ResourceRuleItemsMut) Append(items ...die.LocatedAs[ResourceRule]) {
+func (l *ResourceRuleDieItemsMut) Append(items ...die.LocatedAs[ResourceRule]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *ResourceRuleItemsMut) AppendValue(items ...ResourceRule) {
+func (l *ResourceRuleDieItemsMut) AppendValue(items ...ResourceRule) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ResourceRuleItemsMut) Replace(src die.LocatedAs[[]ResourceRule]) {
+func (l *ResourceRuleDieItemsMut) Replace(src die.LocatedAs[[]ResourceRule]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ExtraValueMap is the handle of a map of string to ExtraValue of an immutable die: see
+// ExtraValueDieMap is the handle of a map of string to ExtraValue of an immutable die: see
 // [die.Map].
-type ExtraValueMap diefields.MapBase
+type ExtraValueDieMap diefields.MapBase
 
 // DieValue marks the map as a location of its value. It does nothing.
-func (*ExtraValueMap) DieValue(*map[string]ExtraValue) {}
+func (*ExtraValueDieMap) DieValue(*map[string]ExtraValue) {}
 
 // Get returns a copy of the map, or nil when it is absent.
-func (m *ExtraValueMap) Get() (out map[string]ExtraValue) {
+func (m *ExtraValueDieMap) Get() (out map[string]ExtraValue) {
 	diefields.ReadMap((*diefields.MapBase)(m), &out)
 	return out
 }
 
 // At returns the value for key k, or the zero value.
-func (m *ExtraValueMap) At(k string) ExtraValue {
+func (m *ExtraValueDieMap) At(k string) ExtraValue {
 	return diefields.ReadEntry((*diefields.MapBase)(m), k).(ExtraValue)
 }
 
 // Entry returns the handle of the value for key k, whether or not the map
 // has it.
-func (m *ExtraValueMap) Entry(k string) *ExtraValueValue {
-	v := new(ExtraValueValue)
+func (m *ExtraValueDieMap) Entry(k string) *ExtraValueDieValue {
+	v := new(ExtraValueDieValue)
 	diefields.LocateEntry((*diefields.ValueBase)(v), (*diefields.MapBase)(m), k)
 	return v
 }
 
 // AtEach returns the handle of every entry's value, as a location, such as
 // to observe: see [die.ListMap].
-func (m *ExtraValueMap) AtEach() *ExtraValueValue {
-	v := new(ExtraValueValue)
+func (m *ExtraValueDieMap) AtEach() *ExtraValueDieValue {
+	v := new(ExtraValueDieValue)
 	diefields.EachEntry((*diefields.ValueBase)(v), (*diefields.MapBase)(m))
 	return v
 }
 
 // Has reports whether the map has key k.
-func (m *ExtraValueMap) Has(k string) bool { return diefields.HasEntry((*diefields.MapBase)(m), k) }
+func (m *ExtraValueDieMap) Has(k string) bool { return diefields.HasEntry((*diefields.MapBase)(m), k) }
 
 // Lookup returns the value for key k, and whether the map has it.
-func (m *ExtraValueMap) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
+func (m *ExtraValueDieMap) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
 
 // Keys returns the keys, in sorted order.
-func (m *ExtraValueMap) Keys() []string { return diefields.MapKeys((*diefields.MapBase)(m)) }
+func (m *ExtraValueDieMap) Keys() []string { return diefields.MapKeys((*diefields.MapBase)(m)) }
 
 // All yields each entry, in sorted key order.
-func (m *ExtraValueMap) All() iter.Seq2[string, ExtraValue] {
+func (m *ExtraValueDieMap) All() iter.Seq2[string, ExtraValue] {
 	return func(yield func(string, ExtraValue) bool) {
 		values := m.Get()
 		for _, k := range m.Keys() {
@@ -3965,88 +3965,88 @@ func (m *ExtraValueMap) All() iter.Seq2[string, ExtraValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (m *ExtraValueMap) Map[R any](fn func(key string, value ExtraValue) R) []R {
+func (m *ExtraValueDieMap) Map[R any](fn func(key string, value ExtraValue) R) []R {
 	return diefields.MapSeq(m.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (m *ExtraValueMap) Reduce[A any](initial A, fn func(acc A, key string, value ExtraValue) A) A {
+func (m *ExtraValueDieMap) Reduce[A any](initial A, fn func(acc A, key string, value ExtraValue) A) A {
 	return diefields.ReduceSeq(m.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (m *ExtraValueMap) Filter[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) iter.Seq2[string, ExtraValue] {
+func (m *ExtraValueDieMap) Filter[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) iter.Seq2[string, ExtraValue] {
 	return diefields.FilterSeq(m.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (m *ExtraValueMap) Find[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) (string, ExtraValue, bool) {
+func (m *ExtraValueDieMap) Find[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) (string, ExtraValue, bool) {
 	return diefields.FindSeq(m.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (m *ExtraValueMap) Any[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
+func (m *ExtraValueDieMap) Any[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.AnySeq(m.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (m *ExtraValueMap) Every[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
+func (m *ExtraValueDieMap) Every[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.EverySeq(m.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ExtraValueMapMut is the handle of a map of string to ExtraValue of a mutable die: see
+// ExtraValueDieMapMut is the handle of a map of string to ExtraValue of a mutable die: see
 // [die.MapMut].
-type ExtraValueMapMut diefields.MapMutBase
+type ExtraValueDieMapMut diefields.MapMutBase
 
 // DieValue marks the map as a location of its value. It does nothing.
-func (*ExtraValueMapMut) DieValue(*map[string]ExtraValue) {}
+func (*ExtraValueDieMapMut) DieValue(*map[string]ExtraValue) {}
 
 // Get returns a copy of the map, or nil when it is absent.
-func (m *ExtraValueMapMut) Get() (out map[string]ExtraValue) {
+func (m *ExtraValueDieMapMut) Get() (out map[string]ExtraValue) {
 	diefields.ReadMap(diefields.MapOfMut((*diefields.MapMutBase)(m)), &out)
 	return out
 }
 
 // At returns the value for key k, or the zero value.
-func (m *ExtraValueMapMut) At(k string) ExtraValue {
+func (m *ExtraValueDieMapMut) At(k string) ExtraValue {
 	return diefields.ReadEntry(diefields.MapOfMut((*diefields.MapMutBase)(m)), k).(ExtraValue)
 }
 
 // Entry returns the handle of the value for key k, whether or not the map
 // has it.
-func (m *ExtraValueMapMut) Entry(k string) *ExtraValueValueMut {
-	v := new(ExtraValueValueMut)
+func (m *ExtraValueDieMapMut) Entry(k string) *ExtraValueDieValueMut {
+	v := new(ExtraValueDieValueMut)
 	diefields.LocateEntry(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.MapOfMut((*diefields.MapMutBase)(m)), k)
 	return v
 }
 
 // AtEach returns the handle of every entry's value, as a location, such as
 // to observe: see [die.ListMap].
-func (m *ExtraValueMapMut) AtEach() *ExtraValueValueMut {
-	v := new(ExtraValueValueMut)
+func (m *ExtraValueDieMapMut) AtEach() *ExtraValueDieValueMut {
+	v := new(ExtraValueDieValueMut)
 	diefields.EachEntry(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.MapOfMut((*diefields.MapMutBase)(m)))
 	return v
 }
 
 // Has reports whether the map has key k.
-func (m *ExtraValueMapMut) Has(k string) bool {
+func (m *ExtraValueDieMapMut) Has(k string) bool {
 	return diefields.HasEntry(diefields.MapOfMut((*diefields.MapMutBase)(m)), k)
 }
 
 // Lookup returns the value for key k, and whether the map has it.
-func (m *ExtraValueMapMut) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
+func (m *ExtraValueDieMapMut) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
 
 // Keys returns the keys, in sorted order.
-func (m *ExtraValueMapMut) Keys() []string {
+func (m *ExtraValueDieMapMut) Keys() []string {
 	return diefields.MapKeys(diefields.MapOfMut((*diefields.MapMutBase)(m)))
 }
 
 // All yields each entry, in sorted key order.
-func (m *ExtraValueMapMut) All() iter.Seq2[string, ExtraValue] {
+func (m *ExtraValueDieMapMut) All() iter.Seq2[string, ExtraValue] {
 	return func(yield func(string, ExtraValue) bool) {
 		values := m.Get()
 		for _, k := range m.Keys() {
@@ -4058,117 +4058,119 @@ func (m *ExtraValueMapMut) All() iter.Seq2[string, ExtraValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (m *ExtraValueMapMut) Map[R any](fn func(key string, value ExtraValue) R) []R {
+func (m *ExtraValueDieMapMut) Map[R any](fn func(key string, value ExtraValue) R) []R {
 	return diefields.MapSeq(m.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (m *ExtraValueMapMut) Reduce[A any](initial A, fn func(acc A, key string, value ExtraValue) A) A {
+func (m *ExtraValueDieMapMut) Reduce[A any](initial A, fn func(acc A, key string, value ExtraValue) A) A {
 	return diefields.ReduceSeq(m.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (m *ExtraValueMapMut) Filter[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) iter.Seq2[string, ExtraValue] {
+func (m *ExtraValueDieMapMut) Filter[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) iter.Seq2[string, ExtraValue] {
 	return diefields.FilterSeq(m.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (m *ExtraValueMapMut) Find[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) (string, ExtraValue, bool) {
+func (m *ExtraValueDieMapMut) Find[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) (string, ExtraValue, bool) {
 	return diefields.FindSeq(m.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (m *ExtraValueMapMut) Any[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
+func (m *ExtraValueDieMapMut) Any[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.AnySeq(m.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (m *ExtraValueMapMut) Every[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
+func (m *ExtraValueDieMapMut) Every[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.EverySeq(m.All(), fn)
 }
 
 // DieReadOnly returns the immutable map that shares this one's state.
-func (m *ExtraValueMapMut) DieReadOnly() *ExtraValueMap {
-	return (*ExtraValueMap)(diefields.MapOfMut((*diefields.MapMutBase)(m)))
+func (m *ExtraValueDieMapMut) DieReadOnly() *ExtraValueDieMap {
+	return (*ExtraValueDieMap)(diefields.MapOfMut((*diefields.MapMutBase)(m)))
 }
 
 // DieObserve observes the map: after each mutation that changes it, fn is
 // called with it and the change.
-func (m *ExtraValueMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExtraValueMapMut, *ExtraValueMap, T]) {
+func (m *ExtraValueDieMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExtraValueDieMapMut, *ExtraValueDieMap, T]) {
 	diebase.ObserveLocation(m, fn)
 }
 
 // Set sets the value for key k.
-func (m *ExtraValueMapMut) Set(k string, v ExtraValue) {
+func (m *ExtraValueDieMapMut) Set(k string, v ExtraValue) {
 	diefields.SetEntry((*diefields.MapMutBase)(m), k, &v)
 }
 
 // Remove removes key k.
-func (m *ExtraValueMapMut) Remove(k string) { diefields.RemoveEntry((*diefields.MapMutBase)(m), k) }
+func (m *ExtraValueDieMapMut) Remove(k string) { diefields.RemoveEntry((*diefields.MapMutBase)(m), k) }
 
 // Replace replaces the map with a copy of src's, or removes it when src is
 // absent, as intent.
-func (m *ExtraValueMapMut) Replace(src die.LocatedAs[map[string]ExtraValue]) {
+func (m *ExtraValueDieMapMut) Replace(src die.LocatedAs[map[string]ExtraValue]) {
 	diefields.ReplaceMap((*diefields.MapMutBase)(m), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ExtraValueValue is the handle of a leaf of type ExtraValue of an immutable die: see
+// ExtraValueDieValue is the handle of a leaf of type ExtraValue of an immutable die: see
 // [die.Value].
-type ExtraValueValue diefields.ValueBase
+type ExtraValueDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ExtraValueValue) DieValue(*ExtraValue) {}
+func (*ExtraValueDieValue) DieValue(*ExtraValue) {}
 
 // Get returns a copy of the current value.
-func (v *ExtraValueValue) Get() ExtraValue {
+func (v *ExtraValueDieValue) Get() ExtraValue {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(ExtraValue)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ExtraValueValue) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
+func (v *ExtraValueDieValue) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ExtraValueValueMut is the handle of a leaf of type ExtraValue of a mutable die: see
+// ExtraValueDieValueMut is the handle of a leaf of type ExtraValue of a mutable die: see
 // [die.ValueMut].
-type ExtraValueValueMut diefields.ValueMutBase
+type ExtraValueDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ExtraValueValueMut) DieValue(*ExtraValue) {}
+func (*ExtraValueDieValueMut) DieValue(*ExtraValue) {}
 
 // Get returns a copy of the current value.
-func (v *ExtraValueValueMut) Get() ExtraValue {
+func (v *ExtraValueDieValueMut) Get() ExtraValue {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ExtraValue)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ExtraValueValueMut) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
+func (v *ExtraValueDieValueMut) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *ExtraValueValueMut) DieReadOnly() *ExtraValueValue {
-	return (*ExtraValueValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *ExtraValueDieValueMut) DieReadOnly() *ExtraValueDieValue {
+	return (*ExtraValueDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ExtraValueValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExtraValueValueMut, *ExtraValueValue, T]) {
+func (v *ExtraValueDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExtraValueDieValueMut, *ExtraValueDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ExtraValueValueMut) Set(x ExtraValue) { diefields.SetValue((*diefields.ValueMutBase)(v), &x) }
+func (v *ExtraValueDieValueMut) Set(x ExtraValue) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ExtraValueValueMut) Replace(src die.LocatedAs[ExtraValue]) {
+func (v *ExtraValueDieValueMut) Replace(src die.LocatedAs[ExtraValue]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/authorization/v1beta1",
 	},
@@ -4221,18 +4223,18 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authorization/v1beta1",
 	},
 	Tables: func() {
-		localSubjectAccessReviewFields.Build()
-		nonResourceAttributesFields.Build()
-		nonResourceRuleFields.Build()
-		resourceAttributesFields.Build()
-		resourceRuleFields.Build()
-		selfSubjectAccessReviewFields.Build()
-		selfSubjectAccessReviewSpecFields.Build()
-		selfSubjectRulesReviewFields.Build()
-		selfSubjectRulesReviewSpecFields.Build()
-		subjectAccessReviewFields.Build()
-		subjectAccessReviewSpecFields.Build()
-		subjectAccessReviewStatusFields.Build()
-		subjectRulesReviewStatusFields.Build()
+		localSubjectAccessReviewDieFields.Build()
+		nonResourceAttributesDieFields.Build()
+		nonResourceRuleDieFields.Build()
+		resourceAttributesDieFields.Build()
+		resourceRuleDieFields.Build()
+		selfSubjectAccessReviewDieFields.Build()
+		selfSubjectAccessReviewSpecDieFields.Build()
+		selfSubjectRulesReviewDieFields.Build()
+		selfSubjectRulesReviewSpecDieFields.Build()
+		subjectAccessReviewDieFields.Build()
+		subjectAccessReviewSpecDieFields.Build()
+		subjectAccessReviewStatusDieFields.Build()
+		subjectRulesReviewStatusDieFields.Build()
 	},
 })

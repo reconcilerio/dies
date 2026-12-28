@@ -127,20 +127,20 @@ func MappedWorkloadJig(m *ClusterWorkloadResourceMapping, version string) (*jigs
 		if c.Name == "" {
 			return nil, fmt.Errorf("containers at %s have no name path: a container without a name has no key", c.Path)
 		}
-		container, err := jigs.NewJig(diecorev1.ContainerBlank).ClampUnknownKinds(
-			jigs.BindPath(diecorev1.ContainerBlank.Name(), c.Name),
-			jigs.BindPath(diecorev1.ContainerBlank.Env(), c.Env),
-			jigs.BindPath(diecorev1.ContainerBlank.VolumeMounts(), c.VolumeMounts),
+		container, err := jigs.NewJig(diecorev1.ContainerDieBlank).ClampUnknownKinds(
+			jigs.BindPath(diecorev1.ContainerDieBlank.Name(), c.Name),
+			jigs.BindPath(diecorev1.ContainerDieBlank.Env(), c.Env),
+			jigs.BindPath(diecorev1.ContainerDieBlank.VolumeMounts(), c.VolumeMounts),
 		)
 		if err != nil {
 			return nil, err
 		}
 		members[i] = jigs.AllVia(c.Path, container)
 	}
-	return jigs.NewJig(WorkloadBlank).ClampUnknownKinds(
-		jigs.BindPath(WorkloadBlank.Metadata(), ".metadata"),
-		jigs.BindPath(WorkloadBlank.PodAnnotations(), t.Annotations),
-		jigs.BindAll(WorkloadBlank.Containers(), members...),
-		jigs.BindPath(WorkloadBlank.Volumes(), t.Volumes),
+	return jigs.NewJig(WorkloadDieBlank).ClampUnknownKinds(
+		jigs.BindPath(WorkloadDieBlank.Metadata(), ".metadata"),
+		jigs.BindPath(WorkloadDieBlank.PodAnnotations(), t.Annotations),
+		jigs.BindAll(WorkloadDieBlank.Containers(), members...),
+		jigs.BindPath(WorkloadDieBlank.Volumes(), t.Volumes),
 	)
 }

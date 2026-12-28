@@ -224,9 +224,9 @@ func TestMappedWorkloadNeedsNames(t *testing.T) {
 // AllIn finds containers in a typed source by expression, relative to a
 // location of it.
 func TestAllInATypedSource(t *testing.T) {
-	jig := jigs.NewJig(jigsv1.WorkloadBlank).MustClamp(dieappsv1.DeploymentBlank,
-		jigs.BindAll(jigsv1.WorkloadBlank.Containers(),
-			jigs.AllIn[corev1.Container](dieappsv1.DeploymentBlank.Spec().Template().Spec(), "['containers','initContainers'][*]"),
+	jig := jigs.NewJig(jigsv1.WorkloadDieBlank).MustClamp(dieappsv1.DeploymentDieBlank,
+		jigs.BindAll(jigsv1.WorkloadDieBlank.Containers(),
+			jigs.AllIn[corev1.Container](dieappsv1.DeploymentDieBlank.Spec().Template().Spec(), "['containers','initContainers'][*]"),
 		),
 	)
 	d := deployment(t)
@@ -244,8 +244,8 @@ func TestAllInATypedSource(t *testing.T) {
 
 // All finds containers of an unstructured source by a union.
 func TestAllOfAnUnstructuredSource(t *testing.T) {
-	jig := jigs.NewJig(jigsv1.WorkloadBlank).MustClampUnknownKinds(
-		jigs.BindAll(jigsv1.WorkloadBlank.Containers(),
+	jig := jigs.NewJig(jigsv1.WorkloadDieBlank).MustClampUnknownKinds(
+		jigs.BindAll(jigsv1.WorkloadDieBlank.Containers(),
 			jigs.All[corev1.Container](".spec.template.spec['containers','initContainers'][*]"),
 		),
 	)

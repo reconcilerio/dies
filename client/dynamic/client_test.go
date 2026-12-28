@@ -63,7 +63,7 @@ func existing() *corev1.Pod {
 
 // ref is the identity of the existing pod, as an immutable die.
 var ref = func() *diecorev1.PodDie {
-	d := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	d := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("web")
 	})

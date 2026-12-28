@@ -35,10 +35,10 @@ import (
 // Dies and handles have no exported fields, their own or of what they embed,
 // as editors suggest those among their methods.
 func TestNoExportedFields(t *testing.T) {
-	pod := diecorev1.PodSpecBlank.DieMutable()
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	pod := diecorev1.PodSpecDieBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	for _, v := range []any{
-		dieappsv1.DeploymentBlank, m, new(unstructured.Object), new(unstructured.ObjectMut),
+		dieappsv1.DeploymentDieBlank, m, new(unstructured.Object), new(unstructured.ObjectMut),
 		pod.Containers(), pod.Containers().DieReadOnly(), pod.Tolerations(), pod.Tolerations().DieReadOnly(),
 		pod.NodeSelector(), pod.NodeSelector().DieReadOnly(), pod.HostNetwork(), pod.HostNetwork().DieReadOnly(),
 		pod.Priority(), pod.Priority().DieReadOnly(), new(die.AnyValue[string]), new(die.AnyValueMut[string]),

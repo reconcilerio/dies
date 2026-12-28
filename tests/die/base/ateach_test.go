@@ -46,7 +46,7 @@ func TestAtEachField(t *testing.T) {
 		}
 		log = nil
 	}
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	m.Spec().Template().Spec().Containers().At("old").Image().Set("old:1")
 	pod := m.Spec().Template().Spec()
 	pod.DieObserveAt(pod.Containers().AtEach().Image(), func(i *die.StringValueMut, c die.Change[*die.StringValue]) {
@@ -75,12 +75,12 @@ func TestAtEachField(t *testing.T) {
 // A path may pass through the elements of several lists.
 func TestAtEachNested(t *testing.T) {
 	var log []string
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	containers := m.Spec().Template().Spec().Containers()
-	m.DieObserveAt(containers.AtEach().Ports().AtEach(), func(p *diecorev1.ContainerPortElemMut, c die.Change[*diecorev1.ContainerPortDie]) {
+	m.DieObserveAt(containers.AtEach().Ports().AtEach(), func(p *diecorev1.ContainerPortDieElemMut, c die.Change[*diecorev1.ContainerPortDie]) {
 		log = append(log, fmt.Sprintf("%s %t to %t", p.DiePath()[4:], die.Has(c.Before), die.Has(c.After)))
 	})
-	port := diecorev1.ContainerPortKey{ContainerPort: 80, Protocol: "TCP"}
+	port := diecorev1.ContainerPortDieKey{ContainerPort: 80, Protocol: "TCP"}
 	containers.At("a").Image().Set("a") // no ports
 	containers.At("a").Ports().At(port).Name().Set("http")
 	containers.At("b").Ports().At(port).Name().Set("web")
@@ -102,7 +102,7 @@ func TestAtEachNested(t *testing.T) {
 
 // It is a location to observe, of no one element.
 func TestAtEachOnlyObserves(t *testing.T) {
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	m.Spec().Template().Spec().Containers().At("app").Image().Set("app")
 	each := m.Spec().Template().Spec().Containers().AtEach()
 	for name, fn := range map[string]func(){
@@ -121,8 +121,8 @@ func TestAtEachOnlyObserves(t *testing.T) {
 		"read only":     func() { each.DieReadOnly().Image().Get() },
 		"locations":     func() { die.Locations(each)[0].Image().Set("app"); each.Image().Get() },
 		"bind": func() {
-			jigs.NewJig(diecorev1.ContainerBlank).MustClamp(dieappsv1.DeploymentBlank,
-				jigs.Bind(diecorev1.ContainerBlank.Image(), dieappsv1.DeploymentBlank.Spec().Template().Spec().Containers().AtEach().Image()))
+			jigs.NewJig(diecorev1.ContainerDieBlank).MustClamp(dieappsv1.DeploymentDieBlank,
+				jigs.Bind(diecorev1.ContainerDieBlank.Image(), dieappsv1.DeploymentDieBlank.Spec().Template().Spec().Containers().AtEach().Image()))
 		},
 		"stamp value": func() { die.StampValue(each, func(c *diecorev1.Container) { c.Image = "x" }) },
 		"jsonpath": func() {
@@ -142,7 +142,7 @@ func TestAtEachOnlyObserves(t *testing.T) {
 // was written: fed or not, present and empty included.
 func TestAtEachPresence(t *testing.T) {
 	var log []string
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedYAML(m, []byte(`{spec: {template: {spec: {containers: [{name: fed, args: []}, {name: bare}]}}}}`)))
 	containers := m.Spec().Template().Spec().Containers()
 	m.DieObserveAt(containers.AtEach().Args(), func(a *die.StringItemsMut, c die.Change[*die.StringItems]) {
@@ -171,13 +171,13 @@ func TestAtEachPresence(t *testing.T) {
 
 // Values are those present, of each element, or of a location as it is.
 func TestValues(t *testing.T) {
-	pod := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	pod := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		cs := m.Spec().Containers()
 		cs.At("a").Image().Set("a:1")
-		cs.At("a").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80, Protocol: "TCP"}).Name().Set("http")
+		cs.At("a").Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 80, Protocol: "TCP"}).Name().Set("http")
 		cs.At("b").Args().AppendValue("x")
 		cs.At("c").Image().Set("c:1")
-		cs.At("c").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 90, Protocol: "TCP"}).Name().Set("admin")
+		cs.At("c").Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 90, Protocol: "TCP"}).Name().Set("admin")
 		cs.At("c").SecurityContext().RunAsUser().Set(0)
 	}).Spec()
 	each := pod.Containers().AtEach()
@@ -194,7 +194,7 @@ func TestValues(t *testing.T) {
 		"one absent":      {die.Values(pod.Containers().At("b").Image()), []string{}},
 		"one list":        {len(die.Values(pod.Containers())), 1},
 		"a mutable die's": {die.Values(pod.DieMutable().Containers().AtEach().Image()), []string{"a:1", "c:1"}},
-		"root":            {len(die.Values(diecorev1.PodBlank)), 1},
+		"root":            {len(die.Values(diecorev1.PodDieBlank)), 1},
 	} {
 		if !reflect.DeepEqual(c.got, c.want) {
 			t.Errorf("%s: got %#v, want %#v", name, c.got, c.want)
@@ -209,7 +209,7 @@ func TestValues(t *testing.T) {
 
 // Locations are live, and in each element whether or not it has a value.
 func TestLocations(t *testing.T) {
-	pod := diecorev1.PodBlank.DieMutable().Spec()
+	pod := diecorev1.PodDieBlank.DieMutable().Spec()
 	pod.Containers().At("a").ImagePullPolicy().Set(corev1.PullNever)
 	pod.Containers().At("b").Image().Set("b")
 	each := pod.Containers().AtEach()
@@ -237,9 +237,9 @@ func TestLocations(t *testing.T) {
 // A jig binds what every element of a source's list has: the env of every
 // container is one list, each variable read, written and removed where it is.
 func TestAtEachInAJig(t *testing.T) {
-	jig := jigs.NewJig(diecorev1.ContainerBlank).MustClamp(diecorev1.PodBlank,
-		jigs.BindAll(diecorev1.ContainerBlank.Env(), jigs.Each(diecorev1.PodBlank.Spec().Containers().AtEach().Env())))
-	pod := diecorev1.PodBlank.DieMutable()
+	jig := jigs.NewJig(diecorev1.ContainerDieBlank).MustClamp(diecorev1.PodDieBlank,
+		jigs.BindAll(diecorev1.ContainerDieBlank.Env(), jigs.Each(diecorev1.PodDieBlank.Spec().Containers().AtEach().Env())))
+	pod := diecorev1.PodDieBlank.DieMutable()
 	cs := pod.Spec().Containers()
 	cs.At("a").Env().At("A").Value().Set("1")
 	cs.At("b").Env().At("B").Value().Set("2")
@@ -270,11 +270,11 @@ func TestAtEachInAJig(t *testing.T) {
 
 // One of every element is each that has it, as AllIn's matches are.
 func TestOneAtEachInAJig(t *testing.T) {
-	spec := dieappsv1.DeploymentBlank.Spec().Template().Spec()
-	jig := jigs.NewJig(jigsv1.WorkloadBlank).MustClamp(dieappsv1.DeploymentBlank,
-		jigs.BindAll(jigsv1.WorkloadBlank.Containers(),
+	spec := dieappsv1.DeploymentDieBlank.Spec().Template().Spec()
+	jig := jigs.NewJig(jigsv1.WorkloadDieBlank).MustClamp(dieappsv1.DeploymentDieBlank,
+		jigs.BindAll(jigsv1.WorkloadDieBlank.Containers(),
 			jigs.One(spec.Containers().AtEach()), jigs.One(spec.InitContainers().AtEach())))
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	d.Spec().Template().Spec().InitContainers().At("init").Image().Set("init:1")
 	w, _ := jig.MustHoldMut(d)
@@ -290,7 +290,7 @@ func TestOneAtEachInAJig(t *testing.T) {
 // Scopes take the intent in every element there is any for, removed ones
 // included.
 func TestAtEachScopes(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedYAML(d, []byte(`{apiVersion: apps/v1, kind: Deployment, metadata: {name: web, labels: {a: "1", b: "1"}}, spec: {template: {spec: {containers: [{name: app, image: "app:1"}, {name: old, image: "old:1"}]}}}}`)))
 	cs := d.Spec().Template().Spec().Containers()
 	cs.At("app").Image().Set("app:2")
@@ -335,7 +335,7 @@ func TestAtEachScopes(t *testing.T) {
 
 // Every entry of a map is one of its values.
 func TestAtEachOfAMap(t *testing.T) {
-	m := diecorev1.PodBlank.DieMutable()
+	m := diecorev1.PodDieBlank.DieMutable()
 	labels := m.Metadata().Labels()
 	labels.Set("b", "2")
 	labels.Set("a", "1")
@@ -373,7 +373,7 @@ func TestAtEachOfAMap(t *testing.T) {
 	if len(limits) != 2 || limits[0].String() != "1" || limits[1].String() != "1Gi" {
 		t.Errorf("limits %v", limits)
 	}
-	if got := die.Values(diecorev1.PodBlank.Metadata().Labels().AtEach()); len(got) != 0 {
+	if got := die.Values(diecorev1.PodDieBlank.Metadata().Labels().AtEach()); len(got) != 0 {
 		t.Errorf("no labels are %q", got)
 	}
 	panicsWith(t, "every element", func() { labels.AtEach().Get() })

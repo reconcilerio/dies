@@ -37,7 +37,7 @@ clear .metadata.labels["canary"]
 Feeding a die (lesson 9) replaces its value and discards its intent: what's fed is the new starting point, as the server sent it. So feed first, then write:
 
 ```go
-update := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+update := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 	die.Feed(m, fromServer)    // the value
 	m.Spec().Replicas().Set(3) // the intent
 })

@@ -161,9 +161,9 @@ func (d *GearDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal
 // DieValue marks the die as a location of its value. It does nothing.
 func (*GearDieMut) DieValue(*Gear) {}
 
-var GearBlank = diebase.BlankOf(new(GearDie), nil)
+var GearDieBlank = diebase.BlankOf(new(GearDie), nil)
 
-var gearFields = diefields.Table{Of: (*Gear)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var gearDieFields = diefields.Table{Of: (*Gear)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "teeth", Type: (*int32)(nil)},
 	{Wire: "material", Type: (*string)(nil)},
@@ -171,39 +171,39 @@ var gearFields = diefields.Table{Of: (*Gear)(nil), Annotated: &annotated, Fields
 
 func (d *GearDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &gearFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gearDieFields, 0)
 	return v
 }
 
 func (d *GearDie) Teeth() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &gearFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gearDieFields, 1)
 	return v
 }
 
 // Material is new in v2.
 func (d *GearDie) Material() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &gearFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gearDieFields, 2)
 	return v
 }
 
 func (d *GearDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gearFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gearDieFields, 0)
 	return v
 }
 
 func (d *GearDieMut) Teeth() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gearFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gearDieFields, 1)
 	return v
 }
 
 // Material is new in v2.
 func (d *GearDieMut) Material() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gearFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gearDieFields, 2)
 	return v
 }
 
@@ -480,9 +480,9 @@ func (d *SprocketDieMut) DieRelease() *Sprocket {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SprocketDieMut) DieValue(*Sprocket) {}
 
-var SprocketBlank = diebase.BlankOf(new(SprocketDie), Sprocket{TypeMeta: metav1.TypeMeta{APIVersion: "example.dev/v2", Kind: "Sprocket"}})
+var SprocketDieBlank = diebase.BlankOf(new(SprocketDie), Sprocket{TypeMeta: metav1.TypeMeta{APIVersion: "example.dev/v2", Kind: "Sprocket"}})
 
-var sprocketFields = diefields.Table{Of: (*Sprocket)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var sprocketDieFields = diefields.Table{Of: (*Sprocket)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -497,7 +497,7 @@ var sprocketFields = diefields.Table{Of: (*Sprocket)(nil), Annotated: &annotated
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SprocketDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketDieFields, 0)
 	return v
 }
 
@@ -507,20 +507,20 @@ func (d *SprocketDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SprocketDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketDieFields, 1)
 	return v
 }
 
 func (d *SprocketDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &sprocketFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &sprocketDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *SprocketDie) Spec() *SprocketSpecDie {
-	return diefields.Child(d, &sprocketFields, 3).(*SprocketSpecDie)
+	return diefields.Child(d, &sprocketDieFields, 3).(*SprocketSpecDie)
 }
 
 func (d *SprocketDie) Status() *SprocketStatusDie {
-	return diefields.Child(d, &sprocketFields, 4).(*SprocketStatusDie)
+	return diefields.Child(d, &sprocketDieFields, 4).(*SprocketStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -530,7 +530,7 @@ func (d *SprocketDie) Status() *SprocketStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SprocketDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketDieFields, 0)
 	return v
 }
 
@@ -540,20 +540,20 @@ func (d *SprocketDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SprocketDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketDieFields, 1)
 	return v
 }
 
 func (d *SprocketDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &sprocketFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &sprocketDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *SprocketDieMut) Spec() *SprocketSpecDieMut {
-	return diefields.ChildMut(d, &sprocketFields, 3).(*SprocketSpecDieMut)
+	return diefields.ChildMut(d, &sprocketDieFields, 3).(*SprocketSpecDieMut)
 }
 
 func (d *SprocketDieMut) Status() *SprocketStatusDieMut {
-	return diefields.ChildMut(d, &sprocketFields, 4).(*SprocketStatusDieMut)
+	return diefields.ChildMut(d, &sprocketDieFields, 4).(*SprocketStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -686,34 +686,34 @@ func (d *SprocketImageDieMut) UnmarshalJSON(data []byte) error { return diebase.
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SprocketImageDieMut) DieValue(*SprocketImage) {}
 
-var SprocketImageBlank = diebase.BlankOf(new(SprocketImageDie), nil)
+var SprocketImageDieBlank = diebase.BlankOf(new(SprocketImageDie), nil)
 
-var sprocketImageFields = diefields.Table{Of: (*SprocketImage)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var sprocketImageDieFields = diefields.Table{Of: (*SprocketImage)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "repository", Type: (*string)(nil)},
 	{Wire: "tag", Type: (*string)(nil)},
 }}
 
 func (d *SprocketImageDie) Repository() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketImageFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketImageDieFields, 0)
 	return v
 }
 
 func (d *SprocketImageDie) Tag() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketImageFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketImageDieFields, 1)
 	return v
 }
 
 func (d *SprocketImageDieMut) Repository() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketImageFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketImageDieFields, 0)
 	return v
 }
 
 func (d *SprocketImageDieMut) Tag() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketImageFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketImageDieFields, 1)
 	return v
 }
 
@@ -847,9 +847,9 @@ func (d *SprocketSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.U
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SprocketSpecDieMut) DieValue(*SprocketSpec) {}
 
-var SprocketSpecBlank = diebase.BlankOf(new(SprocketSpecDie), nil)
+var SprocketSpecDieBlank = diebase.BlankOf(new(SprocketSpecDie), nil)
 
-var sprocketSpecFields = diefields.Table{Of: (*SprocketSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var sprocketSpecDieFields = diefields.Table{Of: (*SprocketSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "teeth", Type: (*int32)(nil)},
 	{Wire: "image", Kind: diefields.Struct, Die: (*SprocketImageDie)(nil), DieMut: (*SprocketImageDieMut)(nil)},
 	{Wire: "paused", Type: (*bool)(nil)},
@@ -859,52 +859,52 @@ var sprocketSpecFields = diefields.Table{Of: (*SprocketSpec)(nil), Annotated: &a
 // Teeth was size in v1.
 func (d *SprocketSpecDie) Teeth() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketSpecDieFields, 0)
 	return v
 }
 
 // Image was one string in v1.
 func (d *SprocketSpecDie) Image() *SprocketImageDie {
-	return diefields.Child(d, &sprocketSpecFields, 1).(*SprocketImageDie)
+	return diefields.Child(d, &sprocketSpecDieFields, 1).(*SprocketImageDie)
 }
 
 // Paused is new in v2.
 func (d *SprocketSpecDie) Paused() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketSpecFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketSpecDieFields, 2)
 	return v
 }
 
 // Gears are a list map, whose elements' material is new in v2.
-func (d *SprocketSpecDie) Gears() *GearListMap {
-	l := new(GearListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &sprocketSpecFields, 3)
+func (d *SprocketSpecDie) Gears() *GearDieListMap {
+	l := new(GearDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &sprocketSpecDieFields, 3)
 	return l
 }
 
 // Teeth was size in v1.
 func (d *SprocketSpecDieMut) Teeth() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketSpecDieFields, 0)
 	return v
 }
 
 // Image was one string in v1.
 func (d *SprocketSpecDieMut) Image() *SprocketImageDieMut {
-	return diefields.ChildMut(d, &sprocketSpecFields, 1).(*SprocketImageDieMut)
+	return diefields.ChildMut(d, &sprocketSpecDieFields, 1).(*SprocketImageDieMut)
 }
 
 // Paused is new in v2.
 func (d *SprocketSpecDieMut) Paused() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketSpecFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketSpecDieFields, 2)
 	return v
 }
 
 // Gears are a list map, whose elements' material is new in v2.
-func (d *SprocketSpecDieMut) Gears() *GearListMapMut {
-	l := new(GearListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &sprocketSpecFields, 3)
+func (d *SprocketSpecDieMut) Gears() *GearDieListMapMut {
+	l := new(GearDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &sprocketSpecDieFields, 3)
 	return l
 }
 
@@ -1038,21 +1038,21 @@ func (d *SprocketStatusDieMut) UnmarshalJSON(data []byte) error { return diebase
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SprocketStatusDieMut) DieValue(*SprocketStatus) {}
 
-var SprocketStatusBlank = diebase.BlankOf(new(SprocketStatusDie), nil)
+var SprocketStatusDieBlank = diebase.BlankOf(new(SprocketStatusDie), nil)
 
-var sprocketStatusFields = diefields.Table{Of: (*SprocketStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var sprocketStatusDieFields = diefields.Table{Of: (*SprocketStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
 }}
 
 func (d *SprocketStatusDie) ObservedGeneration() *die.Int64Value {
 	v := new(die.Int64Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &sprocketStatusDieFields, 0)
 	return v
 }
 
 func (d *SprocketStatusDieMut) ObservedGeneration() *die.Int64ValueMut {
 	v := new(die.Int64ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &sprocketStatusDieFields, 0)
 	return v
 }
 
@@ -1098,33 +1098,33 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// GearListMap is the list map of an immutable die's Gear elements, keyed
+// GearDieListMap is the list map of an immutable die's Gear elements, keyed
 // by name: see [die.ListMap].
-type GearListMap diefields.ListMapBase
+type GearDieListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*GearListMap) DieValue(*[]Gear) {}
+func (*GearDieListMap) DieValue(*[]Gear) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *GearListMap) Get() []Gear {
+func (l *GearDieListMap) Get() []Gear {
 	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]Gear)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *GearListMap) At(k string) *GearDie {
+func (l *GearDieListMap) At(k string) *GearDie {
 	d := new(GearDie)
 	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *GearListMap) Has(k string) bool { return diefields.HasKey((*diefields.ListMapBase)(l), k) }
+func (l *GearDieListMap) Has(k string) bool { return diefields.HasKey((*diefields.ListMapBase)(l), k) }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *GearListMap) Lookup(k string) (*GearDie, bool) { return l.At(k), l.Has(k) }
+func (l *GearDieListMap) Lookup(k string) (*GearDie, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
-func (l *GearListMap) Keys() []string {
+func (l *GearDieListMap) Keys() []string {
 	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]Gear)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -1134,7 +1134,7 @@ func (l *GearListMap) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *GearListMap) All() iter.Seq2[string, *GearDie] {
+func (l *GearDieListMap) All() iter.Seq2[string, *GearDie] {
 	return func(yield func(string, *GearDie) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
@@ -1146,77 +1146,77 @@ func (l *GearListMap) All() iter.Seq2[string, *GearDie] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *GearListMap) AtEach() *GearDie {
+func (l *GearDieListMap) AtEach() *GearDie {
 	d := new(GearDie)
 	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *GearListMap) Map[R any](fn func(g *GearDie) R) []R {
+func (l *GearDieListMap) Map[R any](fn func(g *GearDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *GearDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *GearListMap) Reduce[A any](initial A, fn func(acc A, g *GearDie) A) A {
+func (l *GearDieListMap) Reduce[A any](initial A, fn func(acc A, g *GearDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *GearDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *GearListMap) Filter[T struct{}](fn die.ElemPredicate[*GearDie, T]) iter.Seq2[string, *GearDie] {
+func (l *GearDieListMap) Filter[T struct{}](fn die.ElemPredicate[*GearDie, T]) iter.Seq2[string, *GearDie] {
 	return diefields.FilterSeq(l.All(), func(_ string, e *GearDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *GearListMap) Find[T struct{}](fn die.ElemPredicate[*GearDie, T]) (*GearDie, bool) {
+func (l *GearDieListMap) Find[T struct{}](fn die.ElemPredicate[*GearDie, T]) (*GearDie, bool) {
 	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *GearDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *GearListMap) Any[T struct{}](fn die.ElemPredicate[*GearDie, T]) bool {
+func (l *GearDieListMap) Any[T struct{}](fn die.ElemPredicate[*GearDie, T]) bool {
 	return diefields.AnySeq(l.All(), func(_ string, e *GearDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *GearListMap) Every[T struct{}](fn die.ElemPredicate[*GearDie, T]) bool {
+func (l *GearDieListMap) Every[T struct{}](fn die.ElemPredicate[*GearDie, T]) bool {
 	return diefields.EverySeq(l.All(), func(_ string, e *GearDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// GearListMapMut is the list map of a mutable die's Gear elements, keyed
+// GearDieListMapMut is the list map of a mutable die's Gear elements, keyed
 // by name: see [die.ListMapMut].
-type GearListMapMut diefields.ListMapMutBase
+type GearDieListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*GearListMapMut) DieValue(*[]Gear) {}
+func (*GearDieListMapMut) DieValue(*[]Gear) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *GearListMapMut) Get() []Gear {
+func (l *GearDieListMapMut) Get() []Gear {
 	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]Gear)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *GearListMapMut) At(k string) *GearElemMut {
-	d := new(GearElemMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.gearElemDie, k)
+func (l *GearDieListMapMut) At(k string) *GearDieElemMut {
+	d := new(GearDieElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.gearDieElem, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *GearListMapMut) Has(k string) bool {
+func (l *GearDieListMapMut) Has(k string) bool {
 	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *GearListMapMut) Lookup(k string) (*GearElemMut, bool) { return l.At(k), l.Has(k) }
+func (l *GearDieListMapMut) Lookup(k string) (*GearDieElemMut, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
-func (l *GearListMapMut) Keys() []string {
+func (l *GearDieListMapMut) Keys() []string {
 	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]Gear)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -1226,8 +1226,8 @@ func (l *GearListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *GearListMapMut) All() iter.Seq2[string, *GearElemMut] {
-	return func(yield func(string, *GearElemMut) bool) {
+func (l *GearDieListMapMut) All() iter.Seq2[string, *GearDieElemMut] {
+	return func(yield func(string, *GearDieElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -1238,59 +1238,59 @@ func (l *GearListMapMut) All() iter.Seq2[string, *GearElemMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *GearListMapMut) AtEach() *GearElemMut {
-	d := new(GearElemMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.gearElemDie)
+func (l *GearDieListMapMut) AtEach() *GearDieElemMut {
+	d := new(GearDieElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.gearDieElem)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *GearListMapMut) Map[R any](fn func(g *GearElemMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *GearElemMut) R { return fn(e) })
+func (l *GearDieListMapMut) Map[R any](fn func(g *GearDieElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *GearDieElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *GearListMapMut) Reduce[A any](initial A, fn func(acc A, g *GearElemMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *GearElemMut) A { return fn(a, e) })
+func (l *GearDieListMapMut) Reduce[A any](initial A, fn func(acc A, g *GearDieElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *GearDieElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *GearListMapMut) Filter[T struct{}](fn die.ElemPredicate[*GearElemMut, T]) iter.Seq2[string, *GearElemMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *GearElemMut) bool { return fn(e) })
+func (l *GearDieListMapMut) Filter[T struct{}](fn die.ElemPredicate[*GearDieElemMut, T]) iter.Seq2[string, *GearDieElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *GearDieElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *GearListMapMut) Find[T struct{}](fn die.ElemPredicate[*GearElemMut, T]) (*GearElemMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *GearElemMut) bool { return fn(e) })
+func (l *GearDieListMapMut) Find[T struct{}](fn die.ElemPredicate[*GearDieElemMut, T]) (*GearDieElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *GearDieElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *GearListMapMut) Any[T struct{}](fn die.ElemPredicate[*GearElemMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *GearElemMut) bool { return fn(e) })
+func (l *GearDieListMapMut) Any[T struct{}](fn die.ElemPredicate[*GearDieElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *GearDieElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *GearListMapMut) Every[T struct{}](fn die.ElemPredicate[*GearElemMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *GearElemMut) bool { return fn(e) })
+func (l *GearDieListMapMut) Every[T struct{}](fn die.ElemPredicate[*GearDieElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *GearDieElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
-func (l *GearListMapMut) DieReadOnly() *GearListMap {
-	return (*GearListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
+func (l *GearDieListMapMut) DieReadOnly() *GearDieListMap {
+	return (*GearDieListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *GearListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*GearListMapMut, *GearListMap, T]) {
+func (l *GearDieListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*GearDieListMapMut, *GearDieListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k, and returns it, a die of its own
 // whose key can be written, or nil if there was none.
-func (l *GearListMapMut) Remove(k string) *GearDieMut {
+func (l *GearDieListMapMut) Remove(k string) *GearDieMut {
 	d := new(GearDieMut)
 	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
 		return nil
@@ -1299,43 +1299,43 @@ func (l *GearListMapMut) Remove(k string) *GearDieMut {
 }
 
 // Set sets the element with d's key to a copy of d, of any root, as intent.
-func (l *GearListMapMut) Set(d die.LocatedAs[Gear]) {
+func (l *GearDieListMapMut) Set(d die.LocatedAs[Gear]) {
 	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
 }
 
 // SetValue sets the element with c's key to a copy of c, as intent.
-func (l *GearListMapMut) SetValue(c Gear) { diefields.SetByKey((*diefields.ListMapMutBase)(l), &c) }
+func (l *GearDieListMapMut) SetValue(c Gear) { diefields.SetByKey((*diefields.ListMapMutBase)(l), &c) }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *GearListMapMut) Replace(src die.LocatedAs[[]Gear]) {
+func (l *GearDieListMapMut) Replace(src die.LocatedAs[[]Gear]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
-// gearElemDie is [GearDieMut], embedded by an unexported name.
-type gearElemDie = GearDieMut
+// gearDieElem is [GearDieMut], embedded by an unexported name.
+type gearDieElem = GearDieMut
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// GearElemMut is the die of an element of a mutable die's list map:
+// GearDieElemMut is the die of an element of a mutable die's list map:
 // a [GearDieMut] whose key, name, only reads, as the element
 // is found by it. To change a key, remove the element from the list, change it,
 // and set it.
-type GearElemMut struct{ gearElemDie }
+type GearDieElemMut struct{ gearDieElem }
 
 // DieMut returns the element as a [GearDieMut], such as for a
 // function that takes one. Changing its key through it panics.
-func (d *GearElemMut) DieMut() *GearDieMut { return &d.gearElemDie }
+func (d *GearDieElemMut) DieMut() *GearDieMut { return &d.gearDieElem }
 
 // Name is a key that the element is found by, so it only reads.
-func (d *GearElemMut) Name() *die.StringValue { return d.gearElemDie.Name().DieReadOnly() }
+func (d *GearDieElemMut) Name() *die.StringValue { return d.gearDieElem.Name().DieReadOnly() }
 
 // Equal reports whether two elements have the same value and intent.
-func (d *GearElemMut) Equal(o *GearElemMut) bool { return diebase.Equal(d, o) }
+func (d *GearDieElemMut) Equal(o *GearDieElemMut) bool { return diebase.Equal(d, o) }
 
 // DieStamp passes the element itself to fn, and returns it, as fn left it.
-func (d *GearElemMut) DieStamp(fn func(m *GearElemMut)) *GearElemMut {
+func (d *GearDieElemMut) DieStamp(fn func(m *GearDieElemMut)) *GearDieElemMut {
 	s := diebase.StampMut(d)
 	fn(d)
 	s.Done()
@@ -1344,24 +1344,24 @@ func (d *GearElemMut) DieStamp(fn func(m *GearElemMut)) *GearElemMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the element: it returns the element as fn left it, with fn's error.
-func (d *GearElemMut) DieStampE[T struct{}](fn die.StampFunc[*GearElemMut, T]) (*GearElemMut, error) {
+func (d *GearDieElemMut) DieStampE[T struct{}](fn die.StampFunc[*GearDieElemMut, T]) (*GearDieElemMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *GearElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GearElemMut, T]) (*GearElemMut, error) {
+func (d *GearDieElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GearDieElemMut, T]) (*GearDieElemMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the element: after each mutation that changes it, fn is
 // called with it and the change.
-func (d *GearElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*GearElemMut, *GearDie, T]) {
+func (d *GearDieElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*GearDieElemMut, *GearDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"reconciler.io/dies/examples/sprocket/v2",
 	},
@@ -1384,10 +1384,10 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/sprocket/v2",
 	},
 	Tables: func() {
-		gearFields.Build()
-		sprocketFields.Build()
-		sprocketImageFields.Build()
-		sprocketSpecFields.Build()
-		sprocketStatusFields.Build()
+		gearDieFields.Build()
+		sprocketDieFields.Build()
+		sprocketImageDieFields.Build()
+		sprocketSpecDieFields.Build()
+		sprocketStatusDieFields.Build()
 	},
 })

@@ -26,7 +26,7 @@ import (
 // The hand-written VolumeSource alias declares a union, which applies to the
 // members flattened into Volume.
 func TestVolumeSourceUnionOverride(t *testing.T) {
-	stamped := corev1.VolumeBlank.DieStamp(func(d *corev1.VolumeDieMut) {
+	stamped := corev1.VolumeDieBlank.DieStamp(func(d *corev1.VolumeDieMut) {
 		die.Feed(d, &corev1.Volume{
 			Name:         "creds",
 			VolumeSource: corev1.VolumeSource{Secret: &corev1.SecretVolumeSource{SecretName: "creds"}},

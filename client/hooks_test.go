@@ -56,7 +56,7 @@ func TestHooks(t *testing.T) {
 	f := fake.New(schemes.Default())
 	h := &recordingHooks{}
 	pods := client.For[*diecorev1.PodDie](client.WithHooks(f, h))
-	pod := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	pod := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("web")
 		m.Spec().Containers().At("app").Image().Set("app:1")

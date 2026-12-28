@@ -37,7 +37,7 @@ import (
 
 func orderedPod(t *testing.T) *diecorev1.PodDieMut {
 	t.Helper()
-	d := diecorev1.PodBlank.DieMutable()
+	d := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(d, []byte(`{"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "web"}, "spec": {"initContainers": [
 		{"name": "a", "image": "a:1", "tty": true, "future": 1}, {"name": "b", "image": "b:1", "future": 2}, {"name": "c", "image": "c:1", "tty": false}]}}`)))
 	return d
@@ -74,7 +74,7 @@ func TestListMapOrder(t *testing.T) {
 		"changed":        {write: stamp(func(l []corev1.Container) []corev1.Container { l[1].Image = "b:2"; return l }), want: "a=1 b=2 c"},
 		"removed, added": {write: stamp(func(l []corev1.Container) []corev1.Container { return append(slices.Delete(l, 1, 2), added) }), want: "a=1 c n"},
 		"replaced from a die": {write: func(d *diecorev1.PodDieMut) {
-			d.Spec().InitContainers().Replace(diecorev1.PodSpecBlank.DieStamp(func(s *diecorev1.PodSpecDieMut) {
+			d.Spec().InitContainers().Replace(diecorev1.PodSpecDieBlank.DieStamp(func(s *diecorev1.PodSpecDieMut) {
 				s.InitContainers().At("c").Image().Set("c:1")
 				s.InitContainers().At("a").Image().Set("a:1")
 			}).InitContainers())
@@ -147,7 +147,7 @@ func TestReorderedElementsKeepAssignedZeros(t *testing.T) {
 }
 
 func fedPod(p *corev1.Pod) *diecorev1.PodDieMut {
-	d := diecorev1.PodBlank.DieMutable()
+	d := diecorev1.PodDieBlank.DieMutable()
 	die.Feed(d, p)
 	return d
 }
@@ -167,26 +167,26 @@ func TestListMapOrderThroughJigs(t *testing.T) {
 	}
 	given := []corev1.Container{{Name: "b"}, {Name: "n"}, {Name: "a", Image: ":2"}}
 	held := func(b jigs.Binding, src *diecorev1.PodDieMut) *jigsv1.WorkloadDieMut {
-		w, _ := jigs.NewJig(jigsv1.WorkloadBlank).MustClamp(diecorev1.PodBlank, b).MustHoldMut(src)
+		w, _ := jigs.NewJig(jigsv1.WorkloadDieBlank).MustClamp(diecorev1.PodDieBlank, b).MustHoldMut(src)
 		return w
 	}
 	typed := func() *diecorev1.PodDieMut {
-		d := diecorev1.PodBlank.DieMutable()
+		d := diecorev1.PodDieBlank.DieMutable()
 		dietesting.NoError(t, die.FeedJSON(d, []byte(pod)))
 		return d
 	}
-	for name, hold := range map[string]func() (die.Die, *diecorev1.ContainerListMapMut, func()){
-		"a binding": func() (die.Die, *diecorev1.ContainerListMapMut, func()) {
+	for name, hold := range map[string]func() (die.Die, *diecorev1.ContainerDieListMapMut, func()){
+		"a binding": func() (die.Die, *diecorev1.ContainerDieListMapMut, func()) {
 			d := typed()
-			w := held(jigs.Bind(jigsv1.WorkloadBlank.Containers(), diecorev1.PodBlank.Spec().Containers()), d)
+			w := held(jigs.Bind(jigsv1.WorkloadDieBlank.Containers(), diecorev1.PodDieBlank.Spec().Containers()), d)
 			return d, w.Containers(), func() { die.StampValue(w, func(w *jigsv1.Workload) { w.Containers = given }) }
 		},
-		"a binding of all of a list": func() (die.Die, *diecorev1.ContainerListMapMut, func()) {
+		"a binding of all of a list": func() (die.Die, *diecorev1.ContainerDieListMapMut, func()) {
 			d := typed()
-			w := held(jigs.BindAll(jigsv1.WorkloadBlank.Containers(), jigs.Each(diecorev1.PodBlank.Spec().Containers())), d)
+			w := held(jigs.BindAll(jigsv1.WorkloadDieBlank.Containers(), jigs.Each(diecorev1.PodDieBlank.Spec().Containers())), d)
 			return d, w.Containers(), func() { die.StampValue(w, func(w *jigsv1.Workload) { w.Containers = given }) }
 		},
-		"an unstructured die": func() (die.Die, *diecorev1.ContainerListMapMut, func()) {
+		"an unstructured die": func() (die.Die, *diecorev1.ContainerDieListMapMut, func()) {
 			u := dieunstructured.BlankFor("v1", "Pod").DieMutable()
 			dietesting.NoError(t, die.FeedJSON(u, []byte(pod)))
 			p := dieunstructured.JigAsMut[*diecorev1.PodDieMut](u)

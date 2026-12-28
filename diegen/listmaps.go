@@ -32,8 +32,8 @@ import (
 // A die package declares the list maps of its element types, named by the
 // element, for its own dies and those of other packages that list it:
 //
-//	type ConditionListMap fields.ListMapBase
-//	type ConditionListMapMut fields.ListMapMutBase
+//	type ConditionDieListMap fields.ListMapBase
+//	type ConditionDieListMapMut fields.ListMapMutBase
 //
 // The names depend on the keys a list is keyed by, which are the list
 // field's, not the element type's. They are given for an element type that
@@ -44,14 +44,14 @@ import (
 //	type _ = Condition
 //
 // The list maps of an element type that the package lists by more than one set
-// of keys are each named by their keys too, such as PortListMapByName, as which
+// of keys are each named by their keys too, such as PortDieListMapByName, as which
 // keys the element's name means would depend on the order of the fields. A
 // marker's name is used instead of the element's, and has no keys added:
 //
 //	// +die:listMap:keys={number,protocol},name=Endpoint
 //	type _ = Port
 //
-// names EndpointListMap, its elements EndpointElemMut, and its key EndpointKey.
+// names EndpointDieListMap, its elements EndpointDieElemMut, and its key EndpointDieKey.
 //
 // A list-map field of an element type of another package uses that package's
 // names when the list is keyed by one field; a list keyed by several has a key
@@ -186,7 +186,7 @@ func (pg *pkgGen) listMapType(elem types.Type, keys []string) string {
 		return types.Identical(l.elem, elem) && slices.Equal(l.keys, keys)
 	}
 	if set.name != "" {
-		name := set.name + "ListMap"
+		name := listMapName(set.name, "")
 		if !set.refused && (declaredHandle(pg.p, name) || !take(name)) {
 			set.refused = true
 			pg.err = errors.Join(pg.err, fmt.Errorf("%s: +die:listMap of %s: the name %s is taken: the package declares %s, or a name it needs, or it's another list map's", pg.p.PkgPath, named.Obj().Name(), set.name, name))
@@ -198,20 +198,11 @@ func (pg *pkgGen) listMapType(elem types.Type, keys []string) string {
 	if p := named.Obj().Pkg(); p != nil {
 		prefix = upperFirst(p.Name())
 	}
-	candidates := []string{name + "ListMap", name + "ListMap" + by, prefix + name + "ListMap"}
+	candidates := []string{listMapName(name, ""), listMapName(name, by), listMapName(prefix+name, "")}
 	if names != nil && len(names.sets) > 1 {
-		candidates = []string{name + "ListMap" + by, prefix + name + "ListMap" + by}
+		candidates = []string{listMapName(name, by), listMapName(prefix+name, by)}
 	}
 	return pg.handleName("a list map of "+types.TypeString(elem, nil), candidates, take)
-}
-
-// listMapBy returns what the keys add to the name of a list map.
-func listMapBy(keys []string) string {
-	by := "By"
-	for _, k := range keys {
-		by += upperFirst(k)
-	}
-	return by
 }
 
 // listMapOf returns the name of the list map of an element type, keyed by keys,
@@ -234,13 +225,14 @@ func (g *generator) listMapOf(path, name string, elem *types.Named, keys []strin
 	if i < 0 {
 		return "", false
 	}
-	name += "ListMap"
+	by := ""
 	if n := names.sets[i].name; n != "" {
-		name = n + "ListMap"
+		name = n
 	} else if len(names.sets) > 1 {
-		name += listMapBy(keys)
+		by = listMapBy(keys)
 	}
-	return name, !declaredHandle(m.p, name)
+	l := listMapName(name, by)
+	return l, !declaredHandle(m.p, l)
 }
 
 // declared reports whether a package declares a name outside its generated
@@ -253,7 +245,7 @@ func declared(p *packages.Package, name string) bool {
 // declaredHandle reports whether a package declares by hand the name of a
 // handle, or of its mutable handle or that one's elements.
 func declaredHandle(p *packages.Package, name string) bool {
-	return declared(p, name) || declared(p, name+"Mut") || declaredElem(p, name)
+	return declared(p, name) || declared(p, mutName(name)) || declaredElem(p, name)
 }
 
 // nameListMaps declares the list maps of the package's markers, which may be of

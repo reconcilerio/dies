@@ -39,8 +39,8 @@ var Tags = jigs.Transform[[]string, string]{
 }
 
 // Conversion converts a Gizmo between v1 and v2, its hub.
-var Conversion = conversion.New(gizmov2.GizmoBlank).
-	AddSpoke(gizmov1.GizmoBlank, bindings...)
+var Conversion = conversion.New(gizmov2.GizmoDieBlank).
+	AddSpoke(gizmov1.GizmoDieBlank, bindings...)
 
 // bindings bind each location of v1 to its place in v2, from the blanks.
 var bindings = []jigs.Binding{

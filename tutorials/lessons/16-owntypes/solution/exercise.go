@@ -90,7 +90,7 @@ func Pancakes() *RecipeDie {
 	// TODO(4): stamp the blank, once its dies are generated.
 	return nil
 	*/
-	return RecipeBlank.DieStamp(func(m *RecipeDieMut) {
+	return RecipeDieBlank.DieStamp(func(m *RecipeDieMut) {
 		m.Metadata().Name().Set("pancakes")
 		m.Spec().Servings().Set(4)
 		ingredients := m.Spec().Ingredients()

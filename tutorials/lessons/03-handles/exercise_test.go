@@ -29,7 +29,7 @@ import (
 )
 
 func deployment(t *testing.T, d appsv1.Deployment) *dieappsv1.DeploymentDie {
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	return dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		die.Feed(m, &d)
 	})
 }
@@ -72,7 +72,7 @@ func TestHandles(t *testing.T) {
 		})
 		check.Equal(t, "ReplicasOr of a Deployment with replicas: 0 should return 0, not the default.", got, int32(0),
 			"0 is present: check Has(), not whether Get() is 0.")
-		got = check.Call(t, func() int32 { return handles.ReplicasOr(dieappsv1.DeploymentBlank, 1) })
+		got = check.Call(t, func() int32 { return handles.ReplicasOr(dieappsv1.DeploymentDieBlank, 1) })
 		check.Equal(t, "ReplicasOr of a Deployment without replicas should return the default.", got, int32(1),
 			"Has() reports whether the replicas are there at all.")
 	})
@@ -102,7 +102,7 @@ func TestHandles(t *testing.T) {
 			"read the replicas before you change anything, with ReplicasOr, of task 4.")
 		check.Equal(t, "The Deployment given to Suspend should still have 3 replicas.", d.Spec().Replicas().Get(), int32(3),
 			"each stamp returns a copy: the Deployment Suspend is given stays as it was.")
-		_, ran = check.Call2(t, func() (*dieappsv1.DeploymentDie, int32) { return handles.Suspend(dieappsv1.DeploymentBlank) })
+		_, ran = check.Call2(t, func() (*dieappsv1.DeploymentDie, int32) { return handles.Suspend(dieappsv1.DeploymentDieBlank) })
 		check.Equal(t, "Suspend of a Deployment without replicas should report it ran the default, 1.", ran, int32(1),
 			"ReplicasOr(d, 1) reads the default when the replicas aren't there.")
 	})

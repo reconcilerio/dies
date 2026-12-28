@@ -38,11 +38,11 @@ Removing is a write, so it goes in a stamp of `d`, on the mutable list map.
 
 ## Task 5: Ports have compound keys
 
-A container's ports are a list map too, keyed by a `diecorev1.ContainerPortKey`, a struct of the port and its protocol. TCP is the default protocol, so leave it out.
+A container's ports are a list map too, keyed by a `diecorev1.ContainerPortDieKey`, a struct of the port and its protocol. TCP is the default protocol, so leave it out.
 
 ## Task 5: TCP is the default
 
-`….Containers().At(container).Ports().At(diecorev1.ContainerPortKey{ContainerPort: port}).Name().Set(name)`.
+`….Containers().At(container).Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: port}).Name().Set(name)`.
 
 ## Task 6: `At` edits; `Set` replaces
 

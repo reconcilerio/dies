@@ -50,7 +50,7 @@ func dieError(t *testing.T, fn func()) *base.Error {
 }
 
 func TestFluentAndEVariants(t *testing.T) {
-	blank := dieappsv1.DeploymentBlank
+	blank := dieappsv1.DeploymentDieBlank
 
 	// a write to an immutable die through an interface it implements
 	panicked := dieError(t, func() { blank.SetName("web") })
@@ -74,7 +74,7 @@ func TestFluentAndEVariants(t *testing.T) {
 // StampValue panics with a die's error when the die can't hold what its
 // function left, as a write that can't be held does.
 func TestStampValuePanics(t *testing.T) {
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	panicked := dieError(t, func() {
 		die.StampValue(m, func(d *appsv1.Deployment) {
 			d.Spec.Paused = true
@@ -94,7 +94,7 @@ func TestStampValuePanics(t *testing.T) {
 // copy, a new root.
 func TestDieStampPanics(t *testing.T) {
 	panicked := dieError(t, func() {
-		dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 			d.Spec().Template().Spec().Containers().At("app").Args().Remove(1)
 		})
 	})
@@ -102,10 +102,10 @@ func TestDieStampPanics(t *testing.T) {
 		t.Fatal("didn't panic")
 	}
 
-	spec := dieappsv1.DeploymentBlank.Spec().DieStamp(func(d *dieappsv1.DeploymentSpecDieMut) {
+	spec := dieappsv1.DeploymentDieBlank.Spec().DieStamp(func(d *dieappsv1.DeploymentSpecDieMut) {
 		d.Replicas().Set(3)
 	})
-	if spec.Replicas().Get() != 3 || len(spec.DiePath()) != 0 || dieappsv1.DeploymentBlank.Spec().Replicas().Has() {
+	if spec.Replicas().Get() != 3 || len(spec.DiePath()) != 0 || dieappsv1.DeploymentDieBlank.Spec().Replicas().Has() {
 		t.Errorf("DieStamp on a child of an immutable die: replicas %d at %s", spec.Replicas().Get(), spec.DiePath())
 	}
 }
@@ -118,6 +118,6 @@ func TestEVariantsDontRecoverOtherPanics(t *testing.T) {
 			t.Errorf("recovered %#v", r)
 		}
 	}()
-	die.StampValue(dieappsv1.DeploymentBlank.DieMutable(), func(*dieappsv1.Deployment) { panic("the caller's own") })
+	die.StampValue(dieappsv1.DeploymentDieBlank.DieMutable(), func(*dieappsv1.Deployment) { panic("the caller's own") })
 	t.Error("didn't panic")
 }

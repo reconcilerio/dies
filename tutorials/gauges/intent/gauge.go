@@ -30,7 +30,7 @@ import (
 func Gauge() {
 	// a blank is an immutable die, of the kind's empty value: nothing
 	// changes it, so it's safe to share
-	blank := dieappsv1.DeploymentBlank
+	blank := dieappsv1.DeploymentDieBlank
 
 	// an immutable die of input.yaml, read by its path, relative to
 	// gauge.go: the blank is unchanged; fed is a new die, as each of an

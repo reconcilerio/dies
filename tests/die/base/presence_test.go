@@ -72,14 +72,14 @@ func TestHasWithinWrittenValues(t *testing.T) {
 			die.StampValue(pod(m), func(s *corev1.PodSpec) { s.Containers = append(s.Containers, app) })
 		},
 		"a parent replaced": func(m *dieappsv1.DeploymentDieMut) {
-			src := diecorev1.PodSpecBlank.DieMutable()
+			src := diecorev1.PodSpecDieBlank.DieMutable()
 			src.Containers().SetValue(app)
 			die.Replace(pod(m), src)
 		},
 	} {
 		for _, doc := range []string{"", fed} {
 			t.Run(fmt.Sprintf("%s/fed=%t", name, doc != ""), func(t *testing.T) {
-				m := dieappsv1.DeploymentBlank.DieMutable()
+				m := dieappsv1.DeploymentDieBlank.DieMutable()
 				if doc != "" {
 					dietesting.NoError(t, die.FeedJSON(m, []byte(doc)))
 				}
@@ -100,7 +100,7 @@ func TestHasWithinWrittenValues(t *testing.T) {
 }
 
 // checkHas checks Has of fields of each container against d's encoding.
-func checkHas(t *testing.T, name string, d die.Die, containers *diecorev1.ContainerListMap) {
+func checkHas(t *testing.T, name string, d die.Die, containers *diecorev1.ContainerDieListMap) {
 	t.Helper()
 	data, err := die.ReleaseJSON(d)
 	dietesting.NoError(t, err)
@@ -139,12 +139,12 @@ func TestWriteWithinRemovedElement(t *testing.T) {
 	for _, doc := range []string{`{}`, `{"spec": {"containers": [
 		{"name": "app", "image": "app:1", "tty": false, "futureField": 1, "securityContext": {"privileged": false},
 			"ports": [{"containerPort": 80, "name": "http"}]}]}}`} {
-		m := diecorev1.PodBlank.DieMutable()
+		m := diecorev1.PodDieBlank.DieMutable()
 		dietesting.NoError(t, die.FeedJSON(m, []byte(doc)))
 		m.Spec().Containers().Remove("app")
 		c := m.Spec().Containers().At("app")
 		c.SecurityContext().RunAsNonRoot().Set(true)
-		c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).HostPort().Set(8080)
+		c.Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 80}).HostPort().Set(8080)
 		if got := c.Name().Get(); got != "app" {
 			t.Errorf("the element written is named %q", got)
 		}
@@ -186,7 +186,7 @@ func TestWriteWithinRemovedElement(t *testing.T) {
 
 // So is a map or a struct written within after it was cleared.
 func TestWriteWithinCleared(t *testing.T) {
-	m := diecorev1.PodBlank.DieMutable()
+	m := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(m, []byte(`{"metadata": {"labels": {"a": "1", "b": "2"}}, "spec": {"securityContext": {"runAsUser": 0, "runAsNonRoot": false}}}`)))
 	m.Metadata().Labels().Clear()
 	m.Metadata().Labels().Set("b", "3")
@@ -206,7 +206,7 @@ func TestWriteWithinCleared(t *testing.T) {
 
 // Has is of a map's entry set on a die that was fed other entries.
 func TestHasMapEntrySetOnFedDie(t *testing.T) {
-	m := diecorev1.PodBlank.DieMutable()
+	m := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(m, []byte(`{"metadata": {"labels": {"a": "1"}}}`)))
 	m.Metadata().Labels().Set("b", "2")
 	for _, k := range []string{"a", "b"} {
@@ -220,7 +220,7 @@ func TestHasMapEntrySetOnFedDie(t *testing.T) {
 // of Go's maps.
 func TestReplaceMapIntentOrder(t *testing.T) {
 	labels := func(value string, keys ...string) *diecorev1.PodDieMut {
-		m := diecorev1.PodBlank.DieMutable()
+		m := diecorev1.PodDieBlank.DieMutable()
 		for _, k := range keys {
 			m.Metadata().Labels().Set(k, value)
 		}
@@ -258,7 +258,7 @@ func TestStampValueToEmpty(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			d := diecorev1.PodBlank.DieMutable()
+			d := diecorev1.PodDieBlank.DieMutable()
 			dietesting.NoError(t, die.FeedJSON(d, []byte(`{"apiVersion": "v1", "kind": "Pod", `+tt.base[1:])))
 			die.StampValue(d, func(p *corev1.Pod) {
 				p.Labels = map[string]string{}

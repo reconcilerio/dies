@@ -66,7 +66,7 @@ func TestFinalizerPatches(t *testing.T) {
 func TestOwnerReferences(t *testing.T) {
 	c := fake.New(schemes.Default())
 	owner := &corev1.ConfigMap{TypeMeta: metav1.TypeMeta{APIVersion: "v1", Kind: "ConfigMap"}, ObjectMeta: metav1.ObjectMeta{Namespace: "a", Name: "owner", UID: "1"}}
-	owned := diecorev1.SecretBlank.DieStamp(func(m *diecorev1.SecretDieMut) {
+	owned := diecorev1.SecretDieBlank.DieStamp(func(m *diecorev1.SecretDieMut) {
 		m.Metadata().Namespace().Set("a")
 		m.Metadata().Name().Set("owned")
 	})

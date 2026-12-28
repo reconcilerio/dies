@@ -23,7 +23,7 @@ import "reconciler.io/dies/v2/die/base"
 // [ObserveMut] calls it. It panics on a die within another, or a jig: observe
 // a part of an immutable root within a stamp of the root. See [base.Observe].
 //
-//	observed := die.Observe(DeploymentBlank, func(m *DeploymentDieMut, c die.Change[*DeploymentDie]) { ... })
+//	observed := die.Observe(DeploymentDieBlank, func(m *DeploymentDieMut, c die.Change[*DeploymentDie]) { ... })
 func Observe[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](d D, fn func(m M, c Change[D])) D {
 	return base.Observe(d, fn)
 }

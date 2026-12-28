@@ -149,34 +149,34 @@ func (d *IngredientDieMut) UnmarshalJSON(data []byte) error { return diebase.Unm
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngredientDieMut) DieValue(*Ingredient) {}
 
-var IngredientBlank = diebase.BlankOf(new(IngredientDie), nil)
+var IngredientDieBlank = diebase.BlankOf(new(IngredientDie), nil)
 
-var ingredientFields = diefields.Table{Of: (*Ingredient)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingredientDieFields = diefields.Table{Of: (*Ingredient)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "amount", Type: (*string)(nil)},
 }}
 
 func (d *IngredientDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingredientFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingredientDieFields, 0)
 	return v
 }
 
 func (d *IngredientDie) Amount() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingredientFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingredientDieFields, 1)
 	return v
 }
 
 func (d *IngredientDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingredientFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingredientDieFields, 0)
 	return v
 }
 
 func (d *IngredientDieMut) Amount() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingredientFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingredientDieFields, 1)
 	return v
 }
 
@@ -449,9 +449,9 @@ func (d *RecipeDieMut) DieRelease() *Recipe {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*RecipeDieMut) DieValue(*Recipe) {}
 
-var RecipeBlank = diebase.BlankOf(new(RecipeDie), Recipe{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Recipe"}})
+var RecipeDieBlank = diebase.BlankOf(new(RecipeDie), Recipe{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Recipe"}})
 
-var recipeFields = diefields.Table{Of: (*Recipe)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var recipeDieFields = diefields.Table{Of: (*Recipe)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -466,7 +466,7 @@ var recipeFields = diefields.Table{Of: (*Recipe)(nil), Annotated: &annotated, Fi
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RecipeDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &recipeFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &recipeDieFields, 0)
 	return v
 }
 
@@ -476,20 +476,20 @@ func (d *RecipeDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RecipeDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &recipeFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &recipeDieFields, 1)
 	return v
 }
 
 func (d *RecipeDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &recipeFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &recipeDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *RecipeDie) Spec() *RecipeSpecDie {
-	return diefields.Child(d, &recipeFields, 3).(*RecipeSpecDie)
+	return diefields.Child(d, &recipeDieFields, 3).(*RecipeSpecDie)
 }
 
 func (d *RecipeDie) Status() *RecipeStatusDie {
-	return diefields.Child(d, &recipeFields, 4).(*RecipeStatusDie)
+	return diefields.Child(d, &recipeDieFields, 4).(*RecipeStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -499,7 +499,7 @@ func (d *RecipeDie) Status() *RecipeStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RecipeDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &recipeFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &recipeDieFields, 0)
 	return v
 }
 
@@ -509,20 +509,20 @@ func (d *RecipeDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RecipeDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &recipeFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &recipeDieFields, 1)
 	return v
 }
 
 func (d *RecipeDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &recipeFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &recipeDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *RecipeDieMut) Spec() *RecipeSpecDieMut {
-	return diefields.ChildMut(d, &recipeFields, 3).(*RecipeSpecDieMut)
+	return diefields.ChildMut(d, &recipeDieFields, 3).(*RecipeSpecDieMut)
 }
 
 func (d *RecipeDieMut) Status() *RecipeStatusDieMut {
-	return diefields.ChildMut(d, &recipeFields, 4).(*RecipeStatusDieMut)
+	return diefields.ChildMut(d, &recipeDieFields, 4).(*RecipeStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -655,34 +655,34 @@ func (d *RecipeSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unm
 // DieValue marks the die as a location of its value. It does nothing.
 func (*RecipeSpecDieMut) DieValue(*RecipeSpec) {}
 
-var RecipeSpecBlank = diebase.BlankOf(new(RecipeSpecDie), nil)
+var RecipeSpecDieBlank = diebase.BlankOf(new(RecipeSpecDie), nil)
 
-var recipeSpecFields = diefields.Table{Of: (*RecipeSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var recipeSpecDieFields = diefields.Table{Of: (*RecipeSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "servings", Type: (*int32)(nil)},
 	{Wire: "ingredients", Kind: diefields.KeyedBy, Type: (*Ingredient)(nil), Die: (*IngredientDie)(nil), DieMut: (*IngredientDieMut)(nil)},
 }}
 
 func (d *RecipeSpecDie) Servings() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &recipeSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &recipeSpecDieFields, 0)
 	return v
 }
 
-func (d *RecipeSpecDie) Ingredients() *IngredientListMap {
-	l := new(IngredientListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &recipeSpecFields, 1)
+func (d *RecipeSpecDie) Ingredients() *IngredientDieListMap {
+	l := new(IngredientDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &recipeSpecDieFields, 1)
 	return l
 }
 
 func (d *RecipeSpecDieMut) Servings() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &recipeSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &recipeSpecDieFields, 0)
 	return v
 }
 
-func (d *RecipeSpecDieMut) Ingredients() *IngredientListMapMut {
-	l := new(IngredientListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &recipeSpecFields, 1)
+func (d *RecipeSpecDieMut) Ingredients() *IngredientDieListMapMut {
+	l := new(IngredientDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &recipeSpecDieFields, 1)
 	return l
 }
 
@@ -816,21 +816,21 @@ func (d *RecipeStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.U
 // DieValue marks the die as a location of its value. It does nothing.
 func (*RecipeStatusDieMut) DieValue(*RecipeStatus) {}
 
-var RecipeStatusBlank = diebase.BlankOf(new(RecipeStatusDie), nil)
+var RecipeStatusDieBlank = diebase.BlankOf(new(RecipeStatusDie), nil)
 
-var recipeStatusFields = diefields.Table{Of: (*RecipeStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var recipeStatusDieFields = diefields.Table{Of: (*RecipeStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "rating", Type: (*int32)(nil)},
 }}
 
 func (d *RecipeStatusDie) Rating() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &recipeStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &recipeStatusDieFields, 0)
 	return v
 }
 
 func (d *RecipeStatusDieMut) Rating() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &recipeStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &recipeStatusDieFields, 0)
 	return v
 }
 
@@ -876,35 +876,35 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngredientListMap is the list map of an immutable die's Ingredient elements, keyed
+// IngredientDieListMap is the list map of an immutable die's Ingredient elements, keyed
 // by name: see [die.ListMap].
-type IngredientListMap diefields.ListMapBase
+type IngredientDieListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*IngredientListMap) DieValue(*[]Ingredient) {}
+func (*IngredientDieListMap) DieValue(*[]Ingredient) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngredientListMap) Get() []Ingredient {
+func (l *IngredientDieListMap) Get() []Ingredient {
 	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]Ingredient)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *IngredientListMap) At(k string) *IngredientDie {
+func (l *IngredientDieListMap) At(k string) *IngredientDie {
 	d := new(IngredientDie)
 	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *IngredientListMap) Has(k string) bool {
+func (l *IngredientDieListMap) Has(k string) bool {
 	return diefields.HasKey((*diefields.ListMapBase)(l), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *IngredientListMap) Lookup(k string) (*IngredientDie, bool) { return l.At(k), l.Has(k) }
+func (l *IngredientDieListMap) Lookup(k string) (*IngredientDie, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
-func (l *IngredientListMap) Keys() []string {
+func (l *IngredientDieListMap) Keys() []string {
 	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]Ingredient)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -914,7 +914,7 @@ func (l *IngredientListMap) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *IngredientListMap) All() iter.Seq2[string, *IngredientDie] {
+func (l *IngredientDieListMap) All() iter.Seq2[string, *IngredientDie] {
 	return func(yield func(string, *IngredientDie) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
@@ -926,77 +926,79 @@ func (l *IngredientListMap) All() iter.Seq2[string, *IngredientDie] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *IngredientListMap) AtEach() *IngredientDie {
+func (l *IngredientDieListMap) AtEach() *IngredientDie {
 	d := new(IngredientDie)
 	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *IngredientListMap) Map[R any](fn func(i *IngredientDie) R) []R {
+func (l *IngredientDieListMap) Map[R any](fn func(i *IngredientDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *IngredientDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngredientListMap) Reduce[A any](initial A, fn func(acc A, i *IngredientDie) A) A {
+func (l *IngredientDieListMap) Reduce[A any](initial A, fn func(acc A, i *IngredientDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *IngredientDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngredientListMap) Filter[T struct{}](fn die.ElemPredicate[*IngredientDie, T]) iter.Seq2[string, *IngredientDie] {
+func (l *IngredientDieListMap) Filter[T struct{}](fn die.ElemPredicate[*IngredientDie, T]) iter.Seq2[string, *IngredientDie] {
 	return diefields.FilterSeq(l.All(), func(_ string, e *IngredientDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *IngredientListMap) Find[T struct{}](fn die.ElemPredicate[*IngredientDie, T]) (*IngredientDie, bool) {
+func (l *IngredientDieListMap) Find[T struct{}](fn die.ElemPredicate[*IngredientDie, T]) (*IngredientDie, bool) {
 	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *IngredientDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngredientListMap) Any[T struct{}](fn die.ElemPredicate[*IngredientDie, T]) bool {
+func (l *IngredientDieListMap) Any[T struct{}](fn die.ElemPredicate[*IngredientDie, T]) bool {
 	return diefields.AnySeq(l.All(), func(_ string, e *IngredientDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngredientListMap) Every[T struct{}](fn die.ElemPredicate[*IngredientDie, T]) bool {
+func (l *IngredientDieListMap) Every[T struct{}](fn die.ElemPredicate[*IngredientDie, T]) bool {
 	return diefields.EverySeq(l.All(), func(_ string, e *IngredientDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngredientListMapMut is the list map of a mutable die's Ingredient elements, keyed
+// IngredientDieListMapMut is the list map of a mutable die's Ingredient elements, keyed
 // by name: see [die.ListMapMut].
-type IngredientListMapMut diefields.ListMapMutBase
+type IngredientDieListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*IngredientListMapMut) DieValue(*[]Ingredient) {}
+func (*IngredientDieListMapMut) DieValue(*[]Ingredient) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngredientListMapMut) Get() []Ingredient {
+func (l *IngredientDieListMapMut) Get() []Ingredient {
 	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]Ingredient)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *IngredientListMapMut) At(k string) *IngredientElemMut {
-	d := new(IngredientElemMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.ingredientElemDie, k)
+func (l *IngredientDieListMapMut) At(k string) *IngredientDieElemMut {
+	d := new(IngredientDieElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.ingredientDieElem, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *IngredientListMapMut) Has(k string) bool {
+func (l *IngredientDieListMapMut) Has(k string) bool {
 	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *IngredientListMapMut) Lookup(k string) (*IngredientElemMut, bool) { return l.At(k), l.Has(k) }
+func (l *IngredientDieListMapMut) Lookup(k string) (*IngredientDieElemMut, bool) {
+	return l.At(k), l.Has(k)
+}
 
 // Keys returns the element keys, in list order.
-func (l *IngredientListMapMut) Keys() []string {
+func (l *IngredientDieListMapMut) Keys() []string {
 	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]Ingredient)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -1006,8 +1008,8 @@ func (l *IngredientListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *IngredientListMapMut) All() iter.Seq2[string, *IngredientElemMut] {
-	return func(yield func(string, *IngredientElemMut) bool) {
+func (l *IngredientDieListMapMut) All() iter.Seq2[string, *IngredientDieElemMut] {
+	return func(yield func(string, *IngredientDieElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -1018,59 +1020,59 @@ func (l *IngredientListMapMut) All() iter.Seq2[string, *IngredientElemMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *IngredientListMapMut) AtEach() *IngredientElemMut {
-	d := new(IngredientElemMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.ingredientElemDie)
+func (l *IngredientDieListMapMut) AtEach() *IngredientDieElemMut {
+	d := new(IngredientDieElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.ingredientDieElem)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *IngredientListMapMut) Map[R any](fn func(i *IngredientElemMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *IngredientElemMut) R { return fn(e) })
+func (l *IngredientDieListMapMut) Map[R any](fn func(i *IngredientDieElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *IngredientDieElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngredientListMapMut) Reduce[A any](initial A, fn func(acc A, i *IngredientElemMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *IngredientElemMut) A { return fn(a, e) })
+func (l *IngredientDieListMapMut) Reduce[A any](initial A, fn func(acc A, i *IngredientDieElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *IngredientDieElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngredientListMapMut) Filter[T struct{}](fn die.ElemPredicate[*IngredientElemMut, T]) iter.Seq2[string, *IngredientElemMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *IngredientElemMut) bool { return fn(e) })
+func (l *IngredientDieListMapMut) Filter[T struct{}](fn die.ElemPredicate[*IngredientDieElemMut, T]) iter.Seq2[string, *IngredientDieElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *IngredientDieElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *IngredientListMapMut) Find[T struct{}](fn die.ElemPredicate[*IngredientElemMut, T]) (*IngredientElemMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *IngredientElemMut) bool { return fn(e) })
+func (l *IngredientDieListMapMut) Find[T struct{}](fn die.ElemPredicate[*IngredientDieElemMut, T]) (*IngredientDieElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *IngredientDieElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngredientListMapMut) Any[T struct{}](fn die.ElemPredicate[*IngredientElemMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *IngredientElemMut) bool { return fn(e) })
+func (l *IngredientDieListMapMut) Any[T struct{}](fn die.ElemPredicate[*IngredientDieElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *IngredientDieElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngredientListMapMut) Every[T struct{}](fn die.ElemPredicate[*IngredientElemMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *IngredientElemMut) bool { return fn(e) })
+func (l *IngredientDieListMapMut) Every[T struct{}](fn die.ElemPredicate[*IngredientDieElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *IngredientDieElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
-func (l *IngredientListMapMut) DieReadOnly() *IngredientListMap {
-	return (*IngredientListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
+func (l *IngredientDieListMapMut) DieReadOnly() *IngredientDieListMap {
+	return (*IngredientDieListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *IngredientListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngredientListMapMut, *IngredientListMap, T]) {
+func (l *IngredientDieListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngredientDieListMapMut, *IngredientDieListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k, and returns it, a die of its own
 // whose key can be written, or nil if there was none.
-func (l *IngredientListMapMut) Remove(k string) *IngredientDieMut {
+func (l *IngredientDieListMapMut) Remove(k string) *IngredientDieMut {
 	d := new(IngredientDieMut)
 	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
 		return nil
@@ -1079,45 +1081,47 @@ func (l *IngredientListMapMut) Remove(k string) *IngredientDieMut {
 }
 
 // Set sets the element with d's key to a copy of d, of any root, as intent.
-func (l *IngredientListMapMut) Set(d die.LocatedAs[Ingredient]) {
+func (l *IngredientDieListMapMut) Set(d die.LocatedAs[Ingredient]) {
 	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
 }
 
 // SetValue sets the element with c's key to a copy of c, as intent.
-func (l *IngredientListMapMut) SetValue(c Ingredient) {
+func (l *IngredientDieListMapMut) SetValue(c Ingredient) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *IngredientListMapMut) Replace(src die.LocatedAs[[]Ingredient]) {
+func (l *IngredientDieListMapMut) Replace(src die.LocatedAs[[]Ingredient]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
-// ingredientElemDie is [IngredientDieMut], embedded by an unexported name.
-type ingredientElemDie = IngredientDieMut
+// ingredientDieElem is [IngredientDieMut], embedded by an unexported name.
+type ingredientDieElem = IngredientDieMut
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngredientElemMut is the die of an element of a mutable die's list map:
+// IngredientDieElemMut is the die of an element of a mutable die's list map:
 // a [IngredientDieMut] whose key, name, only reads, as the element
 // is found by it. To change a key, remove the element from the list, change it,
 // and set it.
-type IngredientElemMut struct{ ingredientElemDie }
+type IngredientDieElemMut struct{ ingredientDieElem }
 
 // DieMut returns the element as a [IngredientDieMut], such as for a
 // function that takes one. Changing its key through it panics.
-func (d *IngredientElemMut) DieMut() *IngredientDieMut { return &d.ingredientElemDie }
+func (d *IngredientDieElemMut) DieMut() *IngredientDieMut { return &d.ingredientDieElem }
 
 // Name is a key that the element is found by, so it only reads.
-func (d *IngredientElemMut) Name() *die.StringValue { return d.ingredientElemDie.Name().DieReadOnly() }
+func (d *IngredientDieElemMut) Name() *die.StringValue {
+	return d.ingredientDieElem.Name().DieReadOnly()
+}
 
 // Equal reports whether two elements have the same value and intent.
-func (d *IngredientElemMut) Equal(o *IngredientElemMut) bool { return diebase.Equal(d, o) }
+func (d *IngredientDieElemMut) Equal(o *IngredientDieElemMut) bool { return diebase.Equal(d, o) }
 
 // DieStamp passes the element itself to fn, and returns it, as fn left it.
-func (d *IngredientElemMut) DieStamp(fn func(m *IngredientElemMut)) *IngredientElemMut {
+func (d *IngredientDieElemMut) DieStamp(fn func(m *IngredientDieElemMut)) *IngredientDieElemMut {
 	s := diebase.StampMut(d)
 	fn(d)
 	s.Done()
@@ -1126,24 +1130,24 @@ func (d *IngredientElemMut) DieStamp(fn func(m *IngredientElemMut)) *IngredientE
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the element: it returns the element as fn left it, with fn's error.
-func (d *IngredientElemMut) DieStampE[T struct{}](fn die.StampFunc[*IngredientElemMut, T]) (*IngredientElemMut, error) {
+func (d *IngredientDieElemMut) DieStampE[T struct{}](fn die.StampFunc[*IngredientDieElemMut, T]) (*IngredientDieElemMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngredientElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngredientElemMut, T]) (*IngredientElemMut, error) {
+func (d *IngredientDieElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngredientDieElemMut, T]) (*IngredientDieElemMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the element: after each mutation that changes it, fn is
 // called with it and the change.
-func (d *IngredientElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngredientElemMut, *IngredientDie, T]) {
+func (d *IngredientDieElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngredientDieElemMut, *IngredientDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"main",
 		"reconciler.io/dies/tutorials/gauges/owntypes",
@@ -1168,9 +1172,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/gauges/owntypes",
 	},
 	Tables: func() {
-		ingredientFields.Build()
-		recipeFields.Build()
-		recipeSpecFields.Build()
-		recipeStatusFields.Build()
+		ingredientDieFields.Build()
+		recipeDieFields.Build()
+		recipeSpecDieFields.Build()
+		recipeStatusDieFields.Build()
 	},
 })

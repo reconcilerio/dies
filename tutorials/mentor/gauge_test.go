@@ -772,7 +772,7 @@ import (
 )
 
 func Gauge() {
-	d := dieappsv1.DeploymentBlank
+	d := dieappsv1.DeploymentDieBlank
 	x := d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Replicas().Set(3)
 	})

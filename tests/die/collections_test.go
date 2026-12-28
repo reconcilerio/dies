@@ -27,7 +27,7 @@ import (
 // A map's and a list map's whole value is a copy, of the field's value, which
 // a named map's type converts, for its methods.
 func TestCollectionValues(t *testing.T) {
-	pod := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	pod := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		app := m.Spec().Containers().At("app")
 		app.Image().Set("app:1")
 		app.Resources().Limits().Set(diecorev1.ResourceCPU, resource.MustParse("500m"))

@@ -34,7 +34,7 @@ import (
 // has no place for survives a trip through the other, in its stash.
 
 func sprocketV1(t testing.TB, ns string) *sprocketv1.SprocketDieMut {
-	stamped := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
+	stamped := sprocketv1.SprocketDieBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("chain")
 		d.Spec().Size().Set(42)
@@ -46,7 +46,7 @@ func sprocketV1(t testing.TB, ns string) *sprocketv1.SprocketDieMut {
 
 func getV1(t *testing.T, ns string) *sprocketv1.SprocketDieMut {
 	t.Helper()
-	d := sprocketv1.SprocketBlank.DieMutable()
+	d := sprocketv1.SprocketDieBlank.DieMutable()
 	if err := dies.Get(context.Background(), client.ObjectKey{Namespace: ns, Name: "chain"}, d); err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +55,7 @@ func getV1(t *testing.T, ns string) *sprocketv1.SprocketDieMut {
 
 func getV2(t *testing.T, ns string) *sprocketv2.SprocketDieMut {
 	t.Helper()
-	d := sprocketv2.SprocketBlank.DieMutable()
+	d := sprocketv2.SprocketDieBlank.DieMutable()
 	if err := dies.Get(context.Background(), client.ObjectKey{Namespace: ns, Name: "chain"}, d); err != nil {
 		t.Fatal(err)
 	}
@@ -139,13 +139,13 @@ func TestSprocketUpdatedThroughEachVersion(t *testing.T) {
 // the webhook.
 func TestSprocketAppliedAsV1(t *testing.T) {
 	ns := namespace(t)
-	sizer := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
+	sizer := sprocketv1.SprocketDieBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("chain")
 		d.Spec().Size().Set(42)
 	})
 	applyObject(t, sizer.DieMutable(), die.MustReleaseApplyPatch(sizer), "sizer", false)
-	imager := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
+	imager := sprocketv1.SprocketDieBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("chain")
 		d.Spec().Image().Set("busybox:1.36")

@@ -59,8 +59,8 @@ func init() {
 	}
 	for _, l := range libraryLeaves {
 		for _, optional := range []bool{false, true} {
-			n := l.name + leafSuffix(optional)
-			diePackages[n], diePackages[n+"Mut"] = diePackage, diePackage
+			n := l.name + leafRole(optional)
+			diePackages[n], diePackages[mutName(n)] = diePackage, diePackage
 		}
 	}
 }

@@ -38,7 +38,7 @@ func scalers(t *testing.T) map[string]*dieautoscalingv2.HorizontalPodAutoscalerD
 		"status": {"desiredReplicas": 3, "conditions": [{"type": "AbleToScale", "status": "True", "lastTransitionTime": "2026-01-02T03:04:05Z"}]}}`
 	var v autoscalingv2.HorizontalPodAutoscaler
 	dietesting.NoError(t, json.Unmarshal([]byte(doc), &v))
-	fed, decoded := dieautoscalingv2.HorizontalPodAutoscalerBlank.DieMutable(), dieautoscalingv2.HorizontalPodAutoscalerBlank.DieMutable()
+	fed, decoded := dieautoscalingv2.HorizontalPodAutoscalerDieBlank.DieMutable(), dieautoscalingv2.HorizontalPodAutoscalerDieBlank.DieMutable()
 	die.Feed(fed, &v)
 	dietesting.NoError(t, die.FeedJSON(decoded, []byte(doc)))
 	return map[string]*dieautoscalingv2.HorizontalPodAutoscalerDieMut{"fed": fed, "decoded": decoded}
@@ -83,7 +83,7 @@ func TestTareKeepsClearedFields(t *testing.T) {
 			releases(t, d, want)
 
 			// a jig presents its source's
-			hpa := dieautoscalingv2.HorizontalPodAutoscalerBlank
+			hpa := dieautoscalingv2.HorizontalPodAutoscalerDieBlank
 			view, ok := jigs.NewJig(hpa).MustClamp(hpa,
 				jigs.Bind(hpa.Spec().MaxReplicas(), hpa.Spec().MaxReplicas()),
 				jigs.Bind(hpa.Spec().ScaleTargetRef(), hpa.Spec().ScaleTargetRef()),

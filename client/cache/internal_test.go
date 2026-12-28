@@ -34,7 +34,7 @@ import (
 func TestOneSourceEach(t *testing.T) {
 	var objs []client.Object
 	for _, ns := range []string{"a", "b", "c"} {
-		stamped := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+		stamped := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 			m.Metadata().Namespace().Set(ns)
 			m.Metadata().Name().Set("web")
 		})

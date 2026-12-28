@@ -53,7 +53,7 @@ func desired() *appsv1ac.DeploymentApplyConfiguration {
 
 func applyWeb(t *testing.T, fns ...func(*dieappsv1.DeploymentDieMut)) *dieappsv1.DeploymentDie {
 	t.Helper()
-	out := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	out := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set("default")
 		d.Metadata().Name().Set("web")
 		for _, fn := range fns {
@@ -108,7 +108,7 @@ func TestApplyConfigurations(t *testing.T) {
 	}
 
 	// an element of a list map with no other fields is still there
-	keys := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	keys := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, die.FeedApplyConfiguration(d, appsv1ac.Deployment("web", "default").
 			WithSpec(appsv1ac.DeploymentSpec().WithTemplate(corev1ac.PodTemplateSpec().
 				WithSpec(corev1ac.PodSpec().WithContainers(corev1ac.Container().WithName("sidecar")))))))

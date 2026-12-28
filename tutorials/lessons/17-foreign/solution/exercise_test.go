@@ -32,7 +32,7 @@ import (
 )
 
 func TestForeign(t *testing.T) {
-	oven := ovens.OvenBlank.DieStamp(func(m *ovens.OvenDieMut) {
+	oven := ovens.OvenDieBlank.DieStamp(func(m *ovens.OvenDieMut) {
 		die.Feed(m, &kitchen.Oven{Spec: kitchen.OvenSpec{
 			Temperature: 20,
 			Racks:       []kitchen.Rack{{Level: 1}, {Level: 2, Dish: "bread"}},
@@ -40,7 +40,7 @@ func TestForeign(t *testing.T) {
 	})
 
 	t.Run("task 1: dies of another package's types", func(t *testing.T) {
-		check.Equal(t, "The Oven blank should be of kind Oven.", ovens.OvenBlank.Kind().Get(), "Oven")
+		check.Equal(t, "The Oven blank should be of kind Oven.", ovens.OvenDieBlank.Kind().Get(), "Oven")
 		// ovens.Oven is the kitchen's Oven, aliased: one import has the types
 		// and their dies
 		var _ *ovens.Oven = &kitchen.Oven{}
@@ -86,7 +86,7 @@ func TestForeign(t *testing.T) {
 		})
 		check.Todo(t, 5, got != nil)
 		check.Equal(t, "The oven Dinner returns should be at 200.", got.Spec.Temperature, int32(200),
-			"feed the oven to a die, ovens.OvenBlank.DieStamp(…) with die.Feed(m, oven), then Preheat it, of task 2.")
+			"feed the oven to a die, ovens.OvenDieBlank.DieStamp(…) with die.Feed(m, oven), then Preheat it, of task 2.")
 		check.DeepEqual(t, "The oven Dinner returns should have roast on rack 1, bread on 2, then pie on 3 and potatoes on 4.", got.Spec.Racks,
 			[]kitchen.Rack{{Level: 1, Dish: "roast"}, {Level: 2, Dish: "bread"}, {Level: 3, Dish: "pie"}, {Level: 4, Dish: "potatoes"}},
 			"Bake, of task 4, each dish, in the order of the levels, slices.Sorted(maps.Keys(dishes)): it adds a rack that isn't there to the end.")

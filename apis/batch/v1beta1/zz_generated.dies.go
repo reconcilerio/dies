@@ -311,9 +311,9 @@ func (d *CronJobDieMut) DieRelease() *CronJob {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*CronJobDieMut) DieValue(*CronJob) {}
 
-var CronJobBlank = diebase.BlankOf(new(CronJobDie), CronJob{TypeMeta: metav1.TypeMeta{APIVersion: "batch/v1beta1", Kind: "CronJob"}})
+var CronJobDieBlank = diebase.BlankOf(new(CronJobDie), CronJob{TypeMeta: metav1.TypeMeta{APIVersion: "batch/v1beta1", Kind: "CronJob"}})
 
-var cronJobFields = diefields.Table{Of: (*CronJob)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var cronJobDieFields = diefields.Table{Of: (*CronJob)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -328,7 +328,7 @@ var cronJobFields = diefields.Table{Of: (*CronJob)(nil), Annotated: &annotated, 
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CronJobDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobDieFields, 0)
 	return v
 }
 
@@ -338,26 +338,26 @@ func (d *CronJobDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CronJobDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CronJobDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &cronJobFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &cronJobDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of the desired behavior of a cron job, including the schedule.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDie) Spec() *CronJobSpecDie {
-	return diefields.Child(d, &cronJobFields, 3).(*CronJobSpecDie)
+	return diefields.Child(d, &cronJobDieFields, 3).(*CronJobSpecDie)
 }
 
 // status is the current status of a cron job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDie) Status() *CronJobStatusDie {
-	return diefields.Child(d, &cronJobFields, 4).(*CronJobStatusDie)
+	return diefields.Child(d, &cronJobDieFields, 4).(*CronJobStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -367,7 +367,7 @@ func (d *CronJobDie) Status() *CronJobStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CronJobDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobDieFields, 0)
 	return v
 }
 
@@ -377,26 +377,26 @@ func (d *CronJobDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CronJobDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CronJobDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &cronJobFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &cronJobDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of the desired behavior of a cron job, including the schedule.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDieMut) Spec() *CronJobSpecDieMut {
-	return diefields.ChildMut(d, &cronJobFields, 3).(*CronJobSpecDieMut)
+	return diefields.ChildMut(d, &cronJobDieFields, 3).(*CronJobSpecDieMut)
 }
 
 // status is the current status of a cron job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDieMut) Status() *CronJobStatusDieMut {
-	return diefields.ChildMut(d, &cronJobFields, 4).(*CronJobStatusDieMut)
+	return diefields.ChildMut(d, &cronJobDieFields, 4).(*CronJobStatusDieMut)
 }
 
 // CronJobList is a collection of cron jobs.
@@ -404,8 +404,8 @@ func (d *CronJobDieMut) Status() *CronJobStatusDieMut {
 // CronJobListDie is the CronJobList of immutable dies, CronJobDie.
 type CronJobListDie = dielists.List[*CronJobDie]
 
-// NewCronJobList returns a list with items.
-func NewCronJobList(items ...*CronJobDie) *CronJobListDie {
+// NewCronJobListDie returns a list with items.
+func NewCronJobListDie(items ...*CronJobDie) *CronJobListDie {
 	l := dielists.NewList("batch/v1beta1", "CronJobList", items...)
 	return &l
 }
@@ -415,8 +415,8 @@ func NewCronJobList(items ...*CronJobDie) *CronJobListDie {
 // CronJobListDieMut is the CronJobList of mutable dies, CronJobDieMut.
 type CronJobListDieMut = dielists.List[*CronJobDieMut]
 
-// NewCronJobListMut returns a list with items.
-func NewCronJobListMut(items ...*CronJobDieMut) *CronJobListDieMut {
+// NewCronJobListDieMut returns a list with items.
+func NewCronJobListDieMut(items ...*CronJobDieMut) *CronJobListDieMut {
 	l := dielists.NewList("batch/v1beta1", "CronJobList", items...)
 	return &l
 }
@@ -553,9 +553,9 @@ func (d *CronJobSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Un
 // DieValue marks the die as a location of its value. It does nothing.
 func (*CronJobSpecDieMut) DieValue(*CronJobSpec) {}
 
-var CronJobSpecBlank = diebase.BlankOf(new(CronJobSpecDie), nil)
+var CronJobSpecDieBlank = diebase.BlankOf(new(CronJobSpecDie), nil)
 
-var cronJobSpecFields = diefields.Table{Of: (*CronJobSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var cronJobSpecDieFields = diefields.Table{Of: (*CronJobSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "schedule", Type: (*string)(nil)},
 	{Wire: "timeZone", Type: (**string)(nil)},
 	{Wire: "startingDeadlineSeconds", Type: (**int64)(nil)},
@@ -569,7 +569,7 @@ var cronJobSpecFields = diefields.Table{Of: (*CronJobSpec)(nil), Annotated: &ann
 // schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
 func (d *CronJobSpecDie) Schedule() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecDieFields, 0)
 	return v
 }
 
@@ -584,7 +584,7 @@ func (d *CronJobSpecDie) Schedule() *die.StringValue {
 // More information can be found in https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones
 func (d *CronJobSpecDie) TimeZone() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecDieFields, 1)
 	return v
 }
 
@@ -592,7 +592,7 @@ func (d *CronJobSpecDie) TimeZone() *die.StringOptional {
 // time for any reason.  Missed jobs executions will be counted as failed ones.
 func (d *CronJobSpecDie) StartingDeadlineSeconds() *die.Int64Optional {
 	v := new(die.Int64Optional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecDieFields, 2)
 	return v
 }
 
@@ -602,9 +602,9 @@ func (d *CronJobSpecDie) StartingDeadlineSeconds() *die.Int64Optional {
 // - "Allow" (default): allows CronJobs to run concurrently;
 // - "Forbid": forbids concurrent runs, skipping next run if previous run hasn't finished yet;
 // - "Replace": cancels currently running job and replaces it with a new one
-func (d *CronJobSpecDie) ConcurrencyPolicy() *ConcurrencyPolicyValue {
-	v := new(ConcurrencyPolicyValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 3)
+func (d *CronJobSpecDie) ConcurrencyPolicy() *ConcurrencyPolicyDieValue {
+	v := new(ConcurrencyPolicyDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecDieFields, 3)
 	return v
 }
 
@@ -612,13 +612,13 @@ func (d *CronJobSpecDie) ConcurrencyPolicy() *ConcurrencyPolicyValue {
 // not apply to already started executions.  Defaults to false.
 func (d *CronJobSpecDie) Suspend() *die.BoolOptional {
 	v := new(die.BoolOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 4)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecDieFields, 4)
 	return v
 }
 
 // jobTemplate specifies the job that will be created when executing a CronJob.
 func (d *CronJobSpecDie) JobTemplate() *JobTemplateSpecDie {
-	return diefields.Child(d, &cronJobSpecFields, 5).(*JobTemplateSpecDie)
+	return diefields.Child(d, &cronJobSpecDieFields, 5).(*JobTemplateSpecDie)
 }
 
 // successfulJobsHistoryLimit is the number of successful finished jobs to retain.
@@ -626,7 +626,7 @@ func (d *CronJobSpecDie) JobTemplate() *JobTemplateSpecDie {
 // Defaults to 3.
 func (d *CronJobSpecDie) SuccessfulJobsHistoryLimit() *die.Int32Optional {
 	v := new(die.Int32Optional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 6)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecDieFields, 6)
 	return v
 }
 
@@ -635,14 +635,14 @@ func (d *CronJobSpecDie) SuccessfulJobsHistoryLimit() *die.Int32Optional {
 // Defaults to 1.
 func (d *CronJobSpecDie) FailedJobsHistoryLimit() *die.Int32Optional {
 	v := new(die.Int32Optional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 7)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecDieFields, 7)
 	return v
 }
 
 // schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
 func (d *CronJobSpecDieMut) Schedule() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobSpecDieFields, 0)
 	return v
 }
 
@@ -657,7 +657,7 @@ func (d *CronJobSpecDieMut) Schedule() *die.StringValueMut {
 // More information can be found in https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones
 func (d *CronJobSpecDieMut) TimeZone() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecDieFields, 1)
 	return v
 }
 
@@ -665,7 +665,7 @@ func (d *CronJobSpecDieMut) TimeZone() *die.StringOptionalMut {
 // time for any reason.  Missed jobs executions will be counted as failed ones.
 func (d *CronJobSpecDieMut) StartingDeadlineSeconds() *die.Int64OptionalMut {
 	v := new(die.Int64OptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecDieFields, 2)
 	return v
 }
 
@@ -675,9 +675,9 @@ func (d *CronJobSpecDieMut) StartingDeadlineSeconds() *die.Int64OptionalMut {
 // - "Allow" (default): allows CronJobs to run concurrently;
 // - "Forbid": forbids concurrent runs, skipping next run if previous run hasn't finished yet;
 // - "Replace": cancels currently running job and replaces it with a new one
-func (d *CronJobSpecDieMut) ConcurrencyPolicy() *ConcurrencyPolicyValueMut {
-	v := new(ConcurrencyPolicyValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobSpecFields, 3)
+func (d *CronJobSpecDieMut) ConcurrencyPolicy() *ConcurrencyPolicyDieValueMut {
+	v := new(ConcurrencyPolicyDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobSpecDieFields, 3)
 	return v
 }
 
@@ -685,13 +685,13 @@ func (d *CronJobSpecDieMut) ConcurrencyPolicy() *ConcurrencyPolicyValueMut {
 // not apply to already started executions.  Defaults to false.
 func (d *CronJobSpecDieMut) Suspend() *die.BoolOptionalMut {
 	v := new(die.BoolOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecFields, 4)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecDieFields, 4)
 	return v
 }
 
 // jobTemplate specifies the job that will be created when executing a CronJob.
 func (d *CronJobSpecDieMut) JobTemplate() *JobTemplateSpecDieMut {
-	return diefields.ChildMut(d, &cronJobSpecFields, 5).(*JobTemplateSpecDieMut)
+	return diefields.ChildMut(d, &cronJobSpecDieFields, 5).(*JobTemplateSpecDieMut)
 }
 
 // successfulJobsHistoryLimit is the number of successful finished jobs to retain.
@@ -699,7 +699,7 @@ func (d *CronJobSpecDieMut) JobTemplate() *JobTemplateSpecDieMut {
 // Defaults to 3.
 func (d *CronJobSpecDieMut) SuccessfulJobsHistoryLimit() *die.Int32OptionalMut {
 	v := new(die.Int32OptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecFields, 6)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecDieFields, 6)
 	return v
 }
 
@@ -708,7 +708,7 @@ func (d *CronJobSpecDieMut) SuccessfulJobsHistoryLimit() *die.Int32OptionalMut {
 // Defaults to 1.
 func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() *die.Int32OptionalMut {
 	v := new(die.Int32OptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecFields, 7)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecDieFields, 7)
 	return v
 }
 
@@ -844,53 +844,53 @@ func (d *CronJobStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.
 // DieValue marks the die as a location of its value. It does nothing.
 func (*CronJobStatusDieMut) DieValue(*CronJobStatus) {}
 
-var CronJobStatusBlank = diebase.BlankOf(new(CronJobStatusDie), nil)
+var CronJobStatusDieBlank = diebase.BlankOf(new(CronJobStatusDie), nil)
 
-var cronJobStatusFields = diefields.Table{Of: (*CronJobStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var cronJobStatusDieFields = diefields.Table{Of: (*CronJobStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "active", Kind: diefields.Items, Type: (*diecorev1.ObjectReference)(nil), Die: (*diecorev1.ObjectReferenceDie)(nil), DieMut: (*diecorev1.ObjectReferenceDieMut)(nil)},
 	{Wire: "lastScheduleTime", Type: (**diemetav1.Time)(nil)},
 	{Wire: "lastSuccessfulTime", Type: (**diemetav1.Time)(nil)},
 }}
 
 // A list of pointers to currently running jobs.
-func (d *CronJobStatusDie) Active() *ObjectReferenceItems {
-	l := new(ObjectReferenceItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &cronJobStatusFields, 0)
+func (d *CronJobStatusDie) Active() *ObjectReferenceDieItems {
+	l := new(ObjectReferenceDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &cronJobStatusDieFields, 0)
 	return l
 }
 
 // Information when was the last time the job was successfully scheduled.
-func (d *CronJobStatusDie) LastScheduleTime() *diemetav1.TimeOptional {
-	v := new(diemetav1.TimeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobStatusFields, 1)
+func (d *CronJobStatusDie) LastScheduleTime() *diemetav1.TimeDieOptional {
+	v := new(diemetav1.TimeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobStatusDieFields, 1)
 	return v
 }
 
 // Information when was the last time the job successfully completed.
-func (d *CronJobStatusDie) LastSuccessfulTime() *diemetav1.TimeOptional {
-	v := new(diemetav1.TimeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobStatusFields, 2)
+func (d *CronJobStatusDie) LastSuccessfulTime() *diemetav1.TimeDieOptional {
+	v := new(diemetav1.TimeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobStatusDieFields, 2)
 	return v
 }
 
 // A list of pointers to currently running jobs.
-func (d *CronJobStatusDieMut) Active() *ObjectReferenceItemsMut {
-	l := new(ObjectReferenceItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &cronJobStatusFields, 0)
+func (d *CronJobStatusDieMut) Active() *ObjectReferenceDieItemsMut {
+	l := new(ObjectReferenceDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &cronJobStatusDieFields, 0)
 	return l
 }
 
 // Information when was the last time the job was successfully scheduled.
-func (d *CronJobStatusDieMut) LastScheduleTime() *diemetav1.TimeOptionalMut {
-	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobStatusFields, 1)
+func (d *CronJobStatusDieMut) LastScheduleTime() *diemetav1.TimeDieOptionalMut {
+	v := new(diemetav1.TimeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobStatusDieFields, 1)
 	return v
 }
 
 // Information when was the last time the job successfully completed.
-func (d *CronJobStatusDieMut) LastSuccessfulTime() *diemetav1.TimeOptionalMut {
-	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobStatusFields, 2)
+func (d *CronJobStatusDieMut) LastSuccessfulTime() *diemetav1.TimeDieOptionalMut {
+	v := new(diemetav1.TimeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobStatusDieFields, 2)
 	return v
 }
 
@@ -1026,9 +1026,9 @@ func (d *JobTemplateSpecDieMut) UnmarshalJSON(data []byte) error { return diebas
 // DieValue marks the die as a location of its value. It does nothing.
 func (*JobTemplateSpecDieMut) DieValue(*JobTemplateSpec) {}
 
-var JobTemplateSpecBlank = diebase.BlankOf(new(JobTemplateSpecDie), nil)
+var JobTemplateSpecDieBlank = diebase.BlankOf(new(JobTemplateSpecDie), nil)
 
-var jobTemplateSpecFields = diefields.Table{Of: (*JobTemplateSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var jobTemplateSpecDieFields = diefields.Table{Of: (*JobTemplateSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
 	{Wire: "spec", Kind: diefields.Struct, Die: (*diebatchv1.JobSpecDie)(nil), DieMut: (*diebatchv1.JobSpecDieMut)(nil)},
 }}
@@ -1036,25 +1036,25 @@ var jobTemplateSpecFields = diefields.Table{Of: (*JobTemplateSpec)(nil), Annotat
 // metadata is the standard object's metadata of the jobs created from this template.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *JobTemplateSpecDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &jobTemplateSpecFields, 0).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &jobTemplateSpecDieFields, 0).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of the desired behavior of the job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *JobTemplateSpecDie) Spec() *diebatchv1.JobSpecDie {
-	return diefields.Child(d, &jobTemplateSpecFields, 1).(*diebatchv1.JobSpecDie)
+	return diefields.Child(d, &jobTemplateSpecDieFields, 1).(*diebatchv1.JobSpecDie)
 }
 
 // metadata is the standard object's metadata of the jobs created from this template.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *JobTemplateSpecDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &jobTemplateSpecFields, 0).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &jobTemplateSpecDieFields, 0).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of the desired behavior of the job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *JobTemplateSpecDieMut) Spec() *diebatchv1.JobSpecDieMut {
-	return diefields.ChildMut(d, &jobTemplateSpecFields, 1).(*diebatchv1.JobSpecDieMut)
+	return diefields.ChildMut(d, &jobTemplateSpecDieFields, 1).(*diebatchv1.JobSpecDieMut)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1103,30 +1103,32 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ObjectReferenceItems is the handle of a list of diecorev1.ObjectReference elements of an immutable die: see
+// ObjectReferenceDieItems is the handle of a list of diecorev1.ObjectReference elements of an immutable die: see
 // [die.List].
-type ObjectReferenceItems diefields.ListBase
+type ObjectReferenceDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ObjectReferenceItems) DieValue(*[]diecorev1.ObjectReference) {}
+func (*ObjectReferenceDieItems) DieValue(*[]diecorev1.ObjectReference) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ObjectReferenceItems) Get() []diecorev1.ObjectReference {
+func (l *ObjectReferenceDieItems) Get() []diecorev1.ObjectReference {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]diecorev1.ObjectReference)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ObjectReferenceItems) Lookup() ([]diecorev1.ObjectReference, bool) { return l.Get(), l.Has() }
+func (l *ObjectReferenceDieItems) Lookup() ([]diecorev1.ObjectReference, bool) {
+	return l.Get(), l.Has()
+}
 
 // At returns the handle of the element at index i.
-func (l *ObjectReferenceItems) At(i int) *diecorev1.ObjectReferenceDie {
+func (l *ObjectReferenceDieItems) At(i int) *diecorev1.ObjectReferenceDie {
 	d := new(diecorev1.ObjectReferenceDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ObjectReferenceItems) All() iter.Seq2[int, *diecorev1.ObjectReferenceDie] {
+func (l *ObjectReferenceDieItems) All() iter.Seq2[int, *diecorev1.ObjectReferenceDie] {
 	return func(yield func(int, *diecorev1.ObjectReferenceDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1137,65 +1139,65 @@ func (l *ObjectReferenceItems) All() iter.Seq2[int, *diecorev1.ObjectReferenceDi
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ObjectReferenceItems) Map[R any](fn func(i int, o *diecorev1.ObjectReferenceDie) R) []R {
+func (l *ObjectReferenceDieItems) Map[R any](fn func(i int, o *diecorev1.ObjectReferenceDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ObjectReferenceItems) Reduce[A any](initial A, fn func(acc A, i int, o *diecorev1.ObjectReferenceDie) A) A {
+func (l *ObjectReferenceDieItems) Reduce[A any](initial A, fn func(acc A, i int, o *diecorev1.ObjectReferenceDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ObjectReferenceItems) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) iter.Seq2[int, *diecorev1.ObjectReferenceDie] {
+func (l *ObjectReferenceDieItems) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) iter.Seq2[int, *diecorev1.ObjectReferenceDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ObjectReferenceItems) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) (int, *diecorev1.ObjectReferenceDie, bool) {
+func (l *ObjectReferenceDieItems) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) (int, *diecorev1.ObjectReferenceDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ObjectReferenceItems) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) bool {
+func (l *ObjectReferenceDieItems) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ObjectReferenceItems) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) bool {
+func (l *ObjectReferenceDieItems) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ObjectReferenceItemsMut is the handle of a list of diecorev1.ObjectReference elements of a mutable die: see
+// ObjectReferenceDieItemsMut is the handle of a list of diecorev1.ObjectReference elements of a mutable die: see
 // [die.ListMut].
-type ObjectReferenceItemsMut diefields.ListMutBase
+type ObjectReferenceDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ObjectReferenceItemsMut) DieValue(*[]diecorev1.ObjectReference) {}
+func (*ObjectReferenceDieItemsMut) DieValue(*[]diecorev1.ObjectReference) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ObjectReferenceItemsMut) Get() []diecorev1.ObjectReference {
+func (l *ObjectReferenceDieItemsMut) Get() []diecorev1.ObjectReference {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]diecorev1.ObjectReference)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ObjectReferenceItemsMut) Lookup() ([]diecorev1.ObjectReference, bool) {
+func (l *ObjectReferenceDieItemsMut) Lookup() ([]diecorev1.ObjectReference, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *ObjectReferenceItemsMut) At(i int) *diecorev1.ObjectReferenceDieMut {
+func (l *ObjectReferenceDieItemsMut) At(i int) *diecorev1.ObjectReferenceDieMut {
 	d := new(diecorev1.ObjectReferenceDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ObjectReferenceItemsMut) All() iter.Seq2[int, *diecorev1.ObjectReferenceDieMut] {
+func (l *ObjectReferenceDieItemsMut) All() iter.Seq2[int, *diecorev1.ObjectReferenceDieMut] {
 	return func(yield func(int, *diecorev1.ObjectReferenceDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1206,131 +1208,131 @@ func (l *ObjectReferenceItemsMut) All() iter.Seq2[int, *diecorev1.ObjectReferenc
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ObjectReferenceItemsMut) Map[R any](fn func(i int, o *diecorev1.ObjectReferenceDieMut) R) []R {
+func (l *ObjectReferenceDieItemsMut) Map[R any](fn func(i int, o *diecorev1.ObjectReferenceDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ObjectReferenceItemsMut) Reduce[A any](initial A, fn func(acc A, i int, o *diecorev1.ObjectReferenceDieMut) A) A {
+func (l *ObjectReferenceDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, o *diecorev1.ObjectReferenceDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ObjectReferenceItemsMut) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) iter.Seq2[int, *diecorev1.ObjectReferenceDieMut] {
+func (l *ObjectReferenceDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) iter.Seq2[int, *diecorev1.ObjectReferenceDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ObjectReferenceItemsMut) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) (int, *diecorev1.ObjectReferenceDieMut, bool) {
+func (l *ObjectReferenceDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) (int, *diecorev1.ObjectReferenceDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ObjectReferenceItemsMut) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) bool {
+func (l *ObjectReferenceDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ObjectReferenceItemsMut) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) bool {
+func (l *ObjectReferenceDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *ObjectReferenceItemsMut) DieReadOnly() *ObjectReferenceItems {
-	return (*ObjectReferenceItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *ObjectReferenceDieItemsMut) DieReadOnly() *ObjectReferenceDieItems {
+	return (*ObjectReferenceDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ObjectReferenceItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ObjectReferenceItemsMut, *ObjectReferenceItems, T]) {
+func (l *ObjectReferenceDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ObjectReferenceDieItemsMut, *ObjectReferenceDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ObjectReferenceItemsMut) Set(items ...die.LocatedAs[diecorev1.ObjectReference]) {
+func (l *ObjectReferenceDieItemsMut) Set(items ...die.LocatedAs[diecorev1.ObjectReference]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *ObjectReferenceItemsMut) SetValue(items ...diecorev1.ObjectReference) {
+func (l *ObjectReferenceDieItemsMut) SetValue(items ...diecorev1.ObjectReference) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ObjectReferenceItemsMut) Append(items ...die.LocatedAs[diecorev1.ObjectReference]) {
+func (l *ObjectReferenceDieItemsMut) Append(items ...die.LocatedAs[diecorev1.ObjectReference]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *ObjectReferenceItemsMut) AppendValue(items ...diecorev1.ObjectReference) {
+func (l *ObjectReferenceDieItemsMut) AppendValue(items ...diecorev1.ObjectReference) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ObjectReferenceItemsMut) Replace(src die.LocatedAs[[]diecorev1.ObjectReference]) {
+func (l *ObjectReferenceDieItemsMut) Replace(src die.LocatedAs[[]diecorev1.ObjectReference]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ConcurrencyPolicyValue is the handle of a leaf of type ConcurrencyPolicy of an immutable die: see
+// ConcurrencyPolicyDieValue is the handle of a leaf of type ConcurrencyPolicy of an immutable die: see
 // [die.Value].
-type ConcurrencyPolicyValue diefields.ValueBase
+type ConcurrencyPolicyDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ConcurrencyPolicyValue) DieValue(*ConcurrencyPolicy) {}
+func (*ConcurrencyPolicyDieValue) DieValue(*ConcurrencyPolicy) {}
 
 // Get returns a copy of the current value.
-func (v *ConcurrencyPolicyValue) Get() ConcurrencyPolicy {
+func (v *ConcurrencyPolicyDieValue) Get() ConcurrencyPolicy {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(ConcurrencyPolicy)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ConcurrencyPolicyValue) Lookup() (ConcurrencyPolicy, bool) { return v.Get(), v.Has() }
+func (v *ConcurrencyPolicyDieValue) Lookup() (ConcurrencyPolicy, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ConcurrencyPolicyValueMut is the handle of a leaf of type ConcurrencyPolicy of a mutable die: see
+// ConcurrencyPolicyDieValueMut is the handle of a leaf of type ConcurrencyPolicy of a mutable die: see
 // [die.ValueMut].
-type ConcurrencyPolicyValueMut diefields.ValueMutBase
+type ConcurrencyPolicyDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ConcurrencyPolicyValueMut) DieValue(*ConcurrencyPolicy) {}
+func (*ConcurrencyPolicyDieValueMut) DieValue(*ConcurrencyPolicy) {}
 
 // Get returns a copy of the current value.
-func (v *ConcurrencyPolicyValueMut) Get() ConcurrencyPolicy {
+func (v *ConcurrencyPolicyDieValueMut) Get() ConcurrencyPolicy {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ConcurrencyPolicy)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ConcurrencyPolicyValueMut) Lookup() (ConcurrencyPolicy, bool) { return v.Get(), v.Has() }
+func (v *ConcurrencyPolicyDieValueMut) Lookup() (ConcurrencyPolicy, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *ConcurrencyPolicyValueMut) DieReadOnly() *ConcurrencyPolicyValue {
-	return (*ConcurrencyPolicyValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *ConcurrencyPolicyDieValueMut) DieReadOnly() *ConcurrencyPolicyDieValue {
+	return (*ConcurrencyPolicyDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ConcurrencyPolicyValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConcurrencyPolicyValueMut, *ConcurrencyPolicyValue, T]) {
+func (v *ConcurrencyPolicyDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConcurrencyPolicyDieValueMut, *ConcurrencyPolicyDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ConcurrencyPolicyValueMut) Set(x ConcurrencyPolicy) {
+func (v *ConcurrencyPolicyDieValueMut) Set(x ConcurrencyPolicy) {
 	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ConcurrencyPolicyValueMut) Replace(src die.LocatedAs[ConcurrencyPolicy]) {
+func (v *ConcurrencyPolicyDieValueMut) Replace(src die.LocatedAs[ConcurrencyPolicy]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/batch/v1beta1",
 	},
@@ -1359,9 +1361,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/batch/v1beta1",
 	},
 	Tables: func() {
-		cronJobFields.Build()
-		cronJobSpecFields.Build()
-		cronJobStatusFields.Build()
-		jobTemplateSpecFields.Build()
+		cronJobDieFields.Build()
+		cronJobSpecDieFields.Build()
+		cronJobStatusDieFields.Build()
+		jobTemplateSpecDieFields.Build()
 	},
 })

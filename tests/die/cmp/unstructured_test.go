@@ -201,11 +201,11 @@ func TestUnstructuredJigAsDiff(t *testing.T) {
 	if diff := diecmp.Diff(x, y); !strings.Contains(diff, `string("app:2")`) || !strings.Contains(diff, "set .spec.template.spec.containers[name=app].image") {
 		t.Errorf("diff:\n%s", diff)
 	}
-	ignore := diecmp.IgnoreFields(dieappsv1.DeploymentBlank.Spec().Template().Spec().Containers().At("app").Image())
+	ignore := diecmp.IgnoreFields(dieappsv1.DeploymentDieBlank.Spec().Template().Spec().Containers().At("app").Image())
 	assertNoDiffs(t, "jigs, ignored", x, y, ignore)
 
 	// and as the typed die written alike
-	typed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	typed := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Name().Set("web")
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})

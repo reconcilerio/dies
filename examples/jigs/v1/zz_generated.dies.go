@@ -161,31 +161,31 @@ func (d *BatchDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarsha
 // DieValue marks the die as a location of its value. It does nothing.
 func (*BatchDieMut) DieValue(*Batch) {}
 
-var BatchBlank = diebase.BlankOf(new(BatchDie), nil)
+var BatchDieBlank = diebase.BlankOf(new(BatchDie), nil)
 
-var batchFields = diefields.Table{Of: (*Batch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var batchDieFields = diefields.Table{Of: (*Batch)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "containers", Kind: diefields.Items, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
 	{Wire: "init", Kind: diefields.Struct, Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
 }}
 
-func (d *BatchDie) Containers() *ContainerItems {
-	l := new(ContainerItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &batchFields, 0)
+func (d *BatchDie) Containers() *ContainerDieItems {
+	l := new(ContainerDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &batchDieFields, 0)
 	return l
 }
 
 func (d *BatchDie) Init() *diecorev1.ContainerDie {
-	return diefields.Child(d, &batchFields, 1).(*diecorev1.ContainerDie)
+	return diefields.Child(d, &batchDieFields, 1).(*diecorev1.ContainerDie)
 }
 
-func (d *BatchDieMut) Containers() *ContainerItemsMut {
-	l := new(ContainerItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &batchFields, 0)
+func (d *BatchDieMut) Containers() *ContainerDieItemsMut {
+	l := new(ContainerDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &batchDieFields, 0)
 	return l
 }
 
 func (d *BatchDieMut) Init() *diecorev1.ContainerDieMut {
-	return diefields.ChildMut(d, &batchFields, 1).(*diecorev1.ContainerDieMut)
+	return diefields.ChildMut(d, &batchDieFields, 1).(*diecorev1.ContainerDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -314,9 +314,9 @@ func (d *BuilderDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmars
 // DieValue marks the die as a location of its value. It does nothing.
 func (*BuilderDieMut) DieValue(*Builder) {}
 
-var BuilderBlank = diebase.BlankOf(new(BuilderDie), nil)
+var BuilderDieBlank = diebase.BlankOf(new(BuilderDie), nil)
 
-var builderFields = diefields.Table{Of: (*Builder)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var builderDieFields = diefields.Table{Of: (*Builder)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "image", Type: (*string)(nil)},
 	{Wire: "env", Kind: diefields.KeyedBy, Type: (*diecorev1.EnvVar)(nil), Die: (*diecorev1.EnvVarDie)(nil), DieMut: (*diecorev1.EnvVarDieMut)(nil)},
@@ -324,37 +324,37 @@ var builderFields = diefields.Table{Of: (*Builder)(nil), Annotated: &annotated, 
 
 func (d *BuilderDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &builderFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &builderDieFields, 0)
 	return v
 }
 
 func (d *BuilderDie) Image() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &builderFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &builderDieFields, 1)
 	return v
 }
 
-func (d *BuilderDie) Env() *diecorev1.EnvVarListMap {
-	l := new(diecorev1.EnvVarListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &builderFields, 2)
+func (d *BuilderDie) Env() *diecorev1.EnvVarDieListMap {
+	l := new(diecorev1.EnvVarDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &builderDieFields, 2)
 	return l
 }
 
 func (d *BuilderDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &builderFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &builderDieFields, 0)
 	return v
 }
 
 func (d *BuilderDieMut) Image() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &builderFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &builderDieFields, 1)
 	return v
 }
 
-func (d *BuilderDieMut) Env() *diecorev1.EnvVarListMapMut {
-	l := new(diecorev1.EnvVarListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &builderFields, 2)
+func (d *BuilderDieMut) Env() *diecorev1.EnvVarDieListMapMut {
+	l := new(diecorev1.EnvVarDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &builderDieFields, 2)
 	return l
 }
 
@@ -490,21 +490,21 @@ func (d *ConditionedDieMut) UnmarshalJSON(data []byte) error { return diebase.Un
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ConditionedDieMut) DieValue(*Conditioned) {}
 
-var ConditionedBlank = diebase.BlankOf(new(ConditionedDie), nil)
+var ConditionedDieBlank = diebase.BlankOf(new(ConditionedDie), nil)
 
-var conditionedFields = diefields.Table{Of: (*Conditioned)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var conditionedDieFields = diefields.Table{Of: (*Conditioned)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
-func (d *ConditionedDie) Conditions() *diemetav1.ConditionListMap {
-	l := new(diemetav1.ConditionListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &conditionedFields, 0)
+func (d *ConditionedDie) Conditions() *diemetav1.ConditionDieListMap {
+	l := new(diemetav1.ConditionDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &conditionedDieFields, 0)
 	return l
 }
 
-func (d *ConditionedDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	l := new(diemetav1.ConditionListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &conditionedFields, 0)
+func (d *ConditionedDieMut) Conditions() *diemetav1.ConditionDieListMapMut {
+	l := new(diemetav1.ConditionDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &conditionedDieFields, 0)
 	return l
 }
 
@@ -640,31 +640,31 @@ func (d *ContainerImageDieMut) UnmarshalJSON(data []byte) error { return diebase
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ContainerImageDieMut) DieValue(*ContainerImage) {}
 
-var ContainerImageBlank = diebase.BlankOf(new(ContainerImageDie), nil)
+var ContainerImageDieBlank = diebase.BlankOf(new(ContainerImageDie), nil)
 
-var containerImageFields = diefields.Table{Of: (*ContainerImage)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var containerImageDieFields = diefields.Table{Of: (*ContainerImage)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "image", Kind: diefields.Struct, Die: (*ImageReferenceDie)(nil), DieMut: (*ImageReferenceDieMut)(nil)},
 }}
 
 func (d *ContainerImageDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &containerImageFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &containerImageDieFields, 0)
 	return v
 }
 
 func (d *ContainerImageDie) Image() *ImageReferenceDie {
-	return diefields.Child(d, &containerImageFields, 1).(*ImageReferenceDie)
+	return diefields.Child(d, &containerImageDieFields, 1).(*ImageReferenceDie)
 }
 
 func (d *ContainerImageDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &containerImageFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &containerImageDieFields, 0)
 	return v
 }
 
 func (d *ContainerImageDieMut) Image() *ImageReferenceDieMut {
-	return diefields.ChildMut(d, &containerImageFields, 1).(*ImageReferenceDieMut)
+	return diefields.ChildMut(d, &containerImageDieFields, 1).(*ImageReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -800,9 +800,9 @@ func (d *ImageReferenceDieMut) UnmarshalJSON(data []byte) error { return diebase
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ImageReferenceDieMut) DieValue(*ImageReference) {}
 
-var ImageReferenceBlank = diebase.BlankOf(new(ImageReferenceDie), nil)
+var ImageReferenceDieBlank = diebase.BlankOf(new(ImageReferenceDie), nil)
 
-var imageReferenceFields = diefields.Table{Of: (*ImageReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var imageReferenceDieFields = diefields.Table{Of: (*ImageReference)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "repository", Type: (*string)(nil)},
 	{Wire: "tag", Type: (*string)(nil)},
 	{Wire: "digest", Type: (*string)(nil)},
@@ -810,37 +810,37 @@ var imageReferenceFields = diefields.Table{Of: (*ImageReference)(nil), Annotated
 
 func (d *ImageReferenceDie) Repository() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReferenceFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReferenceDieFields, 0)
 	return v
 }
 
 func (d *ImageReferenceDie) Tag() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReferenceFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReferenceDieFields, 1)
 	return v
 }
 
 func (d *ImageReferenceDie) Digest() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReferenceFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReferenceDieFields, 2)
 	return v
 }
 
 func (d *ImageReferenceDieMut) Repository() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReferenceFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReferenceDieFields, 0)
 	return v
 }
 
 func (d *ImageReferenceDieMut) Tag() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReferenceFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReferenceDieFields, 1)
 	return v
 }
 
 func (d *ImageReferenceDieMut) Digest() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReferenceFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReferenceDieFields, 2)
 	return v
 }
 
@@ -973,40 +973,40 @@ func (d *PipelineDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmar
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PipelineDieMut) DieValue(*Pipeline) {}
 
-var PipelineBlank = diebase.BlankOf(new(PipelineDie), nil)
+var PipelineDieBlank = diebase.BlankOf(new(PipelineDie), nil)
 
-var pipelineFields = diefields.Table{Of: (*Pipeline)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var pipelineDieFields = diefields.Table{Of: (*Pipeline)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "steps", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
 	{Wire: "sidecar", Kind: diefields.Struct, Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
 	{Wire: "builder", Kind: diefields.Struct, Die: (*BuilderDie)(nil), DieMut: (*BuilderDieMut)(nil)},
 }}
 
-func (d *PipelineDie) Steps() *diecorev1.ContainerListMap {
-	l := new(diecorev1.ContainerListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &pipelineFields, 0)
+func (d *PipelineDie) Steps() *diecorev1.ContainerDieListMap {
+	l := new(diecorev1.ContainerDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &pipelineDieFields, 0)
 	return l
 }
 
 func (d *PipelineDie) Sidecar() *diecorev1.ContainerDie {
-	return diefields.Child(d, &pipelineFields, 1).(*diecorev1.ContainerDie)
+	return diefields.Child(d, &pipelineDieFields, 1).(*diecorev1.ContainerDie)
 }
 
 func (d *PipelineDie) Builder() *BuilderDie {
-	return diefields.Child(d, &pipelineFields, 2).(*BuilderDie)
+	return diefields.Child(d, &pipelineDieFields, 2).(*BuilderDie)
 }
 
-func (d *PipelineDieMut) Steps() *diecorev1.ContainerListMapMut {
-	l := new(diecorev1.ContainerListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &pipelineFields, 0)
+func (d *PipelineDieMut) Steps() *diecorev1.ContainerDieListMapMut {
+	l := new(diecorev1.ContainerDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &pipelineDieFields, 0)
 	return l
 }
 
 func (d *PipelineDieMut) Sidecar() *diecorev1.ContainerDieMut {
-	return diefields.ChildMut(d, &pipelineFields, 1).(*diecorev1.ContainerDieMut)
+	return diefields.ChildMut(d, &pipelineDieFields, 1).(*diecorev1.ContainerDieMut)
 }
 
 func (d *PipelineDieMut) Builder() *BuilderDieMut {
-	return diefields.ChildMut(d, &pipelineFields, 2).(*BuilderDieMut)
+	return diefields.ChildMut(d, &pipelineDieFields, 2).(*BuilderDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1141,27 +1141,27 @@ func (d *PodSpecableDieMut) UnmarshalJSON(data []byte) error { return diebase.Un
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PodSpecableDieMut) DieValue(*PodSpecable) {}
 
-var PodSpecableBlank = diebase.BlankOf(new(PodSpecableDie), nil)
+var PodSpecableDieBlank = diebase.BlankOf(new(PodSpecableDie), nil)
 
-var podSpecableFields = diefields.Table{Of: (*PodSpecable)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var podSpecableDieFields = diefields.Table{Of: (*PodSpecable)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
 	{Wire: "template", Kind: diefields.Struct, Die: (*diecorev1.PodTemplateSpecDie)(nil), DieMut: (*diecorev1.PodTemplateSpecDieMut)(nil)},
 }}
 
 func (d *PodSpecableDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &podSpecableFields, 0).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &podSpecableDieFields, 0).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *PodSpecableDie) Template() *diecorev1.PodTemplateSpecDie {
-	return diefields.Child(d, &podSpecableFields, 1).(*diecorev1.PodTemplateSpecDie)
+	return diefields.Child(d, &podSpecableDieFields, 1).(*diecorev1.PodTemplateSpecDie)
 }
 
 func (d *PodSpecableDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &podSpecableFields, 0).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &podSpecableDieFields, 0).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *PodSpecableDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
-	return diefields.ChildMut(d, &podSpecableFields, 1).(*diecorev1.PodTemplateSpecDieMut)
+	return diefields.ChildMut(d, &podSpecableDieFields, 1).(*diecorev1.PodTemplateSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1294,9 +1294,9 @@ func (d *WorkloadDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmar
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WorkloadDieMut) DieValue(*Workload) {}
 
-var WorkloadBlank = diebase.BlankOf(new(WorkloadDie), nil)
+var WorkloadDieBlank = diebase.BlankOf(new(WorkloadDie), nil)
 
-var workloadFields = diefields.Table{Of: (*Workload)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadDieFields = diefields.Table{Of: (*Workload)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
 	{Wire: "podAnnotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
 	{Wire: "containers", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
@@ -1304,7 +1304,7 @@ var workloadFields = diefields.Table{Of: (*Workload)(nil), Annotated: &annotated
 }}
 
 func (d *WorkloadDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &workloadFields, 0).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &workloadDieFields, 0).(*diemetav1.ObjectMetaDie)
 }
 
 // PodAnnotations are the pod template's annotations, not the workload's:
@@ -1312,24 +1312,24 @@ func (d *WorkloadDie) Metadata() *diemetav1.ObjectMetaDie {
 // downward API volume projects into the pod.
 func (d *WorkloadDie) PodAnnotations() *die.StringMap {
 	m := new(die.StringMap)
-	diefields.LocateMap((*diefields.MapBase)(m), d, &workloadFields, 1)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &workloadDieFields, 1)
 	return m
 }
 
-func (d *WorkloadDie) Containers() *diecorev1.ContainerListMap {
-	l := new(diecorev1.ContainerListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &workloadFields, 2)
+func (d *WorkloadDie) Containers() *diecorev1.ContainerDieListMap {
+	l := new(diecorev1.ContainerDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &workloadDieFields, 2)
 	return l
 }
 
-func (d *WorkloadDie) Volumes() *diecorev1.VolumeListMap {
-	l := new(diecorev1.VolumeListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &workloadFields, 3)
+func (d *WorkloadDie) Volumes() *diecorev1.VolumeDieListMap {
+	l := new(diecorev1.VolumeDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &workloadDieFields, 3)
 	return l
 }
 
 func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &workloadFields, 0).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &workloadDieFields, 0).(*diemetav1.ObjectMetaDieMut)
 }
 
 // PodAnnotations are the pod template's annotations, not the workload's:
@@ -1337,19 +1337,19 @@ func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // downward API volume projects into the pod.
 func (d *WorkloadDieMut) PodAnnotations() *die.StringMapMut {
 	m := new(die.StringMapMut)
-	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &workloadFields, 1)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &workloadDieFields, 1)
 	return m
 }
 
-func (d *WorkloadDieMut) Containers() *diecorev1.ContainerListMapMut {
-	l := new(diecorev1.ContainerListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &workloadFields, 2)
+func (d *WorkloadDieMut) Containers() *diecorev1.ContainerDieListMapMut {
+	l := new(diecorev1.ContainerDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &workloadDieFields, 2)
 	return l
 }
 
-func (d *WorkloadDieMut) Volumes() *diecorev1.VolumeListMapMut {
-	l := new(diecorev1.VolumeListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &workloadFields, 3)
+func (d *WorkloadDieMut) Volumes() *diecorev1.VolumeDieListMapMut {
+	l := new(diecorev1.VolumeDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &workloadDieFields, 3)
 	return l
 }
 
@@ -1364,30 +1364,30 @@ var AddToScheme = SchemeBuilder.AddToScheme
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ContainerItems is the handle of a list of diecorev1.Container elements of an immutable die: see
+// ContainerDieItems is the handle of a list of diecorev1.Container elements of an immutable die: see
 // [die.List].
-type ContainerItems diefields.ListBase
+type ContainerDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ContainerItems) DieValue(*[]diecorev1.Container) {}
+func (*ContainerDieItems) DieValue(*[]diecorev1.Container) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ContainerItems) Get() []diecorev1.Container {
+func (l *ContainerDieItems) Get() []diecorev1.Container {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]diecorev1.Container)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ContainerItems) Lookup() ([]diecorev1.Container, bool) { return l.Get(), l.Has() }
+func (l *ContainerDieItems) Lookup() ([]diecorev1.Container, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ContainerItems) At(i int) *diecorev1.ContainerDie {
+func (l *ContainerDieItems) At(i int) *diecorev1.ContainerDie {
 	d := new(diecorev1.ContainerDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ContainerItems) All() iter.Seq2[int, *diecorev1.ContainerDie] {
+func (l *ContainerDieItems) All() iter.Seq2[int, *diecorev1.ContainerDie] {
 	return func(yield func(int, *diecorev1.ContainerDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1398,63 +1398,63 @@ func (l *ContainerItems) All() iter.Seq2[int, *diecorev1.ContainerDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ContainerItems) Map[R any](fn func(i int, c *diecorev1.ContainerDie) R) []R {
+func (l *ContainerDieItems) Map[R any](fn func(i int, c *diecorev1.ContainerDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ContainerItems) Reduce[A any](initial A, fn func(acc A, i int, c *diecorev1.ContainerDie) A) A {
+func (l *ContainerDieItems) Reduce[A any](initial A, fn func(acc A, i int, c *diecorev1.ContainerDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ContainerItems) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) iter.Seq2[int, *diecorev1.ContainerDie] {
+func (l *ContainerDieItems) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) iter.Seq2[int, *diecorev1.ContainerDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ContainerItems) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) (int, *diecorev1.ContainerDie, bool) {
+func (l *ContainerDieItems) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) (int, *diecorev1.ContainerDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ContainerItems) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) bool {
+func (l *ContainerDieItems) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ContainerItems) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) bool {
+func (l *ContainerDieItems) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ContainerItemsMut is the handle of a list of diecorev1.Container elements of a mutable die: see
+// ContainerDieItemsMut is the handle of a list of diecorev1.Container elements of a mutable die: see
 // [die.ListMut].
-type ContainerItemsMut diefields.ListMutBase
+type ContainerDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ContainerItemsMut) DieValue(*[]diecorev1.Container) {}
+func (*ContainerDieItemsMut) DieValue(*[]diecorev1.Container) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ContainerItemsMut) Get() []diecorev1.Container {
+func (l *ContainerDieItemsMut) Get() []diecorev1.Container {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]diecorev1.Container)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ContainerItemsMut) Lookup() ([]diecorev1.Container, bool) { return l.Get(), l.Has() }
+func (l *ContainerDieItemsMut) Lookup() ([]diecorev1.Container, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ContainerItemsMut) At(i int) *diecorev1.ContainerDieMut {
+func (l *ContainerDieItemsMut) At(i int) *diecorev1.ContainerDieMut {
 	d := new(diecorev1.ContainerDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ContainerItemsMut) All() iter.Seq2[int, *diecorev1.ContainerDieMut] {
+func (l *ContainerDieItemsMut) All() iter.Seq2[int, *diecorev1.ContainerDieMut] {
 	return func(yield func(int, *diecorev1.ContainerDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1465,74 +1465,74 @@ func (l *ContainerItemsMut) All() iter.Seq2[int, *diecorev1.ContainerDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ContainerItemsMut) Map[R any](fn func(i int, c *diecorev1.ContainerDieMut) R) []R {
+func (l *ContainerDieItemsMut) Map[R any](fn func(i int, c *diecorev1.ContainerDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ContainerItemsMut) Reduce[A any](initial A, fn func(acc A, i int, c *diecorev1.ContainerDieMut) A) A {
+func (l *ContainerDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, c *diecorev1.ContainerDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ContainerItemsMut) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) iter.Seq2[int, *diecorev1.ContainerDieMut] {
+func (l *ContainerDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) iter.Seq2[int, *diecorev1.ContainerDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ContainerItemsMut) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) (int, *diecorev1.ContainerDieMut, bool) {
+func (l *ContainerDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) (int, *diecorev1.ContainerDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ContainerItemsMut) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) bool {
+func (l *ContainerDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ContainerItemsMut) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) bool {
+func (l *ContainerDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *ContainerItemsMut) DieReadOnly() *ContainerItems {
-	return (*ContainerItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *ContainerDieItemsMut) DieReadOnly() *ContainerDieItems {
+	return (*ContainerDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ContainerItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ContainerItemsMut, *ContainerItems, T]) {
+func (l *ContainerDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ContainerDieItemsMut, *ContainerDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ContainerItemsMut) Set(items ...die.LocatedAs[diecorev1.Container]) {
+func (l *ContainerDieItemsMut) Set(items ...die.LocatedAs[diecorev1.Container]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *ContainerItemsMut) SetValue(items ...diecorev1.Container) {
+func (l *ContainerDieItemsMut) SetValue(items ...diecorev1.Container) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ContainerItemsMut) Append(items ...die.LocatedAs[diecorev1.Container]) {
+func (l *ContainerDieItemsMut) Append(items ...die.LocatedAs[diecorev1.Container]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *ContainerItemsMut) AppendValue(items ...diecorev1.Container) {
+func (l *ContainerDieItemsMut) AppendValue(items ...diecorev1.Container) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ContainerItemsMut) Replace(src die.LocatedAs[[]diecorev1.Container]) {
+func (l *ContainerDieItemsMut) Replace(src die.LocatedAs[[]diecorev1.Container]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"reconciler.io/dies/examples/jigs/v1",
 	},
@@ -1561,13 +1561,13 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/jigs/v1",
 	},
 	Tables: func() {
-		batchFields.Build()
-		builderFields.Build()
-		conditionedFields.Build()
-		containerImageFields.Build()
-		imageReferenceFields.Build()
-		pipelineFields.Build()
-		podSpecableFields.Build()
-		workloadFields.Build()
+		batchDieFields.Build()
+		builderDieFields.Build()
+		conditionedDieFields.Build()
+		containerImageDieFields.Build()
+		imageReferenceDieFields.Build()
+		pipelineDieFields.Build()
+		podSpecableDieFields.Build()
+		workloadDieFields.Build()
 	},
 })

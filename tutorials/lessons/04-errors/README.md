@@ -36,7 +36,7 @@ Those return an error, and your code handles it, as any Go code does.
 `DieStamp`'s function returns nothing, so work that can fail goes in a `die.StampE`, whose function returns an error. It stamps as `DieStamp` does, and returns the die with the function's error:
 
 ```go
-d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
+d, err := die.StampE(dieappsv1.DeploymentDieBlank, func(m *dieappsv1.DeploymentDieMut) error {
 	return die.FeedJSON(m, data) // a []byte
 })
 if err != nil {
@@ -45,7 +45,7 @@ if err != nil {
 return d, nil
 ```
 
-`die.StampE` is also a method: every die has `DieStampE`, as in `dieappsv1.DeploymentBlank.DieStampE(func(…) error { … })`.
+`die.StampE` is also a method: every die has `DieStampE`, as in `dieappsv1.DeploymentDieBlank.DieStampE(func(…) error { … })`.
 
 A die is strict about types, and lenient about the rest: a field its type doesn't have is no error, and is kept (lesson 9).
 

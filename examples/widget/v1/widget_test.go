@@ -50,7 +50,7 @@ func assertJSON(t *testing.T, got []byte, err error, want string) {
 }
 
 func TestLocalTypeDies(t *testing.T) {
-	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	w := widgetv1.WidgetDieBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Metadata().Name().Set("my-widget")
 		// a list map from the local type's own markers
 		d.Spec().Ports().At("http").Port().Set(8080)
@@ -87,7 +87,7 @@ func TestLocalTypeDies(t *testing.T) {
 }
 
 func TestHandWrittenMethod(t *testing.T) {
-	w := widgetv1.WidgetBlank.DieMutable()
+	w := widgetv1.WidgetDieBlank.DieMutable()
 	w.Ready("Available")
 	got, err := die.ReleaseApplyPatch(w, die.Subresource("status"))
 	assertJSON(t, got, err, `{
@@ -100,7 +100,7 @@ func TestHandWrittenMethod(t *testing.T) {
 // WidgetGadget embeds gadget's GadgetSpec, whose die package overrides parts
 // to atomic. The widget's dies and the runtime both follow that override.
 func TestEmbeddedTypeFromAnotherDiePackage(t *testing.T) {
-	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	w := widgetv1.WidgetDieBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Spec().Gadget().Label().Set("knob")
 		d.Spec().Gadget().Parts().SetValue([]gadgetv1.GadgetPart{{Name: "a"}, {Name: "b"}}...)
 	})
@@ -118,7 +118,7 @@ func TestEmbeddedTypeFromAnotherDiePackage(t *testing.T) {
 }
 
 func TestRenamedAccessor(t *testing.T) {
-	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	w := widgetv1.WidgetDieBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Spec().Match().Exact().Set(true)
 	})
 	if !w.Spec().Match().Exact().Get() || !die.Release(w).Spec.Match.Equal {
@@ -152,7 +152,7 @@ func TestDuckIsNotRegistered(t *testing.T) {
 
 func TestDefaultAndValidate(t *testing.T) {
 	ctx := context.Background()
-	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	w := widgetv1.WidgetDieBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Spec().Ports().At("http").Port().Set(8080)
 		d.Spec().Ports().At("admin").Port().Set(70000)
 		d.Spec().Ports().SetValue(widgetv1.WidgetPort{Name: "web"})
@@ -180,7 +180,7 @@ func TestDefaultAndValidate(t *testing.T) {
 
 	// by kubebuilder's convention, a field without omitempty is required:
 	// the package has kubebuilder's markers of custom resources
-	d, err := die.StampE(widgetv1.WidgetBlank, func(m *widgetv1.WidgetDieMut) error {
+	d, err := die.StampE(widgetv1.WidgetDieBlank, func(m *widgetv1.WidgetDieMut) error {
 		return die.FeedYAML(m, []byte(`
 spec:
   ports:
@@ -196,7 +196,7 @@ spec:
 	)
 
 	// a die's error stops defaulting, at its location
-	stamped := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	stamped := widgetv1.WidgetDieBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Spec().Match().Note().Set("fail")
 	})
 	err = die.Default(ctx, stamped.DieMutable())
@@ -219,7 +219,7 @@ func assertErrors(t *testing.T, errs field.ErrorList, want ...string) {
 
 func TestValidateUpdate(t *testing.T) {
 	ctx := context.Background()
-	old := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	old := widgetv1.WidgetDieBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Spec().Ports().At("http").Port().Set(8080)
 		d.Spec().Ports().At("admin").Port().Set(70000)
 		d.Spec().Ports().At("metrics").Port().Set(9090)
@@ -259,7 +259,7 @@ func TestValidateUpdate(t *testing.T) {
 }
 
 func TestValidateError(t *testing.T) {
-	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	w := widgetv1.WidgetDieBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox")
 		d.Spec().Ports().At("ssh").Port().Set(22)
 		d.Spec().Match().Note().Set("unknown")

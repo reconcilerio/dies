@@ -36,7 +36,7 @@ import (
 // The handles of leaves are types declared for each type of leaf, as those of
 // lists are, and for the same reason: see [ListBase]. Package die declares
 // those of common types, such as die.StringValue, and generated dies declare
-// others, such as PullPolicyValue, over [ValueBase] and the functions here.
+// others, such as PullPolicyDieValue, over [ValueBase] and the functions here.
 // [Value], [ValueMut], [Optional] and [OptionalMut] are interfaces of them, for
 // generic code.
 

@@ -41,11 +41,11 @@ func TestMapTypeNames(t *testing.T) {
 		want      string
 	}{
 		{str, str, "die.StringMap"},
-		{str, quantity, "QuantityMap"},
-		{str, quantity, "QuantityMap"},
-		{named("Call"), quantity, "QuantityMapByCall"},
-		{named("Call"), str, "StringMapByCall"},
-		{str, types.NewSlice(types.Typ[types.Uint8]), "ByteSliceMap"},
+		{str, quantity, "QuantityDieMap"},
+		{str, quantity, "QuantityDieMap"},
+		{named("Call"), quantity, "QuantityDieMapByCall"},
+		{named("Call"), str, "StringDieMapByCall"},
+		{str, types.NewSlice(types.Typ[types.Uint8]), "ByteSliceDieMap"},
 	} {
 		if got := pg.mapType(c.key, c.elem); got != c.want {
 			t.Errorf("a map of %s to %s is %s, want %s", c.key, c.elem, got, c.want)
@@ -59,37 +59,37 @@ func TestMapTypeNames(t *testing.T) {
 // The die package of a map's element or key declares its handle, where its own
 // dies have such a map.
 func TestMapTypeNamesOfOwner(t *testing.T) {
-	pg, _ := mapGen(t, "", map[string]map[string]bool{"example.dev/pond/v1": {"Int64MapByDepth": true, "DepthMap": true}})
+	pg, _ := mapGen(t, "", map[string]map[string]bool{"example.dev/pond/v1": {"Int64DieMapByDepth": true, "DepthDieMap": true}})
 	str, depth := types.Typ[types.String], namedType("example.dev/pond/v1", "Depth")
-	if got := pg.mapType(depth, types.Typ[types.Int64]); !strings.HasSuffix(got, ".Int64MapByDepth") {
-		t.Errorf("got %s, want the pond's Int64MapByDepth", got)
+	if got := pg.mapType(depth, types.Typ[types.Int64]); !strings.HasSuffix(got, ".Int64DieMapByDepth") {
+		t.Errorf("got %s, want the pond's Int64DieMapByDepth", got)
 	}
-	if got := pg.mapType(str, depth); !strings.HasSuffix(got, ".DepthMap") {
-		t.Errorf("got %s, want the pond's DepthMap", got)
+	if got := pg.mapType(str, depth); !strings.HasSuffix(got, ".DepthDieMap") {
+		t.Errorf("got %s, want the pond's DepthDieMap", got)
 	}
-	if got := pg.mapType(depth, types.Typ[types.Int32]); got != "Int32MapByDepth" {
-		t.Errorf("got %s, want Int32MapByDepth, which the pond doesn't declare", got)
+	if got := pg.mapType(depth, types.Typ[types.Int32]); got != "Int32DieMapByDepth" {
+		t.Errorf("got %s, want Int32DieMapByDepth, which the pond doesn't declare", got)
 	}
 }
 
 // A name the package declares by hand, or has given another map, isn't used.
 func TestMapTypeNamesAvoidDeclarations(t *testing.T) {
 	str, depth := types.Typ[types.String], namedType("example.dev/pond/v1", "Depth")
-	pg, _ := mapGen(t, "type DepthMapMut struct{}\n", nil)
-	if got := pg.mapType(str, depth); got != "V1DepthMap" {
-		t.Errorf("got %s, want V1DepthMap", got)
+	pg, _ := mapGen(t, "type DepthDieMapMut struct{}\n", nil)
+	if got := pg.mapType(str, depth); got != "V1DepthDieMap" {
+		t.Errorf("got %s, want V1DepthDieMap", got)
 	}
 	pg, named := mapGen(t, "type Depth int\n", nil)
 	first, second := pg.mapType(str, named("Depth")), pg.mapType(str, depth)
-	if first != "DepthMap" || second != "V1DepthMap" {
-		t.Errorf("got %s and %s, want DepthMap and V1DepthMap", first, second)
+	if first != "DepthDieMap" || second != "V1DepthDieMap" {
+		t.Errorf("got %s and %s, want DepthDieMap and V1DepthDieMap", first, second)
 	}
 	if pg.err != nil {
 		t.Error(pg.err)
 	}
-	pg, _ = mapGen(t, "type DepthMap struct{}\ntype V1DepthMap struct{}\n", nil)
+	pg, _ = mapGen(t, "type DepthDieMap struct{}\ntype V1DepthDieMap struct{}\n", nil)
 	pg.mapType(str, depth)
-	if pg.err == nil || !strings.Contains(pg.err.Error(), "DepthMap, V1DepthMap") {
+	if pg.err == nil || !strings.Contains(pg.err.Error(), "DepthDieMap, V1DepthDieMap") {
 		t.Errorf("error %v doesn't have the names tried", pg.err)
 	}
 }

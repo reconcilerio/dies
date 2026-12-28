@@ -43,9 +43,9 @@ func (pg *pkgGen) listType(elem types.Type, keys []string) string {
 		return pg.listMapType(elem, keys)
 	}
 	if b, ok := types.Unalias(elem).(*types.Basic); ok && b.Kind() == types.String {
-		return pg.f.use(diePackage) + ".StringItems"
+		return pg.f.use(diePackage) + ".String" + roleItems
 	}
-	name := elemName(elem) + "Items"
+	name := roleName(elemName(elem), roleItems)
 	candidates := []string{name}
 	if n, ok := types.Unalias(elem).(*types.Named); ok && n.Obj().Pkg() != nil {
 		candidates = append(candidates, upperFirst(n.Obj().Pkg().Name())+name)
@@ -73,30 +73,10 @@ func (pg *pkgGen) handleName(of string, candidates []string, take func(name stri
 	return candidates[0]
 }
 
-// elemType returns the name of the type of a mutable list map's elements, given
-// the immutable list map's: ContainerElemMut, of ContainerListMap.
-func elemType(listMap string) string {
-	i := strings.LastIndex(listMap, "ListMap")
-	return listMap[:i] + "Elem" + listMap[i+len("ListMap"):] + "Mut"
-}
-
-// keyType returns the name of the key struct of a list map of several keys, given
-// the immutable list map's: ContainerPortKey, of ContainerPortListMap, or
-// PortNameProtocolKey, of PortListMapByNameProtocol.
-func keyType(listMap string) string {
-	i := strings.LastIndex(listMap, "ListMap")
-	return listMap[:i] + strings.TrimPrefix(listMap[i+len("ListMap"):], "By") + "Key"
-}
-
-// elemDie returns the name of the field of such a type that is its die.
-func elemDie(elem string) string {
-	return strings.ToLower(elem[:1]) + strings.TrimSuffix(elem[1:], "Mut") + "Die"
-}
-
 // declaredElem reports whether a package declares by hand a name that the
 // elements of a list map need, if the handle type is a list map.
 func declaredElem(p *packages.Package, handle string) bool {
-	if !strings.Contains(handle, "ListMap") {
+	if !isListMap(handle) {
 		return false
 	}
 	e := elemType(handle)
@@ -186,7 +166,7 @@ func (pg *pkgGen) emitListType(name string, l *listType) {
 		ed, edm = pg.dieExpr(l.elem), pg.dieMutExpr(l.elem)
 	} else {
 		ed = "*" + pg.leafType(l.elem, false)
-		edm = ed + "Mut"
+		edm = mutName(ed)
 	}
 	f.noDeepCopy()
 	f.p("// %s is the handle of a list of %s elements of an immutable die: see", name, e)
@@ -194,7 +174,7 @@ func (pg *pkgGen) emitListType(name string, l *listType) {
 	f.p("type %s die.ListBase", name)
 	each(name, ed)
 	f.p("")
-	mut := name + "Mut"
+	mut := mutName(name)
 	f.noDeepCopy()
 	f.p("// %s is the handle of a list of %s elements of a mutable die: see", mut, e)
 	f.p("// [%s.ListMut].", f.use(diePackage))
@@ -296,7 +276,7 @@ func (pg *pkgGen) emitListMapType(name string, l *listType) {
 	f.p("type %s die.ListMapBase", name)
 	each(name, d)
 	f.p("")
-	mut := name + "Mut"
+	mut := mutName(name)
 	f.noDeepCopy()
 	f.p("// %s is the list map of a mutable die's %s elements, keyed", mut, e)
 	f.p("// by %s: see [%s.ListMapMut].", keys, f.use(diePackage))

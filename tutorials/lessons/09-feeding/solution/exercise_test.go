@@ -54,7 +54,7 @@ func TestFeeding(t *testing.T) {
 		check.NoError(t, "FromFile of testdata/deployment.yaml should succeed.", err)
 		check.Todo(t, 2, d != nil)
 		check.Equal(t, "The Deployment FromFile returns should be the file's, named \"web\".", d.Metadata().Name().Get(), "web",
-			"die.FeedYAMLFile(dieappsv1.DeploymentBlank, name) reads a file, and returns an immutable die of it.")
+			"die.FeedYAMLFile(dieappsv1.DeploymentDieBlank, name) reads a file, and returns an immutable die of it.")
 		check.Equal(t, "Its app container should run app:1.", d.Spec().Template().Spec().Containers().At("app").Image().Get(), "app:1")
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return feeding.FromFile("testdata/missing.yaml") })
@@ -62,7 +62,7 @@ func TestFeeding(t *testing.T) {
 			"return the error die.FeedYAMLFile returns.")
 	})
 
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	web := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Name().Set("web")
 		m.Spec().Replicas().Set(2)
 	})

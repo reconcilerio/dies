@@ -33,7 +33,7 @@ import (
 
 // deployment is a minimal valid Deployment, with one container, app.
 func deployment(t testing.TB, namespace string) *dieappsv1.DeploymentDie {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set(namespace)
 		d.Metadata().Name().Set("web")
 		d.Spec().Selector().MatchLabels().Set("app", "web")
@@ -45,7 +45,7 @@ func deployment(t testing.TB, namespace string) *dieappsv1.DeploymentDie {
 
 // identity is a Deployment with only its identity, to apply nothing else.
 func identity(t testing.TB, namespace string) *dieappsv1.DeploymentDie {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set(namespace)
 		d.Metadata().Name().Set("web")
 	})
@@ -134,7 +134,7 @@ func TestApplyMergesListMapsByKey(t *testing.T) {
 func TestApplyDefaultedListMapKeys(t *testing.T) {
 	ns := namespace(t)
 	withPort := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+		d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 8080}).Name().Set("http")
 	})
 	first := apply(t, withPort, "app")
 	again := apply(t, withPort, "app")
@@ -143,15 +143,15 @@ func TestApplyDefaultedListMapKeys(t *testing.T) {
 	}
 
 	udp := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080, Protocol: diecorev1.ProtocolUDP}).Name().Set("dns")
+		d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 8080, Protocol: diecorev1.ProtocolUDP}).Name().Set("dns")
 	})
 	got := apply(t, udp, "dns")
 	ports := got.Spec().Template().Spec().Containers().At("app").Ports()
 	if ports.Len() != 2 {
 		t.Fatalf("ports %v, want TCP and UDP", ports.Keys())
 	}
-	if ports.At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Get() != "http" {
-		t.Errorf("the TCP port is %+v", *die.Release(ports.At(diecorev1.ContainerPortKey{ContainerPort: 8080})))
+	if ports.At(diecorev1.ContainerPortDieKey{ContainerPort: 8080}).Name().Get() != "http" {
+		t.Errorf("the TCP port is %+v", *die.Release(ports.At(diecorev1.ContainerPortDieKey{ContainerPort: 8080})))
 	}
 }
 
@@ -171,7 +171,7 @@ func TestApplySendsAtomicStructsWhole(t *testing.T) {
 	// from the server's state, change only the key, as another manager: an
 	// apply is all of a manager's intent, so app applying only this would
 	// drop the rest of what it owns
-	changed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	changed := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		die.Feed(d, die.Release(actual))
 		d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("colour")
 	})
@@ -244,7 +244,7 @@ func TestApplyStatusSubresource(t *testing.T) {
 
 	status := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Status().ObservedGeneration().Set(1)
-		d.Status().Conditions().At(dieappsv1.DeploymentAvailable).DieStamp(func(c *dieappsv1.DeploymentConditionElemMut) {
+		d.Status().Conditions().At(dieappsv1.DeploymentAvailable).DieStamp(func(c *dieappsv1.DeploymentConditionDieElemMut) {
 			c.Status().Set(diecorev1.ConditionTrue)
 			c.Reason().Set("Reconciled")
 		})

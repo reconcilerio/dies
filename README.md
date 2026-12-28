@@ -16,7 +16,7 @@ A die records what you change, not just the resulting value. It knows whether yo
 
 In a workshop, a die is the tool in a press that gives material its shape. A blank is fed in, stamped, and released as a formed part. The names here follow that:
 
-- **Blank:** every die starts from one, such as `DeploymentBlank`.
+- **Blank:** every die starts from one, such as `DeploymentDieBlank`.
 - **Feed:** `die.Feed` and the `die.Feed…` functions give a die its material, such as an object, JSON, YAML, or what the server has.
 - **Stamp:** `DieStamp`, the field accessors and `die.StampValue` shape a die, and it records each change as intent.
 - **Release:** `die.Release` and the `die.Release…` functions give you the part. `die.ReleaseApplyPatch` and `die.ReleaseMergePatch` release only what was stamped, as a patch.
@@ -55,6 +55,8 @@ v2 is a rewrite, and its API is not compatible with v0. The v0 API is documented
 	- [Dies for types from another package](#dies-for-types-from-another-package)
 	- [Dies for your own types](#dies-for-your-own-types)
 	- [Markers](#markers)
+	- [Generated names](#generated-names)
+	- [Names of list maps](#names-of-list-maps)
 	- [Generated tests](#generated-tests)
 - [Conformance](#conformance)
 - [Known Limitations](#known-limitations)
@@ -94,14 +96,14 @@ import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 )
 
-deployment := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+deployment := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 	d.Metadata().Namespace().Set("default")
 	d.Metadata().Name().Set("web")
 	d.Spec().Replicas().Set(2)
 	app := d.Spec().Template().Spec().Containers().At("app")
 	app.Image().Set("registry.example/app:1")
 	app.Env().At("MODE").Value().Set("production")
-	app.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+	app.Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 8080}).Name().Set("http")
 })
 
 obj := deployment.DieRelease() // a *appsv1.Deployment
@@ -134,7 +136,7 @@ Every leaf handle has `Get`, `Has` and `Lookup`; a mutable die's also have `Set`
 - `Clear` records that the field is absent.
 - `Empty` records a list or map that is present and empty.
 
-A list map's elements are found by their keys. `At` returns the element's die, and its first write creates the element with its keys set. List maps also have `Has`, `Lookup`, `Keys`, `Len` and `All`, and a mutable die's have `Remove`, `Set` and `SetValue`. `Remove(k)` returns the element as a die of its own, or nil if there was none. `Set` takes a die of an element, from any root, and `SetValue` a value, `containers.SetValue(corev1.Container{Name: "app", Image: "app:2"})`. Either appends the element if the list has none with its key, or replaces the one it has. To change an element's key, see [Changing an element's key](#changing-an-elements-key). A replacement is recorded as the diff, as `Replace` records one, so fields the element doesn't have are cleared. A Go value doesn't have an `omitempty` field that is empty, as its JSON doesn't: to send a zero value, such as `tty: false`, set the field through its handle. A list map with more than one key, such as container ports keyed by port and protocol, takes a generated key type, such as `ContainerPortKey`. A key with a default, such as a port's protocol, which defaults to `TCP`, matches whether it's set or not.
+A list map's elements are found by their keys. `At` returns the element's die, and its first write creates the element with its keys set. List maps also have `Has`, `Lookup`, `Keys`, `Len` and `All`, and a mutable die's have `Remove`, `Set` and `SetValue`. `Remove(k)` returns the element as a die of its own, or nil if there was none. `Set` takes a die of an element, from any root, and `SetValue` a value, `containers.SetValue(corev1.Container{Name: "app", Image: "app:2"})`. Either appends the element if the list has none with its key, or replaces the one it has. To change an element's key, see [Changing an element's key](#changing-an-elements-key). A replacement is recorded as the diff, as `Replace` records one, so fields the element doesn't have are cleared. A Go value doesn't have an `omitempty` field that is empty, as its JSON doesn't: to send a zero value, such as `tty: false`, set the field through its handle. A list map with more than one key, such as container ports keyed by port and protocol, takes a generated key type, such as `ContainerPortDieKey`. A key with a default, such as a port's protocol, which defaults to `TCP`, matches whether it's set or not.
 
 Lists that aren't list maps, such as a container's `args` or a role's `rules`, are `die.List`s. The API server replaces such a list whole, and every write through one writes the whole list, so patches are as they would be for a value. But you needn't build it whole:
 
@@ -211,7 +213,7 @@ Two cases are still refused: an unstructured die's `Item` of a key more than one
 
 ### Changing an element's key
 
-An element of a list map is found by its key, so the key is part of the path to its die, and a write through the die can't change it. A mutable list map's elements have a type of their own, such as `ContainerElemMut`: a `ContainerDieMut` whose key only reads. `containers.At("app").Name()` has `Get`, `Has` and `Lookup`, but not `Set` or `Clear`.
+An element of a list map is found by its key, so the key is part of the path to its die, and a write through the die can't change it. A mutable list map's elements have a type of their own, such as `ContainerDieElemMut`: a `ContainerDieMut` whose key only reads. `containers.At("app").Name()` has `Get`, `Has` and `Lookup`, but not `Set` or `Clear`.
 
 An element written whole, as by `die.StampValue`, `die.Feed` or `die.Replace`, still has its key in the value. Leaving the key as it is, or out, is fine: the element keeps it. A different one panics, or is an error of a feed that decodes.
 
@@ -227,7 +229,7 @@ To change a key, remove the element, change it, and set it. `Remove` returns the
 
 ```go
 ports := c.Ports()
-dns := ports.Remove(diecorev1.ContainerPortKey{ContainerPort: 53})
+dns := ports.Remove(diecorev1.ContainerPortDieKey{ContainerPort: 53})
 dns.ContainerPort().Set(5353)
 dns.Protocol().Set(corev1.ProtocolUDP) // each part of the key, in any order
 ports.Set(dns)
@@ -246,7 +248,7 @@ Every die type comes in two: an immutable die, such as `DeploymentDie`, and a mu
 Blanks are immutable. `DieStamp` passes a mutable copy of a die to a function, and returns an immutable die of the result, leaving the original unchanged. That lets you capture a die partway through and derive variations from it, which is what makes dies useful for test fixtures:
 
 ```go
-base := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+base := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 	d.Metadata().Name().Set("web")
 	d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 })
@@ -260,7 +262,7 @@ scaled := base.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 Writes can't fail, so neither can a stamp. Work into a die that can fail, such as a feed or a client reading into it, uses `DieStampE`, whose function returns an error, which it returns with the die:
 
 ```go
-current, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+current, err := dieappsv1.DeploymentDieBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Get(ctx, key, d)
 })
 ```
@@ -281,10 +283,10 @@ Dies convert to and from the forms Kubernetes code uses:
 Feeding takes content from elsewhere into a die, so the feeds take mutable dies, and those that decode return an error for content that isn't of the die's type. Every die releases. Feed within a stamp for an immutable die of the value: `DieStampE`, for a feed that returns an error, or `DieStamp`, for one of a Go value, which doesn't:
 
 ```go
-d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 	die.Feed(m, deployment)
 })
-d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+d, err := dieappsv1.DeploymentDieBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 	return die.FeedJSON(m, data)
 })
 ```
@@ -309,7 +311,7 @@ A Go value can't have those fields, so where one is written to a die, as by `die
 
 Dies are `json.Marshaler`s. Mutable dies are also `json.Unmarshaler`s, and decoding replaces a die's value and discards its intent, so a die decoded from a server's response is exactly what the server has; `die.Rebase` replaces a root's value keeping its intent on top, as after a conflict, to write again. An immutable die's `UnmarshalJSON` fails with `die.ErrImmutable`. Dies for objects also implement `runtime.Object` and `metav1.Object`, so Kubernetes libraries and clients take them directly.
 
-For test fixtures, `die.FeedYAMLFile(DeploymentBlank, "testdata/deployment.yaml")` returns an immutable die of a file, and `die.MustFeedYAMLFile` panics rather than returning an error, for fixtures in package variables.
+For test fixtures, `die.FeedYAMLFile(DeploymentDieBlank, "testdata/deployment.yaml")` returns an immutable die of a file, and `die.MustFeedYAMLFile` panics rather than returning an error, for fixtures in package variables.
 
 ### Errors
 
@@ -378,7 +380,7 @@ Patches can be fed too. `die.FeedApplyPatch` and `die.FeedMergePatch` take a pat
 - A struct the server replaces whole, such as a `LabelSelector` or an `ObjectReference` (`+structType=atomic`), keeps its child die, but is sent whole.
 
 ```go
-status := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+status := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 	available := d.Status().Conditions().At(dieappsv1.DeploymentAvailable)
 	d.Metadata().Namespace().Set(namespace)
 	d.Metadata().Name().Set(name)
@@ -408,7 +410,7 @@ An apply is all of a manager's intent. If a manager applies from server state wi
 
 ```go
 // the current state, read from the server
-current, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+current, err := dieappsv1.DeploymentDieBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Get(ctx, key, d)
 })
 if err != nil {
@@ -474,7 +476,7 @@ config := rest.CopyConfig(restConfig)
 config.ContentType = runtime.ContentTypeJSON
 c, err := client.New(config, client.Options{Scheme: scheme})
 
-d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+d, err := dieappsv1.DeploymentDieBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 	return c.Get(ctx, client.ObjectKey{Namespace: "default", Name: "web"}, m)
 })
 // ...
@@ -489,7 +491,7 @@ _ = apis.SchemeBuilder.AddToComposite(cs)
 
 gvk := dieappsv1.SchemeGroupVersion.WithKind("Deployment")
 d, _ := cs.New(gvk, schemes.DieMuts)    // a *DeploymentDieMut; Types gives an *appsv1.Deployment, Dies a *DeploymentDie
-kinds, _, _ := cs.ObjectKinds(dieappsv1.DeploymentBlank) // the kinds of an object of any category
+kinds, _, _ := cs.ObjectKinds(dieappsv1.DeploymentDieBlank) // the kinds of an object of any category
 scheme, _, _ := cs.SchemeFor(d)                          // the scheme a client of d's type takes
 ```
 
@@ -513,7 +515,7 @@ ac, err := die.ReleaseApplyConfiguration(deployment)
 err = c.Apply(ctx, ac, client.FieldOwner("my-controller"))
 // ...
 // the object as the server has it after the apply
-actual, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+actual, err := dieappsv1.DeploymentDieBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 	return die.FeedJSON(d, ac.Result())
 })
 ```
@@ -523,7 +525,7 @@ actual, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentD
 A list die, such as `dieappsv1.DeploymentListDie`, is a plain Kubernetes list whose items are mutable dies, as the scheme registers them. Clients list into it, and `meta.ExtractList` and `meta.SetList` work with it.
 
 ```go
-list := diecorev1.NewConfigMapList()
+list := diecorev1.NewConfigMapListDie()
 err := c.List(ctx, list, client.InNamespace("default"))
 for _, cm := range list.Items {
 	_ = cm.Data().At("color")
@@ -601,14 +603,14 @@ Caveats:
 A jig holds material in place so that a tool can work on it. A jig here holds dies of different types as one type, such as anything with a pod template, so the same code works on all of them. Each binding pairs a location of the jig's type with a location of a source type. Both are navigated from blanks, so a mismatched binding doesn't compile:
 
 ```go
-var PodSpecableJig = jigs.NewJig(PodSpecableBlank).
-	MustClamp(dieappsv1.DeploymentBlank,
-		jigs.Bind(PodSpecableBlank.Metadata(), dieappsv1.DeploymentBlank.Metadata()),
-		jigs.Bind(PodSpecableBlank.Template(), dieappsv1.DeploymentBlank.Spec().Template()),
+var PodSpecableJig = jigs.NewJig(PodSpecableDieBlank).
+	MustClamp(dieappsv1.DeploymentDieBlank,
+		jigs.Bind(PodSpecableDieBlank.Metadata(), dieappsv1.DeploymentDieBlank.Metadata()),
+		jigs.Bind(PodSpecableDieBlank.Template(), dieappsv1.DeploymentDieBlank.Spec().Template()),
 	).
 	MustClampUnknownKinds(
-		jigs.BindPath(PodSpecableBlank.Metadata(), ".metadata"),
-		jigs.BindPath(PodSpecableBlank.Template(), ".spec.template"),
+		jigs.BindPath(PodSpecableDieBlank.Metadata(), ".metadata"),
+		jigs.BindPath(PodSpecableDieBlank.Template(), ".spec.template"),
 	)
 
 ps, ok, err := PodSpecableJig.HoldMut(workload)
@@ -620,18 +622,18 @@ if ok {
 
 A jig holds nothing of its own. Its writes go to the source, and the source's patches carry them. `Hold` takes a `die.ImmutableDie` and returns an immutable die of the jig's type, which reads; `HoldMut` takes a `die.MutableDie` and returns a mutable one, which also writes. A read-only jig of a mutable die would see its writes, so `Hold` doesn't take one. Either takes unstructured dies too, and `HoldUnstructured` takes an `*unstructured.Unstructured`, which the jig changes in place. `jigs.BindVia` converts between shapes that differ, and `jigs.Elements` lifts a transform of elements to lists of them, matching each element to the source element of the same key, so what the jig doesn't show of each is kept.
 
-`jigs.BindAll` binds a jig's list map to several source locations at once, such as a pod template's containers and init containers. Each element goes back to the location it came from, and an order given to the list, as by `die.StampValue`, is that of each source's elements: it doesn't move one to another source. A source can be within [every element](#every-element) of another list: `jigs.Each(PodBlank.Spec().Containers().AtEach().Ports())` is the ports of all the containers, which can be changed and removed but not added to, as which list to add to is unknown. `jigs.All` finds the elements with a JSONPath expression, each match an element, with wildcards and unions. Bindings are values, so a jig can be built at run time, such as from a ServiceBinding `ClusterWorkloadResourceMapping`, which says by JSONPath where a kind keeps its containers, with an element jig presenting each container by paths within it:
+`jigs.BindAll` binds a jig's list map to several source locations at once, such as a pod template's containers and init containers. Each element goes back to the location it came from, and an order given to the list, as by `die.StampValue`, is that of each source's elements: it doesn't move one to another source. A source can be within [every element](#every-element) of another list: `jigs.Each(PodDieBlank.Spec().Containers().AtEach().Ports())` is the ports of all the containers, which can be changed and removed but not added to, as which list to add to is unknown. `jigs.All` finds the elements with a JSONPath expression, each match an element, with wildcards and unions. Bindings are values, so a jig can be built at run time, such as from a ServiceBinding `ClusterWorkloadResourceMapping`, which says by JSONPath where a kind keeps its containers, with an element jig presenting each container by paths within it:
 
 ```go
-container := jigs.NewJig(diecorev1.ContainerBlank).MustClampUnknownKinds(
-	jigs.BindPath(diecorev1.ContainerBlank.Name(), ".id"),
-	jigs.BindPath(diecorev1.ContainerBlank.Env(), ".vars"),
+container := jigs.NewJig(diecorev1.ContainerDieBlank).MustClampUnknownKinds(
+	jigs.BindPath(diecorev1.ContainerDieBlank.Name(), ".id"),
+	jigs.BindPath(diecorev1.ContainerDieBlank.Env(), ".vars"),
 )
-workload := jigs.NewJig(WorkloadBlank).MustClampUnknownKinds(
-	jigs.BindPath(WorkloadBlank.Metadata(), ".metadata"),
-	jigs.BindPath(WorkloadBlank.PodAnnotations(), ".spec.podMetadata.annotations"),
-	jigs.BindAll(WorkloadBlank.Containers(), jigs.AllVia(".spec.steps[*]", container)),
-	jigs.BindPath(WorkloadBlank.Volumes(), ".spec.volumes"),
+workload := jigs.NewJig(WorkloadDieBlank).MustClampUnknownKinds(
+	jigs.BindPath(WorkloadDieBlank.Metadata(), ".metadata"),
+	jigs.BindPath(WorkloadDieBlank.PodAnnotations(), ".spec.podMetadata.annotations"),
+	jigs.BindAll(WorkloadDieBlank.Containers(), jigs.AllVia(".spec.steps[*]", container)),
+	jigs.BindPath(WorkloadDieBlank.Volumes(), ".spec.volumes"),
 )
 ```
 
@@ -644,11 +646,11 @@ A custom resource with more than one version needs a conversion webhook, which t
 One version is the hub, usually the storage version, and each other version is a spoke. A spoke is converted to and from the hub, so a conversion between two spokes goes through the hub. You define a converter from the hub's blank, with a spoke for each other version:
 
 ```go
-var Conversion = conversion.New(sprocketv2.SprocketBlank).
-	AddSpoke(sprocketv1.SprocketBlank,
-		jigs.Bind(sprocketv1.SprocketBlank.Spec().Size(), sprocketv2.SprocketBlank.Spec().Teeth()),
-		jigs.BindVia(sprocketv1.SprocketBlank.Spec().Image(), sprocketv2.SprocketBlank.Spec().Image(), ImageReference),
-		jigs.Bind(sprocketv1.SprocketBlank.Status().ObservedGeneration(), sprocketv2.SprocketBlank.Status().ObservedGeneration()),
+var Conversion = conversion.New(sprocketv2.SprocketDieBlank).
+	AddSpoke(sprocketv1.SprocketDieBlank,
+		jigs.Bind(sprocketv1.SprocketDieBlank.Spec().Size(), sprocketv2.SprocketDieBlank.Spec().Teeth()),
+		jigs.BindVia(sprocketv1.SprocketDieBlank.Spec().Image(), sprocketv2.SprocketDieBlank.Spec().Image(), ImageReference),
+		jigs.Bind(sprocketv1.SprocketDieBlank.Status().ObservedGeneration(), sprocketv2.SprocketDieBlank.Status().ObservedGeneration()),
 	)
 ```
 
@@ -700,7 +702,7 @@ The condition sets in [`examples/conditions`](examples/conditions) keep a happy 
 ```go
 ready := conditions.NewConditionSet("Ready", "Configured", "Deployed")
 
-blank := widgetv1.WidgetBlank.DieStamp(func(m *widgetv1.WidgetDieMut) {
+blank := widgetv1.WidgetDieBlank.DieStamp(func(m *widgetv1.WidgetDieMut) {
 	m.Status().Conditions().DieObserve(ready.Observe)
 	m.Status().Conditions().AtEach().DieObserve(conditions.LastTransitionTime(metav1.Now))
 })
@@ -768,7 +770,7 @@ for _, policy := range die.Locations(podSpec.Containers().AtEach().ImagePullPoli
 }
 
 diff := diecmp.DiffRelease(want, got, diecmp.IgnoreFields(
-	WidgetBlank.Status().Conditions().AtEach().LastTransitionTime()))
+	WidgetDieBlank.Status().Conditions().AtEach().LastTransitionTime()))
 ```
 
 `Values` and `Locations` take any location, so a function can too: one that isn't of every element has one value, or none if it's absent, and one location, itself. A list is one value, so call its `Get` for a slice of its elements.
@@ -1028,15 +1030,39 @@ A field whose type is from another package uses that type's die: from the built-
 | `+die:union:name=…,members={…}[,oneOf=true]`        | type    | Declares a union, whose members clear the others when set; at most one may be set, or with `oneOf=true` exactly one                                                                                                                                                                          |
 | `+die:union:…,discriminator=…[,values={…}]`         | type    | Makes a union discriminated by a field: writing into a member sets the discriminator to the member's value, and setting the discriminator clears the members of other values. A member's value is its Go field name unless `values` says otherwise, one per member; diegen stops with an error when the discriminator's enum lacks one |
 | `+die:subresource:name=…`                           | type    | Declares a subresource, for `die.Subresource` and `die.MainResource`                                                                                                                                                                                                                         |
-| `+die:listMap:keys=…[,name=…]`                      | type    | Declares the list maps of the type, keyed by those fields, for a type listed by another package, as `metav1.Condition` is: `ConditionListMap` and `ConditionListMapMut`. With a `name`, [names them](#names-of-list-maps)                                                                    |
+| `+die:listMap:keys=…[,name=…]`                      | type    | Declares the list maps of the type, keyed by those fields, for a type listed by another package, as `metav1.Condition` is: `ConditionDieListMap` and `ConditionDieListMapMut`. With a `name`, [names them](#names-of-list-maps)                                                              |
 | `+die:shared`                                       | method  | On a hand-written method of an immutable die, generates the same method on its mutable die, reading through `DieReadOnly`; on one of a mutable die that returns the die, generates the method on its immutable die, writing a copy in `DieStamp` and returning it immutable                  |
 
-A die package declares the types of the handles its accessors return, each with a mutable form whose name ends in `Mut`:
+Unions that upstream only documents, such as `ProbeHandler`'s and `PersistentVolumeSource`'s, are declared by the built-in dies with `+die:union` on `type _ = …` metadata, as is any union whose discriminator values aren't its members' names, such as `LimitResponse`'s `Queue` for its `queuing` field.
 
-- A leaf's is named by its type with `Value`, such as `PullPolicyValue` and `PullPolicyValueMut`, or with `Optional` where the field is a pointer, such as `ContainerRestartPolicyOptional`. Those of common types are the die API's: `die.StringValue`, `BoolValue`, `Int32Value`, `Int64Value`, `ByteSliceValue`, `StringMapValue`, `IntOrStringValue`, `QuantityValue`, `RawExtensionValue` and `UIDValue`, and the `Optional` of each. A leaf of a type of another die package is that package's, such as `*diemetav1.TimeValue`, where it declares one.
-- A list map's is named by its element type, such as `ContainerListMap` and `ContainerListMapMut`, whose elements are `*ContainerDie` and `*ContainerElemMut`, a `ContainerDieMut` whose [key only reads](#changing-an-elements-key). An accessor of another package's elements, keyed by one field, returns that package's, such as `*diemetav1.ConditionListMapMut`, where it declares one. An element type listed by more than one set of keys has [a list map of each](#names-of-list-maps).
-- Any other list's is named by its element type with `Items`, such as `TolerationItems` and `TolerationItemsMut`. `List` would collide with Kubernetes' types, such as `PodList`. Lists of strings are all `die.StringItems`. Each package declares its own, so two packages' lists of one element type are different types.
-- A map's is named by its value type with `Map`, and by its key type unless that is a string, such as `QuantityMapByResourceName`, of a `corev1.ResourceList`. Maps of strings to strings are all `die.StringMap`. A map whose value or key is another die package's type is that package's, such as `*diecorev1.QuantityMapByResourceName`, where it declares one.
+Fields in `+die:field` and `+die:union` are named by their wire names. A type's `+structType=atomic` applies to every field of that type, unless the field says `+structType=granular`.
+
+### Generated names
+
+A die package has its API package's names beside those diegen generates. A generated name always has `Die` after the name of the API type it's for, so the two are never confused, and don't collide:
+
+| Generated for a type              | Name                                           | For example                                                       |
+| --------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
+| Die                               | `<Type>Die`                                    | `PodDie`, `PodDieMut`                                             |
+| Blank                             | `<Type>DieBlank`                               | `PodDieBlank`                                                     |
+| Die of a list of objects          | `<Type>ListDie`                                | `PodListDie`, `PodListDieMut`                                     |
+| Its constructor                   | `New<Type>ListDie`                             | `NewPodListDie`, `NewPodListDieMut`                               |
+| Handle of a leaf                  | `<Type>DieValue`                               | `PullPolicyDieValue`, `PullPolicyDieValueMut`                     |
+| Handle of a leaf that's a pointer | `<Type>DieOptional`                            | `ProtocolDieOptional`, `ProtocolDieOptionalMut`                   |
+| Handle of a list                  | `<Type>DieItems`                               | `TolerationDieItems`, `TolerationDieItemsMut`                     |
+| Handle of a map                   | `<Type>DieMap`, `<Type>DieMapBy<Key type>`     | `QuantityDieMapByResourceName`, `QuantityDieMapByResourceNameMut` |
+| Handle of a list map              | `<Type>DieListMap`, `<Type>DieListMapBy<Keys>` | `ContainerDieListMap`, `ContainerDieListMapMut`                   |
+| Its mutable elements              | `<Type>DieElemMut`, `<Type>DieElemBy<Keys>Mut` | `ContainerDieElemMut`                                             |
+| Its key, if of several fields     | `<Type>DieKey`, `<Type>DieKeyBy<Keys>`         | `ContainerPortDieKey`                                             |
+
+What only reads has the plain name, and its mutable form ends in `Mut`. The only other names diegen exports are those that every Kubernetes API package has: `SchemeGroupVersion`, `SchemeBuilder` and `AddToScheme`. In v0, the blank was `PodBlank`.
+
+A die package declares the types of the handles its accessors return:
+
+- A leaf's is named by its type with `DieValue`, such as `PullPolicyDieValue` and `PullPolicyDieValueMut`, or with `DieOptional` where the field is a pointer, such as `ContainerRestartPolicyDieOptional`. Those of common types are the die API's: `die.StringValue`, `BoolValue`, `Int32Value`, `Int64Value`, `ByteSliceValue`, `StringMapValue`, `IntOrStringValue`, `QuantityValue`, `RawExtensionValue` and `UIDValue`, and the `Optional` of each. A leaf of a type of another die package is that package's, such as `*diemetav1.TimeDieValue`, where it declares one.
+- A list map's is named by its element type with `DieListMap`, such as `ContainerDieListMap` and `ContainerDieListMapMut`, whose elements are `*ContainerDie` and `*ContainerDieElemMut`, a `ContainerDieMut` whose [key only reads](#changing-an-elements-key). An accessor of another package's elements, keyed by one field, returns that package's, such as `*diemetav1.ConditionDieListMapMut`, where it declares one. An element type listed by more than one set of keys has [a list map of each](#names-of-list-maps).
+- Any other list's is named by its element type with `DieItems`, such as `TolerationDieItems` and `TolerationDieItemsMut`. Lists of strings are all `die.StringItems`. Each package declares its own, so two packages' lists of one element type are different types.
+- A map's is named by its value type with `DieMap`, and by its key type unless that is a string, such as `QuantityDieMapByResourceName`, of a `corev1.ResourceList`. Maps of strings to strings are all `die.StringMap`. A map whose value or key is another die package's type is that package's, such as `*diecorev1.QuantityDieMapByResourceName`, where it declares one.
 
 A name the package already declares is prefixed with the type's package, and diegen stops with an error when that is declared too, or see [Names of list maps](#names-of-list-maps) for a list map's. To take any handle of a type, whichever package declares it, take the interface: `die.Value`, `die.Optional`, `die.List`, `die.ListMap` or `die.Map`, or its mutable form:
 
@@ -1047,18 +1073,14 @@ func images(containers die.ListMap[corev1.Container, *diecorev1.ContainerDie, st
 
 The interfaces don't have `DieObserve`, a generic method, so generic code calls `die.ObserveAt`, which, as `DieObserveAt`, takes the declared types, as they know their immutable forms and the interfaces don't. A map's `Entry` returns the declared handle of its value, so the interface doesn't have it: generic code calls `die.EntryOf(m, key)`, or `die.EntryMutOf` to write. Its handle, like that of a JSONPath expression's match, is a `*die.AnyValue[V]`, as only `V` is known of its type. Nor do the interfaces have `Map`, `Filter` and the like, as an interface can't have generic methods: generic code calls `fields.MapSeq(m.All(), fn)`, `fields.FilterSeq` and so on, which also take what `Filter` returns.
 
-Unions that upstream only documents, such as `ProbeHandler`'s and `PersistentVolumeSource`'s, are declared by the built-in dies with `+die:union` on `type _ = …` metadata, as is any union whose discriminator values aren't its members' names, such as `LimitResponse`'s `Queue` for its `queuing` field.
-
-Fields in `+die:field` and `+die:union` are named by their wire names. A type's `+structType=atomic` applies to every field of that type, unless the field says `+structType=granular`.
-
 ### Names of list maps
 
-A list map is named by its element type where the package lists the type by one set of keys: `PortListMap`, whose elements are `PortElemMut` and whose key, of several fields, is `PortKey`. Where it lists the type by more than one, each is named by its keys too, in the order of their `+listMapKey` markers:
+A list map is named by its element type where the package lists the type by one set of keys: `PortDieListMap`, whose elements are `PortDieElemMut` and whose key, of several fields, is `PortDieKey`. Where it lists the type by more than one, each is named by its keys too, in the order of their `+listMapKey` markers:
 
-| `+listMapKey`        | List map                      | Elements                      | Key                     |
-| -------------------- | ----------------------------- | ----------------------------- | ----------------------- |
-| `name`               | `PortListMapByName`           | `PortElemByNameMut`           | `string`                |
-| `number`, `protocol` | `PortListMapByNumberProtocol` | `PortElemByNumberProtocolMut` | `PortNumberProtocolKey` |
+| `+listMapKey`        | List map                         | Elements                         | Key                          |
+| -------------------- | -------------------------------- | -------------------------------- | ---------------------------- |
+| `name`               | `PortDieListMapByName`           | `PortDieElemByNameMut`           | `string`                     |
+| `number`, `protocol` | `PortDieListMapByNumberProtocol` | `PortDieElemByNumberProtocolMut` | `PortDieKeyByNumberProtocol` |
 
 So listing a type by a second set of keys renames the first's list map. A `+die:listMap` marker on the element type names the list maps of a set of keys, whichever others there are. To keep the first's names, and name the second's:
 
@@ -1069,7 +1091,7 @@ So listing a type by a second set of keys renames the first's list map. A `+die:
 type Port struct {
 ```
 
-The second is `EndpointListMap`, its elements are `EndpointElemMut`, and its key is `EndpointKey`. diegen stops with an error when a name is taken. For another package's type, mark `type _ = portsv1.Port`, which names the list maps of this package's fields.
+The second is `EndpointDieListMap`, its elements are `EndpointDieElemMut`, and its key is `EndpointDieKey`. diegen stops with an error when a name is taken. For another package's type, mark `type _ = portsv1.Port`, which names the list maps of this package's fields.
 
 See [`examples/ports/v1`](examples/ports/v1) and [`examples/firewall/v1`](examples/firewall/v1), which lists the first's type by other keys.
 

@@ -97,7 +97,7 @@ var _ = register("CRUD", func(t *testing.T, s *suite) {
 var _ = register("Dies", func(t *testing.T, s *suite) {
 	ctx := s.ctx()
 	cms := client.For[*diecorev1.ConfigMapDie](s.Client)
-	cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+	cm := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().Namespace().Set(s.namespace())
 		m.Metadata().Name().Set("web")
 		m.Data().Set("a", "1")
@@ -110,7 +110,7 @@ var _ = register("Dies", func(t *testing.T, s *suite) {
 	if patched.Data().At("a") != "1" || patched.Data().At("b") != "2" {
 		t.Errorf("patched %v", die.Release(patched).Data)
 	}
-	stamped := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+	stamped := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().Namespace().Set(s.namespace())
 		m.Metadata().Name().Set("web")
 		m.Data().Set("c", "3")
@@ -206,7 +206,7 @@ var _ = register("OptimisticLock", func(t *testing.T, s *suite) {
 	}
 	patched, err = cms.Patch(ctx, s.key("web"), jsonPatch, client.OptimisticLockOf(patched))
 	s.noError(err)
-	stamped2 := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+	stamped2 := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().Namespace().Set(s.namespace())
 		m.Metadata().Name().Set("web")
 		m.Data().Set("w", "1")

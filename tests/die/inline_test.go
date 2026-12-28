@@ -31,7 +31,7 @@ import (
 // A struct another inlines, as a volume inlines its source, is a die at the
 // other's location, of its fields: written as a whole, only they change.
 func TestInlinedStruct(t *testing.T) {
-	vol := diecorev1.VolumeBlank.DieStamp(func(m *diecorev1.VolumeDieMut) {
+	vol := diecorev1.VolumeDieBlank.DieStamp(func(m *diecorev1.VolumeDieMut) {
 		m.Name().Set("data")
 		m.Secret().SecretName().Set("creds")
 	})
@@ -50,7 +50,7 @@ func TestInlinedStruct(t *testing.T) {
 	if string(b) != `{"secret":{"secretName":"creds"}}` {
 		t.Errorf("JSON %s", b)
 	}
-	if die.Has(diecorev1.VolumeBlank.VolumeSource()) {
+	if die.Has(diecorev1.VolumeDieBlank.VolumeSource()) {
 		t.Error("a blank volume has a source")
 	}
 
@@ -77,7 +77,7 @@ func TestInlinedStruct(t *testing.T) {
 		t.Errorf("cleared %+v", r)
 	}
 	// a replace from another volume's source records what differs
-	other := diecorev1.VolumeBlank.DieStamp(func(m *diecorev1.VolumeDieMut) {
+	other := diecorev1.VolumeDieBlank.DieStamp(func(m *diecorev1.VolumeDieMut) {
 		m.Name().Set("other")
 		m.ConfigMap().Name().Set("settings")
 	})
@@ -97,7 +97,7 @@ func TestInlinedStruct(t *testing.T) {
 		t.Errorf("stamped %+v", r)
 	}
 	// the probe's handler, as another inlined struct
-	probe := diecorev1.ProbeBlank.DieStamp(func(m *diecorev1.ProbeDieMut) {
+	probe := diecorev1.ProbeDieBlank.DieStamp(func(m *diecorev1.ProbeDieMut) {
 		m.PeriodSeconds().Set(10)
 		m.ProbeHandler().HTTPGet().Path().Set("/healthz")
 	})

@@ -26,7 +26,7 @@ import (
 // again.
 func Gauge() {
 	// the blank diegen generated for Recipe, of its kind's empty value
-	blank := RecipeBlank
+	blank := RecipeDieBlank
 
 	// the recipe of input.yaml, read by its path, relative to gauge.go
 	fed, err := die.FeedYAMLFile(blank, "input.yaml")

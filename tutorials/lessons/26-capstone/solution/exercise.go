@@ -43,7 +43,7 @@ func Desired(c client.Retypeable, gizmo *gizmov2.GizmoDie) (*diecorev1.ConfigMap
 	return nil, nil
 	*/
 	spec := gizmo.Spec()
-	cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+	cm := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().Namespace().Set(gizmo.Metadata().Namespace().Get())
 		m.Metadata().Name().Set(gizmo.Metadata().Name().Get())
 		m.Data().Set("diameter", strconv.Itoa(int(spec.Diameter().Get())))
@@ -86,7 +86,7 @@ func Status(gizmo *gizmov2.GizmoDie, reconcileErr error, now func() metav1.Time)
 	*/
 	return gizmo.DieStamp(func(m *gizmov2.GizmoDieMut) {
 		conditions := m.Status().Conditions()
-		conditions.AtEach().DieObserve(func(condition *diemetav1.ConditionElemMut, c die.Change[*diemetav1.ConditionDie]) {
+		conditions.AtEach().DieObserve(func(condition *diemetav1.ConditionDieElemMut, c die.Change[*diemetav1.ConditionDie]) {
 			if !die.Has(c.After) || die.Has(c.Before) && c.Before.Status().Get() == c.After.Status().Get() {
 				return
 			}

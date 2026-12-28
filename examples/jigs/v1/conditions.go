@@ -61,7 +61,7 @@ var DeploymentConditions = jigs.Elements(DeploymentCondition,
 )
 
 // ConditionedJig presents a status's conditions in their harmonized form.
-var ConditionedJig = jigs.NewJig(ConditionedBlank).
-	MustClamp(dieappsv1.DeploymentStatusBlank,
-		jigs.BindVia(ConditionedBlank.Conditions(), dieappsv1.DeploymentStatusBlank.Conditions(), DeploymentConditions),
+var ConditionedJig = jigs.NewJig(ConditionedDieBlank).
+	MustClamp(dieappsv1.DeploymentStatusDieBlank,
+		jigs.BindVia(ConditionedDieBlank.Conditions(), dieappsv1.DeploymentStatusDieBlank.Conditions(), DeploymentConditions),
 	)

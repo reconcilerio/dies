@@ -39,13 +39,13 @@ import (
 
 func TestJigs(t *testing.T) {
 	deployment := func(t *testing.T) *dieappsv1.DeploymentDie {
-		return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		return dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 			m.Metadata().Name().Set("web")
 			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 		})
 	}
 	cronJob := func(t *testing.T) *diebatchv1.CronJobDie {
-		return diebatchv1.CronJobBlank.DieStamp(func(m *diebatchv1.CronJobDieMut) {
+		return diebatchv1.CronJobDieBlank.DieStamp(func(m *diebatchv1.CronJobDieMut) {
 			m.Metadata().Name().Set("nightly")
 			m.Spec().JobTemplate().Spec().Template().Spec().Containers().At("backup").Image().Set("backup:1")
 		})
@@ -55,7 +55,7 @@ func TestJigs(t *testing.T) {
 		w, ok := check.Call2(t, func() (*workload.WorkloadDie, bool) { return workloads.Jig.MustHold(deployment(t)) })
 		check.True(t, "The jig should hold a Deployment.", ok)
 		check.Equal(t, "Held in the jig, the Deployment's name should read web.", w.Metadata().Name().Get(), "web",
-			"jigs.Bind(workload.WorkloadBlank.Metadata(), dieappsv1.DeploymentBlank.Metadata()) binds the metadata.")
+			"jigs.Bind(workload.WorkloadDieBlank.Metadata(), dieappsv1.DeploymentDieBlank.Metadata()) binds the metadata.")
 		check.Equal(t, "Held in the jig, the Deployment's app container should run app:1.",
 			w.Template().Spec().Containers().At("app").Image().Get(), "app:1",
 			"bind the Workload's template to the Deployment's .spec.template.")
@@ -67,11 +67,11 @@ func TestJigs(t *testing.T) {
 		check.Equal(t, "Held in the jig, the CronJob's name should read nightly.", w.Metadata().Name().Get(), "nightly")
 		check.Equal(t, "Held in the jig, the CronJob's backup container should run backup:1.",
 			w.Template().Spec().Containers().At("backup").Image().Get(), "backup:1",
-			"a CronJob's template is deeper: diebatchv1.CronJobBlank.Spec().JobTemplate().Spec().Template().")
+			"a CronJob's template is deeper: diebatchv1.CronJobDieBlank.Spec().JobTemplate().Spec().Template().")
 	})
 
 	t.Run("task 3: code of the jig's type", func(t *testing.T) {
-		m := workload.WorkloadBlank.DieMutable()
+		m := workload.WorkloadDieBlank.DieMutable()
 		check.Run(t, func() { workloads.InjectSidecar(m) })
 		check.Todo(t, 3, m.Template().Spec().Containers().Has("sidecar"))
 		check.Equal(t, "The sidecar should run proxy:1.", m.Template().Spec().Containers().At("sidecar").Image().Get(), "proxy:1")
@@ -99,7 +99,7 @@ func TestJigs(t *testing.T) {
 		check.True(t, "Inject should report it injected the CronJob.", ok)
 		check.True(t, "The CronJob should have a sidecar.", c.Spec().JobTemplate().Spec().Template().Spec().Containers().Has("sidecar"),
 			"one function, InjectSidecar, works for every kind the jig holds.")
-		ok, err = check.Call2(t, func() (bool, error) { return workloads.Inject(diecorev1.ConfigMapBlank.DieMutable()) })
+		ok, err = check.Call2(t, func() (bool, error) { return workloads.Inject(diecorev1.ConfigMapDieBlank.DieMutable()) })
 		check.NoError(t, "Inject of a ConfigMap should succeed.", err)
 		check.Equal(t, "Inject of a ConfigMap, which the jig doesn't hold, should report it didn't inject it.", ok, false,
 			"HoldMut's second result reports whether the jig holds the die's kind.")
@@ -116,7 +116,7 @@ func TestJigs(t *testing.T) {
 		check.True(t, "Inject of a Widget should report it injected it.", ok)
 		containers := m.Node().Field("spec").Field("template").Field("spec").Field("containers")
 		check.Equal(t, "The Widget should have 2 containers.", containers.Len(), 2,
-			"jigs.BindPath(workload.WorkloadBlank.Template(), \".spec.template\") binds by path, for an unstructured die of any kind.")
+			"jigs.BindPath(workload.WorkloadDieBlank.Template(), \".spec.template\") binds by path, for an unstructured die of any kind.")
 		check.Equal(t, "Its sidecar should run proxy:1.", containers.Item("name", "sidecar").Field("image").Get(), any("proxy:1"))
 	})
 
@@ -130,7 +130,7 @@ func TestJigs(t *testing.T) {
 			"apiVersion": "example.dev/v1", "kind": "Widget", "metadata": {"name": "gadget"},
 			"spec": {"template": {"spec": {"containers": [{"name": "app", "image": "app:1"}]}}}
 		}`)))
-		settings := diecorev1.ConfigMapBlank.DieMutable()
+		settings := diecorev1.ConfigMapDieBlank.DieMutable()
 		names, err := check.Call2(t, func() ([]string, error) {
 			return workloads.InjectAll([]die.MutableDie{web, nightly, settings, widget})
 		})

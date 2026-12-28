@@ -35,7 +35,7 @@ func ReportReady(ctx context.Context, deployments client.TypedClient[*dieappsv1.
 	// TODO(1): apply .status.readyReplicas through the status subresource.
 	return nil, nil
 	*/
-	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Namespace().Set(namespace)
 		m.Metadata().Name().Set(name)
 		m.Status().ReadyReplicas().Set(ready)
@@ -55,7 +55,7 @@ func MarkAvailable(ctx context.Context, deployments client.TypedClient[*dieappsv
 	// TODO(2): apply the Available condition through the status subresource.
 	return nil, nil
 	*/
-	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		available := m.Status().Conditions().At(dieappsv1.DeploymentAvailable)
 		m.Metadata().Namespace().Set(namespace)
 		m.Metadata().Name().Set(name)

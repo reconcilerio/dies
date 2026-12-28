@@ -66,7 +66,7 @@ type DieOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	// DieStamp passes a mutable copy of the die to fn, and returns an
 	// immutable die of the copy, as fn left it.
 	//
-	//	d := DeploymentBlank.DieStamp(func(m *DeploymentDieMut) {
+	//	d := DeploymentDieBlank.DieStamp(func(m *DeploymentDieMut) {
 	//		m.Metadata().Name().Set("web")
 	//		m.Spec().Replicas().Set(3)
 	//	})

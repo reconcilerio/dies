@@ -68,7 +68,7 @@ func TestUnstructuredAppliesAsTyped(t *testing.T) {
 			d.Spec().Selector().MatchLabels().Set("app", "web")
 			c.Image().Set("app:1")
 			c.Args().SetValue("--verbose")
-			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080, Protocol: diecorev1.ProtocolTCP}).Name().Set("http")
+			c.Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 8080, Protocol: diecorev1.ProtocolTCP}).Name().Set("http")
 			d.Spec().Template().Spec().Tolerations().Empty()
 		}},
 		{"clearing a field", true, func(d *dieappsv1.DeploymentDieMut) {
@@ -86,7 +86,7 @@ func TestUnstructuredAppliesAsTyped(t *testing.T) {
 		}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			typed, u := dieappsv1.DeploymentBlank, blank
+			typed, u := dieappsv1.DeploymentDieBlank, blank
 			var err error
 			if c.server {
 				typed = typed.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedJSON(d, server)) })

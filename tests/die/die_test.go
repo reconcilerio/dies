@@ -24,7 +24,7 @@ import (
 	"reconciler.io/dies/v2/die"
 )
 
-var web = die.MustFeedYAMLFile(dieappsv1.DeploymentBlank, "testdata/web.yaml")
+var web = die.MustFeedYAMLFile(dieappsv1.DeploymentDieBlank, "testdata/web.yaml")
 
 func TestFeedYAMLFile(t *testing.T) {
 	if web.GetName() != "web" || web.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" || !web.Spec().Paused().Has() {
@@ -38,5 +38,5 @@ func TestFeedYAMLFile(t *testing.T) {
 			t.Errorf("recovered %v", r)
 		}
 	}()
-	die.MustFeedYAMLFile(dieappsv1.DeploymentBlank, "testdata/missing.yaml")
+	die.MustFeedYAMLFile(dieappsv1.DeploymentDieBlank, "testdata/missing.yaml")
 }

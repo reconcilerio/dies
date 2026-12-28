@@ -43,7 +43,7 @@ func TestIntent(t *testing.T) {
 	replicas := "set .spec.replicas = 3"
 
 	t.Run("task 1: describing intent", func(t *testing.T) {
-		d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 			m.Spec().Replicas().Set(3)
 		})
 		got := check.Call(t, func() string { return intent.Describe(d) })
@@ -66,7 +66,7 @@ func TestIntent(t *testing.T) {
 	t.Run("task 3: taring", func(t *testing.T) {
 		update, _ := intent.Update(server, 3)
 		if update == nil {
-			update = dieappsv1.DeploymentBlank
+			update = dieappsv1.DeploymentDieBlank
 		}
 		d := check.Call(t, func() *dieappsv1.DeploymentDie { return intent.Settled(update) })
 		check.Todo(t, 3, d != nil)
@@ -77,7 +77,7 @@ func TestIntent(t *testing.T) {
 	})
 
 	t.Run("task 4: rebasing", func(t *testing.T) {
-		update := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		update := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 			die.Feed(m, server)
 			m.Spec().Replicas().Set(3)
 		})

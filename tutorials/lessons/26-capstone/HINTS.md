@@ -1,6 +1,6 @@
 ## Task 1: Build the desired ConfigMap
 
-Stamp `diecorev1.ConfigMapBlank`, as in lesson 14, with the gizmo's namespace and name, and its data: `strconv.Itoa` formats the diameter, and `strings.Join` the tags.
+Stamp `diecorev1.ConfigMapDieBlank`, as in lesson 14, with the gizmo's namespace and name, and its data: `strconv.Itoa` formats the diameter, and `strings.Join` the tags.
 
 ## Task 1: Owned, once it exists
 

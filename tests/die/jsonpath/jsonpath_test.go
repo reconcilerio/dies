@@ -37,10 +37,10 @@ import (
 
 // comparisons are on numbers
 func TestFilterComparisons(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		ports := d.Spec().Template().Spec().Containers().At("app").Ports()
-		ports.At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http")
-		ports.At(diecorev1.ContainerPortKey{ContainerPort: 8443}).Name().Set("https")
+		ports.At(diecorev1.ContainerPortDieKey{ContainerPort: 80}).Name().Set("http")
+		ports.At(diecorev1.ContainerPortDieKey{ContainerPort: 8443}).Name().Set("https")
 	})
 	for expr, want := range map[string][]string{
 		"$..ports[?(@.containerPort > 1024)].name": {".spec.template.spec.containers[name=app].ports[containerPort=8443,protocol=TCP].name"},
@@ -55,7 +55,7 @@ func TestFilterComparisons(t *testing.T) {
 }
 
 func web(t testing.TB) *dieappsv1.DeploymentDie {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Name().Set("web")
 		d.Metadata().Labels().Set("app", "web")
 		spec := d.Spec().Template().Spec()
@@ -303,7 +303,7 @@ func TestValidatingInTheContextOfTheObject(t *testing.T) {
 		{Kind: dierbacv1.ServiceAccountKind, Name: "builder"},
 		{Kind: dierbacv1.ServiceAccountKind, Name: "deployer", Namespace: "prod"},
 	}
-	stamped := dierbacv1.RoleBindingBlank.DieStamp(func(d *dierbacv1.RoleBindingDieMut) {
+	stamped := dierbacv1.RoleBindingDieBlank.DieStamp(func(d *dierbacv1.RoleBindingDieMut) {
 		d.Metadata().Namespace().Set("prod")
 		d.Subjects().SetValue(subjects...)
 	})
@@ -322,7 +322,7 @@ func TestValidatingInTheContextOfTheObject(t *testing.T) {
 	}
 
 	// a cluster role binding has no namespace, and constrains none
-	stamped2 := dierbacv1.ClusterRoleBindingBlank.DieStamp(func(d *dierbacv1.ClusterRoleBindingDieMut) {
+	stamped2 := dierbacv1.ClusterRoleBindingDieBlank.DieStamp(func(d *dierbacv1.ClusterRoleBindingDieMut) {
 		d.Subjects().SetValue(subjects...)
 	})
 	cluster := stamped2.DieMutable()
@@ -337,7 +337,7 @@ func TestValidatingInTheContextOfTheObject(t *testing.T) {
 // A value outside the die queried reads as any does; writing it needs a
 // mutable die.
 func TestValuesOutsideTheDie(t *testing.T) {
-	binding := dierbacv1.RoleBindingBlank.DieStamp(func(d *dierbacv1.RoleBindingDieMut) {
+	binding := dierbacv1.RoleBindingDieBlank.DieStamp(func(d *dierbacv1.RoleBindingDieMut) {
 		d.Metadata().Namespace().Set("prod")
 		d.Subjects().SetValue([]upstreamrbacv1.Subject{{Kind: dierbacv1.ServiceAccountKind, Name: "builder"}}...)
 	})

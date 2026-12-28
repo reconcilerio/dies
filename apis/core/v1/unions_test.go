@@ -29,7 +29,7 @@ import (
 // A probe's handler is a union upstream only documents: setting one clears
 // the others, and exactly one must be set.
 func TestProbeHandlerUnion(t *testing.T) {
-	p := corev1.ProbeBlank.DieStamp(func(d *corev1.ProbeDieMut) {
+	p := corev1.ProbeDieBlank.DieStamp(func(d *corev1.ProbeDieMut) {
 		d.ProbeHandler().Exec().Command().SetValue("true")
 		d.ProbeHandler().HTTPGet().Path().Set("/healthz")
 	})
@@ -38,7 +38,7 @@ func TestProbeHandlerUnion(t *testing.T) {
 		t.Errorf("setting httpGet should clear exec, got %+v", got.ProbeHandler)
 	}
 
-	errs, err := die.ValidateCreate(context.Background(), corev1.ProbeBlank)
+	errs, err := die.ValidateCreate(context.Background(), corev1.ProbeDieBlank)
 	dietesting.NoError(t, err)
 	if len(errs) != 1 || !strings.Contains(errs[0].Error(), "exactly one") && !strings.Contains(errs[0].Error(), "must specify one") {
 		t.Errorf("a probe without a handler: %v", errs)
@@ -52,14 +52,14 @@ func TestProbeHandlerUnion(t *testing.T) {
 
 // A container's state is at most one of its members.
 func TestContainerStateUnion(t *testing.T) {
-	s := corev1.ContainerStateBlank.DieStamp(func(d *corev1.ContainerStateDieMut) {
+	s := corev1.ContainerStateDieBlank.DieStamp(func(d *corev1.ContainerStateDieMut) {
 		d.Waiting().Reason().Set("ContainerCreating")
 		d.Running().StartedAt().Set(corev1.ContainerStateRunning{}.StartedAt)
 	})
 	if got := die.Release(s); got.Waiting != nil || got.Running == nil {
 		t.Errorf("setting running should clear waiting, got %+v", got)
 	}
-	errs, err := die.ValidateCreate(context.Background(), corev1.ContainerStateBlank)
+	errs, err := die.ValidateCreate(context.Background(), corev1.ContainerStateDieBlank)
 	dietesting.NoError(t, err)
 	if len(errs) != 0 {
 		t.Errorf("no state is valid: %v", errs)
@@ -68,7 +68,7 @@ func TestContainerStateUnion(t *testing.T) {
 
 // A seccomp profile's localhost profile is set only for type Localhost.
 func TestSeccompProfileUnion(t *testing.T) {
-	p := corev1.SeccompProfileBlank.DieStamp(func(d *corev1.SeccompProfileDieMut) {
+	p := corev1.SeccompProfileDieBlank.DieStamp(func(d *corev1.SeccompProfileDieMut) {
 		d.LocalhostProfile().Set("profiles/audit.json")
 	})
 	if got := die.Release(p); got.Type != corev1.SeccompProfileTypeLocalhost {
@@ -80,7 +80,7 @@ func TestSeccompProfileUnion(t *testing.T) {
 	if got := die.Release(p); got.LocalhostProfile != nil {
 		t.Errorf("RuntimeDefault keeps the localhost profile: %+v", got)
 	}
-	bad := corev1.SeccompProfileBlank.DieStamp(func(d *corev1.SeccompProfileDieMut) {
+	bad := corev1.SeccompProfileDieBlank.DieStamp(func(d *corev1.SeccompProfileDieMut) {
 		die.Feed(d, &corev1.SeccompProfile{Type: corev1.SeccompProfileTypeLocalhost})
 	})
 	errs, err := die.ValidateCreate(context.Background(), bad)

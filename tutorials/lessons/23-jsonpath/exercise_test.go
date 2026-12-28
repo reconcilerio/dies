@@ -27,7 +27,7 @@ import (
 )
 
 func TestJSONPath(t *testing.T) {
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	web := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		spec := m.Spec().Template().Spec()
 		m.Metadata().Namespace().Set("prod")
 		spec.Containers().At("app").Image().Set("app:1")

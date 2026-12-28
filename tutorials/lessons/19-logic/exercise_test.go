@@ -36,7 +36,7 @@ func TestLogic(t *testing.T) {
 	ctx := context.Background()
 	// order returns an order of items, each of a quantity, in order
 	order := func(t *testing.T, items ...any) *orders.OrderDie {
-		return orders.OrderBlank.DieStamp(func(m *orders.OrderDieMut) {
+		return orders.OrderDieBlank.DieStamp(func(m *orders.OrderDieMut) {
 			m.Metadata().Namespace().Set("default")
 			m.Metadata().Name().Set("table-4")
 			for i := 0; i < len(items); i += 2 {

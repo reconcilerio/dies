@@ -47,31 +47,31 @@ type roundTrip struct {
 
 func roundTrips(t testing.TB, ns string) []roundTrip {
 
-	stamped := diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) {
+	stamped := diecorev1.PodDieBlank.DieStamp(func(d *diecorev1.PodDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
-		d.Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerElemMut) {
+		d.Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieElemMut) {
 			c.Image().Set("app:1")
-			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+			c.Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 8080}).Name().Set("http")
 			c.Env().At("COLOR").ValueFrom().ConfigMapKeyRef().DieStamp(func(r *diecorev1.ConfigMapKeySelectorDieMut) {
 				r.Name().Set("settings")
 				r.Key().Set("color")
 			})
 		})
 	})
-	stamped2 := diecorev1.ServiceBlank.DieStamp(func(d *diecorev1.ServiceDieMut) {
+	stamped2 := diecorev1.ServiceDieBlank.DieStamp(func(d *diecorev1.ServiceDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
 		d.Spec().Selector().Set(map[string]string{"app": "web"})
-		d.Spec().Ports().At(diecorev1.ServicePortKey{Port: 80}).TargetPort().Set(intstr.FromInt32(8080))
+		d.Spec().Ports().At(diecorev1.ServicePortDieKey{Port: 80}).TargetPort().Set(intstr.FromInt32(8080))
 	})
-	stamped3 := diecorev1.ConfigMapBlank.DieStamp(func(d *diecorev1.ConfigMapDieMut) {
+	stamped3 := diecorev1.ConfigMapDieBlank.DieStamp(func(d *diecorev1.ConfigMapDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
 		d.Data().Set("color", "")
 		d.BinaryData().Set("blob", []byte{0, 1, 2})
 	})
-	stamped4 := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
+	stamped4 := diebatchv1.CronJobDieBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
 		d.Spec().Schedule().Set("@hourly")
@@ -80,12 +80,12 @@ func roundTrips(t testing.TB, ns string) []roundTrip {
 			p.Containers().At("job").Image().Set("job:1")
 		})
 	})
-	stamped5 := dierbacv1.RoleBlank.DieStamp(func(d *dierbacv1.RoleDieMut) {
+	stamped5 := dierbacv1.RoleDieBlank.DieStamp(func(d *dierbacv1.RoleDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
 		d.Rules().SetValue(dierbacv1.PolicyRule{APIGroups: []string{""}, Resources: []string{"configmaps"}, Verbs: []string{"get"}})
 	})
-	stamped6 := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	stamped6 := widgetv1.WidgetDieBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
 		d.Spec().Ports().At("http").Port().Set(80)
@@ -93,13 +93,13 @@ func roundTrips(t testing.TB, ns string) []roundTrip {
 		d.Spec().Match().Exact().Set(false)
 	})
 	return []roundTrip{
-		{"Deployment", deployment(t, ns).DieMutable(), dieappsv1.DeploymentBlank.DieMutable()},
-		{"Pod", stamped.DieMutable(), diecorev1.PodBlank.DieMutable()},
-		{"Service", stamped2.DieMutable(), diecorev1.ServiceBlank.DieMutable()},
-		{"ConfigMap", stamped3.DieMutable(), diecorev1.ConfigMapBlank.DieMutable()},
-		{"CronJob", stamped4.DieMutable(), diebatchv1.CronJobBlank.DieMutable()},
-		{"Role", stamped5.DieMutable(), dierbacv1.RoleBlank.DieMutable()},
-		{"Widget", stamped6.DieMutable(), widgetv1.WidgetBlank.DieMutable()},
+		{"Deployment", deployment(t, ns).DieMutable(), dieappsv1.DeploymentDieBlank.DieMutable()},
+		{"Pod", stamped.DieMutable(), diecorev1.PodDieBlank.DieMutable()},
+		{"Service", stamped2.DieMutable(), diecorev1.ServiceDieBlank.DieMutable()},
+		{"ConfigMap", stamped3.DieMutable(), diecorev1.ConfigMapDieBlank.DieMutable()},
+		{"CronJob", stamped4.DieMutable(), diebatchv1.CronJobDieBlank.DieMutable()},
+		{"Role", stamped5.DieMutable(), dierbacv1.RoleDieBlank.DieMutable()},
+		{"Widget", stamped6.DieMutable(), widgetv1.WidgetDieBlank.DieMutable()},
 	}
 }
 
@@ -154,11 +154,11 @@ func TestServerObjectsRoundTripThroughDies(t *testing.T) {
 func TestUpdateFromADieKeepsWhatTheServerSet(t *testing.T) {
 	ns := namespace(t)
 	ctx := context.Background()
-	stamped := diecorev1.ServiceBlank.DieStamp(func(d *diecorev1.ServiceDieMut) {
+	stamped := diecorev1.ServiceDieBlank.DieStamp(func(d *diecorev1.ServiceDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
 		d.Spec().Selector().Set(map[string]string{"app": "web"})
-		d.Spec().Ports().At(diecorev1.ServicePortKey{Port: 80}).TargetPort().Set(intstr.FromInt32(8080))
+		d.Spec().Ports().At(diecorev1.ServicePortDieKey{Port: 80}).TargetPort().Set(intstr.FromInt32(8080))
 	})
 	svc := stamped.DieMutable()
 	if err := dies.Create(ctx, svc); err != nil {
@@ -169,7 +169,7 @@ func TestUpdateFromADieKeepsWhatTheServerSet(t *testing.T) {
 		t.Fatal("the server allocated no cluster IP")
 	}
 
-	read := diecorev1.ServiceBlank.DieMutable()
+	read := diecorev1.ServiceDieBlank.DieMutable()
 	if err := dies.Get(ctx, keyOf(ns, "web"), read); err != nil {
 		t.Fatal(err)
 	}
@@ -191,7 +191,7 @@ func TestListIntoListDies(t *testing.T) {
 	ns := namespace(t)
 	ctx := context.Background()
 	for _, name := range []string{"a", "b"} {
-		stamped := diecorev1.ConfigMapBlank.DieStamp(func(d *diecorev1.ConfigMapDieMut) {
+		stamped := diecorev1.ConfigMapDieBlank.DieStamp(func(d *diecorev1.ConfigMapDieMut) {
 			d.Metadata().Namespace().Set(ns)
 			d.Metadata().Name().Set(name)
 			d.Data().Set("name", name)
@@ -201,7 +201,7 @@ func TestListIntoListDies(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	list := diecorev1.NewConfigMapListMut()
+	list := diecorev1.NewConfigMapListDieMut()
 	if err := dies.List(ctx, list, client.InNamespace(ns)); err != nil {
 		t.Fatal(err)
 	}

@@ -34,8 +34,8 @@ const webJSON = `{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"n
 // doesn't have survive.
 func TestDieFeedAndReleaseEncodings(t *testing.T) {
 
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedJSON(d, []byte(webJSON))) })
-	stamped2 := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedJSON(d, []byte(webJSON))) })
+	stamped2 := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, die.FeedYAML(d, []byte(`
 apiVersion: apps/v1
 kind: Deployment
@@ -45,11 +45,11 @@ spec:
   futureField: {from: a newer API}
 `)))
 	})
-	stamped3 := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped3 := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, die.FeedRawExtension(d, runtime.RawExtension{Raw: []byte(webJSON)}))
 	})
-	stamped4 := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		web := dieappsv1.DeploymentBlank.DieMutable()
+	stamped4 := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		web := dieappsv1.DeploymentDieBlank.DieMutable()
 		dietesting.NoError(t, die.FeedJSON(web, []byte(webJSON)), die.FeedRawExtension(d, runtime.RawExtension{Object: web}))
 	})
 	for name, d := range map[string]*dieappsv1.DeploymentDie{
@@ -75,20 +75,20 @@ spec:
 
 func TestDieFeedJSONIsDieFeed(t *testing.T) {
 	// a mutable root discards its intent
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	m.Spec().Replicas().Set(9)
 	dietesting.NoError(t, die.FeedJSON(m, []byte(webJSON)))
 	if got, err := die.ReleaseMergePatch(m); err != nil || string(got) != "{}" {
 		t.Errorf("patch %s, %v", got, err)
 	}
 	// a die within another sets the value as intent
-	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, die.FeedJSON(d.Spec().Template().Spec(), []byte(`{"serviceAccountName": "sa"}`)))
 	})
 	got, err := die.ReleaseMergePatch(d)
 	assertJSON(t, got, err, `{"spec": {"template": {"spec": {"serviceAccountName": "sa"}}}}`)
 
-	if err := die.FeedJSON(dieappsv1.DeploymentBlank.DieMutable(), []byte(`{"spec": "not an object"}`)); err == nil || !strings.Contains(err.Error(), "feeding v1.Deployment from JSON") {
+	if err := die.FeedJSON(dieappsv1.DeploymentDieBlank.DieMutable(), []byte(`{"spec": "not an object"}`)); err == nil || !strings.Contains(err.Error(), "feeding v1.Deployment from JSON") {
 		t.Errorf("error %v", err)
 	}
 }

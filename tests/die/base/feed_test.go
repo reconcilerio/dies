@@ -26,7 +26,7 @@ import (
 // Feeding nil feeds the zero value: a root discards its intent, and a die
 // within another sets it as intent.
 func TestFeedNil(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	d.Metadata().Name().Set("web")
 	d.Spec().Replicas().Set(3)
 

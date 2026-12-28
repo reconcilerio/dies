@@ -36,7 +36,7 @@ func Desired(namespace, name, image string) *dieappsv1.DeploymentDie {
 	// labels of app: name, and an app container running the image.
 	return nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	return dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Namespace().Set(namespace)
 		m.Metadata().Name().Set(name)
 		m.Spec().Selector().MatchLabels().Set("app", name)
@@ -68,7 +68,7 @@ func Scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploy
 	// TODO(3): apply a Deployment of only its identity and replicas.
 	return nil, nil
 	*/
-	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Namespace().Set(namespace)
 		m.Metadata().Name().Set(name)
 		m.Spec().Replicas().Set(replicas)
@@ -88,7 +88,7 @@ func ForceScale(ctx context.Context, deployments client.TypedClient[*dieappsv1.D
 	// TODO(4): as Scale, forcing ownership.
 	return nil, nil
 	*/
-	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Namespace().Set(namespace)
 		m.Metadata().Name().Set(name)
 		m.Spec().Replicas().Set(replicas)

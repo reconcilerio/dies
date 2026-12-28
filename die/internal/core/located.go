@@ -24,7 +24,7 @@ import (
 // a child die or a handle.
 //
 // Navigating a blank builds a typed location without a die at hand:
-// DeploymentBlank.Spec().Template() is the *PodTemplateSpecDie at
+// DeploymentDieBlank.Spec().Template() is the *PodTemplateSpecDie at
 // .spec.template. Reads have no side effects, so this is free.
 type Located interface {
 	DiePath() Path

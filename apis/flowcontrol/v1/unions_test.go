@@ -28,7 +28,7 @@ import (
 // Writing into a member of a discriminated union sets the discriminator,
 // and clears the other members.
 func TestDiscriminatedUnionWrites(t *testing.T) {
-	s := flowcontrolv1.SubjectBlank.DieStamp(func(d *flowcontrolv1.SubjectDieMut) {
+	s := flowcontrolv1.SubjectDieBlank.DieStamp(func(d *flowcontrolv1.SubjectDieMut) {
 		d.User().Name().Set("alice")
 	})
 	if got := die.Release(s); got.Kind != flowcontrolv1.SubjectKindUser || got.User == nil {
@@ -45,7 +45,7 @@ func TestDiscriminatedUnionWrites(t *testing.T) {
 	}
 
 	// the discriminator's value for a member needn't be its name
-	l := flowcontrolv1.LimitResponseBlank.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) {
+	l := flowcontrolv1.LimitResponseDieBlank.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) {
 		d.Queuing().Queues().Set(64)
 	})
 	if got := die.Release(l); got.Type != flowcontrolv1.LimitResponseTypeQueue {
@@ -73,7 +73,7 @@ func TestDiscriminatedUnionValidation(t *testing.T) {
 		{"queue without queuing", flowcontrolv1.LimitResponse{Type: flowcontrolv1.LimitResponseTypeQueue}, 1},
 		{"reject with queuing", flowcontrolv1.LimitResponse{Type: flowcontrolv1.LimitResponseTypeReject, Queuing: &flowcontrolv1.QueuingConfiguration{}}, 1},
 	} {
-		d := flowcontrolv1.LimitResponseBlank.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) {
+		d := flowcontrolv1.LimitResponseDieBlank.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) {
 			die.Feed(d, &c.v)
 		})
 		errs, err := die.ValidateCreate(ctx, d)

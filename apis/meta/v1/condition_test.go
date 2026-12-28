@@ -52,7 +52,7 @@ func TestConditionStatus(t *testing.T) {
 		{name: "another value", status: "Maybe", set: true, isUnk: true},
 	}
 	for _, tt := range tests {
-		c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+		c := diemetav1.ConditionDieBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
 			d.Type().Set("Ready")
 			if tt.set {
 				d.Status().Set(tt.status)
@@ -89,7 +89,7 @@ func TestConditionIsStale(t *testing.T) {
 		{name: "a newer generation", observed: 3, set: true, stale: true},
 	}
 	for _, tt := range tests {
-		policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) {
+		policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyDieBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) {
 			d.Metadata().Generation().Set(2)
 			c := d.Status().Conditions().At("Ready")
 			c.Status().Set(diemetav1.ConditionTrue)
@@ -114,7 +114,7 @@ func TestConditionIsStale(t *testing.T) {
 // An object the API server hasn't seen has no generation, so nothing its
 // conditions observe is stale.
 func TestConditionOfAnUnseenObjectIsFresh(t *testing.T) {
-	policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) {
+	policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyDieBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) {
 		d.Status().Conditions().At("Ready").ObservedGeneration().Set(3)
 	})
 	dies := map[string]conditionHelpers{
@@ -130,7 +130,7 @@ func TestConditionOfAnUnseenObjectIsFresh(t *testing.T) {
 
 // A condition not within an object has no generation to compare with.
 func TestConditionNotOfAnObjectIsFresh(t *testing.T) {
-	c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+	c := diemetav1.ConditionDieBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
 		d.ObservedGeneration().Set(3)
 	})
 	for kind, d := range both(c) {
@@ -143,7 +143,7 @@ func TestConditionNotOfAnObjectIsFresh(t *testing.T) {
 // The helpers of a mutable die read its current state, including writes made
 // after it was obtained, and, within an object, the object's generation.
 func TestConditionHelpersOfAMutableDieReadItsWrites(t *testing.T) {
-	policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieMutable()
+	policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyDieBlank.DieMutable()
 	policy.Metadata().Generation().Set(1)
 	c := policy.Status().Conditions().At("Ready")
 
@@ -167,7 +167,7 @@ func TestConditionHelpersOfAMutableDieReadItsWrites(t *testing.T) {
 // mutable die marks it.
 func TestConditionMarkOfAnImmutableDieMarksACopy(t *testing.T) {
 	type marked interface {
-		Status() *diemetav1.ConditionStatusValue
+		Status() *diemetav1.ConditionStatusDieValue
 		Reason() *die.StringValue
 		Message() *die.StringValue
 	}
@@ -213,7 +213,7 @@ func TestConditionMarkOfAnImmutableDieMarksACopy(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+			c := diemetav1.ConditionDieBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
 				d.Type().Set("Ready")
 			})
 			out := tt.mark(c)

@@ -159,27 +159,27 @@ func (d *WorkloadDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmar
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WorkloadDieMut) DieValue(*Workload) {}
 
-var WorkloadBlank = diebase.BlankOf(new(WorkloadDie), nil)
+var WorkloadDieBlank = diebase.BlankOf(new(WorkloadDie), nil)
 
-var workloadFields = diefields.Table{Of: (*Workload)(nil), Fields: []diefields.Decl{
+var workloadDieFields = diefields.Table{Of: (*Workload)(nil), Fields: []diefields.Decl{
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
 	{Wire: "template", Kind: diefields.Struct, Die: (*diecorev1.PodTemplateSpecDie)(nil), DieMut: (*diecorev1.PodTemplateSpecDieMut)(nil)},
 }}
 
 func (d *WorkloadDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &workloadFields, 0).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &workloadDieFields, 0).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *WorkloadDie) Template() *diecorev1.PodTemplateSpecDie {
-	return diefields.Child(d, &workloadFields, 1).(*diecorev1.PodTemplateSpecDie)
+	return diefields.Child(d, &workloadDieFields, 1).(*diecorev1.PodTemplateSpecDie)
 }
 
 func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &workloadFields, 0).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &workloadDieFields, 0).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *WorkloadDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
-	return diefields.ChildMut(d, &workloadFields, 1).(*diecorev1.PodTemplateSpecDieMut)
+	return diefields.ChildMut(d, &workloadDieFields, 1).(*diecorev1.PodTemplateSpecDieMut)
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -195,6 +195,6 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/course/workload",
 	},
 	Tables: func() {
-		workloadFields.Build()
+		workloadDieFields.Build()
 	},
 })

@@ -158,18 +158,18 @@ func (d *VersionSelectionDieMut) UnmarshalJSON(data []byte) error { return dieba
 // DieValue marks the die as a location of its value. It does nothing.
 func (*VersionSelectionDieMut) DieValue(*VersionSelection) {}
 
-var VersionSelectionBlank = diebase.BlankOf(new(VersionSelectionDie), nil)
+var VersionSelectionDieBlank = diebase.BlankOf(new(VersionSelectionDie), nil)
 
-var versionSelectionFields = diefields.Table{Of: (*VersionSelection)(nil), Fields: []diefields.Decl{
+var versionSelectionDieFields = diefields.Table{Of: (*VersionSelection)(nil), Fields: []diefields.Decl{
 	{Wire: "semver", Kind: diefields.Struct, Die: (*VersionSelectionSemverDie)(nil), DieMut: (*VersionSelectionSemverDieMut)(nil)},
 }}
 
 func (d *VersionSelectionDie) Semver() *VersionSelectionSemverDie {
-	return diefields.Child(d, &versionSelectionFields, 0).(*VersionSelectionSemverDie)
+	return diefields.Child(d, &versionSelectionDieFields, 0).(*VersionSelectionSemverDie)
 }
 
 func (d *VersionSelectionDieMut) Semver() *VersionSelectionSemverDieMut {
-	return diefields.ChildMut(d, &versionSelectionFields, 0).(*VersionSelectionSemverDieMut)
+	return diefields.ChildMut(d, &versionSelectionDieFields, 0).(*VersionSelectionSemverDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -310,31 +310,31 @@ func (d *VersionSelectionSemverDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*VersionSelectionSemverDieMut) DieValue(*VersionSelectionSemver) {}
 
-var VersionSelectionSemverBlank = diebase.BlankOf(new(VersionSelectionSemverDie), nil)
+var VersionSelectionSemverDieBlank = diebase.BlankOf(new(VersionSelectionSemverDie), nil)
 
-var versionSelectionSemverFields = diefields.Table{Of: (*VersionSelectionSemver)(nil), Fields: []diefields.Decl{
+var versionSelectionSemverDieFields = diefields.Table{Of: (*VersionSelectionSemver)(nil), Fields: []diefields.Decl{
 	{Wire: "constraints", Type: (*string)(nil)},
 	{Wire: "prereleases", Kind: diefields.Struct, Die: (*VersionSelectionSemverPrereleasesDie)(nil), DieMut: (*VersionSelectionSemverPrereleasesDieMut)(nil)},
 }}
 
 func (d *VersionSelectionSemverDie) Constraints() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &versionSelectionSemverFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &versionSelectionSemverDieFields, 0)
 	return v
 }
 
 func (d *VersionSelectionSemverDie) Prereleases() *VersionSelectionSemverPrereleasesDie {
-	return diefields.Child(d, &versionSelectionSemverFields, 1).(*VersionSelectionSemverPrereleasesDie)
+	return diefields.Child(d, &versionSelectionSemverDieFields, 1).(*VersionSelectionSemverPrereleasesDie)
 }
 
 func (d *VersionSelectionSemverDieMut) Constraints() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &versionSelectionSemverFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &versionSelectionSemverDieFields, 0)
 	return v
 }
 
 func (d *VersionSelectionSemverDieMut) Prereleases() *VersionSelectionSemverPrereleasesDieMut {
-	return diefields.ChildMut(d, &versionSelectionSemverFields, 1).(*VersionSelectionSemverPrereleasesDieMut)
+	return diefields.ChildMut(d, &versionSelectionSemverDieFields, 1).(*VersionSelectionSemverPrereleasesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -479,21 +479,21 @@ func (d *VersionSelectionSemverPrereleasesDieMut) UnmarshalJSON(data []byte) err
 // DieValue marks the die as a location of its value. It does nothing.
 func (*VersionSelectionSemverPrereleasesDieMut) DieValue(*VersionSelectionSemverPrereleases) {}
 
-var VersionSelectionSemverPrereleasesBlank = diebase.BlankOf(new(VersionSelectionSemverPrereleasesDie), nil)
+var VersionSelectionSemverPrereleasesDieBlank = diebase.BlankOf(new(VersionSelectionSemverPrereleasesDie), nil)
 
-var versionSelectionSemverPrereleasesFields = diefields.Table{Of: (*VersionSelectionSemverPrereleases)(nil), Fields: []diefields.Decl{
+var versionSelectionSemverPrereleasesDieFields = diefields.Table{Of: (*VersionSelectionSemverPrereleases)(nil), Fields: []diefields.Decl{
 	{Wire: "identifiers", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 func (d *VersionSelectionSemverPrereleasesDie) Identifiers() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &versionSelectionSemverPrereleasesFields, 0)
+	diefields.LocateList((*diefields.ListBase)(l), d, &versionSelectionSemverPrereleasesDieFields, 0)
 	return l
 }
 
 func (d *VersionSelectionSemverPrereleasesDieMut) Identifiers() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &versionSelectionSemverPrereleasesFields, 0)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &versionSelectionSemverPrereleasesDieFields, 0)
 	return l
 }
 
@@ -510,8 +510,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/kapp/vendir/v1alpha1",
 	},
 	Tables: func() {
-		versionSelectionFields.Build()
-		versionSelectionSemverFields.Build()
-		versionSelectionSemverPrereleasesFields.Build()
+		versionSelectionDieFields.Build()
+		versionSelectionSemverDieFields.Build()
+		versionSelectionSemverPrereleasesDieFields.Build()
 	},
 })

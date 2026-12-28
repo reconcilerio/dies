@@ -318,9 +318,9 @@ func (d *TemplatedDieMut) DieRelease() *Templated {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*TemplatedDieMut) DieValue(*Templated) {}
 
-var TemplatedBlank = diebase.BlankOf(new(TemplatedDie), Templated{TypeMeta: metav1.TypeMeta{APIVersion: "", Kind: ""}})
+var TemplatedDieBlank = diebase.BlankOf(new(TemplatedDie), Templated{TypeMeta: metav1.TypeMeta{APIVersion: "", Kind: ""}})
 
-var templatedFields = diefields.Table{Of: (*Templated)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var templatedDieFields = diefields.Table{Of: (*Templated)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -334,7 +334,7 @@ var templatedFields = diefields.Table{Of: (*Templated)(nil), Annotated: &annotat
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TemplatedDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &templatedFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &templatedDieFields, 0)
 	return v
 }
 
@@ -344,16 +344,16 @@ func (d *TemplatedDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TemplatedDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &templatedFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &templatedDieFields, 1)
 	return v
 }
 
 func (d *TemplatedDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &templatedFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &templatedDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *TemplatedDie) Spec() *TemplatedSpecDie {
-	return diefields.Child(d, &templatedFields, 3).(*TemplatedSpecDie)
+	return diefields.Child(d, &templatedDieFields, 3).(*TemplatedSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -363,7 +363,7 @@ func (d *TemplatedDie) Spec() *TemplatedSpecDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TemplatedDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &templatedFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &templatedDieFields, 0)
 	return v
 }
 
@@ -373,16 +373,16 @@ func (d *TemplatedDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TemplatedDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &templatedFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &templatedDieFields, 1)
 	return v
 }
 
 func (d *TemplatedDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &templatedFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &templatedDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *TemplatedDieMut) Spec() *TemplatedSpecDieMut {
-	return diefields.ChildMut(d, &templatedFields, 3).(*TemplatedSpecDieMut)
+	return diefields.ChildMut(d, &templatedDieFields, 3).(*TemplatedSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -515,20 +515,20 @@ func (d *TemplatedSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.
 // DieValue marks the die as a location of its value. It does nothing.
 func (*TemplatedSpecDieMut) DieValue(*TemplatedSpec) {}
 
-var TemplatedSpecBlank = diebase.BlankOf(new(TemplatedSpecDie), nil)
+var TemplatedSpecDieBlank = diebase.BlankOf(new(TemplatedSpecDie), nil)
 
-var templatedSpecFields = diefields.Table{Of: (*TemplatedSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var templatedSpecDieFields = diefields.Table{Of: (*TemplatedSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "template", Kind: diefields.Struct, Die: (*diecorev1.PodTemplateSpecDie)(nil), DieMut: (*diecorev1.PodTemplateSpecDieMut)(nil)},
 }}
 
 // Template for the resource's pods.
 func (d *TemplatedSpecDie) Template() *diecorev1.PodTemplateSpecDie {
-	return diefields.Child(d, &templatedSpecFields, 0).(*diecorev1.PodTemplateSpecDie)
+	return diefields.Child(d, &templatedSpecDieFields, 0).(*diecorev1.PodTemplateSpecDie)
 }
 
 // Template for the resource's pods.
 func (d *TemplatedSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
-	return diefields.ChildMut(d, &templatedSpecFields, 0).(*diecorev1.PodTemplateSpecDieMut)
+	return diefields.ChildMut(d, &templatedSpecDieFields, 0).(*diecorev1.PodTemplateSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -800,9 +800,9 @@ func (d *WidgetDieMut) DieRelease() *Widget {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WidgetDieMut) DieValue(*Widget) {}
 
-var WidgetBlank = diebase.BlankOf(new(WidgetDie), Widget{TypeMeta: metav1.TypeMeta{APIVersion: "example.dev/v1", Kind: "Widget"}})
+var WidgetDieBlank = diebase.BlankOf(new(WidgetDie), Widget{TypeMeta: metav1.TypeMeta{APIVersion: "example.dev/v1", Kind: "Widget"}})
 
-var widgetFields = diefields.Table{Of: (*Widget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var widgetDieFields = diefields.Table{Of: (*Widget)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -817,7 +817,7 @@ var widgetFields = diefields.Table{Of: (*Widget)(nil), Annotated: &annotated, Fi
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *WidgetDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetDieFields, 0)
 	return v
 }
 
@@ -827,20 +827,20 @@ func (d *WidgetDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *WidgetDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetDieFields, 1)
 	return v
 }
 
 func (d *WidgetDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &widgetFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &widgetDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *WidgetDie) Spec() *WidgetSpecDie {
-	return diefields.Child(d, &widgetFields, 3).(*WidgetSpecDie)
+	return diefields.Child(d, &widgetDieFields, 3).(*WidgetSpecDie)
 }
 
 func (d *WidgetDie) Status() *WidgetStatusDie {
-	return diefields.Child(d, &widgetFields, 4).(*WidgetStatusDie)
+	return diefields.Child(d, &widgetDieFields, 4).(*WidgetStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -850,7 +850,7 @@ func (d *WidgetDie) Status() *WidgetStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *WidgetDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetDieFields, 0)
 	return v
 }
 
@@ -860,20 +860,20 @@ func (d *WidgetDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *WidgetDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetDieFields, 1)
 	return v
 }
 
 func (d *WidgetDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &widgetFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &widgetDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *WidgetDieMut) Spec() *WidgetSpecDieMut {
-	return diefields.ChildMut(d, &widgetFields, 3).(*WidgetSpecDieMut)
+	return diefields.ChildMut(d, &widgetDieFields, 3).(*WidgetSpecDieMut)
 }
 
 func (d *WidgetDieMut) Status() *WidgetStatusDieMut {
-	return diefields.ChildMut(d, &widgetFields, 4).(*WidgetStatusDieMut)
+	return diefields.ChildMut(d, &widgetDieFields, 4).(*WidgetStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1006,9 +1006,9 @@ func (d *WidgetGadgetDieMut) UnmarshalJSON(data []byte) error { return diebase.U
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WidgetGadgetDieMut) DieValue(*WidgetGadget) {}
 
-var WidgetGadgetBlank = diebase.BlankOf(new(WidgetGadgetDie), nil)
+var WidgetGadgetDieBlank = diebase.BlankOf(new(WidgetGadgetDie), nil)
 
-var widgetGadgetFields = diefields.Table{Of: (*WidgetGadget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var widgetGadgetDieFields = diefields.Table{Of: (*WidgetGadget)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "label", Type: (*string)(nil)},
 	{Wire: "parts", Kind: diefields.Items, Type: (*gadgetv1.GadgetPart)(nil), Die: (*gadgetv1.GadgetPartDie)(nil), DieMut: (*gadgetv1.GadgetPartDieMut)(nil)},
 	{Kind: diefields.Inline, Die: (*gadgetv1.GadgetSpecDie)(nil), DieMut: (*gadgetv1.GadgetSpecDieMut)(nil)},
@@ -1016,36 +1016,36 @@ var widgetGadgetFields = diefields.Table{Of: (*WidgetGadget)(nil), Annotated: &a
 
 func (d *WidgetGadgetDie) Label() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetGadgetFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetGadgetDieFields, 0)
 	return v
 }
 
-func (d *WidgetGadgetDie) Parts() *GadgetPartItems {
-	l := new(GadgetPartItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &widgetGadgetFields, 1)
+func (d *WidgetGadgetDie) Parts() *GadgetPartDieItems {
+	l := new(GadgetPartDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &widgetGadgetDieFields, 1)
 	return l
 }
 
 // GadgetSpec is the GadgetSpec this inlines, whose fields are this one's, on the wire.
 func (d *WidgetGadgetDie) GadgetSpec() *gadgetv1.GadgetSpecDie {
-	return diefields.Child(d, &widgetGadgetFields, 2).(*gadgetv1.GadgetSpecDie)
+	return diefields.Child(d, &widgetGadgetDieFields, 2).(*gadgetv1.GadgetSpecDie)
 }
 
 func (d *WidgetGadgetDieMut) Label() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetGadgetFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetGadgetDieFields, 0)
 	return v
 }
 
-func (d *WidgetGadgetDieMut) Parts() *GadgetPartItemsMut {
-	l := new(GadgetPartItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &widgetGadgetFields, 1)
+func (d *WidgetGadgetDieMut) Parts() *GadgetPartDieItemsMut {
+	l := new(GadgetPartDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &widgetGadgetDieFields, 1)
 	return l
 }
 
 // GadgetSpec is the GadgetSpec this inlines, whose fields are this one's, on the wire.
 func (d *WidgetGadgetDieMut) GadgetSpec() *gadgetv1.GadgetSpecDieMut {
-	return diefields.ChildMut(d, &widgetGadgetFields, 2).(*gadgetv1.GadgetSpecDieMut)
+	return diefields.ChildMut(d, &widgetGadgetDieFields, 2).(*gadgetv1.GadgetSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1181,16 +1181,16 @@ func (d *WidgetMatchDieMut) UnmarshalJSON(data []byte) error { return diebase.Un
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WidgetMatchDieMut) DieValue(*WidgetMatch) {}
 
-var WidgetMatchBlank = diebase.BlankOf(new(WidgetMatchDie), nil)
+var WidgetMatchDieBlank = diebase.BlankOf(new(WidgetMatchDie), nil)
 
-var widgetMatchFields = diefields.Table{Of: (*WidgetMatch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var widgetMatchDieFields = diefields.Table{Of: (*WidgetMatch)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "equal", Type: (*bool)(nil)},
 	{Wire: "note", Type: (**string)(nil)},
 }}
 
 func (d *WidgetMatchDie) Exact() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetMatchFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetMatchDieFields, 0)
 	return v
 }
 
@@ -1199,13 +1199,13 @@ func (d *WidgetMatchDie) Exact() *die.BoolValue {
 // may not change, as a transition rule says.
 func (d *WidgetMatchDie) Note() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetMatchFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetMatchDieFields, 1)
 	return v
 }
 
 func (d *WidgetMatchDieMut) Exact() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetMatchFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetMatchDieFields, 0)
 	return v
 }
 
@@ -1214,7 +1214,7 @@ func (d *WidgetMatchDieMut) Exact() *die.BoolValueMut {
 // may not change, as a transition rule says.
 func (d *WidgetMatchDieMut) Note() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &widgetMatchFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &widgetMatchDieFields, 1)
 	return v
 }
 
@@ -1348,36 +1348,36 @@ func (d *WidgetPortDieMut) UnmarshalJSON(data []byte) error { return diebase.Unm
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WidgetPortDieMut) DieValue(*WidgetPort) {}
 
-var WidgetPortBlank = diebase.BlankOf(new(WidgetPortDie), nil)
+var WidgetPortDieBlank = diebase.BlankOf(new(WidgetPortDie), nil)
 
-var widgetPortFields = diefields.Table{Of: (*WidgetPort)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var widgetPortDieFields = diefields.Table{Of: (*WidgetPort)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "port", Type: (*int32)(nil)},
 }}
 
 func (d *WidgetPortDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetPortFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetPortDieFields, 0)
 	return v
 }
 
 // Port defaults to 80.
 func (d *WidgetPortDie) Port() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetPortFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetPortDieFields, 1)
 	return v
 }
 
 func (d *WidgetPortDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetPortFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetPortDieFields, 0)
 	return v
 }
 
 // Port defaults to 80.
 func (d *WidgetPortDieMut) Port() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetPortFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetPortDieFields, 1)
 	return v
 }
 
@@ -1511,9 +1511,9 @@ func (d *WidgetSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unm
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WidgetSpecDieMut) DieValue(*WidgetSpec) {}
 
-var WidgetSpecBlank = diebase.BlankOf(new(WidgetSpecDie), nil)
+var WidgetSpecDieBlank = diebase.BlankOf(new(WidgetSpecDie), nil)
 
-var widgetSpecFields = diefields.Table{Of: (*WidgetSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var widgetSpecDieFields = diefields.Table{Of: (*WidgetSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "ports", Kind: diefields.KeyedBy, Type: (*WidgetPort)(nil), Die: (*WidgetPortDie)(nil), DieMut: (*WidgetPortDieMut)(nil)},
 	{Wire: "template", Kind: diefields.Struct, Die: (*diecorev1.PodTemplateSpecDie)(nil), DieMut: (*diecorev1.PodTemplateSpecDieMut)(nil)},
 	{Wire: "gadget", Kind: diefields.Struct, Die: (*WidgetGadgetDie)(nil), DieMut: (*WidgetGadgetDieMut)(nil)},
@@ -1522,48 +1522,48 @@ var widgetSpecFields = diefields.Table{Of: (*WidgetSpec)(nil), Annotated: &annot
 
 // Ports exposed by the widget, which may be added but not removed, and
 // not telnet's.
-func (d *WidgetSpecDie) Ports() *WidgetPortListMap {
-	l := new(WidgetPortListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &widgetSpecFields, 0)
+func (d *WidgetSpecDie) Ports() *WidgetPortDieListMap {
+	l := new(WidgetPortDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &widgetSpecDieFields, 0)
 	return l
 }
 
 // Template for the widget's pods.
 func (d *WidgetSpecDie) Template() *diecorev1.PodTemplateSpecDie {
-	return diefields.Child(d, &widgetSpecFields, 1).(*diecorev1.PodTemplateSpecDie)
+	return diefields.Child(d, &widgetSpecDieFields, 1).(*diecorev1.PodTemplateSpecDie)
 }
 
 // Gadget embeds a type from another die package.
 func (d *WidgetSpecDie) Gadget() *WidgetGadgetDie {
-	return diefields.Child(d, &widgetSpecFields, 2).(*WidgetGadgetDie)
+	return diefields.Child(d, &widgetSpecDieFields, 2).(*WidgetGadgetDie)
 }
 
 // Match has a field whose accessor is renamed.
 func (d *WidgetSpecDie) Match() *WidgetMatchDie {
-	return diefields.Child(d, &widgetSpecFields, 3).(*WidgetMatchDie)
+	return diefields.Child(d, &widgetSpecDieFields, 3).(*WidgetMatchDie)
 }
 
 // Ports exposed by the widget, which may be added but not removed, and
 // not telnet's.
-func (d *WidgetSpecDieMut) Ports() *WidgetPortListMapMut {
-	l := new(WidgetPortListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &widgetSpecFields, 0)
+func (d *WidgetSpecDieMut) Ports() *WidgetPortDieListMapMut {
+	l := new(WidgetPortDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &widgetSpecDieFields, 0)
 	return l
 }
 
 // Template for the widget's pods.
 func (d *WidgetSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
-	return diefields.ChildMut(d, &widgetSpecFields, 1).(*diecorev1.PodTemplateSpecDieMut)
+	return diefields.ChildMut(d, &widgetSpecDieFields, 1).(*diecorev1.PodTemplateSpecDieMut)
 }
 
 // Gadget embeds a type from another die package.
 func (d *WidgetSpecDieMut) Gadget() *WidgetGadgetDieMut {
-	return diefields.ChildMut(d, &widgetSpecFields, 2).(*WidgetGadgetDieMut)
+	return diefields.ChildMut(d, &widgetSpecDieFields, 2).(*WidgetGadgetDieMut)
 }
 
 // Match has a field whose accessor is renamed.
 func (d *WidgetSpecDieMut) Match() *WidgetMatchDieMut {
-	return diefields.ChildMut(d, &widgetSpecFields, 3).(*WidgetMatchDieMut)
+	return diefields.ChildMut(d, &widgetSpecDieFields, 3).(*WidgetMatchDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1696,34 +1696,34 @@ func (d *WidgetStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.U
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WidgetStatusDieMut) DieValue(*WidgetStatus) {}
 
-var WidgetStatusBlank = diebase.BlankOf(new(WidgetStatusDie), nil)
+var WidgetStatusDieBlank = diebase.BlankOf(new(WidgetStatusDie), nil)
 
-var widgetStatusFields = diefields.Table{Of: (*WidgetStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var widgetStatusDieFields = diefields.Table{Of: (*WidgetStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 func (d *WidgetStatusDie) ObservedGeneration() *die.Int64Value {
 	v := new(die.Int64Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &widgetStatusDieFields, 0)
 	return v
 }
 
-func (d *WidgetStatusDie) Conditions() *diemetav1.ConditionListMap {
-	l := new(diemetav1.ConditionListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &widgetStatusFields, 1)
+func (d *WidgetStatusDie) Conditions() *diemetav1.ConditionDieListMap {
+	l := new(diemetav1.ConditionDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &widgetStatusDieFields, 1)
 	return l
 }
 
 func (d *WidgetStatusDieMut) ObservedGeneration() *die.Int64ValueMut {
 	v := new(die.Int64ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &widgetStatusDieFields, 0)
 	return v
 }
 
-func (d *WidgetStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	l := new(diemetav1.ConditionListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &widgetStatusFields, 1)
+func (d *WidgetStatusDieMut) Conditions() *diemetav1.ConditionDieListMapMut {
+	l := new(diemetav1.ConditionDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &widgetStatusDieFields, 1)
 	return l
 }
 
@@ -1769,30 +1769,30 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// GadgetPartItems is the handle of a list of gadgetv1.GadgetPart elements of an immutable die: see
+// GadgetPartDieItems is the handle of a list of gadgetv1.GadgetPart elements of an immutable die: see
 // [die.List].
-type GadgetPartItems diefields.ListBase
+type GadgetPartDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*GadgetPartItems) DieValue(*[]gadgetv1.GadgetPart) {}
+func (*GadgetPartDieItems) DieValue(*[]gadgetv1.GadgetPart) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *GadgetPartItems) Get() []gadgetv1.GadgetPart {
+func (l *GadgetPartDieItems) Get() []gadgetv1.GadgetPart {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]gadgetv1.GadgetPart)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *GadgetPartItems) Lookup() ([]gadgetv1.GadgetPart, bool) { return l.Get(), l.Has() }
+func (l *GadgetPartDieItems) Lookup() ([]gadgetv1.GadgetPart, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *GadgetPartItems) At(i int) *gadgetv1.GadgetPartDie {
+func (l *GadgetPartDieItems) At(i int) *gadgetv1.GadgetPartDie {
 	d := new(gadgetv1.GadgetPartDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *GadgetPartItems) All() iter.Seq2[int, *gadgetv1.GadgetPartDie] {
+func (l *GadgetPartDieItems) All() iter.Seq2[int, *gadgetv1.GadgetPartDie] {
 	return func(yield func(int, *gadgetv1.GadgetPartDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1803,63 +1803,63 @@ func (l *GadgetPartItems) All() iter.Seq2[int, *gadgetv1.GadgetPartDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *GadgetPartItems) Map[R any](fn func(i int, g *gadgetv1.GadgetPartDie) R) []R {
+func (l *GadgetPartDieItems) Map[R any](fn func(i int, g *gadgetv1.GadgetPartDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *GadgetPartItems) Reduce[A any](initial A, fn func(acc A, i int, g *gadgetv1.GadgetPartDie) A) A {
+func (l *GadgetPartDieItems) Reduce[A any](initial A, fn func(acc A, i int, g *gadgetv1.GadgetPartDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *GadgetPartItems) Filter[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDie, T]) iter.Seq2[int, *gadgetv1.GadgetPartDie] {
+func (l *GadgetPartDieItems) Filter[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDie, T]) iter.Seq2[int, *gadgetv1.GadgetPartDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *GadgetPartItems) Find[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDie, T]) (int, *gadgetv1.GadgetPartDie, bool) {
+func (l *GadgetPartDieItems) Find[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDie, T]) (int, *gadgetv1.GadgetPartDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *GadgetPartItems) Any[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDie, T]) bool {
+func (l *GadgetPartDieItems) Any[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *GadgetPartItems) Every[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDie, T]) bool {
+func (l *GadgetPartDieItems) Every[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// GadgetPartItemsMut is the handle of a list of gadgetv1.GadgetPart elements of a mutable die: see
+// GadgetPartDieItemsMut is the handle of a list of gadgetv1.GadgetPart elements of a mutable die: see
 // [die.ListMut].
-type GadgetPartItemsMut diefields.ListMutBase
+type GadgetPartDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*GadgetPartItemsMut) DieValue(*[]gadgetv1.GadgetPart) {}
+func (*GadgetPartDieItemsMut) DieValue(*[]gadgetv1.GadgetPart) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *GadgetPartItemsMut) Get() []gadgetv1.GadgetPart {
+func (l *GadgetPartDieItemsMut) Get() []gadgetv1.GadgetPart {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]gadgetv1.GadgetPart)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *GadgetPartItemsMut) Lookup() ([]gadgetv1.GadgetPart, bool) { return l.Get(), l.Has() }
+func (l *GadgetPartDieItemsMut) Lookup() ([]gadgetv1.GadgetPart, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *GadgetPartItemsMut) At(i int) *gadgetv1.GadgetPartDieMut {
+func (l *GadgetPartDieItemsMut) At(i int) *gadgetv1.GadgetPartDieMut {
 	d := new(gadgetv1.GadgetPartDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *GadgetPartItemsMut) All() iter.Seq2[int, *gadgetv1.GadgetPartDieMut] {
+func (l *GadgetPartDieItemsMut) All() iter.Seq2[int, *gadgetv1.GadgetPartDieMut] {
 	return func(yield func(int, *gadgetv1.GadgetPartDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1870,105 +1870,105 @@ func (l *GadgetPartItemsMut) All() iter.Seq2[int, *gadgetv1.GadgetPartDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *GadgetPartItemsMut) Map[R any](fn func(i int, g *gadgetv1.GadgetPartDieMut) R) []R {
+func (l *GadgetPartDieItemsMut) Map[R any](fn func(i int, g *gadgetv1.GadgetPartDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *GadgetPartItemsMut) Reduce[A any](initial A, fn func(acc A, i int, g *gadgetv1.GadgetPartDieMut) A) A {
+func (l *GadgetPartDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, g *gadgetv1.GadgetPartDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *GadgetPartItemsMut) Filter[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDieMut, T]) iter.Seq2[int, *gadgetv1.GadgetPartDieMut] {
+func (l *GadgetPartDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDieMut, T]) iter.Seq2[int, *gadgetv1.GadgetPartDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *GadgetPartItemsMut) Find[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDieMut, T]) (int, *gadgetv1.GadgetPartDieMut, bool) {
+func (l *GadgetPartDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDieMut, T]) (int, *gadgetv1.GadgetPartDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *GadgetPartItemsMut) Any[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDieMut, T]) bool {
+func (l *GadgetPartDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *GadgetPartItemsMut) Every[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDieMut, T]) bool {
+func (l *GadgetPartDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*gadgetv1.GadgetPartDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *GadgetPartItemsMut) DieReadOnly() *GadgetPartItems {
-	return (*GadgetPartItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *GadgetPartDieItemsMut) DieReadOnly() *GadgetPartDieItems {
+	return (*GadgetPartDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *GadgetPartItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*GadgetPartItemsMut, *GadgetPartItems, T]) {
+func (l *GadgetPartDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*GadgetPartDieItemsMut, *GadgetPartDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *GadgetPartItemsMut) Set(items ...die.LocatedAs[gadgetv1.GadgetPart]) {
+func (l *GadgetPartDieItemsMut) Set(items ...die.LocatedAs[gadgetv1.GadgetPart]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *GadgetPartItemsMut) SetValue(items ...gadgetv1.GadgetPart) {
+func (l *GadgetPartDieItemsMut) SetValue(items ...gadgetv1.GadgetPart) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *GadgetPartItemsMut) Append(items ...die.LocatedAs[gadgetv1.GadgetPart]) {
+func (l *GadgetPartDieItemsMut) Append(items ...die.LocatedAs[gadgetv1.GadgetPart]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *GadgetPartItemsMut) AppendValue(items ...gadgetv1.GadgetPart) {
+func (l *GadgetPartDieItemsMut) AppendValue(items ...gadgetv1.GadgetPart) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *GadgetPartItemsMut) Replace(src die.LocatedAs[[]gadgetv1.GadgetPart]) {
+func (l *GadgetPartDieItemsMut) Replace(src die.LocatedAs[[]gadgetv1.GadgetPart]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// WidgetPortListMap is the list map of an immutable die's WidgetPort elements, keyed
+// WidgetPortDieListMap is the list map of an immutable die's WidgetPort elements, keyed
 // by name: see [die.ListMap].
-type WidgetPortListMap diefields.ListMapBase
+type WidgetPortDieListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*WidgetPortListMap) DieValue(*[]WidgetPort) {}
+func (*WidgetPortDieListMap) DieValue(*[]WidgetPort) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *WidgetPortListMap) Get() []WidgetPort {
+func (l *WidgetPortDieListMap) Get() []WidgetPort {
 	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]WidgetPort)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *WidgetPortListMap) At(k string) *WidgetPortDie {
+func (l *WidgetPortDieListMap) At(k string) *WidgetPortDie {
 	d := new(WidgetPortDie)
 	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *WidgetPortListMap) Has(k string) bool {
+func (l *WidgetPortDieListMap) Has(k string) bool {
 	return diefields.HasKey((*diefields.ListMapBase)(l), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *WidgetPortListMap) Lookup(k string) (*WidgetPortDie, bool) { return l.At(k), l.Has(k) }
+func (l *WidgetPortDieListMap) Lookup(k string) (*WidgetPortDie, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
-func (l *WidgetPortListMap) Keys() []string {
+func (l *WidgetPortDieListMap) Keys() []string {
 	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]WidgetPort)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -1978,7 +1978,7 @@ func (l *WidgetPortListMap) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *WidgetPortListMap) All() iter.Seq2[string, *WidgetPortDie] {
+func (l *WidgetPortDieListMap) All() iter.Seq2[string, *WidgetPortDie] {
 	return func(yield func(string, *WidgetPortDie) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
@@ -1990,77 +1990,79 @@ func (l *WidgetPortListMap) All() iter.Seq2[string, *WidgetPortDie] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *WidgetPortListMap) AtEach() *WidgetPortDie {
+func (l *WidgetPortDieListMap) AtEach() *WidgetPortDie {
 	d := new(WidgetPortDie)
 	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *WidgetPortListMap) Map[R any](fn func(w *WidgetPortDie) R) []R {
+func (l *WidgetPortDieListMap) Map[R any](fn func(w *WidgetPortDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *WidgetPortDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *WidgetPortListMap) Reduce[A any](initial A, fn func(acc A, w *WidgetPortDie) A) A {
+func (l *WidgetPortDieListMap) Reduce[A any](initial A, fn func(acc A, w *WidgetPortDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *WidgetPortDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *WidgetPortListMap) Filter[T struct{}](fn die.ElemPredicate[*WidgetPortDie, T]) iter.Seq2[string, *WidgetPortDie] {
+func (l *WidgetPortDieListMap) Filter[T struct{}](fn die.ElemPredicate[*WidgetPortDie, T]) iter.Seq2[string, *WidgetPortDie] {
 	return diefields.FilterSeq(l.All(), func(_ string, e *WidgetPortDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *WidgetPortListMap) Find[T struct{}](fn die.ElemPredicate[*WidgetPortDie, T]) (*WidgetPortDie, bool) {
+func (l *WidgetPortDieListMap) Find[T struct{}](fn die.ElemPredicate[*WidgetPortDie, T]) (*WidgetPortDie, bool) {
 	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *WidgetPortDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *WidgetPortListMap) Any[T struct{}](fn die.ElemPredicate[*WidgetPortDie, T]) bool {
+func (l *WidgetPortDieListMap) Any[T struct{}](fn die.ElemPredicate[*WidgetPortDie, T]) bool {
 	return diefields.AnySeq(l.All(), func(_ string, e *WidgetPortDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *WidgetPortListMap) Every[T struct{}](fn die.ElemPredicate[*WidgetPortDie, T]) bool {
+func (l *WidgetPortDieListMap) Every[T struct{}](fn die.ElemPredicate[*WidgetPortDie, T]) bool {
 	return diefields.EverySeq(l.All(), func(_ string, e *WidgetPortDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// WidgetPortListMapMut is the list map of a mutable die's WidgetPort elements, keyed
+// WidgetPortDieListMapMut is the list map of a mutable die's WidgetPort elements, keyed
 // by name: see [die.ListMapMut].
-type WidgetPortListMapMut diefields.ListMapMutBase
+type WidgetPortDieListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*WidgetPortListMapMut) DieValue(*[]WidgetPort) {}
+func (*WidgetPortDieListMapMut) DieValue(*[]WidgetPort) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *WidgetPortListMapMut) Get() []WidgetPort {
+func (l *WidgetPortDieListMapMut) Get() []WidgetPort {
 	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]WidgetPort)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *WidgetPortListMapMut) At(k string) *WidgetPortElemMut {
-	d := new(WidgetPortElemMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.widgetPortElemDie, k)
+func (l *WidgetPortDieListMapMut) At(k string) *WidgetPortDieElemMut {
+	d := new(WidgetPortDieElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.widgetPortDieElem, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *WidgetPortListMapMut) Has(k string) bool {
+func (l *WidgetPortDieListMapMut) Has(k string) bool {
 	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *WidgetPortListMapMut) Lookup(k string) (*WidgetPortElemMut, bool) { return l.At(k), l.Has(k) }
+func (l *WidgetPortDieListMapMut) Lookup(k string) (*WidgetPortDieElemMut, bool) {
+	return l.At(k), l.Has(k)
+}
 
 // Keys returns the element keys, in list order.
-func (l *WidgetPortListMapMut) Keys() []string {
+func (l *WidgetPortDieListMapMut) Keys() []string {
 	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]WidgetPort)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -2070,8 +2072,8 @@ func (l *WidgetPortListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *WidgetPortListMapMut) All() iter.Seq2[string, *WidgetPortElemMut] {
-	return func(yield func(string, *WidgetPortElemMut) bool) {
+func (l *WidgetPortDieListMapMut) All() iter.Seq2[string, *WidgetPortDieElemMut] {
+	return func(yield func(string, *WidgetPortDieElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -2082,59 +2084,59 @@ func (l *WidgetPortListMapMut) All() iter.Seq2[string, *WidgetPortElemMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *WidgetPortListMapMut) AtEach() *WidgetPortElemMut {
-	d := new(WidgetPortElemMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.widgetPortElemDie)
+func (l *WidgetPortDieListMapMut) AtEach() *WidgetPortDieElemMut {
+	d := new(WidgetPortDieElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.widgetPortDieElem)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *WidgetPortListMapMut) Map[R any](fn func(w *WidgetPortElemMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *WidgetPortElemMut) R { return fn(e) })
+func (l *WidgetPortDieListMapMut) Map[R any](fn func(w *WidgetPortDieElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *WidgetPortDieElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *WidgetPortListMapMut) Reduce[A any](initial A, fn func(acc A, w *WidgetPortElemMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *WidgetPortElemMut) A { return fn(a, e) })
+func (l *WidgetPortDieListMapMut) Reduce[A any](initial A, fn func(acc A, w *WidgetPortDieElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *WidgetPortDieElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *WidgetPortListMapMut) Filter[T struct{}](fn die.ElemPredicate[*WidgetPortElemMut, T]) iter.Seq2[string, *WidgetPortElemMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *WidgetPortElemMut) bool { return fn(e) })
+func (l *WidgetPortDieListMapMut) Filter[T struct{}](fn die.ElemPredicate[*WidgetPortDieElemMut, T]) iter.Seq2[string, *WidgetPortDieElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *WidgetPortDieElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *WidgetPortListMapMut) Find[T struct{}](fn die.ElemPredicate[*WidgetPortElemMut, T]) (*WidgetPortElemMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *WidgetPortElemMut) bool { return fn(e) })
+func (l *WidgetPortDieListMapMut) Find[T struct{}](fn die.ElemPredicate[*WidgetPortDieElemMut, T]) (*WidgetPortDieElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *WidgetPortDieElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *WidgetPortListMapMut) Any[T struct{}](fn die.ElemPredicate[*WidgetPortElemMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *WidgetPortElemMut) bool { return fn(e) })
+func (l *WidgetPortDieListMapMut) Any[T struct{}](fn die.ElemPredicate[*WidgetPortDieElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *WidgetPortDieElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *WidgetPortListMapMut) Every[T struct{}](fn die.ElemPredicate[*WidgetPortElemMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *WidgetPortElemMut) bool { return fn(e) })
+func (l *WidgetPortDieListMapMut) Every[T struct{}](fn die.ElemPredicate[*WidgetPortDieElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *WidgetPortDieElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
-func (l *WidgetPortListMapMut) DieReadOnly() *WidgetPortListMap {
-	return (*WidgetPortListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
+func (l *WidgetPortDieListMapMut) DieReadOnly() *WidgetPortDieListMap {
+	return (*WidgetPortDieListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *WidgetPortListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*WidgetPortListMapMut, *WidgetPortListMap, T]) {
+func (l *WidgetPortDieListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*WidgetPortDieListMapMut, *WidgetPortDieListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k, and returns it, a die of its own
 // whose key can be written, or nil if there was none.
-func (l *WidgetPortListMapMut) Remove(k string) *WidgetPortDieMut {
+func (l *WidgetPortDieListMapMut) Remove(k string) *WidgetPortDieMut {
 	d := new(WidgetPortDieMut)
 	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
 		return nil
@@ -2143,45 +2145,47 @@ func (l *WidgetPortListMapMut) Remove(k string) *WidgetPortDieMut {
 }
 
 // Set sets the element with d's key to a copy of d, of any root, as intent.
-func (l *WidgetPortListMapMut) Set(d die.LocatedAs[WidgetPort]) {
+func (l *WidgetPortDieListMapMut) Set(d die.LocatedAs[WidgetPort]) {
 	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
 }
 
 // SetValue sets the element with c's key to a copy of c, as intent.
-func (l *WidgetPortListMapMut) SetValue(c WidgetPort) {
+func (l *WidgetPortDieListMapMut) SetValue(c WidgetPort) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *WidgetPortListMapMut) Replace(src die.LocatedAs[[]WidgetPort]) {
+func (l *WidgetPortDieListMapMut) Replace(src die.LocatedAs[[]WidgetPort]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
-// widgetPortElemDie is [WidgetPortDieMut], embedded by an unexported name.
-type widgetPortElemDie = WidgetPortDieMut
+// widgetPortDieElem is [WidgetPortDieMut], embedded by an unexported name.
+type widgetPortDieElem = WidgetPortDieMut
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// WidgetPortElemMut is the die of an element of a mutable die's list map:
+// WidgetPortDieElemMut is the die of an element of a mutable die's list map:
 // a [WidgetPortDieMut] whose key, name, only reads, as the element
 // is found by it. To change a key, remove the element from the list, change it,
 // and set it.
-type WidgetPortElemMut struct{ widgetPortElemDie }
+type WidgetPortDieElemMut struct{ widgetPortDieElem }
 
 // DieMut returns the element as a [WidgetPortDieMut], such as for a
 // function that takes one. Changing its key through it panics.
-func (d *WidgetPortElemMut) DieMut() *WidgetPortDieMut { return &d.widgetPortElemDie }
+func (d *WidgetPortDieElemMut) DieMut() *WidgetPortDieMut { return &d.widgetPortDieElem }
 
 // Name is a key that the element is found by, so it only reads.
-func (d *WidgetPortElemMut) Name() *die.StringValue { return d.widgetPortElemDie.Name().DieReadOnly() }
+func (d *WidgetPortDieElemMut) Name() *die.StringValue {
+	return d.widgetPortDieElem.Name().DieReadOnly()
+}
 
 // Equal reports whether two elements have the same value and intent.
-func (d *WidgetPortElemMut) Equal(o *WidgetPortElemMut) bool { return diebase.Equal(d, o) }
+func (d *WidgetPortDieElemMut) Equal(o *WidgetPortDieElemMut) bool { return diebase.Equal(d, o) }
 
 // DieStamp passes the element itself to fn, and returns it, as fn left it.
-func (d *WidgetPortElemMut) DieStamp(fn func(m *WidgetPortElemMut)) *WidgetPortElemMut {
+func (d *WidgetPortDieElemMut) DieStamp(fn func(m *WidgetPortDieElemMut)) *WidgetPortDieElemMut {
 	s := diebase.StampMut(d)
 	fn(d)
 	s.Done()
@@ -2190,24 +2194,24 @@ func (d *WidgetPortElemMut) DieStamp(fn func(m *WidgetPortElemMut)) *WidgetPortE
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the element: it returns the element as fn left it, with fn's error.
-func (d *WidgetPortElemMut) DieStampE[T struct{}](fn die.StampFunc[*WidgetPortElemMut, T]) (*WidgetPortElemMut, error) {
+func (d *WidgetPortDieElemMut) DieStampE[T struct{}](fn die.StampFunc[*WidgetPortDieElemMut, T]) (*WidgetPortDieElemMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WidgetPortElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WidgetPortElemMut, T]) (*WidgetPortElemMut, error) {
+func (d *WidgetPortDieElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WidgetPortDieElemMut, T]) (*WidgetPortDieElemMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the element: after each mutation that changes it, fn is
 // called with it and the change.
-func (d *WidgetPortElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*WidgetPortElemMut, *WidgetPortDie, T]) {
+func (d *WidgetPortDieElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*WidgetPortDieElemMut, *WidgetPortDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"reconciler.io/dies/examples/widget/v1",
 	},
@@ -2244,13 +2248,13 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/widget/v1",
 	},
 	Tables: func() {
-		templatedFields.Build()
-		templatedSpecFields.Build()
-		widgetFields.Build()
-		widgetGadgetFields.Build()
-		widgetMatchFields.Build()
-		widgetPortFields.Build()
-		widgetSpecFields.Build()
-		widgetStatusFields.Build()
+		templatedDieFields.Build()
+		templatedSpecDieFields.Build()
+		widgetDieFields.Build()
+		widgetGadgetDieFields.Build()
+		widgetMatchDieFields.Build()
+		widgetPortDieFields.Build()
+		widgetSpecDieFields.Build()
+		widgetStatusDieFields.Build()
 	},
 })

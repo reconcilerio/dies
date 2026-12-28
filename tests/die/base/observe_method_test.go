@@ -33,7 +33,7 @@ import (
 // A mutable die's DieObserve observes the die in place, as part of its root,
 // and in the copies of its root.
 func TestDieObserveOfAMutableDie(t *testing.T) {
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	var log []string
 	count := func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		log = append(log, fmt.Sprintf("%d to %d", c.Before.MinReadySeconds().Get(), c.After.MinReadySeconds().Get()))
@@ -66,13 +66,13 @@ func TestDieObserveOfAnUnstructuredDie(t *testing.T) {
 func TestDieObserveOfHandles(t *testing.T) {
 	var log []string
 	note := func(f string, a ...any) { log = append(log, fmt.Sprintf(f, a...)) }
-	m := diecorev1.PodBlank.DieMutable()
+	m := diecorev1.PodDieBlank.DieMutable()
 	pod := m.Spec()
 	app := pod.Containers().At("app")
-	pod.Containers().DieObserve(func(l *diecorev1.ContainerListMapMut, c die.Change[*diecorev1.ContainerListMap]) {
+	pod.Containers().DieObserve(func(l *diecorev1.ContainerDieListMapMut, c die.Change[*diecorev1.ContainerDieListMap]) {
 		note("containers %q to %q", c.Before.Keys(), l.Keys())
 	})
-	pod.Tolerations().DieObserve(func(l *diecorev1.TolerationItemsMut, c die.Change[*diecorev1.TolerationItems]) {
+	pod.Tolerations().DieObserve(func(l *diecorev1.TolerationDieItemsMut, c die.Change[*diecorev1.TolerationDieItems]) {
 		note("tolerations %d to %d", c.Before.Len(), l.Len())
 	})
 	m.Metadata().Labels().DieObserve(func(l *die.StringMapMut, c die.Change[*die.StringMap]) {
@@ -116,9 +116,9 @@ func TestDieObserveOfHandles(t *testing.T) {
 // each, so a copy of any die with the list in it keeps it.
 func TestDieObserveOfEveryElement(t *testing.T) {
 	var log []string
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	pod := d.Spec().Template().Spec()
-	pod.Containers().AtEach().DieObserve(func(m *diecorev1.ContainerElemMut, c die.Change[*diecorev1.ContainerDie]) {
+	pod.Containers().AtEach().DieObserve(func(m *diecorev1.ContainerDieElemMut, c die.Change[*diecorev1.ContainerDie]) {
 		log = append(log, fmt.Sprintf("%s %t to %t", m.DiePath(), die.Has(c.Before), die.Has(c.After)))
 	})
 	pod.Containers().AtEach().Image().DieObserve(func(v *die.StringValueMut, c die.Change[*die.StringValue]) {
@@ -160,7 +160,7 @@ func TestDieObserveOfEveryElement(t *testing.T) {
 // handle is at the handle, and one of DieObserveAt at the die it's called on.
 func TestCopiesKeepHandlesObservers(t *testing.T) {
 	calls := map[string]int{}
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	image := d.Spec().Template().Spec().Containers().At("app").Image()
 	image.DieObserve(func(*die.StringValueMut, die.Change[*die.StringValue]) { calls["handle"]++ })
 	d.DieObserveAt(image, func(*die.StringValueMut, die.Change[*die.StringValue]) { calls["root"]++ })
@@ -170,7 +170,7 @@ func TestCopiesKeepHandlesObservers(t *testing.T) {
 	}
 	// the die that ObserveMut takes may be of every element too
 	each := d.Spec().Template().Spec().Containers().AtEach()
-	die.ObserveMut(each, func(*diecorev1.ContainerElemMut, die.Change[*diecorev1.ContainerDie]) { calls["each"]++ })
+	die.ObserveMut(each, func(*diecorev1.ContainerDieElemMut, die.Change[*diecorev1.ContainerDie]) { calls["each"]++ })
 	image.Set("y")
 	if calls["handle"] != 2 || calls["root"] != 1 || calls["each"] != 1 {
 		t.Errorf("the die called %v", calls)
@@ -186,15 +186,15 @@ func TestCopiesOfAnElementKeepItsObservers(t *testing.T) {
 			log = append(log, fmt.Sprintf("%s %s %q to %q", who, v.DiePath(), c.Before.Get(), c.After.Get()))
 		}
 	}
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	pod := d.Spec().Template().Spec()
 	each := pod.Containers().AtEach()
 	pod.Containers().At("app").Image().Set("app:1")
 	pod.Containers().At("app").Env().At("A").Value().Set("a")
-	pod.Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http")
+	pod.Containers().At("app").Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 80}).Name().Set("http")
 	pod.Containers().At("proxy").Image().Set("proxy:1")
 
-	each.DieObserve(func(m *diecorev1.ContainerElemMut, c die.Change[*diecorev1.ContainerDie]) {
+	each.DieObserve(func(m *diecorev1.ContainerDieElemMut, c die.Change[*diecorev1.ContainerDie]) {
 		log = append(log, fmt.Sprintf("die %s %q to %q", m.DiePath(), c.Before.Image().Get(), c.After.Image().Get()))
 	})
 	each.Image().DieObserve(note("image"))
@@ -255,7 +255,7 @@ func TestCopiesOfAnElementKeepItsObservers(t *testing.T) {
 
 // The target is within every element, as the die it is registered on is.
 func TestDieObserveAtEveryElementOfAnother(t *testing.T) {
-	m := diecorev1.PodBlank.DieMutable()
+	m := diecorev1.PodDieBlank.DieMutable()
 	containers := m.Spec().Containers()
 	fn := func(*die.StringValueMut, die.Change[*die.StringValue]) {}
 	panicsWith(t, "isn't within", func() { containers.AtEach().DieObserveAt(containers.At("app").Image(), fn) })

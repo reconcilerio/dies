@@ -27,7 +27,7 @@ import (
 // A stamp's result is made from the mutable die its fn was passed, which is
 // a copy of the die stamped.
 func TestLineageOfAStamp(t *testing.T) {
-	d := dieappsv1.DeploymentBlank
+	d := dieappsv1.DeploymentDieBlank
 	var m *dieappsv1.DeploymentDieMut
 	x := d.DieStamp(func(mut *dieappsv1.DeploymentDieMut) {
 		m = mut
@@ -51,7 +51,7 @@ func TestLineageOfAStamp(t *testing.T) {
 // The dies within a root share its identity, by where they are; a copy of
 // one is a new root, made from the root, at where it was.
 func TestLineageWithinARoot(t *testing.T) {
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	root := base.LineageOf(m)
 	spec := base.LineageOf(m.Spec())
 	if spec.ID != root.ID || spec.At.String() != ".spec" {
@@ -70,7 +70,7 @@ func TestLineageWithinARoot(t *testing.T) {
 // An immutable die written to returns a new die, made from it; a die's base
 // is made from it too.
 func TestLineageOfImmutableWrites(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Replicas().Set(3)
 	})
 	tared := die.Tare(d)

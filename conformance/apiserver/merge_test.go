@@ -33,7 +33,7 @@ import (
 
 func get(t *testing.T, ns string) *dieappsv1.DeploymentDie {
 	t.Helper()
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	if err := dies.Get(context.Background(), keyOf(ns, "web"), d); err != nil {
 		t.Fatal(err)
 	}
@@ -131,7 +131,7 @@ func TestMergePatchSteps(t *testing.T) {
 	})
 	apply(t, stamped, "app")
 
-	current := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	current := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, dies.Get(ctx, keyOf(ns, "web"), d))
 	})
 	update := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) {

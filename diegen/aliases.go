@@ -190,8 +190,12 @@ func (g *generator) emitAliases(p, up *packages.Package) error {
 			if !obj.Exported() {
 				continue
 			}
-			if scope.Lookup(name+"Die") != nil || scope.Lookup(name+"Blank") != nil {
-				return fmt.Errorf("%s: generated names for %s collide with upstream names", p.PkgPath, name)
+			// a handle takes another name than one that is declared, but a die
+			// and its blank don't
+			for _, n := range []string{dieTypeName(name), mutName(dieTypeName(name)), blankName(name)} {
+				if scope.Lookup(n) != nil {
+					return fmt.Errorf("%s: the generated name %s, for %s, collides with an upstream name", p.PkgPath, n, name)
+				}
 			}
 			if n, st, ok := structOf(obj.Type()); ok && n.Obj() == obj {
 				switch {

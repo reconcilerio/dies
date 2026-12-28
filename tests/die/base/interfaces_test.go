@@ -72,7 +72,7 @@ func stampName[T any, D diemetav1.DieObjectOf[T, D, M], M diemetav1.DieObjectMut
 // A die is an ImmutableDie or a MutableDie, never both, so the two are told
 // apart by type, and only an immutable die has DieMutable.
 func TestMutabilityIsExclusive(t *testing.T) {
-	var d, m any = dieappsv1.DeploymentBlank, dieappsv1.DeploymentBlank.DieMutable()
+	var d, m any = dieappsv1.DeploymentDieBlank, dieappsv1.DeploymentDieBlank.DieMutable()
 	if _, ok := d.(base.MutableDie); ok {
 		t.Error("an immutable die is a MutableDie")
 	}
@@ -96,7 +96,7 @@ func describe(d die.Die) string {
 }
 
 func TestDieInterfaces(t *testing.T) {
-	d := stampName(t, dieappsv1.DeploymentBlank, "web")
+	d := stampName(t, dieappsv1.DeploymentDieBlank, "web")
 	if d.GetName() != "web" {
 		t.Errorf("name %q", d.GetName())
 	}
@@ -104,12 +104,12 @@ func TestDieInterfaces(t *testing.T) {
 		t.Errorf("metadata %s", got)
 	}
 
-	var l die.DieList = dieappsv1.NewDeploymentList(d)
+	var l die.DieList = dieappsv1.NewDeploymentListDie(d)
 	items, err := meta.ExtractList(l)
 	if err != nil || len(items) != 1 {
 		t.Fatalf("items %v, %v", items, err)
 	}
-	var typed die.DieListOf[*dieappsv1.DeploymentDieMut] = dieappsv1.NewDeploymentListMut(d.DieMutable())
+	var typed die.DieListOf[*dieappsv1.DeploymentDieMut] = dieappsv1.NewDeploymentListDieMut(d.DieMutable())
 	if typed.DieItems()[0].GetName() != "web" {
 		t.Errorf("items %v", typed.DieItems())
 	}

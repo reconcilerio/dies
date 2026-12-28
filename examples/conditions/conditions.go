@@ -41,11 +41,11 @@ import (
 
 // Conditions is the handle to a die's conditions that their observers are
 // given.
-type Conditions = diemetav1.ConditionListMapMut
+type Conditions = diemetav1.ConditionDieListMapMut
 
 // ConditionsChange is a change to a die's conditions, as their immutable list
 // maps before and after.
-type ConditionsChange = die.Change[*diemetav1.ConditionListMap]
+type ConditionsChange = die.Change[*diemetav1.ConditionDieListMap]
 
 // Observer is an observer of a die's conditions, as die.ObserveAt registers
 // it.
@@ -124,14 +124,14 @@ func (s ConditionSet) Observe(conditions *Conditions, c ConditionsChange) {
 
 // ConditionObserver is an observer of each of a die's conditions, as
 // DieObserve of their AtEach registers it.
-type ConditionObserver = func(condition *diemetav1.ConditionElemMut, c die.Change[*diemetav1.ConditionDie])
+type ConditionObserver = func(condition *diemetav1.ConditionDieElemMut, c die.Change[*diemetav1.ConditionDie])
 
 // LastTransitionTime returns an observer of each of a die's conditions that
 // sets a condition's lastTransitionTime to now when it is added, or its
 // status, reason or message changes, unless the change set its
 // lastTransitionTime too.
 func LastTransitionTime(now func() metav1.Time) ConditionObserver {
-	return func(condition *diemetav1.ConditionElemMut, c die.Change[*diemetav1.ConditionDie]) {
+	return func(condition *diemetav1.ConditionDieElemMut, c die.Change[*diemetav1.ConditionDie]) {
 		before, after := c.Before, c.After
 		was, is := before.LastTransitionTime().Get(), after.LastTransitionTime().Get()
 		switch {

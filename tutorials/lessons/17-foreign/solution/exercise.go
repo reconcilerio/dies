@@ -61,7 +61,7 @@ func Dinner(oven *Oven, temperature int32, dishes map[int32]string) *Oven {
 	// your functions above, then release it.
 	return nil
 	*/
-	o := Preheat(OvenBlank.DieStamp(func(m *OvenDieMut) {
+	o := Preheat(OvenDieBlank.DieStamp(func(m *OvenDieMut) {
 		m.DieFeed(oven)
 	}), temperature)
 	for _, level := range slices.Sorted(maps.Keys(dishes)) {

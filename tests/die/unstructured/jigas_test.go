@@ -43,7 +43,7 @@ func TestJigAs(t *testing.T) {
 		containers := d.Node().Field("spec").Field("containers")
 		app := unstructured.JigAsMut[*diecorev1.ContainerDieMut](containers.Item("name", "app"))
 		app.Image().Set("app:2")
-		app.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+		app.Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 8080}).Name().Set("http")
 		app.Env().At("MODE").Value().Set("full")
 		// reads see writes to the node, through either
 		containers.Item("name", "app").Field("workingDir").Set("/srv")

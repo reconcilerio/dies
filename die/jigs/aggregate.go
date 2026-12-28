@@ -58,7 +58,7 @@ func (v *Jig[V, VD, VDM]) bindingsFor(t reflect.Type) ([]Binding, bool) {
 // An expression with wildcards, unions or filters matches several, of
 // several lists, such as a pod template's containers and init containers:
 //
-//	jigs.BindAll(WorkloadBlank.Containers(), jigs.All[corev1.Container](".spec.template.spec['containers','initContainers'][*]"))
+//	jigs.BindAll(WorkloadDieBlank.Containers(), jigs.All[corev1.Container](".spec.template.spec['containers','initContainers'][*]"))
 //
 // A list element matched by index is found by the aggregate's keys. The
 // matches are elements, not a list, so an aggregate of only them can't add
@@ -77,7 +77,7 @@ func AllVia[X any, XD base.DieOf[X, XD, XDM], XDM base.DieMutOf[X, XD, XDM]](exp
 // AllIn is [All] of a typed source: every location an expression matches,
 // relative to a location of the source's type, for a jig clamped to it:
 //
-//	jigs.AllIn[corev1.Container](dieappsv1.DeploymentBlank.Spec().Template().Spec(), "['containers','initContainers'][*]")
+//	jigs.AllIn[corev1.Container](dieappsv1.DeploymentDieBlank.Spec().Template().Spec(), "['containers','initContainers'][*]")
 func AllIn[X any](source base.Located, expr string) Member[X] {
 	root, err := core.RootOf(source)
 	return Member[X]{core.Member{Src: source.DiePath(), Root: root, Expr: expr, Err: err}}
@@ -93,7 +93,7 @@ func AllInVia[X any, XD base.DieOf[X, XD, XDM], XDM base.DieMutOf[X, XD, XDM]](s
 // Each is a source list whose elements are the aggregate's elements. A list
 // within every element of another, by its AtEach, is each of those lists:
 //
-//	jigs.Each(TeamBlank.Spec().Projects().AtEach().Members())
+//	jigs.Each(TeamDieBlank.Spec().Projects().AtEach().Members())
 //
 // An element can't be added to one, as which is unknown.
 func Each[X any](source base.LocatedAs[[]X]) Member[X] {
@@ -106,7 +106,7 @@ func Each[X any](source base.LocatedAs[[]X]) Member[X] {
 // each that has it set, as [AllIn] finds with an expression, checked by the
 // compiler:
 //
-//	jigs.One(GangBlank.Spec().Roles().AtEach().Template())
+//	jigs.One(GangDieBlank.Spec().Roles().AtEach().Template())
 func One[X any](source base.LocatedAs[X]) Member[X] {
 	root, err := core.RootOf(source)
 	return Member[X]{core.Member{Src: source.DiePath(), Root: root, Single: true, Err: err}}

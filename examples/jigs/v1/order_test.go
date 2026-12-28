@@ -47,7 +47,7 @@ func TestOrderThroughAnAggregate(t *testing.T) {
 		})
 	}
 
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(d, []byte(source)))
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(d)
 	reorder(w)
@@ -71,7 +71,7 @@ func TestOrderThroughAnAggregate(t *testing.T) {
 
 // A new element is put where it was given in an atomic list.
 func TestInsertThroughAnAggregate(t *testing.T) {
-	d := jigsv1.BatchBlank.DieMutable()
+	d := jigsv1.BatchDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(d, []byte(`{"containers": [{"name": "a", "f": 1}, {"name": "b", "f": 2}]}`)))
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(d)
 	die.StampValue(w, func(r *jigsv1.Workload) {

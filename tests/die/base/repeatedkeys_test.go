@@ -50,7 +50,7 @@ const repeatedEnv = `{
 
 func repeatedPod(t *testing.T) *diecorev1.PodDieMut {
 	t.Helper()
-	d := diecorev1.PodBlank.DieMutable()
+	d := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, json.Unmarshal([]byte(repeatedEnv), d))
 	return d
 }
@@ -122,7 +122,7 @@ func TestRepeatedKeysAreHeldAsTheyAre(t *testing.T) {
 		}
 	}
 	// and a feed from Go
-	fed := diecorev1.PodBlank.DieMutable()
+	fed := diecorev1.PodDieBlank.DieMutable()
 	die.Feed(fed, die.Release(d))
 	if got := envs(t, die.MustReleaseJSON(fed)); got != "A=first B=b A=last C" {
 		t.Errorf("fed %s", got)
@@ -133,7 +133,7 @@ func TestRepeatedKeysAreHeldAsTheyAre(t *testing.T) {
 // patch takes the pod there from what it was.
 func TestWritesOfRepeatedKeys(t *testing.T) {
 	const as = "A=first/1 B=b/2 A=last/3 C=/4"
-	other := diecorev1.PodBlank.DieMutable()
+	other := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, json.Unmarshal([]byte(repeatedEnv), other))
 	other.Spec().Containers().At("app").Env().At("B").Value().Set("other")
 
@@ -305,7 +305,7 @@ func TestAtomicListOf(t *testing.T) {
 	}
 	// it observes as the list
 	var seen int
-	app(d).Env().DieObserve(func(*diecorev1.EnvVarListMapMut, die.Change[*diecorev1.EnvVarListMap]) { seen++ })
+	app(d).Env().DieObserve(func(*diecorev1.EnvVarDieListMapMut, die.Change[*diecorev1.EnvVarDieListMap]) { seen++ })
 	env.Remove(0)
 	env.SetValue(env.Get()...)
 	if seen != 1 {

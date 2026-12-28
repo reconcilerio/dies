@@ -178,9 +178,9 @@ func (d *AuthorizationConditionsRequestDieMut) UnmarshalJSON(data []byte) error 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*AuthorizationConditionsRequestDieMut) DieValue(*AuthorizationConditionsRequest) {}
 
-var AuthorizationConditionsRequestBlank = diebase.BlankOf(new(AuthorizationConditionsRequestDie), nil)
+var AuthorizationConditionsRequestDieBlank = diebase.BlankOf(new(AuthorizationConditionsRequestDie), nil)
 
-var authorizationConditionsRequestFields = diefields.Table{Of: (*AuthorizationConditionsRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var authorizationConditionsRequestDieFields = diefields.Table{Of: (*AuthorizationConditionsRequest)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "decision", Kind: diefields.Struct, Die: (*dieauthorizationv1.ConditionsAwareDecisionDie)(nil), DieMut: (*dieauthorizationv1.ConditionsAwareDecisionDieMut)(nil)},
 	{Wire: "admissionRequest", Kind: diefields.Struct, Die: (*dieadmissionv1.AdmissionRequestDie)(nil), DieMut: (*dieadmissionv1.AdmissionRequestDieMut)(nil)},
 }}
@@ -189,24 +189,24 @@ var authorizationConditionsRequestFields = diefields.Table{Of: (*AuthorizationCo
 // The API server may refine the decision before sending it, by evaluating some of the conditions in-process,
 // e.g. removing conditions that evaluated to false.
 func (d *AuthorizationConditionsRequestDie) Decision() *dieauthorizationv1.ConditionsAwareDecisionDie {
-	return diefields.Child(d, &authorizationConditionsRequestFields, 0).(*dieauthorizationv1.ConditionsAwareDecisionDie)
+	return diefields.Child(d, &authorizationConditionsRequestDieFields, 0).(*dieauthorizationv1.ConditionsAwareDecisionDie)
 }
 
 // admissionRequest may contain additional information for evaluating the conditions.
 func (d *AuthorizationConditionsRequestDie) AdmissionRequest() *dieadmissionv1.AdmissionRequestDie {
-	return diefields.Child(d, &authorizationConditionsRequestFields, 1).(*dieadmissionv1.AdmissionRequestDie)
+	return diefields.Child(d, &authorizationConditionsRequestDieFields, 1).(*dieadmissionv1.AdmissionRequestDie)
 }
 
 // decision contains the conditional decision the authorizer authored at authorization time.
 // The API server may refine the decision before sending it, by evaluating some of the conditions in-process,
 // e.g. removing conditions that evaluated to false.
 func (d *AuthorizationConditionsRequestDieMut) Decision() *dieauthorizationv1.ConditionsAwareDecisionDieMut {
-	return diefields.ChildMut(d, &authorizationConditionsRequestFields, 0).(*dieauthorizationv1.ConditionsAwareDecisionDieMut)
+	return diefields.ChildMut(d, &authorizationConditionsRequestDieFields, 0).(*dieauthorizationv1.ConditionsAwareDecisionDieMut)
 }
 
 // admissionRequest may contain additional information for evaluating the conditions.
 func (d *AuthorizationConditionsRequestDieMut) AdmissionRequest() *dieadmissionv1.AdmissionRequestDieMut {
-	return diefields.ChildMut(d, &authorizationConditionsRequestFields, 1).(*dieadmissionv1.AdmissionRequestDieMut)
+	return diefields.ChildMut(d, &authorizationConditionsRequestDieFields, 1).(*dieadmissionv1.AdmissionRequestDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -351,9 +351,9 @@ func (d *AuthorizationConditionsResponseDieMut) UnmarshalJSON(data []byte) error
 // DieValue marks the die as a location of its value. It does nothing.
 func (*AuthorizationConditionsResponseDieMut) DieValue(*AuthorizationConditionsResponse) {}
 
-var AuthorizationConditionsResponseBlank = diebase.BlankOf(new(AuthorizationConditionsResponseDie), nil)
+var AuthorizationConditionsResponseDieBlank = diebase.BlankOf(new(AuthorizationConditionsResponseDie), nil)
 
-var authorizationConditionsResponseFields = diefields.Table{Of: (*AuthorizationConditionsResponse)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var authorizationConditionsResponseDieFields = diefields.Table{Of: (*AuthorizationConditionsResponse)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "uid", Type: (*types.UID)(nil)},
 	{Wire: "decision", Kind: diefields.Struct, Die: (*dieauthorizationv1.ConditionsAwareDecisionDie)(nil), DieMut: (*dieauthorizationv1.ConditionsAwareDecisionDieMut)(nil)},
 }}
@@ -365,14 +365,14 @@ var authorizationConditionsResponseFields = diefields.Table{Of: (*AuthorizationC
 // authorizer multiple times.
 func (d *AuthorizationConditionsResponseDie) UID() *die.UIDValue {
 	v := new(die.UIDValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &authorizationConditionsResponseFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &authorizationConditionsResponseDieFields, 0)
 	return v
 }
 
 // decision contains the authorizer's decision after seeing the data.
 // Currently, this must return an unconditional decision, that is, one of {Allow, Deny, NoOpinion}.
 func (d *AuthorizationConditionsResponseDie) Decision() *dieauthorizationv1.ConditionsAwareDecisionDie {
-	return diefields.Child(d, &authorizationConditionsResponseFields, 1).(*dieauthorizationv1.ConditionsAwareDecisionDie)
+	return diefields.Child(d, &authorizationConditionsResponseDieFields, 1).(*dieauthorizationv1.ConditionsAwareDecisionDie)
 }
 
 // uid is an identifier for the individual request/response.
@@ -382,14 +382,14 @@ func (d *AuthorizationConditionsResponseDie) Decision() *dieauthorizationv1.Cond
 // authorizer multiple times.
 func (d *AuthorizationConditionsResponseDieMut) UID() *die.UIDValueMut {
 	v := new(die.UIDValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &authorizationConditionsResponseFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &authorizationConditionsResponseDieFields, 0)
 	return v
 }
 
 // decision contains the authorizer's decision after seeing the data.
 // Currently, this must return an unconditional decision, that is, one of {Allow, Deny, NoOpinion}.
 func (d *AuthorizationConditionsResponseDieMut) Decision() *dieauthorizationv1.ConditionsAwareDecisionDieMut {
-	return diefields.ChildMut(d, &authorizationConditionsResponseFields, 1).(*dieauthorizationv1.ConditionsAwareDecisionDieMut)
+	return diefields.ChildMut(d, &authorizationConditionsResponseDieFields, 1).(*dieauthorizationv1.ConditionsAwareDecisionDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -751,9 +751,9 @@ func (d *AuthorizationConditionsReviewDieMut) DieRelease() *AuthorizationConditi
 // DieValue marks the die as a location of its value. It does nothing.
 func (*AuthorizationConditionsReviewDieMut) DieValue(*AuthorizationConditionsReview) {}
 
-var AuthorizationConditionsReviewBlank = diebase.BlankOf(new(AuthorizationConditionsReviewDie), AuthorizationConditionsReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1alpha1", Kind: "AuthorizationConditionsReview"}})
+var AuthorizationConditionsReviewDieBlank = diebase.BlankOf(new(AuthorizationConditionsReviewDie), AuthorizationConditionsReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1alpha1", Kind: "AuthorizationConditionsReview"}})
 
-var authorizationConditionsReviewFields = diefields.Table{Of: (*AuthorizationConditionsReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var authorizationConditionsReviewDieFields = diefields.Table{Of: (*AuthorizationConditionsReview)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -768,7 +768,7 @@ var authorizationConditionsReviewFields = diefields.Table{Of: (*AuthorizationCon
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *AuthorizationConditionsReviewDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &authorizationConditionsReviewFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &authorizationConditionsReviewDieFields, 0)
 	return v
 }
 
@@ -778,7 +778,7 @@ func (d *AuthorizationConditionsReviewDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *AuthorizationConditionsReviewDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &authorizationConditionsReviewFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &authorizationConditionsReviewDieFields, 1)
 	return v
 }
 
@@ -786,17 +786,17 @@ func (d *AuthorizationConditionsReviewDie) APIVersion() *die.StringValue {
 // In AuthorizationConditionsReview, it must be an empty struct.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *AuthorizationConditionsReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &authorizationConditionsReviewFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &authorizationConditionsReviewDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // request describes the attributes for the authorization conditions request.
 func (d *AuthorizationConditionsReviewDie) Request() *AuthorizationConditionsRequestDie {
-	return diefields.Child(d, &authorizationConditionsReviewFields, 3).(*AuthorizationConditionsRequestDie)
+	return diefields.Child(d, &authorizationConditionsReviewDieFields, 3).(*AuthorizationConditionsRequestDie)
 }
 
 // response describes the attributes for the authorization conditions response.
 func (d *AuthorizationConditionsReviewDie) Response() *AuthorizationConditionsResponseDie {
-	return diefields.Child(d, &authorizationConditionsReviewFields, 4).(*AuthorizationConditionsResponseDie)
+	return diefields.Child(d, &authorizationConditionsReviewDieFields, 4).(*AuthorizationConditionsResponseDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -806,7 +806,7 @@ func (d *AuthorizationConditionsReviewDie) Response() *AuthorizationConditionsRe
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *AuthorizationConditionsReviewDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &authorizationConditionsReviewFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &authorizationConditionsReviewDieFields, 0)
 	return v
 }
 
@@ -816,7 +816,7 @@ func (d *AuthorizationConditionsReviewDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *AuthorizationConditionsReviewDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &authorizationConditionsReviewFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &authorizationConditionsReviewDieFields, 1)
 	return v
 }
 
@@ -824,17 +824,17 @@ func (d *AuthorizationConditionsReviewDieMut) APIVersion() *die.StringValueMut {
 // In AuthorizationConditionsReview, it must be an empty struct.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *AuthorizationConditionsReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &authorizationConditionsReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &authorizationConditionsReviewDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // request describes the attributes for the authorization conditions request.
 func (d *AuthorizationConditionsReviewDieMut) Request() *AuthorizationConditionsRequestDieMut {
-	return diefields.ChildMut(d, &authorizationConditionsReviewFields, 3).(*AuthorizationConditionsRequestDieMut)
+	return diefields.ChildMut(d, &authorizationConditionsReviewDieFields, 3).(*AuthorizationConditionsRequestDieMut)
 }
 
 // response describes the attributes for the authorization conditions response.
 func (d *AuthorizationConditionsReviewDieMut) Response() *AuthorizationConditionsResponseDieMut {
-	return diefields.ChildMut(d, &authorizationConditionsReviewFields, 4).(*AuthorizationConditionsResponseDieMut)
+	return diefields.ChildMut(d, &authorizationConditionsReviewDieFields, 4).(*AuthorizationConditionsResponseDieMut)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -877,7 +877,7 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"AuthorizationConditionsReview": {Plural: "authorizationconditionsreviews", Singular: "authorizationconditionsreview"},
 })
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/authorization/v1alpha1",
 	},
@@ -899,8 +899,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authorization/v1alpha1",
 	},
 	Tables: func() {
-		authorizationConditionsRequestFields.Build()
-		authorizationConditionsResponseFields.Build()
-		authorizationConditionsReviewFields.Build()
+		authorizationConditionsRequestDieFields.Build()
+		authorizationConditionsResponseDieFields.Build()
+		authorizationConditionsReviewDieFields.Build()
 	},
 })

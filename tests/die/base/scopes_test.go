@@ -86,7 +86,7 @@ func TestExceptWithinAValueWrittenWhole(t *testing.T) {
 			`{"containers": [{"name": "side", "image": "side:1"}, {"name": "app", "image": "app:1", "tty": true}]}`},
 	} {
 		t.Run(name, func(t *testing.T) {
-			d := diecorev1.PodBlank.DieMutable()
+			d := diecorev1.PodDieBlank.DieMutable()
 			dietesting.NoError(t, die.FeedJSON(d, []byte(pod)))
 			tc.write(d)
 			before := die.Intent(d)
@@ -103,7 +103,7 @@ func TestExceptWithinAValueWrittenWhole(t *testing.T) {
 
 // Scopes passed together each narrow what the one before kept.
 func TestExceptThenOnly(t *testing.T) {
-	d := diecorev1.PodBlank.DieMutable()
+	d := diecorev1.PodDieBlank.DieMutable()
 	d.Metadata().Name().Set("web")
 	die.Feed(d.Spec().SecurityContext(), &corev1.PodSecurityContext{RunAsUser: new(int64)})
 	user := d.Spec().SecurityContext().RunAsUser()
@@ -113,7 +113,7 @@ func TestExceptThenOnly(t *testing.T) {
 
 // So of a map's entries, which are written whole with their object's metadata.
 func TestExceptAnEntryOfAMapWrittenWhole(t *testing.T) {
-	d := diecorev1.PodBlank.DieMutable()
+	d := diecorev1.PodDieBlank.DieMutable()
 	die.Feed(d.Metadata(), &metav1.ObjectMeta{Name: "web", Labels: map[string]string{"a": "1", "b": "1"}})
 	d.Metadata().Labels().Set("a", "2")
 	got, err := die.ReleaseApplyPatch(d, die.Except(d.Metadata().Labels().Entry("a")))
@@ -124,7 +124,7 @@ func TestExceptAnEntryOfAMapWrittenWhole(t *testing.T) {
 
 // The fields of a struct that another inlines are each left out, or kept.
 func TestScopeOfAnInlinedStruct(t *testing.T) {
-	d := diecorev1.PodSpecBlank.DieMutable()
+	d := diecorev1.PodSpecDieBlank.DieMutable()
 	d.Volumes().At("tmp").EmptyDir().Medium().Set("Memory")
 	source := d.Volumes().At("tmp").VolumeSource()
 	got, err := die.ReleaseApplyPatch(d, die.Except(source))

@@ -37,7 +37,7 @@ import (
 // atomic lists of dies and of values, and maps of string and other keys.
 func funcsDeployment(t *testing.T) *dieappsv1.DeploymentDieMut {
 	t.Helper()
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	r := &appsv1.Deployment{}
 	r.Labels = map[string]string{"a": "1", "b": "2", "c": "3"}
 	r.Spec.Template.Spec = corev1.PodSpec{
@@ -93,15 +93,15 @@ func TestFuncsOfListMap(t *testing.T) {
 // A list map's functions take an element's die, which has its key as it was
 // set: a default that the key All and Filter yield has is absent from it.
 func TestFuncsOfDefaultedKey(t *testing.T) {
-	c := diecorev1.ContainerBlank.DieMutable()
+	c := diecorev1.ContainerDieBlank.DieMutable()
 	die.Feed(c, &corev1.Container{Ports: []corev1.ContainerPort{{ContainerPort: 80}}})
-	var keys []diecorev1.ContainerPortKey
-	for key := range c.Ports().Filter(func(p *diecorev1.ContainerPortElemMut) bool {
+	var keys []diecorev1.ContainerPortDieKey
+	for key := range c.Ports().Filter(func(p *diecorev1.ContainerPortDieElemMut) bool {
 		return p.ContainerPort().Get() == 80 && !p.Protocol().Has()
 	}) {
 		keys = append(keys, key)
 	}
-	if want := []diecorev1.ContainerPortKey{{ContainerPort: 80, Protocol: corev1.ProtocolTCP}}; !slices.Equal(keys, want) {
+	if want := []diecorev1.ContainerPortDieKey{{ContainerPort: 80, Protocol: corev1.ProtocolTCP}}; !slices.Equal(keys, want) {
 		t.Errorf("filtered %v, want %v", keys, want)
 	}
 }
@@ -109,10 +109,10 @@ func TestFuncsOfDefaultedKey(t *testing.T) {
 // An absent list has nothing to call the functions for, and calling them leaves
 // it absent.
 func TestFuncsOfAbsent(t *testing.T) {
-	pod := diecorev1.PodBlank.DieMutable()
-	called := func(*diecorev1.ContainerElemMut) bool { t.Error("called"); return true }
+	pod := diecorev1.PodDieBlank.DieMutable()
+	called := func(*diecorev1.ContainerDieElemMut) bool { t.Error("called"); return true }
 	l := pod.Spec().Containers()
-	if got := l.Map(func(*diecorev1.ContainerElemMut) int { return 1 }); got != nil {
+	if got := l.Map(func(*diecorev1.ContainerDieElemMut) int { return 1 }); got != nil {
 		t.Errorf("mapped %v, want nil", got)
 	}
 	if l.Any(called) || !l.Every(called) {
@@ -121,7 +121,7 @@ func TestFuncsOfAbsent(t *testing.T) {
 	for range l.Filter(called) {
 		t.Error("filtered an element")
 	}
-	if got := die.Intent(pod); got != die.Intent(diecorev1.PodBlank) {
+	if got := die.Intent(pod); got != die.Intent(diecorev1.PodDieBlank) {
 		t.Errorf("intent %s, want none", got)
 	}
 }
@@ -158,7 +158,7 @@ func TestFilterRemoveAtomic(t *testing.T) {
 	die.ObserveMut(m, func(mut, die.Change[*dieappsv1.DeploymentDie]) { changes++ })
 	_, err := die.StampMutAtomic(m, func(m mut) error {
 		spec := m.Spec().Template().Spec()
-		for name := range spec.Containers().Filter(func(c *diecorev1.ContainerElemMut) bool { return c.Name().Get() != "proxy" }) {
+		for name := range spec.Containers().Filter(func(c *diecorev1.ContainerDieElemMut) bool { return c.Name().Get() != "proxy" }) {
 			spec.Containers().Remove(name)
 		}
 		for k := range m.Metadata().Labels().Filter(func(_, v string) bool { return v != "2" }) {

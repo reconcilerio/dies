@@ -27,9 +27,9 @@ import (
 
 // Jig presents Deployments, CronJobs and kinds it doesn't know as
 // Workloads: their metadata and their pod template.
-var Jig = jigs.NewJig(workload.WorkloadBlank).
-	MustClamp(dieappsv1.DeploymentBlank, deployment...).
-	MustClamp(diebatchv1.CronJobBlank, cronJob...).
+var Jig = jigs.NewJig(workload.WorkloadDieBlank).
+	MustClamp(dieappsv1.DeploymentDieBlank, deployment...).
+	MustClamp(diebatchv1.CronJobDieBlank, cronJob...).
 	MustClampUnknownKinds(unknown...)
 
 // deployment binds a Workload's locations to a Deployment's.

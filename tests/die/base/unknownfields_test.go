@@ -58,14 +58,14 @@ const futureIngress = `{
 
 func futureDie(t *testing.T) *diecorev1.PodDieMut {
 	t.Helper()
-	d := diecorev1.PodBlank.DieMutable()
+	d := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, json.Unmarshal([]byte(futurePod), d))
 	return d
 }
 
 func futureIngressDie(t *testing.T) *dienetworkingv1.IngressDieMut {
 	t.Helper()
-	d := dienetworkingv1.IngressBlank.DieMutable()
+	d := dienetworkingv1.IngressDieBlank.DieMutable()
 	dietesting.NoError(t, json.Unmarshal([]byte(futureIngress), d))
 	return d
 }
@@ -218,7 +218,7 @@ func TestReplaceCopiesUnknownFields(t *testing.T) {
 		"containers": [{"name": "app", "image": "app:0"}],
 		"tolerations": [{"key": "a", "operator": "Exists", "g": 3}, {"key": "z", "g": 4}]
 	}}`
-	to := diecorev1.PodBlank.DieMutable()
+	to := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, json.Unmarshal([]byte(bare), to))
 	die.Replace(to, futureDie(t))
 	assertFutures(t, to, allPod)
@@ -238,7 +238,7 @@ func TestReplaceCopiesUnknownFields(t *testing.T) {
 	}})
 
 	// where only the unknown fields differ, too
-	to = diecorev1.PodBlank.DieMutable()
+	to = diecorev1.PodDieBlank.DieMutable()
 	die.Feed(to, die.Release(futureDie(t)))
 	die.Replace(to.Spec(), futureDie(t).Spec())
 	assertFutures(t, to, `{".spec": 2, ".spec.containers[app]": 3, ".spec.tolerations[a]": 4, ".spec.tolerations[b]": 5, ".spec.tolerations[c]": 6}`)
@@ -247,10 +247,10 @@ func TestReplaceCopiesUnknownFields(t *testing.T) {
 
 	// where there was nothing, of an element by its key and by its index, and
 	// of a list
-	to = diecorev1.PodBlank.DieMutable()
+	to = diecorev1.PodDieBlank.DieMutable()
 	die.Replace(to.Spec(), futureDie(t).Spec())
 	assertFutures(t, to, `{".spec": 2, ".spec.containers[app]": 3, ".spec.tolerations[a]": 4, ".spec.tolerations[b]": 5, ".spec.tolerations[c]": 6}`)
-	to = diecorev1.PodBlank.DieMutable()
+	to = diecorev1.PodDieBlank.DieMutable()
 	die.Replace(to.Spec().Containers().At("app"), futureDie(t).Spec().Containers().At("app"))
 	to.Spec().Tolerations().SetValue(corev1.Toleration{Key: "x"})
 	die.Replace(to.Spec().Tolerations().At(0), futureDie(t).Spec().Tolerations().At(1))
@@ -260,7 +260,7 @@ func TestReplaceCopiesUnknownFields(t *testing.T) {
 
 	// from a Go value's die, which knows of none, its own are kept
 	to = futureDie(t)
-	from := diecorev1.PodBlank.DieMutable()
+	from := diecorev1.PodDieBlank.DieMutable()
 	die.Feed(from, die.Release(to))
 	from.Spec().Tolerations().At(1).Effect().Set(corev1.TaintEffectNoExecute)
 	die.Replace(to, from)

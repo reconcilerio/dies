@@ -41,7 +41,7 @@ limitations under the License.
 //	var input []byte
 //
 //	func Gauge() {
-//		blank := dieappsv1.DeploymentBlank
+//		blank := dieappsv1.DeploymentDieBlank
 //		m := blank.DieMutable()
 //		if err := die.FeedYAML(m, input); err != nil {
 //			panic(err)

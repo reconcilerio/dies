@@ -307,9 +307,9 @@ func (d *BookingDieMut) DieRelease() *Booking {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*BookingDieMut) DieValue(*Booking) {}
 
-var BookingBlank = diebase.BlankOf(new(BookingDie), Booking{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Booking"}})
+var BookingDieBlank = diebase.BlankOf(new(BookingDie), Booking{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Booking"}})
 
-var bookingFields = diefields.Table{Of: (*Booking)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var bookingDieFields = diefields.Table{Of: (*Booking)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -323,7 +323,7 @@ var bookingFields = diefields.Table{Of: (*Booking)(nil), Annotated: &annotated, 
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *BookingDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingDieFields, 0)
 	return v
 }
 
@@ -333,16 +333,16 @@ func (d *BookingDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *BookingDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingDieFields, 1)
 	return v
 }
 
 func (d *BookingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &bookingFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &bookingDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *BookingDie) Spec() *BookingSpecDie {
-	return diefields.Child(d, &bookingFields, 3).(*BookingSpecDie)
+	return diefields.Child(d, &bookingDieFields, 3).(*BookingSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -352,7 +352,7 @@ func (d *BookingDie) Spec() *BookingSpecDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *BookingDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingDieFields, 0)
 	return v
 }
 
@@ -362,16 +362,16 @@ func (d *BookingDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *BookingDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingDieFields, 1)
 	return v
 }
 
 func (d *BookingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &bookingFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &bookingDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *BookingDieMut) Spec() *BookingSpecDieMut {
-	return diefields.ChildMut(d, &bookingFields, 3).(*BookingSpecDieMut)
+	return diefields.ChildMut(d, &bookingDieFields, 3).(*BookingSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -506,9 +506,9 @@ func (d *BookingSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Un
 // DieValue marks the die as a location of its value. It does nothing.
 func (*BookingSpecDieMut) DieValue(*BookingSpec) {}
 
-var BookingSpecBlank = diebase.BlankOf(new(BookingSpecDie), nil)
+var BookingSpecDieBlank = diebase.BlankOf(new(BookingSpecDie), nil)
 
-var bookingSpecFields = diefields.Table{Of: (*BookingSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var bookingSpecDieFields = diefields.Table{Of: (*BookingSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "guests", Type: (*int32)(nil)},
 	{Wire: "table", Type: (*string)(nil)},
 	{Wire: "seating", Type: (*string)(nil)},
@@ -518,7 +518,7 @@ var bookingSpecFields = diefields.Table{Of: (*BookingSpec)(nil), Annotated: &ann
 // Guests is how many are coming: at least 1, and at most 12.
 func (d *BookingSpecDie) Guests() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingSpecDieFields, 0)
 	return v
 }
 
@@ -526,28 +526,28 @@ func (d *BookingSpecDie) Guests() *die.Int32Value {
 // as window-2.
 func (d *BookingSpecDie) Table() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingSpecFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingSpecDieFields, 1)
 	return v
 }
 
 // Seating is indoor or outdoor.
 func (d *BookingSpecDie) Seating() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingSpecFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingSpecDieFields, 2)
 	return v
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
 func (d *BookingSpecDie) Requests() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &bookingSpecFields, 3)
+	diefields.LocateList((*diefields.ListBase)(l), d, &bookingSpecDieFields, 3)
 	return l
 }
 
 // Guests is how many are coming: at least 1, and at most 12.
 func (d *BookingSpecDieMut) Guests() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingSpecDieFields, 0)
 	return v
 }
 
@@ -555,21 +555,21 @@ func (d *BookingSpecDieMut) Guests() *die.Int32ValueMut {
 // as window-2.
 func (d *BookingSpecDieMut) Table() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingSpecFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingSpecDieFields, 1)
 	return v
 }
 
 // Seating is indoor or outdoor.
 func (d *BookingSpecDieMut) Seating() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingSpecFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingSpecDieFields, 2)
 	return v
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
 func (d *BookingSpecDieMut) Requests() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &bookingSpecFields, 3)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &bookingSpecDieFields, 3)
 	return l
 }
 
@@ -612,7 +612,7 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Booking": {Plural: "bookings", Singular: "booking", Namespaced: true},
 })
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"reconciler.io/dies/tutorials/lessons/18-markers/solution",
 	},
@@ -633,7 +633,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/lessons/18-markers/solution",
 	},
 	Tables: func() {
-		bookingFields.Build()
-		bookingSpecFields.Build()
+		bookingDieFields.Build()
+		bookingSpecDieFields.Build()
 	},
 })

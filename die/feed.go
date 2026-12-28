@@ -50,7 +50,7 @@ func refOf(d Die) (refs.Ref, error) {
 // an element past the end of its list, or one a jig's source can't. A list
 // map's elements with the same key are kept, and the key reads the last.
 //
-//	d := DeploymentBlank.DieStamp(func(m *DeploymentDieMut) {
+//	d := DeploymentDieBlank.DieStamp(func(m *DeploymentDieMut) {
 //		die.Feed(m, deployment) // or, of an object, m.DieFeed(deployment)
 //	})
 func Feed[P any](m interface {
@@ -88,7 +88,7 @@ func FeedYAML(d MutableDie, data []byte) error {
 // can't be read or doesn't decode. [MustFeedYAMLFile] panics instead, so that
 // fixtures can be package variables:
 //
-//	var web = die.MustFeedYAMLFile(DeploymentBlank, "testdata/web.yaml")
+//	var web = die.MustFeedYAMLFile(DeploymentDieBlank, "testdata/web.yaml")
 func FeedYAMLFile[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](d D, name string) (D, error) {
 	data, err := os.ReadFile(name)
 	if err != nil {
