@@ -33,9 +33,9 @@ func TestMutableIdentity(t *testing.T) {
 		m.Metadata().Name().Set("web")
 	}
 	for name, m := range map[string]*diecorev1.PodDieMut{
-		"of an immutable die": diecorev1.PodBlank.DieMutable(),
+		"of an immutable die": diecorev1.PodDieBlank.DieMutable(),
 		"a zero value":        {},
-		"a copy":              die.DeepCopy(diecorev1.PodBlank.DieMutable()),
+		"a copy":              die.DeepCopy(diecorev1.PodDieBlank.DieMutable()),
 	} {
 		if got := m.DieStamp(stamp); got != m {
 			t.Errorf("%s: DieStamp returned another die", name)
@@ -48,7 +48,7 @@ func TestMutableIdentity(t *testing.T) {
 		}
 	}
 	// and a child die of another
-	pod := diecorev1.PodBlank.DieMutable()
+	pod := diecorev1.PodDieBlank.DieMutable()
 	spec := pod.Spec()
 	if got := spec.DieStamp(func(*diecorev1.PodSpecDieMut) {}); got != spec {
 		t.Error("a child's DieStamp returned another die")
@@ -62,7 +62,7 @@ func TestMutableIdentity(t *testing.T) {
 // Decoding into a die replaces its value, and its intent: the die is what
 // was decoded.
 func TestDecodingResetsIntent(t *testing.T) {
-	m := diecorev1.PodBlank.DieMutable().DieStamp(func(m *diecorev1.PodDieMut) {
+	m := diecorev1.PodDieBlank.DieMutable().DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Labels().Set("stamped", "yes")
 	})
 	if die.Intent(m) == "" {

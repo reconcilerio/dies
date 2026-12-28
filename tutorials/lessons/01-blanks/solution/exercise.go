@@ -25,11 +25,11 @@ import (
 // BlankKind returns the kind of object the Deployment blank is a blank of.
 func BlankKind() string {
 	/*mentor:stub
-	// TODO(1): read the kind from dieappsv1.DeploymentBlank.
-	_ = dieappsv1.DeploymentBlank
+	// TODO(1): read the kind from dieappsv1.DeploymentDieBlank.
+	_ = dieappsv1.DeploymentDieBlank
 	return ""
 	*/
-	return dieappsv1.DeploymentBlank.Kind().Get()
+	return dieappsv1.DeploymentDieBlank.Kind().Get()
 	/*mentor:end*/
 }
 
@@ -62,7 +62,7 @@ func ReplicasPath() string {
 	// TODO(4): ask a die where its replicas are.
 	return ""
 	*/
-	return dieappsv1.DeploymentBlank.Spec().Replicas().DiePath().String()
+	return dieappsv1.DeploymentDieBlank.Spec().Replicas().DiePath().String()
 	/*mentor:end*/
 }
 

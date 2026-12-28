@@ -30,8 +30,8 @@ import (
 var (
 	_ die.Map[string, string]                            = (*die.StringMap)(nil)
 	_ die.MapMut[string, string]                         = (*die.StringMapMut)(nil)
-	_ die.Map[corev1.ResourceName, resource.Quantity]    = (*diecorev1.QuantityMapByResourceName)(nil)
-	_ die.MapMut[corev1.ResourceName, resource.Quantity] = (*diecorev1.QuantityMapByResourceNameMut)(nil)
+	_ die.Map[corev1.ResourceName, resource.Quantity]    = (*diecorev1.QuantityDieMapByResourceName)(nil)
+	_ die.MapMut[corev1.ResourceName, resource.Quantity] = (*diecorev1.QuantityDieMapByResourceNameMut)(nil)
 )
 
 // merge is generic code that takes any package's maps.
@@ -44,13 +44,13 @@ func merge[K ~string, V any](to die.MapMut[K, V], from die.Map[K, V]) {
 }
 
 func TestGenericCodeTakesMaps(t *testing.T) {
-	from := diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) {
+	from := diecorev1.PodDieBlank.DieStamp(func(d *diecorev1.PodDieMut) {
 		d.Metadata().Labels().Set("app", "a")
 		d.Metadata().Labels().Set("tier", "web")
 		d.Spec().Containers().At("app").Resources().Limits().Set(corev1.ResourceMemory, resource.MustParse("1Gi"))
 		d.Spec().Containers().At("app").Resources().Limits().Set(corev1.ResourceCPU, resource.MustParse("1"))
 	})
-	to := diecorev1.PodBlank.DieMutable()
+	to := diecorev1.PodDieBlank.DieMutable()
 	to.Metadata().Labels().Set("app", "b")
 	merge(to.Metadata().Labels(), from.Metadata().Labels())
 	if got := to.Metadata().Labels().Get(); !reflect.DeepEqual(got, map[string]string{"app": "b", "tier": "web"}) {
@@ -71,7 +71,7 @@ func TestGenericCodeTakesMaps(t *testing.T) {
 
 // A map's entry in generic code is at the location its declared Entry is.
 func TestEntryOf(t *testing.T) {
-	labels := diecorev1.PodBlank.DieMutable().Metadata().Labels()
+	labels := diecorev1.PodDieBlank.DieMutable().Metadata().Labels()
 	die.EntryMutOf(labels, "app").Set("a")
 	if got := labels.Entry("app").Get(); got != "a" {
 		t.Errorf("entry %q", got)

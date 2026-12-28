@@ -30,7 +30,7 @@ import (
 
 func keyedPod(t *testing.T) *diecorev1.PodDieMut {
 	t.Helper()
-	d := diecorev1.PodBlank.DieMutable()
+	d := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(d, []byte(`{"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "web"}, "spec": `+keyedSpec+`}`)))
 	return d
 }
@@ -81,7 +81,7 @@ func TestRemoveAndSetIsNoChange(t *testing.T) {
 		r := rand.New(rand.NewSource(int64(seed)))
 		d := keyedPod(t)
 		if r.Intn(4) == 0 {
-			d = diecorev1.PodBlank.DieMutable()
+			d = diecorev1.PodDieBlank.DieMutable()
 		}
 		l, names := d.Spec().Containers(), []string{"a", "x", "new"}
 		for range r.Intn(6) {
@@ -182,9 +182,9 @@ func TestRemoveOfNoElement(t *testing.T) {
 // replaced, where it is.
 func TestSetAnotherDiesElement(t *testing.T) {
 	const y, x = `{"name": "a", "image": "y:1", "f": 9}`, `{"name": "x", "image": "x:1", "f": 2}`
-	other := diecorev1.PodSpecBlank.DieMutable()
+	other := diecorev1.PodSpecDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(other, []byte(`{"containers": [`+y+`]}`)))
-	root := diecorev1.ContainerBlank.DieMutable()
+	root := diecorev1.ContainerDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(root, []byte(y)))
 	for name, src := range map[string]die.LocatedAs[corev1.Container]{
 		"in a list": other.Containers().At("a"), "a root": root, "immutable": root.DieImmutable(),
@@ -200,7 +200,7 @@ func TestSetAnotherDiesElement(t *testing.T) {
 }
 
 func BenchmarkRemoveAndSet(b *testing.B) {
-	d := diecorev1.PodSpecBlank.DieMutable()
+	d := diecorev1.PodSpecDieBlank.DieMutable()
 	if err := die.FeedJSON(d, []byte(keyedSpec)); err != nil {
 		b.Fatal(err)
 	}

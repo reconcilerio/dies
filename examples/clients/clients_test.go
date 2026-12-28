@@ -177,7 +177,7 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 	dietesting.NoError(t, die.FeedUnstructured(web, stored(t)))
 	api := die.DeepCopy(web)
 	api.SetName("api")
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set("default")
 		d.Metadata().Name().Set("web")
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
@@ -203,7 +203,7 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 		t.Errorf("futureField %v", got)
 	}
 
-	deployments := dieappsv1.NewDeploymentListMut()
+	deployments := dieappsv1.NewDeploymentListDieMut()
 	if err := c.List(ctx, deployments, client.InNamespace("default")); err != nil {
 		t.Fatal(err)
 	}
@@ -216,7 +216,7 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 	if err := c.Update(ctx, item); err != nil {
 		t.Fatal(err)
 	}
-	reloaded, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
+	reloaded, err := die.StampE(dieappsv1.DeploymentDieBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key(), d)
 	})
 	if err != nil {

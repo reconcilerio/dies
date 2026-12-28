@@ -30,7 +30,7 @@ import (
 // and those not, through removals, and once tared.
 func TestIndexWritesKeepPresence(t *testing.T) {
 	read := func() *diecorev1.PodDieMut {
-		m := diecorev1.PodBlank.DieMutable()
+		m := diecorev1.PodDieBlank.DieMutable()
 		dietesting.NoError(t, json.Unmarshal([]byte(`{"apiVersion":"v1","kind":"Pod","metadata":{"name":"web"},"spec":{"tolerations":[{"key":"a","operator":"Exists","effect":""},{"key":"b","effect":""},{"key":"c","effect":""}]}}`), m))
 		return m
 	}

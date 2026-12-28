@@ -331,9 +331,9 @@ func (d *EvictionDieMut) DieRelease() *Eviction {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionDieMut) DieValue(*Eviction) {}
 
-var EvictionBlank = diebase.BlankOf(new(EvictionDie), Eviction{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "Eviction"}})
+var EvictionDieBlank = diebase.BlankOf(new(EvictionDie), Eviction{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "Eviction"}})
 
-var evictionFields = diefields.Table{Of: (*Eviction)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionDieFields = diefields.Table{Of: (*Eviction)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -348,7 +348,7 @@ var evictionFields = diefields.Table{Of: (*Eviction)(nil), Annotated: &annotated
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EvictionDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionDieFields, 0)
 	return v
 }
 
@@ -358,7 +358,7 @@ func (d *EvictionDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EvictionDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionDieFields, 1)
 	return v
 }
 
@@ -374,20 +374,20 @@ func (d *EvictionDie) APIVersion() *die.StringValue {
 //
 // Please see EvictionParticipantRole for available role label values.
 func (d *EvictionDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &evictionFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &evictionDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the eviction specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionDie) Spec() *EvictionSpecDie {
-	return diefields.Child(d, &evictionFields, 3).(*EvictionSpecDie)
+	return diefields.Child(d, &evictionDieFields, 3).(*EvictionSpecDie)
 }
 
 // status represents the most recently observed status of the eviction.
 // Populated by responders and evictionrequest-controller.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionDie) Status() *EvictionStatusDie {
-	return diefields.Child(d, &evictionFields, 4).(*EvictionStatusDie)
+	return diefields.Child(d, &evictionDieFields, 4).(*EvictionStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -397,7 +397,7 @@ func (d *EvictionDie) Status() *EvictionStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EvictionDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionDieFields, 0)
 	return v
 }
 
@@ -407,7 +407,7 @@ func (d *EvictionDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EvictionDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionDieFields, 1)
 	return v
 }
 
@@ -423,20 +423,20 @@ func (d *EvictionDieMut) APIVersion() *die.StringValueMut {
 //
 // Please see EvictionParticipantRole for available role label values.
 func (d *EvictionDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &evictionFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &evictionDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the eviction specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionDieMut) Spec() *EvictionSpecDieMut {
-	return diefields.ChildMut(d, &evictionFields, 3).(*EvictionSpecDieMut)
+	return diefields.ChildMut(d, &evictionDieFields, 3).(*EvictionSpecDieMut)
 }
 
 // status represents the most recently observed status of the eviction.
 // Populated by responders and evictionrequest-controller.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionDieMut) Status() *EvictionStatusDieMut {
-	return diefields.ChildMut(d, &evictionFields, 4).(*EvictionStatusDieMut)
+	return diefields.ChildMut(d, &evictionDieFields, 4).(*EvictionStatusDieMut)
 }
 
 // EvictionList contains a list of Eviction resources.
@@ -444,8 +444,8 @@ func (d *EvictionDieMut) Status() *EvictionStatusDieMut {
 // EvictionListDie is the EvictionList of immutable dies, EvictionDie.
 type EvictionListDie = dielists.List[*EvictionDie]
 
-// NewEvictionList returns a list with items.
-func NewEvictionList(items ...*EvictionDie) *EvictionListDie {
+// NewEvictionListDie returns a list with items.
+func NewEvictionListDie(items ...*EvictionDie) *EvictionListDie {
 	l := dielists.NewList("lifecycle.k8s.io/v1alpha1", "EvictionList", items...)
 	return &l
 }
@@ -455,8 +455,8 @@ func NewEvictionList(items ...*EvictionDie) *EvictionListDie {
 // EvictionListDieMut is the EvictionList of mutable dies, EvictionDieMut.
 type EvictionListDieMut = dielists.List[*EvictionDieMut]
 
-// NewEvictionListMut returns a list with items.
-func NewEvictionListMut(items ...*EvictionDieMut) *EvictionListDieMut {
+// NewEvictionListDieMut returns a list with items.
+func NewEvictionListDieMut(items ...*EvictionDieMut) *EvictionListDieMut {
 	l := dielists.NewList("lifecycle.k8s.io/v1alpha1", "EvictionList", items...)
 	return &l
 }
@@ -598,9 +598,9 @@ func (d *EvictionPodReferenceDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionPodReferenceDieMut) DieValue(*EvictionPodReference) {}
 
-var EvictionPodReferenceBlank = diebase.BlankOf(new(EvictionPodReferenceDie), nil)
+var EvictionPodReferenceDieBlank = diebase.BlankOf(new(EvictionPodReferenceDie), nil)
 
-var evictionPodReferenceFields = diefields.Table{Of: (*EvictionPodReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionPodReferenceDieFields = diefields.Table{Of: (*EvictionPodReference)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "uid", Type: (*types.UID)(nil)},
 }}
@@ -609,7 +609,7 @@ var evictionPodReferenceFields = diefields.Table{Of: (*EvictionPodReference)(nil
 // This field is required.
 func (d *EvictionPodReferenceDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionPodReferenceFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionPodReferenceDieFields, 0)
 	return v
 }
 
@@ -618,7 +618,7 @@ func (d *EvictionPodReferenceDie) Name() *die.StringValue {
 // This field is required.
 func (d *EvictionPodReferenceDie) UID() *die.UIDValue {
 	v := new(die.UIDValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionPodReferenceFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionPodReferenceDieFields, 1)
 	return v
 }
 
@@ -626,7 +626,7 @@ func (d *EvictionPodReferenceDie) UID() *die.UIDValue {
 // This field is required.
 func (d *EvictionPodReferenceDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionPodReferenceFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionPodReferenceDieFields, 0)
 	return v
 }
 
@@ -635,7 +635,7 @@ func (d *EvictionPodReferenceDieMut) Name() *die.StringValueMut {
 // This field is required.
 func (d *EvictionPodReferenceDieMut) UID() *die.UIDValueMut {
 	v := new(die.UIDValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionPodReferenceFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionPodReferenceDieFields, 1)
 	return v
 }
 
@@ -948,9 +948,9 @@ func (d *EvictionRequestDieMut) DieRelease() *EvictionRequest {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionRequestDieMut) DieValue(*EvictionRequest) {}
 
-var EvictionRequestBlank = diebase.BlankOf(new(EvictionRequestDie), EvictionRequest{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "EvictionRequest"}})
+var EvictionRequestDieBlank = diebase.BlankOf(new(EvictionRequestDie), EvictionRequest{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "EvictionRequest"}})
 
-var evictionRequestFields = diefields.Table{Of: (*EvictionRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionRequestDieFields = diefields.Table{Of: (*EvictionRequest)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -965,7 +965,7 @@ var evictionRequestFields = diefields.Table{Of: (*EvictionRequest)(nil), Annotat
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EvictionRequestDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestDieFields, 0)
 	return v
 }
 
@@ -975,25 +975,25 @@ func (d *EvictionRequestDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EvictionRequestDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *EvictionRequestDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &evictionRequestFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &evictionRequestDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the eviction request specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDie) Spec() *EvictionRequestSpecDie {
-	return diefields.Child(d, &evictionRequestFields, 3).(*EvictionRequestSpecDie)
+	return diefields.Child(d, &evictionRequestDieFields, 3).(*EvictionRequestSpecDie)
 }
 
 // status represents the most recently observed status of the eviction request.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDie) Status() *EvictionRequestStatusDie {
-	return diefields.Child(d, &evictionRequestFields, 4).(*EvictionRequestStatusDie)
+	return diefields.Child(d, &evictionRequestDieFields, 4).(*EvictionRequestStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1003,7 +1003,7 @@ func (d *EvictionRequestDie) Status() *EvictionRequestStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EvictionRequestDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestDieFields, 0)
 	return v
 }
 
@@ -1013,25 +1013,25 @@ func (d *EvictionRequestDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EvictionRequestDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *EvictionRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &evictionRequestFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &evictionRequestDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the eviction request specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDieMut) Spec() *EvictionRequestSpecDieMut {
-	return diefields.ChildMut(d, &evictionRequestFields, 3).(*EvictionRequestSpecDieMut)
+	return diefields.ChildMut(d, &evictionRequestDieFields, 3).(*EvictionRequestSpecDieMut)
 }
 
 // status represents the most recently observed status of the eviction request.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDieMut) Status() *EvictionRequestStatusDieMut {
-	return diefields.ChildMut(d, &evictionRequestFields, 4).(*EvictionRequestStatusDieMut)
+	return diefields.ChildMut(d, &evictionRequestDieFields, 4).(*EvictionRequestStatusDieMut)
 }
 
 // EvictionRequestList contains a list of EvictionRequests resources.
@@ -1039,8 +1039,8 @@ func (d *EvictionRequestDieMut) Status() *EvictionRequestStatusDieMut {
 // EvictionRequestListDie is the EvictionRequestList of immutable dies, EvictionRequestDie.
 type EvictionRequestListDie = dielists.List[*EvictionRequestDie]
 
-// NewEvictionRequestList returns a list with items.
-func NewEvictionRequestList(items ...*EvictionRequestDie) *EvictionRequestListDie {
+// NewEvictionRequestListDie returns a list with items.
+func NewEvictionRequestListDie(items ...*EvictionRequestDie) *EvictionRequestListDie {
 	l := dielists.NewList("lifecycle.k8s.io/v1alpha1", "EvictionRequestList", items...)
 	return &l
 }
@@ -1050,8 +1050,8 @@ func NewEvictionRequestList(items ...*EvictionRequestDie) *EvictionRequestListDi
 // EvictionRequestListDieMut is the EvictionRequestList of mutable dies, EvictionRequestDieMut.
 type EvictionRequestListDieMut = dielists.List[*EvictionRequestDieMut]
 
-// NewEvictionRequestListMut returns a list with items.
-func NewEvictionRequestListMut(items ...*EvictionRequestDieMut) *EvictionRequestListDieMut {
+// NewEvictionRequestListDieMut returns a list with items.
+func NewEvictionRequestListDieMut(items ...*EvictionRequestDieMut) *EvictionRequestListDieMut {
 	l := dielists.NewList("lifecycle.k8s.io/v1alpha1", "EvictionRequestList", items...)
 	return &l
 }
@@ -1197,9 +1197,9 @@ func (d *EvictionRequestPodReferenceDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionRequestPodReferenceDieMut) DieValue(*EvictionRequestPodReference) {}
 
-var EvictionRequestPodReferenceBlank = diebase.BlankOf(new(EvictionRequestPodReferenceDie), nil)
+var EvictionRequestPodReferenceDieBlank = diebase.BlankOf(new(EvictionRequestPodReferenceDie), nil)
 
-var evictionRequestPodReferenceFields = diefields.Table{Of: (*EvictionRequestPodReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionRequestPodReferenceDieFields = diefields.Table{Of: (*EvictionRequestPodReference)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "uid", Type: (*types.UID)(nil)},
 }}
@@ -1208,7 +1208,7 @@ var evictionRequestPodReferenceFields = diefields.Table{Of: (*EvictionRequestPod
 // This field is required.
 func (d *EvictionRequestPodReferenceDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestPodReferenceFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestPodReferenceDieFields, 0)
 	return v
 }
 
@@ -1217,7 +1217,7 @@ func (d *EvictionRequestPodReferenceDie) Name() *die.StringValue {
 // This field is required.
 func (d *EvictionRequestPodReferenceDie) UID() *die.UIDValue {
 	v := new(die.UIDValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestPodReferenceFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestPodReferenceDieFields, 1)
 	return v
 }
 
@@ -1225,7 +1225,7 @@ func (d *EvictionRequestPodReferenceDie) UID() *die.UIDValue {
 // This field is required.
 func (d *EvictionRequestPodReferenceDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestPodReferenceFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestPodReferenceDieFields, 0)
 	return v
 }
 
@@ -1234,7 +1234,7 @@ func (d *EvictionRequestPodReferenceDieMut) Name() *die.StringValueMut {
 // This field is required.
 func (d *EvictionRequestPodReferenceDieMut) UID() *die.UIDValueMut {
 	v := new(die.UIDValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestPodReferenceFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestPodReferenceDieFields, 1)
 	return v
 }
 
@@ -1374,9 +1374,9 @@ func (d *EvictionRequestSpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionRequestSpecDieMut) DieValue(*EvictionRequestSpec) {}
 
-var EvictionRequestSpecBlank = diebase.BlankOf(new(EvictionRequestSpecDie), nil)
+var EvictionRequestSpecDieBlank = diebase.BlankOf(new(EvictionRequestSpecDie), nil)
 
-var evictionRequestSpecFields = diefields.Table{Of: (*EvictionRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionRequestSpecDieFields = diefields.Table{Of: (*EvictionRequestSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "target", Kind: diefields.Struct, Die: (*EvictionRequestTargetDie)(nil), DieMut: (*EvictionRequestTargetDieMut)(nil)},
 	{Wire: "requester", Type: (*string)(nil)},
 	{Wire: "intent", Type: (*EvictionRequestIntent)(nil)},
@@ -1385,7 +1385,7 @@ var evictionRequestSpecFields = diefields.Table{Of: (*EvictionRequestSpec)(nil),
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionRequestSpecDie) Target() *EvictionRequestTargetDie {
-	return diefields.Child(d, &evictionRequestSpecFields, 0).(*EvictionRequestTargetDie)
+	return diefields.Child(d, &evictionRequestSpecDieFields, 0).(*EvictionRequestTargetDie)
 }
 
 // requester allows you to identify the entity, that requested the eviction of the target.
@@ -1395,7 +1395,7 @@ func (d *EvictionRequestSpecDie) Target() *EvictionRequestTargetDie {
 // This field is required and immutable.
 func (d *EvictionRequestSpecDie) Requester() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestSpecFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestSpecDieFields, 1)
 	return v
 }
 
@@ -1408,16 +1408,16 @@ func (d *EvictionRequestSpecDie) Requester() *die.StringValue {
 //   - Inactive responders will never run.
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
-func (d *EvictionRequestSpecDie) Intent() *EvictionRequestIntentValue {
-	v := new(EvictionRequestIntentValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestSpecFields, 2)
+func (d *EvictionRequestSpecDie) Intent() *EvictionRequestIntentDieValue {
+	v := new(EvictionRequestIntentDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestSpecDieFields, 2)
 	return v
 }
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionRequestSpecDieMut) Target() *EvictionRequestTargetDieMut {
-	return diefields.ChildMut(d, &evictionRequestSpecFields, 0).(*EvictionRequestTargetDieMut)
+	return diefields.ChildMut(d, &evictionRequestSpecDieFields, 0).(*EvictionRequestTargetDieMut)
 }
 
 // requester allows you to identify the entity, that requested the eviction of the target.
@@ -1427,7 +1427,7 @@ func (d *EvictionRequestSpecDieMut) Target() *EvictionRequestTargetDieMut {
 // This field is required and immutable.
 func (d *EvictionRequestSpecDieMut) Requester() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestSpecFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestSpecDieFields, 1)
 	return v
 }
 
@@ -1440,9 +1440,9 @@ func (d *EvictionRequestSpecDieMut) Requester() *die.StringValueMut {
 //   - Inactive responders will never run.
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
-func (d *EvictionRequestSpecDieMut) Intent() *EvictionRequestIntentValueMut {
-	v := new(EvictionRequestIntentValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestSpecFields, 2)
+func (d *EvictionRequestSpecDieMut) Intent() *EvictionRequestIntentDieValueMut {
+	v := new(EvictionRequestIntentDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestSpecDieFields, 2)
 	return v
 }
 
@@ -1586,9 +1586,9 @@ func (d *EvictionRequestStatusDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionRequestStatusDieMut) DieValue(*EvictionRequestStatus) {}
 
-var EvictionRequestStatusBlank = diebase.BlankOf(new(EvictionRequestStatusDie), nil)
+var EvictionRequestStatusDieBlank = diebase.BlankOf(new(EvictionRequestStatusDie), nil)
 
-var evictionRequestStatusFields = diefields.Table{Of: (*EvictionRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionRequestStatusDieFields = diefields.Table{Of: (*EvictionRequestStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 	{Wire: "observedGeneration", Type: (**int64)(nil)},
 }}
@@ -1605,9 +1605,9 @@ var evictionRequestStatusFields = diefields.Table{Of: (*EvictionRequestStatus)(n
 // been submitted.
 //
 // The maximum length of the conditions list is 100.
-func (d *EvictionRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	l := new(diemetav1.ConditionListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionRequestStatusFields, 0)
+func (d *EvictionRequestStatusDie) Conditions() *diemetav1.ConditionDieListMap {
+	l := new(diemetav1.ConditionDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionRequestStatusDieFields, 0)
 	return l
 }
 
@@ -1617,7 +1617,7 @@ func (d *EvictionRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
 // This field is managed by evictionrequest-controller.
 func (d *EvictionRequestStatusDie) ObservedGeneration() *die.Int64Optional {
 	v := new(die.Int64Optional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestStatusFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestStatusDieFields, 1)
 	return v
 }
 
@@ -1633,9 +1633,9 @@ func (d *EvictionRequestStatusDie) ObservedGeneration() *die.Int64Optional {
 // been submitted.
 //
 // The maximum length of the conditions list is 100.
-func (d *EvictionRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	l := new(diemetav1.ConditionListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionRequestStatusFields, 0)
+func (d *EvictionRequestStatusDieMut) Conditions() *diemetav1.ConditionDieListMapMut {
+	l := new(diemetav1.ConditionDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionRequestStatusDieFields, 0)
 	return l
 }
 
@@ -1645,7 +1645,7 @@ func (d *EvictionRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMu
 // This field is managed by evictionrequest-controller.
 func (d *EvictionRequestStatusDieMut) ObservedGeneration() *die.Int64OptionalMut {
 	v := new(die.Int64OptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &evictionRequestStatusFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &evictionRequestStatusDieFields, 1)
 	return v
 }
 
@@ -1789,22 +1789,22 @@ func (d *EvictionRequestTargetDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionRequestTargetDieMut) DieValue(*EvictionRequestTarget) {}
 
-var EvictionRequestTargetBlank = diebase.BlankOf(new(EvictionRequestTargetDie), nil)
+var EvictionRequestTargetDieBlank = diebase.BlankOf(new(EvictionRequestTargetDie), nil)
 
-var evictionRequestTargetFields = diefields.Table{Of: (*EvictionRequestTarget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionRequestTargetDieFields = diefields.Table{Of: (*EvictionRequestTarget)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "pod", Kind: diefields.Struct, Die: (*EvictionRequestPodReferenceDie)(nil), DieMut: (*EvictionRequestPodReferenceDieMut)(nil)},
 }}
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionRequestTargetDie) Pod() *EvictionRequestPodReferenceDie {
-	return diefields.Child(d, &evictionRequestTargetFields, 0).(*EvictionRequestPodReferenceDie)
+	return diefields.Child(d, &evictionRequestTargetDieFields, 0).(*EvictionRequestPodReferenceDie)
 }
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionRequestTargetDieMut) Pod() *EvictionRequestPodReferenceDieMut {
-	return diefields.ChildMut(d, &evictionRequestTargetFields, 0).(*EvictionRequestPodReferenceDieMut)
+	return diefields.ChildMut(d, &evictionRequestTargetDieFields, 0).(*EvictionRequestPodReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1939,22 +1939,22 @@ func (d *EvictionSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.U
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionSpecDieMut) DieValue(*EvictionSpec) {}
 
-var EvictionSpecBlank = diebase.BlankOf(new(EvictionSpecDie), nil)
+var EvictionSpecDieBlank = diebase.BlankOf(new(EvictionSpecDie), nil)
 
-var evictionSpecFields = diefields.Table{Of: (*EvictionSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionSpecDieFields = diefields.Table{Of: (*EvictionSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "target", Kind: diefields.Struct, Die: (*EvictionTargetDie)(nil), DieMut: (*EvictionTargetDieMut)(nil)},
 }}
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionSpecDie) Target() *EvictionTargetDie {
-	return diefields.Child(d, &evictionSpecFields, 0).(*EvictionTargetDie)
+	return diefields.Child(d, &evictionSpecDieFields, 0).(*EvictionTargetDie)
 }
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionSpecDieMut) Target() *EvictionTargetDieMut {
-	return diefields.ChildMut(d, &evictionSpecFields, 0).(*EvictionTargetDieMut)
+	return diefields.ChildMut(d, &evictionSpecDieFields, 0).(*EvictionTargetDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2089,9 +2089,9 @@ func (d *EvictionStatusDieMut) UnmarshalJSON(data []byte) error { return diebase
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionStatusDieMut) DieValue(*EvictionStatus) {}
 
-var EvictionStatusBlank = diebase.BlankOf(new(EvictionStatusDie), nil)
+var EvictionStatusDieBlank = diebase.BlankOf(new(EvictionStatusDie), nil)
 
-var evictionStatusFields = diefields.Table{Of: (*EvictionStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionStatusDieFields = diefields.Table{Of: (*EvictionStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 	{Wire: "observedGeneration", Type: (**int64)(nil)},
 	{Wire: "requesters", Kind: diefields.KeyedBy, Type: (*Requester)(nil), Die: (*RequesterDie)(nil), DieMut: (*RequesterDieMut)(nil)},
@@ -2110,9 +2110,9 @@ var evictionStatusFields = diefields.Table{Of: (*EvictionStatus)(nil), Annotated
 //   - TargetEvicted means that the target has been evicted (e.g. a pod has been terminated or deleted).
 //
 //     The maximum length of the conditions list is 100.
-func (d *EvictionStatusDie) Conditions() *diemetav1.ConditionListMap {
-	l := new(diemetav1.ConditionListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusFields, 0)
+func (d *EvictionStatusDie) Conditions() *diemetav1.ConditionDieListMap {
+	l := new(diemetav1.ConditionDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusDieFields, 0)
 	return l
 }
 
@@ -2122,7 +2122,7 @@ func (d *EvictionStatusDie) Conditions() *diemetav1.ConditionListMap {
 // This field is managed by evictionrequest-controller.
 func (d *EvictionStatusDie) ObservedGeneration() *die.Int64Optional {
 	v := new(die.Int64Optional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionStatusFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionStatusDieFields, 1)
 	return v
 }
 
@@ -2131,9 +2131,9 @@ func (d *EvictionStatusDie) ObservedGeneration() *die.Int64Optional {
 //
 // The maximum length of the requesters list is 100.
 // If this limit is exceeded, requesters with Withdrawn intent should be dropped first.
-func (d *EvictionStatusDie) Requesters() *RequesterListMap {
-	l := new(RequesterListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusFields, 2)
+func (d *EvictionStatusDie) Requesters() *RequesterDieListMap {
+	l := new(RequesterDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusDieFields, 2)
 	return l
 }
 
@@ -2156,9 +2156,9 @@ func (d *EvictionStatusDie) Requesters() *RequesterListMap {
 // The maximum length of the responders list is 11.
 // The length and keys of the list cannot change once set.
 // This field is managed by evictionrequest-controller.
-func (d *EvictionStatusDie) TargetResponders() *TargetResponderListMap {
-	l := new(TargetResponderListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusFields, 3)
+func (d *EvictionStatusDie) TargetResponders() *TargetResponderDieListMap {
+	l := new(TargetResponderDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusDieFields, 3)
 	return l
 }
 
@@ -2171,9 +2171,9 @@ func (d *EvictionStatusDie) TargetResponders() *TargetResponderListMap {
 //
 // Each ResponderStatus is initialized by evictionrequest-controller and then managed by
 // the designated responder.
-func (d *EvictionStatusDie) Responders() *ResponderStatusListMap {
-	l := new(ResponderStatusListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusFields, 4)
+func (d *EvictionStatusDie) Responders() *ResponderStatusDieListMap {
+	l := new(ResponderStatusDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusDieFields, 4)
 	return l
 }
 
@@ -2188,9 +2188,9 @@ func (d *EvictionStatusDie) Responders() *ResponderStatusListMap {
 //   - TargetEvicted means that the target has been evicted (e.g. a pod has been terminated or deleted).
 //
 //     The maximum length of the conditions list is 100.
-func (d *EvictionStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	l := new(diemetav1.ConditionListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusFields, 0)
+func (d *EvictionStatusDieMut) Conditions() *diemetav1.ConditionDieListMapMut {
+	l := new(diemetav1.ConditionDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusDieFields, 0)
 	return l
 }
 
@@ -2200,7 +2200,7 @@ func (d *EvictionStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
 // This field is managed by evictionrequest-controller.
 func (d *EvictionStatusDieMut) ObservedGeneration() *die.Int64OptionalMut {
 	v := new(die.Int64OptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &evictionStatusFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &evictionStatusDieFields, 1)
 	return v
 }
 
@@ -2209,9 +2209,9 @@ func (d *EvictionStatusDieMut) ObservedGeneration() *die.Int64OptionalMut {
 //
 // The maximum length of the requesters list is 100.
 // If this limit is exceeded, requesters with Withdrawn intent should be dropped first.
-func (d *EvictionStatusDieMut) Requesters() *RequesterListMapMut {
-	l := new(RequesterListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusFields, 2)
+func (d *EvictionStatusDieMut) Requesters() *RequesterDieListMapMut {
+	l := new(RequesterDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusDieFields, 2)
 	return l
 }
 
@@ -2234,9 +2234,9 @@ func (d *EvictionStatusDieMut) Requesters() *RequesterListMapMut {
 // The maximum length of the responders list is 11.
 // The length and keys of the list cannot change once set.
 // This field is managed by evictionrequest-controller.
-func (d *EvictionStatusDieMut) TargetResponders() *TargetResponderListMapMut {
-	l := new(TargetResponderListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusFields, 3)
+func (d *EvictionStatusDieMut) TargetResponders() *TargetResponderDieListMapMut {
+	l := new(TargetResponderDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusDieFields, 3)
 	return l
 }
 
@@ -2249,9 +2249,9 @@ func (d *EvictionStatusDieMut) TargetResponders() *TargetResponderListMapMut {
 //
 // Each ResponderStatus is initialized by evictionrequest-controller and then managed by
 // the designated responder.
-func (d *EvictionStatusDieMut) Responders() *ResponderStatusListMapMut {
-	l := new(ResponderStatusListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusFields, 4)
+func (d *EvictionStatusDieMut) Responders() *ResponderStatusDieListMapMut {
+	l := new(ResponderStatusDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusDieFields, 4)
 	return l
 }
 
@@ -2387,22 +2387,22 @@ func (d *EvictionTargetDieMut) UnmarshalJSON(data []byte) error { return diebase
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionTargetDieMut) DieValue(*EvictionTarget) {}
 
-var EvictionTargetBlank = diebase.BlankOf(new(EvictionTargetDie), nil)
+var EvictionTargetDieBlank = diebase.BlankOf(new(EvictionTargetDie), nil)
 
-var evictionTargetFields = diefields.Table{Of: (*EvictionTarget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var evictionTargetDieFields = diefields.Table{Of: (*EvictionTarget)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "pod", Kind: diefields.Struct, Die: (*EvictionPodReferenceDie)(nil), DieMut: (*EvictionPodReferenceDieMut)(nil)},
 }}
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionTargetDie) Pod() *EvictionPodReferenceDie {
-	return diefields.Child(d, &evictionTargetFields, 0).(*EvictionPodReferenceDie)
+	return diefields.Child(d, &evictionTargetDieFields, 0).(*EvictionPodReferenceDie)
 }
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionTargetDieMut) Pod() *EvictionPodReferenceDieMut {
-	return diefields.ChildMut(d, &evictionTargetFields, 0).(*EvictionPodReferenceDieMut)
+	return diefields.ChildMut(d, &evictionTargetDieFields, 0).(*EvictionPodReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2537,9 +2537,9 @@ func (d *RequesterDieMut) UnmarshalJSON(data []byte) error { return diebase.Unma
 // DieValue marks the die as a location of its value. It does nothing.
 func (*RequesterDieMut) DieValue(*Requester) {}
 
-var RequesterBlank = diebase.BlankOf(new(RequesterDie), nil)
+var RequesterDieBlank = diebase.BlankOf(new(RequesterDie), nil)
 
-var requesterFields = diefields.Table{Of: (*Requester)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var requesterDieFields = diefields.Table{Of: (*Requester)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "intent", Type: (*RequesterIntent)(nil)},
 }}
@@ -2551,7 +2551,7 @@ var requesterFields = diefields.Table{Of: (*Requester)(nil), Annotated: &annotat
 // This field is required.
 func (d *RequesterDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &requesterFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &requesterDieFields, 0)
 	return v
 }
 
@@ -2564,9 +2564,9 @@ func (d *RequesterDie) Name() *die.StringValue {
 //   - Inactive responders will never run.
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
-func (d *RequesterDie) Intent() *RequesterIntentValue {
-	v := new(RequesterIntentValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &requesterFields, 1)
+func (d *RequesterDie) Intent() *RequesterIntentDieValue {
+	v := new(RequesterIntentDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &requesterDieFields, 1)
 	return v
 }
 
@@ -2577,7 +2577,7 @@ func (d *RequesterDie) Intent() *RequesterIntentValue {
 // This field is required.
 func (d *RequesterDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &requesterFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &requesterDieFields, 0)
 	return v
 }
 
@@ -2590,9 +2590,9 @@ func (d *RequesterDieMut) Name() *die.StringValueMut {
 //   - Inactive responders will never run.
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
-func (d *RequesterDieMut) Intent() *RequesterIntentValueMut {
-	v := new(RequesterIntentValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &requesterFields, 1)
+func (d *RequesterDieMut) Intent() *RequesterIntentDieValueMut {
+	v := new(RequesterIntentDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &requesterDieFields, 1)
 	return v
 }
 
@@ -2729,9 +2729,9 @@ func (d *ResponderStatusDieMut) UnmarshalJSON(data []byte) error { return diebas
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ResponderStatusDieMut) DieValue(*ResponderStatus) {}
 
-var ResponderStatusBlank = diebase.BlankOf(new(ResponderStatusDie), nil)
+var ResponderStatusDieBlank = diebase.BlankOf(new(ResponderStatusDie), nil)
 
-var responderStatusFields = diefields.Table{Of: (*ResponderStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var responderStatusDieFields = diefields.Table{Of: (*ResponderStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "startTime", Type: (**diemetav1.Time)(nil)},
 	{Wire: "heartbeatTime", Type: (**diemetav1.Time)(nil)},
@@ -2747,7 +2747,7 @@ var responderStatusFields = diefields.Table{Of: (*ResponderStatus)(nil), Annotat
 // This field is required.
 func (d *ResponderStatusDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusDieFields, 0)
 	return v
 }
 
@@ -2756,9 +2756,9 @@ func (d *ResponderStatusDie) Name() *die.StringValue {
 // It should reflect the present time when set.
 // This field is initialized by Kubernetes when this responder becomes active.
 // This field becomes immutable once set.
-func (d *ResponderStatusDie) StartTime() *diemetav1.TimeOptional {
-	v := new(diemetav1.TimeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 1)
+func (d *ResponderStatusDie) StartTime() *diemetav1.TimeDieOptional {
+	v := new(diemetav1.TimeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusDieFields, 1)
 	return v
 }
 
@@ -2767,9 +2767,9 @@ func (d *ResponderStatusDie) StartTime() *diemetav1.TimeOptional {
 // It should reflect the present time when set.
 // Responders should avoid heartbeats more frequent than 20 seconds to avoid overloading the
 // control-plane.
-func (d *ResponderStatusDie) HeartbeatTime() *diemetav1.TimeOptional {
-	v := new(diemetav1.TimeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 2)
+func (d *ResponderStatusDie) HeartbeatTime() *diemetav1.TimeDieOptional {
+	v := new(diemetav1.TimeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusDieFields, 2)
 	return v
 }
 
@@ -2777,9 +2777,9 @@ func (d *ResponderStatusDie) HeartbeatTime() *diemetav1.TimeOptional {
 // responder.
 // The time cannot be set to the past.
 // May be omitted if no estimate can be made.
-func (d *ResponderStatusDie) ExpectedCompletionTime() *diemetav1.TimeOptional {
-	v := new(diemetav1.TimeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 3)
+func (d *ResponderStatusDie) ExpectedCompletionTime() *diemetav1.TimeDieOptional {
+	v := new(diemetav1.TimeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusDieFields, 3)
 	return v
 }
 
@@ -2788,9 +2788,9 @@ func (d *ResponderStatusDie) ExpectedCompletionTime() *diemetav1.TimeOptional {
 // eviction process, which may have resulted in target eviction (e.g. pod termination).
 // It should reflect the present time when set.
 // This field becomes immutable once set.
-func (d *ResponderStatusDie) CompletionTime() *diemetav1.TimeOptional {
-	v := new(diemetav1.TimeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 4)
+func (d *ResponderStatusDie) CompletionTime() *diemetav1.TimeDieOptional {
+	v := new(diemetav1.TimeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusDieFields, 4)
 	return v
 }
 
@@ -2799,7 +2799,7 @@ func (d *ResponderStatusDie) CompletionTime() *diemetav1.TimeOptional {
 // Maximum length is 4000 characters.
 func (d *ResponderStatusDie) Message() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusDieFields, 5)
 	return v
 }
 
@@ -2810,7 +2810,7 @@ func (d *ResponderStatusDie) Message() *die.StringOptional {
 // This field is required.
 func (d *ResponderStatusDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &responderStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &responderStatusDieFields, 0)
 	return v
 }
 
@@ -2819,9 +2819,9 @@ func (d *ResponderStatusDieMut) Name() *die.StringValueMut {
 // It should reflect the present time when set.
 // This field is initialized by Kubernetes when this responder becomes active.
 // This field becomes immutable once set.
-func (d *ResponderStatusDieMut) StartTime() *diemetav1.TimeOptionalMut {
-	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusFields, 1)
+func (d *ResponderStatusDieMut) StartTime() *diemetav1.TimeDieOptionalMut {
+	v := new(diemetav1.TimeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusDieFields, 1)
 	return v
 }
 
@@ -2830,9 +2830,9 @@ func (d *ResponderStatusDieMut) StartTime() *diemetav1.TimeOptionalMut {
 // It should reflect the present time when set.
 // Responders should avoid heartbeats more frequent than 20 seconds to avoid overloading the
 // control-plane.
-func (d *ResponderStatusDieMut) HeartbeatTime() *diemetav1.TimeOptionalMut {
-	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusFields, 2)
+func (d *ResponderStatusDieMut) HeartbeatTime() *diemetav1.TimeDieOptionalMut {
+	v := new(diemetav1.TimeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusDieFields, 2)
 	return v
 }
 
@@ -2840,9 +2840,9 @@ func (d *ResponderStatusDieMut) HeartbeatTime() *diemetav1.TimeOptionalMut {
 // responder.
 // The time cannot be set to the past.
 // May be omitted if no estimate can be made.
-func (d *ResponderStatusDieMut) ExpectedCompletionTime() *diemetav1.TimeOptionalMut {
-	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusFields, 3)
+func (d *ResponderStatusDieMut) ExpectedCompletionTime() *diemetav1.TimeDieOptionalMut {
+	v := new(diemetav1.TimeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusDieFields, 3)
 	return v
 }
 
@@ -2851,9 +2851,9 @@ func (d *ResponderStatusDieMut) ExpectedCompletionTime() *diemetav1.TimeOptional
 // eviction process, which may have resulted in target eviction (e.g. pod termination).
 // It should reflect the present time when set.
 // This field becomes immutable once set.
-func (d *ResponderStatusDieMut) CompletionTime() *diemetav1.TimeOptionalMut {
-	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusFields, 4)
+func (d *ResponderStatusDieMut) CompletionTime() *diemetav1.TimeDieOptionalMut {
+	v := new(diemetav1.TimeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusDieFields, 4)
 	return v
 }
 
@@ -2862,7 +2862,7 @@ func (d *ResponderStatusDieMut) CompletionTime() *diemetav1.TimeOptionalMut {
 // Maximum length is 4000 characters.
 func (d *ResponderStatusDieMut) Message() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusFields, 5)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusDieFields, 5)
 	return v
 }
 
@@ -3000,9 +3000,9 @@ func (d *TargetResponderDieMut) UnmarshalJSON(data []byte) error { return diebas
 // DieValue marks the die as a location of its value. It does nothing.
 func (*TargetResponderDieMut) DieValue(*TargetResponder) {}
 
-var TargetResponderBlank = diebase.BlankOf(new(TargetResponderDie), nil)
+var TargetResponderDieBlank = diebase.BlankOf(new(TargetResponderDie), nil)
 
-var targetResponderFields = diefields.Table{Of: (*TargetResponder)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var targetResponderDieFields = diefields.Table{Of: (*TargetResponder)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "priority", Type: (**int32)(nil)},
 	{Wire: "state", Type: (*ResponderStateType)(nil)},
@@ -3015,7 +3015,7 @@ var targetResponderFields = diefields.Table{Of: (*TargetResponder)(nil), Annotat
 // This field is required.
 func (d *TargetResponderDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &targetResponderFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &targetResponderDieFields, 0)
 	return v
 }
 
@@ -3033,7 +3033,7 @@ func (d *TargetResponderDie) Name() *die.StringValue {
 // This field is required and immutable.
 func (d *TargetResponderDie) Priority() *die.Int32Optional {
 	v := new(die.Int32Optional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &targetResponderFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &targetResponderDieFields, 1)
 	return v
 }
 
@@ -3062,9 +3062,9 @@ func (d *TargetResponderDie) Priority() *die.Int32Optional {
 //     in ResponderStatus.
 //
 // Please refer to the ResponderStatus in .status.responders for more details on each responder.
-func (d *TargetResponderDie) State() *ResponderStateTypeValue {
-	v := new(ResponderStateTypeValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &targetResponderFields, 2)
+func (d *TargetResponderDie) State() *ResponderStateTypeDieValue {
+	v := new(ResponderStateTypeDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &targetResponderDieFields, 2)
 	return v
 }
 
@@ -3075,7 +3075,7 @@ func (d *TargetResponderDie) State() *ResponderStateTypeValue {
 // This field is required.
 func (d *TargetResponderDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &targetResponderFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &targetResponderDieFields, 0)
 	return v
 }
 
@@ -3093,7 +3093,7 @@ func (d *TargetResponderDieMut) Name() *die.StringValueMut {
 // This field is required and immutable.
 func (d *TargetResponderDieMut) Priority() *die.Int32OptionalMut {
 	v := new(die.Int32OptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &targetResponderFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &targetResponderDieFields, 1)
 	return v
 }
 
@@ -3122,9 +3122,9 @@ func (d *TargetResponderDieMut) Priority() *die.Int32OptionalMut {
 //     in ResponderStatus.
 //
 // Please refer to the ResponderStatus in .status.responders for more details on each responder.
-func (d *TargetResponderDieMut) State() *ResponderStateTypeValueMut {
-	v := new(ResponderStateTypeValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &targetResponderFields, 2)
+func (d *TargetResponderDieMut) State() *ResponderStateTypeDieValueMut {
+	v := new(ResponderStateTypeDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &targetResponderDieFields, 2)
 	return v
 }
 
@@ -3181,35 +3181,35 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// RequesterListMap is the list map of an immutable die's Requester elements, keyed
+// RequesterDieListMap is the list map of an immutable die's Requester elements, keyed
 // by name: see [die.ListMap].
-type RequesterListMap diefields.ListMapBase
+type RequesterDieListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*RequesterListMap) DieValue(*[]Requester) {}
+func (*RequesterDieListMap) DieValue(*[]Requester) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *RequesterListMap) Get() []Requester {
+func (l *RequesterDieListMap) Get() []Requester {
 	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]Requester)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *RequesterListMap) At(k string) *RequesterDie {
+func (l *RequesterDieListMap) At(k string) *RequesterDie {
 	d := new(RequesterDie)
 	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *RequesterListMap) Has(k string) bool {
+func (l *RequesterDieListMap) Has(k string) bool {
 	return diefields.HasKey((*diefields.ListMapBase)(l), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *RequesterListMap) Lookup(k string) (*RequesterDie, bool) { return l.At(k), l.Has(k) }
+func (l *RequesterDieListMap) Lookup(k string) (*RequesterDie, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
-func (l *RequesterListMap) Keys() []string {
+func (l *RequesterDieListMap) Keys() []string {
 	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]Requester)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -3219,7 +3219,7 @@ func (l *RequesterListMap) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *RequesterListMap) All() iter.Seq2[string, *RequesterDie] {
+func (l *RequesterDieListMap) All() iter.Seq2[string, *RequesterDie] {
 	return func(yield func(string, *RequesterDie) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
@@ -3231,77 +3231,79 @@ func (l *RequesterListMap) All() iter.Seq2[string, *RequesterDie] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *RequesterListMap) AtEach() *RequesterDie {
+func (l *RequesterDieListMap) AtEach() *RequesterDie {
 	d := new(RequesterDie)
 	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *RequesterListMap) Map[R any](fn func(r *RequesterDie) R) []R {
+func (l *RequesterDieListMap) Map[R any](fn func(r *RequesterDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *RequesterDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *RequesterListMap) Reduce[A any](initial A, fn func(acc A, r *RequesterDie) A) A {
+func (l *RequesterDieListMap) Reduce[A any](initial A, fn func(acc A, r *RequesterDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *RequesterDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *RequesterListMap) Filter[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) iter.Seq2[string, *RequesterDie] {
+func (l *RequesterDieListMap) Filter[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) iter.Seq2[string, *RequesterDie] {
 	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *RequesterListMap) Find[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) (*RequesterDie, bool) {
+func (l *RequesterDieListMap) Find[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) (*RequesterDie, bool) {
 	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *RequesterListMap) Any[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) bool {
+func (l *RequesterDieListMap) Any[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) bool {
 	return diefields.AnySeq(l.All(), func(_ string, e *RequesterDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *RequesterListMap) Every[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) bool {
+func (l *RequesterDieListMap) Every[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) bool {
 	return diefields.EverySeq(l.All(), func(_ string, e *RequesterDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// RequesterListMapMut is the list map of a mutable die's Requester elements, keyed
+// RequesterDieListMapMut is the list map of a mutable die's Requester elements, keyed
 // by name: see [die.ListMapMut].
-type RequesterListMapMut diefields.ListMapMutBase
+type RequesterDieListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*RequesterListMapMut) DieValue(*[]Requester) {}
+func (*RequesterDieListMapMut) DieValue(*[]Requester) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *RequesterListMapMut) Get() []Requester {
+func (l *RequesterDieListMapMut) Get() []Requester {
 	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]Requester)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *RequesterListMapMut) At(k string) *RequesterElemMut {
-	d := new(RequesterElemMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.requesterElemDie, k)
+func (l *RequesterDieListMapMut) At(k string) *RequesterDieElemMut {
+	d := new(RequesterDieElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.requesterDieElem, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *RequesterListMapMut) Has(k string) bool {
+func (l *RequesterDieListMapMut) Has(k string) bool {
 	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *RequesterListMapMut) Lookup(k string) (*RequesterElemMut, bool) { return l.At(k), l.Has(k) }
+func (l *RequesterDieListMapMut) Lookup(k string) (*RequesterDieElemMut, bool) {
+	return l.At(k), l.Has(k)
+}
 
 // Keys returns the element keys, in list order.
-func (l *RequesterListMapMut) Keys() []string {
+func (l *RequesterDieListMapMut) Keys() []string {
 	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]Requester)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -3311,8 +3313,8 @@ func (l *RequesterListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *RequesterListMapMut) All() iter.Seq2[string, *RequesterElemMut] {
-	return func(yield func(string, *RequesterElemMut) bool) {
+func (l *RequesterDieListMapMut) All() iter.Seq2[string, *RequesterDieElemMut] {
+	return func(yield func(string, *RequesterDieElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -3323,59 +3325,59 @@ func (l *RequesterListMapMut) All() iter.Seq2[string, *RequesterElemMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *RequesterListMapMut) AtEach() *RequesterElemMut {
-	d := new(RequesterElemMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.requesterElemDie)
+func (l *RequesterDieListMapMut) AtEach() *RequesterDieElemMut {
+	d := new(RequesterDieElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.requesterDieElem)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *RequesterListMapMut) Map[R any](fn func(r *RequesterElemMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *RequesterElemMut) R { return fn(e) })
+func (l *RequesterDieListMapMut) Map[R any](fn func(r *RequesterDieElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *RequesterDieElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *RequesterListMapMut) Reduce[A any](initial A, fn func(acc A, r *RequesterElemMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *RequesterElemMut) A { return fn(a, e) })
+func (l *RequesterDieListMapMut) Reduce[A any](initial A, fn func(acc A, r *RequesterDieElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *RequesterDieElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *RequesterListMapMut) Filter[T struct{}](fn die.ElemPredicate[*RequesterElemMut, T]) iter.Seq2[string, *RequesterElemMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterElemMut) bool { return fn(e) })
+func (l *RequesterDieListMapMut) Filter[T struct{}](fn die.ElemPredicate[*RequesterDieElemMut, T]) iter.Seq2[string, *RequesterDieElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterDieElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *RequesterListMapMut) Find[T struct{}](fn die.ElemPredicate[*RequesterElemMut, T]) (*RequesterElemMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterElemMut) bool { return fn(e) })
+func (l *RequesterDieListMapMut) Find[T struct{}](fn die.ElemPredicate[*RequesterDieElemMut, T]) (*RequesterDieElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterDieElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *RequesterListMapMut) Any[T struct{}](fn die.ElemPredicate[*RequesterElemMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *RequesterElemMut) bool { return fn(e) })
+func (l *RequesterDieListMapMut) Any[T struct{}](fn die.ElemPredicate[*RequesterDieElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *RequesterDieElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *RequesterListMapMut) Every[T struct{}](fn die.ElemPredicate[*RequesterElemMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *RequesterElemMut) bool { return fn(e) })
+func (l *RequesterDieListMapMut) Every[T struct{}](fn die.ElemPredicate[*RequesterDieElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *RequesterDieElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
-func (l *RequesterListMapMut) DieReadOnly() *RequesterListMap {
-	return (*RequesterListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
+func (l *RequesterDieListMapMut) DieReadOnly() *RequesterDieListMap {
+	return (*RequesterDieListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *RequesterListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequesterListMapMut, *RequesterListMap, T]) {
+func (l *RequesterDieListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequesterDieListMapMut, *RequesterDieListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k, and returns it, a die of its own
 // whose key can be written, or nil if there was none.
-func (l *RequesterListMapMut) Remove(k string) *RequesterDieMut {
+func (l *RequesterDieListMapMut) Remove(k string) *RequesterDieMut {
 	d := new(RequesterDieMut)
 	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
 		return nil
@@ -3384,45 +3386,45 @@ func (l *RequesterListMapMut) Remove(k string) *RequesterDieMut {
 }
 
 // Set sets the element with d's key to a copy of d, of any root, as intent.
-func (l *RequesterListMapMut) Set(d die.LocatedAs[Requester]) {
+func (l *RequesterDieListMapMut) Set(d die.LocatedAs[Requester]) {
 	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
 }
 
 // SetValue sets the element with c's key to a copy of c, as intent.
-func (l *RequesterListMapMut) SetValue(c Requester) {
+func (l *RequesterDieListMapMut) SetValue(c Requester) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *RequesterListMapMut) Replace(src die.LocatedAs[[]Requester]) {
+func (l *RequesterDieListMapMut) Replace(src die.LocatedAs[[]Requester]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
-// requesterElemDie is [RequesterDieMut], embedded by an unexported name.
-type requesterElemDie = RequesterDieMut
+// requesterDieElem is [RequesterDieMut], embedded by an unexported name.
+type requesterDieElem = RequesterDieMut
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// RequesterElemMut is the die of an element of a mutable die's list map:
+// RequesterDieElemMut is the die of an element of a mutable die's list map:
 // a [RequesterDieMut] whose key, name, only reads, as the element
 // is found by it. To change a key, remove the element from the list, change it,
 // and set it.
-type RequesterElemMut struct{ requesterElemDie }
+type RequesterDieElemMut struct{ requesterDieElem }
 
 // DieMut returns the element as a [RequesterDieMut], such as for a
 // function that takes one. Changing its key through it panics.
-func (d *RequesterElemMut) DieMut() *RequesterDieMut { return &d.requesterElemDie }
+func (d *RequesterDieElemMut) DieMut() *RequesterDieMut { return &d.requesterDieElem }
 
 // Name is a key that the element is found by, so it only reads.
-func (d *RequesterElemMut) Name() *die.StringValue { return d.requesterElemDie.Name().DieReadOnly() }
+func (d *RequesterDieElemMut) Name() *die.StringValue { return d.requesterDieElem.Name().DieReadOnly() }
 
 // Equal reports whether two elements have the same value and intent.
-func (d *RequesterElemMut) Equal(o *RequesterElemMut) bool { return diebase.Equal(d, o) }
+func (d *RequesterDieElemMut) Equal(o *RequesterDieElemMut) bool { return diebase.Equal(d, o) }
 
 // DieStamp passes the element itself to fn, and returns it, as fn left it.
-func (d *RequesterElemMut) DieStamp(fn func(m *RequesterElemMut)) *RequesterElemMut {
+func (d *RequesterDieElemMut) DieStamp(fn func(m *RequesterDieElemMut)) *RequesterDieElemMut {
 	s := diebase.StampMut(d)
 	fn(d)
 	s.Done()
@@ -3431,57 +3433,57 @@ func (d *RequesterElemMut) DieStamp(fn func(m *RequesterElemMut)) *RequesterElem
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the element: it returns the element as fn left it, with fn's error.
-func (d *RequesterElemMut) DieStampE[T struct{}](fn die.StampFunc[*RequesterElemMut, T]) (*RequesterElemMut, error) {
+func (d *RequesterDieElemMut) DieStampE[T struct{}](fn die.StampFunc[*RequesterDieElemMut, T]) (*RequesterDieElemMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *RequesterElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RequesterElemMut, T]) (*RequesterElemMut, error) {
+func (d *RequesterDieElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RequesterDieElemMut, T]) (*RequesterDieElemMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the element: after each mutation that changes it, fn is
 // called with it and the change.
-func (d *RequesterElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequesterElemMut, *RequesterDie, T]) {
+func (d *RequesterDieElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequesterDieElemMut, *RequesterDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ResponderStatusListMap is the list map of an immutable die's ResponderStatus elements, keyed
+// ResponderStatusDieListMap is the list map of an immutable die's ResponderStatus elements, keyed
 // by name: see [die.ListMap].
-type ResponderStatusListMap diefields.ListMapBase
+type ResponderStatusDieListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ResponderStatusListMap) DieValue(*[]ResponderStatus) {}
+func (*ResponderStatusDieListMap) DieValue(*[]ResponderStatus) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ResponderStatusListMap) Get() []ResponderStatus {
+func (l *ResponderStatusDieListMap) Get() []ResponderStatus {
 	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]ResponderStatus)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *ResponderStatusListMap) At(k string) *ResponderStatusDie {
+func (l *ResponderStatusDieListMap) At(k string) *ResponderStatusDie {
 	d := new(ResponderStatusDie)
 	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *ResponderStatusListMap) Has(k string) bool {
+func (l *ResponderStatusDieListMap) Has(k string) bool {
 	return diefields.HasKey((*diefields.ListMapBase)(l), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *ResponderStatusListMap) Lookup(k string) (*ResponderStatusDie, bool) {
+func (l *ResponderStatusDieListMap) Lookup(k string) (*ResponderStatusDie, bool) {
 	return l.At(k), l.Has(k)
 }
 
 // Keys returns the element keys, in list order.
-func (l *ResponderStatusListMap) Keys() []string {
+func (l *ResponderStatusDieListMap) Keys() []string {
 	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]ResponderStatus)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -3491,7 +3493,7 @@ func (l *ResponderStatusListMap) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *ResponderStatusListMap) All() iter.Seq2[string, *ResponderStatusDie] {
+func (l *ResponderStatusDieListMap) All() iter.Seq2[string, *ResponderStatusDie] {
 	return func(yield func(string, *ResponderStatusDie) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
@@ -3503,79 +3505,79 @@ func (l *ResponderStatusListMap) All() iter.Seq2[string, *ResponderStatusDie] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *ResponderStatusListMap) AtEach() *ResponderStatusDie {
+func (l *ResponderStatusDieListMap) AtEach() *ResponderStatusDie {
 	d := new(ResponderStatusDie)
 	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ResponderStatusListMap) Map[R any](fn func(r *ResponderStatusDie) R) []R {
+func (l *ResponderStatusDieListMap) Map[R any](fn func(r *ResponderStatusDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *ResponderStatusDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ResponderStatusListMap) Reduce[A any](initial A, fn func(acc A, r *ResponderStatusDie) A) A {
+func (l *ResponderStatusDieListMap) Reduce[A any](initial A, fn func(acc A, r *ResponderStatusDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ResponderStatusDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ResponderStatusListMap) Filter[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) iter.Seq2[string, *ResponderStatusDie] {
+func (l *ResponderStatusDieListMap) Filter[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) iter.Seq2[string, *ResponderStatusDie] {
 	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ResponderStatusListMap) Find[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) (*ResponderStatusDie, bool) {
+func (l *ResponderStatusDieListMap) Find[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) (*ResponderStatusDie, bool) {
 	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ResponderStatusListMap) Any[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) bool {
+func (l *ResponderStatusDieListMap) Any[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) bool {
 	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ResponderStatusListMap) Every[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) bool {
+func (l *ResponderStatusDieListMap) Every[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) bool {
 	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ResponderStatusListMapMut is the list map of a mutable die's ResponderStatus elements, keyed
+// ResponderStatusDieListMapMut is the list map of a mutable die's ResponderStatus elements, keyed
 // by name: see [die.ListMapMut].
-type ResponderStatusListMapMut diefields.ListMapMutBase
+type ResponderStatusDieListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ResponderStatusListMapMut) DieValue(*[]ResponderStatus) {}
+func (*ResponderStatusDieListMapMut) DieValue(*[]ResponderStatus) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ResponderStatusListMapMut) Get() []ResponderStatus {
+func (l *ResponderStatusDieListMapMut) Get() []ResponderStatus {
 	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]ResponderStatus)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *ResponderStatusListMapMut) At(k string) *ResponderStatusElemMut {
-	d := new(ResponderStatusElemMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.responderStatusElemDie, k)
+func (l *ResponderStatusDieListMapMut) At(k string) *ResponderStatusDieElemMut {
+	d := new(ResponderStatusDieElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.responderStatusDieElem, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *ResponderStatusListMapMut) Has(k string) bool {
+func (l *ResponderStatusDieListMapMut) Has(k string) bool {
 	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *ResponderStatusListMapMut) Lookup(k string) (*ResponderStatusElemMut, bool) {
+func (l *ResponderStatusDieListMapMut) Lookup(k string) (*ResponderStatusDieElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
 // Keys returns the element keys, in list order.
-func (l *ResponderStatusListMapMut) Keys() []string {
+func (l *ResponderStatusDieListMapMut) Keys() []string {
 	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]ResponderStatus)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -3585,8 +3587,8 @@ func (l *ResponderStatusListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *ResponderStatusListMapMut) All() iter.Seq2[string, *ResponderStatusElemMut] {
-	return func(yield func(string, *ResponderStatusElemMut) bool) {
+func (l *ResponderStatusDieListMapMut) All() iter.Seq2[string, *ResponderStatusDieElemMut] {
+	return func(yield func(string, *ResponderStatusDieElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -3597,59 +3599,59 @@ func (l *ResponderStatusListMapMut) All() iter.Seq2[string, *ResponderStatusElem
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *ResponderStatusListMapMut) AtEach() *ResponderStatusElemMut {
-	d := new(ResponderStatusElemMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.responderStatusElemDie)
+func (l *ResponderStatusDieListMapMut) AtEach() *ResponderStatusDieElemMut {
+	d := new(ResponderStatusDieElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.responderStatusDieElem)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ResponderStatusListMapMut) Map[R any](fn func(r *ResponderStatusElemMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *ResponderStatusElemMut) R { return fn(e) })
+func (l *ResponderStatusDieListMapMut) Map[R any](fn func(r *ResponderStatusDieElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *ResponderStatusDieElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ResponderStatusListMapMut) Reduce[A any](initial A, fn func(acc A, r *ResponderStatusElemMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ResponderStatusElemMut) A { return fn(a, e) })
+func (l *ResponderStatusDieListMapMut) Reduce[A any](initial A, fn func(acc A, r *ResponderStatusDieElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ResponderStatusDieElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ResponderStatusListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ResponderStatusElemMut, T]) iter.Seq2[string, *ResponderStatusElemMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusElemMut) bool { return fn(e) })
+func (l *ResponderStatusDieListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ResponderStatusDieElemMut, T]) iter.Seq2[string, *ResponderStatusDieElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusDieElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ResponderStatusListMapMut) Find[T struct{}](fn die.ElemPredicate[*ResponderStatusElemMut, T]) (*ResponderStatusElemMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusElemMut) bool { return fn(e) })
+func (l *ResponderStatusDieListMapMut) Find[T struct{}](fn die.ElemPredicate[*ResponderStatusDieElemMut, T]) (*ResponderStatusDieElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusDieElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ResponderStatusListMapMut) Any[T struct{}](fn die.ElemPredicate[*ResponderStatusElemMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusElemMut) bool { return fn(e) })
+func (l *ResponderStatusDieListMapMut) Any[T struct{}](fn die.ElemPredicate[*ResponderStatusDieElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusDieElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ResponderStatusListMapMut) Every[T struct{}](fn die.ElemPredicate[*ResponderStatusElemMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusElemMut) bool { return fn(e) })
+func (l *ResponderStatusDieListMapMut) Every[T struct{}](fn die.ElemPredicate[*ResponderStatusDieElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusDieElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
-func (l *ResponderStatusListMapMut) DieReadOnly() *ResponderStatusListMap {
-	return (*ResponderStatusListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
+func (l *ResponderStatusDieListMapMut) DieReadOnly() *ResponderStatusDieListMap {
+	return (*ResponderStatusDieListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ResponderStatusListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResponderStatusListMapMut, *ResponderStatusListMap, T]) {
+func (l *ResponderStatusDieListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResponderStatusDieListMapMut, *ResponderStatusDieListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k, and returns it, a die of its own
 // whose key can be written, or nil if there was none.
-func (l *ResponderStatusListMapMut) Remove(k string) *ResponderStatusDieMut {
+func (l *ResponderStatusDieListMapMut) Remove(k string) *ResponderStatusDieMut {
 	d := new(ResponderStatusDieMut)
 	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
 		return nil
@@ -3658,47 +3660,49 @@ func (l *ResponderStatusListMapMut) Remove(k string) *ResponderStatusDieMut {
 }
 
 // Set sets the element with d's key to a copy of d, of any root, as intent.
-func (l *ResponderStatusListMapMut) Set(d die.LocatedAs[ResponderStatus]) {
+func (l *ResponderStatusDieListMapMut) Set(d die.LocatedAs[ResponderStatus]) {
 	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
 }
 
 // SetValue sets the element with c's key to a copy of c, as intent.
-func (l *ResponderStatusListMapMut) SetValue(c ResponderStatus) {
+func (l *ResponderStatusDieListMapMut) SetValue(c ResponderStatus) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ResponderStatusListMapMut) Replace(src die.LocatedAs[[]ResponderStatus]) {
+func (l *ResponderStatusDieListMapMut) Replace(src die.LocatedAs[[]ResponderStatus]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
-// responderStatusElemDie is [ResponderStatusDieMut], embedded by an unexported name.
-type responderStatusElemDie = ResponderStatusDieMut
+// responderStatusDieElem is [ResponderStatusDieMut], embedded by an unexported name.
+type responderStatusDieElem = ResponderStatusDieMut
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ResponderStatusElemMut is the die of an element of a mutable die's list map:
+// ResponderStatusDieElemMut is the die of an element of a mutable die's list map:
 // a [ResponderStatusDieMut] whose key, name, only reads, as the element
 // is found by it. To change a key, remove the element from the list, change it,
 // and set it.
-type ResponderStatusElemMut struct{ responderStatusElemDie }
+type ResponderStatusDieElemMut struct{ responderStatusDieElem }
 
 // DieMut returns the element as a [ResponderStatusDieMut], such as for a
 // function that takes one. Changing its key through it panics.
-func (d *ResponderStatusElemMut) DieMut() *ResponderStatusDieMut { return &d.responderStatusElemDie }
+func (d *ResponderStatusDieElemMut) DieMut() *ResponderStatusDieMut { return &d.responderStatusDieElem }
 
 // Name is a key that the element is found by, so it only reads.
-func (d *ResponderStatusElemMut) Name() *die.StringValue {
-	return d.responderStatusElemDie.Name().DieReadOnly()
+func (d *ResponderStatusDieElemMut) Name() *die.StringValue {
+	return d.responderStatusDieElem.Name().DieReadOnly()
 }
 
 // Equal reports whether two elements have the same value and intent.
-func (d *ResponderStatusElemMut) Equal(o *ResponderStatusElemMut) bool { return diebase.Equal(d, o) }
+func (d *ResponderStatusDieElemMut) Equal(o *ResponderStatusDieElemMut) bool {
+	return diebase.Equal(d, o)
+}
 
 // DieStamp passes the element itself to fn, and returns it, as fn left it.
-func (d *ResponderStatusElemMut) DieStamp(fn func(m *ResponderStatusElemMut)) *ResponderStatusElemMut {
+func (d *ResponderStatusDieElemMut) DieStamp(fn func(m *ResponderStatusDieElemMut)) *ResponderStatusDieElemMut {
 	s := diebase.StampMut(d)
 	fn(d)
 	s.Done()
@@ -3707,57 +3711,57 @@ func (d *ResponderStatusElemMut) DieStamp(fn func(m *ResponderStatusElemMut)) *R
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the element: it returns the element as fn left it, with fn's error.
-func (d *ResponderStatusElemMut) DieStampE[T struct{}](fn die.StampFunc[*ResponderStatusElemMut, T]) (*ResponderStatusElemMut, error) {
+func (d *ResponderStatusDieElemMut) DieStampE[T struct{}](fn die.StampFunc[*ResponderStatusDieElemMut, T]) (*ResponderStatusDieElemMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ResponderStatusElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ResponderStatusElemMut, T]) (*ResponderStatusElemMut, error) {
+func (d *ResponderStatusDieElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ResponderStatusDieElemMut, T]) (*ResponderStatusDieElemMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the element: after each mutation that changes it, fn is
 // called with it and the change.
-func (d *ResponderStatusElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResponderStatusElemMut, *ResponderStatusDie, T]) {
+func (d *ResponderStatusDieElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResponderStatusDieElemMut, *ResponderStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// TargetResponderListMap is the list map of an immutable die's TargetResponder elements, keyed
+// TargetResponderDieListMap is the list map of an immutable die's TargetResponder elements, keyed
 // by name: see [die.ListMap].
-type TargetResponderListMap diefields.ListMapBase
+type TargetResponderDieListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*TargetResponderListMap) DieValue(*[]TargetResponder) {}
+func (*TargetResponderDieListMap) DieValue(*[]TargetResponder) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *TargetResponderListMap) Get() []TargetResponder {
+func (l *TargetResponderDieListMap) Get() []TargetResponder {
 	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]TargetResponder)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *TargetResponderListMap) At(k string) *TargetResponderDie {
+func (l *TargetResponderDieListMap) At(k string) *TargetResponderDie {
 	d := new(TargetResponderDie)
 	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *TargetResponderListMap) Has(k string) bool {
+func (l *TargetResponderDieListMap) Has(k string) bool {
 	return diefields.HasKey((*diefields.ListMapBase)(l), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *TargetResponderListMap) Lookup(k string) (*TargetResponderDie, bool) {
+func (l *TargetResponderDieListMap) Lookup(k string) (*TargetResponderDie, bool) {
 	return l.At(k), l.Has(k)
 }
 
 // Keys returns the element keys, in list order.
-func (l *TargetResponderListMap) Keys() []string {
+func (l *TargetResponderDieListMap) Keys() []string {
 	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]TargetResponder)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -3767,7 +3771,7 @@ func (l *TargetResponderListMap) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *TargetResponderListMap) All() iter.Seq2[string, *TargetResponderDie] {
+func (l *TargetResponderDieListMap) All() iter.Seq2[string, *TargetResponderDie] {
 	return func(yield func(string, *TargetResponderDie) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
@@ -3779,79 +3783,79 @@ func (l *TargetResponderListMap) All() iter.Seq2[string, *TargetResponderDie] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *TargetResponderListMap) AtEach() *TargetResponderDie {
+func (l *TargetResponderDieListMap) AtEach() *TargetResponderDie {
 	d := new(TargetResponderDie)
 	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *TargetResponderListMap) Map[R any](fn func(t *TargetResponderDie) R) []R {
+func (l *TargetResponderDieListMap) Map[R any](fn func(t *TargetResponderDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *TargetResponderDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *TargetResponderListMap) Reduce[A any](initial A, fn func(acc A, t *TargetResponderDie) A) A {
+func (l *TargetResponderDieListMap) Reduce[A any](initial A, fn func(acc A, t *TargetResponderDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *TargetResponderDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *TargetResponderListMap) Filter[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) iter.Seq2[string, *TargetResponderDie] {
+func (l *TargetResponderDieListMap) Filter[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) iter.Seq2[string, *TargetResponderDie] {
 	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *TargetResponderListMap) Find[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) (*TargetResponderDie, bool) {
+func (l *TargetResponderDieListMap) Find[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) (*TargetResponderDie, bool) {
 	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *TargetResponderListMap) Any[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) bool {
+func (l *TargetResponderDieListMap) Any[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) bool {
 	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *TargetResponderListMap) Every[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) bool {
+func (l *TargetResponderDieListMap) Every[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) bool {
 	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// TargetResponderListMapMut is the list map of a mutable die's TargetResponder elements, keyed
+// TargetResponderDieListMapMut is the list map of a mutable die's TargetResponder elements, keyed
 // by name: see [die.ListMapMut].
-type TargetResponderListMapMut diefields.ListMapMutBase
+type TargetResponderDieListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*TargetResponderListMapMut) DieValue(*[]TargetResponder) {}
+func (*TargetResponderDieListMapMut) DieValue(*[]TargetResponder) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *TargetResponderListMapMut) Get() []TargetResponder {
+func (l *TargetResponderDieListMapMut) Get() []TargetResponder {
 	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]TargetResponder)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *TargetResponderListMapMut) At(k string) *TargetResponderElemMut {
-	d := new(TargetResponderElemMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.targetResponderElemDie, k)
+func (l *TargetResponderDieListMapMut) At(k string) *TargetResponderDieElemMut {
+	d := new(TargetResponderDieElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.targetResponderDieElem, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *TargetResponderListMapMut) Has(k string) bool {
+func (l *TargetResponderDieListMapMut) Has(k string) bool {
 	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *TargetResponderListMapMut) Lookup(k string) (*TargetResponderElemMut, bool) {
+func (l *TargetResponderDieListMapMut) Lookup(k string) (*TargetResponderDieElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
 // Keys returns the element keys, in list order.
-func (l *TargetResponderListMapMut) Keys() []string {
+func (l *TargetResponderDieListMapMut) Keys() []string {
 	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]TargetResponder)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -3861,8 +3865,8 @@ func (l *TargetResponderListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *TargetResponderListMapMut) All() iter.Seq2[string, *TargetResponderElemMut] {
-	return func(yield func(string, *TargetResponderElemMut) bool) {
+func (l *TargetResponderDieListMapMut) All() iter.Seq2[string, *TargetResponderDieElemMut] {
+	return func(yield func(string, *TargetResponderDieElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -3873,59 +3877,59 @@ func (l *TargetResponderListMapMut) All() iter.Seq2[string, *TargetResponderElem
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *TargetResponderListMapMut) AtEach() *TargetResponderElemMut {
-	d := new(TargetResponderElemMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.targetResponderElemDie)
+func (l *TargetResponderDieListMapMut) AtEach() *TargetResponderDieElemMut {
+	d := new(TargetResponderDieElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.targetResponderDieElem)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *TargetResponderListMapMut) Map[R any](fn func(t *TargetResponderElemMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *TargetResponderElemMut) R { return fn(e) })
+func (l *TargetResponderDieListMapMut) Map[R any](fn func(t *TargetResponderDieElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *TargetResponderDieElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *TargetResponderListMapMut) Reduce[A any](initial A, fn func(acc A, t *TargetResponderElemMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *TargetResponderElemMut) A { return fn(a, e) })
+func (l *TargetResponderDieListMapMut) Reduce[A any](initial A, fn func(acc A, t *TargetResponderDieElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *TargetResponderDieElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *TargetResponderListMapMut) Filter[T struct{}](fn die.ElemPredicate[*TargetResponderElemMut, T]) iter.Seq2[string, *TargetResponderElemMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderElemMut) bool { return fn(e) })
+func (l *TargetResponderDieListMapMut) Filter[T struct{}](fn die.ElemPredicate[*TargetResponderDieElemMut, T]) iter.Seq2[string, *TargetResponderDieElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderDieElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *TargetResponderListMapMut) Find[T struct{}](fn die.ElemPredicate[*TargetResponderElemMut, T]) (*TargetResponderElemMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderElemMut) bool { return fn(e) })
+func (l *TargetResponderDieListMapMut) Find[T struct{}](fn die.ElemPredicate[*TargetResponderDieElemMut, T]) (*TargetResponderDieElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderDieElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *TargetResponderListMapMut) Any[T struct{}](fn die.ElemPredicate[*TargetResponderElemMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderElemMut) bool { return fn(e) })
+func (l *TargetResponderDieListMapMut) Any[T struct{}](fn die.ElemPredicate[*TargetResponderDieElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderDieElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *TargetResponderListMapMut) Every[T struct{}](fn die.ElemPredicate[*TargetResponderElemMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderElemMut) bool { return fn(e) })
+func (l *TargetResponderDieListMapMut) Every[T struct{}](fn die.ElemPredicate[*TargetResponderDieElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderDieElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
-func (l *TargetResponderListMapMut) DieReadOnly() *TargetResponderListMap {
-	return (*TargetResponderListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
+func (l *TargetResponderDieListMapMut) DieReadOnly() *TargetResponderDieListMap {
+	return (*TargetResponderDieListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *TargetResponderListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*TargetResponderListMapMut, *TargetResponderListMap, T]) {
+func (l *TargetResponderDieListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*TargetResponderDieListMapMut, *TargetResponderDieListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k, and returns it, a die of its own
 // whose key can be written, or nil if there was none.
-func (l *TargetResponderListMapMut) Remove(k string) *TargetResponderDieMut {
+func (l *TargetResponderDieListMapMut) Remove(k string) *TargetResponderDieMut {
 	d := new(TargetResponderDieMut)
 	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
 		return nil
@@ -3934,47 +3938,49 @@ func (l *TargetResponderListMapMut) Remove(k string) *TargetResponderDieMut {
 }
 
 // Set sets the element with d's key to a copy of d, of any root, as intent.
-func (l *TargetResponderListMapMut) Set(d die.LocatedAs[TargetResponder]) {
+func (l *TargetResponderDieListMapMut) Set(d die.LocatedAs[TargetResponder]) {
 	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
 }
 
 // SetValue sets the element with c's key to a copy of c, as intent.
-func (l *TargetResponderListMapMut) SetValue(c TargetResponder) {
+func (l *TargetResponderDieListMapMut) SetValue(c TargetResponder) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *TargetResponderListMapMut) Replace(src die.LocatedAs[[]TargetResponder]) {
+func (l *TargetResponderDieListMapMut) Replace(src die.LocatedAs[[]TargetResponder]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
-// targetResponderElemDie is [TargetResponderDieMut], embedded by an unexported name.
-type targetResponderElemDie = TargetResponderDieMut
+// targetResponderDieElem is [TargetResponderDieMut], embedded by an unexported name.
+type targetResponderDieElem = TargetResponderDieMut
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// TargetResponderElemMut is the die of an element of a mutable die's list map:
+// TargetResponderDieElemMut is the die of an element of a mutable die's list map:
 // a [TargetResponderDieMut] whose key, name, only reads, as the element
 // is found by it. To change a key, remove the element from the list, change it,
 // and set it.
-type TargetResponderElemMut struct{ targetResponderElemDie }
+type TargetResponderDieElemMut struct{ targetResponderDieElem }
 
 // DieMut returns the element as a [TargetResponderDieMut], such as for a
 // function that takes one. Changing its key through it panics.
-func (d *TargetResponderElemMut) DieMut() *TargetResponderDieMut { return &d.targetResponderElemDie }
+func (d *TargetResponderDieElemMut) DieMut() *TargetResponderDieMut { return &d.targetResponderDieElem }
 
 // Name is a key that the element is found by, so it only reads.
-func (d *TargetResponderElemMut) Name() *die.StringValue {
-	return d.targetResponderElemDie.Name().DieReadOnly()
+func (d *TargetResponderDieElemMut) Name() *die.StringValue {
+	return d.targetResponderDieElem.Name().DieReadOnly()
 }
 
 // Equal reports whether two elements have the same value and intent.
-func (d *TargetResponderElemMut) Equal(o *TargetResponderElemMut) bool { return diebase.Equal(d, o) }
+func (d *TargetResponderDieElemMut) Equal(o *TargetResponderDieElemMut) bool {
+	return diebase.Equal(d, o)
+}
 
 // DieStamp passes the element itself to fn, and returns it, as fn left it.
-func (d *TargetResponderElemMut) DieStamp(fn func(m *TargetResponderElemMut)) *TargetResponderElemMut {
+func (d *TargetResponderDieElemMut) DieStamp(fn func(m *TargetResponderDieElemMut)) *TargetResponderDieElemMut {
 	s := diebase.StampMut(d)
 	fn(d)
 	s.Done()
@@ -3983,197 +3989,199 @@ func (d *TargetResponderElemMut) DieStamp(fn func(m *TargetResponderElemMut)) *T
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the element: it returns the element as fn left it, with fn's error.
-func (d *TargetResponderElemMut) DieStampE[T struct{}](fn die.StampFunc[*TargetResponderElemMut, T]) (*TargetResponderElemMut, error) {
+func (d *TargetResponderDieElemMut) DieStampE[T struct{}](fn die.StampFunc[*TargetResponderDieElemMut, T]) (*TargetResponderDieElemMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *TargetResponderElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*TargetResponderElemMut, T]) (*TargetResponderElemMut, error) {
+func (d *TargetResponderDieElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*TargetResponderDieElemMut, T]) (*TargetResponderDieElemMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the element: after each mutation that changes it, fn is
 // called with it and the change.
-func (d *TargetResponderElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*TargetResponderElemMut, *TargetResponderDie, T]) {
+func (d *TargetResponderDieElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*TargetResponderDieElemMut, *TargetResponderDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// EvictionRequestIntentValue is the handle of a leaf of type EvictionRequestIntent of an immutable die: see
+// EvictionRequestIntentDieValue is the handle of a leaf of type EvictionRequestIntent of an immutable die: see
 // [die.Value].
-type EvictionRequestIntentValue diefields.ValueBase
+type EvictionRequestIntentDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*EvictionRequestIntentValue) DieValue(*EvictionRequestIntent) {}
+func (*EvictionRequestIntentDieValue) DieValue(*EvictionRequestIntent) {}
 
 // Get returns a copy of the current value.
-func (v *EvictionRequestIntentValue) Get() EvictionRequestIntent {
+func (v *EvictionRequestIntentDieValue) Get() EvictionRequestIntent {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(EvictionRequestIntent)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *EvictionRequestIntentValue) Lookup() (EvictionRequestIntent, bool) { return v.Get(), v.Has() }
+func (v *EvictionRequestIntentDieValue) Lookup() (EvictionRequestIntent, bool) {
+	return v.Get(), v.Has()
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// EvictionRequestIntentValueMut is the handle of a leaf of type EvictionRequestIntent of a mutable die: see
+// EvictionRequestIntentDieValueMut is the handle of a leaf of type EvictionRequestIntent of a mutable die: see
 // [die.ValueMut].
-type EvictionRequestIntentValueMut diefields.ValueMutBase
+type EvictionRequestIntentDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*EvictionRequestIntentValueMut) DieValue(*EvictionRequestIntent) {}
+func (*EvictionRequestIntentDieValueMut) DieValue(*EvictionRequestIntent) {}
 
 // Get returns a copy of the current value.
-func (v *EvictionRequestIntentValueMut) Get() EvictionRequestIntent {
+func (v *EvictionRequestIntentDieValueMut) Get() EvictionRequestIntent {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(EvictionRequestIntent)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *EvictionRequestIntentValueMut) Lookup() (EvictionRequestIntent, bool) {
+func (v *EvictionRequestIntentDieValueMut) Lookup() (EvictionRequestIntent, bool) {
 	return v.Get(), v.Has()
 }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *EvictionRequestIntentValueMut) DieReadOnly() *EvictionRequestIntentValue {
-	return (*EvictionRequestIntentValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *EvictionRequestIntentDieValueMut) DieReadOnly() *EvictionRequestIntentDieValue {
+	return (*EvictionRequestIntentDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *EvictionRequestIntentValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionRequestIntentValueMut, *EvictionRequestIntentValue, T]) {
+func (v *EvictionRequestIntentDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionRequestIntentDieValueMut, *EvictionRequestIntentDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *EvictionRequestIntentValueMut) Set(x EvictionRequestIntent) {
+func (v *EvictionRequestIntentDieValueMut) Set(x EvictionRequestIntent) {
 	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *EvictionRequestIntentValueMut) Replace(src die.LocatedAs[EvictionRequestIntent]) {
+func (v *EvictionRequestIntentDieValueMut) Replace(src die.LocatedAs[EvictionRequestIntent]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// RequesterIntentValue is the handle of a leaf of type RequesterIntent of an immutable die: see
+// RequesterIntentDieValue is the handle of a leaf of type RequesterIntent of an immutable die: see
 // [die.Value].
-type RequesterIntentValue diefields.ValueBase
+type RequesterIntentDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*RequesterIntentValue) DieValue(*RequesterIntent) {}
+func (*RequesterIntentDieValue) DieValue(*RequesterIntent) {}
 
 // Get returns a copy of the current value.
-func (v *RequesterIntentValue) Get() RequesterIntent {
+func (v *RequesterIntentDieValue) Get() RequesterIntent {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(RequesterIntent)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *RequesterIntentValue) Lookup() (RequesterIntent, bool) { return v.Get(), v.Has() }
+func (v *RequesterIntentDieValue) Lookup() (RequesterIntent, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// RequesterIntentValueMut is the handle of a leaf of type RequesterIntent of a mutable die: see
+// RequesterIntentDieValueMut is the handle of a leaf of type RequesterIntent of a mutable die: see
 // [die.ValueMut].
-type RequesterIntentValueMut diefields.ValueMutBase
+type RequesterIntentDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*RequesterIntentValueMut) DieValue(*RequesterIntent) {}
+func (*RequesterIntentDieValueMut) DieValue(*RequesterIntent) {}
 
 // Get returns a copy of the current value.
-func (v *RequesterIntentValueMut) Get() RequesterIntent {
+func (v *RequesterIntentDieValueMut) Get() RequesterIntent {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(RequesterIntent)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *RequesterIntentValueMut) Lookup() (RequesterIntent, bool) { return v.Get(), v.Has() }
+func (v *RequesterIntentDieValueMut) Lookup() (RequesterIntent, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *RequesterIntentValueMut) DieReadOnly() *RequesterIntentValue {
-	return (*RequesterIntentValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *RequesterIntentDieValueMut) DieReadOnly() *RequesterIntentDieValue {
+	return (*RequesterIntentDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *RequesterIntentValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequesterIntentValueMut, *RequesterIntentValue, T]) {
+func (v *RequesterIntentDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequesterIntentDieValueMut, *RequesterIntentDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *RequesterIntentValueMut) Set(x RequesterIntent) {
+func (v *RequesterIntentDieValueMut) Set(x RequesterIntent) {
 	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *RequesterIntentValueMut) Replace(src die.LocatedAs[RequesterIntent]) {
+func (v *RequesterIntentDieValueMut) Replace(src die.LocatedAs[RequesterIntent]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ResponderStateTypeValue is the handle of a leaf of type ResponderStateType of an immutable die: see
+// ResponderStateTypeDieValue is the handle of a leaf of type ResponderStateType of an immutable die: see
 // [die.Value].
-type ResponderStateTypeValue diefields.ValueBase
+type ResponderStateTypeDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ResponderStateTypeValue) DieValue(*ResponderStateType) {}
+func (*ResponderStateTypeDieValue) DieValue(*ResponderStateType) {}
 
 // Get returns a copy of the current value.
-func (v *ResponderStateTypeValue) Get() ResponderStateType {
+func (v *ResponderStateTypeDieValue) Get() ResponderStateType {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(ResponderStateType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ResponderStateTypeValue) Lookup() (ResponderStateType, bool) { return v.Get(), v.Has() }
+func (v *ResponderStateTypeDieValue) Lookup() (ResponderStateType, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ResponderStateTypeValueMut is the handle of a leaf of type ResponderStateType of a mutable die: see
+// ResponderStateTypeDieValueMut is the handle of a leaf of type ResponderStateType of a mutable die: see
 // [die.ValueMut].
-type ResponderStateTypeValueMut diefields.ValueMutBase
+type ResponderStateTypeDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ResponderStateTypeValueMut) DieValue(*ResponderStateType) {}
+func (*ResponderStateTypeDieValueMut) DieValue(*ResponderStateType) {}
 
 // Get returns a copy of the current value.
-func (v *ResponderStateTypeValueMut) Get() ResponderStateType {
+func (v *ResponderStateTypeDieValueMut) Get() ResponderStateType {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ResponderStateType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ResponderStateTypeValueMut) Lookup() (ResponderStateType, bool) { return v.Get(), v.Has() }
+func (v *ResponderStateTypeDieValueMut) Lookup() (ResponderStateType, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *ResponderStateTypeValueMut) DieReadOnly() *ResponderStateTypeValue {
-	return (*ResponderStateTypeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *ResponderStateTypeDieValueMut) DieReadOnly() *ResponderStateTypeDieValue {
+	return (*ResponderStateTypeDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ResponderStateTypeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResponderStateTypeValueMut, *ResponderStateTypeValue, T]) {
+func (v *ResponderStateTypeDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResponderStateTypeDieValueMut, *ResponderStateTypeDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ResponderStateTypeValueMut) Set(x ResponderStateType) {
+func (v *ResponderStateTypeDieValueMut) Set(x ResponderStateType) {
 	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ResponderStateTypeValueMut) Replace(src die.LocatedAs[ResponderStateType]) {
+func (v *ResponderStateTypeDieValueMut) Replace(src die.LocatedAs[ResponderStateType]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/lifecycle/v1alpha1",
 	},
@@ -4246,18 +4254,18 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/lifecycle/v1alpha1",
 	},
 	Tables: func() {
-		evictionFields.Build()
-		evictionPodReferenceFields.Build()
-		evictionRequestFields.Build()
-		evictionRequestPodReferenceFields.Build()
-		evictionRequestSpecFields.Build()
-		evictionRequestStatusFields.Build()
-		evictionRequestTargetFields.Build()
-		evictionSpecFields.Build()
-		evictionStatusFields.Build()
-		evictionTargetFields.Build()
-		requesterFields.Build()
-		responderStatusFields.Build()
-		targetResponderFields.Build()
+		evictionDieFields.Build()
+		evictionPodReferenceDieFields.Build()
+		evictionRequestDieFields.Build()
+		evictionRequestPodReferenceDieFields.Build()
+		evictionRequestSpecDieFields.Build()
+		evictionRequestStatusDieFields.Build()
+		evictionRequestTargetDieFields.Build()
+		evictionSpecDieFields.Build()
+		evictionStatusDieFields.Build()
+		evictionTargetDieFields.Build()
+		requesterDieFields.Build()
+		responderStatusDieFields.Build()
+		targetResponderDieFields.Build()
 	},
 })

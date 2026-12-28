@@ -31,7 +31,7 @@ import (
 func TestCopying(t *testing.T) {
 	// current is as the server has it, and desired as a controller would have
 	// it: built from a blank
-	current := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	current := die.Tare(dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Name().Set("web")
 		m.Metadata().ResourceVersion().Set("10")
 		m.Metadata().Labels().Set("app", "web")
@@ -39,7 +39,7 @@ func TestCopying(t *testing.T) {
 		m.Spec().Replicas().Set(1)
 		m.Spec().MinReadySeconds().Set(5)
 	}))
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	desired := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Name().Set("web")
 		m.Metadata().Labels().Set("app", "web")
 		m.Metadata().Labels().Set("env", "prod")

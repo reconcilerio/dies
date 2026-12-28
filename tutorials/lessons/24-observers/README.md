@@ -43,7 +43,7 @@ The observer gets the die, mutable, to write, and a `die.Change` of immutable di
 A location's observer gets its mutable handle, such as a list map of conditions:
 
 ```go
-m.Status().Conditions().DieObserve(func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) {
+m.Status().Conditions().DieObserve(func(conditions *diemetav1.ConditionDieListMapMut, c die.Change[*diemetav1.ConditionDieListMap]) {
 	// …
 })
 ```

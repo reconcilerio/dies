@@ -94,15 +94,15 @@ func TestListMapNames(t *testing.T) {
 		src            string
 		want           []string
 	}{
-		{name: "one set of keys", lists: []string{"name"}, want: []string{"PortListMap"}},
-		{name: "one set of several keys", lists: []string{"number,protocol"}, want: []string{"PortListMap"}},
-		{name: "several sets", lists: []string{"name", "number,protocol"}, want: []string{"PortListMapByName", "PortListMapByNumberProtocol"}},
-		{name: "one set in two orders", lists: []string{"number,protocol", "protocol,number"}, want: []string{"PortListMapByNumberProtocol", "PortListMapByProtocolNumber"}},
-		{name: "a set listed only elsewhere", markers: []string{"+die:listMap:keys=number"}, lists: []string{"name"}, want: []string{"PortListMapByName", "PortListMapByNumber"}},
-		{name: "a name", markers: []string{"+die:listMap:keys={number,protocol},name=Endpoint"}, lists: []string{"name", "number,protocol"}, want: []string{"EndpointListMap", "PortListMapByName"}},
-		{name: "a name of the only set", markers: []string{"+die:listMap:keys=name,name=Endpoint"}, lists: []string{"name"}, want: []string{"EndpointListMap"}},
-		{name: "the plain name", markers: []string{"+die:listMap:keys=name,name=Port"}, lists: []string{"number", "name"}, want: []string{"PortListMap", "PortListMapByNumber"}},
-		{name: "a name declared by hand", lists: []string{"name"}, src: "type PortListMap struct{}\n", want: []string{"PortListMapByName"}},
+		{name: "one set of keys", lists: []string{"name"}, want: []string{"PortDieListMap"}},
+		{name: "one set of several keys", lists: []string{"number,protocol"}, want: []string{"PortDieListMap"}},
+		{name: "several sets", lists: []string{"name", "number,protocol"}, want: []string{"PortDieListMapByName", "PortDieListMapByNumberProtocol"}},
+		{name: "one set in two orders", lists: []string{"number,protocol", "protocol,number"}, want: []string{"PortDieListMapByNumberProtocol", "PortDieListMapByProtocolNumber"}},
+		{name: "a set listed only elsewhere", markers: []string{"+die:listMap:keys=number"}, lists: []string{"name"}, want: []string{"PortDieListMapByName", "PortDieListMapByNumber"}},
+		{name: "a name", markers: []string{"+die:listMap:keys={number,protocol},name=Endpoint"}, lists: []string{"name", "number,protocol"}, want: []string{"EndpointDieListMap", "PortDieListMapByName"}},
+		{name: "a name of the only set", markers: []string{"+die:listMap:keys=name,name=Endpoint"}, lists: []string{"name"}, want: []string{"EndpointDieListMap"}},
+		{name: "the plain name", markers: []string{"+die:listMap:keys=name,name=Port"}, lists: []string{"number", "name"}, want: []string{"PortDieListMap", "PortDieListMapByNumber"}},
+		{name: "a name declared by hand", lists: []string{"name"}, src: "type PortDieListMap struct{}\n", want: []string{"PortDieListMapByName"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			got, err := listMapsOf(t, c.markers, c.lists, c.src)
@@ -135,9 +135,9 @@ func TestListMapNameErrors(t *testing.T) {
 		{"no name", []string{"+die:listMap:keys=name,name="}, "", `the name "" is not an exported Go name`},
 		{"two names of a set", []string{endpoint, "+die:listMap:keys={number,protocol},name=Socket"}, "", "both Endpoint and Socket"},
 		{"a name of two sets", []string{endpoint, "+die:listMap:keys=name,name=Endpoint"}, "", "the name Endpoint is taken"},
-		{"a declared list map", []string{endpoint}, "type EndpointListMap struct{}\n", "the name Endpoint is taken"},
-		{"a declared mutable list map", []string{endpoint}, "type EndpointListMapMut struct{}\n", "the name Endpoint is taken"},
-		{"a declared element", []string{endpoint}, "type EndpointElemMut struct{}\n", "the name Endpoint is taken"},
+		{"a declared list map", []string{endpoint}, "type EndpointDieListMap struct{}\n", "the name Endpoint is taken"},
+		{"a declared mutable list map", []string{endpoint}, "type EndpointDieListMapMut struct{}\n", "the name Endpoint is taken"},
+		{"a declared element", []string{endpoint}, "type EndpointDieElemMut struct{}\n", "the name Endpoint is taken"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			_, err := listMapsOf(t, c.markers, []string{"name", "number,protocol"}, c.src)
@@ -154,9 +154,9 @@ func TestListMapNameErrors(t *testing.T) {
 // The key of a list map of several keys, and its elements, are named as it is.
 func TestListMapElemAndKeyNames(t *testing.T) {
 	for _, c := range []struct{ list, elem, key string }{
-		{"PortListMap", "PortElemMut", "PortKey"},
-		{"PortListMapByNumberProtocol", "PortElemByNumberProtocolMut", "PortNumberProtocolKey"},
-		{"EndpointListMap", "EndpointElemMut", "EndpointKey"},
+		{"PortDieListMap", "PortDieElemMut", "PortDieKey"},
+		{"PortDieListMapByNumberProtocol", "PortDieElemByNumberProtocolMut", "PortDieKeyByNumberProtocol"},
+		{"EndpointDieListMap", "EndpointDieElemMut", "EndpointDieKey"},
 	} {
 		if elem, key := elemType(c.list), keyType(c.list); elem != c.elem || key != c.key {
 			t.Errorf("%s has elements %s and key %s, want %s and %s", c.list, elem, key, c.elem, c.key)

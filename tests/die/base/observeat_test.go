@@ -41,7 +41,7 @@ func TestDieObserveAt(t *testing.T) {
 		}
 		log = nil
 	}
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	pod := m.Spec().Template().Spec()
 	m.DieObserveAt(m.Spec().Replicas(), func(r *die.Int32OptionalMut, c die.Change[*die.Int32Optional]) {
 		note("replicas %d to %d", c.Before.Get(), c.After.Get())
@@ -50,7 +50,7 @@ func TestDieObserveAt(t *testing.T) {
 	m.DieObserveAt(m.Metadata().Labels(), func(l *die.StringMapMut, c die.Change[*die.StringMap]) {
 		note("labels %d to %d", c.Before.Len(), c.After.Len())
 	})
-	m.DieObserveAt(pod.Containers(), func(l *diecorev1.ContainerListMapMut, c die.Change[*diecorev1.ContainerListMap]) {
+	m.DieObserveAt(pod.Containers(), func(l *diecorev1.ContainerDieListMapMut, c die.Change[*diecorev1.ContainerDieListMap]) {
 		note("containers %q to %q", c.Before.Keys(), c.After.Keys())
 	})
 	m.DieObserveAt(pod.Containers().At("a").Args(), func(l *die.StringItemsMut, c die.Change[*die.StringItems]) {
@@ -59,7 +59,7 @@ func TestDieObserveAt(t *testing.T) {
 	m.DieObserveAt(pod.SecurityContext(), func(d *diecorev1.PodSecurityContextDieMut, c die.Change[*diecorev1.PodSecurityContextDie]) {
 		note("security context %v to %v", die.Has(c.Before), die.Has(d))
 	})
-	pod.DieObserveAt(pod.Tolerations(), func(l *diecorev1.TolerationItemsMut, c die.Change[*diecorev1.TolerationItems]) {
+	pod.DieObserveAt(pod.Tolerations(), func(l *diecorev1.TolerationDieItemsMut, c die.Change[*diecorev1.TolerationDieItems]) {
 		note("tolerations %d to %d", c.Before.Len(), l.Len())
 	})
 
@@ -84,14 +84,14 @@ func TestDieObserveAt(t *testing.T) {
 
 // A target has to be a location of the die itself.
 func TestDieObserveAtOfAnother(t *testing.T) {
-	d, other := dieappsv1.DeploymentBlank.DieMutable(), dieappsv1.DeploymentBlank.DieMutable()
+	d, other := dieappsv1.DeploymentDieBlank.DieMutable(), dieappsv1.DeploymentDieBlank.DieMutable()
 	none := func(*die.StringValueMut, die.Change[*die.StringValue]) {}
 	for name, c := range map[string]struct {
 		observe func()
 		want    string
 	}{
 		"another die":           {func() { d.DieObserveAt(other.Metadata().Name(), none) }, ".metadata.name, is within another"},
-		"a die of another type": {func() { d.DieObserveAt(diecorev1.PodBlank.DieMutable().Metadata().Name(), none) }, "is within v1.Pod, not v1.Deployment"},
+		"a die of another type": {func() { d.DieObserveAt(diecorev1.PodDieBlank.DieMutable().Metadata().Name(), none) }, "is within v1.Pod, not v1.Deployment"},
 		"outside the die":       {func() { d.Spec().DieObserveAt(d.Metadata().Name(), none) }, ".metadata.name, isn't within the die it is observed on, at .spec"},
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -26,16 +26,6 @@ import (
 // mapType is a handle type the package declares for its map fields.
 type mapType struct{ key, elem types.Type }
 
-// mapName returns the first choice of name for the handle type of a map: of its
-// element, and of its key unless that is a string.
-func mapName(key, elem types.Type) string {
-	name := elemName(elem) + "Map"
-	if !isString(key) {
-		name += "By" + elemName(key)
-	}
-	return name
-}
-
 func isString(t types.Type) bool {
 	b, ok := types.Unalias(t).(*types.Basic)
 	return ok && b.Kind() == types.String
@@ -46,7 +36,7 @@ func isString(t types.Type) bool {
 // that its element or key belongs to declares it where its own dies have one.
 func (pg *pkgGen) mapType(key, elem types.Type) string {
 	if isString(key) && isString(elem) {
-		return pg.f.use(diePackage) + ".StringMap"
+		return pg.f.use(diePackage) + ".String" + roleMap
 	}
 	name := mapName(key, elem)
 	for _, t := range []types.Type{elem, key} {
@@ -79,7 +69,7 @@ func (pg *pkgGen) emitMaps() {
 }
 
 func (pg *pkgGen) emitMapType(name string, m *mapType) {
-	f, iter, mut := pg.f, pg.f.use("iter"), name+"Mut"
+	f, iter, mut := pg.f, pg.f.use("iter"), mutName(name)
 	k, e, entry := pg.typeExpr(m.key), pg.typeExpr(m.elem), pg.leafType(m.elem, false)
 	str := "string(k)"
 	if isString(m.key) {
@@ -160,7 +150,7 @@ func (pg *pkgGen) emitMapType(name string, m *mapType) {
 	f.p("// %s is the handle of a map of %s to %s of a mutable die: see", mut, k, e)
 	f.p("// [%s.MapMut].", f.use(diePackage))
 	f.p("type %s die.MapMutBase", mut)
-	each(mut, entry+"Mut")
+	each(mut, mutName(entry))
 	f.p("")
 	f.p("// DieReadOnly returns the immutable map that shares this one's state.")
 	f.p("func (m *%s) DieReadOnly() *%s { return (*%s)(%s) }", mut, name, name, readBase("m", "MapBase", "MapMutBase", true))

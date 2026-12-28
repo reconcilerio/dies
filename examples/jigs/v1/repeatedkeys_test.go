@@ -54,7 +54,7 @@ func TestJigsOfRepeatedKeys(t *testing.T) {
 			t.Errorf("%s\n got %s\nwant %s", name, got, want)
 		}
 	}
-	use := func(name string, cs *diecorev1.ContainerListMapMut) {
+	use := func(name string, cs *diecorev1.ContainerDieListMapMut) {
 		t.Helper()
 		if cs.Len() != 2 || cs.At("a").Image().Get() != "last" || cs.At("a").Env().At("E").Value().Get() != "2" {
 			t.Errorf("%s reads %v", name, cs.Keys())
@@ -62,7 +62,7 @@ func TestJigsOfRepeatedKeys(t *testing.T) {
 		cs.At("a").Image().Set("new")
 		cs.At("a").Env().At("E").Value().Set("x")
 	}
-	typedD := dieappsv1.DeploymentBlank.DieMutable()
+	typedD := dieappsv1.DeploymentDieBlank.DieMutable()
 	if err := json.Unmarshal([]byte(repeatedDeploy), typedD); err != nil {
 		t.Fatal(err)
 	}

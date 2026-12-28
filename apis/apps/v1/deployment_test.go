@@ -143,7 +143,7 @@ func assertJSON(t *testing.T, got []byte, err error, want string) {
 // libraries without conversion, and the aliases make one import enough.
 func TestUpstreamTypesInAndOut(t *testing.T) {
 	var in *upstreamappsv1.Deployment = upstreamDeployment() //nolint:staticcheck // the types are the point
-	d := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { die.Feed(d, in) })
+	d := appsv1.DeploymentDieBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { die.Feed(d, in) })
 
 	var out upstreamappsv1.Deployment = *die.Release(d) //nolint:staticcheck // the types are the point
 	if !reflect.DeepEqual(*in, out) {
@@ -212,7 +212,7 @@ func TestApplyFromServerState(t *testing.T) {
 		c.Image().Set("busybox:2")
 		c.Env().At("B").Value().Set("2")
 		// the existing port has no protocol; its default identifies it
-		c.Ports().At(corev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("web")
+		c.Ports().At(corev1.ContainerPortDieKey{ContainerPort: 8080}).Name().Set("web")
 		c.Resources().Limits().Set(corev1.ResourceMemory, resource.MustParse("64Mi"))
 		d.Metadata().Labels().Set("tier", "web")
 	})
@@ -306,7 +306,7 @@ func TestDieEnumeratesItsFields(t *testing.T) {
 // Object dies are runtime.Objects and metav1.Objects, and list dies are
 // metav1.ListInterfaces, so Kubernetes libraries can use them directly.
 func TestObjectInterfaces(t *testing.T) {
-	var obj runtime.Object = appsv1.DeploymentBlank
+	var obj runtime.Object = appsv1.DeploymentDieBlank
 	if gvk := obj.GetObjectKind().GroupVersionKind(); gvk != (schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"}) {
 		t.Errorf("gvk %v", gvk)
 	}
@@ -336,10 +336,10 @@ func TestObjectInterfaces(t *testing.T) {
 	}
 
 	// setters have nowhere to put a change to an immutable die
-	assertPanics(t, func() { appsv1.DeploymentBlank.SetName("x") })
-	assertPanics(t, func() { appsv1.DeploymentBlank.GetObjectKind().SetGroupVersionKind(schema.GroupVersionKind{}) })
+	assertPanics(t, func() { appsv1.DeploymentDieBlank.SetName("x") })
+	assertPanics(t, func() { appsv1.DeploymentDieBlank.GetObjectKind().SetGroupVersionKind(schema.GroupVersionKind{}) })
 
-	list := appsv1.NewDeploymentListMut(fedDie(t).DieMutable())
+	list := appsv1.NewDeploymentListDieMut(fedDie(t).DieMutable())
 	la, err := meta.ListAccessor(list)
 	if err != nil {
 		t.Fatal(err)
@@ -359,7 +359,7 @@ func TestObjectInterfaces(t *testing.T) {
 	if err != nil || len(objs) != 1 || objs[0] != runtime.Object(list.Items[0]) {
 		t.Fatalf("extracted %v, %v", objs, err)
 	}
-	stamped := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { d.Metadata().Name().Set("other") })
+	stamped := appsv1.DeploymentDieBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { d.Metadata().Name().Set("other") })
 	other := stamped.DieMutable()
 	if err := meta.SetList(list, append(objs, other)); err != nil {
 		t.Fatal(err)

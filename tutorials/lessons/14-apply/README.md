@@ -24,7 +24,7 @@ A server-side apply sends the fields a **field manager**, such as a controller, 
 So a controller builds what it applies from a blank, with only the fields it cares about, every time. It doesn't read the object and change it: a read object has everyone's fields, and applying them would claim them all.
 
 ```go
-desired := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+desired := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 	m.Metadata().Namespace().Set("default")
 	m.Metadata().Name().Set("web")
 	m.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")

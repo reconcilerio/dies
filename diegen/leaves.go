@@ -22,7 +22,6 @@ import (
 	"maps"
 	"path"
 	"slices"
-	"strings"
 
 	"golang.org/x/tools/go/packages"
 )
@@ -80,11 +79,11 @@ func libraryHandles() *file {
 	f := newFile(path.Base(diePackage))
 	f.self = diePackage
 	pg := &pkgGen{pkgMeta: &pkgMeta{p: &packages.Package{PkgPath: diePackage}}, f: f}
-	pg.emitListType("StringItems", &listType{elem: types.Typ[types.String]})
-	pg.emitMapType("StringMap", &mapType{key: types.Typ[types.String], elem: types.Typ[types.String]})
+	pg.emitListType("String"+roleItems, &listType{elem: types.Typ[types.String]})
+	pg.emitMapType("String"+roleMap, &mapType{key: types.Typ[types.String], elem: types.Typ[types.String]})
 	for _, l := range libraryLeaves {
-		pg.emitLeafType(l.name+leafSuffix(false), &leafType{typ: l.typ})
-		pg.emitLeafType(l.name+leafSuffix(true), &leafType{typ: l.typ, optional: true})
+		pg.emitLeafType(l.name+leafRole(false), &leafType{typ: l.typ})
+		pg.emitLeafType(l.name+leafRole(true), &leafType{typ: l.typ, optional: true})
 	}
 	return f
 }
@@ -95,25 +94,23 @@ func libraryHandles() *file {
 // a common type, that of the die package the type belongs to where that has
 // one, and is otherwise declared by this package.
 func (pg *pkgGen) leafType(t types.Type, optional bool) string {
-	suffix := leafSuffix(optional)
 	if name, ok := libraryLeafName(t); ok {
-		return pg.f.use(diePackage) + "." + name + suffix
+		return pg.f.use(diePackage) + "." + name + leafRole(optional)
 	}
-	name := elemName(t)
+	name := leafName(t, optional)
 	owner := pg.ownerOf(t)
-	if owner != "" && owner != pg.p.PkgPath && pg.g.leavesOf(owner)[name+suffix] {
-		return pg.f.use(owner) + "." + name + suffix
+	if owner != "" && owner != pg.p.PkgPath && pg.g.leavesOf(owner)[name] {
+		return pg.f.use(owner) + "." + name
 	}
-	candidates := []string{name + suffix}
-	if owner != pg.p.PkgPath && pg.p.Types.Scope().Lookup(name) != nil {
+	candidates := []string{name}
+	if owner != pg.p.PkgPath && pg.p.Types.Scope().Lookup(elemName(t)) != nil {
 		// the short name is that of the package's own type
 		candidates = nil
 	}
 	if n, ok := types.Unalias(t).(*types.Named); ok && n.Obj().Pkg() != nil {
-		p := n.Obj().Pkg().Name()
-		candidates = append(candidates, strings.ToUpper(p[:1])+p[1:]+name+suffix)
+		candidates = append(candidates, upperFirst(n.Obj().Pkg().Name())+name)
 	} else {
-		candidates = append(candidates, name+"Leaf"+suffix)
+		candidates = append(candidates, roleName(elemName(t)+"Leaf", leafRole(optional)))
 	}
 	return pg.handleName("a field of type "+types.TypeString(t, nil), candidates, func(c string) bool {
 		l, ok := pg.leaves[c]
@@ -123,13 +120,6 @@ func (pg *pkgGen) leafType(t types.Type, optional bool) string {
 		}
 		return types.Identical(l.typ, t) && l.optional == optional
 	})
-}
-
-func leafSuffix(optional bool) string {
-	if optional {
-		return "Optional"
-	}
-	return "Value"
 }
 
 // ownerOf returns the package that dies refer to a named type in, or "".
@@ -162,8 +152,8 @@ func (g *generator) leavesOf(pkgPath string) map[string]bool {
 	}
 	other := &pkgGen{pkgMeta: m, g: g, f: newFile(m.p.Name), keys: map[string][]wfield{}, specs: map[*types.Named]*typeSpec{}, dies: map[string]bool{}}
 	add := func(t types.Type, optional bool) {
-		name := elemName(t) + leafSuffix(optional)
-		if other.ownerOf(t) == pkgPath && !declared(m.p, name) && !declared(m.p, name+"Mut") {
+		name := leafName(t, optional)
+		if other.ownerOf(t) == pkgPath && !declared(m.p, name) && !declared(m.p, mutName(name)) {
 			out[name] = true
 		}
 	}
@@ -178,7 +168,7 @@ func (g *generator) leavesOf(pkgPath string) map[string]bool {
 			case fMap:
 				m := ft.Underlying().(*types.Map)
 				add(m.Elem(), false)
-				if name := mapName(m.Key(), m.Elem()); (other.ownerOf(m.Key()) == pkgPath || other.ownerOf(m.Elem()) == pkgPath) && !declared(other.p, name) && !declared(other.p, name+"Mut") {
+				if name := mapName(m.Key(), m.Elem()); (other.ownerOf(m.Key()) == pkgPath || other.ownerOf(m.Elem()) == pkgPath) && !declared(other.p, name) && !declared(other.p, mutName(name)) {
 					out[name] = true
 				}
 			case fList:
@@ -203,7 +193,7 @@ func (pg *pkgGen) emitLeaves() {
 }
 
 func (pg *pkgGen) emitLeafType(name string, l *leafType) {
-	f, e, mut := pg.f, pg.typeExpr(l.typ), name+"Mut"
+	f, e, mut := pg.f, pg.typeExpr(l.typ), mutName(name)
 	kind, leaf, field, base, set := "Value", "a leaf", e, "ValueMutBase", "SetValue"
 	if l.optional {
 		kind, leaf, field, base, set = "Optional", "a pointer leaf", "*"+e, "OptionalMutBase", "SetOptional"

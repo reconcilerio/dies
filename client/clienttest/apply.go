@@ -34,7 +34,7 @@ var _ = register("ServerSideApply", func(t *testing.T, s *suite) {
 	ctx := s.ctx()
 	cms := client.For[*diecorev1.ConfigMapDie](s.Client)
 	cm := func(fn func(*diecorev1.ConfigMapDieMut)) *diecorev1.ConfigMapDie {
-		stamped := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		stamped := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 			m.Metadata().Namespace().Set(s.namespace())
 			m.Metadata().Name().Set("web")
 			fn(m)
@@ -70,7 +70,7 @@ var _ = register("ServerSideApply", func(t *testing.T, s *suite) {
 var _ = register("ListMapOrderAndOwnership", func(t *testing.T, s *suite) {
 	ctx := s.ctx()
 	deployments := client.For[*dieappsv1.DeploymentDie](s.Client)
-	stamped2 := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	stamped2 := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Namespace().Set(s.namespace())
 		m.Metadata().Name().Set("web")
 		m.Spec().Selector().MatchLabels().Set("app", "web")

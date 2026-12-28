@@ -27,9 +27,9 @@ import (
 
 // Jig presents Deployments, CronJobs and kinds it doesn't know as
 // Workloads: their metadata and their pod template.
-var Jig = jigs.NewJig(workload.WorkloadBlank).
-	MustClamp(dieappsv1.DeploymentBlank, deployment...).
-	MustClamp(diebatchv1.CronJobBlank, cronJob...).
+var Jig = jigs.NewJig(workload.WorkloadDieBlank).
+	MustClamp(dieappsv1.DeploymentDieBlank, deployment...).
+	MustClamp(diebatchv1.CronJobDieBlank, cronJob...).
 	MustClampUnknownKinds(unknown...)
 
 // deployment binds a Workload's locations to a Deployment's.
@@ -37,8 +37,8 @@ var deployment = []jigs.Binding{
 	/*mentor:stub
 	// TODO(1): bind the metadata, and the template, at .spec.template.
 	*/
-	jigs.Bind(workload.WorkloadBlank.Metadata(), dieappsv1.DeploymentBlank.Metadata()),
-	jigs.Bind(workload.WorkloadBlank.Template(), dieappsv1.DeploymentBlank.Spec().Template()),
+	jigs.Bind(workload.WorkloadDieBlank.Metadata(), dieappsv1.DeploymentDieBlank.Metadata()),
+	jigs.Bind(workload.WorkloadDieBlank.Template(), dieappsv1.DeploymentDieBlank.Spec().Template()),
 	/*mentor:end*/
 }
 
@@ -48,8 +48,8 @@ var cronJob = []jigs.Binding{
 	// TODO(2): bind the metadata, and the template, at
 	// .spec.jobTemplate.spec.template.
 	*/
-	jigs.Bind(workload.WorkloadBlank.Metadata(), diebatchv1.CronJobBlank.Metadata()),
-	jigs.Bind(workload.WorkloadBlank.Template(), diebatchv1.CronJobBlank.Spec().JobTemplate().Spec().Template()),
+	jigs.Bind(workload.WorkloadDieBlank.Metadata(), diebatchv1.CronJobDieBlank.Metadata()),
+	jigs.Bind(workload.WorkloadDieBlank.Template(), diebatchv1.CronJobDieBlank.Spec().JobTemplate().Spec().Template()),
 	/*mentor:end*/
 }
 
@@ -59,8 +59,8 @@ var unknown = []jigs.Binding{
 	/*mentor:stub
 	// TODO(5): bind the metadata and the template by their paths.
 	*/
-	jigs.BindPath(workload.WorkloadBlank.Metadata(), ".metadata"),
-	jigs.BindPath(workload.WorkloadBlank.Template(), ".spec.template"),
+	jigs.BindPath(workload.WorkloadDieBlank.Metadata(), ".metadata"),
+	jigs.BindPath(workload.WorkloadDieBlank.Template(), ".spec.template"),
 	/*mentor:end*/
 }
 

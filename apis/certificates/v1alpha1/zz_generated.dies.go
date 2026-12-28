@@ -356,9 +356,9 @@ func (d *ClusterTrustBundleDieMut) DieRelease() *ClusterTrustBundle {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ClusterTrustBundleDieMut) DieValue(*ClusterTrustBundle) {}
 
-var ClusterTrustBundleBlank = diebase.BlankOf(new(ClusterTrustBundleDie), ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1alpha1", Kind: "ClusterTrustBundle"}})
+var ClusterTrustBundleDieBlank = diebase.BlankOf(new(ClusterTrustBundleDie), ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1alpha1", Kind: "ClusterTrustBundle"}})
 
-var clusterTrustBundleFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var clusterTrustBundleDieFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -372,7 +372,7 @@ var clusterTrustBundleFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), A
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ClusterTrustBundleDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleDieFields, 0)
 	return v
 }
 
@@ -382,18 +382,18 @@ func (d *ClusterTrustBundleDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ClusterTrustBundleDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleDieFields, 1)
 	return v
 }
 
 // metadata contains the object metadata.
 func (d *ClusterTrustBundleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &clusterTrustBundleFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &clusterTrustBundleDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the signer (if any) and trust anchors.
 func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
-	return diefields.Child(d, &clusterTrustBundleFields, 3).(*ClusterTrustBundleSpecDie)
+	return diefields.Child(d, &clusterTrustBundleDieFields, 3).(*ClusterTrustBundleSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -403,7 +403,7 @@ func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ClusterTrustBundleDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleDieFields, 0)
 	return v
 }
 
@@ -413,18 +413,18 @@ func (d *ClusterTrustBundleDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ClusterTrustBundleDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleDieFields, 1)
 	return v
 }
 
 // metadata contains the object metadata.
 func (d *ClusterTrustBundleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &clusterTrustBundleFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &clusterTrustBundleDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the signer (if any) and trust anchors.
 func (d *ClusterTrustBundleDieMut) Spec() *ClusterTrustBundleSpecDieMut {
-	return diefields.ChildMut(d, &clusterTrustBundleFields, 3).(*ClusterTrustBundleSpecDieMut)
+	return diefields.ChildMut(d, &clusterTrustBundleDieFields, 3).(*ClusterTrustBundleSpecDieMut)
 }
 
 // ClusterTrustBundleList is a collection of ClusterTrustBundle objects
@@ -432,8 +432,8 @@ func (d *ClusterTrustBundleDieMut) Spec() *ClusterTrustBundleSpecDieMut {
 // ClusterTrustBundleListDie is the ClusterTrustBundleList of immutable dies, ClusterTrustBundleDie.
 type ClusterTrustBundleListDie = dielists.List[*ClusterTrustBundleDie]
 
-// NewClusterTrustBundleList returns a list with items.
-func NewClusterTrustBundleList(items ...*ClusterTrustBundleDie) *ClusterTrustBundleListDie {
+// NewClusterTrustBundleListDie returns a list with items.
+func NewClusterTrustBundleListDie(items ...*ClusterTrustBundleDie) *ClusterTrustBundleListDie {
 	l := dielists.NewList("certificates.k8s.io/v1alpha1", "ClusterTrustBundleList", items...)
 	return &l
 }
@@ -443,8 +443,8 @@ func NewClusterTrustBundleList(items ...*ClusterTrustBundleDie) *ClusterTrustBun
 // ClusterTrustBundleListDieMut is the ClusterTrustBundleList of mutable dies, ClusterTrustBundleDieMut.
 type ClusterTrustBundleListDieMut = dielists.List[*ClusterTrustBundleDieMut]
 
-// NewClusterTrustBundleListMut returns a list with items.
-func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTrustBundleListDieMut {
+// NewClusterTrustBundleListDieMut returns a list with items.
+func NewClusterTrustBundleListDieMut(items ...*ClusterTrustBundleDieMut) *ClusterTrustBundleListDieMut {
 	l := dielists.NewList("certificates.k8s.io/v1alpha1", "ClusterTrustBundleList", items...)
 	return &l
 }
@@ -589,9 +589,9 @@ func (d *ClusterTrustBundleSpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ClusterTrustBundleSpecDieMut) DieValue(*ClusterTrustBundleSpec) {}
 
-var ClusterTrustBundleSpecBlank = diebase.BlankOf(new(ClusterTrustBundleSpecDie), nil)
+var ClusterTrustBundleSpecDieBlank = diebase.BlankOf(new(ClusterTrustBundleSpecDie), nil)
 
-var clusterTrustBundleSpecFields = diefields.Table{Of: (*ClusterTrustBundleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var clusterTrustBundleSpecDieFields = diefields.Table{Of: (*ClusterTrustBundleSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "signerName", Type: (*string)(nil)},
 	{Wire: "trustBundle", Type: (*string)(nil)},
 }}
@@ -616,7 +616,7 @@ var clusterTrustBundleSpecFields = diefields.Table{Of: (*ClusterTrustBundleSpec)
 // using a `spec.signerName=NAME` field selector.
 func (d *ClusterTrustBundleSpecDie) SignerName() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleSpecDieFields, 0)
 	return v
 }
 
@@ -633,7 +633,7 @@ func (d *ClusterTrustBundleSpecDie) SignerName() *die.StringValue {
 // as well as to drop PEM block headers and inter-block data.
 func (d *ClusterTrustBundleSpecDie) TrustBundle() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleSpecFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleSpecDieFields, 1)
 	return v
 }
 
@@ -657,7 +657,7 @@ func (d *ClusterTrustBundleSpecDie) TrustBundle() *die.StringValue {
 // using a `spec.signerName=NAME` field selector.
 func (d *ClusterTrustBundleSpecDieMut) SignerName() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleSpecDieFields, 0)
 	return v
 }
 
@@ -674,7 +674,7 @@ func (d *ClusterTrustBundleSpecDieMut) SignerName() *die.StringValueMut {
 // as well as to drop PEM block headers and inter-block data.
 func (d *ClusterTrustBundleSpecDieMut) TrustBundle() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleSpecFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleSpecDieFields, 1)
 	return v
 }
 
@@ -721,7 +721,7 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"ClusterTrustBundle": {Plural: "clustertrustbundles", Singular: "clustertrustbundle"},
 })
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/certificates/v1alpha1",
 	},
@@ -743,7 +743,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/certificates/v1alpha1",
 	},
 	Tables: func() {
-		clusterTrustBundleFields.Build()
-		clusterTrustBundleSpecFields.Build()
+		clusterTrustBundleDieFields.Build()
+		clusterTrustBundleSpecDieFields.Build()
 	},
 })

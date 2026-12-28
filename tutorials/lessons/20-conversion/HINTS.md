@@ -4,7 +4,7 @@ A binding takes a location of the spoke, v1, then of the hub, v2. There's no giz
 
 ## Task 1: Blanks give locations
 
-`jigs.Bind(gizmov1.GizmoBlank.Spec().Size(), gizmov2.GizmoBlank.Spec().Diameter())`.
+`jigs.Bind(gizmov1.GizmoDieBlank.Spec().Size(), gizmov2.GizmoDieBlank.Spec().Diameter())`.
 
 ## Task 2: Transforms go both ways
 
@@ -20,7 +20,7 @@ The tags' shape changes between the versions, so their binding goes through your
 
 ## Task 3: `BindVia` takes the transform
 
-`jigs.BindVia(gizmov1.GizmoBlank.Spec().Tags(), gizmov2.GizmoBlank.Spec().Tags(), Tags)`.
+`jigs.BindVia(gizmov1.GizmoDieBlank.Spec().Tags(), gizmov2.GizmoDieBlank.Spec().Tags(), Tags)`.
 
 ## Task 4: Same shape, plain bind
 
@@ -28,7 +28,7 @@ The status's fields are the same in both versions, so they bind as the size does
 
 ## Task 4: One bind per field
 
-Bind `Status().ObservedGeneration()` and `Status().Conditions()`, each from `gizmov1.GizmoBlank` to `gizmov2.GizmoBlank`.
+Bind `Status().ObservedGeneration()` and `Status().Conditions()`, each from `gizmov1.GizmoDieBlank` to `gizmov2.GizmoDieBlank`.
 
 ## Task 5: Bindings convert
 

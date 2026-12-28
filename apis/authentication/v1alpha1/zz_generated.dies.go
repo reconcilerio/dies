@@ -334,9 +334,9 @@ func (d *SelfSubjectReviewDieMut) DieRelease() *SelfSubjectReview {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SelfSubjectReviewDieMut) DieValue(*SelfSubjectReview) {}
 
-var SelfSubjectReviewBlank = diebase.BlankOf(new(SelfSubjectReviewDie), SelfSubjectReview{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1alpha1", Kind: "SelfSubjectReview"}})
+var SelfSubjectReviewDieBlank = diebase.BlankOf(new(SelfSubjectReviewDie), SelfSubjectReview{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1alpha1", Kind: "SelfSubjectReview"}})
 
-var selfSubjectReviewFields = diefields.Table{Of: (*SelfSubjectReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var selfSubjectReviewDieFields = diefields.Table{Of: (*SelfSubjectReview)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -350,7 +350,7 @@ var selfSubjectReviewFields = diefields.Table{Of: (*SelfSubjectReview)(nil), Ann
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectReviewDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectReviewFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectReviewDieFields, 0)
 	return v
 }
 
@@ -360,19 +360,19 @@ func (d *SelfSubjectReviewDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectReviewDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectReviewFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &selfSubjectReviewFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &selfSubjectReviewDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // status is filled in by the server with the user attributes.
 func (d *SelfSubjectReviewDie) Status() *SelfSubjectReviewStatusDie {
-	return diefields.Child(d, &selfSubjectReviewFields, 3).(*SelfSubjectReviewStatusDie)
+	return diefields.Child(d, &selfSubjectReviewDieFields, 3).(*SelfSubjectReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -382,7 +382,7 @@ func (d *SelfSubjectReviewDie) Status() *SelfSubjectReviewStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectReviewDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectReviewFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectReviewDieFields, 0)
 	return v
 }
 
@@ -392,19 +392,19 @@ func (d *SelfSubjectReviewDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectReviewDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectReviewFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &selfSubjectReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &selfSubjectReviewDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // status is filled in by the server with the user attributes.
 func (d *SelfSubjectReviewDieMut) Status() *SelfSubjectReviewStatusDieMut {
-	return diefields.ChildMut(d, &selfSubjectReviewFields, 3).(*SelfSubjectReviewStatusDieMut)
+	return diefields.ChildMut(d, &selfSubjectReviewDieFields, 3).(*SelfSubjectReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -547,20 +547,20 @@ func (d *SelfSubjectReviewStatusDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SelfSubjectReviewStatusDieMut) DieValue(*SelfSubjectReviewStatus) {}
 
-var SelfSubjectReviewStatusBlank = diebase.BlankOf(new(SelfSubjectReviewStatusDie), nil)
+var SelfSubjectReviewStatusDieBlank = diebase.BlankOf(new(SelfSubjectReviewStatusDie), nil)
 
-var selfSubjectReviewStatusFields = diefields.Table{Of: (*SelfSubjectReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var selfSubjectReviewStatusDieFields = diefields.Table{Of: (*SelfSubjectReviewStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "userInfo", Kind: diefields.Struct, Die: (*dieauthenticationv1.UserInfoDie)(nil), DieMut: (*dieauthenticationv1.UserInfoDieMut)(nil)},
 }}
 
 // userInfo is a set of attributes belonging to the user making this request.
 func (d *SelfSubjectReviewStatusDie) UserInfo() *dieauthenticationv1.UserInfoDie {
-	return diefields.Child(d, &selfSubjectReviewStatusFields, 0).(*dieauthenticationv1.UserInfoDie)
+	return diefields.Child(d, &selfSubjectReviewStatusDieFields, 0).(*dieauthenticationv1.UserInfoDie)
 }
 
 // userInfo is a set of attributes belonging to the user making this request.
 func (d *SelfSubjectReviewStatusDieMut) UserInfo() *dieauthenticationv1.UserInfoDieMut {
-	return diefields.ChildMut(d, &selfSubjectReviewStatusFields, 0).(*dieauthenticationv1.UserInfoDieMut)
+	return diefields.ChildMut(d, &selfSubjectReviewStatusDieFields, 0).(*dieauthenticationv1.UserInfoDieMut)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -603,7 +603,7 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"SelfSubjectReview": {Plural: "selfsubjectreviews", Singular: "selfsubjectreview", Subresources: []string{"status"}},
 })
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/authentication/v1alpha1",
 	},
@@ -620,7 +620,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authentication/v1alpha1",
 	},
 	Tables: func() {
-		selfSubjectReviewFields.Build()
-		selfSubjectReviewStatusFields.Build()
+		selfSubjectReviewDieFields.Build()
+		selfSubjectReviewStatusDieFields.Build()
 	},
 })

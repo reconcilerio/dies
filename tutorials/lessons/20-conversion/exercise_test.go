@@ -64,7 +64,7 @@ func TestConversion(t *testing.T) {
 	t.Run("task 1: a renamed field", func(t *testing.T) {
 		v2 := convert(t, v1Gizmo, gizmov2.SchemeGroupVersion)
 		check.Equal(t, "Converted to v2, the gizmo's diameter should be its v1 size, 12.", at(v2, "spec", "diameter"), any(float64(12)),
-			"jigs.Bind(gizmov1.GizmoBlank.Spec().Size(), gizmov2.GizmoBlank.Spec().Diameter()) binds a field to its new name.")
+			"jigs.Bind(gizmov1.GizmoDieBlank.Spec().Size(), gizmov2.GizmoDieBlank.Spec().Diameter()) binds a field to its new name.")
 	})
 
 	t.Run("task 2: a lossless transform", func(t *testing.T) {
@@ -90,7 +90,7 @@ func TestConversion(t *testing.T) {
 			"bind every field the versions share, the status's too: what isn't bound isn't converted.")
 		conditions, _ := at(v2, "status", "conditions").([]any)
 		check.Equal(t, "Converted to v2, the gizmo should have its Ready condition.", len(conditions), 1,
-			"jigs.Bind(gizmov1.GizmoBlank.Status().Conditions(), gizmov2.GizmoBlank.Status().Conditions())")
+			"jigs.Bind(gizmov1.GizmoDieBlank.Status().Conditions(), gizmov2.GizmoDieBlank.Status().Conditions())")
 	})
 
 	t.Run("task 5: a round trip", func(t *testing.T) {

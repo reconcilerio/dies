@@ -22,8 +22,8 @@ import (
 
 // BlankKind returns the kind of object the Deployment blank is a blank of.
 func BlankKind() string {
-	// TODO(1): read the kind from dieappsv1.DeploymentBlank.
-	_ = dieappsv1.DeploymentBlank
+	// TODO(1): read the kind from dieappsv1.DeploymentDieBlank.
+	_ = dieappsv1.DeploymentDieBlank
 	return ""
 }
 

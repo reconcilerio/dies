@@ -111,12 +111,12 @@ import (
 // statement is a step, and each variable that holds a die is shown, by its
 // name.
 //
-// To gauge another kind, feed its blank, such as dieappsv1.DeploymentBlank,
+// To gauge another kind, feed its blank, such as dieappsv1.DeploymentDieBlank,
 // YAML of that kind. To gauge dies of your own types, declare them, marked
 // for dies, in a Go file beside this one: mentor generates their dies before
 // each run. mentor gauge new <name> --from owntypes starts from such a gauge.
 func Gauge() {
-	blank := diecorev1.ConfigMapBlank
+	blank := diecorev1.ConfigMapDieBlank
 
 	// the values to feed, read by their path, relative to gauge.go
 	fed, err := die.FeedYAMLFile(blank, "input.yaml")

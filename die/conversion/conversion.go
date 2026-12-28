@@ -160,9 +160,9 @@ func writeElements(h *core.Holder, at, p core.Path, list reflect.Value, root ref
 // is defined once, typically as a package variable, from the hub's blank,
 // with a spoke for each other version:
 //
-//	var Conversion = conversion.New(v2.SprocketBlank).
-//		AddSpoke(v1.SprocketBlank,
-//			jigs.Bind(v1.SprocketBlank.Spec().Size(), v2.SprocketBlank.Spec().Teeth()),
+//	var Conversion = conversion.New(v2.SprocketDieBlank).
+//		AddSpoke(v1.SprocketDieBlank,
+//			jigs.Bind(v1.SprocketDieBlank.Spec().Size(), v2.SprocketDieBlank.Spec().Teeth()),
 //		)
 //
 // A definition that can't convert, such as a binding of the wrong types, is a

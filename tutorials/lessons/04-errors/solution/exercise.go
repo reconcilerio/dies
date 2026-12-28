@@ -32,7 +32,7 @@ func Load(data []byte) (*dieappsv1.DeploymentDie, error) {
 	// error.
 	return nil, nil
 	*/
-	d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
+	d, err := die.StampE(dieappsv1.DeploymentDieBlank, func(m *dieappsv1.DeploymentDieMut) error {
 		return die.FeedJSON(m, data)
 	})
 	if err != nil {

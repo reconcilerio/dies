@@ -45,7 +45,7 @@ import (
 
 func deployment(t *testing.T) *dieappsv1.DeploymentDie {
 	t.Helper()
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("web")
 		m.Spec().Replicas().Set(2)
@@ -151,7 +151,7 @@ func TestEviction(t *testing.T) {
 	})
 	c := fake.New(scheme(t), fake.WithObjects(pod(t, "web"), held))
 	evictions := client.SubResourceFor[*diepolicyv1.EvictionDie](client.For[*diecorev1.PodDie](c).SubResource("eviction"))
-	got, err := evictions.Create(ctx, client.KeyOf(pod(t, "web")), diepolicyv1.EvictionBlank)
+	got, err := evictions.Create(ctx, client.KeyOf(pod(t, "web")), diepolicyv1.EvictionDieBlank)
 	dietesting.NoError(t, err)
 	if got != nil {
 		t.Errorf("the response of a Status is %v", got)
@@ -160,12 +160,12 @@ func TestEviction(t *testing.T) {
 	if _, err := pods.Get(ctx, client.KeyOf(pod(t, "web"))); !apierrors.IsNotFound(err) {
 		t.Errorf("the evicted pod: %v", err)
 	}
-	_, err = evictions.Create(ctx, client.KeyOf(held), diepolicyv1.EvictionBlank)
+	_, err = evictions.Create(ctx, client.KeyOf(held), diepolicyv1.EvictionDieBlank)
 	dietesting.NoError(t, err)
 	if p, err := pods.Get(ctx, client.KeyOf(held)); err != nil || p.GetDeletionTimestamp() == nil {
 		t.Errorf("the evicted pod with a finalizer: %v, %v", err, p)
 	}
-	if _, err := evictions.Create(ctx, client.KeyOf(pod(t, "missing")), diepolicyv1.EvictionBlank); !apierrors.IsNotFound(err) {
+	if _, err := evictions.Create(ctx, client.KeyOf(pod(t, "missing")), diepolicyv1.EvictionDieBlank); !apierrors.IsNotFound(err) {
 		t.Errorf("a missing pod: %v", err)
 	}
 }
@@ -176,7 +176,7 @@ func TestBinding(t *testing.T) {
 	c := fake.New(scheme(t), fake.WithObjects(pod(t, "web")))
 	bindings := client.SubResourceFor[*diecorev1.BindingDie](client.For[*diecorev1.PodDie](c).SubResource("binding"))
 	to := func(node string) *diecorev1.BindingDie {
-		stamped := diecorev1.BindingBlank.DieStamp(func(m *diecorev1.BindingDieMut) {
+		stamped := diecorev1.BindingDieBlank.DieStamp(func(m *diecorev1.BindingDieMut) {
 			m.Target().Kind().Set("Node")
 			m.Target().Name().Set(node)
 		})
@@ -198,13 +198,13 @@ func TestBinding(t *testing.T) {
 // A service account's token is of a counter, expiring as asked.
 func TestToken(t *testing.T) {
 	ctx := context.Background()
-	sa := diecorev1.ServiceAccountBlank.DieStamp(func(m *diecorev1.ServiceAccountDieMut) {
+	sa := diecorev1.ServiceAccountDieBlank.DieStamp(func(m *diecorev1.ServiceAccountDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("robot")
 	})
 	c := fake.New(scheme(t), fake.WithObjects(sa), fake.WithClock(clocktesting.NewFakePassiveClock(epoch)))
 	tokens := client.SubResourceFor[*dieauthenticationv1.TokenRequestDie](client.For[*diecorev1.ServiceAccountDie](c).SubResource("token"))
-	stamped := dieauthenticationv1.TokenRequestBlank.DieStamp(func(m *dieauthenticationv1.TokenRequestDieMut) {
+	stamped := dieauthenticationv1.TokenRequestDieBlank.DieStamp(func(m *dieauthenticationv1.TokenRequestDieMut) {
 		m.Spec().ExpirationSeconds().Set(600)
 	})
 	got, err := tokens.Create(ctx, client.KeyOf(sa), stamped)
@@ -212,7 +212,7 @@ func TestToken(t *testing.T) {
 	if got.Status().Token().Get() != "fake-token-default-robot-001" || !got.Status().ExpirationTimestamp().Get().Time.Equal(epoch.Add(10*time.Minute)) {
 		t.Errorf("token %q, expires %v", got.Status().Token().Get(), got.Status().ExpirationTimestamp().Get())
 	}
-	again, err := tokens.Create(ctx, client.KeyOf(sa), dieauthenticationv1.TokenRequestBlank)
+	again, err := tokens.Create(ctx, client.KeyOf(sa), dieauthenticationv1.TokenRequestDieBlank)
 	dietesting.NoError(t, err)
 	if again.Status().Token().Get() != "fake-token-default-robot-002" || !again.Status().ExpirationTimestamp().Get().Time.Equal(epoch.Add(time.Hour)) {
 		t.Errorf("token %q, expires %v", again.Status().Token().Get(), again.Status().ExpirationTimestamp().Get())
@@ -225,7 +225,7 @@ func TestSameTypeSubresources(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("finalize", func(t *testing.T) {
-		ns := diecorev1.NamespaceBlank.DieStamp(func(m *diecorev1.NamespaceDieMut) {
+		ns := diecorev1.NamespaceDieBlank.DieStamp(func(m *diecorev1.NamespaceDieMut) {
 			m.Metadata().Name().Set("team")
 			m.Spec().Finalizers().SetValue(corev1.FinalizerKubernetes)
 		})
@@ -253,7 +253,7 @@ func TestSameTypeSubresources(t *testing.T) {
 	})
 
 	t.Run("approval", func(t *testing.T) {
-		csr := diecertificatesv1.CertificateSigningRequestBlank.DieStamp(func(m *diecertificatesv1.CertificateSigningRequestDieMut) {
+		csr := diecertificatesv1.CertificateSigningRequestDieBlank.DieStamp(func(m *diecertificatesv1.CertificateSigningRequestDieMut) {
 			m.Metadata().Name().Set("web")
 			m.Spec().SignerName().Set("example.dev/signer")
 		})

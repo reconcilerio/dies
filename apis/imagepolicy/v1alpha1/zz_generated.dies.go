@@ -316,9 +316,9 @@ func (d *ImageReviewDieMut) DieRelease() *ImageReview {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ImageReviewDieMut) DieValue(*ImageReview) {}
 
-var ImageReviewBlank = diebase.BlankOf(new(ImageReviewDie), ImageReview{TypeMeta: metav1.TypeMeta{APIVersion: "imagepolicy.k8s.io/v1alpha1", Kind: "ImageReview"}})
+var ImageReviewDieBlank = diebase.BlankOf(new(ImageReviewDie), ImageReview{TypeMeta: metav1.TypeMeta{APIVersion: "imagepolicy.k8s.io/v1alpha1", Kind: "ImageReview"}})
 
-var imageReviewFields = diefields.Table{Of: (*ImageReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var imageReviewDieFields = diefields.Table{Of: (*ImageReview)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -333,7 +333,7 @@ var imageReviewFields = diefields.Table{Of: (*ImageReview)(nil), Annotated: &ann
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ImageReviewDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewDieFields, 0)
 	return v
 }
 
@@ -343,24 +343,24 @@ func (d *ImageReviewDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ImageReviewDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ImageReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &imageReviewFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &imageReviewDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the pod being evaluated
 func (d *ImageReviewDie) Spec() *ImageReviewSpecDie {
-	return diefields.Child(d, &imageReviewFields, 3).(*ImageReviewSpecDie)
+	return diefields.Child(d, &imageReviewDieFields, 3).(*ImageReviewSpecDie)
 }
 
 // status is filled in by the backend and indicates whether the pod should be allowed.
 func (d *ImageReviewDie) Status() *ImageReviewStatusDie {
-	return diefields.Child(d, &imageReviewFields, 4).(*ImageReviewStatusDie)
+	return diefields.Child(d, &imageReviewDieFields, 4).(*ImageReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -370,7 +370,7 @@ func (d *ImageReviewDie) Status() *ImageReviewStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ImageReviewDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewDieFields, 0)
 	return v
 }
 
@@ -380,24 +380,24 @@ func (d *ImageReviewDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ImageReviewDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ImageReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &imageReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &imageReviewDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the pod being evaluated
 func (d *ImageReviewDieMut) Spec() *ImageReviewSpecDieMut {
-	return diefields.ChildMut(d, &imageReviewFields, 3).(*ImageReviewSpecDieMut)
+	return diefields.ChildMut(d, &imageReviewDieFields, 3).(*ImageReviewSpecDieMut)
 }
 
 // status is filled in by the backend and indicates whether the pod should be allowed.
 func (d *ImageReviewDieMut) Status() *ImageReviewStatusDieMut {
-	return diefields.ChildMut(d, &imageReviewFields, 4).(*ImageReviewStatusDieMut)
+	return diefields.ChildMut(d, &imageReviewDieFields, 4).(*ImageReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -540,23 +540,23 @@ func (d *ImageReviewContainerSpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ImageReviewContainerSpecDieMut) DieValue(*ImageReviewContainerSpec) {}
 
-var ImageReviewContainerSpecBlank = diebase.BlankOf(new(ImageReviewContainerSpecDie), nil)
+var ImageReviewContainerSpecDieBlank = diebase.BlankOf(new(ImageReviewContainerSpecDie), nil)
 
-var imageReviewContainerSpecFields = diefields.Table{Of: (*ImageReviewContainerSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var imageReviewContainerSpecDieFields = diefields.Table{Of: (*ImageReviewContainerSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "image", Type: (*string)(nil)},
 }}
 
 // image can be in the form image:tag or image@SHA:012345679abcdef.
 func (d *ImageReviewContainerSpecDie) Image() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewContainerSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewContainerSpecDieFields, 0)
 	return v
 }
 
 // image can be in the form image:tag or image@SHA:012345679abcdef.
 func (d *ImageReviewContainerSpecDieMut) Image() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewContainerSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewContainerSpecDieFields, 0)
 	return v
 }
 
@@ -692,18 +692,18 @@ func (d *ImageReviewSpecDieMut) UnmarshalJSON(data []byte) error { return diebas
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ImageReviewSpecDieMut) DieValue(*ImageReviewSpec) {}
 
-var ImageReviewSpecBlank = diebase.BlankOf(new(ImageReviewSpecDie), nil)
+var ImageReviewSpecDieBlank = diebase.BlankOf(new(ImageReviewSpecDie), nil)
 
-var imageReviewSpecFields = diefields.Table{Of: (*ImageReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var imageReviewSpecDieFields = diefields.Table{Of: (*ImageReviewSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "containers", Kind: diefields.Items, Type: (*ImageReviewContainerSpec)(nil), Die: (*ImageReviewContainerSpecDie)(nil), DieMut: (*ImageReviewContainerSpecDieMut)(nil)},
 	{Wire: "annotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
 	{Wire: "namespace", Type: (*string)(nil)},
 }}
 
 // containers is a list of a subset of the information in each container of the Pod being created.
-func (d *ImageReviewSpecDie) Containers() *ImageReviewContainerSpecItems {
-	l := new(ImageReviewContainerSpecItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &imageReviewSpecFields, 0)
+func (d *ImageReviewSpecDie) Containers() *ImageReviewContainerSpecDieItems {
+	l := new(ImageReviewContainerSpecDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &imageReviewSpecDieFields, 0)
 	return l
 }
 
@@ -712,21 +712,21 @@ func (d *ImageReviewSpecDie) Containers() *ImageReviewContainerSpecItems {
 // It is up to each webhook backend to determine how to interpret these annotations, if at all.
 func (d *ImageReviewSpecDie) Annotations() *die.StringMap {
 	m := new(die.StringMap)
-	diefields.LocateMap((*diefields.MapBase)(m), d, &imageReviewSpecFields, 1)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &imageReviewSpecDieFields, 1)
 	return m
 }
 
 // namespace is the namespace the pod is being created in.
 func (d *ImageReviewSpecDie) Namespace() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewSpecFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewSpecDieFields, 2)
 	return v
 }
 
 // containers is a list of a subset of the information in each container of the Pod being created.
-func (d *ImageReviewSpecDieMut) Containers() *ImageReviewContainerSpecItemsMut {
-	l := new(ImageReviewContainerSpecItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &imageReviewSpecFields, 0)
+func (d *ImageReviewSpecDieMut) Containers() *ImageReviewContainerSpecDieItemsMut {
+	l := new(ImageReviewContainerSpecDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &imageReviewSpecDieFields, 0)
 	return l
 }
 
@@ -735,14 +735,14 @@ func (d *ImageReviewSpecDieMut) Containers() *ImageReviewContainerSpecItemsMut {
 // It is up to each webhook backend to determine how to interpret these annotations, if at all.
 func (d *ImageReviewSpecDieMut) Annotations() *die.StringMapMut {
 	m := new(die.StringMapMut)
-	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &imageReviewSpecFields, 1)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &imageReviewSpecDieFields, 1)
 	return m
 }
 
 // namespace is the namespace the pod is being created in.
 func (d *ImageReviewSpecDieMut) Namespace() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewSpecFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewSpecDieFields, 2)
 	return v
 }
 
@@ -878,9 +878,9 @@ func (d *ImageReviewStatusDieMut) UnmarshalJSON(data []byte) error { return dieb
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ImageReviewStatusDieMut) DieValue(*ImageReviewStatus) {}
 
-var ImageReviewStatusBlank = diebase.BlankOf(new(ImageReviewStatusDie), nil)
+var ImageReviewStatusDieBlank = diebase.BlankOf(new(ImageReviewStatusDie), nil)
 
-var imageReviewStatusFields = diefields.Table{Of: (*ImageReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var imageReviewStatusDieFields = diefields.Table{Of: (*ImageReviewStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "allowed", Type: (*bool)(nil)},
 	{Wire: "reason", Type: (*string)(nil)},
 	{Wire: "auditAnnotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
@@ -889,7 +889,7 @@ var imageReviewStatusFields = diefields.Table{Of: (*ImageReviewStatus)(nil), Ann
 // allowed indicates that all images were allowed to be run.
 func (d *ImageReviewStatusDie) Allowed() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewStatusDieFields, 0)
 	return v
 }
 
@@ -898,7 +898,7 @@ func (d *ImageReviewStatusDie) Allowed() *die.BoolValue {
 // may truncate excessively long errors when displaying to the user.
 func (d *ImageReviewStatusDie) Reason() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewStatusFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReviewStatusDieFields, 1)
 	return v
 }
 
@@ -908,14 +908,14 @@ func (d *ImageReviewStatusDie) Reason() *die.StringValue {
 // appropriate prefix).
 func (d *ImageReviewStatusDie) AuditAnnotations() *die.StringMap {
 	m := new(die.StringMap)
-	diefields.LocateMap((*diefields.MapBase)(m), d, &imageReviewStatusFields, 2)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &imageReviewStatusDieFields, 2)
 	return m
 }
 
 // allowed indicates that all images were allowed to be run.
 func (d *ImageReviewStatusDieMut) Allowed() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewStatusDieFields, 0)
 	return v
 }
 
@@ -924,7 +924,7 @@ func (d *ImageReviewStatusDieMut) Allowed() *die.BoolValueMut {
 // may truncate excessively long errors when displaying to the user.
 func (d *ImageReviewStatusDieMut) Reason() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewStatusFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReviewStatusDieFields, 1)
 	return v
 }
 
@@ -934,7 +934,7 @@ func (d *ImageReviewStatusDieMut) Reason() *die.StringValueMut {
 // appropriate prefix).
 func (d *ImageReviewStatusDieMut) AuditAnnotations() *die.StringMapMut {
 	m := new(die.StringMapMut)
-	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &imageReviewStatusFields, 2)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &imageReviewStatusDieFields, 2)
 	return m
 }
 
@@ -981,32 +981,32 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ImageReviewContainerSpecItems is the handle of a list of ImageReviewContainerSpec elements of an immutable die: see
+// ImageReviewContainerSpecDieItems is the handle of a list of ImageReviewContainerSpec elements of an immutable die: see
 // [die.List].
-type ImageReviewContainerSpecItems diefields.ListBase
+type ImageReviewContainerSpecDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ImageReviewContainerSpecItems) DieValue(*[]ImageReviewContainerSpec) {}
+func (*ImageReviewContainerSpecDieItems) DieValue(*[]ImageReviewContainerSpec) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ImageReviewContainerSpecItems) Get() []ImageReviewContainerSpec {
+func (l *ImageReviewContainerSpecDieItems) Get() []ImageReviewContainerSpec {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]ImageReviewContainerSpec)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ImageReviewContainerSpecItems) Lookup() ([]ImageReviewContainerSpec, bool) {
+func (l *ImageReviewContainerSpecDieItems) Lookup() ([]ImageReviewContainerSpec, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *ImageReviewContainerSpecItems) At(i int) *ImageReviewContainerSpecDie {
+func (l *ImageReviewContainerSpecDieItems) At(i int) *ImageReviewContainerSpecDie {
 	d := new(ImageReviewContainerSpecDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ImageReviewContainerSpecItems) All() iter.Seq2[int, *ImageReviewContainerSpecDie] {
+func (l *ImageReviewContainerSpecDieItems) All() iter.Seq2[int, *ImageReviewContainerSpecDie] {
 	return func(yield func(int, *ImageReviewContainerSpecDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1017,65 +1017,65 @@ func (l *ImageReviewContainerSpecItems) All() iter.Seq2[int, *ImageReviewContain
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ImageReviewContainerSpecItems) Map[R any](fn func(i int, e *ImageReviewContainerSpecDie) R) []R {
+func (l *ImageReviewContainerSpecDieItems) Map[R any](fn func(i int, e *ImageReviewContainerSpecDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ImageReviewContainerSpecItems) Reduce[A any](initial A, fn func(acc A, i int, e *ImageReviewContainerSpecDie) A) A {
+func (l *ImageReviewContainerSpecDieItems) Reduce[A any](initial A, fn func(acc A, i int, e *ImageReviewContainerSpecDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ImageReviewContainerSpecItems) Filter[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) iter.Seq2[int, *ImageReviewContainerSpecDie] {
+func (l *ImageReviewContainerSpecDieItems) Filter[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) iter.Seq2[int, *ImageReviewContainerSpecDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ImageReviewContainerSpecItems) Find[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) (int, *ImageReviewContainerSpecDie, bool) {
+func (l *ImageReviewContainerSpecDieItems) Find[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) (int, *ImageReviewContainerSpecDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ImageReviewContainerSpecItems) Any[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) bool {
+func (l *ImageReviewContainerSpecDieItems) Any[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ImageReviewContainerSpecItems) Every[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) bool {
+func (l *ImageReviewContainerSpecDieItems) Every[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ImageReviewContainerSpecItemsMut is the handle of a list of ImageReviewContainerSpec elements of a mutable die: see
+// ImageReviewContainerSpecDieItemsMut is the handle of a list of ImageReviewContainerSpec elements of a mutable die: see
 // [die.ListMut].
-type ImageReviewContainerSpecItemsMut diefields.ListMutBase
+type ImageReviewContainerSpecDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ImageReviewContainerSpecItemsMut) DieValue(*[]ImageReviewContainerSpec) {}
+func (*ImageReviewContainerSpecDieItemsMut) DieValue(*[]ImageReviewContainerSpec) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ImageReviewContainerSpecItemsMut) Get() []ImageReviewContainerSpec {
+func (l *ImageReviewContainerSpecDieItemsMut) Get() []ImageReviewContainerSpec {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]ImageReviewContainerSpec)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ImageReviewContainerSpecItemsMut) Lookup() ([]ImageReviewContainerSpec, bool) {
+func (l *ImageReviewContainerSpecDieItemsMut) Lookup() ([]ImageReviewContainerSpec, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *ImageReviewContainerSpecItemsMut) At(i int) *ImageReviewContainerSpecDieMut {
+func (l *ImageReviewContainerSpecDieItemsMut) At(i int) *ImageReviewContainerSpecDieMut {
 	d := new(ImageReviewContainerSpecDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ImageReviewContainerSpecItemsMut) All() iter.Seq2[int, *ImageReviewContainerSpecDieMut] {
+func (l *ImageReviewContainerSpecDieItemsMut) All() iter.Seq2[int, *ImageReviewContainerSpecDieMut] {
 	return func(yield func(int, *ImageReviewContainerSpecDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1086,74 +1086,74 @@ func (l *ImageReviewContainerSpecItemsMut) All() iter.Seq2[int, *ImageReviewCont
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ImageReviewContainerSpecItemsMut) Map[R any](fn func(i int, e *ImageReviewContainerSpecDieMut) R) []R {
+func (l *ImageReviewContainerSpecDieItemsMut) Map[R any](fn func(i int, e *ImageReviewContainerSpecDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ImageReviewContainerSpecItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *ImageReviewContainerSpecDieMut) A) A {
+func (l *ImageReviewContainerSpecDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *ImageReviewContainerSpecDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ImageReviewContainerSpecItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) iter.Seq2[int, *ImageReviewContainerSpecDieMut] {
+func (l *ImageReviewContainerSpecDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) iter.Seq2[int, *ImageReviewContainerSpecDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ImageReviewContainerSpecItemsMut) Find[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) (int, *ImageReviewContainerSpecDieMut, bool) {
+func (l *ImageReviewContainerSpecDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) (int, *ImageReviewContainerSpecDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ImageReviewContainerSpecItemsMut) Any[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) bool {
+func (l *ImageReviewContainerSpecDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ImageReviewContainerSpecItemsMut) Every[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) bool {
+func (l *ImageReviewContainerSpecDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*ImageReviewContainerSpecDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *ImageReviewContainerSpecItemsMut) DieReadOnly() *ImageReviewContainerSpecItems {
-	return (*ImageReviewContainerSpecItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *ImageReviewContainerSpecDieItemsMut) DieReadOnly() *ImageReviewContainerSpecDieItems {
+	return (*ImageReviewContainerSpecDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ImageReviewContainerSpecItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ImageReviewContainerSpecItemsMut, *ImageReviewContainerSpecItems, T]) {
+func (l *ImageReviewContainerSpecDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ImageReviewContainerSpecDieItemsMut, *ImageReviewContainerSpecDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ImageReviewContainerSpecItemsMut) Set(items ...die.LocatedAs[ImageReviewContainerSpec]) {
+func (l *ImageReviewContainerSpecDieItemsMut) Set(items ...die.LocatedAs[ImageReviewContainerSpec]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *ImageReviewContainerSpecItemsMut) SetValue(items ...ImageReviewContainerSpec) {
+func (l *ImageReviewContainerSpecDieItemsMut) SetValue(items ...ImageReviewContainerSpec) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ImageReviewContainerSpecItemsMut) Append(items ...die.LocatedAs[ImageReviewContainerSpec]) {
+func (l *ImageReviewContainerSpecDieItemsMut) Append(items ...die.LocatedAs[ImageReviewContainerSpec]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *ImageReviewContainerSpecItemsMut) AppendValue(items ...ImageReviewContainerSpec) {
+func (l *ImageReviewContainerSpecDieItemsMut) AppendValue(items ...ImageReviewContainerSpec) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ImageReviewContainerSpecItemsMut) Replace(src die.LocatedAs[[]ImageReviewContainerSpec]) {
+func (l *ImageReviewContainerSpecDieItemsMut) Replace(src die.LocatedAs[[]ImageReviewContainerSpec]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/imagepolicy/v1alpha1",
 	},
@@ -1173,9 +1173,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/imagepolicy/v1alpha1",
 	},
 	Tables: func() {
-		imageReviewFields.Build()
-		imageReviewContainerSpecFields.Build()
-		imageReviewSpecFields.Build()
-		imageReviewStatusFields.Build()
+		imageReviewDieFields.Build()
+		imageReviewContainerSpecDieFields.Build()
+		imageReviewSpecDieFields.Build()
+		imageReviewStatusDieFields.Build()
 	},
 })

@@ -33,7 +33,7 @@ Each type has two dies: an immutable one, such as `*dieappsv1.DeploymentDie`, an
 Every die starts from a **blank**: an empty, immutable die of its type. An object's blank already has its type metadata, its `apiVersion` and `kind`, as a Kubernetes object needs them:
 
 ```go
-d := dieappsv1.DeploymentBlank // a *DeploymentDie: an empty Deployment
+d := dieappsv1.DeploymentDieBlank // a *DeploymentDie: an empty Deployment
 ```
 
 A blank can't be changed, so it's safe to share. Every die you make starts from one.

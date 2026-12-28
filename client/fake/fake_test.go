@@ -62,7 +62,7 @@ func scheme(t *testing.T) *schemes.Composite {
 // pod is a pod die of a name, in the default namespace.
 func pod(t *testing.T, name string, fns ...func(*diecorev1.PodDieMut)) *diecorev1.PodDie {
 	t.Helper()
-	d := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	d := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set(name)
 		m.Spec().Containers().At("app").Image().Set("app:1")
@@ -214,7 +214,7 @@ func TestWatch(t *testing.T) {
 func TestClusterScoped(t *testing.T) {
 	ctx := context.Background()
 	namespaces := client.For[*diecorev1.NamespaceDie](fake.New(scheme(t)))
-	ns := diecorev1.NamespaceBlank.DieStamp(func(m *diecorev1.NamespaceDieMut) {
+	ns := diecorev1.NamespaceDieBlank.DieStamp(func(m *diecorev1.NamespaceDieMut) {
 		m.Metadata().Name().Set("team-a")
 	})
 	_, err := namespaces.Create(ctx, ns)
@@ -533,7 +533,7 @@ func TestSubresources(t *testing.T) {
 	// a config map has no status subresource; its status, if it had one,
 	// would be the main resource's
 	cms := client.For[*diecorev1.ConfigMapDie](c)
-	cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+	cm := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("web")
 	})

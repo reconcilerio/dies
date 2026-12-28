@@ -335,9 +335,9 @@ func (d *SelfSubjectReviewDieMut) DieRelease() *SelfSubjectReview {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SelfSubjectReviewDieMut) DieValue(*SelfSubjectReview) {}
 
-var SelfSubjectReviewBlank = diebase.BlankOf(new(SelfSubjectReviewDie), SelfSubjectReview{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1beta1", Kind: "SelfSubjectReview"}})
+var SelfSubjectReviewDieBlank = diebase.BlankOf(new(SelfSubjectReviewDie), SelfSubjectReview{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1beta1", Kind: "SelfSubjectReview"}})
 
-var selfSubjectReviewFields = diefields.Table{Of: (*SelfSubjectReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var selfSubjectReviewDieFields = diefields.Table{Of: (*SelfSubjectReview)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -351,7 +351,7 @@ var selfSubjectReviewFields = diefields.Table{Of: (*SelfSubjectReview)(nil), Ann
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectReviewDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectReviewFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectReviewDieFields, 0)
 	return v
 }
 
@@ -361,19 +361,19 @@ func (d *SelfSubjectReviewDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectReviewDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectReviewFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &selfSubjectReviewFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &selfSubjectReviewDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // status is filled in by the server with the user attributes.
 func (d *SelfSubjectReviewDie) Status() *SelfSubjectReviewStatusDie {
-	return diefields.Child(d, &selfSubjectReviewFields, 3).(*SelfSubjectReviewStatusDie)
+	return diefields.Child(d, &selfSubjectReviewDieFields, 3).(*SelfSubjectReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -383,7 +383,7 @@ func (d *SelfSubjectReviewDie) Status() *SelfSubjectReviewStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectReviewDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectReviewFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectReviewDieFields, 0)
 	return v
 }
 
@@ -393,19 +393,19 @@ func (d *SelfSubjectReviewDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectReviewDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectReviewFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &selfSubjectReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &selfSubjectReviewDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // status is filled in by the server with the user attributes.
 func (d *SelfSubjectReviewDieMut) Status() *SelfSubjectReviewStatusDieMut {
-	return diefields.ChildMut(d, &selfSubjectReviewFields, 3).(*SelfSubjectReviewStatusDieMut)
+	return diefields.ChildMut(d, &selfSubjectReviewDieFields, 3).(*SelfSubjectReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -548,20 +548,20 @@ func (d *SelfSubjectReviewStatusDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SelfSubjectReviewStatusDieMut) DieValue(*SelfSubjectReviewStatus) {}
 
-var SelfSubjectReviewStatusBlank = diebase.BlankOf(new(SelfSubjectReviewStatusDie), nil)
+var SelfSubjectReviewStatusDieBlank = diebase.BlankOf(new(SelfSubjectReviewStatusDie), nil)
 
-var selfSubjectReviewStatusFields = diefields.Table{Of: (*SelfSubjectReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var selfSubjectReviewStatusDieFields = diefields.Table{Of: (*SelfSubjectReviewStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "userInfo", Kind: diefields.Struct, Die: (*dieauthenticationv1.UserInfoDie)(nil), DieMut: (*dieauthenticationv1.UserInfoDieMut)(nil)},
 }}
 
 // userInfo is a set of attributes belonging to the user making this request.
 func (d *SelfSubjectReviewStatusDie) UserInfo() *dieauthenticationv1.UserInfoDie {
-	return diefields.Child(d, &selfSubjectReviewStatusFields, 0).(*dieauthenticationv1.UserInfoDie)
+	return diefields.Child(d, &selfSubjectReviewStatusDieFields, 0).(*dieauthenticationv1.UserInfoDie)
 }
 
 // userInfo is a set of attributes belonging to the user making this request.
 func (d *SelfSubjectReviewStatusDieMut) UserInfo() *dieauthenticationv1.UserInfoDieMut {
-	return diefields.ChildMut(d, &selfSubjectReviewStatusFields, 0).(*dieauthenticationv1.UserInfoDieMut)
+	return diefields.ChildMut(d, &selfSubjectReviewStatusDieFields, 0).(*dieauthenticationv1.UserInfoDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -847,9 +847,9 @@ func (d *TokenReviewDieMut) DieRelease() *TokenReview {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*TokenReviewDieMut) DieValue(*TokenReview) {}
 
-var TokenReviewBlank = diebase.BlankOf(new(TokenReviewDie), TokenReview{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1beta1", Kind: "TokenReview"}})
+var TokenReviewDieBlank = diebase.BlankOf(new(TokenReviewDie), TokenReview{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1beta1", Kind: "TokenReview"}})
 
-var tokenReviewFields = diefields.Table{Of: (*TokenReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var tokenReviewDieFields = diefields.Table{Of: (*TokenReview)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -864,7 +864,7 @@ var tokenReviewFields = diefields.Table{Of: (*TokenReview)(nil), Annotated: &ann
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TokenReviewDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &tokenReviewFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &tokenReviewDieFields, 0)
 	return v
 }
 
@@ -874,24 +874,24 @@ func (d *TokenReviewDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TokenReviewDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &tokenReviewFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &tokenReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *TokenReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &tokenReviewFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &tokenReviewDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated
 func (d *TokenReviewDie) Spec() *TokenReviewSpecDie {
-	return diefields.Child(d, &tokenReviewFields, 3).(*TokenReviewSpecDie)
+	return diefields.Child(d, &tokenReviewDieFields, 3).(*TokenReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the token can be authenticated.
 func (d *TokenReviewDie) Status() *TokenReviewStatusDie {
-	return diefields.Child(d, &tokenReviewFields, 4).(*TokenReviewStatusDie)
+	return diefields.Child(d, &tokenReviewDieFields, 4).(*TokenReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -901,7 +901,7 @@ func (d *TokenReviewDie) Status() *TokenReviewStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TokenReviewDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &tokenReviewFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &tokenReviewDieFields, 0)
 	return v
 }
 
@@ -911,24 +911,24 @@ func (d *TokenReviewDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TokenReviewDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &tokenReviewFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &tokenReviewDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *TokenReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &tokenReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &tokenReviewDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated
 func (d *TokenReviewDieMut) Spec() *TokenReviewSpecDieMut {
-	return diefields.ChildMut(d, &tokenReviewFields, 3).(*TokenReviewSpecDieMut)
+	return diefields.ChildMut(d, &tokenReviewDieFields, 3).(*TokenReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the token can be authenticated.
 func (d *TokenReviewDieMut) Status() *TokenReviewStatusDieMut {
-	return diefields.ChildMut(d, &tokenReviewFields, 4).(*TokenReviewStatusDieMut)
+	return diefields.ChildMut(d, &tokenReviewDieFields, 4).(*TokenReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1063,9 +1063,9 @@ func (d *TokenReviewSpecDieMut) UnmarshalJSON(data []byte) error { return diebas
 // DieValue marks the die as a location of its value. It does nothing.
 func (*TokenReviewSpecDieMut) DieValue(*TokenReviewSpec) {}
 
-var TokenReviewSpecBlank = diebase.BlankOf(new(TokenReviewSpecDie), nil)
+var TokenReviewSpecDieBlank = diebase.BlankOf(new(TokenReviewSpecDie), nil)
 
-var tokenReviewSpecFields = diefields.Table{Of: (*TokenReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var tokenReviewSpecDieFields = diefields.Table{Of: (*TokenReviewSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "token", Type: (*string)(nil)},
 	{Wire: "audiences", Kind: diefields.Items, Type: (*string)(nil)},
 }}
@@ -1073,7 +1073,7 @@ var tokenReviewSpecFields = diefields.Table{Of: (*TokenReviewSpec)(nil), Annotat
 // token is the opaque bearer token.
 func (d *TokenReviewSpecDie) Token() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &tokenReviewSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &tokenReviewSpecDieFields, 0)
 	return v
 }
 
@@ -1084,14 +1084,14 @@ func (d *TokenReviewSpecDie) Token() *die.StringValue {
 // audience of the Kubernetes apiserver.
 func (d *TokenReviewSpecDie) Audiences() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &tokenReviewSpecFields, 1)
+	diefields.LocateList((*diefields.ListBase)(l), d, &tokenReviewSpecDieFields, 1)
 	return l
 }
 
 // token is the opaque bearer token.
 func (d *TokenReviewSpecDieMut) Token() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &tokenReviewSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &tokenReviewSpecDieFields, 0)
 	return v
 }
 
@@ -1102,7 +1102,7 @@ func (d *TokenReviewSpecDieMut) Token() *die.StringValueMut {
 // audience of the Kubernetes apiserver.
 func (d *TokenReviewSpecDieMut) Audiences() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &tokenReviewSpecFields, 1)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &tokenReviewSpecDieFields, 1)
 	return l
 }
 
@@ -1238,9 +1238,9 @@ func (d *TokenReviewStatusDieMut) UnmarshalJSON(data []byte) error { return dieb
 // DieValue marks the die as a location of its value. It does nothing.
 func (*TokenReviewStatusDieMut) DieValue(*TokenReviewStatus) {}
 
-var TokenReviewStatusBlank = diebase.BlankOf(new(TokenReviewStatusDie), nil)
+var TokenReviewStatusDieBlank = diebase.BlankOf(new(TokenReviewStatusDie), nil)
 
-var tokenReviewStatusFields = diefields.Table{Of: (*TokenReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var tokenReviewStatusDieFields = diefields.Table{Of: (*TokenReviewStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "authenticated", Type: (*bool)(nil)},
 	{Wire: "user", Kind: diefields.Struct, Die: (*UserInfoDie)(nil), DieMut: (*UserInfoDieMut)(nil)},
 	{Wire: "audiences", Kind: diefields.Items, Type: (*string)(nil)},
@@ -1250,13 +1250,13 @@ var tokenReviewStatusFields = diefields.Table{Of: (*TokenReviewStatus)(nil), Ann
 // authenticated indicates that the token was associated with a known user.
 func (d *TokenReviewStatusDie) Authenticated() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &tokenReviewStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &tokenReviewStatusDieFields, 0)
 	return v
 }
 
 // user is the UserInfo associated with the provided token.
 func (d *TokenReviewStatusDie) User() *UserInfoDie {
-	return diefields.Child(d, &tokenReviewStatusFields, 1).(*UserInfoDie)
+	return diefields.Child(d, &tokenReviewStatusDieFields, 1).(*UserInfoDie)
 }
 
 // audiences are audience identifiers chosen by the authenticator that are
@@ -1270,27 +1270,27 @@ func (d *TokenReviewStatusDie) User() *UserInfoDie {
 // valid against the audience of the Kubernetes API server.
 func (d *TokenReviewStatusDie) Audiences() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &tokenReviewStatusFields, 2)
+	diefields.LocateList((*diefields.ListBase)(l), d, &tokenReviewStatusDieFields, 2)
 	return l
 }
 
 // error indicates that the token couldn't be checked
 func (d *TokenReviewStatusDie) Error() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &tokenReviewStatusFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &tokenReviewStatusDieFields, 3)
 	return v
 }
 
 // authenticated indicates that the token was associated with a known user.
 func (d *TokenReviewStatusDieMut) Authenticated() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &tokenReviewStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &tokenReviewStatusDieFields, 0)
 	return v
 }
 
 // user is the UserInfo associated with the provided token.
 func (d *TokenReviewStatusDieMut) User() *UserInfoDieMut {
-	return diefields.ChildMut(d, &tokenReviewStatusFields, 1).(*UserInfoDieMut)
+	return diefields.ChildMut(d, &tokenReviewStatusDieFields, 1).(*UserInfoDieMut)
 }
 
 // audiences are audience identifiers chosen by the authenticator that are
@@ -1304,14 +1304,14 @@ func (d *TokenReviewStatusDieMut) User() *UserInfoDieMut {
 // valid against the audience of the Kubernetes API server.
 func (d *TokenReviewStatusDieMut) Audiences() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &tokenReviewStatusFields, 2)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &tokenReviewStatusDieFields, 2)
 	return l
 }
 
 // error indicates that the token couldn't be checked
 func (d *TokenReviewStatusDieMut) Error() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &tokenReviewStatusFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &tokenReviewStatusDieFields, 3)
 	return v
 }
 
@@ -1444,9 +1444,9 @@ func (d *UserInfoDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmar
 // DieValue marks the die as a location of its value. It does nothing.
 func (*UserInfoDieMut) DieValue(*UserInfo) {}
 
-var UserInfoBlank = diebase.BlankOf(new(UserInfoDie), nil)
+var UserInfoDieBlank = diebase.BlankOf(new(UserInfoDie), nil)
 
-var userInfoFields = diefields.Table{Of: (*UserInfo)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var userInfoDieFields = diefields.Table{Of: (*UserInfo)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "username", Type: (*string)(nil)},
 	{Wire: "uid", Type: (*string)(nil)},
 	{Wire: "groups", Kind: diefields.Items, Type: (*string)(nil)},
@@ -1456,7 +1456,7 @@ var userInfoFields = diefields.Table{Of: (*UserInfo)(nil), Annotated: &annotated
 // username is the name that uniquely identifies this user among all active users.
 func (d *UserInfoDie) Username() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &userInfoFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &userInfoDieFields, 0)
 	return v
 }
 
@@ -1465,28 +1465,28 @@ func (d *UserInfoDie) Username() *die.StringValue {
 // different UIDs.
 func (d *UserInfoDie) UID() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &userInfoFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &userInfoDieFields, 1)
 	return v
 }
 
 // groups is the names of groups this user is a part of.
 func (d *UserInfoDie) Groups() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &userInfoFields, 2)
+	diefields.LocateList((*diefields.ListBase)(l), d, &userInfoDieFields, 2)
 	return l
 }
 
 // extra is any additional information provided by the authenticator.
-func (d *UserInfoDie) Extra() *ExtraValueMap {
-	m := new(ExtraValueMap)
-	diefields.LocateMap((*diefields.MapBase)(m), d, &userInfoFields, 3)
+func (d *UserInfoDie) Extra() *ExtraValueDieMap {
+	m := new(ExtraValueDieMap)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &userInfoDieFields, 3)
 	return m
 }
 
 // username is the name that uniquely identifies this user among all active users.
 func (d *UserInfoDieMut) Username() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &userInfoFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &userInfoDieFields, 0)
 	return v
 }
 
@@ -1495,21 +1495,21 @@ func (d *UserInfoDieMut) Username() *die.StringValueMut {
 // different UIDs.
 func (d *UserInfoDieMut) UID() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &userInfoFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &userInfoDieFields, 1)
 	return v
 }
 
 // groups is the names of groups this user is a part of.
 func (d *UserInfoDieMut) Groups() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &userInfoFields, 2)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &userInfoDieFields, 2)
 	return l
 }
 
 // extra is any additional information provided by the authenticator.
-func (d *UserInfoDieMut) Extra() *ExtraValueMapMut {
-	m := new(ExtraValueMapMut)
-	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &userInfoFields, 3)
+func (d *UserInfoDieMut) Extra() *ExtraValueDieMapMut {
+	m := new(ExtraValueDieMapMut)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &userInfoDieFields, 3)
 	return m
 }
 
@@ -1560,51 +1560,51 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ExtraValueMap is the handle of a map of string to ExtraValue of an immutable die: see
+// ExtraValueDieMap is the handle of a map of string to ExtraValue of an immutable die: see
 // [die.Map].
-type ExtraValueMap diefields.MapBase
+type ExtraValueDieMap diefields.MapBase
 
 // DieValue marks the map as a location of its value. It does nothing.
-func (*ExtraValueMap) DieValue(*map[string]ExtraValue) {}
+func (*ExtraValueDieMap) DieValue(*map[string]ExtraValue) {}
 
 // Get returns a copy of the map, or nil when it is absent.
-func (m *ExtraValueMap) Get() (out map[string]ExtraValue) {
+func (m *ExtraValueDieMap) Get() (out map[string]ExtraValue) {
 	diefields.ReadMap((*diefields.MapBase)(m), &out)
 	return out
 }
 
 // At returns the value for key k, or the zero value.
-func (m *ExtraValueMap) At(k string) ExtraValue {
+func (m *ExtraValueDieMap) At(k string) ExtraValue {
 	return diefields.ReadEntry((*diefields.MapBase)(m), k).(ExtraValue)
 }
 
 // Entry returns the handle of the value for key k, whether or not the map
 // has it.
-func (m *ExtraValueMap) Entry(k string) *ExtraValueValue {
-	v := new(ExtraValueValue)
+func (m *ExtraValueDieMap) Entry(k string) *ExtraValueDieValue {
+	v := new(ExtraValueDieValue)
 	diefields.LocateEntry((*diefields.ValueBase)(v), (*diefields.MapBase)(m), k)
 	return v
 }
 
 // AtEach returns the handle of every entry's value, as a location, such as
 // to observe: see [die.ListMap].
-func (m *ExtraValueMap) AtEach() *ExtraValueValue {
-	v := new(ExtraValueValue)
+func (m *ExtraValueDieMap) AtEach() *ExtraValueDieValue {
+	v := new(ExtraValueDieValue)
 	diefields.EachEntry((*diefields.ValueBase)(v), (*diefields.MapBase)(m))
 	return v
 }
 
 // Has reports whether the map has key k.
-func (m *ExtraValueMap) Has(k string) bool { return diefields.HasEntry((*diefields.MapBase)(m), k) }
+func (m *ExtraValueDieMap) Has(k string) bool { return diefields.HasEntry((*diefields.MapBase)(m), k) }
 
 // Lookup returns the value for key k, and whether the map has it.
-func (m *ExtraValueMap) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
+func (m *ExtraValueDieMap) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
 
 // Keys returns the keys, in sorted order.
-func (m *ExtraValueMap) Keys() []string { return diefields.MapKeys((*diefields.MapBase)(m)) }
+func (m *ExtraValueDieMap) Keys() []string { return diefields.MapKeys((*diefields.MapBase)(m)) }
 
 // All yields each entry, in sorted key order.
-func (m *ExtraValueMap) All() iter.Seq2[string, ExtraValue] {
+func (m *ExtraValueDieMap) All() iter.Seq2[string, ExtraValue] {
 	return func(yield func(string, ExtraValue) bool) {
 		values := m.Get()
 		for _, k := range m.Keys() {
@@ -1616,88 +1616,88 @@ func (m *ExtraValueMap) All() iter.Seq2[string, ExtraValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (m *ExtraValueMap) Map[R any](fn func(key string, value ExtraValue) R) []R {
+func (m *ExtraValueDieMap) Map[R any](fn func(key string, value ExtraValue) R) []R {
 	return diefields.MapSeq(m.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (m *ExtraValueMap) Reduce[A any](initial A, fn func(acc A, key string, value ExtraValue) A) A {
+func (m *ExtraValueDieMap) Reduce[A any](initial A, fn func(acc A, key string, value ExtraValue) A) A {
 	return diefields.ReduceSeq(m.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (m *ExtraValueMap) Filter[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) iter.Seq2[string, ExtraValue] {
+func (m *ExtraValueDieMap) Filter[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) iter.Seq2[string, ExtraValue] {
 	return diefields.FilterSeq(m.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (m *ExtraValueMap) Find[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) (string, ExtraValue, bool) {
+func (m *ExtraValueDieMap) Find[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) (string, ExtraValue, bool) {
 	return diefields.FindSeq(m.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (m *ExtraValueMap) Any[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
+func (m *ExtraValueDieMap) Any[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.AnySeq(m.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (m *ExtraValueMap) Every[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
+func (m *ExtraValueDieMap) Every[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.EverySeq(m.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ExtraValueMapMut is the handle of a map of string to ExtraValue of a mutable die: see
+// ExtraValueDieMapMut is the handle of a map of string to ExtraValue of a mutable die: see
 // [die.MapMut].
-type ExtraValueMapMut diefields.MapMutBase
+type ExtraValueDieMapMut diefields.MapMutBase
 
 // DieValue marks the map as a location of its value. It does nothing.
-func (*ExtraValueMapMut) DieValue(*map[string]ExtraValue) {}
+func (*ExtraValueDieMapMut) DieValue(*map[string]ExtraValue) {}
 
 // Get returns a copy of the map, or nil when it is absent.
-func (m *ExtraValueMapMut) Get() (out map[string]ExtraValue) {
+func (m *ExtraValueDieMapMut) Get() (out map[string]ExtraValue) {
 	diefields.ReadMap(diefields.MapOfMut((*diefields.MapMutBase)(m)), &out)
 	return out
 }
 
 // At returns the value for key k, or the zero value.
-func (m *ExtraValueMapMut) At(k string) ExtraValue {
+func (m *ExtraValueDieMapMut) At(k string) ExtraValue {
 	return diefields.ReadEntry(diefields.MapOfMut((*diefields.MapMutBase)(m)), k).(ExtraValue)
 }
 
 // Entry returns the handle of the value for key k, whether or not the map
 // has it.
-func (m *ExtraValueMapMut) Entry(k string) *ExtraValueValueMut {
-	v := new(ExtraValueValueMut)
+func (m *ExtraValueDieMapMut) Entry(k string) *ExtraValueDieValueMut {
+	v := new(ExtraValueDieValueMut)
 	diefields.LocateEntry(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.MapOfMut((*diefields.MapMutBase)(m)), k)
 	return v
 }
 
 // AtEach returns the handle of every entry's value, as a location, such as
 // to observe: see [die.ListMap].
-func (m *ExtraValueMapMut) AtEach() *ExtraValueValueMut {
-	v := new(ExtraValueValueMut)
+func (m *ExtraValueDieMapMut) AtEach() *ExtraValueDieValueMut {
+	v := new(ExtraValueDieValueMut)
 	diefields.EachEntry(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.MapOfMut((*diefields.MapMutBase)(m)))
 	return v
 }
 
 // Has reports whether the map has key k.
-func (m *ExtraValueMapMut) Has(k string) bool {
+func (m *ExtraValueDieMapMut) Has(k string) bool {
 	return diefields.HasEntry(diefields.MapOfMut((*diefields.MapMutBase)(m)), k)
 }
 
 // Lookup returns the value for key k, and whether the map has it.
-func (m *ExtraValueMapMut) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
+func (m *ExtraValueDieMapMut) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
 
 // Keys returns the keys, in sorted order.
-func (m *ExtraValueMapMut) Keys() []string {
+func (m *ExtraValueDieMapMut) Keys() []string {
 	return diefields.MapKeys(diefields.MapOfMut((*diefields.MapMutBase)(m)))
 }
 
 // All yields each entry, in sorted key order.
-func (m *ExtraValueMapMut) All() iter.Seq2[string, ExtraValue] {
+func (m *ExtraValueDieMapMut) All() iter.Seq2[string, ExtraValue] {
 	return func(yield func(string, ExtraValue) bool) {
 		values := m.Get()
 		for _, k := range m.Keys() {
@@ -1709,117 +1709,119 @@ func (m *ExtraValueMapMut) All() iter.Seq2[string, ExtraValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (m *ExtraValueMapMut) Map[R any](fn func(key string, value ExtraValue) R) []R {
+func (m *ExtraValueDieMapMut) Map[R any](fn func(key string, value ExtraValue) R) []R {
 	return diefields.MapSeq(m.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (m *ExtraValueMapMut) Reduce[A any](initial A, fn func(acc A, key string, value ExtraValue) A) A {
+func (m *ExtraValueDieMapMut) Reduce[A any](initial A, fn func(acc A, key string, value ExtraValue) A) A {
 	return diefields.ReduceSeq(m.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (m *ExtraValueMapMut) Filter[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) iter.Seq2[string, ExtraValue] {
+func (m *ExtraValueDieMapMut) Filter[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) iter.Seq2[string, ExtraValue] {
 	return diefields.FilterSeq(m.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (m *ExtraValueMapMut) Find[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) (string, ExtraValue, bool) {
+func (m *ExtraValueDieMapMut) Find[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) (string, ExtraValue, bool) {
 	return diefields.FindSeq(m.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (m *ExtraValueMapMut) Any[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
+func (m *ExtraValueDieMapMut) Any[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.AnySeq(m.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (m *ExtraValueMapMut) Every[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
+func (m *ExtraValueDieMapMut) Every[T struct{}](fn die.EntryPredicate[string, ExtraValue, T]) bool {
 	return diefields.EverySeq(m.All(), fn)
 }
 
 // DieReadOnly returns the immutable map that shares this one's state.
-func (m *ExtraValueMapMut) DieReadOnly() *ExtraValueMap {
-	return (*ExtraValueMap)(diefields.MapOfMut((*diefields.MapMutBase)(m)))
+func (m *ExtraValueDieMapMut) DieReadOnly() *ExtraValueDieMap {
+	return (*ExtraValueDieMap)(diefields.MapOfMut((*diefields.MapMutBase)(m)))
 }
 
 // DieObserve observes the map: after each mutation that changes it, fn is
 // called with it and the change.
-func (m *ExtraValueMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExtraValueMapMut, *ExtraValueMap, T]) {
+func (m *ExtraValueDieMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExtraValueDieMapMut, *ExtraValueDieMap, T]) {
 	diebase.ObserveLocation(m, fn)
 }
 
 // Set sets the value for key k.
-func (m *ExtraValueMapMut) Set(k string, v ExtraValue) {
+func (m *ExtraValueDieMapMut) Set(k string, v ExtraValue) {
 	diefields.SetEntry((*diefields.MapMutBase)(m), k, &v)
 }
 
 // Remove removes key k.
-func (m *ExtraValueMapMut) Remove(k string) { diefields.RemoveEntry((*diefields.MapMutBase)(m), k) }
+func (m *ExtraValueDieMapMut) Remove(k string) { diefields.RemoveEntry((*diefields.MapMutBase)(m), k) }
 
 // Replace replaces the map with a copy of src's, or removes it when src is
 // absent, as intent.
-func (m *ExtraValueMapMut) Replace(src die.LocatedAs[map[string]ExtraValue]) {
+func (m *ExtraValueDieMapMut) Replace(src die.LocatedAs[map[string]ExtraValue]) {
 	diefields.ReplaceMap((*diefields.MapMutBase)(m), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ExtraValueValue is the handle of a leaf of type ExtraValue of an immutable die: see
+// ExtraValueDieValue is the handle of a leaf of type ExtraValue of an immutable die: see
 // [die.Value].
-type ExtraValueValue diefields.ValueBase
+type ExtraValueDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ExtraValueValue) DieValue(*ExtraValue) {}
+func (*ExtraValueDieValue) DieValue(*ExtraValue) {}
 
 // Get returns a copy of the current value.
-func (v *ExtraValueValue) Get() ExtraValue {
+func (v *ExtraValueDieValue) Get() ExtraValue {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(ExtraValue)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ExtraValueValue) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
+func (v *ExtraValueDieValue) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ExtraValueValueMut is the handle of a leaf of type ExtraValue of a mutable die: see
+// ExtraValueDieValueMut is the handle of a leaf of type ExtraValue of a mutable die: see
 // [die.ValueMut].
-type ExtraValueValueMut diefields.ValueMutBase
+type ExtraValueDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ExtraValueValueMut) DieValue(*ExtraValue) {}
+func (*ExtraValueDieValueMut) DieValue(*ExtraValue) {}
 
 // Get returns a copy of the current value.
-func (v *ExtraValueValueMut) Get() ExtraValue {
+func (v *ExtraValueDieValueMut) Get() ExtraValue {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ExtraValue)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ExtraValueValueMut) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
+func (v *ExtraValueDieValueMut) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *ExtraValueValueMut) DieReadOnly() *ExtraValueValue {
-	return (*ExtraValueValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *ExtraValueDieValueMut) DieReadOnly() *ExtraValueDieValue {
+	return (*ExtraValueDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ExtraValueValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExtraValueValueMut, *ExtraValueValue, T]) {
+func (v *ExtraValueDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExtraValueDieValueMut, *ExtraValueDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ExtraValueValueMut) Set(x ExtraValue) { diefields.SetValue((*diefields.ValueMutBase)(v), &x) }
+func (v *ExtraValueDieValueMut) Set(x ExtraValue) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ExtraValueValueMut) Replace(src die.LocatedAs[ExtraValue]) {
+func (v *ExtraValueDieValueMut) Replace(src die.LocatedAs[ExtraValue]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/authentication/v1beta1",
 	},
@@ -1851,11 +1853,11 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authentication/v1beta1",
 	},
 	Tables: func() {
-		selfSubjectReviewFields.Build()
-		selfSubjectReviewStatusFields.Build()
-		tokenReviewFields.Build()
-		tokenReviewSpecFields.Build()
-		tokenReviewStatusFields.Build()
-		userInfoFields.Build()
+		selfSubjectReviewDieFields.Build()
+		selfSubjectReviewStatusDieFields.Build()
+		tokenReviewDieFields.Build()
+		tokenReviewSpecDieFields.Build()
+		tokenReviewStatusDieFields.Build()
+		userInfoDieFields.Build()
 	},
 })

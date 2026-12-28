@@ -28,7 +28,7 @@ import (
 
 func TestOwnTypes(t *testing.T) {
 	t.Run("task 1: dies for your types", func(t *testing.T) {
-		blank := recipes.RecipeBlank
+		blank := recipes.RecipeDieBlank
 		check.Equal(t, "The Recipe blank should be of kind Recipe.", blank.Kind().Get(), "Recipe",
 			"mark Recipe +die:object:apiVersion=kitchen.example.dev/v1,kind=Recipe, which gives its blank its kind.")
 		check.Equal(t, "The Recipe blank should be of kitchen.example.dev/v1.", blank.APIVersion().Get(), "kitchen.example.dev/v1")
@@ -37,7 +37,7 @@ func TestOwnTypes(t *testing.T) {
 	t.Run("task 2: a list map", func(t *testing.T) {
 		// written as Go values, as the ingredients have no accessors by name
 		// until they're a list map
-		m := recipes.RecipeBlank.DieMutable()
+		m := recipes.RecipeDieBlank.DieMutable()
 		die.Feed(m, &recipes.Recipe{Spec: recipes.RecipeSpec{
 			Ingredients: []recipes.Ingredient{{Name: "flour", Amount: "200g"}, {Name: "egg", Amount: "1"}},
 		}})
@@ -52,7 +52,7 @@ func TestOwnTypes(t *testing.T) {
 	})
 
 	t.Run("task 3: a status subresource", func(t *testing.T) {
-		rated := recipes.RecipeBlank.DieStamp(func(m *recipes.RecipeDieMut) {
+		rated := recipes.RecipeDieBlank.DieStamp(func(m *recipes.RecipeDieMut) {
 			m.Metadata().Name().Set("toast")
 			m.Status().Rating().Set(5)
 		})

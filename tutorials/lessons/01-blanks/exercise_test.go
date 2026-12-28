@@ -31,7 +31,7 @@ import (
 // web is a Deployment as a server might return it, made the way lesson 9
 // teaches: fed from a Go value.
 func web(t *testing.T, replicas *int32) *dieappsv1.DeploymentDie {
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	return dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		die.Feed(m, &appsv1.Deployment{
 			Spec: appsv1.DeploymentSpec{
 				Replicas: replicas,
@@ -58,7 +58,7 @@ func TestBlanks(t *testing.T) {
 		check.Equal(t, "AppImage should return the image of the container named \"app\".", image, "web:1.4",
 			"follow the accessors down: d.Spec().Template().Spec().Containers(), then .At(\"app\") finds the container by its name.",
 			"proxy:2 is the sidecar's image: look the container up by name rather than by position.")
-		missing := check.Call(t, func() string { return blanks.AppImage(dieappsv1.DeploymentBlank) })
+		missing := check.Call(t, func() string { return blanks.AppImage(dieappsv1.DeploymentDieBlank) })
 		check.Equal(t, "AppImage of a Deployment with no containers should return \"\".", missing, "",
 			"reads never fail: reading a container that isn't there reads its zero value.")
 	})

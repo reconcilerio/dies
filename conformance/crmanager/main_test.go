@@ -124,7 +124,7 @@ func TestDiesBesideControllerRuntime(t *testing.T) {
 		if got.Spec().Replicas().Get() != *d.Spec.Replicas || got.Metadata().ResourceVersion().Get() != d.ResourceVersion {
 			return reconcile.Result{}, fmt.Errorf("the clients read differently: %v and %v", got.Spec().Replicas().Get(), *d.Spec.Replicas)
 		}
-		cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		cm := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 			m.Metadata().Namespace().Set(req.Namespace)
 			m.Metadata().Name().Set(req.Name + "-replicas")
 			m.Data().Set("replicas", fmt.Sprint(*d.Spec.Replicas))

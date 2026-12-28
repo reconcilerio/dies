@@ -43,13 +43,13 @@ const keyedSpec = `{"containers": [
 
 func keyedDie(t *testing.T) *diecorev1.PodSpecDieMut {
 	t.Helper()
-	d := diecorev1.PodSpecBlank.DieMutable()
+	d := diecorev1.PodSpecDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(d, []byte(keyedSpec)))
 	return d
 }
 
-func portKey(port int32, p corev1.Protocol) diecorev1.ContainerPortKey {
-	return diecorev1.ContainerPortKey{ContainerPort: port, Protocol: p}
+func portKey(port int32, p corev1.Protocol) diecorev1.ContainerPortDieKey {
+	return diecorev1.ContainerPortDieKey{ContainerPort: port, Protocol: p}
 }
 
 func assertReleases(t *testing.T, d die.Die, want string) {
@@ -88,7 +88,7 @@ func TestKeysAreLocked(t *testing.T) {
 			die.StampValue(c, func(r *corev1.Container) { r.TTY, r.Name = true, "b" })
 		}},
 		"another element's die": {name, func(c *diecorev1.ContainerDieMut) {
-			die.Replace(c, diecorev1.ContainerBlank.DieStamp(func(d *diecorev1.ContainerDieMut) { d.Name().Set("b") }))
+			die.Replace(c, diecorev1.ContainerDieBlank.DieStamp(func(d *diecorev1.ContainerDieMut) { d.Name().Set("b") }))
 		}},
 		"an element within":      {name, func(c *diecorev1.ContainerDieMut) { c.Env().At("A").DieMut().Name().Set("B") }},
 		"the first of two keys":  {port, func(c *diecorev1.ContainerDieMut) { c.Ports().At(portKey(53, "")).DieMut().ContainerPort().Set(54) }},
@@ -202,11 +202,11 @@ func TestElementsKeysOnlyRead(t *testing.T) {
 		t.Errorf("name %q at %s", c.Name().Get(), c.Name().DiePath())
 	}
 	var saw []string
-	die.ObserveMut(c, func(m *diecorev1.ContainerElemMut, _ die.Change[*diecorev1.ContainerDie]) {
+	die.ObserveMut(c, func(m *diecorev1.ContainerDieElemMut, _ die.Change[*diecorev1.ContainerDie]) {
 		saw = append(saw, m.Name().Get()+" "+m.Image().Get())
 	})
-	c.DieStamp(func(m *diecorev1.ContainerElemMut) { m.Image().Set("a:2") })
-	_, err := c.DieStampAtomic(func(m *diecorev1.ContainerElemMut) error {
+	c.DieStamp(func(m *diecorev1.ContainerDieElemMut) { m.Image().Set("a:2") })
+	_, err := c.DieStampAtomic(func(m *diecorev1.ContainerDieElemMut) error {
 		m.Image().Set("a:3")
 		return errors.New("no")
 	})

@@ -32,7 +32,7 @@ import (
 
 func TestClient(t *testing.T) {
 	ctx := context.Background()
-	palette := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+	palette := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("palette")
 		m.Data().Set("color", "blue")

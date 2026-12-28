@@ -62,7 +62,7 @@ func TestKeysAreLockedThroughAJig(t *testing.T) {
 		assertJSON(t, got, err, string(was))
 	}
 	t.Run("a die", func(t *testing.T) {
-		d := dieappsv1.DeploymentBlank.DieMutable()
+		d := dieappsv1.DeploymentDieBlank.DieMutable()
 		dietesting.NoError(t, die.FeedJSON(d, []byte(keyedDeployment)))
 		w, _ := jigsv1.WorkloadJig.MustHoldMut(d)
 		for _, name := range []string{"a", "i"} {
@@ -98,7 +98,7 @@ func TestKeysAreLockedThroughAJig(t *testing.T) {
 // of a jig that combines several lists, it goes back to the one it's from.
 func TestRemoveAndSetThroughAJig(t *testing.T) {
 	for _, name := range []string{"a", "x", "i"} {
-		d := dieappsv1.DeploymentBlank.DieMutable()
+		d := dieappsv1.DeploymentDieBlank.DieMutable()
 		dietesting.NoError(t, die.FeedJSON(d, []byte(keyedDeployment)))
 		w, _ := jigsv1.WorkloadJig.MustHoldMut(d)
 		w.Containers().At(name).TTY().Set(true)
@@ -131,7 +131,7 @@ func TestRenameThroughAJig(t *testing.T) {
 		"initContainers": [{"name": "j", "image": "i:1", "f": 3}],
 		"containers": [{"name": "x", "image": "x:1", "f": 2}, {"name": "b", "image": "a:2", "f": 1}]
 	}}}}`
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(d, []byte(keyedDeployment)))
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(d)
 	l := w.Containers()

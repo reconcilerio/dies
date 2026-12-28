@@ -171,9 +171,9 @@ func (d *HTTPIngressPathDieMut) UnmarshalJSON(data []byte) error { return diebas
 // DieValue marks the die as a location of its value. It does nothing.
 func (*HTTPIngressPathDieMut) DieValue(*HTTPIngressPath) {}
 
-var HTTPIngressPathBlank = diebase.BlankOf(new(HTTPIngressPathDie), nil)
+var HTTPIngressPathDieBlank = diebase.BlankOf(new(HTTPIngressPathDie), nil)
 
-var hTTPIngressPathFields = diefields.Table{Of: (*HTTPIngressPath)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var hTTPIngressPathDieFields = diefields.Table{Of: (*HTTPIngressPath)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "path", Type: (*string)(nil)},
 	{Wire: "pathType", Type: (**PathType)(nil)},
 	{Wire: "backend", Kind: diefields.Struct, Die: (*IngressBackendDie)(nil), DieMut: (*IngressBackendDieMut)(nil)},
@@ -185,7 +185,7 @@ var hTTPIngressPathFields = diefields.Table{Of: (*HTTPIngressPath)(nil), Annotat
 // when using PathType with value "Exact" or "Prefix".
 func (d *HTTPIngressPathDie) Path() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &hTTPIngressPathFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &hTTPIngressPathDieFields, 0)
 	return v
 }
 
@@ -205,16 +205,16 @@ func (d *HTTPIngressPathDie) Path() *die.StringValue {
 //
 // Implementations are required to support all path types.
 // Defaults to ImplementationSpecific.
-func (d *HTTPIngressPathDie) PathType() *PathTypeOptional {
-	v := new(PathTypeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &hTTPIngressPathFields, 1)
+func (d *HTTPIngressPathDie) PathType() *PathTypeDieOptional {
+	v := new(PathTypeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &hTTPIngressPathDieFields, 1)
 	return v
 }
 
 // backend defines the referenced service endpoint to which the traffic
 // will be forwarded to.
 func (d *HTTPIngressPathDie) Backend() *IngressBackendDie {
-	return diefields.Child(d, &hTTPIngressPathFields, 2).(*IngressBackendDie)
+	return diefields.Child(d, &hTTPIngressPathDieFields, 2).(*IngressBackendDie)
 }
 
 // path is matched against the path of an incoming request. Currently it can
@@ -223,7 +223,7 @@ func (d *HTTPIngressPathDie) Backend() *IngressBackendDie {
 // when using PathType with value "Exact" or "Prefix".
 func (d *HTTPIngressPathDieMut) Path() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &hTTPIngressPathFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &hTTPIngressPathDieFields, 0)
 	return v
 }
 
@@ -243,16 +243,16 @@ func (d *HTTPIngressPathDieMut) Path() *die.StringValueMut {
 //
 // Implementations are required to support all path types.
 // Defaults to ImplementationSpecific.
-func (d *HTTPIngressPathDieMut) PathType() *PathTypeOptionalMut {
-	v := new(PathTypeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &hTTPIngressPathFields, 1)
+func (d *HTTPIngressPathDieMut) PathType() *PathTypeDieOptionalMut {
+	v := new(PathTypeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &hTTPIngressPathDieFields, 1)
 	return v
 }
 
 // backend defines the referenced service endpoint to which the traffic
 // will be forwarded to.
 func (d *HTTPIngressPathDieMut) Backend() *IngressBackendDieMut {
-	return diefields.ChildMut(d, &hTTPIngressPathFields, 2).(*IngressBackendDieMut)
+	return diefields.ChildMut(d, &hTTPIngressPathDieFields, 2).(*IngressBackendDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -395,23 +395,23 @@ func (d *HTTPIngressRuleValueDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*HTTPIngressRuleValueDieMut) DieValue(*HTTPIngressRuleValue) {}
 
-var HTTPIngressRuleValueBlank = diebase.BlankOf(new(HTTPIngressRuleValueDie), nil)
+var HTTPIngressRuleValueDieBlank = diebase.BlankOf(new(HTTPIngressRuleValueDie), nil)
 
-var hTTPIngressRuleValueFields = diefields.Table{Of: (*HTTPIngressRuleValue)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var hTTPIngressRuleValueDieFields = diefields.Table{Of: (*HTTPIngressRuleValue)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "paths", Kind: diefields.Items, Type: (*HTTPIngressPath)(nil), Die: (*HTTPIngressPathDie)(nil), DieMut: (*HTTPIngressPathDieMut)(nil)},
 }}
 
 // paths is a collection of paths that map requests to backends.
-func (d *HTTPIngressRuleValueDie) Paths() *HTTPIngressPathItems {
-	l := new(HTTPIngressPathItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &hTTPIngressRuleValueFields, 0)
+func (d *HTTPIngressRuleValueDie) Paths() *HTTPIngressPathDieItems {
+	l := new(HTTPIngressPathDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &hTTPIngressRuleValueDieFields, 0)
 	return l
 }
 
 // paths is a collection of paths that map requests to backends.
-func (d *HTTPIngressRuleValueDieMut) Paths() *HTTPIngressPathItemsMut {
-	l := new(HTTPIngressPathItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &hTTPIngressRuleValueFields, 0)
+func (d *HTTPIngressRuleValueDieMut) Paths() *HTTPIngressPathDieItemsMut {
+	l := new(HTTPIngressPathDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &hTTPIngressRuleValueDieFields, 0)
 	return l
 }
 
@@ -700,9 +700,9 @@ func (d *IPAddressDieMut) DieRelease() *IPAddress {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IPAddressDieMut) DieValue(*IPAddress) {}
 
-var IPAddressBlank = diebase.BlankOf(new(IPAddressDie), IPAddress{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "IPAddress"}})
+var IPAddressDieBlank = diebase.BlankOf(new(IPAddressDie), IPAddress{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "IPAddress"}})
 
-var iPAddressFields = diefields.Table{Of: (*IPAddress)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var iPAddressDieFields = diefields.Table{Of: (*IPAddress)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -716,7 +716,7 @@ var iPAddressFields = diefields.Table{Of: (*IPAddress)(nil), Annotated: &annotat
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IPAddressDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &iPAddressFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &iPAddressDieFields, 0)
 	return v
 }
 
@@ -726,20 +726,20 @@ func (d *IPAddressDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IPAddressDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &iPAddressFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &iPAddressDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IPAddressDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &iPAddressFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &iPAddressDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the IPAddress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IPAddressDie) Spec() *IPAddressSpecDie {
-	return diefields.Child(d, &iPAddressFields, 3).(*IPAddressSpecDie)
+	return diefields.Child(d, &iPAddressDieFields, 3).(*IPAddressSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -749,7 +749,7 @@ func (d *IPAddressDie) Spec() *IPAddressSpecDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IPAddressDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &iPAddressFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &iPAddressDieFields, 0)
 	return v
 }
 
@@ -759,20 +759,20 @@ func (d *IPAddressDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IPAddressDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &iPAddressFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &iPAddressDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IPAddressDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &iPAddressFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &iPAddressDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the IPAddress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IPAddressDieMut) Spec() *IPAddressSpecDieMut {
-	return diefields.ChildMut(d, &iPAddressFields, 3).(*IPAddressSpecDieMut)
+	return diefields.ChildMut(d, &iPAddressDieFields, 3).(*IPAddressSpecDieMut)
 }
 
 // IPAddressList contains a list of IPAddress.
@@ -780,8 +780,8 @@ func (d *IPAddressDieMut) Spec() *IPAddressSpecDieMut {
 // IPAddressListDie is the IPAddressList of immutable dies, IPAddressDie.
 type IPAddressListDie = dielists.List[*IPAddressDie]
 
-// NewIPAddressList returns a list with items.
-func NewIPAddressList(items ...*IPAddressDie) *IPAddressListDie {
+// NewIPAddressListDie returns a list with items.
+func NewIPAddressListDie(items ...*IPAddressDie) *IPAddressListDie {
 	l := dielists.NewList("networking.k8s.io/v1beta1", "IPAddressList", items...)
 	return &l
 }
@@ -791,8 +791,8 @@ func NewIPAddressList(items ...*IPAddressDie) *IPAddressListDie {
 // IPAddressListDieMut is the IPAddressList of mutable dies, IPAddressDieMut.
 type IPAddressListDieMut = dielists.List[*IPAddressDieMut]
 
-// NewIPAddressListMut returns a list with items.
-func NewIPAddressListMut(items ...*IPAddressDieMut) *IPAddressListDieMut {
+// NewIPAddressListDieMut returns a list with items.
+func NewIPAddressListDieMut(items ...*IPAddressDieMut) *IPAddressListDieMut {
 	l := dielists.NewList("networking.k8s.io/v1beta1", "IPAddressList", items...)
 	return &l
 }
@@ -929,22 +929,22 @@ func (d *IPAddressSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IPAddressSpecDieMut) DieValue(*IPAddressSpec) {}
 
-var IPAddressSpecBlank = diebase.BlankOf(new(IPAddressSpecDie), nil)
+var IPAddressSpecDieBlank = diebase.BlankOf(new(IPAddressSpecDie), nil)
 
-var iPAddressSpecFields = diefields.Table{Of: (*IPAddressSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var iPAddressSpecDieFields = diefields.Table{Of: (*IPAddressSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "parentRef", Kind: diefields.Struct, Die: (*ParentReferenceDie)(nil), DieMut: (*ParentReferenceDieMut)(nil)},
 }}
 
 // parentRef references the resource that an IPAddress is attached to.
 // An IPAddress must reference a parent object.
 func (d *IPAddressSpecDie) ParentRef() *ParentReferenceDie {
-	return diefields.Child(d, &iPAddressSpecFields, 0).(*ParentReferenceDie)
+	return diefields.Child(d, &iPAddressSpecDieFields, 0).(*ParentReferenceDie)
 }
 
 // parentRef references the resource that an IPAddress is attached to.
 // An IPAddress must reference a parent object.
 func (d *IPAddressSpecDieMut) ParentRef() *ParentReferenceDieMut {
-	return diefields.ChildMut(d, &iPAddressSpecFields, 0).(*ParentReferenceDieMut)
+	return diefields.ChildMut(d, &iPAddressSpecDieFields, 0).(*ParentReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1223,9 +1223,9 @@ func (d *IngressDieMut) DieRelease() *Ingress {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressDieMut) DieValue(*Ingress) {}
 
-var IngressBlank = diebase.BlankOf(new(IngressDie), Ingress{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "Ingress"}})
+var IngressDieBlank = diebase.BlankOf(new(IngressDie), Ingress{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "Ingress"}})
 
-var ingressFields = diefields.Table{Of: (*Ingress)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressDieFields = diefields.Table{Of: (*Ingress)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -1240,7 +1240,7 @@ var ingressFields = diefields.Table{Of: (*Ingress)(nil), Annotated: &annotated, 
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IngressDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressDieFields, 0)
 	return v
 }
 
@@ -1250,26 +1250,26 @@ func (d *IngressDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IngressDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &ingressFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &ingressDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDie) Spec() *IngressSpecDie {
-	return diefields.Child(d, &ingressFields, 3).(*IngressSpecDie)
+	return diefields.Child(d, &ingressDieFields, 3).(*IngressSpecDie)
 }
 
 // status is the current state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDie) Status() *IngressStatusDie {
-	return diefields.Child(d, &ingressFields, 4).(*IngressStatusDie)
+	return diefields.Child(d, &ingressDieFields, 4).(*IngressStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1279,7 +1279,7 @@ func (d *IngressDie) Status() *IngressStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IngressDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressDieFields, 0)
 	return v
 }
 
@@ -1289,26 +1289,26 @@ func (d *IngressDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IngressDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &ingressFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &ingressDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDieMut) Spec() *IngressSpecDieMut {
-	return diefields.ChildMut(d, &ingressFields, 3).(*IngressSpecDieMut)
+	return diefields.ChildMut(d, &ingressDieFields, 3).(*IngressSpecDieMut)
 }
 
 // status is the current state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDieMut) Status() *IngressStatusDieMut {
-	return diefields.ChildMut(d, &ingressFields, 4).(*IngressStatusDieMut)
+	return diefields.ChildMut(d, &ingressDieFields, 4).(*IngressStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1443,9 +1443,9 @@ func (d *IngressBackendDieMut) UnmarshalJSON(data []byte) error { return diebase
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressBackendDieMut) DieValue(*IngressBackend) {}
 
-var IngressBackendBlank = diebase.BlankOf(new(IngressBackendDie), nil)
+var IngressBackendDieBlank = diebase.BlankOf(new(IngressBackendDie), nil)
 
-var ingressBackendFields = diefields.Table{Of: (*IngressBackend)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressBackendDieFields = diefields.Table{Of: (*IngressBackend)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "serviceName", Type: (*string)(nil)},
 	{Wire: "servicePort", Type: (*intstr.IntOrString)(nil)},
 	{Wire: "resource", Kind: diefields.Struct, Die: (*diecorev1.TypedLocalObjectReferenceDie)(nil), DieMut: (*diecorev1.TypedLocalObjectReferenceDieMut)(nil)},
@@ -1454,14 +1454,14 @@ var ingressBackendFields = diefields.Table{Of: (*IngressBackend)(nil), Annotated
 // serviceName specifies the name of the referenced service.
 func (d *IngressBackendDie) ServiceName() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressBackendFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressBackendDieFields, 0)
 	return v
 }
 
 // servicePort Specifies the port of the referenced service.
 func (d *IngressBackendDie) ServicePort() *die.IntOrStringValue {
 	v := new(die.IntOrStringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressBackendFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressBackendDieFields, 1)
 	return v
 }
 
@@ -1469,20 +1469,20 @@ func (d *IngressBackendDie) ServicePort() *die.IntOrStringValue {
 // of the Ingress object. If resource is specified, serviceName and servicePort
 // must not be specified.
 func (d *IngressBackendDie) Resource() *diecorev1.TypedLocalObjectReferenceDie {
-	return diefields.Child(d, &ingressBackendFields, 2).(*diecorev1.TypedLocalObjectReferenceDie)
+	return diefields.Child(d, &ingressBackendDieFields, 2).(*diecorev1.TypedLocalObjectReferenceDie)
 }
 
 // serviceName specifies the name of the referenced service.
 func (d *IngressBackendDieMut) ServiceName() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressBackendFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressBackendDieFields, 0)
 	return v
 }
 
 // servicePort Specifies the port of the referenced service.
 func (d *IngressBackendDieMut) ServicePort() *die.IntOrStringValueMut {
 	v := new(die.IntOrStringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressBackendFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressBackendDieFields, 1)
 	return v
 }
 
@@ -1490,7 +1490,7 @@ func (d *IngressBackendDieMut) ServicePort() *die.IntOrStringValueMut {
 // of the Ingress object. If resource is specified, serviceName and servicePort
 // must not be specified.
 func (d *IngressBackendDieMut) Resource() *diecorev1.TypedLocalObjectReferenceDieMut {
-	return diefields.ChildMut(d, &ingressBackendFields, 2).(*diecorev1.TypedLocalObjectReferenceDieMut)
+	return diefields.ChildMut(d, &ingressBackendDieFields, 2).(*diecorev1.TypedLocalObjectReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1782,9 +1782,9 @@ func (d *IngressClassDieMut) DieRelease() *IngressClass {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressClassDieMut) DieValue(*IngressClass) {}
 
-var IngressClassBlank = diebase.BlankOf(new(IngressClassDie), IngressClass{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "IngressClass"}})
+var IngressClassDieBlank = diebase.BlankOf(new(IngressClassDie), IngressClass{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "IngressClass"}})
 
-var ingressClassFields = diefields.Table{Of: (*IngressClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressClassDieFields = diefields.Table{Of: (*IngressClass)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -1798,7 +1798,7 @@ var ingressClassFields = diefields.Table{Of: (*IngressClass)(nil), Annotated: &a
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IngressClassDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassDieFields, 0)
 	return v
 }
 
@@ -1808,20 +1808,20 @@ func (d *IngressClassDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IngressClassDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &ingressClassFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &ingressClassDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the IngressClass.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressClassDie) Spec() *IngressClassSpecDie {
-	return diefields.Child(d, &ingressClassFields, 3).(*IngressClassSpecDie)
+	return diefields.Child(d, &ingressClassDieFields, 3).(*IngressClassSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1831,7 +1831,7 @@ func (d *IngressClassDie) Spec() *IngressClassSpecDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IngressClassDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassDieFields, 0)
 	return v
 }
 
@@ -1841,20 +1841,20 @@ func (d *IngressClassDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IngressClassDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &ingressClassFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &ingressClassDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the IngressClass.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressClassDieMut) Spec() *IngressClassSpecDieMut {
-	return diefields.ChildMut(d, &ingressClassFields, 3).(*IngressClassSpecDieMut)
+	return diefields.ChildMut(d, &ingressClassDieFields, 3).(*IngressClassSpecDieMut)
 }
 
 // IngressClassList is a collection of IngressClasses.
@@ -1862,8 +1862,8 @@ func (d *IngressClassDieMut) Spec() *IngressClassSpecDieMut {
 // IngressClassListDie is the IngressClassList of immutable dies, IngressClassDie.
 type IngressClassListDie = dielists.List[*IngressClassDie]
 
-// NewIngressClassList returns a list with items.
-func NewIngressClassList(items ...*IngressClassDie) *IngressClassListDie {
+// NewIngressClassListDie returns a list with items.
+func NewIngressClassListDie(items ...*IngressClassDie) *IngressClassListDie {
 	l := dielists.NewList("networking.k8s.io/v1beta1", "IngressClassList", items...)
 	return &l
 }
@@ -1873,8 +1873,8 @@ func NewIngressClassList(items ...*IngressClassDie) *IngressClassListDie {
 // IngressClassListDieMut is the IngressClassList of mutable dies, IngressClassDieMut.
 type IngressClassListDieMut = dielists.List[*IngressClassDieMut]
 
-// NewIngressClassListMut returns a list with items.
-func NewIngressClassListMut(items ...*IngressClassDieMut) *IngressClassListDieMut {
+// NewIngressClassListDieMut returns a list with items.
+func NewIngressClassListDieMut(items ...*IngressClassDieMut) *IngressClassListDieMut {
 	l := dielists.NewList("networking.k8s.io/v1beta1", "IngressClassList", items...)
 	return &l
 }
@@ -2022,9 +2022,9 @@ func (d *IngressClassParametersReferenceDieMut) UnmarshalJSON(data []byte) error
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressClassParametersReferenceDieMut) DieValue(*IngressClassParametersReference) {}
 
-var IngressClassParametersReferenceBlank = diebase.BlankOf(new(IngressClassParametersReferenceDie), nil)
+var IngressClassParametersReferenceDieBlank = diebase.BlankOf(new(IngressClassParametersReferenceDie), nil)
 
-var ingressClassParametersReferenceFields = diefields.Table{Of: (*IngressClassParametersReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressClassParametersReferenceDieFields = diefields.Table{Of: (*IngressClassParametersReference)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "apiGroup", Type: (**string)(nil)},
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "name", Type: (*string)(nil)},
@@ -2037,21 +2037,21 @@ var ingressClassParametersReferenceFields = diefields.Table{Of: (*IngressClassPa
 // other third-party types, APIGroup is required.
 func (d *IngressClassParametersReferenceDie) APIGroup() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceDieFields, 0)
 	return v
 }
 
 // kind is the type of resource being referenced.
 func (d *IngressClassParametersReferenceDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceDieFields, 1)
 	return v
 }
 
 // name is the name of resource being referenced.
 func (d *IngressClassParametersReferenceDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceDieFields, 2)
 	return v
 }
 
@@ -2061,7 +2061,7 @@ func (d *IngressClassParametersReferenceDie) Name() *die.StringValue {
 // for this field, so it must be set explicitly.
 func (d *IngressClassParametersReferenceDie) Scope() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceDieFields, 3)
 	return v
 }
 
@@ -2070,7 +2070,7 @@ func (d *IngressClassParametersReferenceDie) Scope() *die.StringOptional {
 // "Cluster".
 func (d *IngressClassParametersReferenceDie) Namespace() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceFields, 4)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceDieFields, 4)
 	return v
 }
 
@@ -2079,21 +2079,21 @@ func (d *IngressClassParametersReferenceDie) Namespace() *die.StringOptional {
 // other third-party types, APIGroup is required.
 func (d *IngressClassParametersReferenceDieMut) APIGroup() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressClassParametersReferenceFields, 0)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressClassParametersReferenceDieFields, 0)
 	return v
 }
 
 // kind is the type of resource being referenced.
 func (d *IngressClassParametersReferenceDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassParametersReferenceFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassParametersReferenceDieFields, 1)
 	return v
 }
 
 // name is the name of resource being referenced.
 func (d *IngressClassParametersReferenceDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassParametersReferenceFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassParametersReferenceDieFields, 2)
 	return v
 }
 
@@ -2103,7 +2103,7 @@ func (d *IngressClassParametersReferenceDieMut) Name() *die.StringValueMut {
 // for this field, so it must be set explicitly.
 func (d *IngressClassParametersReferenceDieMut) Scope() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressClassParametersReferenceFields, 3)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressClassParametersReferenceDieFields, 3)
 	return v
 }
 
@@ -2112,7 +2112,7 @@ func (d *IngressClassParametersReferenceDieMut) Scope() *die.StringOptionalMut {
 // "Cluster".
 func (d *IngressClassParametersReferenceDieMut) Namespace() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressClassParametersReferenceFields, 4)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressClassParametersReferenceDieFields, 4)
 	return v
 }
 
@@ -2248,9 +2248,9 @@ func (d *IngressClassSpecDieMut) UnmarshalJSON(data []byte) error { return dieba
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressClassSpecDieMut) DieValue(*IngressClassSpec) {}
 
-var IngressClassSpecBlank = diebase.BlankOf(new(IngressClassSpecDie), nil)
+var IngressClassSpecDieBlank = diebase.BlankOf(new(IngressClassSpecDie), nil)
 
-var ingressClassSpecFields = diefields.Table{Of: (*IngressClassSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressClassSpecDieFields = diefields.Table{Of: (*IngressClassSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "controller", Type: (*string)(nil)},
 	{Wire: "parameters", Kind: diefields.Struct, Die: (*IngressClassParametersReferenceDie)(nil), DieMut: (*IngressClassParametersReferenceDieMut)(nil)},
 }}
@@ -2263,7 +2263,7 @@ var ingressClassSpecFields = diefields.Table{Of: (*IngressClassSpec)(nil), Annot
 // "acme.io/ingress-controller". This field is immutable.
 func (d *IngressClassSpecDie) Controller() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassSpecDieFields, 0)
 	return v
 }
 
@@ -2271,7 +2271,7 @@ func (d *IngressClassSpecDie) Controller() *die.StringValue {
 // configuration for the controller. This is optional if the controller does
 // not require extra parameters.
 func (d *IngressClassSpecDie) Parameters() *IngressClassParametersReferenceDie {
-	return diefields.Child(d, &ingressClassSpecFields, 1).(*IngressClassParametersReferenceDie)
+	return diefields.Child(d, &ingressClassSpecDieFields, 1).(*IngressClassParametersReferenceDie)
 }
 
 // controller refers to the name of the controller that should handle this
@@ -2282,7 +2282,7 @@ func (d *IngressClassSpecDie) Parameters() *IngressClassParametersReferenceDie {
 // "acme.io/ingress-controller". This field is immutable.
 func (d *IngressClassSpecDieMut) Controller() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassSpecDieFields, 0)
 	return v
 }
 
@@ -2290,7 +2290,7 @@ func (d *IngressClassSpecDieMut) Controller() *die.StringValueMut {
 // configuration for the controller. This is optional if the controller does
 // not require extra parameters.
 func (d *IngressClassSpecDieMut) Parameters() *IngressClassParametersReferenceDieMut {
-	return diefields.ChildMut(d, &ingressClassSpecFields, 1).(*IngressClassParametersReferenceDieMut)
+	return diefields.ChildMut(d, &ingressClassSpecDieFields, 1).(*IngressClassParametersReferenceDieMut)
 }
 
 // IngressList is a collection of Ingress.
@@ -2298,8 +2298,8 @@ func (d *IngressClassSpecDieMut) Parameters() *IngressClassParametersReferenceDi
 // IngressListDie is the IngressList of immutable dies, IngressDie.
 type IngressListDie = dielists.List[*IngressDie]
 
-// NewIngressList returns a list with items.
-func NewIngressList(items ...*IngressDie) *IngressListDie {
+// NewIngressListDie returns a list with items.
+func NewIngressListDie(items ...*IngressDie) *IngressListDie {
 	l := dielists.NewList("networking.k8s.io/v1beta1", "IngressList", items...)
 	return &l
 }
@@ -2309,8 +2309,8 @@ func NewIngressList(items ...*IngressDie) *IngressListDie {
 // IngressListDieMut is the IngressList of mutable dies, IngressDieMut.
 type IngressListDieMut = dielists.List[*IngressDieMut]
 
-// NewIngressListMut returns a list with items.
-func NewIngressListMut(items ...*IngressDieMut) *IngressListDieMut {
+// NewIngressListDieMut returns a list with items.
+func NewIngressListDieMut(items ...*IngressDieMut) *IngressListDieMut {
 	l := dielists.NewList("networking.k8s.io/v1beta1", "IngressList", items...)
 	return &l
 }
@@ -2455,9 +2455,9 @@ func (d *IngressLoadBalancerIngressDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressLoadBalancerIngressDieMut) DieValue(*IngressLoadBalancerIngress) {}
 
-var IngressLoadBalancerIngressBlank = diebase.BlankOf(new(IngressLoadBalancerIngressDie), nil)
+var IngressLoadBalancerIngressDieBlank = diebase.BlankOf(new(IngressLoadBalancerIngressDie), nil)
 
-var ingressLoadBalancerIngressFields = diefields.Table{Of: (*IngressLoadBalancerIngress)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressLoadBalancerIngressDieFields = diefields.Table{Of: (*IngressLoadBalancerIngress)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "ip", Type: (*string)(nil)},
 	{Wire: "hostname", Type: (*string)(nil)},
 	{Wire: "ports", Kind: diefields.Items, Type: (*IngressPortStatus)(nil), Die: (*IngressPortStatusDie)(nil), DieMut: (*IngressPortStatusDieMut)(nil)},
@@ -2466,42 +2466,42 @@ var ingressLoadBalancerIngressFields = diefields.Table{Of: (*IngressLoadBalancer
 // ip is set for load-balancer ingress points that are IP based.
 func (d *IngressLoadBalancerIngressDie) IP() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressLoadBalancerIngressFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressLoadBalancerIngressDieFields, 0)
 	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
 func (d *IngressLoadBalancerIngressDie) Hostname() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressLoadBalancerIngressFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressLoadBalancerIngressDieFields, 1)
 	return v
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
-func (d *IngressLoadBalancerIngressDie) Ports() *IngressPortStatusItems {
-	l := new(IngressPortStatusItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &ingressLoadBalancerIngressFields, 2)
+func (d *IngressLoadBalancerIngressDie) Ports() *IngressPortStatusDieItems {
+	l := new(IngressPortStatusDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &ingressLoadBalancerIngressDieFields, 2)
 	return l
 }
 
 // ip is set for load-balancer ingress points that are IP based.
 func (d *IngressLoadBalancerIngressDieMut) IP() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressLoadBalancerIngressFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressLoadBalancerIngressDieFields, 0)
 	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
 func (d *IngressLoadBalancerIngressDieMut) Hostname() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressLoadBalancerIngressFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressLoadBalancerIngressDieFields, 1)
 	return v
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
-func (d *IngressLoadBalancerIngressDieMut) Ports() *IngressPortStatusItemsMut {
-	l := new(IngressPortStatusItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressLoadBalancerIngressFields, 2)
+func (d *IngressLoadBalancerIngressDieMut) Ports() *IngressPortStatusDieItemsMut {
+	l := new(IngressPortStatusDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressLoadBalancerIngressDieFields, 2)
 	return l
 }
 
@@ -2645,23 +2645,23 @@ func (d *IngressLoadBalancerStatusDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressLoadBalancerStatusDieMut) DieValue(*IngressLoadBalancerStatus) {}
 
-var IngressLoadBalancerStatusBlank = diebase.BlankOf(new(IngressLoadBalancerStatusDie), nil)
+var IngressLoadBalancerStatusDieBlank = diebase.BlankOf(new(IngressLoadBalancerStatusDie), nil)
 
-var ingressLoadBalancerStatusFields = diefields.Table{Of: (*IngressLoadBalancerStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressLoadBalancerStatusDieFields = diefields.Table{Of: (*IngressLoadBalancerStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "ingress", Kind: diefields.Items, Type: (*IngressLoadBalancerIngress)(nil), Die: (*IngressLoadBalancerIngressDie)(nil), DieMut: (*IngressLoadBalancerIngressDieMut)(nil)},
 }}
 
 // ingress is a list containing ingress points for the load-balancer.
-func (d *IngressLoadBalancerStatusDie) Ingress() *IngressLoadBalancerIngressItems {
-	l := new(IngressLoadBalancerIngressItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &ingressLoadBalancerStatusFields, 0)
+func (d *IngressLoadBalancerStatusDie) Ingress() *IngressLoadBalancerIngressDieItems {
+	l := new(IngressLoadBalancerIngressDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &ingressLoadBalancerStatusDieFields, 0)
 	return l
 }
 
 // ingress is a list containing ingress points for the load-balancer.
-func (d *IngressLoadBalancerStatusDieMut) Ingress() *IngressLoadBalancerIngressItemsMut {
-	l := new(IngressLoadBalancerIngressItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressLoadBalancerStatusFields, 0)
+func (d *IngressLoadBalancerStatusDieMut) Ingress() *IngressLoadBalancerIngressDieItemsMut {
+	l := new(IngressLoadBalancerIngressDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressLoadBalancerStatusDieFields, 0)
 	return l
 }
 
@@ -2797,9 +2797,9 @@ func (d *IngressPortStatusDieMut) UnmarshalJSON(data []byte) error { return dieb
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressPortStatusDieMut) DieValue(*IngressPortStatus) {}
 
-var IngressPortStatusBlank = diebase.BlankOf(new(IngressPortStatusDie), nil)
+var IngressPortStatusDieBlank = diebase.BlankOf(new(IngressPortStatusDie), nil)
 
-var ingressPortStatusFields = diefields.Table{Of: (*IngressPortStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressPortStatusDieFields = diefields.Table{Of: (*IngressPortStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "port", Type: (*int32)(nil)},
 	{Wire: "protocol", Type: (*diecorev1.Protocol)(nil)},
 	{Wire: "error", Type: (**string)(nil)},
@@ -2808,15 +2808,15 @@ var ingressPortStatusFields = diefields.Table{Of: (*IngressPortStatus)(nil), Ann
 // port is the port number of the ingress port.
 func (d *IngressPortStatusDie) Port() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressPortStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressPortStatusDieFields, 0)
 	return v
 }
 
 // protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
-func (d *IngressPortStatusDie) Protocol() *diecorev1.ProtocolValue {
-	v := new(diecorev1.ProtocolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressPortStatusFields, 1)
+func (d *IngressPortStatusDie) Protocol() *diecorev1.ProtocolDieValue {
+	v := new(diecorev1.ProtocolDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressPortStatusDieFields, 1)
 	return v
 }
 
@@ -2831,22 +2831,22 @@ func (d *IngressPortStatusDie) Protocol() *diecorev1.ProtocolValue {
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
 func (d *IngressPortStatusDie) Error() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressPortStatusFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressPortStatusDieFields, 2)
 	return v
 }
 
 // port is the port number of the ingress port.
 func (d *IngressPortStatusDieMut) Port() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressPortStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressPortStatusDieFields, 0)
 	return v
 }
 
 // protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
-func (d *IngressPortStatusDieMut) Protocol() *diecorev1.ProtocolValueMut {
-	v := new(diecorev1.ProtocolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressPortStatusFields, 1)
+func (d *IngressPortStatusDieMut) Protocol() *diecorev1.ProtocolDieValueMut {
+	v := new(diecorev1.ProtocolDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressPortStatusDieFields, 1)
 	return v
 }
 
@@ -2861,7 +2861,7 @@ func (d *IngressPortStatusDieMut) Protocol() *diecorev1.ProtocolValueMut {
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
 func (d *IngressPortStatusDieMut) Error() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressPortStatusFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressPortStatusDieFields, 2)
 	return v
 }
 
@@ -2999,9 +2999,9 @@ func (d *IngressRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.Un
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressRuleDieMut) DieValue(*IngressRule) {}
 
-var IngressRuleBlank = diebase.BlankOf(new(IngressRuleDie), nil)
+var IngressRuleDieBlank = diebase.BlankOf(new(IngressRuleDie), nil)
 
-var ingressRuleFields = diefields.Table{Of: (*IngressRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressRuleDieFields = diefields.Table{Of: (*IngressRule)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "host", Type: (*string)(nil)},
 	{Wire: "http", Kind: diefields.Struct, Die: (*HTTPIngressRuleValueDie)(nil), DieMut: (*HTTPIngressRuleValueDieMut)(nil)},
 	{Kind: diefields.Inline, Die: (*IngressRuleValueDie)(nil), DieMut: (*IngressRuleValueDieMut)(nil)},
@@ -3032,13 +3032,13 @@ var ingressRuleFields = diefields.Table{Of: (*IngressRule)(nil), Annotated: &ann
 // is to equal to the suffix (removing the first label) of the wildcard rule.
 func (d *IngressRuleDie) Host() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressRuleFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressRuleDieFields, 0)
 	return v
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleDie) HTTP() *HTTPIngressRuleValueDie {
-	return diefields.Child(d, &ingressRuleFields, 1).(*HTTPIngressRuleValueDie)
+	return diefields.Child(d, &ingressRuleDieFields, 1).(*HTTPIngressRuleValueDie)
 }
 
 // IngressRuleValue is the IngressRuleValue this inlines, whose fields are this one's, on the wire.
@@ -3048,7 +3048,7 @@ func (d *IngressRuleDie) HTTP() *HTTPIngressRuleValueDie {
 // default backend, is left to the controller fulfilling the Ingress. Http is
 // currently the only supported IngressRuleValue.
 func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
-	return diefields.Child(d, &ingressRuleFields, 2).(*IngressRuleValueDie)
+	return diefields.Child(d, &ingressRuleDieFields, 2).(*IngressRuleValueDie)
 }
 
 // host is the fully qualified domain name of a network host, as defined by RFC 3986.
@@ -3076,13 +3076,13 @@ func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
 // is to equal to the suffix (removing the first label) of the wildcard rule.
 func (d *IngressRuleDieMut) Host() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressRuleFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressRuleDieFields, 0)
 	return v
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleDieMut) HTTP() *HTTPIngressRuleValueDieMut {
-	return diefields.ChildMut(d, &ingressRuleFields, 1).(*HTTPIngressRuleValueDieMut)
+	return diefields.ChildMut(d, &ingressRuleDieFields, 1).(*HTTPIngressRuleValueDieMut)
 }
 
 // IngressRuleValue is the IngressRuleValue this inlines, whose fields are this one's, on the wire.
@@ -3092,7 +3092,7 @@ func (d *IngressRuleDieMut) HTTP() *HTTPIngressRuleValueDieMut {
 // default backend, is left to the controller fulfilling the Ingress. Http is
 // currently the only supported IngressRuleValue.
 func (d *IngressRuleDieMut) IngressRuleValue() *IngressRuleValueDieMut {
-	return diefields.ChildMut(d, &ingressRuleFields, 2).(*IngressRuleValueDieMut)
+	return diefields.ChildMut(d, &ingressRuleDieFields, 2).(*IngressRuleValueDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3230,20 +3230,20 @@ func (d *IngressRuleValueDieMut) UnmarshalJSON(data []byte) error { return dieba
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressRuleValueDieMut) DieValue(*IngressRuleValue) {}
 
-var IngressRuleValueBlank = diebase.BlankOf(new(IngressRuleValueDie), nil)
+var IngressRuleValueDieBlank = diebase.BlankOf(new(IngressRuleValueDie), nil)
 
-var ingressRuleValueFields = diefields.Table{Of: (*IngressRuleValue)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressRuleValueDieFields = diefields.Table{Of: (*IngressRuleValue)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "http", Kind: diefields.Struct, Die: (*HTTPIngressRuleValueDie)(nil), DieMut: (*HTTPIngressRuleValueDieMut)(nil)},
 }}
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleValueDie) HTTP() *HTTPIngressRuleValueDie {
-	return diefields.Child(d, &ingressRuleValueFields, 0).(*HTTPIngressRuleValueDie)
+	return diefields.Child(d, &ingressRuleValueDieFields, 0).(*HTTPIngressRuleValueDie)
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleValueDieMut) HTTP() *HTTPIngressRuleValueDieMut {
-	return diefields.ChildMut(d, &ingressRuleValueFields, 0).(*HTTPIngressRuleValueDieMut)
+	return diefields.ChildMut(d, &ingressRuleValueDieFields, 0).(*HTTPIngressRuleValueDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3378,9 +3378,9 @@ func (d *IngressSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Un
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressSpecDieMut) DieValue(*IngressSpec) {}
 
-var IngressSpecBlank = diebase.BlankOf(new(IngressSpecDie), nil)
+var IngressSpecDieBlank = diebase.BlankOf(new(IngressSpecDie), nil)
 
-var ingressSpecFields = diefields.Table{Of: (*IngressSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressSpecDieFields = diefields.Table{Of: (*IngressSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "ingressClassName", Type: (**string)(nil)},
 	{Wire: "backend", Kind: diefields.Struct, Die: (*IngressBackendDie)(nil), DieMut: (*IngressBackendDieMut)(nil)},
 	{Wire: "tls", Kind: diefields.Items, Type: (*IngressTLS)(nil), Die: (*IngressTLSDie)(nil), DieMut: (*IngressTLSDieMut)(nil)},
@@ -3399,7 +3399,7 @@ var ingressSpecFields = diefields.Table{Of: (*IngressSpec)(nil), Annotated: &ann
 // refer to the IngressClass documentation.
 func (d *IngressSpecDie) IngressClassName() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressSpecDieFields, 0)
 	return v
 }
 
@@ -3408,7 +3408,7 @@ func (d *IngressSpecDie) IngressClassName() *die.StringOptional {
 // is optional to allow the loadbalancer controller or defaulting logic to
 // specify a global default.
 func (d *IngressSpecDie) Backend() *IngressBackendDie {
-	return diefields.Child(d, &ingressSpecFields, 1).(*IngressBackendDie)
+	return diefields.Child(d, &ingressSpecDieFields, 1).(*IngressBackendDie)
 }
 
 // tls represents the TLS configuration. Currently the Ingress only supports a
@@ -3416,17 +3416,17 @@ func (d *IngressSpecDie) Backend() *IngressBackendDie {
 // they will be multiplexed on the same port according to the hostname specified
 // through the SNI TLS extension, if the ingress controller fulfilling the
 // ingress supports SNI.
-func (d *IngressSpecDie) TLS() *IngressTLSItems {
-	l := new(IngressTLSItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &ingressSpecFields, 2)
+func (d *IngressSpecDie) TLS() *IngressTLSDieItems {
+	l := new(IngressTLSDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &ingressSpecDieFields, 2)
 	return l
 }
 
 // rules is a list of host rules used to configure the Ingress. If unspecified, or
 // no rule matches, all traffic is sent to the default backend.
-func (d *IngressSpecDie) Rules() *IngressRuleItems {
-	l := new(IngressRuleItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &ingressSpecFields, 3)
+func (d *IngressSpecDie) Rules() *IngressRuleDieItems {
+	l := new(IngressRuleDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &ingressSpecDieFields, 3)
 	return l
 }
 
@@ -3442,7 +3442,7 @@ func (d *IngressSpecDie) Rules() *IngressRuleItems {
 // refer to the IngressClass documentation.
 func (d *IngressSpecDieMut) IngressClassName() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressSpecFields, 0)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressSpecDieFields, 0)
 	return v
 }
 
@@ -3451,7 +3451,7 @@ func (d *IngressSpecDieMut) IngressClassName() *die.StringOptionalMut {
 // is optional to allow the loadbalancer controller or defaulting logic to
 // specify a global default.
 func (d *IngressSpecDieMut) Backend() *IngressBackendDieMut {
-	return diefields.ChildMut(d, &ingressSpecFields, 1).(*IngressBackendDieMut)
+	return diefields.ChildMut(d, &ingressSpecDieFields, 1).(*IngressBackendDieMut)
 }
 
 // tls represents the TLS configuration. Currently the Ingress only supports a
@@ -3459,17 +3459,17 @@ func (d *IngressSpecDieMut) Backend() *IngressBackendDieMut {
 // they will be multiplexed on the same port according to the hostname specified
 // through the SNI TLS extension, if the ingress controller fulfilling the
 // ingress supports SNI.
-func (d *IngressSpecDieMut) TLS() *IngressTLSItemsMut {
-	l := new(IngressTLSItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressSpecFields, 2)
+func (d *IngressSpecDieMut) TLS() *IngressTLSDieItemsMut {
+	l := new(IngressTLSDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressSpecDieFields, 2)
 	return l
 }
 
 // rules is a list of host rules used to configure the Ingress. If unspecified, or
 // no rule matches, all traffic is sent to the default backend.
-func (d *IngressSpecDieMut) Rules() *IngressRuleItemsMut {
-	l := new(IngressRuleItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressSpecFields, 3)
+func (d *IngressSpecDieMut) Rules() *IngressRuleDieItemsMut {
+	l := new(IngressRuleDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressSpecDieFields, 3)
 	return l
 }
 
@@ -3605,20 +3605,20 @@ func (d *IngressStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressStatusDieMut) DieValue(*IngressStatus) {}
 
-var IngressStatusBlank = diebase.BlankOf(new(IngressStatusDie), nil)
+var IngressStatusDieBlank = diebase.BlankOf(new(IngressStatusDie), nil)
 
-var ingressStatusFields = diefields.Table{Of: (*IngressStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressStatusDieFields = diefields.Table{Of: (*IngressStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "loadBalancer", Kind: diefields.Struct, Die: (*IngressLoadBalancerStatusDie)(nil), DieMut: (*IngressLoadBalancerStatusDieMut)(nil)},
 }}
 
 // loadBalancer contains the current status of the load-balancer.
 func (d *IngressStatusDie) LoadBalancer() *IngressLoadBalancerStatusDie {
-	return diefields.Child(d, &ingressStatusFields, 0).(*IngressLoadBalancerStatusDie)
+	return diefields.Child(d, &ingressStatusDieFields, 0).(*IngressLoadBalancerStatusDie)
 }
 
 // loadBalancer contains the current status of the load-balancer.
 func (d *IngressStatusDieMut) LoadBalancer() *IngressLoadBalancerStatusDieMut {
-	return diefields.ChildMut(d, &ingressStatusFields, 0).(*IngressLoadBalancerStatusDieMut)
+	return diefields.ChildMut(d, &ingressStatusDieFields, 0).(*IngressLoadBalancerStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3753,9 +3753,9 @@ func (d *IngressTLSDieMut) UnmarshalJSON(data []byte) error { return diebase.Unm
 // DieValue marks the die as a location of its value. It does nothing.
 func (*IngressTLSDieMut) DieValue(*IngressTLS) {}
 
-var IngressTLSBlank = diebase.BlankOf(new(IngressTLSDie), nil)
+var IngressTLSDieBlank = diebase.BlankOf(new(IngressTLSDie), nil)
 
-var ingressTLSFields = diefields.Table{Of: (*IngressTLS)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ingressTLSDieFields = diefields.Table{Of: (*IngressTLS)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "hosts", Kind: diefields.Items, Type: (*string)(nil)},
 	{Wire: "secretName", Type: (*string)(nil)},
 }}
@@ -3766,7 +3766,7 @@ var ingressTLSFields = diefields.Table{Of: (*IngressTLS)(nil), Annotated: &annot
 // Ingress, if left unspecified.
 func (d *IngressTLSDie) Hosts() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &ingressTLSFields, 0)
+	diefields.LocateList((*diefields.ListBase)(l), d, &ingressTLSDieFields, 0)
 	return l
 }
 
@@ -3777,7 +3777,7 @@ func (d *IngressTLSDie) Hosts() *die.StringItems {
 // and value of the Host header is used for routing.
 func (d *IngressTLSDie) SecretName() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressTLSFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressTLSDieFields, 1)
 	return v
 }
 
@@ -3787,7 +3787,7 @@ func (d *IngressTLSDie) SecretName() *die.StringValue {
 // Ingress, if left unspecified.
 func (d *IngressTLSDieMut) Hosts() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressTLSFields, 0)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressTLSDieFields, 0)
 	return l
 }
 
@@ -3798,7 +3798,7 @@ func (d *IngressTLSDieMut) Hosts() *die.StringItemsMut {
 // and value of the Host header is used for routing.
 func (d *IngressTLSDieMut) SecretName() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressTLSFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressTLSDieFields, 1)
 	return v
 }
 
@@ -3934,9 +3934,9 @@ func (d *ParentReferenceDieMut) UnmarshalJSON(data []byte) error { return diebas
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ParentReferenceDieMut) DieValue(*ParentReference) {}
 
-var ParentReferenceBlank = diebase.BlankOf(new(ParentReferenceDie), nil)
+var ParentReferenceDieBlank = diebase.BlankOf(new(ParentReferenceDie), nil)
 
-var parentReferenceFields = diefields.Table{Of: (*ParentReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var parentReferenceDieFields = diefields.Table{Of: (*ParentReference)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "group", Type: (*string)(nil)},
 	{Wire: "resource", Type: (*string)(nil)},
 	{Wire: "namespace", Type: (*string)(nil)},
@@ -3946,56 +3946,56 @@ var parentReferenceFields = diefields.Table{Of: (*ParentReference)(nil), Annotat
 // group is the group of the object being referenced.
 func (d *ParentReferenceDie) Group() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceDieFields, 0)
 	return v
 }
 
 // resource is the resource of the object being referenced.
 func (d *ParentReferenceDie) Resource() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceDieFields, 1)
 	return v
 }
 
 // namespace is the namespace of the object being referenced.
 func (d *ParentReferenceDie) Namespace() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceDieFields, 2)
 	return v
 }
 
 // name is the name of the object being referenced.
 func (d *ParentReferenceDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceDieFields, 3)
 	return v
 }
 
 // group is the group of the object being referenced.
 func (d *ParentReferenceDieMut) Group() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceDieFields, 0)
 	return v
 }
 
 // resource is the resource of the object being referenced.
 func (d *ParentReferenceDieMut) Resource() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceDieFields, 1)
 	return v
 }
 
 // namespace is the namespace of the object being referenced.
 func (d *ParentReferenceDieMut) Namespace() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceDieFields, 2)
 	return v
 }
 
 // name is the name of the object being referenced.
 func (d *ParentReferenceDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceDieFields, 3)
 	return v
 }
 
@@ -4281,9 +4281,9 @@ func (d *ServiceCIDRDieMut) DieRelease() *ServiceCIDR {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ServiceCIDRDieMut) DieValue(*ServiceCIDR) {}
 
-var ServiceCIDRBlank = diebase.BlankOf(new(ServiceCIDRDie), ServiceCIDR{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "ServiceCIDR"}})
+var ServiceCIDRDieBlank = diebase.BlankOf(new(ServiceCIDRDie), ServiceCIDR{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "ServiceCIDR"}})
 
-var serviceCIDRFields = diefields.Table{Of: (*ServiceCIDR)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var serviceCIDRDieFields = diefields.Table{Of: (*ServiceCIDR)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -4298,7 +4298,7 @@ var serviceCIDRFields = diefields.Table{Of: (*ServiceCIDR)(nil), Annotated: &ann
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ServiceCIDRDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &serviceCIDRFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &serviceCIDRDieFields, 0)
 	return v
 }
 
@@ -4308,26 +4308,26 @@ func (d *ServiceCIDRDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ServiceCIDRDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &serviceCIDRFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &serviceCIDRDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ServiceCIDRDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &serviceCIDRFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &serviceCIDRDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDie) Spec() *ServiceCIDRSpecDie {
-	return diefields.Child(d, &serviceCIDRFields, 3).(*ServiceCIDRSpecDie)
+	return diefields.Child(d, &serviceCIDRDieFields, 3).(*ServiceCIDRSpecDie)
 }
 
 // status represents the current state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDie) Status() *ServiceCIDRStatusDie {
-	return diefields.Child(d, &serviceCIDRFields, 4).(*ServiceCIDRStatusDie)
+	return diefields.Child(d, &serviceCIDRDieFields, 4).(*ServiceCIDRStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4337,7 +4337,7 @@ func (d *ServiceCIDRDie) Status() *ServiceCIDRStatusDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ServiceCIDRDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &serviceCIDRFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &serviceCIDRDieFields, 0)
 	return v
 }
 
@@ -4347,26 +4347,26 @@ func (d *ServiceCIDRDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ServiceCIDRDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &serviceCIDRFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &serviceCIDRDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ServiceCIDRDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &serviceCIDRFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &serviceCIDRDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDieMut) Spec() *ServiceCIDRSpecDieMut {
-	return diefields.ChildMut(d, &serviceCIDRFields, 3).(*ServiceCIDRSpecDieMut)
+	return diefields.ChildMut(d, &serviceCIDRDieFields, 3).(*ServiceCIDRSpecDieMut)
 }
 
 // status represents the current state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDieMut) Status() *ServiceCIDRStatusDieMut {
-	return diefields.ChildMut(d, &serviceCIDRFields, 4).(*ServiceCIDRStatusDieMut)
+	return diefields.ChildMut(d, &serviceCIDRDieFields, 4).(*ServiceCIDRStatusDieMut)
 }
 
 // ServiceCIDRList contains a list of ServiceCIDR objects.
@@ -4374,8 +4374,8 @@ func (d *ServiceCIDRDieMut) Status() *ServiceCIDRStatusDieMut {
 // ServiceCIDRListDie is the ServiceCIDRList of immutable dies, ServiceCIDRDie.
 type ServiceCIDRListDie = dielists.List[*ServiceCIDRDie]
 
-// NewServiceCIDRList returns a list with items.
-func NewServiceCIDRList(items ...*ServiceCIDRDie) *ServiceCIDRListDie {
+// NewServiceCIDRListDie returns a list with items.
+func NewServiceCIDRListDie(items ...*ServiceCIDRDie) *ServiceCIDRListDie {
 	l := dielists.NewList("networking.k8s.io/v1beta1", "ServiceCIDRList", items...)
 	return &l
 }
@@ -4385,8 +4385,8 @@ func NewServiceCIDRList(items ...*ServiceCIDRDie) *ServiceCIDRListDie {
 // ServiceCIDRListDieMut is the ServiceCIDRList of mutable dies, ServiceCIDRDieMut.
 type ServiceCIDRListDieMut = dielists.List[*ServiceCIDRDieMut]
 
-// NewServiceCIDRListMut returns a list with items.
-func NewServiceCIDRListMut(items ...*ServiceCIDRDieMut) *ServiceCIDRListDieMut {
+// NewServiceCIDRListDieMut returns a list with items.
+func NewServiceCIDRListDieMut(items ...*ServiceCIDRDieMut) *ServiceCIDRListDieMut {
 	l := dielists.NewList("networking.k8s.io/v1beta1", "ServiceCIDRList", items...)
 	return &l
 }
@@ -4523,9 +4523,9 @@ func (d *ServiceCIDRSpecDieMut) UnmarshalJSON(data []byte) error { return diebas
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ServiceCIDRSpecDieMut) DieValue(*ServiceCIDRSpec) {}
 
-var ServiceCIDRSpecBlank = diebase.BlankOf(new(ServiceCIDRSpecDie), nil)
+var ServiceCIDRSpecDieBlank = diebase.BlankOf(new(ServiceCIDRSpecDie), nil)
 
-var serviceCIDRSpecFields = diefields.Table{Of: (*ServiceCIDRSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var serviceCIDRSpecDieFields = diefields.Table{Of: (*ServiceCIDRSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "cidrs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
@@ -4534,7 +4534,7 @@ var serviceCIDRSpecFields = diefields.Table{Of: (*ServiceCIDRSpec)(nil), Annotat
 // This field is immutable.
 func (d *ServiceCIDRSpecDie) CIDRs() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &serviceCIDRSpecFields, 0)
+	diefields.LocateList((*diefields.ListBase)(l), d, &serviceCIDRSpecDieFields, 0)
 	return l
 }
 
@@ -4543,7 +4543,7 @@ func (d *ServiceCIDRSpecDie) CIDRs() *die.StringItems {
 // This field is immutable.
 func (d *ServiceCIDRSpecDieMut) CIDRs() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &serviceCIDRSpecFields, 0)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &serviceCIDRSpecDieFields, 0)
 	return l
 }
 
@@ -4679,25 +4679,25 @@ func (d *ServiceCIDRStatusDieMut) UnmarshalJSON(data []byte) error { return dieb
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ServiceCIDRStatusDieMut) DieValue(*ServiceCIDRStatus) {}
 
-var ServiceCIDRStatusBlank = diebase.BlankOf(new(ServiceCIDRStatusDie), nil)
+var ServiceCIDRStatusDieBlank = diebase.BlankOf(new(ServiceCIDRStatusDie), nil)
 
-var serviceCIDRStatusFields = diefields.Table{Of: (*ServiceCIDRStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var serviceCIDRStatusDieFields = diefields.Table{Of: (*ServiceCIDRStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR.
 // Current service state
-func (d *ServiceCIDRStatusDie) Conditions() *diemetav1.ConditionListMap {
-	l := new(diemetav1.ConditionListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &serviceCIDRStatusFields, 0)
+func (d *ServiceCIDRStatusDie) Conditions() *diemetav1.ConditionDieListMap {
+	l := new(diemetav1.ConditionDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &serviceCIDRStatusDieFields, 0)
 	return l
 }
 
 // conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR.
 // Current service state
-func (d *ServiceCIDRStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	l := new(diemetav1.ConditionListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &serviceCIDRStatusFields, 0)
+func (d *ServiceCIDRStatusDieMut) Conditions() *diemetav1.ConditionDieListMapMut {
+	l := new(diemetav1.ConditionDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &serviceCIDRStatusDieFields, 0)
 	return l
 }
 
@@ -4768,30 +4768,30 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// HTTPIngressPathItems is the handle of a list of HTTPIngressPath elements of an immutable die: see
+// HTTPIngressPathDieItems is the handle of a list of HTTPIngressPath elements of an immutable die: see
 // [die.List].
-type HTTPIngressPathItems diefields.ListBase
+type HTTPIngressPathDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*HTTPIngressPathItems) DieValue(*[]HTTPIngressPath) {}
+func (*HTTPIngressPathDieItems) DieValue(*[]HTTPIngressPath) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *HTTPIngressPathItems) Get() []HTTPIngressPath {
+func (l *HTTPIngressPathDieItems) Get() []HTTPIngressPath {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]HTTPIngressPath)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *HTTPIngressPathItems) Lookup() ([]HTTPIngressPath, bool) { return l.Get(), l.Has() }
+func (l *HTTPIngressPathDieItems) Lookup() ([]HTTPIngressPath, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *HTTPIngressPathItems) At(i int) *HTTPIngressPathDie {
+func (l *HTTPIngressPathDieItems) At(i int) *HTTPIngressPathDie {
 	d := new(HTTPIngressPathDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *HTTPIngressPathItems) All() iter.Seq2[int, *HTTPIngressPathDie] {
+func (l *HTTPIngressPathDieItems) All() iter.Seq2[int, *HTTPIngressPathDie] {
 	return func(yield func(int, *HTTPIngressPathDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -4802,63 +4802,63 @@ func (l *HTTPIngressPathItems) All() iter.Seq2[int, *HTTPIngressPathDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *HTTPIngressPathItems) Map[R any](fn func(i int, h *HTTPIngressPathDie) R) []R {
+func (l *HTTPIngressPathDieItems) Map[R any](fn func(i int, h *HTTPIngressPathDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *HTTPIngressPathItems) Reduce[A any](initial A, fn func(acc A, i int, h *HTTPIngressPathDie) A) A {
+func (l *HTTPIngressPathDieItems) Reduce[A any](initial A, fn func(acc A, i int, h *HTTPIngressPathDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *HTTPIngressPathItems) Filter[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) iter.Seq2[int, *HTTPIngressPathDie] {
+func (l *HTTPIngressPathDieItems) Filter[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) iter.Seq2[int, *HTTPIngressPathDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *HTTPIngressPathItems) Find[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) (int, *HTTPIngressPathDie, bool) {
+func (l *HTTPIngressPathDieItems) Find[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) (int, *HTTPIngressPathDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *HTTPIngressPathItems) Any[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) bool {
+func (l *HTTPIngressPathDieItems) Any[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *HTTPIngressPathItems) Every[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) bool {
+func (l *HTTPIngressPathDieItems) Every[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// HTTPIngressPathItemsMut is the handle of a list of HTTPIngressPath elements of a mutable die: see
+// HTTPIngressPathDieItemsMut is the handle of a list of HTTPIngressPath elements of a mutable die: see
 // [die.ListMut].
-type HTTPIngressPathItemsMut diefields.ListMutBase
+type HTTPIngressPathDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*HTTPIngressPathItemsMut) DieValue(*[]HTTPIngressPath) {}
+func (*HTTPIngressPathDieItemsMut) DieValue(*[]HTTPIngressPath) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *HTTPIngressPathItemsMut) Get() []HTTPIngressPath {
+func (l *HTTPIngressPathDieItemsMut) Get() []HTTPIngressPath {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]HTTPIngressPath)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *HTTPIngressPathItemsMut) Lookup() ([]HTTPIngressPath, bool) { return l.Get(), l.Has() }
+func (l *HTTPIngressPathDieItemsMut) Lookup() ([]HTTPIngressPath, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *HTTPIngressPathItemsMut) At(i int) *HTTPIngressPathDieMut {
+func (l *HTTPIngressPathDieItemsMut) At(i int) *HTTPIngressPathDieMut {
 	d := new(HTTPIngressPathDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *HTTPIngressPathItemsMut) All() iter.Seq2[int, *HTTPIngressPathDieMut] {
+func (l *HTTPIngressPathDieItemsMut) All() iter.Seq2[int, *HTTPIngressPathDieMut] {
 	return func(yield func(int, *HTTPIngressPathDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -4869,102 +4869,102 @@ func (l *HTTPIngressPathItemsMut) All() iter.Seq2[int, *HTTPIngressPathDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *HTTPIngressPathItemsMut) Map[R any](fn func(i int, h *HTTPIngressPathDieMut) R) []R {
+func (l *HTTPIngressPathDieItemsMut) Map[R any](fn func(i int, h *HTTPIngressPathDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *HTTPIngressPathItemsMut) Reduce[A any](initial A, fn func(acc A, i int, h *HTTPIngressPathDieMut) A) A {
+func (l *HTTPIngressPathDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, h *HTTPIngressPathDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *HTTPIngressPathItemsMut) Filter[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) iter.Seq2[int, *HTTPIngressPathDieMut] {
+func (l *HTTPIngressPathDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) iter.Seq2[int, *HTTPIngressPathDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *HTTPIngressPathItemsMut) Find[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) (int, *HTTPIngressPathDieMut, bool) {
+func (l *HTTPIngressPathDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) (int, *HTTPIngressPathDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *HTTPIngressPathItemsMut) Any[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) bool {
+func (l *HTTPIngressPathDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *HTTPIngressPathItemsMut) Every[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) bool {
+func (l *HTTPIngressPathDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *HTTPIngressPathItemsMut) DieReadOnly() *HTTPIngressPathItems {
-	return (*HTTPIngressPathItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *HTTPIngressPathDieItemsMut) DieReadOnly() *HTTPIngressPathDieItems {
+	return (*HTTPIngressPathDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *HTTPIngressPathItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*HTTPIngressPathItemsMut, *HTTPIngressPathItems, T]) {
+func (l *HTTPIngressPathDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*HTTPIngressPathDieItemsMut, *HTTPIngressPathDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *HTTPIngressPathItemsMut) Set(items ...die.LocatedAs[HTTPIngressPath]) {
+func (l *HTTPIngressPathDieItemsMut) Set(items ...die.LocatedAs[HTTPIngressPath]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *HTTPIngressPathItemsMut) SetValue(items ...HTTPIngressPath) {
+func (l *HTTPIngressPathDieItemsMut) SetValue(items ...HTTPIngressPath) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *HTTPIngressPathItemsMut) Append(items ...die.LocatedAs[HTTPIngressPath]) {
+func (l *HTTPIngressPathDieItemsMut) Append(items ...die.LocatedAs[HTTPIngressPath]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *HTTPIngressPathItemsMut) AppendValue(items ...HTTPIngressPath) {
+func (l *HTTPIngressPathDieItemsMut) AppendValue(items ...HTTPIngressPath) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *HTTPIngressPathItemsMut) Replace(src die.LocatedAs[[]HTTPIngressPath]) {
+func (l *HTTPIngressPathDieItemsMut) Replace(src die.LocatedAs[[]HTTPIngressPath]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngressLoadBalancerIngressItems is the handle of a list of IngressLoadBalancerIngress elements of an immutable die: see
+// IngressLoadBalancerIngressDieItems is the handle of a list of IngressLoadBalancerIngress elements of an immutable die: see
 // [die.List].
-type IngressLoadBalancerIngressItems diefields.ListBase
+type IngressLoadBalancerIngressDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*IngressLoadBalancerIngressItems) DieValue(*[]IngressLoadBalancerIngress) {}
+func (*IngressLoadBalancerIngressDieItems) DieValue(*[]IngressLoadBalancerIngress) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngressLoadBalancerIngressItems) Get() []IngressLoadBalancerIngress {
+func (l *IngressLoadBalancerIngressDieItems) Get() []IngressLoadBalancerIngress {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]IngressLoadBalancerIngress)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *IngressLoadBalancerIngressItems) Lookup() ([]IngressLoadBalancerIngress, bool) {
+func (l *IngressLoadBalancerIngressDieItems) Lookup() ([]IngressLoadBalancerIngress, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *IngressLoadBalancerIngressItems) At(i int) *IngressLoadBalancerIngressDie {
+func (l *IngressLoadBalancerIngressDieItems) At(i int) *IngressLoadBalancerIngressDie {
 	d := new(IngressLoadBalancerIngressDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *IngressLoadBalancerIngressItems) All() iter.Seq2[int, *IngressLoadBalancerIngressDie] {
+func (l *IngressLoadBalancerIngressDieItems) All() iter.Seq2[int, *IngressLoadBalancerIngressDie] {
 	return func(yield func(int, *IngressLoadBalancerIngressDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -4975,65 +4975,65 @@ func (l *IngressLoadBalancerIngressItems) All() iter.Seq2[int, *IngressLoadBalan
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressLoadBalancerIngressItems) Map[R any](fn func(i int, e *IngressLoadBalancerIngressDie) R) []R {
+func (l *IngressLoadBalancerIngressDieItems) Map[R any](fn func(i int, e *IngressLoadBalancerIngressDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressLoadBalancerIngressItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressLoadBalancerIngressDie) A) A {
+func (l *IngressLoadBalancerIngressDieItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressLoadBalancerIngressDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressLoadBalancerIngressItems) Filter[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) iter.Seq2[int, *IngressLoadBalancerIngressDie] {
+func (l *IngressLoadBalancerIngressDieItems) Filter[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) iter.Seq2[int, *IngressLoadBalancerIngressDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressLoadBalancerIngressItems) Find[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) (int, *IngressLoadBalancerIngressDie, bool) {
+func (l *IngressLoadBalancerIngressDieItems) Find[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) (int, *IngressLoadBalancerIngressDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressLoadBalancerIngressItems) Any[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) bool {
+func (l *IngressLoadBalancerIngressDieItems) Any[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressLoadBalancerIngressItems) Every[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) bool {
+func (l *IngressLoadBalancerIngressDieItems) Every[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngressLoadBalancerIngressItemsMut is the handle of a list of IngressLoadBalancerIngress elements of a mutable die: see
+// IngressLoadBalancerIngressDieItemsMut is the handle of a list of IngressLoadBalancerIngress elements of a mutable die: see
 // [die.ListMut].
-type IngressLoadBalancerIngressItemsMut diefields.ListMutBase
+type IngressLoadBalancerIngressDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*IngressLoadBalancerIngressItemsMut) DieValue(*[]IngressLoadBalancerIngress) {}
+func (*IngressLoadBalancerIngressDieItemsMut) DieValue(*[]IngressLoadBalancerIngress) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngressLoadBalancerIngressItemsMut) Get() []IngressLoadBalancerIngress {
+func (l *IngressLoadBalancerIngressDieItemsMut) Get() []IngressLoadBalancerIngress {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]IngressLoadBalancerIngress)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *IngressLoadBalancerIngressItemsMut) Lookup() ([]IngressLoadBalancerIngress, bool) {
+func (l *IngressLoadBalancerIngressDieItemsMut) Lookup() ([]IngressLoadBalancerIngress, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *IngressLoadBalancerIngressItemsMut) At(i int) *IngressLoadBalancerIngressDieMut {
+func (l *IngressLoadBalancerIngressDieItemsMut) At(i int) *IngressLoadBalancerIngressDieMut {
 	d := new(IngressLoadBalancerIngressDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *IngressLoadBalancerIngressItemsMut) All() iter.Seq2[int, *IngressLoadBalancerIngressDieMut] {
+func (l *IngressLoadBalancerIngressDieItemsMut) All() iter.Seq2[int, *IngressLoadBalancerIngressDieMut] {
 	return func(yield func(int, *IngressLoadBalancerIngressDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -5044,100 +5044,100 @@ func (l *IngressLoadBalancerIngressItemsMut) All() iter.Seq2[int, *IngressLoadBa
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressLoadBalancerIngressItemsMut) Map[R any](fn func(i int, e *IngressLoadBalancerIngressDieMut) R) []R {
+func (l *IngressLoadBalancerIngressDieItemsMut) Map[R any](fn func(i int, e *IngressLoadBalancerIngressDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressLoadBalancerIngressItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressLoadBalancerIngressDieMut) A) A {
+func (l *IngressLoadBalancerIngressDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressLoadBalancerIngressDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressLoadBalancerIngressItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) iter.Seq2[int, *IngressLoadBalancerIngressDieMut] {
+func (l *IngressLoadBalancerIngressDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) iter.Seq2[int, *IngressLoadBalancerIngressDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressLoadBalancerIngressItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) (int, *IngressLoadBalancerIngressDieMut, bool) {
+func (l *IngressLoadBalancerIngressDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) (int, *IngressLoadBalancerIngressDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressLoadBalancerIngressItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) bool {
+func (l *IngressLoadBalancerIngressDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressLoadBalancerIngressItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) bool {
+func (l *IngressLoadBalancerIngressDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *IngressLoadBalancerIngressItemsMut) DieReadOnly() *IngressLoadBalancerIngressItems {
-	return (*IngressLoadBalancerIngressItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *IngressLoadBalancerIngressDieItemsMut) DieReadOnly() *IngressLoadBalancerIngressDieItems {
+	return (*IngressLoadBalancerIngressDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *IngressLoadBalancerIngressItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressLoadBalancerIngressItemsMut, *IngressLoadBalancerIngressItems, T]) {
+func (l *IngressLoadBalancerIngressDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressLoadBalancerIngressDieItemsMut, *IngressLoadBalancerIngressDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *IngressLoadBalancerIngressItemsMut) Set(items ...die.LocatedAs[IngressLoadBalancerIngress]) {
+func (l *IngressLoadBalancerIngressDieItemsMut) Set(items ...die.LocatedAs[IngressLoadBalancerIngress]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *IngressLoadBalancerIngressItemsMut) SetValue(items ...IngressLoadBalancerIngress) {
+func (l *IngressLoadBalancerIngressDieItemsMut) SetValue(items ...IngressLoadBalancerIngress) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *IngressLoadBalancerIngressItemsMut) Append(items ...die.LocatedAs[IngressLoadBalancerIngress]) {
+func (l *IngressLoadBalancerIngressDieItemsMut) Append(items ...die.LocatedAs[IngressLoadBalancerIngress]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *IngressLoadBalancerIngressItemsMut) AppendValue(items ...IngressLoadBalancerIngress) {
+func (l *IngressLoadBalancerIngressDieItemsMut) AppendValue(items ...IngressLoadBalancerIngress) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *IngressLoadBalancerIngressItemsMut) Replace(src die.LocatedAs[[]IngressLoadBalancerIngress]) {
+func (l *IngressLoadBalancerIngressDieItemsMut) Replace(src die.LocatedAs[[]IngressLoadBalancerIngress]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngressPortStatusItems is the handle of a list of IngressPortStatus elements of an immutable die: see
+// IngressPortStatusDieItems is the handle of a list of IngressPortStatus elements of an immutable die: see
 // [die.List].
-type IngressPortStatusItems diefields.ListBase
+type IngressPortStatusDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*IngressPortStatusItems) DieValue(*[]IngressPortStatus) {}
+func (*IngressPortStatusDieItems) DieValue(*[]IngressPortStatus) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngressPortStatusItems) Get() []IngressPortStatus {
+func (l *IngressPortStatusDieItems) Get() []IngressPortStatus {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]IngressPortStatus)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *IngressPortStatusItems) Lookup() ([]IngressPortStatus, bool) { return l.Get(), l.Has() }
+func (l *IngressPortStatusDieItems) Lookup() ([]IngressPortStatus, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *IngressPortStatusItems) At(i int) *IngressPortStatusDie {
+func (l *IngressPortStatusDieItems) At(i int) *IngressPortStatusDie {
 	d := new(IngressPortStatusDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *IngressPortStatusItems) All() iter.Seq2[int, *IngressPortStatusDie] {
+func (l *IngressPortStatusDieItems) All() iter.Seq2[int, *IngressPortStatusDie] {
 	return func(yield func(int, *IngressPortStatusDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -5148,63 +5148,63 @@ func (l *IngressPortStatusItems) All() iter.Seq2[int, *IngressPortStatusDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressPortStatusItems) Map[R any](fn func(i int, e *IngressPortStatusDie) R) []R {
+func (l *IngressPortStatusDieItems) Map[R any](fn func(i int, e *IngressPortStatusDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressPortStatusItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressPortStatusDie) A) A {
+func (l *IngressPortStatusDieItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressPortStatusDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressPortStatusItems) Filter[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) iter.Seq2[int, *IngressPortStatusDie] {
+func (l *IngressPortStatusDieItems) Filter[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) iter.Seq2[int, *IngressPortStatusDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressPortStatusItems) Find[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) (int, *IngressPortStatusDie, bool) {
+func (l *IngressPortStatusDieItems) Find[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) (int, *IngressPortStatusDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressPortStatusItems) Any[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) bool {
+func (l *IngressPortStatusDieItems) Any[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressPortStatusItems) Every[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) bool {
+func (l *IngressPortStatusDieItems) Every[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngressPortStatusItemsMut is the handle of a list of IngressPortStatus elements of a mutable die: see
+// IngressPortStatusDieItemsMut is the handle of a list of IngressPortStatus elements of a mutable die: see
 // [die.ListMut].
-type IngressPortStatusItemsMut diefields.ListMutBase
+type IngressPortStatusDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*IngressPortStatusItemsMut) DieValue(*[]IngressPortStatus) {}
+func (*IngressPortStatusDieItemsMut) DieValue(*[]IngressPortStatus) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngressPortStatusItemsMut) Get() []IngressPortStatus {
+func (l *IngressPortStatusDieItemsMut) Get() []IngressPortStatus {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]IngressPortStatus)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *IngressPortStatusItemsMut) Lookup() ([]IngressPortStatus, bool) { return l.Get(), l.Has() }
+func (l *IngressPortStatusDieItemsMut) Lookup() ([]IngressPortStatus, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *IngressPortStatusItemsMut) At(i int) *IngressPortStatusDieMut {
+func (l *IngressPortStatusDieItemsMut) At(i int) *IngressPortStatusDieMut {
 	d := new(IngressPortStatusDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *IngressPortStatusItemsMut) All() iter.Seq2[int, *IngressPortStatusDieMut] {
+func (l *IngressPortStatusDieItemsMut) All() iter.Seq2[int, *IngressPortStatusDieMut] {
 	return func(yield func(int, *IngressPortStatusDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -5215,100 +5215,100 @@ func (l *IngressPortStatusItemsMut) All() iter.Seq2[int, *IngressPortStatusDieMu
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressPortStatusItemsMut) Map[R any](fn func(i int, e *IngressPortStatusDieMut) R) []R {
+func (l *IngressPortStatusDieItemsMut) Map[R any](fn func(i int, e *IngressPortStatusDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressPortStatusItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressPortStatusDieMut) A) A {
+func (l *IngressPortStatusDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressPortStatusDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressPortStatusItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) iter.Seq2[int, *IngressPortStatusDieMut] {
+func (l *IngressPortStatusDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) iter.Seq2[int, *IngressPortStatusDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressPortStatusItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) (int, *IngressPortStatusDieMut, bool) {
+func (l *IngressPortStatusDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) (int, *IngressPortStatusDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressPortStatusItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) bool {
+func (l *IngressPortStatusDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressPortStatusItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) bool {
+func (l *IngressPortStatusDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *IngressPortStatusItemsMut) DieReadOnly() *IngressPortStatusItems {
-	return (*IngressPortStatusItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *IngressPortStatusDieItemsMut) DieReadOnly() *IngressPortStatusDieItems {
+	return (*IngressPortStatusDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *IngressPortStatusItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressPortStatusItemsMut, *IngressPortStatusItems, T]) {
+func (l *IngressPortStatusDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressPortStatusDieItemsMut, *IngressPortStatusDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *IngressPortStatusItemsMut) Set(items ...die.LocatedAs[IngressPortStatus]) {
+func (l *IngressPortStatusDieItemsMut) Set(items ...die.LocatedAs[IngressPortStatus]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *IngressPortStatusItemsMut) SetValue(items ...IngressPortStatus) {
+func (l *IngressPortStatusDieItemsMut) SetValue(items ...IngressPortStatus) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *IngressPortStatusItemsMut) Append(items ...die.LocatedAs[IngressPortStatus]) {
+func (l *IngressPortStatusDieItemsMut) Append(items ...die.LocatedAs[IngressPortStatus]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *IngressPortStatusItemsMut) AppendValue(items ...IngressPortStatus) {
+func (l *IngressPortStatusDieItemsMut) AppendValue(items ...IngressPortStatus) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *IngressPortStatusItemsMut) Replace(src die.LocatedAs[[]IngressPortStatus]) {
+func (l *IngressPortStatusDieItemsMut) Replace(src die.LocatedAs[[]IngressPortStatus]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngressRuleItems is the handle of a list of IngressRule elements of an immutable die: see
+// IngressRuleDieItems is the handle of a list of IngressRule elements of an immutable die: see
 // [die.List].
-type IngressRuleItems diefields.ListBase
+type IngressRuleDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*IngressRuleItems) DieValue(*[]IngressRule) {}
+func (*IngressRuleDieItems) DieValue(*[]IngressRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngressRuleItems) Get() []IngressRule {
+func (l *IngressRuleDieItems) Get() []IngressRule {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]IngressRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *IngressRuleItems) Lookup() ([]IngressRule, bool) { return l.Get(), l.Has() }
+func (l *IngressRuleDieItems) Lookup() ([]IngressRule, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *IngressRuleItems) At(i int) *IngressRuleDie {
+func (l *IngressRuleDieItems) At(i int) *IngressRuleDie {
 	d := new(IngressRuleDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *IngressRuleItems) All() iter.Seq2[int, *IngressRuleDie] {
+func (l *IngressRuleDieItems) All() iter.Seq2[int, *IngressRuleDie] {
 	return func(yield func(int, *IngressRuleDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -5319,63 +5319,63 @@ func (l *IngressRuleItems) All() iter.Seq2[int, *IngressRuleDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressRuleItems) Map[R any](fn func(i int, e *IngressRuleDie) R) []R {
+func (l *IngressRuleDieItems) Map[R any](fn func(i int, e *IngressRuleDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressRuleItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressRuleDie) A) A {
+func (l *IngressRuleDieItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressRuleDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressRuleItems) Filter[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) iter.Seq2[int, *IngressRuleDie] {
+func (l *IngressRuleDieItems) Filter[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) iter.Seq2[int, *IngressRuleDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressRuleItems) Find[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) (int, *IngressRuleDie, bool) {
+func (l *IngressRuleDieItems) Find[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) (int, *IngressRuleDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressRuleItems) Any[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) bool {
+func (l *IngressRuleDieItems) Any[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressRuleItems) Every[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) bool {
+func (l *IngressRuleDieItems) Every[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngressRuleItemsMut is the handle of a list of IngressRule elements of a mutable die: see
+// IngressRuleDieItemsMut is the handle of a list of IngressRule elements of a mutable die: see
 // [die.ListMut].
-type IngressRuleItemsMut diefields.ListMutBase
+type IngressRuleDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*IngressRuleItemsMut) DieValue(*[]IngressRule) {}
+func (*IngressRuleDieItemsMut) DieValue(*[]IngressRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngressRuleItemsMut) Get() []IngressRule {
+func (l *IngressRuleDieItemsMut) Get() []IngressRule {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]IngressRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *IngressRuleItemsMut) Lookup() ([]IngressRule, bool) { return l.Get(), l.Has() }
+func (l *IngressRuleDieItemsMut) Lookup() ([]IngressRule, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *IngressRuleItemsMut) At(i int) *IngressRuleDieMut {
+func (l *IngressRuleDieItemsMut) At(i int) *IngressRuleDieMut {
 	d := new(IngressRuleDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *IngressRuleItemsMut) All() iter.Seq2[int, *IngressRuleDieMut] {
+func (l *IngressRuleDieItemsMut) All() iter.Seq2[int, *IngressRuleDieMut] {
 	return func(yield func(int, *IngressRuleDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -5386,100 +5386,100 @@ func (l *IngressRuleItemsMut) All() iter.Seq2[int, *IngressRuleDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressRuleItemsMut) Map[R any](fn func(i int, e *IngressRuleDieMut) R) []R {
+func (l *IngressRuleDieItemsMut) Map[R any](fn func(i int, e *IngressRuleDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressRuleItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressRuleDieMut) A) A {
+func (l *IngressRuleDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressRuleDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressRuleItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) iter.Seq2[int, *IngressRuleDieMut] {
+func (l *IngressRuleDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) iter.Seq2[int, *IngressRuleDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressRuleItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) (int, *IngressRuleDieMut, bool) {
+func (l *IngressRuleDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) (int, *IngressRuleDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressRuleItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) bool {
+func (l *IngressRuleDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressRuleItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) bool {
+func (l *IngressRuleDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *IngressRuleItemsMut) DieReadOnly() *IngressRuleItems {
-	return (*IngressRuleItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *IngressRuleDieItemsMut) DieReadOnly() *IngressRuleDieItems {
+	return (*IngressRuleDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *IngressRuleItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressRuleItemsMut, *IngressRuleItems, T]) {
+func (l *IngressRuleDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressRuleDieItemsMut, *IngressRuleDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *IngressRuleItemsMut) Set(items ...die.LocatedAs[IngressRule]) {
+func (l *IngressRuleDieItemsMut) Set(items ...die.LocatedAs[IngressRule]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *IngressRuleItemsMut) SetValue(items ...IngressRule) {
+func (l *IngressRuleDieItemsMut) SetValue(items ...IngressRule) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *IngressRuleItemsMut) Append(items ...die.LocatedAs[IngressRule]) {
+func (l *IngressRuleDieItemsMut) Append(items ...die.LocatedAs[IngressRule]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *IngressRuleItemsMut) AppendValue(items ...IngressRule) {
+func (l *IngressRuleDieItemsMut) AppendValue(items ...IngressRule) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *IngressRuleItemsMut) Replace(src die.LocatedAs[[]IngressRule]) {
+func (l *IngressRuleDieItemsMut) Replace(src die.LocatedAs[[]IngressRule]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngressTLSItems is the handle of a list of IngressTLS elements of an immutable die: see
+// IngressTLSDieItems is the handle of a list of IngressTLS elements of an immutable die: see
 // [die.List].
-type IngressTLSItems diefields.ListBase
+type IngressTLSDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*IngressTLSItems) DieValue(*[]IngressTLS) {}
+func (*IngressTLSDieItems) DieValue(*[]IngressTLS) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngressTLSItems) Get() []IngressTLS {
+func (l *IngressTLSDieItems) Get() []IngressTLS {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]IngressTLS)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *IngressTLSItems) Lookup() ([]IngressTLS, bool) { return l.Get(), l.Has() }
+func (l *IngressTLSDieItems) Lookup() ([]IngressTLS, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *IngressTLSItems) At(i int) *IngressTLSDie {
+func (l *IngressTLSDieItems) At(i int) *IngressTLSDie {
 	d := new(IngressTLSDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *IngressTLSItems) All() iter.Seq2[int, *IngressTLSDie] {
+func (l *IngressTLSDieItems) All() iter.Seq2[int, *IngressTLSDie] {
 	return func(yield func(int, *IngressTLSDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -5490,63 +5490,63 @@ func (l *IngressTLSItems) All() iter.Seq2[int, *IngressTLSDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressTLSItems) Map[R any](fn func(i int, e *IngressTLSDie) R) []R {
+func (l *IngressTLSDieItems) Map[R any](fn func(i int, e *IngressTLSDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressTLSItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressTLSDie) A) A {
+func (l *IngressTLSDieItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressTLSDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressTLSItems) Filter[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) iter.Seq2[int, *IngressTLSDie] {
+func (l *IngressTLSDieItems) Filter[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) iter.Seq2[int, *IngressTLSDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressTLSItems) Find[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) (int, *IngressTLSDie, bool) {
+func (l *IngressTLSDieItems) Find[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) (int, *IngressTLSDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressTLSItems) Any[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) bool {
+func (l *IngressTLSDieItems) Any[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressTLSItems) Every[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) bool {
+func (l *IngressTLSDieItems) Every[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngressTLSItemsMut is the handle of a list of IngressTLS elements of a mutable die: see
+// IngressTLSDieItemsMut is the handle of a list of IngressTLS elements of a mutable die: see
 // [die.ListMut].
-type IngressTLSItemsMut diefields.ListMutBase
+type IngressTLSDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*IngressTLSItemsMut) DieValue(*[]IngressTLS) {}
+func (*IngressTLSDieItemsMut) DieValue(*[]IngressTLS) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngressTLSItemsMut) Get() []IngressTLS {
+func (l *IngressTLSDieItemsMut) Get() []IngressTLS {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]IngressTLS)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *IngressTLSItemsMut) Lookup() ([]IngressTLS, bool) { return l.Get(), l.Has() }
+func (l *IngressTLSDieItemsMut) Lookup() ([]IngressTLS, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *IngressTLSItemsMut) At(i int) *IngressTLSDieMut {
+func (l *IngressTLSDieItemsMut) At(i int) *IngressTLSDieMut {
 	d := new(IngressTLSDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *IngressTLSItemsMut) All() iter.Seq2[int, *IngressTLSDieMut] {
+func (l *IngressTLSDieItemsMut) All() iter.Seq2[int, *IngressTLSDieMut] {
 	return func(yield func(int, *IngressTLSDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -5557,85 +5557,85 @@ func (l *IngressTLSItemsMut) All() iter.Seq2[int, *IngressTLSDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressTLSItemsMut) Map[R any](fn func(i int, e *IngressTLSDieMut) R) []R {
+func (l *IngressTLSDieItemsMut) Map[R any](fn func(i int, e *IngressTLSDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressTLSItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressTLSDieMut) A) A {
+func (l *IngressTLSDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressTLSDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressTLSItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) iter.Seq2[int, *IngressTLSDieMut] {
+func (l *IngressTLSDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) iter.Seq2[int, *IngressTLSDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressTLSItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) (int, *IngressTLSDieMut, bool) {
+func (l *IngressTLSDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) (int, *IngressTLSDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressTLSItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) bool {
+func (l *IngressTLSDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressTLSItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) bool {
+func (l *IngressTLSDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *IngressTLSItemsMut) DieReadOnly() *IngressTLSItems {
-	return (*IngressTLSItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *IngressTLSDieItemsMut) DieReadOnly() *IngressTLSDieItems {
+	return (*IngressTLSDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *IngressTLSItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressTLSItemsMut, *IngressTLSItems, T]) {
+func (l *IngressTLSDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressTLSDieItemsMut, *IngressTLSDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *IngressTLSItemsMut) Set(items ...die.LocatedAs[IngressTLS]) {
+func (l *IngressTLSDieItemsMut) Set(items ...die.LocatedAs[IngressTLS]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *IngressTLSItemsMut) SetValue(items ...IngressTLS) {
+func (l *IngressTLSDieItemsMut) SetValue(items ...IngressTLS) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *IngressTLSItemsMut) Append(items ...die.LocatedAs[IngressTLS]) {
+func (l *IngressTLSDieItemsMut) Append(items ...die.LocatedAs[IngressTLS]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *IngressTLSItemsMut) AppendValue(items ...IngressTLS) {
+func (l *IngressTLSDieItemsMut) AppendValue(items ...IngressTLS) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *IngressTLSItemsMut) Replace(src die.LocatedAs[[]IngressTLS]) {
+func (l *IngressTLSDieItemsMut) Replace(src die.LocatedAs[[]IngressTLS]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PathTypeOptional is the handle of a pointer leaf of type PathType of an immutable die: see
+// PathTypeDieOptional is the handle of a pointer leaf of type PathType of an immutable die: see
 // [die.Optional].
-type PathTypeOptional diefields.ValueBase
+type PathTypeDieOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*PathTypeOptional) DieValue(**PathType) {}
+func (*PathTypeDieOptional) DieValue(**PathType) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *PathTypeOptional) Get() (x PathType) {
+func (v *PathTypeDieOptional) Get() (x PathType) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -5643,25 +5643,25 @@ func (v *PathTypeOptional) Get() (x PathType) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *PathTypeOptional) Ptr() *PathType {
+func (v *PathTypeDieOptional) Ptr() *PathType {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(*PathType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *PathTypeOptional) Lookup() (PathType, bool) { return v.Get(), v.Has() }
+func (v *PathTypeDieOptional) Lookup() (PathType, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PathTypeOptionalMut is the handle of a pointer leaf of type PathType of a mutable die: see
+// PathTypeDieOptionalMut is the handle of a pointer leaf of type PathType of a mutable die: see
 // [die.OptionalMut].
-type PathTypeOptionalMut diefields.OptionalMutBase
+type PathTypeDieOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*PathTypeOptionalMut) DieValue(**PathType) {}
+func (*PathTypeDieOptionalMut) DieValue(**PathType) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *PathTypeOptionalMut) Get() (x PathType) {
+func (v *PathTypeDieOptionalMut) Get() (x PathType) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -5669,35 +5669,35 @@ func (v *PathTypeOptionalMut) Get() (x PathType) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *PathTypeOptionalMut) Ptr() *PathType {
+func (v *PathTypeDieOptionalMut) Ptr() *PathType {
 	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*PathType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *PathTypeOptionalMut) Lookup() (PathType, bool) { return v.Get(), v.Has() }
+func (v *PathTypeDieOptionalMut) Lookup() (PathType, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *PathTypeOptionalMut) DieReadOnly() *PathTypeOptional {
-	return (*PathTypeOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
+func (v *PathTypeDieOptionalMut) DieReadOnly() *PathTypeDieOptional {
+	return (*PathTypeDieOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *PathTypeOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*PathTypeOptionalMut, *PathTypeOptional, T]) {
+func (v *PathTypeDieOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*PathTypeDieOptionalMut, *PathTypeDieOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *PathTypeOptionalMut) Set(x PathType) {
+func (v *PathTypeDieOptionalMut) Set(x PathType) {
 	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *PathTypeOptionalMut) Replace(src die.LocatedAs[*PathType]) {
+func (v *PathTypeDieOptionalMut) Replace(src die.LocatedAs[*PathType]) {
 	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/networking/v1beta1",
 	},
@@ -5774,26 +5774,26 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/networking/v1beta1",
 	},
 	Tables: func() {
-		hTTPIngressPathFields.Build()
-		hTTPIngressRuleValueFields.Build()
-		iPAddressFields.Build()
-		iPAddressSpecFields.Build()
-		ingressFields.Build()
-		ingressBackendFields.Build()
-		ingressClassFields.Build()
-		ingressClassParametersReferenceFields.Build()
-		ingressClassSpecFields.Build()
-		ingressLoadBalancerIngressFields.Build()
-		ingressLoadBalancerStatusFields.Build()
-		ingressPortStatusFields.Build()
-		ingressRuleFields.Build()
-		ingressRuleValueFields.Build()
-		ingressSpecFields.Build()
-		ingressStatusFields.Build()
-		ingressTLSFields.Build()
-		parentReferenceFields.Build()
-		serviceCIDRFields.Build()
-		serviceCIDRSpecFields.Build()
-		serviceCIDRStatusFields.Build()
+		hTTPIngressPathDieFields.Build()
+		hTTPIngressRuleValueDieFields.Build()
+		iPAddressDieFields.Build()
+		iPAddressSpecDieFields.Build()
+		ingressDieFields.Build()
+		ingressBackendDieFields.Build()
+		ingressClassDieFields.Build()
+		ingressClassParametersReferenceDieFields.Build()
+		ingressClassSpecDieFields.Build()
+		ingressLoadBalancerIngressDieFields.Build()
+		ingressLoadBalancerStatusDieFields.Build()
+		ingressPortStatusDieFields.Build()
+		ingressRuleDieFields.Build()
+		ingressRuleValueDieFields.Build()
+		ingressSpecDieFields.Build()
+		ingressStatusDieFields.Build()
+		ingressTLSDieFields.Build()
+		parentReferenceDieFields.Build()
+		serviceCIDRDieFields.Build()
+		serviceCIDRSpecDieFields.Build()
+		serviceCIDRStatusDieFields.Build()
 	},
 })

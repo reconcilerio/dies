@@ -159,53 +159,53 @@ func (d *RuleSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmar
 // DieValue marks the die as a location of its value. It does nothing.
 func (*RuleSpecDieMut) DieValue(*RuleSpec) {}
 
-var RuleSpecBlank = diebase.BlankOf(new(RuleSpecDie), nil)
+var RuleSpecDieBlank = diebase.BlankOf(new(RuleSpecDie), nil)
 
-var ruleSpecFields = diefields.Table{Of: (*RuleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var ruleSpecDieFields = diefields.Table{Of: (*RuleSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "zones", Kind: diefields.KeyedBy, Type: (*portsv1.Port)(nil), Die: (*portsv1.PortDie)(nil), DieMut: (*portsv1.PortDieMut)(nil)},
 	{Wire: "open", Kind: diefields.KeyedBy, Type: (*portsv1.Port)(nil), Die: (*portsv1.PortDie)(nil), DieMut: (*portsv1.PortDieMut)(nil)},
 	{Wire: "limited", Kind: diefields.KeyedBy, Type: (*portsv1.Port)(nil), Die: (*portsv1.PortDie)(nil), DieMut: (*portsv1.PortDieMut)(nil)},
 }}
 
 // Zones are the ports open in each zone, one for each.
-func (d *RuleSpecDie) Zones() *ZoneListMap {
-	l := new(ZoneListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &ruleSpecFields, 0)
+func (d *RuleSpecDie) Zones() *ZoneDieListMap {
+	l := new(ZoneDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &ruleSpecDieFields, 0)
 	return l
 }
 
 // Open are the ports open everywhere, by name.
-func (d *RuleSpecDie) Open() *portsv1.PortListMapByName {
-	l := new(portsv1.PortListMapByName)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &ruleSpecFields, 1)
+func (d *RuleSpecDie) Open() *portsv1.PortDieListMapByName {
+	l := new(portsv1.PortDieListMapByName)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &ruleSpecDieFields, 1)
 	return l
 }
 
 // Limited are the ports with a limited rate, by protocol and number.
-func (d *RuleSpecDie) Limited() *PortListMapByProtocolNumber {
-	l := new(PortListMapByProtocolNumber)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &ruleSpecFields, 2)
+func (d *RuleSpecDie) Limited() *PortDieListMapByProtocolNumber {
+	l := new(PortDieListMapByProtocolNumber)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &ruleSpecDieFields, 2)
 	return l
 }
 
 // Zones are the ports open in each zone, one for each.
-func (d *RuleSpecDieMut) Zones() *ZoneListMapMut {
-	l := new(ZoneListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &ruleSpecFields, 0)
+func (d *RuleSpecDieMut) Zones() *ZoneDieListMapMut {
+	l := new(ZoneDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &ruleSpecDieFields, 0)
 	return l
 }
 
 // Open are the ports open everywhere, by name.
-func (d *RuleSpecDieMut) Open() *portsv1.PortListMapByNameMut {
-	l := new(portsv1.PortListMapByNameMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &ruleSpecFields, 1)
+func (d *RuleSpecDieMut) Open() *portsv1.PortDieListMapByNameMut {
+	l := new(portsv1.PortDieListMapByNameMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &ruleSpecDieFields, 1)
 	return l
 }
 
 // Limited are the ports with a limited rate, by protocol and number.
-func (d *RuleSpecDieMut) Limited() *PortListMapByProtocolNumberMut {
-	l := new(PortListMapByProtocolNumberMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &ruleSpecFields, 2)
+func (d *RuleSpecDieMut) Limited() *PortDieListMapByProtocolNumberMut {
+	l := new(PortDieListMapByProtocolNumberMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &ruleSpecDieFields, 2)
 	return l
 }
 
@@ -220,48 +220,48 @@ var AddToScheme = SchemeBuilder.AddToScheme
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PortListMapByProtocolNumber is the list map of an immutable die's portsv1.Port elements, keyed
+// PortDieListMapByProtocolNumber is the list map of an immutable die's portsv1.Port elements, keyed
 // by protocol, number: see [die.ListMap].
-type PortListMapByProtocolNumber diefields.ListMapBase
+type PortDieListMapByProtocolNumber diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*PortListMapByProtocolNumber) DieValue(*[]portsv1.Port) {}
+func (*PortDieListMapByProtocolNumber) DieValue(*[]portsv1.Port) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *PortListMapByProtocolNumber) Get() []portsv1.Port {
+func (l *PortDieListMapByProtocolNumber) Get() []portsv1.Port {
 	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]portsv1.Port)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *PortListMapByProtocolNumber) At(k PortProtocolNumberKey) *portsv1.PortDie {
+func (l *PortDieListMapByProtocolNumber) At(k PortDieKeyByProtocolNumber) *portsv1.PortDie {
 	d := new(portsv1.PortDie)
 	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k.Protocol, k.Number)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *PortListMapByProtocolNumber) Has(k PortProtocolNumberKey) bool {
+func (l *PortDieListMapByProtocolNumber) Has(k PortDieKeyByProtocolNumber) bool {
 	return diefields.HasKey((*diefields.ListMapBase)(l), k.Protocol, k.Number)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *PortListMapByProtocolNumber) Lookup(k PortProtocolNumberKey) (*portsv1.PortDie, bool) {
+func (l *PortDieListMapByProtocolNumber) Lookup(k PortDieKeyByProtocolNumber) (*portsv1.PortDie, bool) {
 	return l.At(k), l.Has(k)
 }
 
 // Keys returns the element keys, in list order.
-func (l *PortListMapByProtocolNumber) Keys() []PortProtocolNumberKey {
+func (l *PortDieListMapByProtocolNumber) Keys() []PortDieKeyByProtocolNumber {
 	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]portsv1.Port)
-	keys := make([]PortProtocolNumberKey, len(elems))
+	keys := make([]PortDieKeyByProtocolNumber, len(elems))
 	for i := range elems {
-		keys[i] = PortProtocolNumberKey{Protocol: elems[i].Protocol, Number: elems[i].Number}
+		keys[i] = PortDieKeyByProtocolNumber{Protocol: elems[i].Protocol, Number: elems[i].Number}
 	}
 	return keys
 }
 
 // All yields each element's key and die, in list order.
-func (l *PortListMapByProtocolNumber) All() iter.Seq2[PortProtocolNumberKey, *portsv1.PortDie] {
-	return func(yield func(PortProtocolNumberKey, *portsv1.PortDie) bool) {
+func (l *PortDieListMapByProtocolNumber) All() iter.Seq2[PortDieKeyByProtocolNumber, *portsv1.PortDie] {
+	return func(yield func(PortDieKeyByProtocolNumber, *portsv1.PortDie) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -272,90 +272,90 @@ func (l *PortListMapByProtocolNumber) All() iter.Seq2[PortProtocolNumberKey, *po
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *PortListMapByProtocolNumber) AtEach() *portsv1.PortDie {
+func (l *PortDieListMapByProtocolNumber) AtEach() *portsv1.PortDie {
 	d := new(portsv1.PortDie)
 	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *PortListMapByProtocolNumber) Map[R any](fn func(p *portsv1.PortDie) R) []R {
-	return diefields.MapSeq(l.All(), func(_ PortProtocolNumberKey, e *portsv1.PortDie) R { return fn(e) })
+func (l *PortDieListMapByProtocolNumber) Map[R any](fn func(p *portsv1.PortDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ PortDieKeyByProtocolNumber, e *portsv1.PortDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PortListMapByProtocolNumber) Reduce[A any](initial A, fn func(acc A, p *portsv1.PortDie) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ PortProtocolNumberKey, e *portsv1.PortDie) A { return fn(a, e) })
+func (l *PortDieListMapByProtocolNumber) Reduce[A any](initial A, fn func(acc A, p *portsv1.PortDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ PortDieKeyByProtocolNumber, e *portsv1.PortDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PortListMapByProtocolNumber) Filter[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) iter.Seq2[PortProtocolNumberKey, *portsv1.PortDie] {
-	return diefields.FilterSeq(l.All(), func(_ PortProtocolNumberKey, e *portsv1.PortDie) bool { return fn(e) })
+func (l *PortDieListMapByProtocolNumber) Filter[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) iter.Seq2[PortDieKeyByProtocolNumber, *portsv1.PortDie] {
+	return diefields.FilterSeq(l.All(), func(_ PortDieKeyByProtocolNumber, e *portsv1.PortDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *PortListMapByProtocolNumber) Find[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) (*portsv1.PortDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ PortProtocolNumberKey, e *portsv1.PortDie) bool { return fn(e) })
+func (l *PortDieListMapByProtocolNumber) Find[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) (*portsv1.PortDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ PortDieKeyByProtocolNumber, e *portsv1.PortDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PortListMapByProtocolNumber) Any[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ PortProtocolNumberKey, e *portsv1.PortDie) bool { return fn(e) })
+func (l *PortDieListMapByProtocolNumber) Any[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ PortDieKeyByProtocolNumber, e *portsv1.PortDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PortListMapByProtocolNumber) Every[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ PortProtocolNumberKey, e *portsv1.PortDie) bool { return fn(e) })
+func (l *PortDieListMapByProtocolNumber) Every[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ PortDieKeyByProtocolNumber, e *portsv1.PortDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PortListMapByProtocolNumberMut is the list map of a mutable die's portsv1.Port elements, keyed
+// PortDieListMapByProtocolNumberMut is the list map of a mutable die's portsv1.Port elements, keyed
 // by protocol, number: see [die.ListMapMut].
-type PortListMapByProtocolNumberMut diefields.ListMapMutBase
+type PortDieListMapByProtocolNumberMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*PortListMapByProtocolNumberMut) DieValue(*[]portsv1.Port) {}
+func (*PortDieListMapByProtocolNumberMut) DieValue(*[]portsv1.Port) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *PortListMapByProtocolNumberMut) Get() []portsv1.Port {
+func (l *PortDieListMapByProtocolNumberMut) Get() []portsv1.Port {
 	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]portsv1.Port)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *PortListMapByProtocolNumberMut) At(k PortProtocolNumberKey) *PortElemByProtocolNumberMut {
-	d := new(PortElemByProtocolNumberMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.portElemByProtocolNumberDie, k.Protocol, k.Number)
+func (l *PortDieListMapByProtocolNumberMut) At(k PortDieKeyByProtocolNumber) *PortDieElemByProtocolNumberMut {
+	d := new(PortDieElemByProtocolNumberMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.portDieElemByProtocolNumber, k.Protocol, k.Number)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *PortListMapByProtocolNumberMut) Has(k PortProtocolNumberKey) bool {
+func (l *PortDieListMapByProtocolNumberMut) Has(k PortDieKeyByProtocolNumber) bool {
 	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k.Protocol, k.Number)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *PortListMapByProtocolNumberMut) Lookup(k PortProtocolNumberKey) (*PortElemByProtocolNumberMut, bool) {
+func (l *PortDieListMapByProtocolNumberMut) Lookup(k PortDieKeyByProtocolNumber) (*PortDieElemByProtocolNumberMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
 // Keys returns the element keys, in list order.
-func (l *PortListMapByProtocolNumberMut) Keys() []PortProtocolNumberKey {
+func (l *PortDieListMapByProtocolNumberMut) Keys() []PortDieKeyByProtocolNumber {
 	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]portsv1.Port)
-	keys := make([]PortProtocolNumberKey, len(elems))
+	keys := make([]PortDieKeyByProtocolNumber, len(elems))
 	for i := range elems {
-		keys[i] = PortProtocolNumberKey{Protocol: elems[i].Protocol, Number: elems[i].Number}
+		keys[i] = PortDieKeyByProtocolNumber{Protocol: elems[i].Protocol, Number: elems[i].Number}
 	}
 	return keys
 }
 
 // All yields each element's key and die, in list order.
-func (l *PortListMapByProtocolNumberMut) All() iter.Seq2[PortProtocolNumberKey, *PortElemByProtocolNumberMut] {
-	return func(yield func(PortProtocolNumberKey, *PortElemByProtocolNumberMut) bool) {
+func (l *PortDieListMapByProtocolNumberMut) All() iter.Seq2[PortDieKeyByProtocolNumber, *PortDieElemByProtocolNumberMut] {
+	return func(yield func(PortDieKeyByProtocolNumber, *PortDieElemByProtocolNumberMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -366,59 +366,59 @@ func (l *PortListMapByProtocolNumberMut) All() iter.Seq2[PortProtocolNumberKey, 
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *PortListMapByProtocolNumberMut) AtEach() *PortElemByProtocolNumberMut {
-	d := new(PortElemByProtocolNumberMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.portElemByProtocolNumberDie)
+func (l *PortDieListMapByProtocolNumberMut) AtEach() *PortDieElemByProtocolNumberMut {
+	d := new(PortDieElemByProtocolNumberMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.portDieElemByProtocolNumber)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *PortListMapByProtocolNumberMut) Map[R any](fn func(p *PortElemByProtocolNumberMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ PortProtocolNumberKey, e *PortElemByProtocolNumberMut) R { return fn(e) })
+func (l *PortDieListMapByProtocolNumberMut) Map[R any](fn func(p *PortDieElemByProtocolNumberMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ PortDieKeyByProtocolNumber, e *PortDieElemByProtocolNumberMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PortListMapByProtocolNumberMut) Reduce[A any](initial A, fn func(acc A, p *PortElemByProtocolNumberMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ PortProtocolNumberKey, e *PortElemByProtocolNumberMut) A { return fn(a, e) })
+func (l *PortDieListMapByProtocolNumberMut) Reduce[A any](initial A, fn func(acc A, p *PortDieElemByProtocolNumberMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ PortDieKeyByProtocolNumber, e *PortDieElemByProtocolNumberMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PortListMapByProtocolNumberMut) Filter[T struct{}](fn die.ElemPredicate[*PortElemByProtocolNumberMut, T]) iter.Seq2[PortProtocolNumberKey, *PortElemByProtocolNumberMut] {
-	return diefields.FilterSeq(l.All(), func(_ PortProtocolNumberKey, e *PortElemByProtocolNumberMut) bool { return fn(e) })
+func (l *PortDieListMapByProtocolNumberMut) Filter[T struct{}](fn die.ElemPredicate[*PortDieElemByProtocolNumberMut, T]) iter.Seq2[PortDieKeyByProtocolNumber, *PortDieElemByProtocolNumberMut] {
+	return diefields.FilterSeq(l.All(), func(_ PortDieKeyByProtocolNumber, e *PortDieElemByProtocolNumberMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *PortListMapByProtocolNumberMut) Find[T struct{}](fn die.ElemPredicate[*PortElemByProtocolNumberMut, T]) (*PortElemByProtocolNumberMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ PortProtocolNumberKey, e *PortElemByProtocolNumberMut) bool { return fn(e) })
+func (l *PortDieListMapByProtocolNumberMut) Find[T struct{}](fn die.ElemPredicate[*PortDieElemByProtocolNumberMut, T]) (*PortDieElemByProtocolNumberMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ PortDieKeyByProtocolNumber, e *PortDieElemByProtocolNumberMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PortListMapByProtocolNumberMut) Any[T struct{}](fn die.ElemPredicate[*PortElemByProtocolNumberMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ PortProtocolNumberKey, e *PortElemByProtocolNumberMut) bool { return fn(e) })
+func (l *PortDieListMapByProtocolNumberMut) Any[T struct{}](fn die.ElemPredicate[*PortDieElemByProtocolNumberMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ PortDieKeyByProtocolNumber, e *PortDieElemByProtocolNumberMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PortListMapByProtocolNumberMut) Every[T struct{}](fn die.ElemPredicate[*PortElemByProtocolNumberMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ PortProtocolNumberKey, e *PortElemByProtocolNumberMut) bool { return fn(e) })
+func (l *PortDieListMapByProtocolNumberMut) Every[T struct{}](fn die.ElemPredicate[*PortDieElemByProtocolNumberMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ PortDieKeyByProtocolNumber, e *PortDieElemByProtocolNumberMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
-func (l *PortListMapByProtocolNumberMut) DieReadOnly() *PortListMapByProtocolNumber {
-	return (*PortListMapByProtocolNumber)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
+func (l *PortDieListMapByProtocolNumberMut) DieReadOnly() *PortDieListMapByProtocolNumber {
+	return (*PortDieListMapByProtocolNumber)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *PortListMapByProtocolNumberMut) DieObserve[T struct{}](fn die.ObserveFunc[*PortListMapByProtocolNumberMut, *PortListMapByProtocolNumber, T]) {
+func (l *PortDieListMapByProtocolNumberMut) DieObserve[T struct{}](fn die.ObserveFunc[*PortDieListMapByProtocolNumberMut, *PortDieListMapByProtocolNumber, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k, and returns it, a die of its own
 // whose key can be written, or nil if there was none.
-func (l *PortListMapByProtocolNumberMut) Remove(k PortProtocolNumberKey) *portsv1.PortDieMut {
+func (l *PortDieListMapByProtocolNumberMut) Remove(k PortDieKeyByProtocolNumber) *portsv1.PortDieMut {
 	d := new(portsv1.PortDieMut)
 	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k.Protocol, k.Number) {
 		return nil
@@ -427,56 +427,56 @@ func (l *PortListMapByProtocolNumberMut) Remove(k PortProtocolNumberKey) *portsv
 }
 
 // Set sets the element with d's key to a copy of d, of any root, as intent.
-func (l *PortListMapByProtocolNumberMut) Set(d die.LocatedAs[portsv1.Port]) {
+func (l *PortDieListMapByProtocolNumberMut) Set(d die.LocatedAs[portsv1.Port]) {
 	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
 }
 
 // SetValue sets the element with c's key to a copy of c, as intent.
-func (l *PortListMapByProtocolNumberMut) SetValue(c portsv1.Port) {
+func (l *PortDieListMapByProtocolNumberMut) SetValue(c portsv1.Port) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *PortListMapByProtocolNumberMut) Replace(src die.LocatedAs[[]portsv1.Port]) {
+func (l *PortDieListMapByProtocolNumberMut) Replace(src die.LocatedAs[[]portsv1.Port]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
-// portElemByProtocolNumberDie is [portsv1.PortDieMut], embedded by an unexported name.
-type portElemByProtocolNumberDie = portsv1.PortDieMut
+// portDieElemByProtocolNumber is [portsv1.PortDieMut], embedded by an unexported name.
+type portDieElemByProtocolNumber = portsv1.PortDieMut
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PortElemByProtocolNumberMut is the die of an element of a mutable die's list map:
+// PortDieElemByProtocolNumberMut is the die of an element of a mutable die's list map:
 // a [portsv1.PortDieMut] whose keys, protocol, number, only read, as the element
 // is found by it. To change a key, remove the element from the list, change it,
 // and set it.
-type PortElemByProtocolNumberMut struct{ portElemByProtocolNumberDie }
+type PortDieElemByProtocolNumberMut struct{ portDieElemByProtocolNumber }
 
 // DieMut returns the element as a [portsv1.PortDieMut], such as for a
 // function that takes one. Changing its key through it panics.
-func (d *PortElemByProtocolNumberMut) DieMut() *portsv1.PortDieMut {
-	return &d.portElemByProtocolNumberDie
+func (d *PortDieElemByProtocolNumberMut) DieMut() *portsv1.PortDieMut {
+	return &d.portDieElemByProtocolNumber
 }
 
 // Number is a key that the element is found by, so it only reads.
-func (d *PortElemByProtocolNumberMut) Number() *die.Int32Value {
-	return d.portElemByProtocolNumberDie.Number().DieReadOnly()
+func (d *PortDieElemByProtocolNumberMut) Number() *die.Int32Value {
+	return d.portDieElemByProtocolNumber.Number().DieReadOnly()
 }
 
 // Protocol is a key that the element is found by, so it only reads.
-func (d *PortElemByProtocolNumberMut) Protocol() *die.StringValue {
-	return d.portElemByProtocolNumberDie.Protocol().DieReadOnly()
+func (d *PortDieElemByProtocolNumberMut) Protocol() *die.StringValue {
+	return d.portDieElemByProtocolNumber.Protocol().DieReadOnly()
 }
 
 // Equal reports whether two elements have the same value and intent.
-func (d *PortElemByProtocolNumberMut) Equal(o *PortElemByProtocolNumberMut) bool {
+func (d *PortDieElemByProtocolNumberMut) Equal(o *PortDieElemByProtocolNumberMut) bool {
 	return diebase.Equal(d, o)
 }
 
 // DieStamp passes the element itself to fn, and returns it, as fn left it.
-func (d *PortElemByProtocolNumberMut) DieStamp(fn func(m *PortElemByProtocolNumberMut)) *PortElemByProtocolNumberMut {
+func (d *PortDieElemByProtocolNumberMut) DieStamp(fn func(m *PortDieElemByProtocolNumberMut)) *PortDieElemByProtocolNumberMut {
 	s := diebase.StampMut(d)
 	fn(d)
 	s.Done()
@@ -485,53 +485,53 @@ func (d *PortElemByProtocolNumberMut) DieStamp(fn func(m *PortElemByProtocolNumb
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the element: it returns the element as fn left it, with fn's error.
-func (d *PortElemByProtocolNumberMut) DieStampE[T struct{}](fn die.StampFunc[*PortElemByProtocolNumberMut, T]) (*PortElemByProtocolNumberMut, error) {
+func (d *PortDieElemByProtocolNumberMut) DieStampE[T struct{}](fn die.StampFunc[*PortDieElemByProtocolNumberMut, T]) (*PortDieElemByProtocolNumberMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PortElemByProtocolNumberMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PortElemByProtocolNumberMut, T]) (*PortElemByProtocolNumberMut, error) {
+func (d *PortDieElemByProtocolNumberMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PortDieElemByProtocolNumberMut, T]) (*PortDieElemByProtocolNumberMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the element: after each mutation that changes it, fn is
 // called with it and the change.
-func (d *PortElemByProtocolNumberMut) DieObserve[T struct{}](fn die.ObserveFunc[*PortElemByProtocolNumberMut, *portsv1.PortDie, T]) {
+func (d *PortDieElemByProtocolNumberMut) DieObserve[T struct{}](fn die.ObserveFunc[*PortDieElemByProtocolNumberMut, *portsv1.PortDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ZoneListMap is the list map of an immutable die's portsv1.Port elements, keyed
+// ZoneDieListMap is the list map of an immutable die's portsv1.Port elements, keyed
 // by zone: see [die.ListMap].
-type ZoneListMap diefields.ListMapBase
+type ZoneDieListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ZoneListMap) DieValue(*[]portsv1.Port) {}
+func (*ZoneDieListMap) DieValue(*[]portsv1.Port) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ZoneListMap) Get() []portsv1.Port {
+func (l *ZoneDieListMap) Get() []portsv1.Port {
 	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]portsv1.Port)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *ZoneListMap) At(k string) *portsv1.PortDie {
+func (l *ZoneDieListMap) At(k string) *portsv1.PortDie {
 	d := new(portsv1.PortDie)
 	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *ZoneListMap) Has(k string) bool { return diefields.HasKey((*diefields.ListMapBase)(l), k) }
+func (l *ZoneDieListMap) Has(k string) bool { return diefields.HasKey((*diefields.ListMapBase)(l), k) }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *ZoneListMap) Lookup(k string) (*portsv1.PortDie, bool) { return l.At(k), l.Has(k) }
+func (l *ZoneDieListMap) Lookup(k string) (*portsv1.PortDie, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
-func (l *ZoneListMap) Keys() []string {
+func (l *ZoneDieListMap) Keys() []string {
 	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]portsv1.Port)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -541,7 +541,7 @@ func (l *ZoneListMap) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *ZoneListMap) All() iter.Seq2[string, *portsv1.PortDie] {
+func (l *ZoneDieListMap) All() iter.Seq2[string, *portsv1.PortDie] {
 	return func(yield func(string, *portsv1.PortDie) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
@@ -553,77 +553,77 @@ func (l *ZoneListMap) All() iter.Seq2[string, *portsv1.PortDie] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *ZoneListMap) AtEach() *portsv1.PortDie {
+func (l *ZoneDieListMap) AtEach() *portsv1.PortDie {
 	d := new(portsv1.PortDie)
 	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ZoneListMap) Map[R any](fn func(p *portsv1.PortDie) R) []R {
+func (l *ZoneDieListMap) Map[R any](fn func(p *portsv1.PortDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *portsv1.PortDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ZoneListMap) Reduce[A any](initial A, fn func(acc A, p *portsv1.PortDie) A) A {
+func (l *ZoneDieListMap) Reduce[A any](initial A, fn func(acc A, p *portsv1.PortDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *portsv1.PortDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ZoneListMap) Filter[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) iter.Seq2[string, *portsv1.PortDie] {
+func (l *ZoneDieListMap) Filter[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) iter.Seq2[string, *portsv1.PortDie] {
 	return diefields.FilterSeq(l.All(), func(_ string, e *portsv1.PortDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ZoneListMap) Find[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) (*portsv1.PortDie, bool) {
+func (l *ZoneDieListMap) Find[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) (*portsv1.PortDie, bool) {
 	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *portsv1.PortDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ZoneListMap) Any[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) bool {
+func (l *ZoneDieListMap) Any[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) bool {
 	return diefields.AnySeq(l.All(), func(_ string, e *portsv1.PortDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ZoneListMap) Every[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) bool {
+func (l *ZoneDieListMap) Every[T struct{}](fn die.ElemPredicate[*portsv1.PortDie, T]) bool {
 	return diefields.EverySeq(l.All(), func(_ string, e *portsv1.PortDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ZoneListMapMut is the list map of a mutable die's portsv1.Port elements, keyed
+// ZoneDieListMapMut is the list map of a mutable die's portsv1.Port elements, keyed
 // by zone: see [die.ListMapMut].
-type ZoneListMapMut diefields.ListMapMutBase
+type ZoneDieListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ZoneListMapMut) DieValue(*[]portsv1.Port) {}
+func (*ZoneDieListMapMut) DieValue(*[]portsv1.Port) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ZoneListMapMut) Get() []portsv1.Port {
+func (l *ZoneDieListMapMut) Get() []portsv1.Port {
 	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]portsv1.Port)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *ZoneListMapMut) At(k string) *ZoneElemMut {
-	d := new(ZoneElemMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.zoneElemDie, k)
+func (l *ZoneDieListMapMut) At(k string) *ZoneDieElemMut {
+	d := new(ZoneDieElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.zoneDieElem, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *ZoneListMapMut) Has(k string) bool {
+func (l *ZoneDieListMapMut) Has(k string) bool {
 	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *ZoneListMapMut) Lookup(k string) (*ZoneElemMut, bool) { return l.At(k), l.Has(k) }
+func (l *ZoneDieListMapMut) Lookup(k string) (*ZoneDieElemMut, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
-func (l *ZoneListMapMut) Keys() []string {
+func (l *ZoneDieListMapMut) Keys() []string {
 	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]portsv1.Port)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -633,8 +633,8 @@ func (l *ZoneListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *ZoneListMapMut) All() iter.Seq2[string, *ZoneElemMut] {
-	return func(yield func(string, *ZoneElemMut) bool) {
+func (l *ZoneDieListMapMut) All() iter.Seq2[string, *ZoneDieElemMut] {
+	return func(yield func(string, *ZoneDieElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -645,59 +645,59 @@ func (l *ZoneListMapMut) All() iter.Seq2[string, *ZoneElemMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *ZoneListMapMut) AtEach() *ZoneElemMut {
-	d := new(ZoneElemMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.zoneElemDie)
+func (l *ZoneDieListMapMut) AtEach() *ZoneDieElemMut {
+	d := new(ZoneDieElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.zoneDieElem)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ZoneListMapMut) Map[R any](fn func(z *ZoneElemMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *ZoneElemMut) R { return fn(e) })
+func (l *ZoneDieListMapMut) Map[R any](fn func(z *ZoneDieElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *ZoneDieElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ZoneListMapMut) Reduce[A any](initial A, fn func(acc A, z *ZoneElemMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ZoneElemMut) A { return fn(a, e) })
+func (l *ZoneDieListMapMut) Reduce[A any](initial A, fn func(acc A, z *ZoneDieElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ZoneDieElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ZoneListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ZoneElemMut, T]) iter.Seq2[string, *ZoneElemMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *ZoneElemMut) bool { return fn(e) })
+func (l *ZoneDieListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ZoneDieElemMut, T]) iter.Seq2[string, *ZoneDieElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ZoneDieElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ZoneListMapMut) Find[T struct{}](fn die.ElemPredicate[*ZoneElemMut, T]) (*ZoneElemMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ZoneElemMut) bool { return fn(e) })
+func (l *ZoneDieListMapMut) Find[T struct{}](fn die.ElemPredicate[*ZoneDieElemMut, T]) (*ZoneDieElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ZoneDieElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ZoneListMapMut) Any[T struct{}](fn die.ElemPredicate[*ZoneElemMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *ZoneElemMut) bool { return fn(e) })
+func (l *ZoneDieListMapMut) Any[T struct{}](fn die.ElemPredicate[*ZoneDieElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ZoneDieElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ZoneListMapMut) Every[T struct{}](fn die.ElemPredicate[*ZoneElemMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *ZoneElemMut) bool { return fn(e) })
+func (l *ZoneDieListMapMut) Every[T struct{}](fn die.ElemPredicate[*ZoneDieElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ZoneDieElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
-func (l *ZoneListMapMut) DieReadOnly() *ZoneListMap {
-	return (*ZoneListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
+func (l *ZoneDieListMapMut) DieReadOnly() *ZoneDieListMap {
+	return (*ZoneDieListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ZoneListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ZoneListMapMut, *ZoneListMap, T]) {
+func (l *ZoneDieListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ZoneDieListMapMut, *ZoneDieListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k, and returns it, a die of its own
 // whose key can be written, or nil if there was none.
-func (l *ZoneListMapMut) Remove(k string) *portsv1.PortDieMut {
+func (l *ZoneDieListMapMut) Remove(k string) *portsv1.PortDieMut {
 	d := new(portsv1.PortDieMut)
 	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
 		return nil
@@ -706,45 +706,45 @@ func (l *ZoneListMapMut) Remove(k string) *portsv1.PortDieMut {
 }
 
 // Set sets the element with d's key to a copy of d, of any root, as intent.
-func (l *ZoneListMapMut) Set(d die.LocatedAs[portsv1.Port]) {
+func (l *ZoneDieListMapMut) Set(d die.LocatedAs[portsv1.Port]) {
 	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
 }
 
 // SetValue sets the element with c's key to a copy of c, as intent.
-func (l *ZoneListMapMut) SetValue(c portsv1.Port) {
+func (l *ZoneDieListMapMut) SetValue(c portsv1.Port) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ZoneListMapMut) Replace(src die.LocatedAs[[]portsv1.Port]) {
+func (l *ZoneDieListMapMut) Replace(src die.LocatedAs[[]portsv1.Port]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
-// zoneElemDie is [portsv1.PortDieMut], embedded by an unexported name.
-type zoneElemDie = portsv1.PortDieMut
+// zoneDieElem is [portsv1.PortDieMut], embedded by an unexported name.
+type zoneDieElem = portsv1.PortDieMut
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ZoneElemMut is the die of an element of a mutable die's list map:
+// ZoneDieElemMut is the die of an element of a mutable die's list map:
 // a [portsv1.PortDieMut] whose key, zone, only reads, as the element
 // is found by it. To change a key, remove the element from the list, change it,
 // and set it.
-type ZoneElemMut struct{ zoneElemDie }
+type ZoneDieElemMut struct{ zoneDieElem }
 
 // DieMut returns the element as a [portsv1.PortDieMut], such as for a
 // function that takes one. Changing its key through it panics.
-func (d *ZoneElemMut) DieMut() *portsv1.PortDieMut { return &d.zoneElemDie }
+func (d *ZoneDieElemMut) DieMut() *portsv1.PortDieMut { return &d.zoneDieElem }
 
 // Zone is a key that the element is found by, so it only reads.
-func (d *ZoneElemMut) Zone() *die.StringValue { return d.zoneElemDie.Zone().DieReadOnly() }
+func (d *ZoneDieElemMut) Zone() *die.StringValue { return d.zoneDieElem.Zone().DieReadOnly() }
 
 // Equal reports whether two elements have the same value and intent.
-func (d *ZoneElemMut) Equal(o *ZoneElemMut) bool { return diebase.Equal(d, o) }
+func (d *ZoneDieElemMut) Equal(o *ZoneDieElemMut) bool { return diebase.Equal(d, o) }
 
 // DieStamp passes the element itself to fn, and returns it, as fn left it.
-func (d *ZoneElemMut) DieStamp(fn func(m *ZoneElemMut)) *ZoneElemMut {
+func (d *ZoneDieElemMut) DieStamp(fn func(m *ZoneDieElemMut)) *ZoneDieElemMut {
 	s := diebase.StampMut(d)
 	fn(d)
 	s.Done()
@@ -753,33 +753,33 @@ func (d *ZoneElemMut) DieStamp(fn func(m *ZoneElemMut)) *ZoneElemMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the element: it returns the element as fn left it, with fn's error.
-func (d *ZoneElemMut) DieStampE[T struct{}](fn die.StampFunc[*ZoneElemMut, T]) (*ZoneElemMut, error) {
+func (d *ZoneDieElemMut) DieStampE[T struct{}](fn die.StampFunc[*ZoneDieElemMut, T]) (*ZoneDieElemMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ZoneElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ZoneElemMut, T]) (*ZoneElemMut, error) {
+func (d *ZoneDieElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ZoneDieElemMut, T]) (*ZoneDieElemMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the element: after each mutation that changes it, fn is
 // called with it and the change.
-func (d *ZoneElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*ZoneElemMut, *portsv1.PortDie, T]) {
+func (d *ZoneDieElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*ZoneDieElemMut, *portsv1.PortDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PortProtocolNumberKey identifies an element of a list map.
-type PortProtocolNumberKey struct {
+// PortDieKeyByProtocolNumber identifies an element of a list map.
+type PortDieKeyByProtocolNumber struct {
 	Protocol string
 	Number   int32
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"reconciler.io/dies/examples/firewall/v1",
 	},
@@ -797,6 +797,6 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/firewall/v1",
 	},
 	Tables: func() {
-		ruleSpecFields.Build()
+		ruleSpecDieFields.Build()
 	},
 })

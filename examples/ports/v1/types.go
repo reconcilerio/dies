@@ -15,7 +15,7 @@ limitations under the License.
 */
 
 // Package v1 is an example of a type that's listed by several sets of keys. The
-// list maps of each are named by their keys, such as PortListMapByName, unless a
+// list maps of each are named by their keys, such as PortDieListMapByName, unless a
 // +die:listMap marker names them.
 package v1
 

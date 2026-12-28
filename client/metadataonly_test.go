@@ -34,11 +34,11 @@ func TestIsMetadataOnly(t *testing.T) {
 		want bool
 	}{
 		"a PartialObjectMetadata": {&metav1.PartialObjectMetadata{}, true},
-		"its die":                 {diemetav1.PartialObjectMetadataBlank, true},
-		"its mutable die":         {diemetav1.PartialObjectMetadataBlank.DieMutable(), true},
+		"its die":                 {diemetav1.PartialObjectMetadataDieBlank, true},
+		"its mutable die":         {diemetav1.PartialObjectMetadataDieBlank.DieMutable(), true},
 		"its nil die":             {(*diemetav1.PartialObjectMetadataDie)(nil), true},
 		"its nil mutable die":     {(*diemetav1.PartialObjectMetadataDieMut)(nil), true},
-		"another type's die":      {diecorev1.PodBlank, false},
+		"another type's die":      {diecorev1.PodDieBlank, false},
 		"another type's nil die":  {(*diecorev1.PodDie)(nil), false},
 		"another type":            {&metav1.ObjectMeta{}, false},
 		"nil":                     {nil, false},

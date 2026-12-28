@@ -262,7 +262,7 @@ func (pg *pkgGen) typeExpr(t types.Type) string {
 }
 
 // dieMutExpr is the mutable die of a type.
-func (pg *pkgGen) dieMutExpr(t types.Type) string { return pg.dieExpr(t) + "Mut" }
+func (pg *pkgGen) dieMutExpr(t types.Type) string { return mutName(pg.dieExpr(t)) }
 
 func (pg *pkgGen) dieExpr(t types.Type) string {
 	path, name, ok := pg.dieOf(t)
@@ -270,10 +270,10 @@ func (pg *pkgGen) dieExpr(t types.Type) string {
 		panic(fmt.Sprintf("diegen: %s has no die", t))
 	}
 	if path == pg.p.PkgPath {
-		return "*" + name + "Die"
+		return "*" + dieTypeName(name)
 	}
 	pg.dies[path] = true
-	return "*" + pg.f.use(path) + "." + name + "Die"
+	return "*" + pg.f.use(path) + "." + dieTypeName(name)
 }
 
 // specOf returns the structural markers of a type: those of a target, or
@@ -547,8 +547,8 @@ func (pg *pkgGen) emit() error {
 			}
 			continue
 		}
-		name, dname := tg.name(), tg.name()+"Die"
-		mname := dname + "Mut"
+		name, dname := tg.name(), dieTypeName(tg.name())
+		mname := mutName(dname)
 		fields := append(pg.flatten(tg.named, tg.st), pg.inlines(tg.st)...)
 		if err := pg.checkAccessors(tg, fields); err != nil {
 			return err
@@ -581,13 +581,13 @@ func (pg *pkgGen) emit() error {
 				blank = fmt.Sprintf("die.TypedBlank(new(%s), %q, %q)", dname, m.arg("apiVersion"), m.arg("kind"))
 			}
 		}
-		f.p("var %sBlank = %s", name, blank)
+		f.p("var %s = %s", blankName(name), blank)
 		f.p("")
 
 		// the field table is laid out statically and built on first use
-		table := lowerFirst(name) + "Fields"
+		table := fieldsName(name)
 		tables = append(tables, table)
-		f.p("var %s = die.Table{Of: (*%s)(nil), %sFields: []die.Decl{", table, name, map[bool]string{true: "Annotated: &annotated, "}[len(annotations) > 0])
+		f.p("var %s = die.Table{Of: (*%s)(nil), %sFields: []die.Decl{", table, name, map[bool]string{true: "Annotated: &" + annotatedName + ", "}[len(annotations) > 0])
 		for _, wf := range fields {
 			f.p("\t%s,", pg.fieldDecl(wf))
 		}
@@ -678,7 +678,7 @@ func (pg *pkgGen) emitRegister() error {
 			return fmt.Errorf("%s: object dies of more than one group version, %s and %s", pg.p.PkgPath, apiVersion, av)
 		}
 		apiVersion = av
-		k := known{kind: m.arg("kind"), die: tg.name() + "Die", dieMut: tg.name() + "DieMut"}
+		k := known{kind: m.arg("kind"), die: dieTypeName(tg.name()), dieMut: mutName(dieTypeName(tg.name()))}
 		if isObject(tg.named) {
 			k.typ = tg.name()
 		}
@@ -844,20 +844,21 @@ func (pg *pkgGen) emitList(tg *target, items types.Type) error {
 	f := pg.f
 	name := tg.name()
 	m, _ := findDieMarker(tg.doc, "die:object")
-	for _, v := range []struct{ alias, ctor, item, as string }{
-		{name + "Die", "New" + name, pg.dieExpr(items), "immutable dies"},
-		{name + "DieMut", "New" + name + "Mut", pg.dieMutExpr(items), "mutable dies"},
+	for _, v := range []struct{ alias, item, as string }{
+		{dieTypeName(name), pg.dieExpr(items), "immutable dies"},
+		{mutName(dieTypeName(name)), pg.dieMutExpr(items), "mutable dies"},
 	} {
-		if obj := pg.p.Types.Scope().Lookup(v.ctor); obj != nil && filepath.Base(pg.p.Fset.File(obj.Pos()).Name()) != diesFile {
-			return fmt.Errorf("%s: generated constructor %s collides with a declared name", pg.p.PkgPath, v.ctor)
+		ctor := newName(v.alias)
+		if obj := pg.p.Types.Scope().Lookup(ctor); obj != nil && filepath.Base(pg.p.Fset.File(obj.Pos()).Name()) != diesFile {
+			return fmt.Errorf("%s: generated constructor %s collides with a declared name", pg.p.PkgPath, ctor)
 		}
 		f.doc(docText(tg.doc))
 		f.p("//")
 		f.p("// %s is the %s of %s, %s.", v.alias, name, v.as, strings.TrimPrefix(v.item, "*"))
 		f.p("type %s = %s.List[%s]", v.alias, f.use(diePackage+"/lists"), v.item)
 		f.p("")
-		f.p("// %s returns a list with items.", v.ctor)
-		f.p("func %s(items ...%s) *%s {", v.ctor, v.item, v.alias)
+		f.p("// %s returns a list with items.", ctor)
+		f.p("func %s(items ...%s) *%s {", ctor, v.item, v.alias)
 		f.p("	l := die.NewList(%q, %q, items...)", m.arg("apiVersion"), m.arg("kind"))
 		f.p("	return &l")
 		f.p("}")
@@ -1056,7 +1057,7 @@ func (pg *pkgGen) emitPackage(tables, annotations []string) {
 		f.p("\t},")
 	}
 	if len(annotations) > 0 {
-		f.p("var annotated = die.Register(die.Package{")
+		f.p("var %s = die.Register(die.Package{", annotatedName)
 		types()
 		f.p("\tAnnotate: func() {")
 		for _, l := range annotations {

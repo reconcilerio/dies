@@ -37,9 +37,9 @@ The course's own [Gizmo](../../course/gizmo) is served at two versions. v2 is th
 With dies, a conversion is made of **bindings**, which tie a location of the spoke to one of the hub, from their blanks. One set of bindings converts both ways:
 
 ```go
-var Conversion = conversion.New(gizmov2.GizmoBlank).
-	AddSpoke(gizmov1.GizmoBlank,
-		jigs.Bind(gizmov1.GizmoBlank.Spec().Size(), gizmov2.GizmoBlank.Spec().Diameter()),
+var Conversion = conversion.New(gizmov2.GizmoDieBlank).
+	AddSpoke(gizmov1.GizmoDieBlank,
+		jigs.Bind(gizmov1.GizmoDieBlank.Spec().Size(), gizmov2.GizmoDieBlank.Spec().Diameter()),
 		// …
 	)
 ```

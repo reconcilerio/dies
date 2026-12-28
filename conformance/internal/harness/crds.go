@@ -35,7 +35,7 @@ func CRDs() ([]*apiextensionsv1.CustomResourceDefinition, error) {
 // WidgetCRD is the CRD for examples/widget/v1, with the list maps its markers
 // declare, so the server merges them as the dies do.
 func WidgetCRD() (*apiextensionsv1.CustomResourceDefinition, error) {
-	schema := dieapiextensionsv1.JSONSchemaPropsBlank.DieMutable()
+	schema := dieapiextensionsv1.JSONSchemaPropsDieBlank.DieMutable()
 	if err := die.FeedYAML(schema, []byte(`
 type: object
 properties:
@@ -81,13 +81,13 @@ properties:
 `)); err != nil {
 		return nil, err
 	}
-	version := dieapiextensionsv1.CustomResourceDefinitionVersionBlank.DieMutable()
+	version := dieapiextensionsv1.CustomResourceDefinitionVersionDieBlank.DieMutable()
 	version.Name().Set("v1")
 	version.Served().Set(true)
 	version.Storage().Set(true)
 	die.Feed(version.Schema().OpenAPIV3Schema(), die.Release(schema))
 	die.Feed(version.Subresources().Status(), &apiextensionsv1.CustomResourceSubresourceStatus{})
-	crd := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) {
+	crd := dieapiextensionsv1.CustomResourceDefinitionDieBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) {
 		names := d.Spec().Names()
 		d.Metadata().Name().Set("widgets.example.dev")
 		d.Spec().Group().Set("example.dev")
@@ -107,7 +107,7 @@ properties:
 // install it.
 func SprocketCRD(url string, caBundle []byte) (*apiextensionsv1.CustomResourceDefinition, error) {
 	version := func(name string, storage bool, spec string) (*dieapiextensionsv1.CustomResourceDefinitionVersionDie, error) {
-		schema := dieapiextensionsv1.JSONSchemaPropsBlank.DieMutable()
+		schema := dieapiextensionsv1.JSONSchemaPropsDieBlank.DieMutable()
 		if err := die.FeedYAML(schema, []byte(`
 type: object
 properties:
@@ -122,7 +122,7 @@ properties:
 `)); err != nil {
 			return nil, err
 		}
-		d := dieapiextensionsv1.CustomResourceDefinitionVersionBlank.DieMutable()
+		d := dieapiextensionsv1.CustomResourceDefinitionVersionDieBlank.DieMutable()
 		d.Name().Set(name)
 		d.Served().Set(true)
 		d.Storage().Set(storage)
@@ -148,7 +148,7 @@ properties:
 	if err != nil {
 		return nil, err
 	}
-	crd := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) {
+	crd := dieapiextensionsv1.CustomResourceDefinitionDieBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) {
 		names := d.Spec().Names()
 		webhook := d.Spec().Conversion().Webhook()
 		d.Metadata().Name().Set("sprockets.example.dev")

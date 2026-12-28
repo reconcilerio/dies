@@ -290,11 +290,11 @@ func TestStashAnnotationMustBeValid(t *testing.T) {
 // empty: what's stamped on the blanks a conversion is made from isn't part of
 // what it converts to.
 func TestConversionIgnoresTheBlanksValues(t *testing.T) {
-	v1 := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
+	v1 := sprocketv1.SprocketDieBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
 		d.GetObjectKind().SetGroupVersionKind(schema.GroupVersionKind{Group: "wrong.dev", Version: "v9", Kind: "Gear"})
 		d.Spec().Lubricant().Set("stamped")
 	})
-	v2 := sprocketv2.SprocketBlank.DieStamp(func(d *sprocketv2.SprocketDieMut) {
+	v2 := sprocketv2.SprocketDieBlank.DieStamp(func(d *sprocketv2.SprocketDieMut) {
 		d.Spec().Paused().Set(true)
 	})
 	c := conversion.New(v2).
@@ -313,23 +313,23 @@ func TestConversionIgnoresTheBlanksValues(t *testing.T) {
 }
 
 func TestDefinitionsThatCantConvertPanic(t *testing.T) {
-	hub := conversion.New(sprocketv2.SprocketBlank)
+	hub := conversion.New(sprocketv2.SprocketDieBlank)
 	// Templated is an object, but has no kind
-	panics(t, "a hub without a group, version and kind", func() { conversion.New(widgetv1.TemplatedBlank) })
-	panics(t, "a spoke without a group, version and kind", func() { hub.AddSpoke(widgetv1.TemplatedBlank) })
-	panics(t, "a spoke of another kind", func() { hub.AddSpoke(widgetv1.WidgetBlank) })
-	panics(t, "a spoke of the hub's own version", func() { hub.AddSpoke(sprocketv2.SprocketBlank) })
-	panics(t, "a second conversion of a version", func() { sprocket.Conversion.AddSpoke(sprocketv1.SprocketBlank) })
+	panics(t, "a hub without a group, version and kind", func() { conversion.New(widgetv1.TemplatedDieBlank) })
+	panics(t, "a spoke without a group, version and kind", func() { hub.AddSpoke(widgetv1.TemplatedDieBlank) })
+	panics(t, "a spoke of another kind", func() { hub.AddSpoke(widgetv1.WidgetDieBlank) })
+	panics(t, "a spoke of the hub's own version", func() { hub.AddSpoke(sprocketv2.SprocketDieBlank) })
+	panics(t, "a second conversion of a version", func() { sprocket.Conversion.AddSpoke(sprocketv1.SprocketDieBlank) })
 	panics(t, "a binding to another hub", func() {
-		hub.AddSpoke(sprocketv1.SprocketBlank, jigs.Bind(sprocketv1.SprocketBlank.Metadata().Name(), widgetv1.WidgetBlank.Metadata().Name()))
+		hub.AddSpoke(sprocketv1.SprocketDieBlank, jigs.Bind(sprocketv1.SprocketDieBlank.Metadata().Name(), widgetv1.WidgetDieBlank.Metadata().Name()))
 	})
 }
 
 // Each method returns a new converter, leaving the one it's called on as it
 // was, so a converter can be derived from another that's shared.
 func TestDefinitionsDontChangeTheirConverter(t *testing.T) {
-	hub := conversion.New(sprocketv2.SprocketBlank)
-	withV1 := hub.AddSpoke(sprocketv1.SprocketBlank)
+	hub := conversion.New(sprocketv2.SprocketDieBlank)
+	withV1 := hub.AddSpoke(sprocketv1.SprocketDieBlank)
 	if _, err := hub.Convert([]byte(v1Sprocket), sprocketv2.SchemeGroupVersion); err == nil {
 		t.Error("adding a spoke changed the converter it was added to")
 	}

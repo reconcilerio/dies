@@ -47,7 +47,7 @@ func sameJSON(t *testing.T, got, want []byte) {
 
 // an apply with each kind of intent
 func applied(t testing.TB) *dieappsv1.DeploymentDie {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set("default")
 		d.Metadata().Name().Set("web")
 		d.Metadata().Labels().Set("tier", "web")
@@ -56,10 +56,10 @@ func applied(t testing.TB) *dieappsv1.DeploymentDie {
 		d.Spec().MinReadySeconds().Clear()
 		d.Spec().Selector().MatchLabels().Set("app", "web")
 		d.Spec().Template().Spec().Tolerations().Empty()
-		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerElemMut) {
+		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieElemMut) {
 			c.Image().Set("app:1")
 			c.Args().SetValue([]string{"--verbose"}...)
-			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+			c.Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 8080}).Name().Set("http")
 			c.Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("color")
 		})
 	})
@@ -72,7 +72,7 @@ func TestDieFeedApplyPatchRoundTrips(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedApplyPatch(d, want)) })
+	fed := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedApplyPatch(d, want)) })
 	got, err := die.ReleaseApplyPatch(fed)
 	if err != nil {
 		t.Fatal(err)
@@ -86,7 +86,7 @@ func TestDieFeedApplyPatchRoundTrips(t *testing.T) {
 // An apply patch is intent over the value, which is kept, and replaces the
 // die's intent.
 func TestDieFeedApplyPatchOverAValue(t *testing.T) {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, die.FeedUnstructured(d, unstructuredDeployment()))
 	})
 	server := stamped.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
@@ -114,7 +114,7 @@ func TestDieFeedApplyPatchOverAValue(t *testing.T) {
 // A merge patch fed to the state it was made against makes the same change,
 // and releases as the same patch.
 func TestDieFeedMergePatchRoundTrips(t *testing.T) {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, die.FeedUnstructured(d, unstructuredDeployment()))
 	})
 	stamped2 := stamped.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
@@ -155,13 +155,13 @@ func TestDieFeedPatchOnAChildPanics(t *testing.T) {
 			t.Errorf("recovered %v", r)
 		}
 	}()
-	_ = die.FeedMergePatch(dieappsv1.DeploymentBlank.DieMutable().Spec(), []byte(`{}`))
+	_ = die.FeedMergePatch(dieappsv1.DeploymentDieBlank.DieMutable().Spec(), []byte(`{}`))
 }
 
 // aPod is a die of a pod's JSON, as a server sent it.
 func aPod(t *testing.T, data string) *diecorev1.PodDieMut {
 	t.Helper()
-	d := diecorev1.PodBlank.DieMutable()
+	d := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(d, []byte(data)))
 	return d
 }

@@ -155,12 +155,12 @@ type ListMut[E, EDM any] = fields.ListMut[E, EDM]
 
 // ListMap is the handle of a list-map field of an immutable die, of C
 // elements with CD dies, keyed by K, for generic code: a die package names
-// its own, such as ContainerListMap.
+// its own, such as ContainerDieListMap.
 type ListMap[C, CD, K any] = fields.ListMap[C, CD, K]
 
 // ListMapMut is the handle of a list-map field of a mutable die, of C
 // elements with mutable CDM dies, keyed by K, for generic code. At returns a
-// CEM, a CDM whose keys only read, such as ContainerElemMut, of
+// CEM, a CDM whose keys only read, such as ContainerDieElemMut, of
 // ContainerDieMut.
 type ListMapMut[C, CDM, CEM, K any] = fields.ListMapMut[C, CDM, CEM, K]
 

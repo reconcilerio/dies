@@ -27,7 +27,7 @@ import (
 // Lookup is Get and Has together, as a map lookup's comma-ok: a zero value
 // that is present is told apart from one that is absent.
 func TestLookup(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		c := m.Spec().Template().Spec().Containers().At("app")
 		m.Spec().Replicas().Set(0)
 		m.Spec().Paused().Set(false)

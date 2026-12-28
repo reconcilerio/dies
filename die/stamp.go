@@ -27,7 +27,7 @@ import (
 // returns an immutable die of the copy, as fn left it, with fn's error. It is the
 // die's DieStampE, for generic code.
 //
-//	current, err := die.StampE(DeploymentBlank, func(m *DeploymentDieMut) error {
+//	current, err := die.StampE(DeploymentDieBlank, func(m *DeploymentDieMut) error {
 //		return c.Get(ctx, key, m)
 //	})
 func StampE[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](d D, fn func(m M) error) (D, error) {

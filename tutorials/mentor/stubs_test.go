@@ -36,10 +36,10 @@ import (
 func Kind() string {
 	/*mentor:stub
 	// TODO(1): read the kind.
-	_ = dieappsv1.DeploymentBlank
+	_ = dieappsv1.DeploymentDieBlank
 	return ""
 	*/
-	return fmt.Sprint(dieappsv1.DeploymentBlank.Kind().Get())
+	return fmt.Sprint(dieappsv1.DeploymentDieBlank.Kind().Get())
 	/*mentor:end*/
 }
 
@@ -62,7 +62,7 @@ import (
 // Kind returns a kind.
 func Kind() string {
 	// TODO(1): read the kind.
-	_ = dieappsv1.DeploymentBlank
+	_ = dieappsv1.DeploymentDieBlank
 	return ""
 }
 `
@@ -78,7 +78,7 @@ import (
 
 // Kind returns a kind.
 func Kind() string {
-	return fmt.Sprint(dieappsv1.DeploymentBlank.Kind().Get())
+	return fmt.Sprint(dieappsv1.DeploymentDieBlank.Kind().Get())
 }
 
 // Wrapper is the solution's alone, as its markers can be.

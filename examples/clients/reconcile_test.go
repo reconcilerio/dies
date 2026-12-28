@@ -47,14 +47,14 @@ import (
 // status subresource.
 func reconcile(ctx context.Context, c client.Client, key client.ObjectKey) error {
 	// the client decodes into the die it's given
-	actual, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
+	actual, err := die.StampE(dieappsv1.DeploymentDieBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key, d)
 	})
 	if err != nil {
 		return err
 	}
 
-	status := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	status := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		available := d.Status().Conditions().At(dieappsv1.DeploymentAvailable)
 		d.Metadata().Namespace().Set(actual.GetNamespace())
 		d.Metadata().Name().Set(actual.GetName())
@@ -106,7 +106,7 @@ func TestReconcileAppliesOnlyWhatItOwns(t *testing.T) {
 }
 
 func testReconcileAppliesOnlyWhatItOwns(t *testing.T, newClient func(t *testing.T, seed client.Object) client.Client) {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set("default")
 		d.Metadata().Name().Set("web")
 		d.Spec().Replicas().Set(2)
@@ -118,7 +118,7 @@ func testReconcileAppliesOnlyWhatItOwns(t *testing.T, newClient func(t *testing.
 	ctx := context.Background()
 
 	// another controller owns a condition of its own
-	other := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	other := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set("default")
 		d.Metadata().Name().Set("web")
 		d.Status().Conditions().At(dieappsv1.DeploymentProgressing).Status().Set(diecorev1.ConditionTrue)
@@ -137,7 +137,7 @@ func testReconcileAppliesOnlyWhatItOwns(t *testing.T, newClient func(t *testing.
 		}
 	}
 
-	got, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
+	got, err := die.StampE(dieappsv1.DeploymentDieBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key(), d)
 	})
 	if err != nil {
@@ -181,7 +181,7 @@ func TestUpdateKeepsUnknownFields(t *testing.T) {
 	gvk := schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"}
 	mapper := meta.NewDefaultRESTMapper(nil)
 	mapper.Add(gvk, meta.RESTScopeNamespace)
-	seed := dieappsv1.DeploymentBlank.DieMutable()
+	seed := dieappsv1.DeploymentDieBlank.DieMutable()
 	if err := json.Unmarshal([]byte(`{
 		"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"namespace": "default", "name": "web"},
 		"spec": {"futureField": "from a newer API", "template": {"spec": {"containers": [{"name": "app", "image": "app:1"}]}}}
@@ -191,7 +191,7 @@ func TestUpdateKeepsUnknownFields(t *testing.T) {
 	c := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(mapper).WithObjects(seed).Build()
 	ctx := context.Background()
 
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	if err := c.Get(ctx, key(), d); err != nil {
 		t.Fatal(err)
 	}
@@ -227,7 +227,7 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 	c := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(mapper).WithReturnManagedFields().Build()
 	ctx := context.Background()
 
-	applied := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	applied := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set("default")
 		d.Metadata().Name().Set("web")
 		d.Spec().Replicas().Set(2)
@@ -241,7 +241,7 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	live, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
+	live, err := die.StampE(dieappsv1.DeploymentDieBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key(), d)
 	})
 	if err != nil {
@@ -252,7 +252,7 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mine := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedApplyConfiguration(d, owned)) })
+	mine := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedApplyConfiguration(d, owned)) })
 	got, err := die.ReleaseApplyPatch(mine)
 	if err != nil {
 		t.Fatal(err)
@@ -289,7 +289,7 @@ func TestApplyingAnyDie(t *testing.T) {
 	c := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(mapper).Build()
 	ctx := context.Background()
 
-	deploy := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	deploy := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set("default")
 		d.Metadata().Name().Set("web")
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")

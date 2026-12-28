@@ -34,7 +34,7 @@ import (
 // against its CRD, which declares the list maps the dies' markers do.
 
 func widget(t testing.TB, ns string) *widgetv1.WidgetDie {
-	stamped := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	stamped := widgetv1.WidgetDieBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Metadata().Namespace().Set(ns)
 		d.Metadata().Name().Set("web")
 	})
@@ -73,7 +73,7 @@ func TestWidgetListMapsMergeByKey(t *testing.T) {
 		applyObject(t, d.DieMutable(), body, port.manager, false)
 	}
 
-	got := widgetv1.WidgetBlank.DieMutable()
+	got := widgetv1.WidgetDieBlank.DieMutable()
 	if err := dies.Get(context.Background(), keyOf(ns, "web"), got); err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func TestWidgetStatusConditions(t *testing.T) {
 
 	for _, c := range []struct{ condition, manager string }{{"Ready", "controller"}, {"Healthy", "prober"}} {
 		status := widget(t, ns).DieStamp(func(d *widgetv1.WidgetDieMut) {
-			d.Status().Conditions().At(c.condition).DieStamp(func(cd *diemetav1.ConditionElemMut) {
+			d.Status().Conditions().At(c.condition).DieStamp(func(cd *diemetav1.ConditionDieElemMut) {
 				cd.Status().Set(diemetav1.ConditionTrue)
 				cd.Reason().Set("Checked")
 			})
@@ -103,7 +103,7 @@ func TestWidgetStatusConditions(t *testing.T) {
 		applyObject(t, status.DieMutable(), body, c.manager, true)
 	}
 
-	got := widgetv1.WidgetBlank.DieMutable()
+	got := widgetv1.WidgetDieBlank.DieMutable()
 	if err := dies.Get(context.Background(), keyOf(ns, "web"), got); err != nil {
 		t.Fatal(err)
 	}

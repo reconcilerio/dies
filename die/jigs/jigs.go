@@ -60,11 +60,11 @@ type Jig[V any, VD base.DieOf[V, VD, VDM], VDM base.DieMutOf[V, VD, VDM]] struct
 type Binding = core.Binding
 
 // NewJig returns a jig with no sources, of the type of a blank, such as
-// PodSpecableBlank: the blank gives the jig's types, so they needn't be
+// PodSpecableDieBlank: the blank gives the jig's types, so they needn't be
 // spelled out.
 //
-//	var PodSpecableJig = jigs.NewJig(PodSpecableBlank).
-//		MustClamp(dieappsv1.DeploymentBlank, …)
+//	var PodSpecableJig = jigs.NewJig(PodSpecableDieBlank).
+//		MustClamp(dieappsv1.DeploymentDieBlank, …)
 func NewJig[V any, VD base.DieOf[V, VD, VDM], VDM base.DieMutOf[V, VD, VDM]](blank VD) *Jig[V, VD, VDM] {
 	return &Jig[V, VD, VDM]{sources: map[reflect.Type][]Binding{}, kinds: map[schema.GroupVersionKind][]Binding{}}
 }
@@ -73,7 +73,7 @@ func NewJig[V any, VD base.DieOf[V, VD, VDM], VDM base.DieMutOf[V, VD, VDM]](bla
 // locations navigated from blanks, and must hold the same type of value, so
 // a binding of mismatched types does not compile:
 //
-//	Bind(PodSpecableBlank.Template(), dieappsv1.DeploymentBlank.Spec().Template())
+//	Bind(PodSpecableDieBlank.Template(), dieappsv1.DeploymentDieBlank.Spec().Template())
 func Bind[X any](jig, source base.LocatedAs[X]) Binding { return bind(jig, source) }
 
 // bind binds a jig location to a source location, recording why it can't, if
@@ -179,7 +179,7 @@ func CheckTransform[S, V any](t Transform[S, V], sources []S, jigs []V) error {
 // BindVia binds a location of a jig to a location of a source through a
 // transform between their values:
 //
-//	BindVia(ContainerImageBlank.Image(), diecorev1.ContainerBlank.Image(), imageReference)
+//	BindVia(ContainerImageDieBlank.Image(), diecorev1.ContainerDieBlank.Image(), imageReference)
 func BindVia[S, V any](jig base.LocatedAs[V], source base.LocatedAs[S], t Transform[S, V]) Binding {
 	return core.WithTransform(bind(jig, source), newTransform(t))
 }

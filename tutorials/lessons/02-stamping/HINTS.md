@@ -1,6 +1,6 @@
 ## Task 1: New things start from the blank
 
-A new Deployment is a stamp of the blank: `dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) { … })` gives your function a mutable copy of it.
+A new Deployment is a stamp of the blank: `dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) { … })` gives your function a mutable copy of it.
 
 ## Task 1: A stamp writes to its copy
 

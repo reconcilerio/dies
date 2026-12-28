@@ -47,7 +47,7 @@ var errBoom = errors.New("boom")
 
 func pod(t *testing.T, namespace, name string) *diecorev1.PodDie {
 	t.Helper()
-	stamped := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	stamped := diecorev1.PodDieBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set(namespace)
 		m.Metadata().Name().Set(name)
 		m.Spec().NodeName().Set("node-1")

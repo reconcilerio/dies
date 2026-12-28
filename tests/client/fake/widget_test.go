@@ -40,7 +40,7 @@ func TestApplyCustomKind(t *testing.T) {
 	dietesting.NoError(t, examplewidgetv1.SchemeBuilder.AddToComposite(cs))
 	widgets := client.For[*examplewidgetv1.WidgetDie](fake.New(cs))
 
-	widget := examplewidgetv1.WidgetBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) {
+	widget := examplewidgetv1.WidgetDieBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("web")
 		m.Spec().Ports().At("http").Port().Set(8080)

@@ -28,7 +28,7 @@ import (
 // list's items, whose fields the type doesn't have are kept.
 func TestAtomicListsKeepUnknownFields(t *testing.T) {
 	role := func() *dierbacv1.RoleDieMut {
-		d := dierbacv1.RoleBlank.DieMutable()
+		d := dierbacv1.RoleDieBlank.DieMutable()
 		dietesting.NoError(t, die.FeedJSON(d, []byte(`{"rules":[{"verbs":["get"],"future":1},{"verbs":["list"],"future":2}]}`)))
 		return d
 	}

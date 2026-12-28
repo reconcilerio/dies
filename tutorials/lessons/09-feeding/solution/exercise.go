@@ -29,7 +29,7 @@ func FromYAML(data []byte) (*dieappsv1.DeploymentDie, error) {
 	// error.
 	return nil, nil
 	*/
-	return die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
+	return die.StampE(dieappsv1.DeploymentDieBlank, func(m *dieappsv1.DeploymentDieMut) error {
 		return die.FeedYAML(m, data)
 	})
 	/*mentor:end*/
@@ -41,7 +41,7 @@ func FromFile(name string) (*dieappsv1.DeploymentDie, error) {
 	// TODO(2): feed the file to the blank.
 	return nil, nil
 	*/
-	return die.FeedYAMLFile(dieappsv1.DeploymentBlank, name)
+	return die.FeedYAMLFile(dieappsv1.DeploymentDieBlank, name)
 	/*mentor:end*/
 }
 
@@ -74,7 +74,7 @@ func Rescale(data []byte, replicas int32) ([]byte, error) {
 	// replicas, then release its JSON with your function above.
 	return nil, nil
 	*/
-	d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
+	d, err := die.StampE(dieappsv1.DeploymentDieBlank, func(m *dieappsv1.DeploymentDieMut) error {
 		if err := die.FeedJSON(m, data); err != nil {
 			return err
 		}

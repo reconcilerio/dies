@@ -39,7 +39,7 @@ import (
 var deploymentGVK = schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"}
 
 func deployment(t *testing.T, name string, replicas int32) *dieappsv1.DeploymentDie {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set(name)
 		m.Spec().Replicas().Set(replicas)

@@ -43,7 +43,7 @@ const futureBatch = `{
 
 func futureBatchDie(t *testing.T) *jigsv1.BatchDieMut {
 	t.Helper()
-	d := jigsv1.BatchBlank.DieMutable()
+	d := jigsv1.BatchDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(d, []byte(futureBatch)))
 	return d
 }
@@ -92,13 +92,13 @@ func TestJigPresentsUnknownFields(t *testing.T) {
 	got, err := die.ReleaseJSON(die.DeepCopy(w.Containers().At("load")))
 	assertJSON(t, got, err, load)
 
-	to := dieappsv1.DeploymentBlank.DieMutable()
+	to := dieappsv1.DeploymentDieBlank.DieMutable()
 	die.Replace(to.Spec().Template().Spec().Containers().At("load"), w.Containers().At("load"))
 	got, err = die.ReleaseJSON(to.Spec().Template().Spec().Containers().At("load"))
 	assertJSON(t, got, err, load)
 
 	// and out of a die, through a jig, into its source
-	fresh := jigsv1.BatchBlank.DieMutable()
+	fresh := jigsv1.BatchDieBlank.DieMutable()
 	into, _ := jigsv1.WorkloadJig.MustHoldMut(fresh)
 	die.Replace(into.Containers().At("load"), batch.Containers().At(1))
 	got, err = die.ReleaseJSON(fresh)
@@ -119,7 +119,7 @@ func TestStampValueThroughAJigKeepsUnknownFields(t *testing.T) {
 			s.Tolerations[0].Effect = corev1.TaintEffectNoExecute
 		})
 	}
-	typed := dieappsv1.DeploymentBlank.DieMutable()
+	typed := dieappsv1.DeploymentDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(typed, []byte(source)))
 	through, _ := jigsv1.PodSpecableJig.MustHoldMut(typed)
 	stamp(through)
@@ -146,7 +146,7 @@ func TestStampValueThroughAJigKeepsUnknownFields(t *testing.T) {
 	assertJSON(t, got, err, `{"key": "b", "value": "", "effect": "NoExecute", "f": 4}`)
 
 	// and so does what's replaced, of the fields only the source has too
-	from := diecorev1.PodSpecBlank.DieMutable()
+	from := diecorev1.PodSpecDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(from, []byte(`{"g": 1, "tolerations": [{"key": "a", "g": 9007199254740993}]}`)))
 	die.Replace(p.Template().Spec(), from)
 	got, err = u.MarshalJSON()
@@ -156,14 +156,14 @@ func TestStampValueThroughAJigKeepsUnknownFields(t *testing.T) {
 // The elements of an atomic list presented by a jig of their own are written
 // through it.
 func TestJigOfTheElementsOfAnAtomicListWrites(t *testing.T) {
-	containers := jigs.NewJig(diecorev1.ContainerBlank).
-		MustClamp(diecorev1.ContainerBlank,
-			jigs.Bind(diecorev1.ContainerBlank.Name(), diecorev1.ContainerBlank.Name()),
-			jigs.Bind(diecorev1.ContainerBlank.Image(), diecorev1.ContainerBlank.Image()),
+	containers := jigs.NewJig(diecorev1.ContainerDieBlank).
+		MustClamp(diecorev1.ContainerDieBlank,
+			jigs.Bind(diecorev1.ContainerDieBlank.Name(), diecorev1.ContainerDieBlank.Name()),
+			jigs.Bind(diecorev1.ContainerDieBlank.Image(), diecorev1.ContainerDieBlank.Image()),
 		)
-	jig := jigs.NewJig(jigsv1.WorkloadBlank).
-		MustClamp(jigsv1.BatchBlank,
-			jigs.BindAll(jigsv1.WorkloadBlank.Containers(), jigs.EachVia(jigsv1.BatchBlank.Containers(), containers)),
+	jig := jigs.NewJig(jigsv1.WorkloadDieBlank).
+		MustClamp(jigsv1.BatchDieBlank,
+			jigs.BindAll(jigsv1.WorkloadDieBlank.Containers(), jigs.EachVia(jigsv1.BatchDieBlank.Containers(), containers)),
 		)
 	batch := futureBatchDie(t)
 	w, _ := jig.MustHoldMut(batch)

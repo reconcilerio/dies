@@ -31,7 +31,7 @@ import (
 
 // A die within another returns its root die, sharing its state.
 func TestDieRoot(t *testing.T) {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set("default")
 		d.Metadata().Name().Set("web")
 	})
@@ -76,7 +76,7 @@ func TestDieRootOfNodesAndJigs(t *testing.T) {
 		t.Errorf("a node's root is %T", u.Node().Field("spec").DieRoot())
 	}
 
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	ps, ok := jigsv1.PodSpecableJig.MustHoldMut(d)
 	if !ok {
 		t.Fatal("no jig")
@@ -89,7 +89,7 @@ func TestDieRootOfNodesAndJigs(t *testing.T) {
 // A location is bound if it is of a die that isn't a jig, or a jig binds it;
 // a bare path is of no die.
 func TestIsBound(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	ps, ok := jigsv1.PodSpecableJig.MustHoldMut(d)
 	if !ok {
 		t.Fatal("no jig")

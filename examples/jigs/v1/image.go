@@ -62,8 +62,8 @@ func (r ImageReference) String() string {
 }
 
 // ContainerImageJig presents a container with its image in parts.
-var ContainerImageJig = jigs.NewJig(ContainerImageBlank).
-	MustClamp(diecorev1.ContainerBlank,
-		jigs.Bind(ContainerImageBlank.Name(), diecorev1.ContainerBlank.Name()),
-		jigs.BindVia(ContainerImageBlank.Image(), diecorev1.ContainerBlank.Image(), ImageReferenceTransform),
+var ContainerImageJig = jigs.NewJig(ContainerImageDieBlank).
+	MustClamp(diecorev1.ContainerDieBlank,
+		jigs.Bind(ContainerImageDieBlank.Name(), diecorev1.ContainerDieBlank.Name()),
+		jigs.BindVia(ContainerImageDieBlank.Image(), diecorev1.ContainerDieBlank.Image(), ImageReferenceTransform),
 	)

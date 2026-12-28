@@ -5,7 +5,7 @@ Feeding is work that can fail, so it goes in a `die.StampE` of the blank, whose 
 ## Task 1: Stamps can return errors
 
 ```go
-d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
+d, err := die.StampE(dieappsv1.DeploymentDieBlank, func(m *dieappsv1.DeploymentDieMut) error {
 	return die.FeedJSON(m, data)
 })
 if err != nil {

@@ -38,12 +38,12 @@ func TestListTypeNames(t *testing.T) {
 		elem types.Type
 		want string
 	}{
-		{named("Duck"), "DuckItems"},
-		{named("Duck"), "DuckItems"},
-		{named("Call"), "CallItems"},
-		{types.Typ[types.Int64], "Int64Items"},
-		{types.NewSlice(types.Typ[types.Int64]), "Int64SliceItems"},
-		{types.NewMap(types.Typ[types.String], types.Typ[types.Int64]), "Int64MapItems"},
+		{named("Duck"), "DuckDieItems"},
+		{named("Duck"), "DuckDieItems"},
+		{named("Call"), "CallDieItems"},
+		{types.Typ[types.Int64], "Int64DieItems"},
+		{types.NewSlice(types.Typ[types.Int64]), "Int64SliceDieItems"},
+		{types.NewMap(types.Typ[types.String], types.Typ[types.Int64]), "Int64MapDieItems"},
 		{types.Typ[types.String], "die.StringItems"},
 	} {
 		if got := pg.listType(c.elem, nil); got != c.want {
@@ -60,10 +60,10 @@ func TestListTypeNames(t *testing.T) {
 
 // A name the package declares by hand, or its mutable handle's, isn't used.
 func TestListTypeNamesAvoidDeclarations(t *testing.T) {
-	for _, taken := range []string{"DuckItems", "DuckItemsMut"} {
+	for _, taken := range []string{"DuckDieItems", "DuckDieItemsMut"} {
 		pg, named := listGen(t, "type "+taken+" struct{}\n")
-		if got := pg.listType(named("Duck"), nil); got != "V1DuckItems" {
-			t.Errorf("with %s declared, a list of ducks is %s, want V1DuckItems", taken, got)
+		if got := pg.listType(named("Duck"), nil); got != "V1DuckDieItems" {
+			t.Errorf("with %s declared, a list of ducks is %s, want V1DuckDieItems", taken, got)
 		}
 		if pg.err != nil {
 			t.Error(pg.err)
@@ -74,17 +74,17 @@ func TestListTypeNamesAvoidDeclarations(t *testing.T) {
 // So of a list map, a name whose elements' type is declared by hand, or the
 // die that type embeds.
 func TestListMapTypeNamesAvoidDeclarations(t *testing.T) {
-	for _, taken := range []string{"DuckListMap", "DuckListMapMut", "DuckElemMut", "duckElemDie"} {
+	for _, taken := range []string{"DuckDieListMap", "DuckDieListMapMut", "DuckDieElemMut", "duckDieElem"} {
 		pg, _ := listGen(t, "type "+taken+" struct{}\n")
-		got := pg.handleName("a list of ducks", []string{"DuckListMap", "DuckListMapByName"}, func(string) bool { return true })
-		if got != "DuckListMapByName" {
-			t.Errorf("with %s declared, a list map of ducks is %s, want DuckListMapByName", taken, got)
+		got := pg.handleName("a list of ducks", []string{"DuckDieListMap", "DuckDieListMapByName"}, func(string) bool { return true })
+		if got != "DuckDieListMapByName" {
+			t.Errorf("with %s declared, a list map of ducks is %s, want DuckDieListMapByName", taken, got)
 		}
 		if pg.err != nil {
 			t.Error(pg.err)
 		}
 	}
-	for list, want := range map[string]string{"DuckListMap": "DuckElemMut", "DuckListMapByName": "DuckElemByNameMut"} {
+	for list, want := range map[string]string{"DuckDieListMap": "DuckDieElemMut", "DuckDieListMapByName": "DuckDieElemByNameMut"} {
 		if got := elemType(list); got != want {
 			t.Errorf("the elements of %s are %s, want %s", list, got, want)
 		}
@@ -93,12 +93,12 @@ func TestListMapTypeNamesAvoidDeclarations(t *testing.T) {
 
 // Generation fails, saying which names are taken, when all of them are.
 func TestListTypeNamesAllDeclared(t *testing.T) {
-	pg, named := listGen(t, "type DuckItems struct{}\ntype V1DuckItems struct{}\n")
+	pg, named := listGen(t, "type DuckDieItems struct{}\ntype V1DuckDieItems struct{}\n")
 	pg.listType(named("Duck"), nil)
 	if pg.err == nil {
 		t.Fatal("no error")
 	}
-	for _, want := range []string{"example.dev/duck/v1", "DuckItems, V1DuckItems"} {
+	for _, want := range []string{"example.dev/duck/v1", "DuckDieItems, V1DuckDieItems"} {
 		if !strings.Contains(pg.err.Error(), want) {
 			t.Errorf("error %q doesn't have %q", pg.err, want)
 		}

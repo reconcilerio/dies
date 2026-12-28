@@ -126,11 +126,11 @@ A solution marks the code its stub has in place of its own, in block comments, w
 ```go
 func BlankKind() string {
 	/*mentor:stub
-	// TODO(1): read the kind from dieappsv1.DeploymentBlank.
-	_ = dieappsv1.DeploymentBlank
+	// TODO(1): read the kind from dieappsv1.DeploymentDieBlank.
+	_ = dieappsv1.DeploymentDieBlank
 	return ""
 	*/
-	return dieappsv1.DeploymentBlank.Kind().Get()
+	return dieappsv1.DeploymentDieBlank.Kind().Get()
 	/*mentor:end*/
 }
 ```

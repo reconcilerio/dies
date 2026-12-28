@@ -27,14 +27,14 @@ import (
 // The list maps of another package's type are that package's, of keys it lists
 // it by, and otherwise this one's, by the names it gives them, or their keys.
 func TestListsOfAnotherPackagesType(t *testing.T) {
-	d := firewallv1.RuleSpecBlank.DieMutable()
-	is[*firewallv1.ZoneListMapMut](d.Zones())
-	is[*portsv1.PortListMapByNameMut](d.Open())
-	is[*firewallv1.PortListMapByProtocolNumberMut](d.Limited())
+	d := firewallv1.RuleSpecDieBlank.DieMutable()
+	is[*firewallv1.ZoneDieListMapMut](d.Zones())
+	is[*portsv1.PortDieListMapByNameMut](d.Open())
+	is[*firewallv1.PortDieListMapByProtocolNumberMut](d.Limited())
 
 	d.Zones().At("a").Name().Set("web")
 	d.Open().At("tls").Number().Set(443)
-	d.Limited().At(firewallv1.PortProtocolNumberKey{Protocol: "UDP", Number: 53}).Name().Set("dns")
+	d.Limited().At(firewallv1.PortDieKeyByProtocolNumber{Protocol: "UDP", Number: 53}).Name().Set("dns")
 	const want = `{"limited":[{"name":"dns","number":53,"protocol":"UDP"}],"open":[{"name":"tls","number":443}],"zones":[{"name":"web","zone":"a"}]}`
 	if got := string(die.MustReleaseJSON(d)); got != want {
 		t.Errorf("released %s, want %s", got, want)

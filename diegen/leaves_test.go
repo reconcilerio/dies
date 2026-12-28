@@ -88,12 +88,12 @@ func TestLeafTypeNames(t *testing.T) {
 		{types.NewSlice(types.Typ[types.Uint8]), false, "die.ByteSliceValue"},
 		{types.NewMap(types.Typ[types.String], types.Typ[types.String]), false, "die.StringMapValue"},
 		{namedType("k8s.io/apimachinery/pkg/api/resource", "Quantity"), true, "die.QuantityOptional"},
-		{named("Call"), false, "CallValue"},
-		{named("Call"), false, "CallValue"},
-		{named("Call"), true, "CallOptional"},
-		{types.Typ[types.Float64], false, "Float64Value"},
-		{types.NewMap(types.Typ[types.String], named("Call")), false, "CallMapValue"},
-		{depth, false, "DepthValue"},
+		{named("Call"), false, "CallDieValue"},
+		{named("Call"), false, "CallDieValue"},
+		{named("Call"), true, "CallDieOptional"},
+		{types.Typ[types.Float64], false, "Float64DieValue"},
+		{types.NewMap(types.Typ[types.String], named("Call")), false, "CallMapDieValue"},
+		{depth, false, "DepthDieValue"},
 	} {
 		if got := pg.leafType(c.typ, c.optional); got != c.want {
 			t.Errorf("a leaf of %s, optional %t, is %s, want %s", c.typ, c.optional, got, c.want)
@@ -106,13 +106,13 @@ func TestLeafTypeNames(t *testing.T) {
 
 // A type's own die package's handle is used where it declares that kind.
 func TestLeafTypeNamesOfOwner(t *testing.T) {
-	pg, _ := leafGen(t, "", map[string]map[string]bool{"example.dev/pond/v1": {"DepthValue": true}})
+	pg, _ := leafGen(t, "", map[string]map[string]bool{"example.dev/pond/v1": {"DepthDieValue": true}})
 	depth := namedType("example.dev/pond/v1", "Depth")
-	if got := pg.leafType(depth, false); !strings.HasSuffix(got, ".DepthValue") {
-		t.Errorf("got %s, want the pond's DepthValue", got)
+	if got := pg.leafType(depth, false); !strings.HasSuffix(got, ".DepthDieValue") {
+		t.Errorf("got %s, want the pond's DepthDieValue", got)
 	}
-	if got := pg.leafType(depth, true); got != "DepthOptional" {
-		t.Errorf("got %s, want DepthOptional, which the pond doesn't declare", got)
+	if got := pg.leafType(depth, true); got != "DepthDieOptional" {
+		t.Errorf("got %s, want DepthDieOptional, which the pond doesn't declare", got)
 	}
 }
 
@@ -120,18 +120,18 @@ func TestLeafTypeNamesOfOwner(t *testing.T) {
 // for another type.
 func TestLeafTypeNamesAvoidDeclarations(t *testing.T) {
 	depth := namedType("example.dev/pond/v1", "Depth")
-	for _, src := range []string{"type Depth int\n", "type DepthValue struct{}\n", "type DepthValueMut struct{}\n"} {
+	for _, src := range []string{"type Depth int\n", "type DepthDieValue struct{}\n", "type DepthDieValueMut struct{}\n"} {
 		pg, _ := leafGen(t, src, nil)
-		if got := pg.leafType(depth, false); got != "V1DepthValue" {
-			t.Errorf("with %q, got %s, want V1DepthValue", src, got)
+		if got := pg.leafType(depth, false); got != "V1DepthDieValue" {
+			t.Errorf("with %q, got %s, want V1DepthDieValue", src, got)
 		}
 		if pg.err != nil {
 			t.Error(pg.err)
 		}
 	}
-	pg, _ := leafGen(t, "type DepthValue struct{}\ntype V1DepthValue struct{}\n", nil)
+	pg, _ := leafGen(t, "type DepthDieValue struct{}\ntype V1DepthDieValue struct{}\n", nil)
 	pg.leafType(depth, false)
-	if pg.err == nil || !strings.Contains(pg.err.Error(), "DepthValue, V1DepthValue") {
+	if pg.err == nil || !strings.Contains(pg.err.Error(), "DepthDieValue, V1DepthDieValue") {
 		t.Errorf("error %v doesn't have the names tried", pg.err)
 	}
 }

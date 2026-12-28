@@ -29,7 +29,7 @@ import (
 
 func podOf(t *testing.T, spec string) *diecorev1.PodDieMut {
 	t.Helper()
-	d := diecorev1.PodBlank.DieMutable()
+	d := diecorev1.PodDieBlank.DieMutable()
 	dietesting.NoError(t, die.FeedJSON(d, []byte(`{"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "web"}, "spec": `+spec+`}`)))
 	return d
 }
@@ -47,13 +47,13 @@ const fullContainer = `{"containers": [{"name": "app", "image": "app:1", "imageP
 // value too: its JSON doesn't have it, and an empty string may not be valid.
 func TestGivenValueClearsFieldsItDoesNotHave(t *testing.T) {
 	given := corev1.Container{Name: "app", Image: "app:2", Env: []corev1.EnvVar{{Name: "A"}}}
-	for name, write := range map[string]func(l *diecorev1.ContainerListMapMut){
-		"Set": func(l *diecorev1.ContainerListMapMut) { l.SetValue(given) },
-		"Replace of the list": func(l *diecorev1.ContainerListMapMut) {
-			l.Replace(diecorev1.PodSpecBlank.DieStamp(func(s *diecorev1.PodSpecDieMut) { s.Containers().SetValue(given) }).Containers())
+	for name, write := range map[string]func(l *diecorev1.ContainerDieListMapMut){
+		"Set": func(l *diecorev1.ContainerDieListMapMut) { l.SetValue(given) },
+		"Replace of the list": func(l *diecorev1.ContainerDieListMapMut) {
+			l.Replace(diecorev1.PodSpecDieBlank.DieStamp(func(s *diecorev1.PodSpecDieMut) { s.Containers().SetValue(given) }).Containers())
 		},
-		"Replace of the element": func(l *diecorev1.ContainerListMapMut) {
-			die.Replace(l.At("app"), diecorev1.ContainerBlank.DieStamp(func(c *diecorev1.ContainerDieMut) { die.Feed(c, &given) }))
+		"Replace of the element": func(l *diecorev1.ContainerDieListMapMut) {
+			die.Replace(l.At("app"), diecorev1.ContainerDieBlank.DieStamp(func(c *diecorev1.ContainerDieMut) { die.Feed(c, &given) }))
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -98,7 +98,7 @@ func TestGivenElementsHaveOnlyTheirFields(t *testing.T) {
 // replacement copies it.
 func TestReplaceKeepsExplicitZeros(t *testing.T) {
 	for name, src := range map[string]*diecorev1.PodDie{
-		"set": diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) {
+		"set": diecorev1.PodDieBlank.DieStamp(func(d *diecorev1.PodDieMut) {
 			c := d.Spec().Containers().At("app")
 			c.Image().Set("app:1")
 			c.TTY().Set(false)
@@ -107,9 +107,9 @@ func TestReplaceKeepsExplicitZeros(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			from := src.Spec().Containers()
-			for name, write := range map[string]func(l *diecorev1.ContainerListMapMut){
-				"list":    func(l *diecorev1.ContainerListMapMut) { l.Replace(from) },
-				"element": func(l *diecorev1.ContainerListMapMut) { die.Replace(l.At("app"), from.At("app")) },
+			for name, write := range map[string]func(l *diecorev1.ContainerDieListMapMut){
+				"list":    func(l *diecorev1.ContainerDieListMapMut) { l.Replace(from) },
+				"element": func(l *diecorev1.ContainerDieListMapMut) { die.Replace(l.At("app"), from.At("app")) },
 			} {
 				d := podOf(t, fullContainer)
 				write(d.Spec().Containers())

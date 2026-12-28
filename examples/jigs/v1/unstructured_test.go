@@ -72,7 +72,7 @@ func TestStructuredJigOfAnUnstructuredObject(t *testing.T) {
 		t.Errorf("read image %q, name %q", app.Image().Get(), ps.Metadata().Name().Get())
 	}
 	// the port has no protocol; its default still identifies it
-	app.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+	app.Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 8080}).Name().Set("http")
 
 	injectSidecar(ps)
 
@@ -179,7 +179,7 @@ func TestStructuredJigOfAnUnstructuredDie(t *testing.T) {
 	if got := ps.Template().Spec().Containers().At("app").Image().Get(); got != "app:1" {
 		t.Errorf("image %q", got)
 	}
-	ps.Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+	ps.Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 8080}).Name().Set("http")
 	injectSidecar(ps)
 
 	// the server's schema isn't known, so the list is sent whole

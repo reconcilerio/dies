@@ -37,7 +37,7 @@ import (
 func TestMarkers(t *testing.T) {
 	ctx := context.Background()
 	booking := func(t *testing.T, fn func(m *bookings.BookingSpecDieMut)) *bookings.BookingDie {
-		return bookings.BookingBlank.DieStamp(func(m *bookings.BookingDieMut) {
+		return bookings.BookingDieBlank.DieStamp(func(m *bookings.BookingDieMut) {
 			m.Metadata().Name().Set("dinner")
 			m.Spec().Guests().Set(2)
 			m.Spec().Table().Set("window-2")
@@ -125,7 +125,7 @@ func TestMarkers(t *testing.T) {
 		check.NoError(t, "Book of a valid booking should succeed.", err)
 		check.Todo(t, 6, d != nil)
 		check.Equal(t, "The booking Book returns should be at patio-1.", d.Spec().Table().Get(), "patio-1",
-			"feed the booking to a die: BookingBlank.DieStamp(…), with die.Feed(m, booking).")
+			"feed the booking to a die: BookingDieBlank.DieStamp(…), with die.Feed(m, booking).")
 
 		_, err = check.Call2(t, func() (*bookings.BookingDie, error) {
 			return bookings.Book(ctx, &bookings.Booking{Spec: bookings.BookingSpec{Guests: 8, Table: "Patio 1", Seating: "outdoor", Requests: []string{"vegan", "vegan"}}})

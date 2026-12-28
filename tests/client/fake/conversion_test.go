@@ -43,7 +43,7 @@ func sprockets(t *testing.T) (client.TypedClient[*sprocketv1.SprocketDie], clien
 }
 
 func sprocketV1(t *testing.T, fns ...func(*sprocketv1.SprocketDieMut)) *sprocketv1.SprocketDie {
-	d := sprocketv1.SprocketBlank.DieStamp(func(m *sprocketv1.SprocketDieMut) {
+	d := sprocketv1.SprocketDieBlank.DieStamp(func(m *sprocketv1.SprocketDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("cog")
 		for _, fn := range fns {
@@ -129,7 +129,7 @@ func TestConversionApply(t *testing.T) {
 		m.Spec().Size().Set(12)
 	})), client.FieldOwner("a"))
 	dietesting.NoError(t, err)
-	stamped := sprocketv2.SprocketBlank.DieStamp(func(m *sprocketv2.SprocketDieMut) {
+	stamped := sprocketv2.SprocketDieBlank.DieStamp(func(m *sprocketv2.SprocketDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("cog")
 		m.Spec().Paused().Set(true)
@@ -142,7 +142,7 @@ func TestConversionApply(t *testing.T) {
 		t.Errorf("merged %v", got)
 	}
 	// a's field, of v1's size, is v2's teeth: b taking it conflicts
-	stamped2 := sprocketv2.SprocketBlank.DieStamp(func(m *sprocketv2.SprocketDieMut) {
+	stamped2 := sprocketv2.SprocketDieBlank.DieStamp(func(m *sprocketv2.SprocketDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("cog")
 		m.Spec().Paused().Set(true)

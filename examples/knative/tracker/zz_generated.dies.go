@@ -164,9 +164,9 @@ func (d *ReferenceDieMut) UnmarshalJSON(data []byte) error { return diebase.Unma
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ReferenceDieMut) DieValue(*Reference) {}
 
-var ReferenceBlank = diebase.BlankOf(new(ReferenceDie), nil)
+var ReferenceDieBlank = diebase.BlankOf(new(ReferenceDie), nil)
 
-var referenceFields = diefields.Table{Of: (*Reference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var referenceDieFields = diefields.Table{Of: (*Reference)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "namespace", Type: (*string)(nil)},
@@ -177,21 +177,21 @@ var referenceFields = diefields.Table{Of: (*Reference)(nil), Annotated: &annotat
 // API version of the referent.
 func (d *ReferenceDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceDieFields, 0)
 	return v
 }
 
 // Kind of the referent.
 func (d *ReferenceDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceDieFields, 1)
 	return v
 }
 
 // Namespace of the referent.
 func (d *ReferenceDie) Namespace() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceDieFields, 2)
 	return v
 }
 
@@ -199,34 +199,34 @@ func (d *ReferenceDie) Namespace() *die.StringValue {
 // Mutually exclusive with Selector.
 func (d *ReferenceDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceDieFields, 3)
 	return v
 }
 
 // Selector of the referents.
 // Mutually exclusive with Name.
 func (d *ReferenceDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, &referenceFields, 4).(*diemetav1.LabelSelectorDie)
+	return diefields.Child(d, &referenceDieFields, 4).(*diemetav1.LabelSelectorDie)
 }
 
 // API version of the referent.
 func (d *ReferenceDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceDieFields, 0)
 	return v
 }
 
 // Kind of the referent.
 func (d *ReferenceDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceDieFields, 1)
 	return v
 }
 
 // Namespace of the referent.
 func (d *ReferenceDieMut) Namespace() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceDieFields, 2)
 	return v
 }
 
@@ -234,14 +234,14 @@ func (d *ReferenceDieMut) Namespace() *die.StringValueMut {
 // Mutually exclusive with Selector.
 func (d *ReferenceDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceDieFields, 3)
 	return v
 }
 
 // Selector of the referents.
 // Mutually exclusive with Name.
 func (d *ReferenceDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, &referenceFields, 4).(*diemetav1.LabelSelectorDieMut)
+	return diefields.ChildMut(d, &referenceDieFields, 4).(*diemetav1.LabelSelectorDieMut)
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -252,7 +252,7 @@ var SchemeBuilder = dieschemes.NewBuilder()
 // nothing.
 var AddToScheme = SchemeBuilder.AddToScheme
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"reconciler.io/dies/examples/knative/tracker",
 	},
@@ -268,6 +268,6 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/knative/tracker",
 	},
 	Tables: func() {
-		referenceFields.Build()
+		referenceDieFields.Build()
 	},
 })

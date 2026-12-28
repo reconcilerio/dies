@@ -30,10 +30,10 @@ A **jig** holds material in place so that a tool can work on it. Here, a jig hol
 A jig is made from the blank of its type, and **clamped** to each kind it holds, with **bindings** of its locations to the kind's:
 
 ```go
-var Jig = jigs.NewJig(workload.WorkloadBlank).
-	MustClamp(dieappsv1.DeploymentBlank,
-		jigs.Bind(workload.WorkloadBlank.Metadata(), dieappsv1.DeploymentBlank.Metadata()),
-		jigs.Bind(workload.WorkloadBlank.Template(), dieappsv1.DeploymentBlank.Spec().Template()),
+var Jig = jigs.NewJig(workload.WorkloadDieBlank).
+	MustClamp(dieappsv1.DeploymentDieBlank,
+		jigs.Bind(workload.WorkloadDieBlank.Metadata(), dieappsv1.DeploymentDieBlank.Metadata()),
+		jigs.Bind(workload.WorkloadDieBlank.Template(), dieappsv1.DeploymentDieBlank.Spec().Template()),
 	)
 ```
 

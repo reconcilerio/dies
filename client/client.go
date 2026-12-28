@@ -309,7 +309,7 @@ func ForE[O Object](c Retypeable) (TypedClient[O], error) {
 // object, an unstructured die, a duck type, or a type of any kind:
 //
 //	widgets := client.ForKind[*unstructured.Unstructured](c, widgetGVK)
-//	widgetDies := client.ForKind(c, widgetGVK, client.WithPrototype(diewidget.WidgetBlank))
+//	widgetDies := client.ForKind(c, widgetGVK, client.WithPrototype(diewidget.WidgetDieBlank))
 //
 // Its results are new values of O's type, or of a prototype's, which
 // [WithPrototype] gives, as an unstructured die's are of its mold. It panics

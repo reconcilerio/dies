@@ -33,7 +33,7 @@ import (
 
 // An object die's DieRelease is die.Release, and its value a copy.
 func TestObjectDieRelease(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Name().Set("web")
 		d.Metadata().Labels().Set("app", "web")
 		d.Spec().Replicas().Set(2)
@@ -55,7 +55,7 @@ func TestObjectDieRelease(t *testing.T) {
 // An object die's DieFeed is die.Feed: it copies the value and discards intent.
 func TestObjectDieFeed(t *testing.T) {
 	r := &appsv1.Deployment{ObjectMeta: metav1.ObjectMeta{Name: "web", Labels: map[string]string{"app": "web"}}}
-	m := dieappsv1.DeploymentBlank.DieMutable()
+	m := dieappsv1.DeploymentDieBlank.DieMutable()
 	m.Spec().Replicas().Set(2)
 	m.DieFeed(r)
 	if got := m.DieRelease(); !reflect.DeepEqual(got, r) {
@@ -76,7 +76,7 @@ func TestObjectDieFeed(t *testing.T) {
 
 	// what it's fed is held as it is, with a key twice too
 	duplicates := &corev1.Pod{Spec: corev1.PodSpec{Containers: []corev1.Container{{Name: "a"}, {Name: "a"}}}}
-	pod := diecorev1.PodBlank.DieMutable()
+	pod := diecorev1.PodDieBlank.DieMutable()
 	pod.DieFeed(duplicates)
 	if got := pod.DieRelease(); !reflect.DeepEqual(got, duplicates) {
 		t.Errorf("fed %v, got %v", duplicates, got)
@@ -86,7 +86,7 @@ func TestObjectDieFeed(t *testing.T) {
 // Feeding a Go value returns no error: one the die can't hold is a mistake in
 // the code, which panics as a write does, and changes nothing.
 func TestFeedPanics(t *testing.T) {
-	m := dieappsv1.StatefulSetBlank.DieMutable()
+	m := dieappsv1.StatefulSetDieBlank.DieMutable()
 	claim := &corev1.PersistentVolumeClaim{ObjectMeta: metav1.ObjectMeta{Name: "data"}}
 	m.Spec().VolumeClaimTemplates().AppendValue(corev1.PersistentVolumeClaim{})
 	m.Spec().VolumeClaimTemplates().At(0).DieFeed(claim)

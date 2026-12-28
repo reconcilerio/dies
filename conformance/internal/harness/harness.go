@@ -81,7 +81,7 @@ func Namespace(t testing.TB, c client.Client) string {
 		name = name[:63-len(suffix)]
 	}
 	name = strings.TrimRight(name, "-") + suffix
-	stamped := diecorev1.NamespaceBlank.DieStamp(func(d *diecorev1.NamespaceDieMut) {
+	stamped := diecorev1.NamespaceDieBlank.DieStamp(func(d *diecorev1.NamespaceDieMut) {
 		d.Metadata().Name().Set(name)
 		d.Metadata().Labels().Set(Label, "true")
 	})

@@ -325,9 +325,9 @@ func (d *PriorityClassDieMut) DieRelease() *PriorityClass {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PriorityClassDieMut) DieValue(*PriorityClass) {}
 
-var PriorityClassBlank = diebase.BlankOf(new(PriorityClassDie), PriorityClass{TypeMeta: metav1.TypeMeta{APIVersion: "scheduling.k8s.io/v1", Kind: "PriorityClass"}})
+var PriorityClassDieBlank = diebase.BlankOf(new(PriorityClassDie), PriorityClass{TypeMeta: metav1.TypeMeta{APIVersion: "scheduling.k8s.io/v1", Kind: "PriorityClass"}})
 
-var priorityClassFields = diefields.Table{Of: (*PriorityClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var priorityClassDieFields = diefields.Table{Of: (*PriorityClass)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -344,7 +344,7 @@ var priorityClassFields = diefields.Table{Of: (*PriorityClass)(nil), Annotated: 
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PriorityClassDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassDieFields, 0)
 	return v
 }
 
@@ -354,21 +354,21 @@ func (d *PriorityClassDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PriorityClassDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PriorityClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &priorityClassFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &priorityClassDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // value represents the integer value of this priority class. This is the actual priority that pods
 // receive when they have the name of this class in their pod spec.
 func (d *PriorityClassDie) Value() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassDieFields, 3)
 	return v
 }
 
@@ -379,7 +379,7 @@ func (d *PriorityClassDie) Value() *die.Int32Value {
 // the smallest value of such global default PriorityClasses will be used as the default priority.
 func (d *PriorityClassDie) GlobalDefault() *die.BoolValue {
 	v := new(die.BoolValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 4)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassDieFields, 4)
 	return v
 }
 
@@ -387,16 +387,16 @@ func (d *PriorityClassDie) GlobalDefault() *die.BoolValue {
 // when this priority class should be used.
 func (d *PriorityClassDie) Description() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassDieFields, 5)
 	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods with lower priority.
 // One of Never, PreemptLowerPriority.
 // Defaults to PreemptLowerPriority if unset.
-func (d *PriorityClassDie) PreemptionPolicy() *diecorev1.PreemptionPolicyOptional {
-	v := new(diecorev1.PreemptionPolicyOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 6)
+func (d *PriorityClassDie) PreemptionPolicy() *diecorev1.PreemptionPolicyDieOptional {
+	v := new(diecorev1.PreemptionPolicyDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassDieFields, 6)
 	return v
 }
 
@@ -407,7 +407,7 @@ func (d *PriorityClassDie) PreemptionPolicy() *diecorev1.PreemptionPolicyOptiona
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PriorityClassDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassDieFields, 0)
 	return v
 }
 
@@ -417,21 +417,21 @@ func (d *PriorityClassDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PriorityClassDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PriorityClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &priorityClassFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &priorityClassDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // value represents the integer value of this priority class. This is the actual priority that pods
 // receive when they have the name of this class in their pod spec.
 func (d *PriorityClassDieMut) Value() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassDieFields, 3)
 	return v
 }
 
@@ -442,7 +442,7 @@ func (d *PriorityClassDieMut) Value() *die.Int32ValueMut {
 // the smallest value of such global default PriorityClasses will be used as the default priority.
 func (d *PriorityClassDieMut) GlobalDefault() *die.BoolValueMut {
 	v := new(die.BoolValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassFields, 4)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassDieFields, 4)
 	return v
 }
 
@@ -450,16 +450,16 @@ func (d *PriorityClassDieMut) GlobalDefault() *die.BoolValueMut {
 // when this priority class should be used.
 func (d *PriorityClassDieMut) Description() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassDieFields, 5)
 	return v
 }
 
 // preemptionPolicy is the Policy for preempting pods with lower priority.
 // One of Never, PreemptLowerPriority.
 // Defaults to PreemptLowerPriority if unset.
-func (d *PriorityClassDieMut) PreemptionPolicy() *diecorev1.PreemptionPolicyOptionalMut {
-	v := new(diecorev1.PreemptionPolicyOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &priorityClassFields, 6)
+func (d *PriorityClassDieMut) PreemptionPolicy() *diecorev1.PreemptionPolicyDieOptionalMut {
+	v := new(diecorev1.PreemptionPolicyDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &priorityClassDieFields, 6)
 	return v
 }
 
@@ -468,8 +468,8 @@ func (d *PriorityClassDieMut) PreemptionPolicy() *diecorev1.PreemptionPolicyOpti
 // PriorityClassListDie is the PriorityClassList of immutable dies, PriorityClassDie.
 type PriorityClassListDie = dielists.List[*PriorityClassDie]
 
-// NewPriorityClassList returns a list with items.
-func NewPriorityClassList(items ...*PriorityClassDie) *PriorityClassListDie {
+// NewPriorityClassListDie returns a list with items.
+func NewPriorityClassListDie(items ...*PriorityClassDie) *PriorityClassListDie {
 	l := dielists.NewList("scheduling.k8s.io/v1", "PriorityClassList", items...)
 	return &l
 }
@@ -479,8 +479,8 @@ func NewPriorityClassList(items ...*PriorityClassDie) *PriorityClassListDie {
 // PriorityClassListDieMut is the PriorityClassList of mutable dies, PriorityClassDieMut.
 type PriorityClassListDieMut = dielists.List[*PriorityClassDieMut]
 
-// NewPriorityClassListMut returns a list with items.
-func NewPriorityClassListMut(items ...*PriorityClassDieMut) *PriorityClassListDieMut {
+// NewPriorityClassListDieMut returns a list with items.
+func NewPriorityClassListDieMut(items ...*PriorityClassDieMut) *PriorityClassListDieMut {
 	l := dielists.NewList("scheduling.k8s.io/v1", "PriorityClassList", items...)
 	return &l
 }
@@ -632,9 +632,9 @@ func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) UnmarshalJSON(data []
 func (*WorkloadCompositePodGroupAllDisruptionModeDieMut) DieValue(*WorkloadCompositePodGroupAllDisruptionMode) {
 }
 
-var WorkloadCompositePodGroupAllDisruptionModeBlank = diebase.BlankOf(new(WorkloadCompositePodGroupAllDisruptionModeDie), nil)
+var WorkloadCompositePodGroupAllDisruptionModeDieBlank = diebase.BlankOf(new(WorkloadCompositePodGroupAllDisruptionModeDie), nil)
 
-var workloadCompositePodGroupAllDisruptionModeFields = diefields.Table{Of: (*WorkloadCompositePodGroupAllDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
+var workloadCompositePodGroupAllDisruptionModeDieFields = diefields.Table{Of: (*WorkloadCompositePodGroupAllDisruptionMode)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -783,9 +783,9 @@ func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) UnmarshalJSON(dat
 func (*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieValue(*WorkloadCompositePodGroupBasicSchedulingPolicy) {
 }
 
-var WorkloadCompositePodGroupBasicSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadCompositePodGroupBasicSchedulingPolicyDie), nil)
+var WorkloadCompositePodGroupBasicSchedulingPolicyDieBlank = diebase.BlankOf(new(WorkloadCompositePodGroupBasicSchedulingPolicyDie), nil)
 
-var workloadCompositePodGroupBasicSchedulingPolicyFields = diefields.Table{Of: (*WorkloadCompositePodGroupBasicSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
+var workloadCompositePodGroupBasicSchedulingPolicyDieFields = diefields.Table{Of: (*WorkloadCompositePodGroupBasicSchedulingPolicy)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -956,9 +956,9 @@ func (d *WorkloadCompositePodGroupDisruptionModeDieMut) UnmarshalJSON(data []byt
 func (*WorkloadCompositePodGroupDisruptionModeDieMut) DieValue(*WorkloadCompositePodGroupDisruptionMode) {
 }
 
-var WorkloadCompositePodGroupDisruptionModeBlank = diebase.BlankOf(new(WorkloadCompositePodGroupDisruptionModeDie), nil)
+var WorkloadCompositePodGroupDisruptionModeDieBlank = diebase.BlankOf(new(WorkloadCompositePodGroupDisruptionModeDie), nil)
 
-var workloadCompositePodGroupDisruptionModeFields = diefields.Table{Of: (*WorkloadCompositePodGroupDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadCompositePodGroupDisruptionModeDieFields = diefields.Table{Of: (*WorkloadCompositePodGroupDisruptionMode)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "single", Kind: diefields.Struct, Die: (*WorkloadCompositePodGroupSingleDisruptionModeDie)(nil), DieMut: (*WorkloadCompositePodGroupSingleDisruptionModeDieMut)(nil)},
 	{Wire: "all", Kind: diefields.Struct, Die: (*WorkloadCompositePodGroupAllDisruptionModeDie)(nil), DieMut: (*WorkloadCompositePodGroupAllDisruptionModeDieMut)(nil)},
 }}
@@ -966,23 +966,23 @@ var workloadCompositePodGroupDisruptionModeFields = diefields.Table{Of: (*Worklo
 // single specifies that child groups can be disrupted independently from
 // each other.
 func (d *WorkloadCompositePodGroupDisruptionModeDie) Single() *WorkloadCompositePodGroupSingleDisruptionModeDie {
-	return diefields.Child(d, &workloadCompositePodGroupDisruptionModeFields, 0).(*WorkloadCompositePodGroupSingleDisruptionModeDie)
+	return diefields.Child(d, &workloadCompositePodGroupDisruptionModeDieFields, 0).(*WorkloadCompositePodGroupSingleDisruptionModeDie)
 }
 
 // all specifies that all child groups must be disrupted together.
 func (d *WorkloadCompositePodGroupDisruptionModeDie) All() *WorkloadCompositePodGroupAllDisruptionModeDie {
-	return diefields.Child(d, &workloadCompositePodGroupDisruptionModeFields, 1).(*WorkloadCompositePodGroupAllDisruptionModeDie)
+	return diefields.Child(d, &workloadCompositePodGroupDisruptionModeDieFields, 1).(*WorkloadCompositePodGroupAllDisruptionModeDie)
 }
 
 // single specifies that child groups can be disrupted independently from
 // each other.
 func (d *WorkloadCompositePodGroupDisruptionModeDieMut) Single() *WorkloadCompositePodGroupSingleDisruptionModeDieMut {
-	return diefields.ChildMut(d, &workloadCompositePodGroupDisruptionModeFields, 0).(*WorkloadCompositePodGroupSingleDisruptionModeDieMut)
+	return diefields.ChildMut(d, &workloadCompositePodGroupDisruptionModeDieFields, 0).(*WorkloadCompositePodGroupSingleDisruptionModeDieMut)
 }
 
 // all specifies that all child groups must be disrupted together.
 func (d *WorkloadCompositePodGroupDisruptionModeDieMut) All() *WorkloadCompositePodGroupAllDisruptionModeDieMut {
-	return diefields.ChildMut(d, &workloadCompositePodGroupDisruptionModeFields, 1).(*WorkloadCompositePodGroupAllDisruptionModeDieMut)
+	return diefields.ChildMut(d, &workloadCompositePodGroupDisruptionModeDieFields, 1).(*WorkloadCompositePodGroupAllDisruptionModeDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1132,9 +1132,9 @@ func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) UnmarshalJSON(data
 func (*WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieValue(*WorkloadCompositePodGroupGangSchedulingPolicy) {
 }
 
-var WorkloadCompositePodGroupGangSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadCompositePodGroupGangSchedulingPolicyDie), nil)
+var WorkloadCompositePodGroupGangSchedulingPolicyDieBlank = diebase.BlankOf(new(WorkloadCompositePodGroupGangSchedulingPolicyDie), nil)
 
-var workloadCompositePodGroupGangSchedulingPolicyFields = diefields.Table{Of: (*WorkloadCompositePodGroupGangSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadCompositePodGroupGangSchedulingPolicyDieFields = diefields.Table{Of: (*WorkloadCompositePodGroupGangSchedulingPolicy)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "minGroupCount", Type: (**int32)(nil)},
 }}
 
@@ -1147,7 +1147,7 @@ var workloadCompositePodGroupGangSchedulingPolicyFields = diefields.Table{Of: (*
 // If set, it must be a positive integer.
 func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) MinGroupCount() *die.Int32Optional {
 	v := new(die.Int32Optional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadCompositePodGroupGangSchedulingPolicyFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadCompositePodGroupGangSchedulingPolicyDieFields, 0)
 	return v
 }
 
@@ -1160,7 +1160,7 @@ func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) MinGroupCount() *die.
 // If set, it must be a positive integer.
 func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) MinGroupCount() *die.Int32OptionalMut {
 	v := new(die.Int32OptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadCompositePodGroupGangSchedulingPolicyFields, 0)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadCompositePodGroupGangSchedulingPolicyDieFields, 0)
 	return v
 }
 
@@ -1332,27 +1332,27 @@ func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) UnmarshalJSON(dat
 func (*WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieValue(*WorkloadCompositePodGroupSchedulingConstraints) {
 }
 
-var WorkloadCompositePodGroupSchedulingConstraintsBlank = diebase.BlankOf(new(WorkloadCompositePodGroupSchedulingConstraintsDie), nil)
+var WorkloadCompositePodGroupSchedulingConstraintsDieBlank = diebase.BlankOf(new(WorkloadCompositePodGroupSchedulingConstraintsDie), nil)
 
-var workloadCompositePodGroupSchedulingConstraintsFields = diefields.Table{Of: (*WorkloadCompositePodGroupSchedulingConstraints)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadCompositePodGroupSchedulingConstraintsDieFields = diefields.Table{Of: (*WorkloadCompositePodGroupSchedulingConstraints)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "topology", Kind: diefields.Items, Type: (*WorkloadTopologyConstraint)(nil), Die: (*WorkloadTopologyConstraintDie)(nil), DieMut: (*WorkloadTopologyConstraintDieMut)(nil)},
 }}
 
 // topology specifies desired topological placements for all child groups
 // within the composite group.
 // If unset, no topology placement is requested.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) Topology() *WorkloadTopologyConstraintItems {
-	l := new(WorkloadTopologyConstraintItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) Topology() *WorkloadTopologyConstraintDieItems {
+	l := new(WorkloadTopologyConstraintDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &workloadCompositePodGroupSchedulingConstraintsDieFields, 0)
 	return l
 }
 
 // topology specifies desired topological placements for all child groups
 // within the composite group.
 // If unset, no topology placement is requested.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopologyConstraintItemsMut {
-	l := new(WorkloadTopologyConstraintItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopologyConstraintDieItemsMut {
+	l := new(WorkloadTopologyConstraintDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &workloadCompositePodGroupSchedulingConstraintsDieFields, 0)
 	return l
 }
 
@@ -1524,9 +1524,9 @@ func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) UnmarshalJSON(data []b
 func (*WorkloadCompositePodGroupSchedulingPolicyDieMut) DieValue(*WorkloadCompositePodGroupSchedulingPolicy) {
 }
 
-var WorkloadCompositePodGroupSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadCompositePodGroupSchedulingPolicyDie), nil)
+var WorkloadCompositePodGroupSchedulingPolicyDieBlank = diebase.BlankOf(new(WorkloadCompositePodGroupSchedulingPolicyDie), nil)
 
-var workloadCompositePodGroupSchedulingPolicyFields = diefields.Table{Of: (*WorkloadCompositePodGroupSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadCompositePodGroupSchedulingPolicyDieFields = diefields.Table{Of: (*WorkloadCompositePodGroupSchedulingPolicy)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "basic", Kind: diefields.Struct, Die: (*WorkloadCompositePodGroupBasicSchedulingPolicyDie)(nil), DieMut: (*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut)(nil)},
 	{Wire: "gang", Kind: diefields.Struct, Die: (*WorkloadCompositePodGroupGangSchedulingPolicyDie)(nil), DieMut: (*WorkloadCompositePodGroupGangSchedulingPolicyDieMut)(nil)},
 }}
@@ -1534,25 +1534,25 @@ var workloadCompositePodGroupSchedulingPolicyFields = diefields.Table{Of: (*Work
 // basic specifies that the child groups of this composite group should be
 // scheduled independently.
 func (d *WorkloadCompositePodGroupSchedulingPolicyDie) Basic() *WorkloadCompositePodGroupBasicSchedulingPolicyDie {
-	return diefields.Child(d, &workloadCompositePodGroupSchedulingPolicyFields, 0).(*WorkloadCompositePodGroupBasicSchedulingPolicyDie)
+	return diefields.Child(d, &workloadCompositePodGroupSchedulingPolicyDieFields, 0).(*WorkloadCompositePodGroupBasicSchedulingPolicyDie)
 }
 
 // gang specifies that the child groups of this composite group should be
 // scheduled using all-or-nothing semantics.
 func (d *WorkloadCompositePodGroupSchedulingPolicyDie) Gang() *WorkloadCompositePodGroupGangSchedulingPolicyDie {
-	return diefields.Child(d, &workloadCompositePodGroupSchedulingPolicyFields, 1).(*WorkloadCompositePodGroupGangSchedulingPolicyDie)
+	return diefields.Child(d, &workloadCompositePodGroupSchedulingPolicyDieFields, 1).(*WorkloadCompositePodGroupGangSchedulingPolicyDie)
 }
 
 // basic specifies that the child groups of this composite group should be
 // scheduled independently.
 func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) Basic() *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, &workloadCompositePodGroupSchedulingPolicyFields, 0).(*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut)
+	return diefields.ChildMut(d, &workloadCompositePodGroupSchedulingPolicyDieFields, 0).(*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut)
 }
 
 // gang specifies that the child groups of this composite group should be
 // scheduled using all-or-nothing semantics.
 func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) Gang() *WorkloadCompositePodGroupGangSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, &workloadCompositePodGroupSchedulingPolicyFields, 1).(*WorkloadCompositePodGroupGangSchedulingPolicyDieMut)
+	return diefields.ChildMut(d, &workloadCompositePodGroupSchedulingPolicyDieFields, 1).(*WorkloadCompositePodGroupGangSchedulingPolicyDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1702,9 +1702,9 @@ func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) UnmarshalJSON(data
 func (*WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieValue(*WorkloadCompositePodGroupSingleDisruptionMode) {
 }
 
-var WorkloadCompositePodGroupSingleDisruptionModeBlank = diebase.BlankOf(new(WorkloadCompositePodGroupSingleDisruptionModeDie), nil)
+var WorkloadCompositePodGroupSingleDisruptionModeDieBlank = diebase.BlankOf(new(WorkloadCompositePodGroupSingleDisruptionModeDie), nil)
 
-var workloadCompositePodGroupSingleDisruptionModeFields = diefields.Table{Of: (*WorkloadCompositePodGroupSingleDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
+var workloadCompositePodGroupSingleDisruptionModeDieFields = diefields.Table{Of: (*WorkloadCompositePodGroupSingleDisruptionMode)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1851,9 +1851,9 @@ func (d *WorkloadPodGroupAllDisruptionModeDieMut) UnmarshalJSON(data []byte) err
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WorkloadPodGroupAllDisruptionModeDieMut) DieValue(*WorkloadPodGroupAllDisruptionMode) {}
 
-var WorkloadPodGroupAllDisruptionModeBlank = diebase.BlankOf(new(WorkloadPodGroupAllDisruptionModeDie), nil)
+var WorkloadPodGroupAllDisruptionModeDieBlank = diebase.BlankOf(new(WorkloadPodGroupAllDisruptionModeDie), nil)
 
-var workloadPodGroupAllDisruptionModeFields = diefields.Table{Of: (*WorkloadPodGroupAllDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
+var workloadPodGroupAllDisruptionModeDieFields = diefields.Table{Of: (*WorkloadPodGroupAllDisruptionMode)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2001,9 +2001,9 @@ func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) UnmarshalJSON(data []byte)
 func (*WorkloadPodGroupBasicSchedulingPolicyDieMut) DieValue(*WorkloadPodGroupBasicSchedulingPolicy) {
 }
 
-var WorkloadPodGroupBasicSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadPodGroupBasicSchedulingPolicyDie), nil)
+var WorkloadPodGroupBasicSchedulingPolicyDieBlank = diebase.BlankOf(new(WorkloadPodGroupBasicSchedulingPolicyDie), nil)
 
-var workloadPodGroupBasicSchedulingPolicyFields = diefields.Table{Of: (*WorkloadPodGroupBasicSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
+var workloadPodGroupBasicSchedulingPolicyDieFields = diefields.Table{Of: (*WorkloadPodGroupBasicSchedulingPolicy)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2169,31 +2169,31 @@ func (d *WorkloadPodGroupDisruptionModeDieMut) UnmarshalJSON(data []byte) error 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WorkloadPodGroupDisruptionModeDieMut) DieValue(*WorkloadPodGroupDisruptionMode) {}
 
-var WorkloadPodGroupDisruptionModeBlank = diebase.BlankOf(new(WorkloadPodGroupDisruptionModeDie), nil)
+var WorkloadPodGroupDisruptionModeDieBlank = diebase.BlankOf(new(WorkloadPodGroupDisruptionModeDie), nil)
 
-var workloadPodGroupDisruptionModeFields = diefields.Table{Of: (*WorkloadPodGroupDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadPodGroupDisruptionModeDieFields = diefields.Table{Of: (*WorkloadPodGroupDisruptionMode)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "single", Kind: diefields.Struct, Die: (*WorkloadPodGroupSingleDisruptionModeDie)(nil), DieMut: (*WorkloadPodGroupSingleDisruptionModeDieMut)(nil)},
 	{Wire: "all", Kind: diefields.Struct, Die: (*WorkloadPodGroupAllDisruptionModeDie)(nil), DieMut: (*WorkloadPodGroupAllDisruptionModeDieMut)(nil)},
 }}
 
 // single specifies that pods can be disrupted independently from each other.
 func (d *WorkloadPodGroupDisruptionModeDie) Single() *WorkloadPodGroupSingleDisruptionModeDie {
-	return diefields.Child(d, &workloadPodGroupDisruptionModeFields, 0).(*WorkloadPodGroupSingleDisruptionModeDie)
+	return diefields.Child(d, &workloadPodGroupDisruptionModeDieFields, 0).(*WorkloadPodGroupSingleDisruptionModeDie)
 }
 
 // all specifies that all pods in the group must be disrupted together.
 func (d *WorkloadPodGroupDisruptionModeDie) All() *WorkloadPodGroupAllDisruptionModeDie {
-	return diefields.Child(d, &workloadPodGroupDisruptionModeFields, 1).(*WorkloadPodGroupAllDisruptionModeDie)
+	return diefields.Child(d, &workloadPodGroupDisruptionModeDieFields, 1).(*WorkloadPodGroupAllDisruptionModeDie)
 }
 
 // single specifies that pods can be disrupted independently from each other.
 func (d *WorkloadPodGroupDisruptionModeDieMut) Single() *WorkloadPodGroupSingleDisruptionModeDieMut {
-	return diefields.ChildMut(d, &workloadPodGroupDisruptionModeFields, 0).(*WorkloadPodGroupSingleDisruptionModeDieMut)
+	return diefields.ChildMut(d, &workloadPodGroupDisruptionModeDieFields, 0).(*WorkloadPodGroupSingleDisruptionModeDieMut)
 }
 
 // all specifies that all pods in the group must be disrupted together.
 func (d *WorkloadPodGroupDisruptionModeDieMut) All() *WorkloadPodGroupAllDisruptionModeDieMut {
-	return diefields.ChildMut(d, &workloadPodGroupDisruptionModeFields, 1).(*WorkloadPodGroupAllDisruptionModeDieMut)
+	return diefields.ChildMut(d, &workloadPodGroupDisruptionModeDieFields, 1).(*WorkloadPodGroupAllDisruptionModeDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2341,9 +2341,9 @@ func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) UnmarshalJSON(data []byte) 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WorkloadPodGroupGangSchedulingPolicyDieMut) DieValue(*WorkloadPodGroupGangSchedulingPolicy) {}
 
-var WorkloadPodGroupGangSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadPodGroupGangSchedulingPolicyDie), nil)
+var WorkloadPodGroupGangSchedulingPolicyDieBlank = diebase.BlankOf(new(WorkloadPodGroupGangSchedulingPolicyDie), nil)
 
-var workloadPodGroupGangSchedulingPolicyFields = diefields.Table{Of: (*WorkloadPodGroupGangSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadPodGroupGangSchedulingPolicyDieFields = diefields.Table{Of: (*WorkloadPodGroupGangSchedulingPolicy)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "minCount", Type: (**int32)(nil)},
 }}
 
@@ -2355,7 +2355,7 @@ var workloadPodGroupGangSchedulingPolicyFields = diefields.Table{Of: (*WorkloadP
 // If set, it must be a positive integer.
 func (d *WorkloadPodGroupGangSchedulingPolicyDie) MinCount() *die.Int32Optional {
 	v := new(die.Int32Optional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupGangSchedulingPolicyFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupGangSchedulingPolicyDieFields, 0)
 	return v
 }
 
@@ -2367,7 +2367,7 @@ func (d *WorkloadPodGroupGangSchedulingPolicyDie) MinCount() *die.Int32Optional 
 // If set, it must be a positive integer.
 func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) MinCount() *die.Int32OptionalMut {
 	v := new(die.Int32OptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadPodGroupGangSchedulingPolicyFields, 0)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadPodGroupGangSchedulingPolicyDieFields, 0)
 	return v
 }
 
@@ -2542,9 +2542,9 @@ func (d *WorkloadPodGroupResourceClaimDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WorkloadPodGroupResourceClaimDieMut) DieValue(*WorkloadPodGroupResourceClaim) {}
 
-var WorkloadPodGroupResourceClaimBlank = diebase.BlankOf(new(WorkloadPodGroupResourceClaimDie), nil)
+var WorkloadPodGroupResourceClaimDieBlank = diebase.BlankOf(new(WorkloadPodGroupResourceClaimDie), nil)
 
-var workloadPodGroupResourceClaimFields = diefields.Table{Of: (*WorkloadPodGroupResourceClaim)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadPodGroupResourceClaimDieFields = diefields.Table{Of: (*WorkloadPodGroupResourceClaim)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "resourceClaimName", Type: (**string)(nil)},
 	{Wire: "resourceClaimTemplateName", Type: (**string)(nil)},
@@ -2554,7 +2554,7 @@ var workloadPodGroupResourceClaimFields = diefields.Table{Of: (*WorkloadPodGroup
 // This field is required. It must be a DNS_LABEL.
 func (d *WorkloadPodGroupResourceClaimDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupResourceClaimFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupResourceClaimDieFields, 0)
 	return v
 }
 
@@ -2564,7 +2564,7 @@ func (d *WorkloadPodGroupResourceClaimDie) Name() *die.StringValue {
 // is used. If set, it must be a DNS subdomain.
 func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimName() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupResourceClaimFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupResourceClaimDieFields, 1)
 	return v
 }
 
@@ -2574,7 +2574,7 @@ func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimName() *die.StringOption
 // template is used. If set, it must be a DNS subdomain.
 func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimTemplateName() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupResourceClaimFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupResourceClaimDieFields, 2)
 	return v
 }
 
@@ -2582,7 +2582,7 @@ func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimTemplateName() *die.Stri
 // This field is required. It must be a DNS_LABEL.
 func (d *WorkloadPodGroupResourceClaimDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &workloadPodGroupResourceClaimFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &workloadPodGroupResourceClaimDieFields, 0)
 	return v
 }
 
@@ -2592,7 +2592,7 @@ func (d *WorkloadPodGroupResourceClaimDieMut) Name() *die.StringValueMut {
 // is used. If set, it must be a DNS subdomain.
 func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimName() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadPodGroupResourceClaimFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadPodGroupResourceClaimDieFields, 1)
 	return v
 }
 
@@ -2602,7 +2602,7 @@ func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimName() *die.StringOpt
 // template is used. If set, it must be a DNS subdomain.
 func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimTemplateName() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadPodGroupResourceClaimFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadPodGroupResourceClaimDieFields, 2)
 	return v
 }
 
@@ -2772,27 +2772,27 @@ func (d *WorkloadPodGroupSchedulingConstraintsDieMut) UnmarshalJSON(data []byte)
 func (*WorkloadPodGroupSchedulingConstraintsDieMut) DieValue(*WorkloadPodGroupSchedulingConstraints) {
 }
 
-var WorkloadPodGroupSchedulingConstraintsBlank = diebase.BlankOf(new(WorkloadPodGroupSchedulingConstraintsDie), nil)
+var WorkloadPodGroupSchedulingConstraintsDieBlank = diebase.BlankOf(new(WorkloadPodGroupSchedulingConstraintsDie), nil)
 
-var workloadPodGroupSchedulingConstraintsFields = diefields.Table{Of: (*WorkloadPodGroupSchedulingConstraints)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadPodGroupSchedulingConstraintsDieFields = diefields.Table{Of: (*WorkloadPodGroupSchedulingConstraints)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "topology", Kind: diefields.Items, Type: (*WorkloadTopologyConstraint)(nil), Die: (*WorkloadTopologyConstraintDie)(nil), DieMut: (*WorkloadTopologyConstraintDieMut)(nil)},
 }}
 
 // topology specifies desired topological placements for all pods
 // within the pod group.
 // If unset, no topology placement is requested.
-func (d *WorkloadPodGroupSchedulingConstraintsDie) Topology() *WorkloadTopologyConstraintItems {
-	l := new(WorkloadTopologyConstraintItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &workloadPodGroupSchedulingConstraintsFields, 0)
+func (d *WorkloadPodGroupSchedulingConstraintsDie) Topology() *WorkloadTopologyConstraintDieItems {
+	l := new(WorkloadTopologyConstraintDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &workloadPodGroupSchedulingConstraintsDieFields, 0)
 	return l
 }
 
 // topology specifies desired topological placements for all pods
 // within the pod group.
 // If unset, no topology placement is requested.
-func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopologyConstraintItemsMut {
-	l := new(WorkloadTopologyConstraintItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &workloadPodGroupSchedulingConstraintsFields, 0)
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopologyConstraintDieItemsMut {
+	l := new(WorkloadTopologyConstraintDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &workloadPodGroupSchedulingConstraintsDieFields, 0)
 	return l
 }
 
@@ -2967,9 +2967,9 @@ func (d *WorkloadPodGroupSchedulingPolicyDieMut) UnmarshalJSON(data []byte) erro
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WorkloadPodGroupSchedulingPolicyDieMut) DieValue(*WorkloadPodGroupSchedulingPolicy) {}
 
-var WorkloadPodGroupSchedulingPolicyBlank = diebase.BlankOf(new(WorkloadPodGroupSchedulingPolicyDie), nil)
+var WorkloadPodGroupSchedulingPolicyDieBlank = diebase.BlankOf(new(WorkloadPodGroupSchedulingPolicyDie), nil)
 
-var workloadPodGroupSchedulingPolicyFields = diefields.Table{Of: (*WorkloadPodGroupSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadPodGroupSchedulingPolicyDieFields = diefields.Table{Of: (*WorkloadPodGroupSchedulingPolicy)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "basic", Kind: diefields.Struct, Die: (*WorkloadPodGroupBasicSchedulingPolicyDie)(nil), DieMut: (*WorkloadPodGroupBasicSchedulingPolicyDieMut)(nil)},
 	{Wire: "gang", Kind: diefields.Struct, Die: (*WorkloadPodGroupGangSchedulingPolicyDie)(nil), DieMut: (*WorkloadPodGroupGangSchedulingPolicyDieMut)(nil)},
 }}
@@ -2977,23 +2977,23 @@ var workloadPodGroupSchedulingPolicyFields = diefields.Table{Of: (*WorkloadPodGr
 // basic specifies that standard, pod-by-pod Kubernetes scheduling
 // behavior should be used.
 func (d *WorkloadPodGroupSchedulingPolicyDie) Basic() *WorkloadPodGroupBasicSchedulingPolicyDie {
-	return diefields.Child(d, &workloadPodGroupSchedulingPolicyFields, 0).(*WorkloadPodGroupBasicSchedulingPolicyDie)
+	return diefields.Child(d, &workloadPodGroupSchedulingPolicyDieFields, 0).(*WorkloadPodGroupBasicSchedulingPolicyDie)
 }
 
 // gang specifies all-or-nothing scheduling semantics.
 func (d *WorkloadPodGroupSchedulingPolicyDie) Gang() *WorkloadPodGroupGangSchedulingPolicyDie {
-	return diefields.Child(d, &workloadPodGroupSchedulingPolicyFields, 1).(*WorkloadPodGroupGangSchedulingPolicyDie)
+	return diefields.Child(d, &workloadPodGroupSchedulingPolicyDieFields, 1).(*WorkloadPodGroupGangSchedulingPolicyDie)
 }
 
 // basic specifies that standard, pod-by-pod Kubernetes scheduling
 // behavior should be used.
 func (d *WorkloadPodGroupSchedulingPolicyDieMut) Basic() *WorkloadPodGroupBasicSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, &workloadPodGroupSchedulingPolicyFields, 0).(*WorkloadPodGroupBasicSchedulingPolicyDieMut)
+	return diefields.ChildMut(d, &workloadPodGroupSchedulingPolicyDieFields, 0).(*WorkloadPodGroupBasicSchedulingPolicyDieMut)
 }
 
 // gang specifies all-or-nothing scheduling semantics.
 func (d *WorkloadPodGroupSchedulingPolicyDieMut) Gang() *WorkloadPodGroupGangSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, &workloadPodGroupSchedulingPolicyFields, 1).(*WorkloadPodGroupGangSchedulingPolicyDieMut)
+	return diefields.ChildMut(d, &workloadPodGroupSchedulingPolicyDieFields, 1).(*WorkloadPodGroupGangSchedulingPolicyDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3141,9 +3141,9 @@ func (d *WorkloadPodGroupSingleDisruptionModeDieMut) UnmarshalJSON(data []byte) 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WorkloadPodGroupSingleDisruptionModeDieMut) DieValue(*WorkloadPodGroupSingleDisruptionMode) {}
 
-var WorkloadPodGroupSingleDisruptionModeBlank = diebase.BlankOf(new(WorkloadPodGroupSingleDisruptionModeDie), nil)
+var WorkloadPodGroupSingleDisruptionModeDieBlank = diebase.BlankOf(new(WorkloadPodGroupSingleDisruptionModeDie), nil)
 
-var workloadPodGroupSingleDisruptionModeFields = diefields.Table{Of: (*WorkloadPodGroupSingleDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
+var workloadPodGroupSingleDisruptionModeDieFields = diefields.Table{Of: (*WorkloadPodGroupSingleDisruptionMode)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -3286,9 +3286,9 @@ func (d *WorkloadTopologyConstraintDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WorkloadTopologyConstraintDieMut) DieValue(*WorkloadTopologyConstraint) {}
 
-var WorkloadTopologyConstraintBlank = diebase.BlankOf(new(WorkloadTopologyConstraintDie), nil)
+var WorkloadTopologyConstraintDieBlank = diebase.BlankOf(new(WorkloadTopologyConstraintDie), nil)
 
-var workloadTopologyConstraintFields = diefields.Table{Of: (*WorkloadTopologyConstraint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var workloadTopologyConstraintDieFields = diefields.Table{Of: (*WorkloadTopologyConstraint)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "key", Type: (*string)(nil)},
 }}
 
@@ -3301,7 +3301,7 @@ var workloadTopologyConstraintFields = diefields.Table{Of: (*WorkloadTopologyCon
 // Examples: "topology.kubernetes.io/rack"
 func (d *WorkloadTopologyConstraintDie) Key() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadTopologyConstraintFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadTopologyConstraintDieFields, 0)
 	return v
 }
 
@@ -3314,7 +3314,7 @@ func (d *WorkloadTopologyConstraintDie) Key() *die.StringValue {
 // Examples: "topology.kubernetes.io/rack"
 func (d *WorkloadTopologyConstraintDieMut) Key() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &workloadTopologyConstraintFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &workloadTopologyConstraintDieFields, 0)
 	return v
 }
 
@@ -3364,32 +3364,32 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// WorkloadTopologyConstraintItems is the handle of a list of WorkloadTopologyConstraint elements of an immutable die: see
+// WorkloadTopologyConstraintDieItems is the handle of a list of WorkloadTopologyConstraint elements of an immutable die: see
 // [die.List].
-type WorkloadTopologyConstraintItems diefields.ListBase
+type WorkloadTopologyConstraintDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*WorkloadTopologyConstraintItems) DieValue(*[]WorkloadTopologyConstraint) {}
+func (*WorkloadTopologyConstraintDieItems) DieValue(*[]WorkloadTopologyConstraint) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *WorkloadTopologyConstraintItems) Get() []WorkloadTopologyConstraint {
+func (l *WorkloadTopologyConstraintDieItems) Get() []WorkloadTopologyConstraint {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]WorkloadTopologyConstraint)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *WorkloadTopologyConstraintItems) Lookup() ([]WorkloadTopologyConstraint, bool) {
+func (l *WorkloadTopologyConstraintDieItems) Lookup() ([]WorkloadTopologyConstraint, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *WorkloadTopologyConstraintItems) At(i int) *WorkloadTopologyConstraintDie {
+func (l *WorkloadTopologyConstraintDieItems) At(i int) *WorkloadTopologyConstraintDie {
 	d := new(WorkloadTopologyConstraintDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *WorkloadTopologyConstraintItems) All() iter.Seq2[int, *WorkloadTopologyConstraintDie] {
+func (l *WorkloadTopologyConstraintDieItems) All() iter.Seq2[int, *WorkloadTopologyConstraintDie] {
 	return func(yield func(int, *WorkloadTopologyConstraintDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -3400,65 +3400,65 @@ func (l *WorkloadTopologyConstraintItems) All() iter.Seq2[int, *WorkloadTopology
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *WorkloadTopologyConstraintItems) Map[R any](fn func(i int, w *WorkloadTopologyConstraintDie) R) []R {
+func (l *WorkloadTopologyConstraintDieItems) Map[R any](fn func(i int, w *WorkloadTopologyConstraintDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *WorkloadTopologyConstraintItems) Reduce[A any](initial A, fn func(acc A, i int, w *WorkloadTopologyConstraintDie) A) A {
+func (l *WorkloadTopologyConstraintDieItems) Reduce[A any](initial A, fn func(acc A, i int, w *WorkloadTopologyConstraintDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *WorkloadTopologyConstraintItems) Filter[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) iter.Seq2[int, *WorkloadTopologyConstraintDie] {
+func (l *WorkloadTopologyConstraintDieItems) Filter[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) iter.Seq2[int, *WorkloadTopologyConstraintDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *WorkloadTopologyConstraintItems) Find[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) (int, *WorkloadTopologyConstraintDie, bool) {
+func (l *WorkloadTopologyConstraintDieItems) Find[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) (int, *WorkloadTopologyConstraintDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *WorkloadTopologyConstraintItems) Any[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) bool {
+func (l *WorkloadTopologyConstraintDieItems) Any[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *WorkloadTopologyConstraintItems) Every[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) bool {
+func (l *WorkloadTopologyConstraintDieItems) Every[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// WorkloadTopologyConstraintItemsMut is the handle of a list of WorkloadTopologyConstraint elements of a mutable die: see
+// WorkloadTopologyConstraintDieItemsMut is the handle of a list of WorkloadTopologyConstraint elements of a mutable die: see
 // [die.ListMut].
-type WorkloadTopologyConstraintItemsMut diefields.ListMutBase
+type WorkloadTopologyConstraintDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*WorkloadTopologyConstraintItemsMut) DieValue(*[]WorkloadTopologyConstraint) {}
+func (*WorkloadTopologyConstraintDieItemsMut) DieValue(*[]WorkloadTopologyConstraint) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *WorkloadTopologyConstraintItemsMut) Get() []WorkloadTopologyConstraint {
+func (l *WorkloadTopologyConstraintDieItemsMut) Get() []WorkloadTopologyConstraint {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]WorkloadTopologyConstraint)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *WorkloadTopologyConstraintItemsMut) Lookup() ([]WorkloadTopologyConstraint, bool) {
+func (l *WorkloadTopologyConstraintDieItemsMut) Lookup() ([]WorkloadTopologyConstraint, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *WorkloadTopologyConstraintItemsMut) At(i int) *WorkloadTopologyConstraintDieMut {
+func (l *WorkloadTopologyConstraintDieItemsMut) At(i int) *WorkloadTopologyConstraintDieMut {
 	d := new(WorkloadTopologyConstraintDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *WorkloadTopologyConstraintItemsMut) All() iter.Seq2[int, *WorkloadTopologyConstraintDieMut] {
+func (l *WorkloadTopologyConstraintDieItemsMut) All() iter.Seq2[int, *WorkloadTopologyConstraintDieMut] {
 	return func(yield func(int, *WorkloadTopologyConstraintDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -3469,74 +3469,74 @@ func (l *WorkloadTopologyConstraintItemsMut) All() iter.Seq2[int, *WorkloadTopol
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *WorkloadTopologyConstraintItemsMut) Map[R any](fn func(i int, w *WorkloadTopologyConstraintDieMut) R) []R {
+func (l *WorkloadTopologyConstraintDieItemsMut) Map[R any](fn func(i int, w *WorkloadTopologyConstraintDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *WorkloadTopologyConstraintItemsMut) Reduce[A any](initial A, fn func(acc A, i int, w *WorkloadTopologyConstraintDieMut) A) A {
+func (l *WorkloadTopologyConstraintDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, w *WorkloadTopologyConstraintDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *WorkloadTopologyConstraintItemsMut) Filter[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) iter.Seq2[int, *WorkloadTopologyConstraintDieMut] {
+func (l *WorkloadTopologyConstraintDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) iter.Seq2[int, *WorkloadTopologyConstraintDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *WorkloadTopologyConstraintItemsMut) Find[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) (int, *WorkloadTopologyConstraintDieMut, bool) {
+func (l *WorkloadTopologyConstraintDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) (int, *WorkloadTopologyConstraintDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *WorkloadTopologyConstraintItemsMut) Any[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) bool {
+func (l *WorkloadTopologyConstraintDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *WorkloadTopologyConstraintItemsMut) Every[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) bool {
+func (l *WorkloadTopologyConstraintDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *WorkloadTopologyConstraintItemsMut) DieReadOnly() *WorkloadTopologyConstraintItems {
-	return (*WorkloadTopologyConstraintItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *WorkloadTopologyConstraintDieItemsMut) DieReadOnly() *WorkloadTopologyConstraintDieItems {
+	return (*WorkloadTopologyConstraintDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *WorkloadTopologyConstraintItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadTopologyConstraintItemsMut, *WorkloadTopologyConstraintItems, T]) {
+func (l *WorkloadTopologyConstraintDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadTopologyConstraintDieItemsMut, *WorkloadTopologyConstraintDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *WorkloadTopologyConstraintItemsMut) Set(items ...die.LocatedAs[WorkloadTopologyConstraint]) {
+func (l *WorkloadTopologyConstraintDieItemsMut) Set(items ...die.LocatedAs[WorkloadTopologyConstraint]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *WorkloadTopologyConstraintItemsMut) SetValue(items ...WorkloadTopologyConstraint) {
+func (l *WorkloadTopologyConstraintDieItemsMut) SetValue(items ...WorkloadTopologyConstraint) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *WorkloadTopologyConstraintItemsMut) Append(items ...die.LocatedAs[WorkloadTopologyConstraint]) {
+func (l *WorkloadTopologyConstraintDieItemsMut) Append(items ...die.LocatedAs[WorkloadTopologyConstraint]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *WorkloadTopologyConstraintItemsMut) AppendValue(items ...WorkloadTopologyConstraint) {
+func (l *WorkloadTopologyConstraintDieItemsMut) AppendValue(items ...WorkloadTopologyConstraint) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *WorkloadTopologyConstraintItemsMut) Replace(src die.LocatedAs[[]WorkloadTopologyConstraint]) {
+func (l *WorkloadTopologyConstraintDieItemsMut) Replace(src die.LocatedAs[[]WorkloadTopologyConstraint]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/scheduling/v1",
 	},
@@ -3591,22 +3591,22 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/scheduling/v1",
 	},
 	Tables: func() {
-		priorityClassFields.Build()
-		workloadCompositePodGroupAllDisruptionModeFields.Build()
-		workloadCompositePodGroupBasicSchedulingPolicyFields.Build()
-		workloadCompositePodGroupDisruptionModeFields.Build()
-		workloadCompositePodGroupGangSchedulingPolicyFields.Build()
-		workloadCompositePodGroupSchedulingConstraintsFields.Build()
-		workloadCompositePodGroupSchedulingPolicyFields.Build()
-		workloadCompositePodGroupSingleDisruptionModeFields.Build()
-		workloadPodGroupAllDisruptionModeFields.Build()
-		workloadPodGroupBasicSchedulingPolicyFields.Build()
-		workloadPodGroupDisruptionModeFields.Build()
-		workloadPodGroupGangSchedulingPolicyFields.Build()
-		workloadPodGroupResourceClaimFields.Build()
-		workloadPodGroupSchedulingConstraintsFields.Build()
-		workloadPodGroupSchedulingPolicyFields.Build()
-		workloadPodGroupSingleDisruptionModeFields.Build()
-		workloadTopologyConstraintFields.Build()
+		priorityClassDieFields.Build()
+		workloadCompositePodGroupAllDisruptionModeDieFields.Build()
+		workloadCompositePodGroupBasicSchedulingPolicyDieFields.Build()
+		workloadCompositePodGroupDisruptionModeDieFields.Build()
+		workloadCompositePodGroupGangSchedulingPolicyDieFields.Build()
+		workloadCompositePodGroupSchedulingConstraintsDieFields.Build()
+		workloadCompositePodGroupSchedulingPolicyDieFields.Build()
+		workloadCompositePodGroupSingleDisruptionModeDieFields.Build()
+		workloadPodGroupAllDisruptionModeDieFields.Build()
+		workloadPodGroupBasicSchedulingPolicyDieFields.Build()
+		workloadPodGroupDisruptionModeDieFields.Build()
+		workloadPodGroupGangSchedulingPolicyDieFields.Build()
+		workloadPodGroupResourceClaimDieFields.Build()
+		workloadPodGroupSchedulingConstraintsDieFields.Build()
+		workloadPodGroupSchedulingPolicyDieFields.Build()
+		workloadPodGroupSingleDisruptionModeDieFields.Build()
+		workloadTopologyConstraintDieFields.Build()
 	},
 })

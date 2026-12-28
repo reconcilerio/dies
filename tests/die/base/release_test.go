@@ -34,7 +34,7 @@ func refed[T any, D die.DieOf[T, D, M], M die.DieMutOf[T, D, M]](t *testing.T, d
 }
 
 func TestReleaseAndFeedInGenericCode(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) { m.Spec().Replicas().Set(3) })
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) { m.Spec().Replicas().Set(3) })
 	m := refed(t, d)
 	if got := die.Release(m); got.Spec.Replicas == nil || *got.Spec.Replicas != 3 {
 		t.Errorf("released %+v", got.Spec)

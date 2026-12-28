@@ -39,10 +39,10 @@ import (
 // comment:
 //
 //	/*mentor:stub
-//		// TODO(1): read the kind from dieappsv1.DeploymentBlank.
+//		// TODO(1): read the kind from dieappsv1.DeploymentDieBlank.
 //		return ""
 //	*/
-//		return dieappsv1.DeploymentBlank.Kind().Get()
+//		return dieappsv1.DeploymentDieBlank.Kind().Get()
 //	/*mentor:end*/
 //
 // The stub has the lines within /*mentor:stub and */, as they're written, in

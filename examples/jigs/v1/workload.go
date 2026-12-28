@@ -25,48 +25,48 @@ import (
 // WorkloadJig presents workloads as their containers and volumes. A
 // Deployment's containers and init containers are one list: changing a
 // container goes back to the list it is in, but adding one is ambiguous.
-var WorkloadJig = jigs.NewJig(WorkloadBlank).
-	MustClamp(dieappsv1.DeploymentBlank,
-		jigs.Bind(WorkloadBlank.Metadata(), dieappsv1.DeploymentBlank.Metadata()),
-		jigs.Bind(WorkloadBlank.PodAnnotations(), dieappsv1.DeploymentBlank.Spec().Template().Metadata().Annotations()),
-		jigs.BindAll(WorkloadBlank.Containers(),
-			jigs.Each(dieappsv1.DeploymentBlank.Spec().Template().Spec().Containers()),
-			jigs.Each(dieappsv1.DeploymentBlank.Spec().Template().Spec().InitContainers()),
+var WorkloadJig = jigs.NewJig(WorkloadDieBlank).
+	MustClamp(dieappsv1.DeploymentDieBlank,
+		jigs.Bind(WorkloadDieBlank.Metadata(), dieappsv1.DeploymentDieBlank.Metadata()),
+		jigs.Bind(WorkloadDieBlank.PodAnnotations(), dieappsv1.DeploymentDieBlank.Spec().Template().Metadata().Annotations()),
+		jigs.BindAll(WorkloadDieBlank.Containers(),
+			jigs.Each(dieappsv1.DeploymentDieBlank.Spec().Template().Spec().Containers()),
+			jigs.Each(dieappsv1.DeploymentDieBlank.Spec().Template().Spec().InitContainers()),
 		),
-		jigs.Bind(WorkloadBlank.Volumes(), dieappsv1.DeploymentBlank.Spec().Template().Spec().Volumes()),
+		jigs.Bind(WorkloadDieBlank.Volumes(), dieappsv1.DeploymentDieBlank.Spec().Template().Spec().Volumes()),
 	).
 	// any unstructured workload, by the paths ServiceBinding uses by default
 	MustClampUnknownKinds(
-		jigs.BindPath(WorkloadBlank.Metadata(), ".metadata"),
-		jigs.BindPath(WorkloadBlank.PodAnnotations(), ".spec.template.metadata.annotations"),
-		jigs.BindAll(WorkloadBlank.Containers(),
+		jigs.BindPath(WorkloadDieBlank.Metadata(), ".metadata"),
+		jigs.BindPath(WorkloadDieBlank.PodAnnotations(), ".spec.template.metadata.annotations"),
+		jigs.BindAll(WorkloadDieBlank.Containers(),
 			jigs.EachAt[diecorev1.Container](".spec.template.spec.containers"),
 			jigs.EachAt[diecorev1.Container](".spec.template.spec.initContainers"),
 		),
-		jigs.BindPath(WorkloadBlank.Volumes(), ".spec.template.spec.volumes"),
+		jigs.BindPath(WorkloadDieBlank.Volumes(), ".spec.template.spec.volumes"),
 	).
 	// a pipeline's steps are its only list of containers, so a new
 	// container is added to them
 	// a batch's containers are an atomic list: its elements are found by
 	// index, and a change is written back as the whole list
-	MustClamp(BatchBlank,
-		jigs.BindAll(WorkloadBlank.Containers(),
-			jigs.Each(BatchBlank.Containers()),
-			jigs.One(BatchBlank.Init()),
+	MustClamp(BatchDieBlank,
+		jigs.BindAll(WorkloadDieBlank.Containers(),
+			jigs.Each(BatchDieBlank.Containers()),
+			jigs.One(BatchDieBlank.Init()),
 		),
 	).
-	MustClamp(PipelineBlank,
-		jigs.BindAll(WorkloadBlank.Containers(),
-			jigs.Each(PipelineBlank.Steps()),
-			jigs.One(PipelineBlank.Sidecar()),
-			jigs.OneVia(PipelineBlank.Builder(), BuilderContainerJig),
+	MustClamp(PipelineDieBlank,
+		jigs.BindAll(WorkloadDieBlank.Containers(),
+			jigs.Each(PipelineDieBlank.Steps()),
+			jigs.One(PipelineDieBlank.Sidecar()),
+			jigs.OneVia(PipelineDieBlank.Builder(), BuilderContainerJig),
 		),
 	)
 
 // BuilderContainerJig presents a [Builder] as a Container.
-var BuilderContainerJig = jigs.NewJig(diecorev1.ContainerBlank).
-	MustClamp(BuilderBlank,
-		jigs.Bind(diecorev1.ContainerBlank.Name(), BuilderBlank.Name()),
-		jigs.Bind(diecorev1.ContainerBlank.Image(), BuilderBlank.Image()),
-		jigs.Bind(diecorev1.ContainerBlank.Env(), BuilderBlank.Env()),
+var BuilderContainerJig = jigs.NewJig(diecorev1.ContainerDieBlank).
+	MustClamp(BuilderDieBlank,
+		jigs.Bind(diecorev1.ContainerDieBlank.Name(), BuilderDieBlank.Name()),
+		jigs.Bind(diecorev1.ContainerDieBlank.Image(), BuilderDieBlank.Image()),
+		jigs.Bind(diecorev1.ContainerDieBlank.Env(), BuilderDieBlank.Env()),
 	)

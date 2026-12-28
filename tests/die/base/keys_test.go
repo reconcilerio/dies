@@ -55,7 +55,7 @@ func assertDuplicatePanics(t *testing.T, name string, fn func()) {
 func TestWritesMayNotDuplicateKeys(t *testing.T) {
 	dup := &corev1.PodSpec{Containers: []corev1.Container{{Name: "app", Image: "a"}, {Name: "app", Image: "b"}}}
 
-	pod := diecorev1.PodSpecBlank.DieMutable()
+	pod := diecorev1.PodSpecDieBlank.DieMutable()
 	for name, feed := range map[string]func(d *diecorev1.PodSpecDieMut) error{
 		"feeding a root": func(d *diecorev1.PodSpecDieMut) error { die.Feed(d, dup); return nil },
 		"feeding JSON": func(d *diecorev1.PodSpecDieMut) error {
@@ -65,13 +65,13 @@ func TestWritesMayNotDuplicateKeys(t *testing.T) {
 			return json.Unmarshal([]byte(`{"containers": [{"name": "app"}, {"name": "app", "image": "b"}]}`), d)
 		},
 		"feeding a die within another": func(d *diecorev1.PodSpecDieMut) error {
-			t := diecorev1.PodTemplateSpecBlank.DieMutable()
+			t := diecorev1.PodTemplateSpecDieBlank.DieMutable()
 			die.Feed(t.Spec(), dup)
 			d.Containers().Replace(t.Spec().Containers())
 			return nil
 		},
 	} {
-		d := diecorev1.PodSpecBlank.DieMutable()
+		d := diecorev1.PodSpecDieBlank.DieMutable()
 		dietesting.NoError(t, feed(d))
 		if got := d.Containers(); got.Len() != 1 || len(got.Get()) != 2 || got.At("app").Image().Get() != "b" {
 			t.Errorf("%s: containers %+v", name, got.Get())
@@ -86,7 +86,7 @@ func TestWritesMayNotDuplicateKeys(t *testing.T) {
 		t.Errorf("a refused write changed the die: %+v", die.Release(pod))
 	}
 
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	// an element isn't renamed, to another's key or any other
 	d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("proxy:1")
@@ -101,7 +101,7 @@ func TestWritesMayNotDuplicateKeys(t *testing.T) {
 	}
 
 	// a key left to its default and the default set are the same key
-	c := diecorev1.ContainerBlank.DieMutable()
+	c := diecorev1.ContainerDieBlank.DieMutable()
 	assertDuplicatePanics(t, "a defaulted key", func() {
 		die.StampValue(c, func(r *corev1.Container) {
 			r.Ports = []corev1.ContainerPort{{ContainerPort: 80}, {ContainerPort: 80, Protocol: corev1.ProtocolTCP}}

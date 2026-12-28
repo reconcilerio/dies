@@ -29,9 +29,9 @@ import (
 // even of a die held as a die of any type.
 func TestDeepCopyIsOfTheSameType(t *testing.T) {
 	for name, d := range map[string]die.Die{
-		"immutable":    dieappsv1.DeploymentBlank,
-		"mutable":      dieappsv1.DeploymentBlank.DieMutable(),
-		"a child":      dieappsv1.DeploymentBlank.DieMutable().Spec(),
+		"immutable":    dieappsv1.DeploymentDieBlank,
+		"mutable":      dieappsv1.DeploymentDieBlank.DieMutable(),
+		"a child":      dieappsv1.DeploymentDieBlank.DieMutable().Spec(),
 		"unstructured": dieunstructured.BlankFor("v1", "Pod").DieMutable(),
 	} {
 		c := die.DeepCopy(d)
@@ -47,7 +47,7 @@ func TestDeepCopyIsOfTheSameType(t *testing.T) {
 // A copy of a root keeps its intent, that of a die within another doesn't,
 // and neither the copy nor the die sees the other's writes.
 func TestDeepCopyIsIndependent(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	d.Spec().Replicas().Set(1)
 	root, spec := die.DeepCopy(d), die.DeepCopy(d.Spec())
 	if got, want := die.Intent(root), die.Intent(d); got != want {

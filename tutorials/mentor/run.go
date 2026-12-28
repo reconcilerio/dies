@@ -222,7 +222,7 @@ var buildHints = []struct {
 	pattern *regexp.Regexp
 	hint    string
 }{
-	{regexp.MustCompile(`undefined: \w+(Die|DieMut|Blank)\b`), "a die the test needs doesn't exist yet. Mark your type with +die (or +die:object) and run mentor test again, which generates its dies."},
+	{regexp.MustCompile(`undefined: \w+Die(Mut|Blank)?\b`), "a die the test needs doesn't exist yet. Mark your type with +die (or +die:object) and run mentor test again, which generates its dies."},
 	{regexp.MustCompile(`declared and not used`), "Go refuses variables that aren't used: use it, or assign it to _."},
 	{regexp.MustCompile(`"[^"]+" imported and not used`), "Go refuses imports that aren't used: remove it, or use it."},
 	{regexp.MustCompile(`missing return`), "the function has to return on every path: finish it with a return."},

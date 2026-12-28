@@ -28,7 +28,7 @@ import (
 // never sees a later write. That of a die within another, or of a jig, is a
 // new root.
 func TestImmutable(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	d.Spec().Replicas().Set(2)
 	d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	ps, ok := jigsv1.PodSpecableJig.MustHoldMut(d)
@@ -63,7 +63,7 @@ func TestImmutable(t *testing.T) {
 // Generic code has DieImmutable of any mutable die, and it is the opposite of
 // DieMutable.
 func TestImmutableOfAnyDie(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { d.Spec().Replicas().Set(2) })
+	d := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { d.Spec().Replicas().Set(2) })
 	if got := thereAndBack(d); !got.Equal(d) || got == d {
 		t.Errorf("the copy's intent is %q, want a copy with %q", die.Intent(got), die.Intent(d))
 	}

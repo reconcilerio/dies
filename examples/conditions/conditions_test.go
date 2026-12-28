@@ -59,7 +59,7 @@ func cascade(t testing.TB, reverse bool) *widgetv1.WidgetDie {
 	if reverse {
 		slices.Reverse(observers)
 	}
-	return stamp(t, widgetv1.WidgetBlank, observers...)
+	return stamp(t, widgetv1.WidgetDieBlank, observers...)
 }
 
 // observes observes a widget's conditions with a condition set.
@@ -174,7 +174,7 @@ func assertSummary(t *testing.T, d *widgetv1.WidgetDie, want string) {
 
 // The happy condition observes the oldest generation its dependents do.
 func TestConditionSetObservesTheOldestGeneration(t *testing.T) {
-	ready := stamp(t, widgetv1.WidgetBlank, observes(conditions.NewConditionSet("Ready", "Configured", "Deployed")))
+	ready := stamp(t, widgetv1.WidgetDieBlank, observes(conditions.NewConditionSet("Ready", "Configured", "Deployed")))
 	d := ready.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Metadata().Generation().Set(3)
 		for _, c := range []struct {
@@ -200,7 +200,7 @@ func TestConditionSetObservesTheOldestGeneration(t *testing.T) {
 
 // The happy condition is the aggregate of its dependents, whatever writes it.
 func TestConditionSetKeepsTheHappyCondition(t *testing.T) {
-	d := stamp(t, widgetv1.WidgetBlank, observes(conditions.NewConditionSet("Ready", "Configured")))
+	d := stamp(t, widgetv1.WidgetDieBlank, observes(conditions.NewConditionSet("Ready", "Configured")))
 	d = stamp(t, d, mark("Configured", "False", "Invalid"), mark("Ready", "True", "Forced"))
 	if happy := d.Status().Conditions().At("Ready"); !happy.IsFalse() || happy.Reason().Get() != "Invalid" {
 		t.Errorf("Ready %+v, want False for Configured", *die.Release(happy))
@@ -213,7 +213,7 @@ func TestLastTransitionTime(t *testing.T) {
 	ltt := func(d *widgetv1.WidgetDie) int64 {
 		return d.Status().Conditions().At("Ready").LastTransitionTime().Get().Unix()
 	}
-	d := stamp(t, widgetv1.WidgetBlank, eachTransitions(clock()))
+	d := stamp(t, widgetv1.WidgetDieBlank, eachTransitions(clock()))
 	d = stamp(t, d, mark("Ready", "True", "Done"))
 	if got := ltt(d); got != 1 {
 		t.Errorf("added at %d, want 1", got)
@@ -243,7 +243,7 @@ func TestLastTransitionTime(t *testing.T) {
 // Within an atomic stamp, a condition written field by field is one change:
 // it transitions once, and the conditions that aggregate it update once.
 func TestConditionsOfAnAtomicStamp(t *testing.T) {
-	ready := stamp(t, widgetv1.WidgetBlank, observes(conditions.NewConditionSet("Ready", "Configured")), eachTransitions(clock()))
+	ready := stamp(t, widgetv1.WidgetDieBlank, observes(conditions.NewConditionSet("Ready", "Configured")), eachTransitions(clock()))
 	d, err := die.StampAtomic(ready, func(d *widgetv1.WidgetDieMut) error {
 		c := d.Status().Conditions().At("Configured")
 		c.Status().Set(metav1.ConditionFalse)

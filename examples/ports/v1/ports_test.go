@@ -28,22 +28,22 @@ import (
 
 // Each list map of one type is keyed by its own keys.
 func TestListsOfOneTypeByOtherKeys(t *testing.T) {
-	d := portsv1.ServiceSpecBlank.DieMutable()
+	d := portsv1.ServiceSpecDieBlank.DieMutable()
 	named, numbered, endpoints, zoned := d.Named(), d.Numbered(), d.Endpoints(), d.Zoned()
-	is[*portsv1.PortListMapByNameMut](named)
-	is[*portsv1.PortListMapByNumberMut](numbered)
-	is[*portsv1.EndpointListMapMut](endpoints)
-	is[*portsv1.PortListMapByNameZoneMut](zoned)
+	is[*portsv1.PortDieListMapByNameMut](named)
+	is[*portsv1.PortDieListMapByNumberMut](numbered)
+	is[*portsv1.EndpointDieListMapMut](endpoints)
+	is[*portsv1.PortDieListMapByNameZoneMut](zoned)
 
 	// only the keys of the list an element is in are read only
 	named.At("web").Number().Set(80)
 	numbered.At(443).Name().Set("tls")
-	endpoints.At(portsv1.EndpointKey{Number: 53, Protocol: "UDP"}).Name().Set("dns")
-	zoned.At(portsv1.PortNameZoneKey{Name: "web", Zone: "a"}).Protocol().Set("TCP")
+	endpoints.At(portsv1.EndpointDieKey{Number: 53, Protocol: "UDP"}).Name().Set("dns")
+	zoned.At(portsv1.PortDieKeyByNameZone{Name: "web", Zone: "a"}).Protocol().Set("TCP")
 	is[*die.StringValue](named.At("web").Name())
 	is[*die.Int32Value](numbered.At(443).Number())
-	is[*die.Int32Value](endpoints.At(portsv1.EndpointKey{Number: 53, Protocol: "UDP"}).Number())
-	is[*die.StringValue](zoned.At(portsv1.PortNameZoneKey{Name: "web", Zone: "a"}).Zone())
+	is[*die.Int32Value](endpoints.At(portsv1.EndpointDieKey{Number: 53, Protocol: "UDP"}).Number())
+	is[*die.StringValue](zoned.At(portsv1.PortDieKeyByNameZone{Name: "web", Zone: "a"}).Zone())
 	func() {
 		defer func() {
 			if r := fmt.Sprint(recover()); !strings.Contains(r, "found by its number") {

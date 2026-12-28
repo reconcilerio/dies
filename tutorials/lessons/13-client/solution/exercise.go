@@ -71,7 +71,7 @@ func CreatePalette(ctx context.Context, cms client.TypedClient[*diecorev1.Config
 	// TODO(4): create a ConfigMap from the blank.
 	return nil, nil
 	*/
-	cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+	cm := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().Namespace().Set(namespace)
 		m.Metadata().Name().Set(name)
 		m.Data().Set("color", color)

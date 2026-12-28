@@ -45,7 +45,7 @@ func assertPanicsWith(t *testing.T, want string, fn func()) {
 }
 
 func deployment(t testing.TB) *dieappsv1.DeploymentDieMut {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Name().Set("web")
 		ps := d.Spec().Template().Spec()
 		ps.Containers().At("app").Image().Set("app:1")
@@ -107,7 +107,7 @@ func TestAggregateOfContainersAndInitContainers(t *testing.T) {
 }
 
 func TestAggregateOfAListASingleValueAndAJig(t *testing.T) {
-	stamped := jigsv1.PipelineBlank.DieStamp(func(d *jigsv1.PipelineDieMut) {
+	stamped := jigsv1.PipelineDieBlank.DieStamp(func(d *jigsv1.PipelineDieMut) {
 		d.Steps().At("build").Image().Set("build:1")
 		d.Sidecar().Name().Set("proxy")
 		d.Builder().Name().Set("compile")
@@ -166,7 +166,7 @@ func TestAggregateElementsAreContainerDies(t *testing.T) {
 }
 
 func TestAggregateOfAnAtomicList(t *testing.T) {
-	stamped := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
+	stamped := jigsv1.BatchDieBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
 		die.Feed(d, &jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "extract", Image: "extract:1"}, {Name: "load", Image: "load:1"}},
 			Init:       &corev1.Container{Name: "prepare"},
@@ -210,7 +210,7 @@ func TestAggregateOfAnAtomicList(t *testing.T) {
 // reads can't fail.
 func TestAggregateKeysMustBeUnique(t *testing.T) {
 	// an atomic list may repeat a key, which the jig can't tell apart
-	stamped := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
+	stamped := jigsv1.BatchDieBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
 		die.Feed(d, &jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "work"}, {Name: "work"}},
 		})
@@ -220,7 +220,7 @@ func TestAggregateKeysMustBeUnique(t *testing.T) {
 		t.Errorf("error %v", err)
 	}
 
-	stamped2 := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
+	stamped2 := jigsv1.BatchDieBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
 		die.Feed(d, &jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "work"}},
 			Init:       &corev1.Container{Name: "work"},
@@ -233,7 +233,7 @@ func TestAggregateKeysMustBeUnique(t *testing.T) {
 
 	// made ambiguous through the source after the jig is made, a read
 	// through the jig panics
-	batch = jigsv1.BatchBlank.DieMutable()
+	batch = jigsv1.BatchDieBlank.DieMutable()
 	batch.Init().Name().Set("work")
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(batch)
 	die.Feed(batch, &jigsv1.Batch{Containers: []corev1.Container{{Name: "work"}}, Init: &corev1.Container{Name: "work"}})
@@ -246,7 +246,7 @@ func TestAggregateKeysMustBeUnique(t *testing.T) {
 // bind reads as absent, and writing one panics, so code that writes through
 // a jig of any source asks first.
 func TestUnboundLocations(t *testing.T) {
-	batch := jigsv1.BatchBlank.DieMutable()
+	batch := jigsv1.BatchDieBlank.DieMutable()
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(batch)
 	if jigs.IsBound(w.Volumes()) || !jigs.IsBound(w.Containers()) {
 		t.Errorf("a batch binds containers, not volumes")

@@ -28,7 +28,7 @@ import (
 // repeats a key, as the API server does, each at its own index.
 func TestRepeatedPorts(t *testing.T) {
 	load := func(ports string) *widgetv1.WidgetDieMut {
-		d := widgetv1.WidgetBlank.DieMutable()
+		d := widgetv1.WidgetDieBlank.DieMutable()
 		if err := die.FeedJSON(d, []byte(`{"apiVersion":"example.dev/v1","kind":"Widget","metadata":{"name":"w"},"spec":{"ports":`+ports+`}}`)); err != nil {
 			t.Fatal(err)
 		}

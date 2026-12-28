@@ -173,9 +173,9 @@ func (d *ApplyConfigurationDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ApplyConfigurationDieMut) DieValue(*ApplyConfiguration) {}
 
-var ApplyConfigurationBlank = diebase.BlankOf(new(ApplyConfigurationDie), nil)
+var ApplyConfigurationDieBlank = diebase.BlankOf(new(ApplyConfigurationDie), nil)
 
-var applyConfigurationFields = diefields.Table{Of: (*ApplyConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var applyConfigurationDieFields = diefields.Table{Of: (*ApplyConfiguration)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "expression", Type: (*string)(nil)},
 }}
 
@@ -221,7 +221,7 @@ var applyConfigurationFields = diefields.Table{Of: (*ApplyConfiguration)(nil), A
 // Required.
 func (d *ApplyConfigurationDie) Expression() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &applyConfigurationFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &applyConfigurationDieFields, 0)
 	return v
 }
 
@@ -267,7 +267,7 @@ func (d *ApplyConfigurationDie) Expression() *die.StringValue {
 // Required.
 func (d *ApplyConfigurationDieMut) Expression() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &applyConfigurationFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &applyConfigurationDieFields, 0)
 	return v
 }
 
@@ -403,9 +403,9 @@ func (d *AuditAnnotationDieMut) UnmarshalJSON(data []byte) error { return diebas
 // DieValue marks the die as a location of its value. It does nothing.
 func (*AuditAnnotationDieMut) DieValue(*AuditAnnotation) {}
 
-var AuditAnnotationBlank = diebase.BlankOf(new(AuditAnnotationDie), nil)
+var AuditAnnotationDieBlank = diebase.BlankOf(new(AuditAnnotationDie), nil)
 
-var auditAnnotationFields = diefields.Table{Of: (*AuditAnnotation)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var auditAnnotationDieFields = diefields.Table{Of: (*AuditAnnotation)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "key", Type: (*string)(nil)},
 	{Wire: "valueExpression", Type: (*string)(nil)},
 }}
@@ -427,7 +427,7 @@ var auditAnnotationFields = diefields.Table{Of: (*AuditAnnotation)(nil), Annotat
 // Required.
 func (d *AuditAnnotationDie) Key() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &auditAnnotationFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &auditAnnotationDieFields, 0)
 	return v
 }
 
@@ -448,7 +448,7 @@ func (d *AuditAnnotationDie) Key() *die.StringValue {
 // Required.
 func (d *AuditAnnotationDie) ValueExpression() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &auditAnnotationFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &auditAnnotationDieFields, 1)
 	return v
 }
 
@@ -469,7 +469,7 @@ func (d *AuditAnnotationDie) ValueExpression() *die.StringValue {
 // Required.
 func (d *AuditAnnotationDieMut) Key() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &auditAnnotationFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &auditAnnotationDieFields, 0)
 	return v
 }
 
@@ -490,7 +490,7 @@ func (d *AuditAnnotationDieMut) Key() *die.StringValueMut {
 // Required.
 func (d *AuditAnnotationDieMut) ValueExpression() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &auditAnnotationFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &auditAnnotationDieFields, 1)
 	return v
 }
 
@@ -626,9 +626,9 @@ func (d *ExpressionWarningDieMut) UnmarshalJSON(data []byte) error { return dieb
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ExpressionWarningDieMut) DieValue(*ExpressionWarning) {}
 
-var ExpressionWarningBlank = diebase.BlankOf(new(ExpressionWarningDie), nil)
+var ExpressionWarningDieBlank = diebase.BlankOf(new(ExpressionWarningDie), nil)
 
-var expressionWarningFields = diefields.Table{Of: (*ExpressionWarning)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var expressionWarningDieFields = diefields.Table{Of: (*ExpressionWarning)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "fieldRef", Type: (*string)(nil)},
 	{Wire: "warning", Type: (*string)(nil)},
 }}
@@ -638,7 +638,7 @@ var expressionWarningFields = diefields.Table{Of: (*ExpressionWarning)(nil), Ann
 // validations is "spec.validations[0].expression"
 func (d *ExpressionWarningDie) FieldRef() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &expressionWarningFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &expressionWarningDieFields, 0)
 	return v
 }
 
@@ -647,7 +647,7 @@ func (d *ExpressionWarningDie) FieldRef() *die.StringValue {
 // against, followed by the type check error from the compiler.
 func (d *ExpressionWarningDie) Warning() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &expressionWarningFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &expressionWarningDieFields, 1)
 	return v
 }
 
@@ -656,7 +656,7 @@ func (d *ExpressionWarningDie) Warning() *die.StringValue {
 // validations is "spec.validations[0].expression"
 func (d *ExpressionWarningDieMut) FieldRef() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &expressionWarningFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &expressionWarningDieFields, 0)
 	return v
 }
 
@@ -665,7 +665,7 @@ func (d *ExpressionWarningDieMut) FieldRef() *die.StringValueMut {
 // against, followed by the type check error from the compiler.
 func (d *ExpressionWarningDieMut) Warning() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &expressionWarningFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &expressionWarningDieFields, 1)
 	return v
 }
 
@@ -801,9 +801,9 @@ func (d *JSONPatchDieMut) UnmarshalJSON(data []byte) error { return diebase.Unma
 // DieValue marks the die as a location of its value. It does nothing.
 func (*JSONPatchDieMut) DieValue(*JSONPatch) {}
 
-var JSONPatchBlank = diebase.BlankOf(new(JSONPatchDie), nil)
+var JSONPatchDieBlank = diebase.BlankOf(new(JSONPatchDie), nil)
 
-var jSONPatchFields = diefields.Table{Of: (*JSONPatch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var jSONPatchDieFields = diefields.Table{Of: (*JSONPatch)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "expression", Type: (*string)(nil)},
 }}
 
@@ -873,7 +873,7 @@ var jSONPatchFields = diefields.Table{Of: (*JSONPatch)(nil), Annotated: &annotat
 // Required.
 func (d *JSONPatchDie) Expression() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONPatchFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jSONPatchDieFields, 0)
 	return v
 }
 
@@ -943,7 +943,7 @@ func (d *JSONPatchDie) Expression() *die.StringValue {
 // Required.
 func (d *JSONPatchDieMut) Expression() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONPatchFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jSONPatchDieFields, 0)
 	return v
 }
 
@@ -1077,9 +1077,9 @@ func (d *MatchConditionDieMut) UnmarshalJSON(data []byte) error { return diebase
 // DieValue marks the die as a location of its value. It does nothing.
 func (*MatchConditionDieMut) DieValue(*MatchCondition) {}
 
-var MatchConditionBlank = diebase.BlankOf(new(MatchConditionDie), nil)
+var MatchConditionDieBlank = diebase.BlankOf(new(MatchConditionDie), nil)
 
-var matchConditionFields = diefields.Table{Of: (*MatchCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var matchConditionDieFields = diefields.Table{Of: (*MatchCondition)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "expression", Type: (*string)(nil)},
 }}
@@ -1095,7 +1095,7 @@ var matchConditionFields = diefields.Table{Of: (*MatchCondition)(nil), Annotated
 // Required.
 func (d *MatchConditionDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &matchConditionFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &matchConditionDieFields, 0)
 	return v
 }
 
@@ -1118,7 +1118,7 @@ func (d *MatchConditionDie) Name() *die.StringValue {
 // Required.
 func (d *MatchConditionDie) Expression() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &matchConditionFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &matchConditionDieFields, 1)
 	return v
 }
 
@@ -1133,7 +1133,7 @@ func (d *MatchConditionDie) Expression() *die.StringValue {
 // Required.
 func (d *MatchConditionDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &matchConditionFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &matchConditionDieFields, 0)
 	return v
 }
 
@@ -1156,7 +1156,7 @@ func (d *MatchConditionDieMut) Name() *die.StringValueMut {
 // Required.
 func (d *MatchConditionDieMut) Expression() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &matchConditionFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &matchConditionDieFields, 1)
 	return v
 }
 
@@ -1294,9 +1294,9 @@ func (d *MatchResourcesDieMut) UnmarshalJSON(data []byte) error { return diebase
 // DieValue marks the die as a location of its value. It does nothing.
 func (*MatchResourcesDieMut) DieValue(*MatchResources) {}
 
-var MatchResourcesBlank = diebase.BlankOf(new(MatchResourcesDie), nil)
+var MatchResourcesDieBlank = diebase.BlankOf(new(MatchResourcesDie), nil)
 
-var matchResourcesFields = diefields.Table{Of: (*MatchResources)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var matchResourcesDieFields = diefields.Table{Of: (*MatchResources)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "namespaceSelector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
 	{Wire: "objectSelector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
 	{Wire: "resourceRules", Kind: diefields.Items, Type: (*NamedRuleWithOperations)(nil), Die: (*NamedRuleWithOperationsDie)(nil), DieMut: (*NamedRuleWithOperationsDieMut)(nil)},
@@ -1350,7 +1350,7 @@ var matchResourcesFields = diefields.Table{Of: (*MatchResources)(nil), Annotated
 //
 // Default to the empty LabelSelector, which matches everything.
 func (d *MatchResourcesDie) NamespaceSelector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, &matchResourcesFields, 0).(*diemetav1.LabelSelectorDie)
+	return diefields.Child(d, &matchResourcesDieFields, 0).(*diemetav1.LabelSelectorDie)
 }
 
 // objectSelector decides whether to run the policy based on if the
@@ -1365,22 +1365,22 @@ func (d *MatchResourcesDie) NamespaceSelector() *diemetav1.LabelSelectorDie {
 // users may skip the admission webhook by setting the labels.
 // Default to the empty LabelSelector, which matches everything.
 func (d *MatchResourcesDie) ObjectSelector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, &matchResourcesFields, 1).(*diemetav1.LabelSelectorDie)
+	return diefields.Child(d, &matchResourcesDieFields, 1).(*diemetav1.LabelSelectorDie)
 }
 
 // resourceRules describes what operations on what resources/subresources the admission policy matches.
 // The policy cares about an operation if it matches _any_ Rule.
-func (d *MatchResourcesDie) ResourceRules() *NamedRuleWithOperationsItems {
-	l := new(NamedRuleWithOperationsItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &matchResourcesFields, 2)
+func (d *MatchResourcesDie) ResourceRules() *NamedRuleWithOperationsDieItems {
+	l := new(NamedRuleWithOperationsDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &matchResourcesDieFields, 2)
 	return l
 }
 
 // excludeResourceRules describes what operations on what resources/subresources the policy should not care about.
 // The exclude rules take precedence over include rules (if a resource matches both, it is excluded)
-func (d *MatchResourcesDie) ExcludeResourceRules() *NamedRuleWithOperationsItems {
-	l := new(NamedRuleWithOperationsItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &matchResourcesFields, 3)
+func (d *MatchResourcesDie) ExcludeResourceRules() *NamedRuleWithOperationsDieItems {
+	l := new(NamedRuleWithOperationsDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &matchResourcesDieFields, 3)
 	return l
 }
 
@@ -1399,9 +1399,9 @@ func (d *MatchResourcesDie) ExcludeResourceRules() *NamedRuleWithOperationsItems
 // API groups. The API server translates the request to a matched resource API if necessary.
 //
 // Defaults to "Equivalent"
-func (d *MatchResourcesDie) MatchPolicy() *MatchPolicyTypeOptional {
-	v := new(MatchPolicyTypeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &matchResourcesFields, 4)
+func (d *MatchResourcesDie) MatchPolicy() *MatchPolicyTypeDieOptional {
+	v := new(MatchPolicyTypeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &matchResourcesDieFields, 4)
 	return v
 }
 
@@ -1451,7 +1451,7 @@ func (d *MatchResourcesDie) MatchPolicy() *MatchPolicyTypeOptional {
 //
 // Default to the empty LabelSelector, which matches everything.
 func (d *MatchResourcesDieMut) NamespaceSelector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, &matchResourcesFields, 0).(*diemetav1.LabelSelectorDieMut)
+	return diefields.ChildMut(d, &matchResourcesDieFields, 0).(*diemetav1.LabelSelectorDieMut)
 }
 
 // objectSelector decides whether to run the policy based on if the
@@ -1466,22 +1466,22 @@ func (d *MatchResourcesDieMut) NamespaceSelector() *diemetav1.LabelSelectorDieMu
 // users may skip the admission webhook by setting the labels.
 // Default to the empty LabelSelector, which matches everything.
 func (d *MatchResourcesDieMut) ObjectSelector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, &matchResourcesFields, 1).(*diemetav1.LabelSelectorDieMut)
+	return diefields.ChildMut(d, &matchResourcesDieFields, 1).(*diemetav1.LabelSelectorDieMut)
 }
 
 // resourceRules describes what operations on what resources/subresources the admission policy matches.
 // The policy cares about an operation if it matches _any_ Rule.
-func (d *MatchResourcesDieMut) ResourceRules() *NamedRuleWithOperationsItemsMut {
-	l := new(NamedRuleWithOperationsItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &matchResourcesFields, 2)
+func (d *MatchResourcesDieMut) ResourceRules() *NamedRuleWithOperationsDieItemsMut {
+	l := new(NamedRuleWithOperationsDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &matchResourcesDieFields, 2)
 	return l
 }
 
 // excludeResourceRules describes what operations on what resources/subresources the policy should not care about.
 // The exclude rules take precedence over include rules (if a resource matches both, it is excluded)
-func (d *MatchResourcesDieMut) ExcludeResourceRules() *NamedRuleWithOperationsItemsMut {
-	l := new(NamedRuleWithOperationsItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &matchResourcesFields, 3)
+func (d *MatchResourcesDieMut) ExcludeResourceRules() *NamedRuleWithOperationsDieItemsMut {
+	l := new(NamedRuleWithOperationsDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &matchResourcesDieFields, 3)
 	return l
 }
 
@@ -1500,9 +1500,9 @@ func (d *MatchResourcesDieMut) ExcludeResourceRules() *NamedRuleWithOperationsIt
 // API groups. The API server translates the request to a matched resource API if necessary.
 //
 // Defaults to "Equivalent"
-func (d *MatchResourcesDieMut) MatchPolicy() *MatchPolicyTypeOptionalMut {
-	v := new(MatchPolicyTypeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &matchResourcesFields, 4)
+func (d *MatchResourcesDieMut) MatchPolicy() *MatchPolicyTypeDieOptionalMut {
+	v := new(MatchPolicyTypeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &matchResourcesDieFields, 4)
 	return v
 }
 
@@ -1841,9 +1841,9 @@ func (d *MutatingAdmissionPolicyDieMut) DieRelease() *MutatingAdmissionPolicy {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*MutatingAdmissionPolicyDieMut) DieValue(*MutatingAdmissionPolicy) {}
 
-var MutatingAdmissionPolicyBlank = diebase.BlankOf(new(MutatingAdmissionPolicyDie), MutatingAdmissionPolicy{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1alpha1", Kind: "MutatingAdmissionPolicy"}})
+var MutatingAdmissionPolicyDieBlank = diebase.BlankOf(new(MutatingAdmissionPolicyDie), MutatingAdmissionPolicy{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1alpha1", Kind: "MutatingAdmissionPolicy"}})
 
-var mutatingAdmissionPolicyFields = diefields.Table{Of: (*MutatingAdmissionPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var mutatingAdmissionPolicyDieFields = diefields.Table{Of: (*MutatingAdmissionPolicy)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -1857,7 +1857,7 @@ var mutatingAdmissionPolicyFields = diefields.Table{Of: (*MutatingAdmissionPolic
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *MutatingAdmissionPolicyDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicyFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicyDieFields, 0)
 	return v
 }
 
@@ -1867,18 +1867,18 @@ func (d *MutatingAdmissionPolicyDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *MutatingAdmissionPolicyDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicyFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicyDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *MutatingAdmissionPolicyDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &mutatingAdmissionPolicyFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &mutatingAdmissionPolicyDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired behavior of the MutatingAdmissionPolicy.
 func (d *MutatingAdmissionPolicyDie) Spec() *MutatingAdmissionPolicySpecDie {
-	return diefields.Child(d, &mutatingAdmissionPolicyFields, 3).(*MutatingAdmissionPolicySpecDie)
+	return diefields.Child(d, &mutatingAdmissionPolicyDieFields, 3).(*MutatingAdmissionPolicySpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1888,7 +1888,7 @@ func (d *MutatingAdmissionPolicyDie) Spec() *MutatingAdmissionPolicySpecDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *MutatingAdmissionPolicyDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicyFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicyDieFields, 0)
 	return v
 }
 
@@ -1898,18 +1898,18 @@ func (d *MutatingAdmissionPolicyDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *MutatingAdmissionPolicyDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicyFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicyDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *MutatingAdmissionPolicyDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &mutatingAdmissionPolicyFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired behavior of the MutatingAdmissionPolicy.
 func (d *MutatingAdmissionPolicyDieMut) Spec() *MutatingAdmissionPolicySpecDieMut {
-	return diefields.ChildMut(d, &mutatingAdmissionPolicyFields, 3).(*MutatingAdmissionPolicySpecDieMut)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyDieFields, 3).(*MutatingAdmissionPolicySpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2281,9 +2281,9 @@ func (d *MutatingAdmissionPolicyBindingDieMut) DieRelease() *MutatingAdmissionPo
 // DieValue marks the die as a location of its value. It does nothing.
 func (*MutatingAdmissionPolicyBindingDieMut) DieValue(*MutatingAdmissionPolicyBinding) {}
 
-var MutatingAdmissionPolicyBindingBlank = diebase.BlankOf(new(MutatingAdmissionPolicyBindingDie), MutatingAdmissionPolicyBinding{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1alpha1", Kind: "MutatingAdmissionPolicyBinding"}})
+var MutatingAdmissionPolicyBindingDieBlank = diebase.BlankOf(new(MutatingAdmissionPolicyBindingDie), MutatingAdmissionPolicyBinding{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1alpha1", Kind: "MutatingAdmissionPolicyBinding"}})
 
-var mutatingAdmissionPolicyBindingFields = diefields.Table{Of: (*MutatingAdmissionPolicyBinding)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var mutatingAdmissionPolicyBindingDieFields = diefields.Table{Of: (*MutatingAdmissionPolicyBinding)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -2297,7 +2297,7 @@ var mutatingAdmissionPolicyBindingFields = diefields.Table{Of: (*MutatingAdmissi
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *MutatingAdmissionPolicyBindingDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicyBindingFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicyBindingDieFields, 0)
 	return v
 }
 
@@ -2307,18 +2307,18 @@ func (d *MutatingAdmissionPolicyBindingDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *MutatingAdmissionPolicyBindingDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicyBindingFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicyBindingDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *MutatingAdmissionPolicyBindingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &mutatingAdmissionPolicyBindingFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &mutatingAdmissionPolicyBindingDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired behavior of the MutatingAdmissionPolicyBinding.
 func (d *MutatingAdmissionPolicyBindingDie) Spec() *MutatingAdmissionPolicyBindingSpecDie {
-	return diefields.Child(d, &mutatingAdmissionPolicyBindingFields, 3).(*MutatingAdmissionPolicyBindingSpecDie)
+	return diefields.Child(d, &mutatingAdmissionPolicyBindingDieFields, 3).(*MutatingAdmissionPolicyBindingSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2328,7 +2328,7 @@ func (d *MutatingAdmissionPolicyBindingDie) Spec() *MutatingAdmissionPolicyBindi
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *MutatingAdmissionPolicyBindingDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicyBindingFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicyBindingDieFields, 0)
 	return v
 }
 
@@ -2338,18 +2338,18 @@ func (d *MutatingAdmissionPolicyBindingDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *MutatingAdmissionPolicyBindingDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicyBindingFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicyBindingDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *MutatingAdmissionPolicyBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired behavior of the MutatingAdmissionPolicyBinding.
 func (d *MutatingAdmissionPolicyBindingDieMut) Spec() *MutatingAdmissionPolicyBindingSpecDieMut {
-	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingFields, 3).(*MutatingAdmissionPolicyBindingSpecDieMut)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingDieFields, 3).(*MutatingAdmissionPolicyBindingSpecDieMut)
 }
 
 // MutatingAdmissionPolicyBindingList is a list of MutatingAdmissionPolicyBinding.
@@ -2357,8 +2357,8 @@ func (d *MutatingAdmissionPolicyBindingDieMut) Spec() *MutatingAdmissionPolicyBi
 // MutatingAdmissionPolicyBindingListDie is the MutatingAdmissionPolicyBindingList of immutable dies, MutatingAdmissionPolicyBindingDie.
 type MutatingAdmissionPolicyBindingListDie = dielists.List[*MutatingAdmissionPolicyBindingDie]
 
-// NewMutatingAdmissionPolicyBindingList returns a list with items.
-func NewMutatingAdmissionPolicyBindingList(items ...*MutatingAdmissionPolicyBindingDie) *MutatingAdmissionPolicyBindingListDie {
+// NewMutatingAdmissionPolicyBindingListDie returns a list with items.
+func NewMutatingAdmissionPolicyBindingListDie(items ...*MutatingAdmissionPolicyBindingDie) *MutatingAdmissionPolicyBindingListDie {
 	l := dielists.NewList("admissionregistration.k8s.io/v1alpha1", "MutatingAdmissionPolicyBindingList", items...)
 	return &l
 }
@@ -2368,8 +2368,8 @@ func NewMutatingAdmissionPolicyBindingList(items ...*MutatingAdmissionPolicyBind
 // MutatingAdmissionPolicyBindingListDieMut is the MutatingAdmissionPolicyBindingList of mutable dies, MutatingAdmissionPolicyBindingDieMut.
 type MutatingAdmissionPolicyBindingListDieMut = dielists.List[*MutatingAdmissionPolicyBindingDieMut]
 
-// NewMutatingAdmissionPolicyBindingListMut returns a list with items.
-func NewMutatingAdmissionPolicyBindingListMut(items ...*MutatingAdmissionPolicyBindingDieMut) *MutatingAdmissionPolicyBindingListDieMut {
+// NewMutatingAdmissionPolicyBindingListDieMut returns a list with items.
+func NewMutatingAdmissionPolicyBindingListDieMut(items ...*MutatingAdmissionPolicyBindingDieMut) *MutatingAdmissionPolicyBindingListDieMut {
 	l := dielists.NewList("admissionregistration.k8s.io/v1alpha1", "MutatingAdmissionPolicyBindingList", items...)
 	return &l
 }
@@ -2518,9 +2518,9 @@ func (d *MutatingAdmissionPolicyBindingSpecDieMut) UnmarshalJSON(data []byte) er
 // DieValue marks the die as a location of its value. It does nothing.
 func (*MutatingAdmissionPolicyBindingSpecDieMut) DieValue(*MutatingAdmissionPolicyBindingSpec) {}
 
-var MutatingAdmissionPolicyBindingSpecBlank = diebase.BlankOf(new(MutatingAdmissionPolicyBindingSpecDie), nil)
+var MutatingAdmissionPolicyBindingSpecDieBlank = diebase.BlankOf(new(MutatingAdmissionPolicyBindingSpecDie), nil)
 
-var mutatingAdmissionPolicyBindingSpecFields = diefields.Table{Of: (*MutatingAdmissionPolicyBindingSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var mutatingAdmissionPolicyBindingSpecDieFields = diefields.Table{Of: (*MutatingAdmissionPolicyBindingSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "policyName", Type: (*string)(nil)},
 	{Wire: "paramRef", Kind: diefields.Struct, Die: (*ParamRefDie)(nil), DieMut: (*ParamRefDieMut)(nil)},
 	{Wire: "matchResources", Kind: diefields.Struct, Die: (*MatchResourcesDie)(nil), DieMut: (*MatchResourcesDieMut)(nil)},
@@ -2531,7 +2531,7 @@ var mutatingAdmissionPolicyBindingSpecFields = diefields.Table{Of: (*MutatingAdm
 // Required.
 func (d *MutatingAdmissionPolicyBindingSpecDie) PolicyName() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicyBindingSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicyBindingSpecDieFields, 0)
 	return v
 }
 
@@ -2540,7 +2540,7 @@ func (d *MutatingAdmissionPolicyBindingSpecDie) PolicyName() *die.StringValue {
 // If the policy specifies a ParamKind and the resource referred to by ParamRef does not exist, this binding is considered mis-configured and the FailurePolicy of the MutatingAdmissionPolicy applied.
 // If the policy does not specify a ParamKind then this field is ignored, and the rules are evaluated without a param.
 func (d *MutatingAdmissionPolicyBindingSpecDie) ParamRef() *ParamRefDie {
-	return diefields.Child(d, &mutatingAdmissionPolicyBindingSpecFields, 1).(*ParamRefDie)
+	return diefields.Child(d, &mutatingAdmissionPolicyBindingSpecDieFields, 1).(*ParamRefDie)
 }
 
 // matchResources limits what resources match this binding and may be mutated by it.
@@ -2553,7 +2553,7 @@ func (d *MutatingAdmissionPolicyBindingSpecDie) ParamRef() *ParamRefDie {
 // The CREATE, UPDATE and CONNECT operations are allowed.  The DELETE operation may not be matched.
 // '*' matches CREATE, UPDATE and CONNECT.
 func (d *MutatingAdmissionPolicyBindingSpecDie) MatchResources() *MatchResourcesDie {
-	return diefields.Child(d, &mutatingAdmissionPolicyBindingSpecFields, 2).(*MatchResourcesDie)
+	return diefields.Child(d, &mutatingAdmissionPolicyBindingSpecDieFields, 2).(*MatchResourcesDie)
 }
 
 // policyName references a MutatingAdmissionPolicy name which the MutatingAdmissionPolicyBinding binds to.
@@ -2561,7 +2561,7 @@ func (d *MutatingAdmissionPolicyBindingSpecDie) MatchResources() *MatchResources
 // Required.
 func (d *MutatingAdmissionPolicyBindingSpecDieMut) PolicyName() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicyBindingSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicyBindingSpecDieFields, 0)
 	return v
 }
 
@@ -2570,7 +2570,7 @@ func (d *MutatingAdmissionPolicyBindingSpecDieMut) PolicyName() *die.StringValue
 // If the policy specifies a ParamKind and the resource referred to by ParamRef does not exist, this binding is considered mis-configured and the FailurePolicy of the MutatingAdmissionPolicy applied.
 // If the policy does not specify a ParamKind then this field is ignored, and the rules are evaluated without a param.
 func (d *MutatingAdmissionPolicyBindingSpecDieMut) ParamRef() *ParamRefDieMut {
-	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingSpecFields, 1).(*ParamRefDieMut)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingSpecDieFields, 1).(*ParamRefDieMut)
 }
 
 // matchResources limits what resources match this binding and may be mutated by it.
@@ -2583,7 +2583,7 @@ func (d *MutatingAdmissionPolicyBindingSpecDieMut) ParamRef() *ParamRefDieMut {
 // The CREATE, UPDATE and CONNECT operations are allowed.  The DELETE operation may not be matched.
 // '*' matches CREATE, UPDATE and CONNECT.
 func (d *MutatingAdmissionPolicyBindingSpecDieMut) MatchResources() *MatchResourcesDieMut {
-	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingSpecFields, 2).(*MatchResourcesDieMut)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingSpecDieFields, 2).(*MatchResourcesDieMut)
 }
 
 // MutatingAdmissionPolicyList is a list of MutatingAdmissionPolicy.
@@ -2591,8 +2591,8 @@ func (d *MutatingAdmissionPolicyBindingSpecDieMut) MatchResources() *MatchResour
 // MutatingAdmissionPolicyListDie is the MutatingAdmissionPolicyList of immutable dies, MutatingAdmissionPolicyDie.
 type MutatingAdmissionPolicyListDie = dielists.List[*MutatingAdmissionPolicyDie]
 
-// NewMutatingAdmissionPolicyList returns a list with items.
-func NewMutatingAdmissionPolicyList(items ...*MutatingAdmissionPolicyDie) *MutatingAdmissionPolicyListDie {
+// NewMutatingAdmissionPolicyListDie returns a list with items.
+func NewMutatingAdmissionPolicyListDie(items ...*MutatingAdmissionPolicyDie) *MutatingAdmissionPolicyListDie {
 	l := dielists.NewList("admissionregistration.k8s.io/v1alpha1", "MutatingAdmissionPolicyList", items...)
 	return &l
 }
@@ -2602,8 +2602,8 @@ func NewMutatingAdmissionPolicyList(items ...*MutatingAdmissionPolicyDie) *Mutat
 // MutatingAdmissionPolicyListDieMut is the MutatingAdmissionPolicyList of mutable dies, MutatingAdmissionPolicyDieMut.
 type MutatingAdmissionPolicyListDieMut = dielists.List[*MutatingAdmissionPolicyDieMut]
 
-// NewMutatingAdmissionPolicyListMut returns a list with items.
-func NewMutatingAdmissionPolicyListMut(items ...*MutatingAdmissionPolicyDieMut) *MutatingAdmissionPolicyListDieMut {
+// NewMutatingAdmissionPolicyListDieMut returns a list with items.
+func NewMutatingAdmissionPolicyListDieMut(items ...*MutatingAdmissionPolicyDieMut) *MutatingAdmissionPolicyListDieMut {
 	l := dielists.NewList("admissionregistration.k8s.io/v1alpha1", "MutatingAdmissionPolicyList", items...)
 	return &l
 }
@@ -2748,9 +2748,9 @@ func (d *MutatingAdmissionPolicySpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*MutatingAdmissionPolicySpecDieMut) DieValue(*MutatingAdmissionPolicySpec) {}
 
-var MutatingAdmissionPolicySpecBlank = diebase.BlankOf(new(MutatingAdmissionPolicySpecDie), nil)
+var MutatingAdmissionPolicySpecDieBlank = diebase.BlankOf(new(MutatingAdmissionPolicySpecDie), nil)
 
-var mutatingAdmissionPolicySpecFields = diefields.Table{Of: (*MutatingAdmissionPolicySpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var mutatingAdmissionPolicySpecDieFields = diefields.Table{Of: (*MutatingAdmissionPolicySpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "paramKind", Kind: diefields.Struct, Die: (*ParamKindDie)(nil), DieMut: (*ParamKindDieMut)(nil)},
 	{Wire: "matchConstraints", Kind: diefields.Struct, Die: (*MatchResourcesDie)(nil), DieMut: (*MatchResourcesDieMut)(nil)},
 	{Wire: "variables", Kind: diefields.Items, Type: (*Variable)(nil), Die: (*VariableDie)(nil), DieMut: (*VariableDieMut)(nil)},
@@ -2765,7 +2765,7 @@ var mutatingAdmissionPolicySpecFields = diefields.Table{Of: (*MutatingAdmissionP
 // If paramKind refers to a non-existent kind, this policy definition is mis-configured and the FailurePolicy is applied.
 // If paramKind is specified but paramRef is unset in MutatingAdmissionPolicyBinding, the params variable will be null.
 func (d *MutatingAdmissionPolicySpecDie) ParamKind() *ParamKindDie {
-	return diefields.Child(d, &mutatingAdmissionPolicySpecFields, 0).(*ParamKindDie)
+	return diefields.Child(d, &mutatingAdmissionPolicySpecDieFields, 0).(*ParamKindDie)
 }
 
 // matchConstraints specifies what resources this policy is designed to validate.
@@ -2776,7 +2776,7 @@ func (d *MutatingAdmissionPolicySpecDie) ParamKind() *ParamKindDie {
 // '*' matches CREATE, UPDATE and CONNECT.
 // Required.
 func (d *MutatingAdmissionPolicySpecDie) MatchConstraints() *MatchResourcesDie {
-	return diefields.Child(d, &mutatingAdmissionPolicySpecFields, 1).(*MatchResourcesDie)
+	return diefields.Child(d, &mutatingAdmissionPolicySpecDieFields, 1).(*MatchResourcesDie)
 }
 
 // variables contain definitions of variables that can be used in composition of other expressions.
@@ -2786,9 +2786,9 @@ func (d *MutatingAdmissionPolicySpecDie) MatchConstraints() *MatchResourcesDie {
 //
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, variables must be sorted by the order of first appearance and acyclic.
-func (d *MutatingAdmissionPolicySpecDie) Variables() *VariableItems {
-	l := new(VariableItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &mutatingAdmissionPolicySpecFields, 2)
+func (d *MutatingAdmissionPolicySpecDie) Variables() *VariableDieItems {
+	l := new(VariableDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &mutatingAdmissionPolicySpecDieFields, 2)
 	return l
 }
 
@@ -2798,9 +2798,9 @@ func (d *MutatingAdmissionPolicySpecDie) Variables() *VariableItems {
 // the reinvocationPolicy.
 // The mutations of a policy are invoked for each binding of this policy
 // and reinvocation of mutations occurs on a per binding basis.
-func (d *MutatingAdmissionPolicySpecDie) Mutations() *MutationItems {
-	l := new(MutationItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &mutatingAdmissionPolicySpecFields, 3)
+func (d *MutatingAdmissionPolicySpecDie) Mutations() *MutationDieItems {
+	l := new(MutationDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &mutatingAdmissionPolicySpecDieFields, 3)
 	return l
 }
 
@@ -2814,9 +2814,9 @@ func (d *MutatingAdmissionPolicySpecDie) Mutations() *MutationItems {
 // failurePolicy does not define how validations that evaluate to false are handled.
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
-func (d *MutatingAdmissionPolicySpecDie) FailurePolicy() *FailurePolicyTypeOptional {
-	v := new(FailurePolicyTypeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicySpecFields, 4)
+func (d *MutatingAdmissionPolicySpecDie) FailurePolicy() *FailurePolicyTypeDieOptional {
+	v := new(FailurePolicyTypeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicySpecDieFields, 4)
 	return v
 }
 
@@ -2834,9 +2834,9 @@ func (d *MutatingAdmissionPolicySpecDie) FailurePolicy() *FailurePolicyTypeOptio
 //  3. If any matchCondition evaluates to an error (but none are FALSE):
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
-func (d *MutatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionListMap {
-	l := new(MatchConditionListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &mutatingAdmissionPolicySpecFields, 5)
+func (d *MutatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionDieListMap {
+	l := new(MatchConditionDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &mutatingAdmissionPolicySpecDieFields, 5)
 	return l
 }
 
@@ -2850,9 +2850,9 @@ func (d *MutatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionListMa
 // order with respect to other admission plugins, admission webhooks, bindings of this policy and admission policies.  Mutations are only
 // reinvoked when mutations change the object after this mutation is invoked.
 // Required.
-func (d *MutatingAdmissionPolicySpecDie) ReinvocationPolicy() *dieadmissionregistrationv1.ReinvocationPolicyTypeValue {
-	v := new(dieadmissionregistrationv1.ReinvocationPolicyTypeValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicySpecFields, 6)
+func (d *MutatingAdmissionPolicySpecDie) ReinvocationPolicy() *dieadmissionregistrationv1.ReinvocationPolicyTypeDieValue {
+	v := new(dieadmissionregistrationv1.ReinvocationPolicyTypeDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &mutatingAdmissionPolicySpecDieFields, 6)
 	return v
 }
 
@@ -2861,7 +2861,7 @@ func (d *MutatingAdmissionPolicySpecDie) ReinvocationPolicy() *dieadmissionregis
 // If paramKind refers to a non-existent kind, this policy definition is mis-configured and the FailurePolicy is applied.
 // If paramKind is specified but paramRef is unset in MutatingAdmissionPolicyBinding, the params variable will be null.
 func (d *MutatingAdmissionPolicySpecDieMut) ParamKind() *ParamKindDieMut {
-	return diefields.ChildMut(d, &mutatingAdmissionPolicySpecFields, 0).(*ParamKindDieMut)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicySpecDieFields, 0).(*ParamKindDieMut)
 }
 
 // matchConstraints specifies what resources this policy is designed to validate.
@@ -2872,7 +2872,7 @@ func (d *MutatingAdmissionPolicySpecDieMut) ParamKind() *ParamKindDieMut {
 // '*' matches CREATE, UPDATE and CONNECT.
 // Required.
 func (d *MutatingAdmissionPolicySpecDieMut) MatchConstraints() *MatchResourcesDieMut {
-	return diefields.ChildMut(d, &mutatingAdmissionPolicySpecFields, 1).(*MatchResourcesDieMut)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicySpecDieFields, 1).(*MatchResourcesDieMut)
 }
 
 // variables contain definitions of variables that can be used in composition of other expressions.
@@ -2882,9 +2882,9 @@ func (d *MutatingAdmissionPolicySpecDieMut) MatchConstraints() *MatchResourcesDi
 //
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, variables must be sorted by the order of first appearance and acyclic.
-func (d *MutatingAdmissionPolicySpecDieMut) Variables() *VariableItemsMut {
-	l := new(VariableItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &mutatingAdmissionPolicySpecFields, 2)
+func (d *MutatingAdmissionPolicySpecDieMut) Variables() *VariableDieItemsMut {
+	l := new(VariableDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &mutatingAdmissionPolicySpecDieFields, 2)
 	return l
 }
 
@@ -2894,9 +2894,9 @@ func (d *MutatingAdmissionPolicySpecDieMut) Variables() *VariableItemsMut {
 // the reinvocationPolicy.
 // The mutations of a policy are invoked for each binding of this policy
 // and reinvocation of mutations occurs on a per binding basis.
-func (d *MutatingAdmissionPolicySpecDieMut) Mutations() *MutationItemsMut {
-	l := new(MutationItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &mutatingAdmissionPolicySpecFields, 3)
+func (d *MutatingAdmissionPolicySpecDieMut) Mutations() *MutationDieItemsMut {
+	l := new(MutationDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &mutatingAdmissionPolicySpecDieFields, 3)
 	return l
 }
 
@@ -2910,9 +2910,9 @@ func (d *MutatingAdmissionPolicySpecDieMut) Mutations() *MutationItemsMut {
 // failurePolicy does not define how validations that evaluate to false are handled.
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
-func (d *MutatingAdmissionPolicySpecDieMut) FailurePolicy() *FailurePolicyTypeOptionalMut {
-	v := new(FailurePolicyTypeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &mutatingAdmissionPolicySpecFields, 4)
+func (d *MutatingAdmissionPolicySpecDieMut) FailurePolicy() *FailurePolicyTypeDieOptionalMut {
+	v := new(FailurePolicyTypeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &mutatingAdmissionPolicySpecDieFields, 4)
 	return v
 }
 
@@ -2930,9 +2930,9 @@ func (d *MutatingAdmissionPolicySpecDieMut) FailurePolicy() *FailurePolicyTypeOp
 //  3. If any matchCondition evaluates to an error (but none are FALSE):
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
-func (d *MutatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionListMapMut {
-	l := new(MatchConditionListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &mutatingAdmissionPolicySpecFields, 5)
+func (d *MutatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionDieListMapMut {
+	l := new(MatchConditionDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &mutatingAdmissionPolicySpecDieFields, 5)
 	return l
 }
 
@@ -2946,9 +2946,9 @@ func (d *MutatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionLis
 // order with respect to other admission plugins, admission webhooks, bindings of this policy and admission policies.  Mutations are only
 // reinvoked when mutations change the object after this mutation is invoked.
 // Required.
-func (d *MutatingAdmissionPolicySpecDieMut) ReinvocationPolicy() *dieadmissionregistrationv1.ReinvocationPolicyTypeValueMut {
-	v := new(dieadmissionregistrationv1.ReinvocationPolicyTypeValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicySpecFields, 6)
+func (d *MutatingAdmissionPolicySpecDieMut) ReinvocationPolicy() *dieadmissionregistrationv1.ReinvocationPolicyTypeDieValueMut {
+	v := new(dieadmissionregistrationv1.ReinvocationPolicyTypeDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutatingAdmissionPolicySpecDieFields, 6)
 	return v
 }
 
@@ -3080,9 +3080,9 @@ func (d *MutationDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmar
 // DieValue marks the die as a location of its value. It does nothing.
 func (*MutationDieMut) DieValue(*Mutation) {}
 
-var MutationBlank = diebase.BlankOf(new(MutationDie), nil)
+var MutationDieBlank = diebase.BlankOf(new(MutationDie), nil)
 
-var mutationFields = diefields.Table{Of: (*Mutation)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var mutationDieFields = diefields.Table{Of: (*Mutation)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "patchType", Type: (*PatchType)(nil)},
 	{Wire: "applyConfiguration", Kind: diefields.Struct, Die: (*ApplyConfigurationDie)(nil), DieMut: (*ApplyConfigurationDieMut)(nil)},
 	{Wire: "jsonPatch", Kind: diefields.Struct, Die: (*JSONPatchDie)(nil), DieMut: (*JSONPatchDieMut)(nil)},
@@ -3091,9 +3091,9 @@ var mutationFields = diefields.Table{Of: (*Mutation)(nil), Annotated: &annotated
 // patchType indicates the patch strategy used.
 // Allowed values are "ApplyConfiguration" and "JSONPatch".
 // Required.
-func (d *MutationDie) PatchType() *PatchTypeValue {
-	v := new(PatchTypeValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &mutationFields, 0)
+func (d *MutationDie) PatchType() *PatchTypeDieValue {
+	v := new(PatchTypeDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &mutationDieFields, 0)
 	return v
 }
 
@@ -3102,21 +3102,21 @@ func (d *MutationDie) PatchType() *PatchTypeValue {
 // [structured merge diff](https://github.com/kubernetes-sigs/structured-merge-diff).
 // A CEL expression is used to create apply configuration.
 func (d *MutationDie) ApplyConfiguration() *ApplyConfigurationDie {
-	return diefields.Child(d, &mutationFields, 1).(*ApplyConfigurationDie)
+	return diefields.Child(d, &mutationDieFields, 1).(*ApplyConfigurationDie)
 }
 
 // jsonPatch defines a [JSON patch](https://jsonpatch.com/) operation to perform a mutation to the object.
 // A CEL expression is used to create the JSON patch.
 func (d *MutationDie) JSONPatch() *JSONPatchDie {
-	return diefields.Child(d, &mutationFields, 2).(*JSONPatchDie)
+	return diefields.Child(d, &mutationDieFields, 2).(*JSONPatchDie)
 }
 
 // patchType indicates the patch strategy used.
 // Allowed values are "ApplyConfiguration" and "JSONPatch".
 // Required.
-func (d *MutationDieMut) PatchType() *PatchTypeValueMut {
-	v := new(PatchTypeValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutationFields, 0)
+func (d *MutationDieMut) PatchType() *PatchTypeDieValueMut {
+	v := new(PatchTypeDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &mutationDieFields, 0)
 	return v
 }
 
@@ -3125,13 +3125,13 @@ func (d *MutationDieMut) PatchType() *PatchTypeValueMut {
 // [structured merge diff](https://github.com/kubernetes-sigs/structured-merge-diff).
 // A CEL expression is used to create apply configuration.
 func (d *MutationDieMut) ApplyConfiguration() *ApplyConfigurationDieMut {
-	return diefields.ChildMut(d, &mutationFields, 1).(*ApplyConfigurationDieMut)
+	return diefields.ChildMut(d, &mutationDieFields, 1).(*ApplyConfigurationDieMut)
 }
 
 // jsonPatch defines a [JSON patch](https://jsonpatch.com/) operation to perform a mutation to the object.
 // A CEL expression is used to create the JSON patch.
 func (d *MutationDieMut) JSONPatch() *JSONPatchDieMut {
-	return diefields.ChildMut(d, &mutationFields, 2).(*JSONPatchDieMut)
+	return diefields.ChildMut(d, &mutationDieFields, 2).(*JSONPatchDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3274,9 +3274,9 @@ func (d *NamedRuleWithOperationsDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*NamedRuleWithOperationsDieMut) DieValue(*NamedRuleWithOperations) {}
 
-var NamedRuleWithOperationsBlank = diebase.BlankOf(new(NamedRuleWithOperationsDie), nil)
+var NamedRuleWithOperationsDieBlank = diebase.BlankOf(new(NamedRuleWithOperationsDie), nil)
 
-var namedRuleWithOperationsFields = diefields.Table{Of: (*NamedRuleWithOperations)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var namedRuleWithOperationsDieFields = diefields.Table{Of: (*NamedRuleWithOperations)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "resourceNames", Kind: diefields.Items, Type: (*string)(nil)},
 	{Wire: "operations", Kind: diefields.Items, Type: (*dieadmissionregistrationv1.OperationType)(nil)},
 	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
@@ -3289,7 +3289,7 @@ var namedRuleWithOperationsFields = diefields.Table{Of: (*NamedRuleWithOperation
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
 func (d *NamedRuleWithOperationsDie) ResourceNames() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &namedRuleWithOperationsFields, 0)
+	diefields.LocateList((*diefields.ListBase)(l), d, &namedRuleWithOperationsDieFields, 0)
 	return l
 }
 
@@ -3297,9 +3297,9 @@ func (d *NamedRuleWithOperationsDie) ResourceNames() *die.StringItems {
 // for all of those operations and any future admission operations that are added.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *NamedRuleWithOperationsDie) Operations() *OperationTypeItems {
-	l := new(OperationTypeItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &namedRuleWithOperationsFields, 1)
+func (d *NamedRuleWithOperationsDie) Operations() *OperationTypeDieItems {
+	l := new(OperationTypeDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &namedRuleWithOperationsDieFields, 1)
 	return l
 }
 
@@ -3308,7 +3308,7 @@ func (d *NamedRuleWithOperationsDie) Operations() *OperationTypeItems {
 // Required.
 func (d *NamedRuleWithOperationsDie) APIGroups() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &namedRuleWithOperationsFields, 2)
+	diefields.LocateList((*diefields.ListBase)(l), d, &namedRuleWithOperationsDieFields, 2)
 	return l
 }
 
@@ -3317,7 +3317,7 @@ func (d *NamedRuleWithOperationsDie) APIGroups() *die.StringItems {
 // Required.
 func (d *NamedRuleWithOperationsDie) APIVersions() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &namedRuleWithOperationsFields, 3)
+	diefields.LocateList((*diefields.ListBase)(l), d, &namedRuleWithOperationsDieFields, 3)
 	return l
 }
 
@@ -3338,7 +3338,7 @@ func (d *NamedRuleWithOperationsDie) APIVersions() *die.StringItems {
 // Required.
 func (d *NamedRuleWithOperationsDie) Resources() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &namedRuleWithOperationsFields, 4)
+	diefields.LocateList((*diefields.ListBase)(l), d, &namedRuleWithOperationsDieFields, 4)
 	return l
 }
 
@@ -3350,22 +3350,22 @@ func (d *NamedRuleWithOperationsDie) Resources() *die.StringItems {
 // "*" means that there are no scope restrictions.
 // Subresources match the scope of their parent resource.
 // Default is "*".
-func (d *NamedRuleWithOperationsDie) Scope() *dieadmissionregistrationv1.ScopeTypeOptional {
-	v := new(dieadmissionregistrationv1.ScopeTypeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &namedRuleWithOperationsFields, 5)
+func (d *NamedRuleWithOperationsDie) Scope() *dieadmissionregistrationv1.ScopeTypeDieOptional {
+	v := new(dieadmissionregistrationv1.ScopeTypeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &namedRuleWithOperationsDieFields, 5)
 	return v
 }
 
 // RuleWithOperations is the RuleWithOperations this inlines, whose fields are this one's, on the wire.
 // RuleWithOperations is a tuple of Operations and Resources.
 func (d *NamedRuleWithOperationsDie) RuleWithOperations() *dieadmissionregistrationv1.RuleWithOperationsDie {
-	return diefields.Child(d, &namedRuleWithOperationsFields, 6).(*dieadmissionregistrationv1.RuleWithOperationsDie)
+	return diefields.Child(d, &namedRuleWithOperationsDieFields, 6).(*dieadmissionregistrationv1.RuleWithOperationsDie)
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
 func (d *NamedRuleWithOperationsDieMut) ResourceNames() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &namedRuleWithOperationsFields, 0)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &namedRuleWithOperationsDieFields, 0)
 	return l
 }
 
@@ -3373,9 +3373,9 @@ func (d *NamedRuleWithOperationsDieMut) ResourceNames() *die.StringItemsMut {
 // for all of those operations and any future admission operations that are added.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *NamedRuleWithOperationsDieMut) Operations() *OperationTypeItemsMut {
-	l := new(OperationTypeItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &namedRuleWithOperationsFields, 1)
+func (d *NamedRuleWithOperationsDieMut) Operations() *OperationTypeDieItemsMut {
+	l := new(OperationTypeDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &namedRuleWithOperationsDieFields, 1)
 	return l
 }
 
@@ -3384,7 +3384,7 @@ func (d *NamedRuleWithOperationsDieMut) Operations() *OperationTypeItemsMut {
 // Required.
 func (d *NamedRuleWithOperationsDieMut) APIGroups() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &namedRuleWithOperationsFields, 2)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &namedRuleWithOperationsDieFields, 2)
 	return l
 }
 
@@ -3393,7 +3393,7 @@ func (d *NamedRuleWithOperationsDieMut) APIGroups() *die.StringItemsMut {
 // Required.
 func (d *NamedRuleWithOperationsDieMut) APIVersions() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &namedRuleWithOperationsFields, 3)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &namedRuleWithOperationsDieFields, 3)
 	return l
 }
 
@@ -3414,7 +3414,7 @@ func (d *NamedRuleWithOperationsDieMut) APIVersions() *die.StringItemsMut {
 // Required.
 func (d *NamedRuleWithOperationsDieMut) Resources() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &namedRuleWithOperationsFields, 4)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &namedRuleWithOperationsDieFields, 4)
 	return l
 }
 
@@ -3426,16 +3426,16 @@ func (d *NamedRuleWithOperationsDieMut) Resources() *die.StringItemsMut {
 // "*" means that there are no scope restrictions.
 // Subresources match the scope of their parent resource.
 // Default is "*".
-func (d *NamedRuleWithOperationsDieMut) Scope() *dieadmissionregistrationv1.ScopeTypeOptionalMut {
-	v := new(dieadmissionregistrationv1.ScopeTypeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &namedRuleWithOperationsFields, 5)
+func (d *NamedRuleWithOperationsDieMut) Scope() *dieadmissionregistrationv1.ScopeTypeDieOptionalMut {
+	v := new(dieadmissionregistrationv1.ScopeTypeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &namedRuleWithOperationsDieFields, 5)
 	return v
 }
 
 // RuleWithOperations is the RuleWithOperations this inlines, whose fields are this one's, on the wire.
 // RuleWithOperations is a tuple of Operations and Resources.
 func (d *NamedRuleWithOperationsDieMut) RuleWithOperations() *dieadmissionregistrationv1.RuleWithOperationsDieMut {
-	return diefields.ChildMut(d, &namedRuleWithOperationsFields, 6).(*dieadmissionregistrationv1.RuleWithOperationsDieMut)
+	return diefields.ChildMut(d, &namedRuleWithOperationsDieFields, 6).(*dieadmissionregistrationv1.RuleWithOperationsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3570,9 +3570,9 @@ func (d *ParamKindDieMut) UnmarshalJSON(data []byte) error { return diebase.Unma
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ParamKindDieMut) DieValue(*ParamKind) {}
 
-var ParamKindBlank = diebase.BlankOf(new(ParamKindDie), nil)
+var ParamKindDieBlank = diebase.BlankOf(new(ParamKindDie), nil)
 
-var paramKindFields = diefields.Table{Of: (*ParamKind)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var paramKindDieFields = diefields.Table{Of: (*ParamKind)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "kind", Type: (*string)(nil)},
 }}
@@ -3582,7 +3582,7 @@ var paramKindFields = diefields.Table{Of: (*ParamKind)(nil), Annotated: &annotat
 // Required.
 func (d *ParamKindDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &paramKindFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &paramKindDieFields, 0)
 	return v
 }
 
@@ -3590,7 +3590,7 @@ func (d *ParamKindDie) APIVersion() *die.StringValue {
 // Required.
 func (d *ParamKindDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &paramKindFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &paramKindDieFields, 1)
 	return v
 }
 
@@ -3599,7 +3599,7 @@ func (d *ParamKindDie) Kind() *die.StringValue {
 // Required.
 func (d *ParamKindDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &paramKindFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &paramKindDieFields, 0)
 	return v
 }
 
@@ -3607,7 +3607,7 @@ func (d *ParamKindDieMut) APIVersion() *die.StringValueMut {
 // Required.
 func (d *ParamKindDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &paramKindFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &paramKindDieFields, 1)
 	return v
 }
 
@@ -3740,9 +3740,9 @@ func (d *ParamRefDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmar
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ParamRefDieMut) DieValue(*ParamRef) {}
 
-var ParamRefBlank = diebase.BlankOf(new(ParamRefDie), nil)
+var ParamRefDieBlank = diebase.BlankOf(new(ParamRefDie), nil)
 
-var paramRefFields = diefields.Table{Of: (*ParamRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var paramRefDieFields = diefields.Table{Of: (*ParamRef)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "namespace", Type: (*string)(nil)},
 	{Wire: "selector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
@@ -3755,7 +3755,7 @@ var paramRefFields = diefields.Table{Of: (*ParamRef)(nil), Annotated: &annotated
 // the other must be unset.
 func (d *ParamRefDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &paramRefFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &paramRefDieFields, 0)
 	return v
 }
 
@@ -3775,7 +3775,7 @@ func (d *ParamRefDie) Name() *die.StringValue {
 // resources, which will result in an error.
 func (d *ParamRefDie) Namespace() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &paramRefFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &paramRefDieFields, 1)
 	return v
 }
 
@@ -3788,7 +3788,7 @@ func (d *ParamRefDie) Namespace() *die.StringValue {
 // One of `name` or `selector` must be set, but `name` and `selector` are
 // mutually exclusive properties. If one is set, the other must be unset.
 func (d *ParamRefDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, &paramRefFields, 2).(*diemetav1.LabelSelectorDie)
+	return diefields.Child(d, &paramRefDieFields, 2).(*diemetav1.LabelSelectorDie)
 }
 
 // parameterNotFoundAction controls the behavior of the binding when the resource
@@ -3800,9 +3800,9 @@ func (d *ParamRefDie) Selector() *diemetav1.LabelSelectorDie {
 //
 // Allowed values are `Allow` or `Deny`
 // Default to `Deny`
-func (d *ParamRefDie) ParameterNotFoundAction() *ParameterNotFoundActionTypeOptional {
-	v := new(ParameterNotFoundActionTypeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &paramRefFields, 3)
+func (d *ParamRefDie) ParameterNotFoundAction() *ParameterNotFoundActionTypeDieOptional {
+	v := new(ParameterNotFoundActionTypeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &paramRefDieFields, 3)
 	return v
 }
 
@@ -3812,7 +3812,7 @@ func (d *ParamRefDie) ParameterNotFoundAction() *ParameterNotFoundActionTypeOpti
 // the other must be unset.
 func (d *ParamRefDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &paramRefFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &paramRefDieFields, 0)
 	return v
 }
 
@@ -3832,7 +3832,7 @@ func (d *ParamRefDieMut) Name() *die.StringValueMut {
 // resources, which will result in an error.
 func (d *ParamRefDieMut) Namespace() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &paramRefFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &paramRefDieFields, 1)
 	return v
 }
 
@@ -3845,7 +3845,7 @@ func (d *ParamRefDieMut) Namespace() *die.StringValueMut {
 // One of `name` or `selector` must be set, but `name` and `selector` are
 // mutually exclusive properties. If one is set, the other must be unset.
 func (d *ParamRefDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, &paramRefFields, 2).(*diemetav1.LabelSelectorDieMut)
+	return diefields.ChildMut(d, &paramRefDieFields, 2).(*diemetav1.LabelSelectorDieMut)
 }
 
 // parameterNotFoundAction controls the behavior of the binding when the resource
@@ -3857,9 +3857,9 @@ func (d *ParamRefDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 //
 // Allowed values are `Allow` or `Deny`
 // Default to `Deny`
-func (d *ParamRefDieMut) ParameterNotFoundAction() *ParameterNotFoundActionTypeOptionalMut {
-	v := new(ParameterNotFoundActionTypeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &paramRefFields, 3)
+func (d *ParamRefDieMut) ParameterNotFoundAction() *ParameterNotFoundActionTypeDieOptionalMut {
+	v := new(ParameterNotFoundActionTypeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &paramRefDieFields, 3)
 	return v
 }
 
@@ -3996,23 +3996,23 @@ func (d *TypeCheckingDieMut) UnmarshalJSON(data []byte) error { return diebase.U
 // DieValue marks the die as a location of its value. It does nothing.
 func (*TypeCheckingDieMut) DieValue(*TypeChecking) {}
 
-var TypeCheckingBlank = diebase.BlankOf(new(TypeCheckingDie), nil)
+var TypeCheckingDieBlank = diebase.BlankOf(new(TypeCheckingDie), nil)
 
-var typeCheckingFields = diefields.Table{Of: (*TypeChecking)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var typeCheckingDieFields = diefields.Table{Of: (*TypeChecking)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "expressionWarnings", Kind: diefields.Items, Type: (*ExpressionWarning)(nil), Die: (*ExpressionWarningDie)(nil), DieMut: (*ExpressionWarningDieMut)(nil)},
 }}
 
 // expressionWarnings contains the type checking warnings for each expression.
-func (d *TypeCheckingDie) ExpressionWarnings() *ExpressionWarningItems {
-	l := new(ExpressionWarningItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &typeCheckingFields, 0)
+func (d *TypeCheckingDie) ExpressionWarnings() *ExpressionWarningDieItems {
+	l := new(ExpressionWarningDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &typeCheckingDieFields, 0)
 	return l
 }
 
 // expressionWarnings contains the type checking warnings for each expression.
-func (d *TypeCheckingDieMut) ExpressionWarnings() *ExpressionWarningItemsMut {
-	l := new(ExpressionWarningItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &typeCheckingFields, 0)
+func (d *TypeCheckingDieMut) ExpressionWarnings() *ExpressionWarningDieItemsMut {
+	l := new(ExpressionWarningDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &typeCheckingDieFields, 0)
 	return l
 }
 
@@ -4357,9 +4357,9 @@ func (d *ValidatingAdmissionPolicyDieMut) DieRelease() *ValidatingAdmissionPolic
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ValidatingAdmissionPolicyDieMut) DieValue(*ValidatingAdmissionPolicy) {}
 
-var ValidatingAdmissionPolicyBlank = diebase.BlankOf(new(ValidatingAdmissionPolicyDie), ValidatingAdmissionPolicy{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1alpha1", Kind: "ValidatingAdmissionPolicy"}})
+var ValidatingAdmissionPolicyDieBlank = diebase.BlankOf(new(ValidatingAdmissionPolicyDie), ValidatingAdmissionPolicy{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1alpha1", Kind: "ValidatingAdmissionPolicy"}})
 
-var validatingAdmissionPolicyFields = diefields.Table{Of: (*ValidatingAdmissionPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var validatingAdmissionPolicyDieFields = diefields.Table{Of: (*ValidatingAdmissionPolicy)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -4374,7 +4374,7 @@ var validatingAdmissionPolicyFields = diefields.Table{Of: (*ValidatingAdmissionP
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ValidatingAdmissionPolicyDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyDieFields, 0)
 	return v
 }
 
@@ -4384,18 +4384,18 @@ func (d *ValidatingAdmissionPolicyDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ValidatingAdmissionPolicyDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ValidatingAdmissionPolicyDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &validatingAdmissionPolicyFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &validatingAdmissionPolicyDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired behavior of the ValidatingAdmissionPolicy.
 func (d *ValidatingAdmissionPolicyDie) Spec() *ValidatingAdmissionPolicySpecDie {
-	return diefields.Child(d, &validatingAdmissionPolicyFields, 3).(*ValidatingAdmissionPolicySpecDie)
+	return diefields.Child(d, &validatingAdmissionPolicyDieFields, 3).(*ValidatingAdmissionPolicySpecDie)
 }
 
 // status represents the current status of the ValidatingAdmissionPolicy, including warnings that are useful to determine if the policy
@@ -4403,7 +4403,7 @@ func (d *ValidatingAdmissionPolicyDie) Spec() *ValidatingAdmissionPolicySpecDie 
 // Populated by the system.
 // Read-only.
 func (d *ValidatingAdmissionPolicyDie) Status() *ValidatingAdmissionPolicyStatusDie {
-	return diefields.Child(d, &validatingAdmissionPolicyFields, 4).(*ValidatingAdmissionPolicyStatusDie)
+	return diefields.Child(d, &validatingAdmissionPolicyDieFields, 4).(*ValidatingAdmissionPolicyStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4413,7 +4413,7 @@ func (d *ValidatingAdmissionPolicyDie) Status() *ValidatingAdmissionPolicyStatus
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ValidatingAdmissionPolicyDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyDieFields, 0)
 	return v
 }
 
@@ -4423,18 +4423,18 @@ func (d *ValidatingAdmissionPolicyDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ValidatingAdmissionPolicyDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ValidatingAdmissionPolicyDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &validatingAdmissionPolicyFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired behavior of the ValidatingAdmissionPolicy.
 func (d *ValidatingAdmissionPolicyDieMut) Spec() *ValidatingAdmissionPolicySpecDieMut {
-	return diefields.ChildMut(d, &validatingAdmissionPolicyFields, 3).(*ValidatingAdmissionPolicySpecDieMut)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyDieFields, 3).(*ValidatingAdmissionPolicySpecDieMut)
 }
 
 // status represents the current status of the ValidatingAdmissionPolicy, including warnings that are useful to determine if the policy
@@ -4442,7 +4442,7 @@ func (d *ValidatingAdmissionPolicyDieMut) Spec() *ValidatingAdmissionPolicySpecD
 // Populated by the system.
 // Read-only.
 func (d *ValidatingAdmissionPolicyDieMut) Status() *ValidatingAdmissionPolicyStatusDieMut {
-	return diefields.ChildMut(d, &validatingAdmissionPolicyFields, 4).(*ValidatingAdmissionPolicyStatusDieMut)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyDieFields, 4).(*ValidatingAdmissionPolicyStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -4820,9 +4820,9 @@ func (d *ValidatingAdmissionPolicyBindingDieMut) DieRelease() *ValidatingAdmissi
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ValidatingAdmissionPolicyBindingDieMut) DieValue(*ValidatingAdmissionPolicyBinding) {}
 
-var ValidatingAdmissionPolicyBindingBlank = diebase.BlankOf(new(ValidatingAdmissionPolicyBindingDie), ValidatingAdmissionPolicyBinding{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1alpha1", Kind: "ValidatingAdmissionPolicyBinding"}})
+var ValidatingAdmissionPolicyBindingDieBlank = diebase.BlankOf(new(ValidatingAdmissionPolicyBindingDie), ValidatingAdmissionPolicyBinding{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1alpha1", Kind: "ValidatingAdmissionPolicyBinding"}})
 
-var validatingAdmissionPolicyBindingFields = diefields.Table{Of: (*ValidatingAdmissionPolicyBinding)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var validatingAdmissionPolicyBindingDieFields = diefields.Table{Of: (*ValidatingAdmissionPolicyBinding)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -4836,7 +4836,7 @@ var validatingAdmissionPolicyBindingFields = diefields.Table{Of: (*ValidatingAdm
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ValidatingAdmissionPolicyBindingDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyBindingFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyBindingDieFields, 0)
 	return v
 }
 
@@ -4846,18 +4846,18 @@ func (d *ValidatingAdmissionPolicyBindingDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ValidatingAdmissionPolicyBindingDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyBindingFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyBindingDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ValidatingAdmissionPolicyBindingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &validatingAdmissionPolicyBindingFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &validatingAdmissionPolicyBindingDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired behavior of the ValidatingAdmissionPolicyBinding.
 func (d *ValidatingAdmissionPolicyBindingDie) Spec() *ValidatingAdmissionPolicyBindingSpecDie {
-	return diefields.Child(d, &validatingAdmissionPolicyBindingFields, 3).(*ValidatingAdmissionPolicyBindingSpecDie)
+	return diefields.Child(d, &validatingAdmissionPolicyBindingDieFields, 3).(*ValidatingAdmissionPolicyBindingSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4867,7 +4867,7 @@ func (d *ValidatingAdmissionPolicyBindingDie) Spec() *ValidatingAdmissionPolicyB
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ValidatingAdmissionPolicyBindingDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyBindingFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyBindingDieFields, 0)
 	return v
 }
 
@@ -4877,18 +4877,18 @@ func (d *ValidatingAdmissionPolicyBindingDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ValidatingAdmissionPolicyBindingDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyBindingFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyBindingDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ValidatingAdmissionPolicyBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired behavior of the ValidatingAdmissionPolicyBinding.
 func (d *ValidatingAdmissionPolicyBindingDieMut) Spec() *ValidatingAdmissionPolicyBindingSpecDieMut {
-	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingFields, 3).(*ValidatingAdmissionPolicyBindingSpecDieMut)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingDieFields, 3).(*ValidatingAdmissionPolicyBindingSpecDieMut)
 }
 
 // ValidatingAdmissionPolicyBindingList is a list of ValidatingAdmissionPolicyBinding.
@@ -4896,8 +4896,8 @@ func (d *ValidatingAdmissionPolicyBindingDieMut) Spec() *ValidatingAdmissionPoli
 // ValidatingAdmissionPolicyBindingListDie is the ValidatingAdmissionPolicyBindingList of immutable dies, ValidatingAdmissionPolicyBindingDie.
 type ValidatingAdmissionPolicyBindingListDie = dielists.List[*ValidatingAdmissionPolicyBindingDie]
 
-// NewValidatingAdmissionPolicyBindingList returns a list with items.
-func NewValidatingAdmissionPolicyBindingList(items ...*ValidatingAdmissionPolicyBindingDie) *ValidatingAdmissionPolicyBindingListDie {
+// NewValidatingAdmissionPolicyBindingListDie returns a list with items.
+func NewValidatingAdmissionPolicyBindingListDie(items ...*ValidatingAdmissionPolicyBindingDie) *ValidatingAdmissionPolicyBindingListDie {
 	l := dielists.NewList("admissionregistration.k8s.io/v1alpha1", "ValidatingAdmissionPolicyBindingList", items...)
 	return &l
 }
@@ -4907,8 +4907,8 @@ func NewValidatingAdmissionPolicyBindingList(items ...*ValidatingAdmissionPolicy
 // ValidatingAdmissionPolicyBindingListDieMut is the ValidatingAdmissionPolicyBindingList of mutable dies, ValidatingAdmissionPolicyBindingDieMut.
 type ValidatingAdmissionPolicyBindingListDieMut = dielists.List[*ValidatingAdmissionPolicyBindingDieMut]
 
-// NewValidatingAdmissionPolicyBindingListMut returns a list with items.
-func NewValidatingAdmissionPolicyBindingListMut(items ...*ValidatingAdmissionPolicyBindingDieMut) *ValidatingAdmissionPolicyBindingListDieMut {
+// NewValidatingAdmissionPolicyBindingListDieMut returns a list with items.
+func NewValidatingAdmissionPolicyBindingListDieMut(items ...*ValidatingAdmissionPolicyBindingDieMut) *ValidatingAdmissionPolicyBindingListDieMut {
 	l := dielists.NewList("admissionregistration.k8s.io/v1alpha1", "ValidatingAdmissionPolicyBindingList", items...)
 	return &l
 }
@@ -5057,9 +5057,9 @@ func (d *ValidatingAdmissionPolicyBindingSpecDieMut) UnmarshalJSON(data []byte) 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ValidatingAdmissionPolicyBindingSpecDieMut) DieValue(*ValidatingAdmissionPolicyBindingSpec) {}
 
-var ValidatingAdmissionPolicyBindingSpecBlank = diebase.BlankOf(new(ValidatingAdmissionPolicyBindingSpecDie), nil)
+var ValidatingAdmissionPolicyBindingSpecDieBlank = diebase.BlankOf(new(ValidatingAdmissionPolicyBindingSpecDie), nil)
 
-var validatingAdmissionPolicyBindingSpecFields = diefields.Table{Of: (*ValidatingAdmissionPolicyBindingSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var validatingAdmissionPolicyBindingSpecDieFields = diefields.Table{Of: (*ValidatingAdmissionPolicyBindingSpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "policyName", Type: (*string)(nil)},
 	{Wire: "paramRef", Kind: diefields.Struct, Die: (*ParamRefDie)(nil), DieMut: (*ParamRefDieMut)(nil)},
 	{Wire: "matchResources", Kind: diefields.Struct, Die: (*MatchResourcesDie)(nil), DieMut: (*MatchResourcesDieMut)(nil)},
@@ -5071,7 +5071,7 @@ var validatingAdmissionPolicyBindingSpecFields = diefields.Table{Of: (*Validatin
 // Required.
 func (d *ValidatingAdmissionPolicyBindingSpecDie) PolicyName() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyBindingSpecFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyBindingSpecDieFields, 0)
 	return v
 }
 
@@ -5080,7 +5080,7 @@ func (d *ValidatingAdmissionPolicyBindingSpecDie) PolicyName() *die.StringValue 
 // If the policy specifies a ParamKind and the resource referred to by ParamRef does not exist, this binding is considered mis-configured and the FailurePolicy of the ValidatingAdmissionPolicy applied.
 // If the policy does not specify a ParamKind then this field is ignored, and the rules are evaluated without a param.
 func (d *ValidatingAdmissionPolicyBindingSpecDie) ParamRef() *ParamRefDie {
-	return diefields.Child(d, &validatingAdmissionPolicyBindingSpecFields, 1).(*ParamRefDie)
+	return diefields.Child(d, &validatingAdmissionPolicyBindingSpecDieFields, 1).(*ParamRefDie)
 }
 
 // matchResources declares what resources match this binding and will be validated by it.
@@ -5089,7 +5089,7 @@ func (d *ValidatingAdmissionPolicyBindingSpecDie) ParamRef() *ParamRefDie {
 // When resourceRules is unset, it does not constrain resource matching. If a resource is matched by the other fields of this object, it will be validated.
 // Note that this is differs from ValidatingAdmissionPolicy matchConstraints, where resourceRules are required.
 func (d *ValidatingAdmissionPolicyBindingSpecDie) MatchResources() *MatchResourcesDie {
-	return diefields.Child(d, &validatingAdmissionPolicyBindingSpecFields, 2).(*MatchResourcesDie)
+	return diefields.Child(d, &validatingAdmissionPolicyBindingSpecDieFields, 2).(*MatchResourcesDie)
 }
 
 // validationActions declares how Validations of the referenced ValidatingAdmissionPolicy are enforced.
@@ -5131,9 +5131,9 @@ func (d *ValidatingAdmissionPolicyBindingSpecDie) MatchResources() *MatchResourc
 // API response body and the HTTP warning headers.
 //
 // Required.
-func (d *ValidatingAdmissionPolicyBindingSpecDie) ValidationActions() *ValidationActionItems {
-	l := new(ValidationActionItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &validatingAdmissionPolicyBindingSpecFields, 3)
+func (d *ValidatingAdmissionPolicyBindingSpecDie) ValidationActions() *ValidationActionDieItems {
+	l := new(ValidationActionDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &validatingAdmissionPolicyBindingSpecDieFields, 3)
 	return l
 }
 
@@ -5142,7 +5142,7 @@ func (d *ValidatingAdmissionPolicyBindingSpecDie) ValidationActions() *Validatio
 // Required.
 func (d *ValidatingAdmissionPolicyBindingSpecDieMut) PolicyName() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyBindingSpecFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyBindingSpecDieFields, 0)
 	return v
 }
 
@@ -5151,7 +5151,7 @@ func (d *ValidatingAdmissionPolicyBindingSpecDieMut) PolicyName() *die.StringVal
 // If the policy specifies a ParamKind and the resource referred to by ParamRef does not exist, this binding is considered mis-configured and the FailurePolicy of the ValidatingAdmissionPolicy applied.
 // If the policy does not specify a ParamKind then this field is ignored, and the rules are evaluated without a param.
 func (d *ValidatingAdmissionPolicyBindingSpecDieMut) ParamRef() *ParamRefDieMut {
-	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingSpecFields, 1).(*ParamRefDieMut)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingSpecDieFields, 1).(*ParamRefDieMut)
 }
 
 // matchResources declares what resources match this binding and will be validated by it.
@@ -5160,7 +5160,7 @@ func (d *ValidatingAdmissionPolicyBindingSpecDieMut) ParamRef() *ParamRefDieMut 
 // When resourceRules is unset, it does not constrain resource matching. If a resource is matched by the other fields of this object, it will be validated.
 // Note that this is differs from ValidatingAdmissionPolicy matchConstraints, where resourceRules are required.
 func (d *ValidatingAdmissionPolicyBindingSpecDieMut) MatchResources() *MatchResourcesDieMut {
-	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingSpecFields, 2).(*MatchResourcesDieMut)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingSpecDieFields, 2).(*MatchResourcesDieMut)
 }
 
 // validationActions declares how Validations of the referenced ValidatingAdmissionPolicy are enforced.
@@ -5202,9 +5202,9 @@ func (d *ValidatingAdmissionPolicyBindingSpecDieMut) MatchResources() *MatchReso
 // API response body and the HTTP warning headers.
 //
 // Required.
-func (d *ValidatingAdmissionPolicyBindingSpecDieMut) ValidationActions() *ValidationActionItemsMut {
-	l := new(ValidationActionItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &validatingAdmissionPolicyBindingSpecFields, 3)
+func (d *ValidatingAdmissionPolicyBindingSpecDieMut) ValidationActions() *ValidationActionDieItemsMut {
+	l := new(ValidationActionDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &validatingAdmissionPolicyBindingSpecDieFields, 3)
 	return l
 }
 
@@ -5213,8 +5213,8 @@ func (d *ValidatingAdmissionPolicyBindingSpecDieMut) ValidationActions() *Valida
 // ValidatingAdmissionPolicyListDie is the ValidatingAdmissionPolicyList of immutable dies, ValidatingAdmissionPolicyDie.
 type ValidatingAdmissionPolicyListDie = dielists.List[*ValidatingAdmissionPolicyDie]
 
-// NewValidatingAdmissionPolicyList returns a list with items.
-func NewValidatingAdmissionPolicyList(items ...*ValidatingAdmissionPolicyDie) *ValidatingAdmissionPolicyListDie {
+// NewValidatingAdmissionPolicyListDie returns a list with items.
+func NewValidatingAdmissionPolicyListDie(items ...*ValidatingAdmissionPolicyDie) *ValidatingAdmissionPolicyListDie {
 	l := dielists.NewList("admissionregistration.k8s.io/v1alpha1", "ValidatingAdmissionPolicyList", items...)
 	return &l
 }
@@ -5224,8 +5224,8 @@ func NewValidatingAdmissionPolicyList(items ...*ValidatingAdmissionPolicyDie) *V
 // ValidatingAdmissionPolicyListDieMut is the ValidatingAdmissionPolicyList of mutable dies, ValidatingAdmissionPolicyDieMut.
 type ValidatingAdmissionPolicyListDieMut = dielists.List[*ValidatingAdmissionPolicyDieMut]
 
-// NewValidatingAdmissionPolicyListMut returns a list with items.
-func NewValidatingAdmissionPolicyListMut(items ...*ValidatingAdmissionPolicyDieMut) *ValidatingAdmissionPolicyListDieMut {
+// NewValidatingAdmissionPolicyListDieMut returns a list with items.
+func NewValidatingAdmissionPolicyListDieMut(items ...*ValidatingAdmissionPolicyDieMut) *ValidatingAdmissionPolicyListDieMut {
 	l := dielists.NewList("admissionregistration.k8s.io/v1alpha1", "ValidatingAdmissionPolicyList", items...)
 	return &l
 }
@@ -5372,9 +5372,9 @@ func (d *ValidatingAdmissionPolicySpecDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ValidatingAdmissionPolicySpecDieMut) DieValue(*ValidatingAdmissionPolicySpec) {}
 
-var ValidatingAdmissionPolicySpecBlank = diebase.BlankOf(new(ValidatingAdmissionPolicySpecDie), nil)
+var ValidatingAdmissionPolicySpecDieBlank = diebase.BlankOf(new(ValidatingAdmissionPolicySpecDie), nil)
 
-var validatingAdmissionPolicySpecFields = diefields.Table{Of: (*ValidatingAdmissionPolicySpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var validatingAdmissionPolicySpecDieFields = diefields.Table{Of: (*ValidatingAdmissionPolicySpec)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "paramKind", Kind: diefields.Struct, Die: (*ParamKindDie)(nil), DieMut: (*ParamKindDieMut)(nil)},
 	{Wire: "matchConstraints", Kind: diefields.Struct, Die: (*MatchResourcesDie)(nil), DieMut: (*MatchResourcesDieMut)(nil)},
 	{Wire: "validations", Kind: diefields.Items, Type: (*Validation)(nil), Die: (*ValidationDie)(nil), DieMut: (*ValidationDieMut)(nil)},
@@ -5389,7 +5389,7 @@ var validatingAdmissionPolicySpecFields = diefields.Table{Of: (*ValidatingAdmiss
 // If ParamKind refers to a non-existent kind, this policy definition is mis-configured and the FailurePolicy is applied.
 // If paramKind is specified but paramRef is unset in ValidatingAdmissionPolicyBinding, the params variable will be null.
 func (d *ValidatingAdmissionPolicySpecDie) ParamKind() *ParamKindDie {
-	return diefields.Child(d, &validatingAdmissionPolicySpecFields, 0).(*ParamKindDie)
+	return diefields.Child(d, &validatingAdmissionPolicySpecDieFields, 0).(*ParamKindDie)
 }
 
 // matchConstraints specifies what resources this policy is designed to validate.
@@ -5398,15 +5398,15 @@ func (d *ValidatingAdmissionPolicySpecDie) ParamKind() *ParamKindDie {
 // ValidatingAdmissionPolicy cannot match ValidatingAdmissionPolicy and ValidatingAdmissionPolicyBinding.
 // Required.
 func (d *ValidatingAdmissionPolicySpecDie) MatchConstraints() *MatchResourcesDie {
-	return diefields.Child(d, &validatingAdmissionPolicySpecFields, 1).(*MatchResourcesDie)
+	return diefields.Child(d, &validatingAdmissionPolicySpecDieFields, 1).(*MatchResourcesDie)
 }
 
 // validations contain CEL expressions which is used to apply the validation.
 // Validations and AuditAnnotations may not both be empty; a minimum of one Validations or AuditAnnotations is
 // required.
-func (d *ValidatingAdmissionPolicySpecDie) Validations() *ValidationItems {
-	l := new(ValidationItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &validatingAdmissionPolicySpecFields, 2)
+func (d *ValidatingAdmissionPolicySpecDie) Validations() *ValidationDieItems {
+	l := new(ValidationDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &validatingAdmissionPolicySpecDieFields, 2)
 	return l
 }
 
@@ -5423,9 +5423,9 @@ func (d *ValidatingAdmissionPolicySpecDie) Validations() *ValidationItems {
 // define how failures are enforced.
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
-func (d *ValidatingAdmissionPolicySpecDie) FailurePolicy() *FailurePolicyTypeOptional {
-	v := new(FailurePolicyTypeOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicySpecFields, 3)
+func (d *ValidatingAdmissionPolicySpecDie) FailurePolicy() *FailurePolicyTypeDieOptional {
+	v := new(FailurePolicyTypeDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicySpecDieFields, 3)
 	return v
 }
 
@@ -5433,9 +5433,9 @@ func (d *ValidatingAdmissionPolicySpecDie) FailurePolicy() *FailurePolicyTypeOpt
 // annotations for the audit event of the API request.
 // validations and auditAnnotations may not both be empty; a least one of validations or auditAnnotations is
 // required.
-func (d *ValidatingAdmissionPolicySpecDie) AuditAnnotations() *AuditAnnotationItems {
-	l := new(AuditAnnotationItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &validatingAdmissionPolicySpecFields, 4)
+func (d *ValidatingAdmissionPolicySpecDie) AuditAnnotations() *AuditAnnotationDieItems {
+	l := new(AuditAnnotationDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &validatingAdmissionPolicySpecDieFields, 4)
 	return l
 }
 
@@ -5453,9 +5453,9 @@ func (d *ValidatingAdmissionPolicySpecDie) AuditAnnotations() *AuditAnnotationIt
 //  3. If any matchCondition evaluates to an error (but none are FALSE):
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
-func (d *ValidatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionListMap {
-	l := new(MatchConditionListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &validatingAdmissionPolicySpecFields, 5)
+func (d *ValidatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionDieListMap {
+	l := new(MatchConditionDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &validatingAdmissionPolicySpecDieFields, 5)
 	return l
 }
 
@@ -5466,9 +5466,9 @@ func (d *ValidatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionList
 //
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, Variables must be sorted by the order of first appearance and acyclic.
-func (d *ValidatingAdmissionPolicySpecDie) Variables() *VariableListMap {
-	l := new(VariableListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &validatingAdmissionPolicySpecFields, 6)
+func (d *ValidatingAdmissionPolicySpecDie) Variables() *VariableDieListMap {
+	l := new(VariableDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &validatingAdmissionPolicySpecDieFields, 6)
 	return l
 }
 
@@ -5477,7 +5477,7 @@ func (d *ValidatingAdmissionPolicySpecDie) Variables() *VariableListMap {
 // If ParamKind refers to a non-existent kind, this policy definition is mis-configured and the FailurePolicy is applied.
 // If paramKind is specified but paramRef is unset in ValidatingAdmissionPolicyBinding, the params variable will be null.
 func (d *ValidatingAdmissionPolicySpecDieMut) ParamKind() *ParamKindDieMut {
-	return diefields.ChildMut(d, &validatingAdmissionPolicySpecFields, 0).(*ParamKindDieMut)
+	return diefields.ChildMut(d, &validatingAdmissionPolicySpecDieFields, 0).(*ParamKindDieMut)
 }
 
 // matchConstraints specifies what resources this policy is designed to validate.
@@ -5486,15 +5486,15 @@ func (d *ValidatingAdmissionPolicySpecDieMut) ParamKind() *ParamKindDieMut {
 // ValidatingAdmissionPolicy cannot match ValidatingAdmissionPolicy and ValidatingAdmissionPolicyBinding.
 // Required.
 func (d *ValidatingAdmissionPolicySpecDieMut) MatchConstraints() *MatchResourcesDieMut {
-	return diefields.ChildMut(d, &validatingAdmissionPolicySpecFields, 1).(*MatchResourcesDieMut)
+	return diefields.ChildMut(d, &validatingAdmissionPolicySpecDieFields, 1).(*MatchResourcesDieMut)
 }
 
 // validations contain CEL expressions which is used to apply the validation.
 // Validations and AuditAnnotations may not both be empty; a minimum of one Validations or AuditAnnotations is
 // required.
-func (d *ValidatingAdmissionPolicySpecDieMut) Validations() *ValidationItemsMut {
-	l := new(ValidationItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &validatingAdmissionPolicySpecFields, 2)
+func (d *ValidatingAdmissionPolicySpecDieMut) Validations() *ValidationDieItemsMut {
+	l := new(ValidationDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &validatingAdmissionPolicySpecDieFields, 2)
 	return l
 }
 
@@ -5511,9 +5511,9 @@ func (d *ValidatingAdmissionPolicySpecDieMut) Validations() *ValidationItemsMut 
 // define how failures are enforced.
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
-func (d *ValidatingAdmissionPolicySpecDieMut) FailurePolicy() *FailurePolicyTypeOptionalMut {
-	v := new(FailurePolicyTypeOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &validatingAdmissionPolicySpecFields, 3)
+func (d *ValidatingAdmissionPolicySpecDieMut) FailurePolicy() *FailurePolicyTypeDieOptionalMut {
+	v := new(FailurePolicyTypeDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &validatingAdmissionPolicySpecDieFields, 3)
 	return v
 }
 
@@ -5521,9 +5521,9 @@ func (d *ValidatingAdmissionPolicySpecDieMut) FailurePolicy() *FailurePolicyType
 // annotations for the audit event of the API request.
 // validations and auditAnnotations may not both be empty; a least one of validations or auditAnnotations is
 // required.
-func (d *ValidatingAdmissionPolicySpecDieMut) AuditAnnotations() *AuditAnnotationItemsMut {
-	l := new(AuditAnnotationItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &validatingAdmissionPolicySpecFields, 4)
+func (d *ValidatingAdmissionPolicySpecDieMut) AuditAnnotations() *AuditAnnotationDieItemsMut {
+	l := new(AuditAnnotationDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &validatingAdmissionPolicySpecDieFields, 4)
 	return l
 }
 
@@ -5541,9 +5541,9 @@ func (d *ValidatingAdmissionPolicySpecDieMut) AuditAnnotations() *AuditAnnotatio
 //  3. If any matchCondition evaluates to an error (but none are FALSE):
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
-func (d *ValidatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionListMapMut {
-	l := new(MatchConditionListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &validatingAdmissionPolicySpecFields, 5)
+func (d *ValidatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionDieListMapMut {
+	l := new(MatchConditionDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &validatingAdmissionPolicySpecDieFields, 5)
 	return l
 }
 
@@ -5554,9 +5554,9 @@ func (d *ValidatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionL
 //
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, Variables must be sorted by the order of first appearance and acyclic.
-func (d *ValidatingAdmissionPolicySpecDieMut) Variables() *VariableListMapMut {
-	l := new(VariableListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &validatingAdmissionPolicySpecFields, 6)
+func (d *ValidatingAdmissionPolicySpecDieMut) Variables() *VariableDieListMapMut {
+	l := new(VariableDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &validatingAdmissionPolicySpecDieFields, 6)
 	return l
 }
 
@@ -5702,9 +5702,9 @@ func (d *ValidatingAdmissionPolicyStatusDieMut) UnmarshalJSON(data []byte) error
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ValidatingAdmissionPolicyStatusDieMut) DieValue(*ValidatingAdmissionPolicyStatus) {}
 
-var ValidatingAdmissionPolicyStatusBlank = diebase.BlankOf(new(ValidatingAdmissionPolicyStatusDie), nil)
+var ValidatingAdmissionPolicyStatusDieBlank = diebase.BlankOf(new(ValidatingAdmissionPolicyStatusDie), nil)
 
-var validatingAdmissionPolicyStatusFields = diefields.Table{Of: (*ValidatingAdmissionPolicyStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var validatingAdmissionPolicyStatusDieFields = diefields.Table{Of: (*ValidatingAdmissionPolicyStatus)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
 	{Wire: "typeChecking", Kind: diefields.Struct, Die: (*TypeCheckingDie)(nil), DieMut: (*TypeCheckingDieMut)(nil)},
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
@@ -5713,40 +5713,40 @@ var validatingAdmissionPolicyStatusFields = diefields.Table{Of: (*ValidatingAdmi
 // observedGeneration is the generation observed by the controller.
 func (d *ValidatingAdmissionPolicyStatusDie) ObservedGeneration() *die.Int64Value {
 	v := new(die.Int64Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyStatusFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validatingAdmissionPolicyStatusDieFields, 0)
 	return v
 }
 
 // typeChecking contains the results of type checking for each expression.
 // Presence of this field indicates the completion of the type checking.
 func (d *ValidatingAdmissionPolicyStatusDie) TypeChecking() *TypeCheckingDie {
-	return diefields.Child(d, &validatingAdmissionPolicyStatusFields, 1).(*TypeCheckingDie)
+	return diefields.Child(d, &validatingAdmissionPolicyStatusDieFields, 1).(*TypeCheckingDie)
 }
 
 // conditions represent the latest available observations of a policy's current state.
-func (d *ValidatingAdmissionPolicyStatusDie) Conditions() *diemetav1.ConditionListMap {
-	l := new(diemetav1.ConditionListMap)
-	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &validatingAdmissionPolicyStatusFields, 2)
+func (d *ValidatingAdmissionPolicyStatusDie) Conditions() *diemetav1.ConditionDieListMap {
+	l := new(diemetav1.ConditionDieListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &validatingAdmissionPolicyStatusDieFields, 2)
 	return l
 }
 
 // observedGeneration is the generation observed by the controller.
 func (d *ValidatingAdmissionPolicyStatusDieMut) ObservedGeneration() *die.Int64ValueMut {
 	v := new(die.Int64ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyStatusFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validatingAdmissionPolicyStatusDieFields, 0)
 	return v
 }
 
 // typeChecking contains the results of type checking for each expression.
 // Presence of this field indicates the completion of the type checking.
 func (d *ValidatingAdmissionPolicyStatusDieMut) TypeChecking() *TypeCheckingDieMut {
-	return diefields.ChildMut(d, &validatingAdmissionPolicyStatusFields, 1).(*TypeCheckingDieMut)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyStatusDieFields, 1).(*TypeCheckingDieMut)
 }
 
 // conditions represent the latest available observations of a policy's current state.
-func (d *ValidatingAdmissionPolicyStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	l := new(diemetav1.ConditionListMapMut)
-	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &validatingAdmissionPolicyStatusFields, 2)
+func (d *ValidatingAdmissionPolicyStatusDieMut) Conditions() *diemetav1.ConditionDieListMapMut {
+	l := new(diemetav1.ConditionDieListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &validatingAdmissionPolicyStatusDieFields, 2)
 	return l
 }
 
@@ -5882,9 +5882,9 @@ func (d *ValidationDieMut) UnmarshalJSON(data []byte) error { return diebase.Unm
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ValidationDieMut) DieValue(*Validation) {}
 
-var ValidationBlank = diebase.BlankOf(new(ValidationDie), nil)
+var ValidationDieBlank = diebase.BlankOf(new(ValidationDie), nil)
 
-var validationFields = diefields.Table{Of: (*Validation)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var validationDieFields = diefields.Table{Of: (*Validation)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "expression", Type: (*string)(nil)},
 	{Wire: "message", Type: (*string)(nil)},
 	{Wire: "reason", Type: (**diemetav1.StatusReason)(nil)},
@@ -5936,7 +5936,7 @@ var validationFields = diefields.Table{Of: (*Validation)(nil), Annotated: &annot
 // Required.
 func (d *ValidationDie) Expression() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validationFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validationDieFields, 0)
 	return v
 }
 
@@ -5949,7 +5949,7 @@ func (d *ValidationDie) Expression() *die.StringValue {
 // If unset, the message is "failed Expression: {Expression}".
 func (d *ValidationDie) Message() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validationFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validationDieFields, 1)
 	return v
 }
 
@@ -5959,9 +5959,9 @@ func (d *ValidationDie) Message() *die.StringValue {
 // HTTP response to the client.
 // The currently supported reasons are: "Unauthorized", "Forbidden", "Invalid", "RequestEntityTooLarge".
 // If not set, StatusReasonInvalid is used in the response to the client.
-func (d *ValidationDie) Reason() *StatusReasonOptional {
-	v := new(StatusReasonOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validationFields, 2)
+func (d *ValidationDie) Reason() *StatusReasonDieOptional {
+	v := new(StatusReasonDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validationDieFields, 2)
 	return v
 }
 
@@ -5977,7 +5977,7 @@ func (d *ValidationDie) Reason() *StatusReasonOptional {
 // "object.x must be less than max ("+string(params.max)+")"
 func (d *ValidationDie) MessageExpression() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &validationFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &validationDieFields, 3)
 	return v
 }
 
@@ -6026,7 +6026,7 @@ func (d *ValidationDie) MessageExpression() *die.StringValue {
 // Required.
 func (d *ValidationDieMut) Expression() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validationFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validationDieFields, 0)
 	return v
 }
 
@@ -6039,7 +6039,7 @@ func (d *ValidationDieMut) Expression() *die.StringValueMut {
 // If unset, the message is "failed Expression: {Expression}".
 func (d *ValidationDieMut) Message() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validationFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validationDieFields, 1)
 	return v
 }
 
@@ -6049,9 +6049,9 @@ func (d *ValidationDieMut) Message() *die.StringValueMut {
 // HTTP response to the client.
 // The currently supported reasons are: "Unauthorized", "Forbidden", "Invalid", "RequestEntityTooLarge".
 // If not set, StatusReasonInvalid is used in the response to the client.
-func (d *ValidationDieMut) Reason() *StatusReasonOptionalMut {
-	v := new(StatusReasonOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &validationFields, 2)
+func (d *ValidationDieMut) Reason() *StatusReasonDieOptionalMut {
+	v := new(StatusReasonDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &validationDieFields, 2)
 	return v
 }
 
@@ -6067,7 +6067,7 @@ func (d *ValidationDieMut) Reason() *StatusReasonOptionalMut {
 // "object.x must be less than max ("+string(params.max)+")"
 func (d *ValidationDieMut) MessageExpression() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validationFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &validationDieFields, 3)
 	return v
 }
 
@@ -6199,9 +6199,9 @@ func (d *VariableDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmar
 // DieValue marks the die as a location of its value. It does nothing.
 func (*VariableDieMut) DieValue(*Variable) {}
 
-var VariableBlank = diebase.BlankOf(new(VariableDie), nil)
+var VariableDieBlank = diebase.BlankOf(new(VariableDie), nil)
 
-var variableFields = diefields.Table{Of: (*Variable)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var variableDieFields = diefields.Table{Of: (*Variable)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "expression", Type: (*string)(nil)},
 }}
@@ -6211,7 +6211,7 @@ var variableFields = diefields.Table{Of: (*Variable)(nil), Annotated: &annotated
 // For example, if name is "foo", the variable will be available as `variables.foo`
 func (d *VariableDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &variableFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &variableDieFields, 0)
 	return v
 }
 
@@ -6219,7 +6219,7 @@ func (d *VariableDie) Name() *die.StringValue {
 // The CEL expression has access to the same identifiers as the CEL expressions in Validation.
 func (d *VariableDie) Expression() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &variableFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &variableDieFields, 1)
 	return v
 }
 
@@ -6228,7 +6228,7 @@ func (d *VariableDie) Expression() *die.StringValue {
 // For example, if name is "foo", the variable will be available as `variables.foo`
 func (d *VariableDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &variableFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &variableDieFields, 0)
 	return v
 }
 
@@ -6236,7 +6236,7 @@ func (d *VariableDieMut) Name() *die.StringValueMut {
 // The CEL expression has access to the same identifiers as the CEL expressions in Validation.
 func (d *VariableDieMut) Expression() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &variableFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &variableDieFields, 1)
 	return v
 }
 
@@ -6307,30 +6307,30 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// AuditAnnotationItems is the handle of a list of AuditAnnotation elements of an immutable die: see
+// AuditAnnotationDieItems is the handle of a list of AuditAnnotation elements of an immutable die: see
 // [die.List].
-type AuditAnnotationItems diefields.ListBase
+type AuditAnnotationDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*AuditAnnotationItems) DieValue(*[]AuditAnnotation) {}
+func (*AuditAnnotationDieItems) DieValue(*[]AuditAnnotation) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *AuditAnnotationItems) Get() []AuditAnnotation {
+func (l *AuditAnnotationDieItems) Get() []AuditAnnotation {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]AuditAnnotation)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *AuditAnnotationItems) Lookup() ([]AuditAnnotation, bool) { return l.Get(), l.Has() }
+func (l *AuditAnnotationDieItems) Lookup() ([]AuditAnnotation, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *AuditAnnotationItems) At(i int) *AuditAnnotationDie {
+func (l *AuditAnnotationDieItems) At(i int) *AuditAnnotationDie {
 	d := new(AuditAnnotationDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *AuditAnnotationItems) All() iter.Seq2[int, *AuditAnnotationDie] {
+func (l *AuditAnnotationDieItems) All() iter.Seq2[int, *AuditAnnotationDie] {
 	return func(yield func(int, *AuditAnnotationDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -6341,63 +6341,63 @@ func (l *AuditAnnotationItems) All() iter.Seq2[int, *AuditAnnotationDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *AuditAnnotationItems) Map[R any](fn func(i int, a *AuditAnnotationDie) R) []R {
+func (l *AuditAnnotationDieItems) Map[R any](fn func(i int, a *AuditAnnotationDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *AuditAnnotationItems) Reduce[A any](initial A, fn func(acc A, i int, a *AuditAnnotationDie) A) A {
+func (l *AuditAnnotationDieItems) Reduce[A any](initial A, fn func(acc A, i int, a *AuditAnnotationDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *AuditAnnotationItems) Filter[T struct{}](fn die.ItemPredicate[*AuditAnnotationDie, T]) iter.Seq2[int, *AuditAnnotationDie] {
+func (l *AuditAnnotationDieItems) Filter[T struct{}](fn die.ItemPredicate[*AuditAnnotationDie, T]) iter.Seq2[int, *AuditAnnotationDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *AuditAnnotationItems) Find[T struct{}](fn die.ItemPredicate[*AuditAnnotationDie, T]) (int, *AuditAnnotationDie, bool) {
+func (l *AuditAnnotationDieItems) Find[T struct{}](fn die.ItemPredicate[*AuditAnnotationDie, T]) (int, *AuditAnnotationDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *AuditAnnotationItems) Any[T struct{}](fn die.ItemPredicate[*AuditAnnotationDie, T]) bool {
+func (l *AuditAnnotationDieItems) Any[T struct{}](fn die.ItemPredicate[*AuditAnnotationDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *AuditAnnotationItems) Every[T struct{}](fn die.ItemPredicate[*AuditAnnotationDie, T]) bool {
+func (l *AuditAnnotationDieItems) Every[T struct{}](fn die.ItemPredicate[*AuditAnnotationDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// AuditAnnotationItemsMut is the handle of a list of AuditAnnotation elements of a mutable die: see
+// AuditAnnotationDieItemsMut is the handle of a list of AuditAnnotation elements of a mutable die: see
 // [die.ListMut].
-type AuditAnnotationItemsMut diefields.ListMutBase
+type AuditAnnotationDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*AuditAnnotationItemsMut) DieValue(*[]AuditAnnotation) {}
+func (*AuditAnnotationDieItemsMut) DieValue(*[]AuditAnnotation) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *AuditAnnotationItemsMut) Get() []AuditAnnotation {
+func (l *AuditAnnotationDieItemsMut) Get() []AuditAnnotation {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]AuditAnnotation)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *AuditAnnotationItemsMut) Lookup() ([]AuditAnnotation, bool) { return l.Get(), l.Has() }
+func (l *AuditAnnotationDieItemsMut) Lookup() ([]AuditAnnotation, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *AuditAnnotationItemsMut) At(i int) *AuditAnnotationDieMut {
+func (l *AuditAnnotationDieItemsMut) At(i int) *AuditAnnotationDieMut {
 	d := new(AuditAnnotationDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *AuditAnnotationItemsMut) All() iter.Seq2[int, *AuditAnnotationDieMut] {
+func (l *AuditAnnotationDieItemsMut) All() iter.Seq2[int, *AuditAnnotationDieMut] {
 	return func(yield func(int, *AuditAnnotationDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -6408,100 +6408,100 @@ func (l *AuditAnnotationItemsMut) All() iter.Seq2[int, *AuditAnnotationDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *AuditAnnotationItemsMut) Map[R any](fn func(i int, a *AuditAnnotationDieMut) R) []R {
+func (l *AuditAnnotationDieItemsMut) Map[R any](fn func(i int, a *AuditAnnotationDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *AuditAnnotationItemsMut) Reduce[A any](initial A, fn func(acc A, i int, a *AuditAnnotationDieMut) A) A {
+func (l *AuditAnnotationDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, a *AuditAnnotationDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *AuditAnnotationItemsMut) Filter[T struct{}](fn die.ItemPredicate[*AuditAnnotationDieMut, T]) iter.Seq2[int, *AuditAnnotationDieMut] {
+func (l *AuditAnnotationDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*AuditAnnotationDieMut, T]) iter.Seq2[int, *AuditAnnotationDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *AuditAnnotationItemsMut) Find[T struct{}](fn die.ItemPredicate[*AuditAnnotationDieMut, T]) (int, *AuditAnnotationDieMut, bool) {
+func (l *AuditAnnotationDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*AuditAnnotationDieMut, T]) (int, *AuditAnnotationDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *AuditAnnotationItemsMut) Any[T struct{}](fn die.ItemPredicate[*AuditAnnotationDieMut, T]) bool {
+func (l *AuditAnnotationDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*AuditAnnotationDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *AuditAnnotationItemsMut) Every[T struct{}](fn die.ItemPredicate[*AuditAnnotationDieMut, T]) bool {
+func (l *AuditAnnotationDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*AuditAnnotationDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *AuditAnnotationItemsMut) DieReadOnly() *AuditAnnotationItems {
-	return (*AuditAnnotationItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *AuditAnnotationDieItemsMut) DieReadOnly() *AuditAnnotationDieItems {
+	return (*AuditAnnotationDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *AuditAnnotationItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*AuditAnnotationItemsMut, *AuditAnnotationItems, T]) {
+func (l *AuditAnnotationDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*AuditAnnotationDieItemsMut, *AuditAnnotationDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *AuditAnnotationItemsMut) Set(items ...die.LocatedAs[AuditAnnotation]) {
+func (l *AuditAnnotationDieItemsMut) Set(items ...die.LocatedAs[AuditAnnotation]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *AuditAnnotationItemsMut) SetValue(items ...AuditAnnotation) {
+func (l *AuditAnnotationDieItemsMut) SetValue(items ...AuditAnnotation) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *AuditAnnotationItemsMut) Append(items ...die.LocatedAs[AuditAnnotation]) {
+func (l *AuditAnnotationDieItemsMut) Append(items ...die.LocatedAs[AuditAnnotation]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *AuditAnnotationItemsMut) AppendValue(items ...AuditAnnotation) {
+func (l *AuditAnnotationDieItemsMut) AppendValue(items ...AuditAnnotation) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *AuditAnnotationItemsMut) Replace(src die.LocatedAs[[]AuditAnnotation]) {
+func (l *AuditAnnotationDieItemsMut) Replace(src die.LocatedAs[[]AuditAnnotation]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ExpressionWarningItems is the handle of a list of ExpressionWarning elements of an immutable die: see
+// ExpressionWarningDieItems is the handle of a list of ExpressionWarning elements of an immutable die: see
 // [die.List].
-type ExpressionWarningItems diefields.ListBase
+type ExpressionWarningDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ExpressionWarningItems) DieValue(*[]ExpressionWarning) {}
+func (*ExpressionWarningDieItems) DieValue(*[]ExpressionWarning) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ExpressionWarningItems) Get() []ExpressionWarning {
+func (l *ExpressionWarningDieItems) Get() []ExpressionWarning {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]ExpressionWarning)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ExpressionWarningItems) Lookup() ([]ExpressionWarning, bool) { return l.Get(), l.Has() }
+func (l *ExpressionWarningDieItems) Lookup() ([]ExpressionWarning, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ExpressionWarningItems) At(i int) *ExpressionWarningDie {
+func (l *ExpressionWarningDieItems) At(i int) *ExpressionWarningDie {
 	d := new(ExpressionWarningDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ExpressionWarningItems) All() iter.Seq2[int, *ExpressionWarningDie] {
+func (l *ExpressionWarningDieItems) All() iter.Seq2[int, *ExpressionWarningDie] {
 	return func(yield func(int, *ExpressionWarningDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -6512,63 +6512,63 @@ func (l *ExpressionWarningItems) All() iter.Seq2[int, *ExpressionWarningDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ExpressionWarningItems) Map[R any](fn func(i int, e *ExpressionWarningDie) R) []R {
+func (l *ExpressionWarningDieItems) Map[R any](fn func(i int, e *ExpressionWarningDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ExpressionWarningItems) Reduce[A any](initial A, fn func(acc A, i int, e *ExpressionWarningDie) A) A {
+func (l *ExpressionWarningDieItems) Reduce[A any](initial A, fn func(acc A, i int, e *ExpressionWarningDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ExpressionWarningItems) Filter[T struct{}](fn die.ItemPredicate[*ExpressionWarningDie, T]) iter.Seq2[int, *ExpressionWarningDie] {
+func (l *ExpressionWarningDieItems) Filter[T struct{}](fn die.ItemPredicate[*ExpressionWarningDie, T]) iter.Seq2[int, *ExpressionWarningDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ExpressionWarningItems) Find[T struct{}](fn die.ItemPredicate[*ExpressionWarningDie, T]) (int, *ExpressionWarningDie, bool) {
+func (l *ExpressionWarningDieItems) Find[T struct{}](fn die.ItemPredicate[*ExpressionWarningDie, T]) (int, *ExpressionWarningDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ExpressionWarningItems) Any[T struct{}](fn die.ItemPredicate[*ExpressionWarningDie, T]) bool {
+func (l *ExpressionWarningDieItems) Any[T struct{}](fn die.ItemPredicate[*ExpressionWarningDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ExpressionWarningItems) Every[T struct{}](fn die.ItemPredicate[*ExpressionWarningDie, T]) bool {
+func (l *ExpressionWarningDieItems) Every[T struct{}](fn die.ItemPredicate[*ExpressionWarningDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ExpressionWarningItemsMut is the handle of a list of ExpressionWarning elements of a mutable die: see
+// ExpressionWarningDieItemsMut is the handle of a list of ExpressionWarning elements of a mutable die: see
 // [die.ListMut].
-type ExpressionWarningItemsMut diefields.ListMutBase
+type ExpressionWarningDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ExpressionWarningItemsMut) DieValue(*[]ExpressionWarning) {}
+func (*ExpressionWarningDieItemsMut) DieValue(*[]ExpressionWarning) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ExpressionWarningItemsMut) Get() []ExpressionWarning {
+func (l *ExpressionWarningDieItemsMut) Get() []ExpressionWarning {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]ExpressionWarning)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ExpressionWarningItemsMut) Lookup() ([]ExpressionWarning, bool) { return l.Get(), l.Has() }
+func (l *ExpressionWarningDieItemsMut) Lookup() ([]ExpressionWarning, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ExpressionWarningItemsMut) At(i int) *ExpressionWarningDieMut {
+func (l *ExpressionWarningDieItemsMut) At(i int) *ExpressionWarningDieMut {
 	d := new(ExpressionWarningDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ExpressionWarningItemsMut) All() iter.Seq2[int, *ExpressionWarningDieMut] {
+func (l *ExpressionWarningDieItemsMut) All() iter.Seq2[int, *ExpressionWarningDieMut] {
 	return func(yield func(int, *ExpressionWarningDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -6579,105 +6579,107 @@ func (l *ExpressionWarningItemsMut) All() iter.Seq2[int, *ExpressionWarningDieMu
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ExpressionWarningItemsMut) Map[R any](fn func(i int, e *ExpressionWarningDieMut) R) []R {
+func (l *ExpressionWarningDieItemsMut) Map[R any](fn func(i int, e *ExpressionWarningDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ExpressionWarningItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *ExpressionWarningDieMut) A) A {
+func (l *ExpressionWarningDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *ExpressionWarningDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ExpressionWarningItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ExpressionWarningDieMut, T]) iter.Seq2[int, *ExpressionWarningDieMut] {
+func (l *ExpressionWarningDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ExpressionWarningDieMut, T]) iter.Seq2[int, *ExpressionWarningDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ExpressionWarningItemsMut) Find[T struct{}](fn die.ItemPredicate[*ExpressionWarningDieMut, T]) (int, *ExpressionWarningDieMut, bool) {
+func (l *ExpressionWarningDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*ExpressionWarningDieMut, T]) (int, *ExpressionWarningDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ExpressionWarningItemsMut) Any[T struct{}](fn die.ItemPredicate[*ExpressionWarningDieMut, T]) bool {
+func (l *ExpressionWarningDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*ExpressionWarningDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ExpressionWarningItemsMut) Every[T struct{}](fn die.ItemPredicate[*ExpressionWarningDieMut, T]) bool {
+func (l *ExpressionWarningDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*ExpressionWarningDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *ExpressionWarningItemsMut) DieReadOnly() *ExpressionWarningItems {
-	return (*ExpressionWarningItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *ExpressionWarningDieItemsMut) DieReadOnly() *ExpressionWarningDieItems {
+	return (*ExpressionWarningDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ExpressionWarningItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExpressionWarningItemsMut, *ExpressionWarningItems, T]) {
+func (l *ExpressionWarningDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ExpressionWarningDieItemsMut, *ExpressionWarningDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ExpressionWarningItemsMut) Set(items ...die.LocatedAs[ExpressionWarning]) {
+func (l *ExpressionWarningDieItemsMut) Set(items ...die.LocatedAs[ExpressionWarning]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *ExpressionWarningItemsMut) SetValue(items ...ExpressionWarning) {
+func (l *ExpressionWarningDieItemsMut) SetValue(items ...ExpressionWarning) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ExpressionWarningItemsMut) Append(items ...die.LocatedAs[ExpressionWarning]) {
+func (l *ExpressionWarningDieItemsMut) Append(items ...die.LocatedAs[ExpressionWarning]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *ExpressionWarningItemsMut) AppendValue(items ...ExpressionWarning) {
+func (l *ExpressionWarningDieItemsMut) AppendValue(items ...ExpressionWarning) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ExpressionWarningItemsMut) Replace(src die.LocatedAs[[]ExpressionWarning]) {
+func (l *ExpressionWarningDieItemsMut) Replace(src die.LocatedAs[[]ExpressionWarning]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// MatchConditionListMap is the list map of an immutable die's MatchCondition elements, keyed
+// MatchConditionDieListMap is the list map of an immutable die's MatchCondition elements, keyed
 // by name: see [die.ListMap].
-type MatchConditionListMap diefields.ListMapBase
+type MatchConditionDieListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*MatchConditionListMap) DieValue(*[]MatchCondition) {}
+func (*MatchConditionDieListMap) DieValue(*[]MatchCondition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *MatchConditionListMap) Get() []MatchCondition {
+func (l *MatchConditionDieListMap) Get() []MatchCondition {
 	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]MatchCondition)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *MatchConditionListMap) At(k string) *MatchConditionDie {
+func (l *MatchConditionDieListMap) At(k string) *MatchConditionDie {
 	d := new(MatchConditionDie)
 	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *MatchConditionListMap) Has(k string) bool {
+func (l *MatchConditionDieListMap) Has(k string) bool {
 	return diefields.HasKey((*diefields.ListMapBase)(l), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *MatchConditionListMap) Lookup(k string) (*MatchConditionDie, bool) { return l.At(k), l.Has(k) }
+func (l *MatchConditionDieListMap) Lookup(k string) (*MatchConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
 
 // Keys returns the element keys, in list order.
-func (l *MatchConditionListMap) Keys() []string {
+func (l *MatchConditionDieListMap) Keys() []string {
 	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]MatchCondition)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -6687,7 +6689,7 @@ func (l *MatchConditionListMap) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *MatchConditionListMap) All() iter.Seq2[string, *MatchConditionDie] {
+func (l *MatchConditionDieListMap) All() iter.Seq2[string, *MatchConditionDie] {
 	return func(yield func(string, *MatchConditionDie) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
@@ -6699,79 +6701,79 @@ func (l *MatchConditionListMap) All() iter.Seq2[string, *MatchConditionDie] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *MatchConditionListMap) AtEach() *MatchConditionDie {
+func (l *MatchConditionDieListMap) AtEach() *MatchConditionDie {
 	d := new(MatchConditionDie)
 	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *MatchConditionListMap) Map[R any](fn func(m *MatchConditionDie) R) []R {
+func (l *MatchConditionDieListMap) Map[R any](fn func(m *MatchConditionDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *MatchConditionDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *MatchConditionListMap) Reduce[A any](initial A, fn func(acc A, m *MatchConditionDie) A) A {
+func (l *MatchConditionDieListMap) Reduce[A any](initial A, fn func(acc A, m *MatchConditionDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *MatchConditionDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *MatchConditionListMap) Filter[T struct{}](fn die.ElemPredicate[*MatchConditionDie, T]) iter.Seq2[string, *MatchConditionDie] {
+func (l *MatchConditionDieListMap) Filter[T struct{}](fn die.ElemPredicate[*MatchConditionDie, T]) iter.Seq2[string, *MatchConditionDie] {
 	return diefields.FilterSeq(l.All(), func(_ string, e *MatchConditionDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *MatchConditionListMap) Find[T struct{}](fn die.ElemPredicate[*MatchConditionDie, T]) (*MatchConditionDie, bool) {
+func (l *MatchConditionDieListMap) Find[T struct{}](fn die.ElemPredicate[*MatchConditionDie, T]) (*MatchConditionDie, bool) {
 	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *MatchConditionDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *MatchConditionListMap) Any[T struct{}](fn die.ElemPredicate[*MatchConditionDie, T]) bool {
+func (l *MatchConditionDieListMap) Any[T struct{}](fn die.ElemPredicate[*MatchConditionDie, T]) bool {
 	return diefields.AnySeq(l.All(), func(_ string, e *MatchConditionDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *MatchConditionListMap) Every[T struct{}](fn die.ElemPredicate[*MatchConditionDie, T]) bool {
+func (l *MatchConditionDieListMap) Every[T struct{}](fn die.ElemPredicate[*MatchConditionDie, T]) bool {
 	return diefields.EverySeq(l.All(), func(_ string, e *MatchConditionDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// MatchConditionListMapMut is the list map of a mutable die's MatchCondition elements, keyed
+// MatchConditionDieListMapMut is the list map of a mutable die's MatchCondition elements, keyed
 // by name: see [die.ListMapMut].
-type MatchConditionListMapMut diefields.ListMapMutBase
+type MatchConditionDieListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*MatchConditionListMapMut) DieValue(*[]MatchCondition) {}
+func (*MatchConditionDieListMapMut) DieValue(*[]MatchCondition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *MatchConditionListMapMut) Get() []MatchCondition {
+func (l *MatchConditionDieListMapMut) Get() []MatchCondition {
 	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]MatchCondition)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *MatchConditionListMapMut) At(k string) *MatchConditionElemMut {
-	d := new(MatchConditionElemMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.matchConditionElemDie, k)
+func (l *MatchConditionDieListMapMut) At(k string) *MatchConditionDieElemMut {
+	d := new(MatchConditionDieElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.matchConditionDieElem, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *MatchConditionListMapMut) Has(k string) bool {
+func (l *MatchConditionDieListMapMut) Has(k string) bool {
 	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *MatchConditionListMapMut) Lookup(k string) (*MatchConditionElemMut, bool) {
+func (l *MatchConditionDieListMapMut) Lookup(k string) (*MatchConditionDieElemMut, bool) {
 	return l.At(k), l.Has(k)
 }
 
 // Keys returns the element keys, in list order.
-func (l *MatchConditionListMapMut) Keys() []string {
+func (l *MatchConditionDieListMapMut) Keys() []string {
 	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]MatchCondition)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -6781,8 +6783,8 @@ func (l *MatchConditionListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *MatchConditionListMapMut) All() iter.Seq2[string, *MatchConditionElemMut] {
-	return func(yield func(string, *MatchConditionElemMut) bool) {
+func (l *MatchConditionDieListMapMut) All() iter.Seq2[string, *MatchConditionDieElemMut] {
+	return func(yield func(string, *MatchConditionDieElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -6793,59 +6795,59 @@ func (l *MatchConditionListMapMut) All() iter.Seq2[string, *MatchConditionElemMu
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *MatchConditionListMapMut) AtEach() *MatchConditionElemMut {
-	d := new(MatchConditionElemMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.matchConditionElemDie)
+func (l *MatchConditionDieListMapMut) AtEach() *MatchConditionDieElemMut {
+	d := new(MatchConditionDieElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.matchConditionDieElem)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *MatchConditionListMapMut) Map[R any](fn func(m *MatchConditionElemMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *MatchConditionElemMut) R { return fn(e) })
+func (l *MatchConditionDieListMapMut) Map[R any](fn func(m *MatchConditionDieElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *MatchConditionDieElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *MatchConditionListMapMut) Reduce[A any](initial A, fn func(acc A, m *MatchConditionElemMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *MatchConditionElemMut) A { return fn(a, e) })
+func (l *MatchConditionDieListMapMut) Reduce[A any](initial A, fn func(acc A, m *MatchConditionDieElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *MatchConditionDieElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *MatchConditionListMapMut) Filter[T struct{}](fn die.ElemPredicate[*MatchConditionElemMut, T]) iter.Seq2[string, *MatchConditionElemMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *MatchConditionElemMut) bool { return fn(e) })
+func (l *MatchConditionDieListMapMut) Filter[T struct{}](fn die.ElemPredicate[*MatchConditionDieElemMut, T]) iter.Seq2[string, *MatchConditionDieElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *MatchConditionDieElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *MatchConditionListMapMut) Find[T struct{}](fn die.ElemPredicate[*MatchConditionElemMut, T]) (*MatchConditionElemMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *MatchConditionElemMut) bool { return fn(e) })
+func (l *MatchConditionDieListMapMut) Find[T struct{}](fn die.ElemPredicate[*MatchConditionDieElemMut, T]) (*MatchConditionDieElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *MatchConditionDieElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *MatchConditionListMapMut) Any[T struct{}](fn die.ElemPredicate[*MatchConditionElemMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *MatchConditionElemMut) bool { return fn(e) })
+func (l *MatchConditionDieListMapMut) Any[T struct{}](fn die.ElemPredicate[*MatchConditionDieElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *MatchConditionDieElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *MatchConditionListMapMut) Every[T struct{}](fn die.ElemPredicate[*MatchConditionElemMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *MatchConditionElemMut) bool { return fn(e) })
+func (l *MatchConditionDieListMapMut) Every[T struct{}](fn die.ElemPredicate[*MatchConditionDieElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *MatchConditionDieElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
-func (l *MatchConditionListMapMut) DieReadOnly() *MatchConditionListMap {
-	return (*MatchConditionListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
+func (l *MatchConditionDieListMapMut) DieReadOnly() *MatchConditionDieListMap {
+	return (*MatchConditionDieListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *MatchConditionListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*MatchConditionListMapMut, *MatchConditionListMap, T]) {
+func (l *MatchConditionDieListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*MatchConditionDieListMapMut, *MatchConditionDieListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k, and returns it, a die of its own
 // whose key can be written, or nil if there was none.
-func (l *MatchConditionListMapMut) Remove(k string) *MatchConditionDieMut {
+func (l *MatchConditionDieListMapMut) Remove(k string) *MatchConditionDieMut {
 	d := new(MatchConditionDieMut)
 	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
 		return nil
@@ -6854,47 +6856,49 @@ func (l *MatchConditionListMapMut) Remove(k string) *MatchConditionDieMut {
 }
 
 // Set sets the element with d's key to a copy of d, of any root, as intent.
-func (l *MatchConditionListMapMut) Set(d die.LocatedAs[MatchCondition]) {
+func (l *MatchConditionDieListMapMut) Set(d die.LocatedAs[MatchCondition]) {
 	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
 }
 
 // SetValue sets the element with c's key to a copy of c, as intent.
-func (l *MatchConditionListMapMut) SetValue(c MatchCondition) {
+func (l *MatchConditionDieListMapMut) SetValue(c MatchCondition) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *MatchConditionListMapMut) Replace(src die.LocatedAs[[]MatchCondition]) {
+func (l *MatchConditionDieListMapMut) Replace(src die.LocatedAs[[]MatchCondition]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
-// matchConditionElemDie is [MatchConditionDieMut], embedded by an unexported name.
-type matchConditionElemDie = MatchConditionDieMut
+// matchConditionDieElem is [MatchConditionDieMut], embedded by an unexported name.
+type matchConditionDieElem = MatchConditionDieMut
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// MatchConditionElemMut is the die of an element of a mutable die's list map:
+// MatchConditionDieElemMut is the die of an element of a mutable die's list map:
 // a [MatchConditionDieMut] whose key, name, only reads, as the element
 // is found by it. To change a key, remove the element from the list, change it,
 // and set it.
-type MatchConditionElemMut struct{ matchConditionElemDie }
+type MatchConditionDieElemMut struct{ matchConditionDieElem }
 
 // DieMut returns the element as a [MatchConditionDieMut], such as for a
 // function that takes one. Changing its key through it panics.
-func (d *MatchConditionElemMut) DieMut() *MatchConditionDieMut { return &d.matchConditionElemDie }
+func (d *MatchConditionDieElemMut) DieMut() *MatchConditionDieMut { return &d.matchConditionDieElem }
 
 // Name is a key that the element is found by, so it only reads.
-func (d *MatchConditionElemMut) Name() *die.StringValue {
-	return d.matchConditionElemDie.Name().DieReadOnly()
+func (d *MatchConditionDieElemMut) Name() *die.StringValue {
+	return d.matchConditionDieElem.Name().DieReadOnly()
 }
 
 // Equal reports whether two elements have the same value and intent.
-func (d *MatchConditionElemMut) Equal(o *MatchConditionElemMut) bool { return diebase.Equal(d, o) }
+func (d *MatchConditionDieElemMut) Equal(o *MatchConditionDieElemMut) bool {
+	return diebase.Equal(d, o)
+}
 
 // DieStamp passes the element itself to fn, and returns it, as fn left it.
-func (d *MatchConditionElemMut) DieStamp(fn func(m *MatchConditionElemMut)) *MatchConditionElemMut {
+func (d *MatchConditionDieElemMut) DieStamp(fn func(m *MatchConditionDieElemMut)) *MatchConditionDieElemMut {
 	s := diebase.StampMut(d)
 	fn(d)
 	s.Done()
@@ -6903,50 +6907,50 @@ func (d *MatchConditionElemMut) DieStamp(fn func(m *MatchConditionElemMut)) *Mat
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the element: it returns the element as fn left it, with fn's error.
-func (d *MatchConditionElemMut) DieStampE[T struct{}](fn die.StampFunc[*MatchConditionElemMut, T]) (*MatchConditionElemMut, error) {
+func (d *MatchConditionDieElemMut) DieStampE[T struct{}](fn die.StampFunc[*MatchConditionDieElemMut, T]) (*MatchConditionDieElemMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *MatchConditionElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*MatchConditionElemMut, T]) (*MatchConditionElemMut, error) {
+func (d *MatchConditionDieElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*MatchConditionDieElemMut, T]) (*MatchConditionDieElemMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the element: after each mutation that changes it, fn is
 // called with it and the change.
-func (d *MatchConditionElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*MatchConditionElemMut, *MatchConditionDie, T]) {
+func (d *MatchConditionDieElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*MatchConditionDieElemMut, *MatchConditionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// MutationItems is the handle of a list of Mutation elements of an immutable die: see
+// MutationDieItems is the handle of a list of Mutation elements of an immutable die: see
 // [die.List].
-type MutationItems diefields.ListBase
+type MutationDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*MutationItems) DieValue(*[]Mutation) {}
+func (*MutationDieItems) DieValue(*[]Mutation) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *MutationItems) Get() []Mutation {
+func (l *MutationDieItems) Get() []Mutation {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]Mutation)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *MutationItems) Lookup() ([]Mutation, bool) { return l.Get(), l.Has() }
+func (l *MutationDieItems) Lookup() ([]Mutation, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *MutationItems) At(i int) *MutationDie {
+func (l *MutationDieItems) At(i int) *MutationDie {
 	d := new(MutationDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *MutationItems) All() iter.Seq2[int, *MutationDie] {
+func (l *MutationDieItems) All() iter.Seq2[int, *MutationDie] {
 	return func(yield func(int, *MutationDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -6957,63 +6961,63 @@ func (l *MutationItems) All() iter.Seq2[int, *MutationDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *MutationItems) Map[R any](fn func(i int, m *MutationDie) R) []R {
+func (l *MutationDieItems) Map[R any](fn func(i int, m *MutationDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *MutationItems) Reduce[A any](initial A, fn func(acc A, i int, m *MutationDie) A) A {
+func (l *MutationDieItems) Reduce[A any](initial A, fn func(acc A, i int, m *MutationDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *MutationItems) Filter[T struct{}](fn die.ItemPredicate[*MutationDie, T]) iter.Seq2[int, *MutationDie] {
+func (l *MutationDieItems) Filter[T struct{}](fn die.ItemPredicate[*MutationDie, T]) iter.Seq2[int, *MutationDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *MutationItems) Find[T struct{}](fn die.ItemPredicate[*MutationDie, T]) (int, *MutationDie, bool) {
+func (l *MutationDieItems) Find[T struct{}](fn die.ItemPredicate[*MutationDie, T]) (int, *MutationDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *MutationItems) Any[T struct{}](fn die.ItemPredicate[*MutationDie, T]) bool {
+func (l *MutationDieItems) Any[T struct{}](fn die.ItemPredicate[*MutationDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *MutationItems) Every[T struct{}](fn die.ItemPredicate[*MutationDie, T]) bool {
+func (l *MutationDieItems) Every[T struct{}](fn die.ItemPredicate[*MutationDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// MutationItemsMut is the handle of a list of Mutation elements of a mutable die: see
+// MutationDieItemsMut is the handle of a list of Mutation elements of a mutable die: see
 // [die.ListMut].
-type MutationItemsMut diefields.ListMutBase
+type MutationDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*MutationItemsMut) DieValue(*[]Mutation) {}
+func (*MutationDieItemsMut) DieValue(*[]Mutation) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *MutationItemsMut) Get() []Mutation {
+func (l *MutationDieItemsMut) Get() []Mutation {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]Mutation)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *MutationItemsMut) Lookup() ([]Mutation, bool) { return l.Get(), l.Has() }
+func (l *MutationDieItemsMut) Lookup() ([]Mutation, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *MutationItemsMut) At(i int) *MutationDieMut {
+func (l *MutationDieItemsMut) At(i int) *MutationDieMut {
 	d := new(MutationDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *MutationItemsMut) All() iter.Seq2[int, *MutationDieMut] {
+func (l *MutationDieItemsMut) All() iter.Seq2[int, *MutationDieMut] {
 	return func(yield func(int, *MutationDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -7024,102 +7028,102 @@ func (l *MutationItemsMut) All() iter.Seq2[int, *MutationDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *MutationItemsMut) Map[R any](fn func(i int, m *MutationDieMut) R) []R {
+func (l *MutationDieItemsMut) Map[R any](fn func(i int, m *MutationDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *MutationItemsMut) Reduce[A any](initial A, fn func(acc A, i int, m *MutationDieMut) A) A {
+func (l *MutationDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, m *MutationDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *MutationItemsMut) Filter[T struct{}](fn die.ItemPredicate[*MutationDieMut, T]) iter.Seq2[int, *MutationDieMut] {
+func (l *MutationDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*MutationDieMut, T]) iter.Seq2[int, *MutationDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *MutationItemsMut) Find[T struct{}](fn die.ItemPredicate[*MutationDieMut, T]) (int, *MutationDieMut, bool) {
+func (l *MutationDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*MutationDieMut, T]) (int, *MutationDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *MutationItemsMut) Any[T struct{}](fn die.ItemPredicate[*MutationDieMut, T]) bool {
+func (l *MutationDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*MutationDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *MutationItemsMut) Every[T struct{}](fn die.ItemPredicate[*MutationDieMut, T]) bool {
+func (l *MutationDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*MutationDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *MutationItemsMut) DieReadOnly() *MutationItems {
-	return (*MutationItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *MutationDieItemsMut) DieReadOnly() *MutationDieItems {
+	return (*MutationDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *MutationItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*MutationItemsMut, *MutationItems, T]) {
+func (l *MutationDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*MutationDieItemsMut, *MutationDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *MutationItemsMut) Set(items ...die.LocatedAs[Mutation]) {
+func (l *MutationDieItemsMut) Set(items ...die.LocatedAs[Mutation]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *MutationItemsMut) SetValue(items ...Mutation) {
+func (l *MutationDieItemsMut) SetValue(items ...Mutation) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *MutationItemsMut) Append(items ...die.LocatedAs[Mutation]) {
+func (l *MutationDieItemsMut) Append(items ...die.LocatedAs[Mutation]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *MutationItemsMut) AppendValue(items ...Mutation) {
+func (l *MutationDieItemsMut) AppendValue(items ...Mutation) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *MutationItemsMut) Replace(src die.LocatedAs[[]Mutation]) {
+func (l *MutationDieItemsMut) Replace(src die.LocatedAs[[]Mutation]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// NamedRuleWithOperationsItems is the handle of a list of NamedRuleWithOperations elements of an immutable die: see
+// NamedRuleWithOperationsDieItems is the handle of a list of NamedRuleWithOperations elements of an immutable die: see
 // [die.List].
-type NamedRuleWithOperationsItems diefields.ListBase
+type NamedRuleWithOperationsDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*NamedRuleWithOperationsItems) DieValue(*[]NamedRuleWithOperations) {}
+func (*NamedRuleWithOperationsDieItems) DieValue(*[]NamedRuleWithOperations) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *NamedRuleWithOperationsItems) Get() []NamedRuleWithOperations {
+func (l *NamedRuleWithOperationsDieItems) Get() []NamedRuleWithOperations {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]NamedRuleWithOperations)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *NamedRuleWithOperationsItems) Lookup() ([]NamedRuleWithOperations, bool) {
+func (l *NamedRuleWithOperationsDieItems) Lookup() ([]NamedRuleWithOperations, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *NamedRuleWithOperationsItems) At(i int) *NamedRuleWithOperationsDie {
+func (l *NamedRuleWithOperationsDieItems) At(i int) *NamedRuleWithOperationsDie {
 	d := new(NamedRuleWithOperationsDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *NamedRuleWithOperationsItems) All() iter.Seq2[int, *NamedRuleWithOperationsDie] {
+func (l *NamedRuleWithOperationsDieItems) All() iter.Seq2[int, *NamedRuleWithOperationsDie] {
 	return func(yield func(int, *NamedRuleWithOperationsDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -7130,65 +7134,65 @@ func (l *NamedRuleWithOperationsItems) All() iter.Seq2[int, *NamedRuleWithOperat
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *NamedRuleWithOperationsItems) Map[R any](fn func(i int, n *NamedRuleWithOperationsDie) R) []R {
+func (l *NamedRuleWithOperationsDieItems) Map[R any](fn func(i int, n *NamedRuleWithOperationsDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *NamedRuleWithOperationsItems) Reduce[A any](initial A, fn func(acc A, i int, n *NamedRuleWithOperationsDie) A) A {
+func (l *NamedRuleWithOperationsDieItems) Reduce[A any](initial A, fn func(acc A, i int, n *NamedRuleWithOperationsDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *NamedRuleWithOperationsItems) Filter[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDie, T]) iter.Seq2[int, *NamedRuleWithOperationsDie] {
+func (l *NamedRuleWithOperationsDieItems) Filter[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDie, T]) iter.Seq2[int, *NamedRuleWithOperationsDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *NamedRuleWithOperationsItems) Find[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDie, T]) (int, *NamedRuleWithOperationsDie, bool) {
+func (l *NamedRuleWithOperationsDieItems) Find[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDie, T]) (int, *NamedRuleWithOperationsDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *NamedRuleWithOperationsItems) Any[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDie, T]) bool {
+func (l *NamedRuleWithOperationsDieItems) Any[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *NamedRuleWithOperationsItems) Every[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDie, T]) bool {
+func (l *NamedRuleWithOperationsDieItems) Every[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// NamedRuleWithOperationsItemsMut is the handle of a list of NamedRuleWithOperations elements of a mutable die: see
+// NamedRuleWithOperationsDieItemsMut is the handle of a list of NamedRuleWithOperations elements of a mutable die: see
 // [die.ListMut].
-type NamedRuleWithOperationsItemsMut diefields.ListMutBase
+type NamedRuleWithOperationsDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*NamedRuleWithOperationsItemsMut) DieValue(*[]NamedRuleWithOperations) {}
+func (*NamedRuleWithOperationsDieItemsMut) DieValue(*[]NamedRuleWithOperations) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *NamedRuleWithOperationsItemsMut) Get() []NamedRuleWithOperations {
+func (l *NamedRuleWithOperationsDieItemsMut) Get() []NamedRuleWithOperations {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]NamedRuleWithOperations)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *NamedRuleWithOperationsItemsMut) Lookup() ([]NamedRuleWithOperations, bool) {
+func (l *NamedRuleWithOperationsDieItemsMut) Lookup() ([]NamedRuleWithOperations, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *NamedRuleWithOperationsItemsMut) At(i int) *NamedRuleWithOperationsDieMut {
+func (l *NamedRuleWithOperationsDieItemsMut) At(i int) *NamedRuleWithOperationsDieMut {
 	d := new(NamedRuleWithOperationsDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *NamedRuleWithOperationsItemsMut) All() iter.Seq2[int, *NamedRuleWithOperationsDieMut] {
+func (l *NamedRuleWithOperationsDieItemsMut) All() iter.Seq2[int, *NamedRuleWithOperationsDieMut] {
 	return func(yield func(int, *NamedRuleWithOperationsDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -7199,103 +7203,103 @@ func (l *NamedRuleWithOperationsItemsMut) All() iter.Seq2[int, *NamedRuleWithOpe
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *NamedRuleWithOperationsItemsMut) Map[R any](fn func(i int, n *NamedRuleWithOperationsDieMut) R) []R {
+func (l *NamedRuleWithOperationsDieItemsMut) Map[R any](fn func(i int, n *NamedRuleWithOperationsDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *NamedRuleWithOperationsItemsMut) Reduce[A any](initial A, fn func(acc A, i int, n *NamedRuleWithOperationsDieMut) A) A {
+func (l *NamedRuleWithOperationsDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, n *NamedRuleWithOperationsDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *NamedRuleWithOperationsItemsMut) Filter[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDieMut, T]) iter.Seq2[int, *NamedRuleWithOperationsDieMut] {
+func (l *NamedRuleWithOperationsDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDieMut, T]) iter.Seq2[int, *NamedRuleWithOperationsDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *NamedRuleWithOperationsItemsMut) Find[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDieMut, T]) (int, *NamedRuleWithOperationsDieMut, bool) {
+func (l *NamedRuleWithOperationsDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDieMut, T]) (int, *NamedRuleWithOperationsDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *NamedRuleWithOperationsItemsMut) Any[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDieMut, T]) bool {
+func (l *NamedRuleWithOperationsDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *NamedRuleWithOperationsItemsMut) Every[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDieMut, T]) bool {
+func (l *NamedRuleWithOperationsDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*NamedRuleWithOperationsDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *NamedRuleWithOperationsItemsMut) DieReadOnly() *NamedRuleWithOperationsItems {
-	return (*NamedRuleWithOperationsItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *NamedRuleWithOperationsDieItemsMut) DieReadOnly() *NamedRuleWithOperationsDieItems {
+	return (*NamedRuleWithOperationsDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *NamedRuleWithOperationsItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*NamedRuleWithOperationsItemsMut, *NamedRuleWithOperationsItems, T]) {
+func (l *NamedRuleWithOperationsDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*NamedRuleWithOperationsDieItemsMut, *NamedRuleWithOperationsDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *NamedRuleWithOperationsItemsMut) Set(items ...die.LocatedAs[NamedRuleWithOperations]) {
+func (l *NamedRuleWithOperationsDieItemsMut) Set(items ...die.LocatedAs[NamedRuleWithOperations]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *NamedRuleWithOperationsItemsMut) SetValue(items ...NamedRuleWithOperations) {
+func (l *NamedRuleWithOperationsDieItemsMut) SetValue(items ...NamedRuleWithOperations) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *NamedRuleWithOperationsItemsMut) Append(items ...die.LocatedAs[NamedRuleWithOperations]) {
+func (l *NamedRuleWithOperationsDieItemsMut) Append(items ...die.LocatedAs[NamedRuleWithOperations]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *NamedRuleWithOperationsItemsMut) AppendValue(items ...NamedRuleWithOperations) {
+func (l *NamedRuleWithOperationsDieItemsMut) AppendValue(items ...NamedRuleWithOperations) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *NamedRuleWithOperationsItemsMut) Replace(src die.LocatedAs[[]NamedRuleWithOperations]) {
+func (l *NamedRuleWithOperationsDieItemsMut) Replace(src die.LocatedAs[[]NamedRuleWithOperations]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// OperationTypeItems is the handle of a list of dieadmissionregistrationv1.OperationType elements of an immutable die: see
+// OperationTypeDieItems is the handle of a list of dieadmissionregistrationv1.OperationType elements of an immutable die: see
 // [die.List].
-type OperationTypeItems diefields.ListBase
+type OperationTypeDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*OperationTypeItems) DieValue(*[]dieadmissionregistrationv1.OperationType) {}
+func (*OperationTypeDieItems) DieValue(*[]dieadmissionregistrationv1.OperationType) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *OperationTypeItems) Get() []dieadmissionregistrationv1.OperationType {
+func (l *OperationTypeDieItems) Get() []dieadmissionregistrationv1.OperationType {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]dieadmissionregistrationv1.OperationType)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *OperationTypeItems) Lookup() ([]dieadmissionregistrationv1.OperationType, bool) {
+func (l *OperationTypeDieItems) Lookup() ([]dieadmissionregistrationv1.OperationType, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *OperationTypeItems) At(i int) *dieadmissionregistrationv1.OperationTypeValue {
-	v := new(dieadmissionregistrationv1.OperationTypeValue)
+func (l *OperationTypeDieItems) At(i int) *dieadmissionregistrationv1.OperationTypeDieValue {
+	v := new(dieadmissionregistrationv1.OperationTypeDieValue)
 	diefields.LocateElem((*diefields.ValueBase)(v), (*diefields.ListBase)(l), i)
 	return v
 }
 
 // All returns the index and handle of each element, in order.
-func (l *OperationTypeItems) All() iter.Seq2[int, *dieadmissionregistrationv1.OperationTypeValue] {
-	return func(yield func(int, *dieadmissionregistrationv1.OperationTypeValue) bool) {
+func (l *OperationTypeDieItems) All() iter.Seq2[int, *dieadmissionregistrationv1.OperationTypeDieValue] {
+	return func(yield func(int, *dieadmissionregistrationv1.OperationTypeDieValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -7305,66 +7309,66 @@ func (l *OperationTypeItems) All() iter.Seq2[int, *dieadmissionregistrationv1.Op
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *OperationTypeItems) Map[R any](fn func(i int, o *dieadmissionregistrationv1.OperationTypeValue) R) []R {
+func (l *OperationTypeDieItems) Map[R any](fn func(i int, o *dieadmissionregistrationv1.OperationTypeDieValue) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *OperationTypeItems) Reduce[A any](initial A, fn func(acc A, i int, o *dieadmissionregistrationv1.OperationTypeValue) A) A {
+func (l *OperationTypeDieItems) Reduce[A any](initial A, fn func(acc A, i int, o *dieadmissionregistrationv1.OperationTypeDieValue) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *OperationTypeItems) Filter[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeValue, T]) iter.Seq2[int, *dieadmissionregistrationv1.OperationTypeValue] {
+func (l *OperationTypeDieItems) Filter[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeDieValue, T]) iter.Seq2[int, *dieadmissionregistrationv1.OperationTypeDieValue] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *OperationTypeItems) Find[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeValue, T]) (int, *dieadmissionregistrationv1.OperationTypeValue, bool) {
+func (l *OperationTypeDieItems) Find[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeDieValue, T]) (int, *dieadmissionregistrationv1.OperationTypeDieValue, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *OperationTypeItems) Any[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeValue, T]) bool {
+func (l *OperationTypeDieItems) Any[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeDieValue, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *OperationTypeItems) Every[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeValue, T]) bool {
+func (l *OperationTypeDieItems) Every[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeDieValue, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// OperationTypeItemsMut is the handle of a list of dieadmissionregistrationv1.OperationType elements of a mutable die: see
+// OperationTypeDieItemsMut is the handle of a list of dieadmissionregistrationv1.OperationType elements of a mutable die: see
 // [die.ListMut].
-type OperationTypeItemsMut diefields.ListMutBase
+type OperationTypeDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*OperationTypeItemsMut) DieValue(*[]dieadmissionregistrationv1.OperationType) {}
+func (*OperationTypeDieItemsMut) DieValue(*[]dieadmissionregistrationv1.OperationType) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *OperationTypeItemsMut) Get() []dieadmissionregistrationv1.OperationType {
+func (l *OperationTypeDieItemsMut) Get() []dieadmissionregistrationv1.OperationType {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]dieadmissionregistrationv1.OperationType)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *OperationTypeItemsMut) Lookup() ([]dieadmissionregistrationv1.OperationType, bool) {
+func (l *OperationTypeDieItemsMut) Lookup() ([]dieadmissionregistrationv1.OperationType, bool) {
 	return l.Get(), l.Has()
 }
 
 // At returns the handle of the element at index i.
-func (l *OperationTypeItemsMut) At(i int) *dieadmissionregistrationv1.OperationTypeValueMut {
-	v := new(dieadmissionregistrationv1.OperationTypeValueMut)
+func (l *OperationTypeDieItemsMut) At(i int) *dieadmissionregistrationv1.OperationTypeDieValueMut {
+	v := new(dieadmissionregistrationv1.OperationTypeDieValueMut)
 	diefields.LocateElem(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.ListOfMut((*diefields.ListMutBase)(l)), i)
 	return v
 }
 
 // All returns the index and handle of each element, in order.
-func (l *OperationTypeItemsMut) All() iter.Seq2[int, *dieadmissionregistrationv1.OperationTypeValueMut] {
-	return func(yield func(int, *dieadmissionregistrationv1.OperationTypeValueMut) bool) {
+func (l *OperationTypeDieItemsMut) All() iter.Seq2[int, *dieadmissionregistrationv1.OperationTypeDieValueMut] {
+	return func(yield func(int, *dieadmissionregistrationv1.OperationTypeDieValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -7374,101 +7378,101 @@ func (l *OperationTypeItemsMut) All() iter.Seq2[int, *dieadmissionregistrationv1
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *OperationTypeItemsMut) Map[R any](fn func(i int, o *dieadmissionregistrationv1.OperationTypeValueMut) R) []R {
+func (l *OperationTypeDieItemsMut) Map[R any](fn func(i int, o *dieadmissionregistrationv1.OperationTypeDieValueMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *OperationTypeItemsMut) Reduce[A any](initial A, fn func(acc A, i int, o *dieadmissionregistrationv1.OperationTypeValueMut) A) A {
+func (l *OperationTypeDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, o *dieadmissionregistrationv1.OperationTypeDieValueMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *OperationTypeItemsMut) Filter[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeValueMut, T]) iter.Seq2[int, *dieadmissionregistrationv1.OperationTypeValueMut] {
+func (l *OperationTypeDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeDieValueMut, T]) iter.Seq2[int, *dieadmissionregistrationv1.OperationTypeDieValueMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *OperationTypeItemsMut) Find[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeValueMut, T]) (int, *dieadmissionregistrationv1.OperationTypeValueMut, bool) {
+func (l *OperationTypeDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeDieValueMut, T]) (int, *dieadmissionregistrationv1.OperationTypeDieValueMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *OperationTypeItemsMut) Any[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeValueMut, T]) bool {
+func (l *OperationTypeDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeDieValueMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *OperationTypeItemsMut) Every[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeValueMut, T]) bool {
+func (l *OperationTypeDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*dieadmissionregistrationv1.OperationTypeDieValueMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *OperationTypeItemsMut) DieReadOnly() *OperationTypeItems {
-	return (*OperationTypeItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *OperationTypeDieItemsMut) DieReadOnly() *OperationTypeDieItems {
+	return (*OperationTypeDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *OperationTypeItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*OperationTypeItemsMut, *OperationTypeItems, T]) {
+func (l *OperationTypeDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*OperationTypeDieItemsMut, *OperationTypeDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *OperationTypeItemsMut) Set(items ...die.LocatedAs[dieadmissionregistrationv1.OperationType]) {
+func (l *OperationTypeDieItemsMut) Set(items ...die.LocatedAs[dieadmissionregistrationv1.OperationType]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *OperationTypeItemsMut) SetValue(items ...dieadmissionregistrationv1.OperationType) {
+func (l *OperationTypeDieItemsMut) SetValue(items ...dieadmissionregistrationv1.OperationType) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *OperationTypeItemsMut) Append(items ...die.LocatedAs[dieadmissionregistrationv1.OperationType]) {
+func (l *OperationTypeDieItemsMut) Append(items ...die.LocatedAs[dieadmissionregistrationv1.OperationType]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *OperationTypeItemsMut) AppendValue(items ...dieadmissionregistrationv1.OperationType) {
+func (l *OperationTypeDieItemsMut) AppendValue(items ...dieadmissionregistrationv1.OperationType) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *OperationTypeItemsMut) Replace(src die.LocatedAs[[]dieadmissionregistrationv1.OperationType]) {
+func (l *OperationTypeDieItemsMut) Replace(src die.LocatedAs[[]dieadmissionregistrationv1.OperationType]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ValidationActionItems is the handle of a list of ValidationAction elements of an immutable die: see
+// ValidationActionDieItems is the handle of a list of ValidationAction elements of an immutable die: see
 // [die.List].
-type ValidationActionItems diefields.ListBase
+type ValidationActionDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ValidationActionItems) DieValue(*[]ValidationAction) {}
+func (*ValidationActionDieItems) DieValue(*[]ValidationAction) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ValidationActionItems) Get() []ValidationAction {
+func (l *ValidationActionDieItems) Get() []ValidationAction {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]ValidationAction)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ValidationActionItems) Lookup() ([]ValidationAction, bool) { return l.Get(), l.Has() }
+func (l *ValidationActionDieItems) Lookup() ([]ValidationAction, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ValidationActionItems) At(i int) *ValidationActionValue {
-	v := new(ValidationActionValue)
+func (l *ValidationActionDieItems) At(i int) *ValidationActionDieValue {
+	v := new(ValidationActionDieValue)
 	diefields.LocateElem((*diefields.ValueBase)(v), (*diefields.ListBase)(l), i)
 	return v
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ValidationActionItems) All() iter.Seq2[int, *ValidationActionValue] {
-	return func(yield func(int, *ValidationActionValue) bool) {
+func (l *ValidationActionDieItems) All() iter.Seq2[int, *ValidationActionDieValue] {
+	return func(yield func(int, *ValidationActionDieValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -7478,64 +7482,64 @@ func (l *ValidationActionItems) All() iter.Seq2[int, *ValidationActionValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ValidationActionItems) Map[R any](fn func(i int, v *ValidationActionValue) R) []R {
+func (l *ValidationActionDieItems) Map[R any](fn func(i int, v *ValidationActionDieValue) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ValidationActionItems) Reduce[A any](initial A, fn func(acc A, i int, v *ValidationActionValue) A) A {
+func (l *ValidationActionDieItems) Reduce[A any](initial A, fn func(acc A, i int, v *ValidationActionDieValue) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ValidationActionItems) Filter[T struct{}](fn die.ItemPredicate[*ValidationActionValue, T]) iter.Seq2[int, *ValidationActionValue] {
+func (l *ValidationActionDieItems) Filter[T struct{}](fn die.ItemPredicate[*ValidationActionDieValue, T]) iter.Seq2[int, *ValidationActionDieValue] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ValidationActionItems) Find[T struct{}](fn die.ItemPredicate[*ValidationActionValue, T]) (int, *ValidationActionValue, bool) {
+func (l *ValidationActionDieItems) Find[T struct{}](fn die.ItemPredicate[*ValidationActionDieValue, T]) (int, *ValidationActionDieValue, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ValidationActionItems) Any[T struct{}](fn die.ItemPredicate[*ValidationActionValue, T]) bool {
+func (l *ValidationActionDieItems) Any[T struct{}](fn die.ItemPredicate[*ValidationActionDieValue, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ValidationActionItems) Every[T struct{}](fn die.ItemPredicate[*ValidationActionValue, T]) bool {
+func (l *ValidationActionDieItems) Every[T struct{}](fn die.ItemPredicate[*ValidationActionDieValue, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ValidationActionItemsMut is the handle of a list of ValidationAction elements of a mutable die: see
+// ValidationActionDieItemsMut is the handle of a list of ValidationAction elements of a mutable die: see
 // [die.ListMut].
-type ValidationActionItemsMut diefields.ListMutBase
+type ValidationActionDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ValidationActionItemsMut) DieValue(*[]ValidationAction) {}
+func (*ValidationActionDieItemsMut) DieValue(*[]ValidationAction) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ValidationActionItemsMut) Get() []ValidationAction {
+func (l *ValidationActionDieItemsMut) Get() []ValidationAction {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]ValidationAction)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ValidationActionItemsMut) Lookup() ([]ValidationAction, bool) { return l.Get(), l.Has() }
+func (l *ValidationActionDieItemsMut) Lookup() ([]ValidationAction, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ValidationActionItemsMut) At(i int) *ValidationActionValueMut {
-	v := new(ValidationActionValueMut)
+func (l *ValidationActionDieItemsMut) At(i int) *ValidationActionDieValueMut {
+	v := new(ValidationActionDieValueMut)
 	diefields.LocateElem(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.ListOfMut((*diefields.ListMutBase)(l)), i)
 	return v
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ValidationActionItemsMut) All() iter.Seq2[int, *ValidationActionValueMut] {
-	return func(yield func(int, *ValidationActionValueMut) bool) {
+func (l *ValidationActionDieItemsMut) All() iter.Seq2[int, *ValidationActionDieValueMut] {
+	return func(yield func(int, *ValidationActionDieValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -7545,100 +7549,100 @@ func (l *ValidationActionItemsMut) All() iter.Seq2[int, *ValidationActionValueMu
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ValidationActionItemsMut) Map[R any](fn func(i int, v *ValidationActionValueMut) R) []R {
+func (l *ValidationActionDieItemsMut) Map[R any](fn func(i int, v *ValidationActionDieValueMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ValidationActionItemsMut) Reduce[A any](initial A, fn func(acc A, i int, v *ValidationActionValueMut) A) A {
+func (l *ValidationActionDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, v *ValidationActionDieValueMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ValidationActionItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ValidationActionValueMut, T]) iter.Seq2[int, *ValidationActionValueMut] {
+func (l *ValidationActionDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ValidationActionDieValueMut, T]) iter.Seq2[int, *ValidationActionDieValueMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ValidationActionItemsMut) Find[T struct{}](fn die.ItemPredicate[*ValidationActionValueMut, T]) (int, *ValidationActionValueMut, bool) {
+func (l *ValidationActionDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*ValidationActionDieValueMut, T]) (int, *ValidationActionDieValueMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ValidationActionItemsMut) Any[T struct{}](fn die.ItemPredicate[*ValidationActionValueMut, T]) bool {
+func (l *ValidationActionDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*ValidationActionDieValueMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ValidationActionItemsMut) Every[T struct{}](fn die.ItemPredicate[*ValidationActionValueMut, T]) bool {
+func (l *ValidationActionDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*ValidationActionDieValueMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *ValidationActionItemsMut) DieReadOnly() *ValidationActionItems {
-	return (*ValidationActionItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *ValidationActionDieItemsMut) DieReadOnly() *ValidationActionDieItems {
+	return (*ValidationActionDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ValidationActionItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ValidationActionItemsMut, *ValidationActionItems, T]) {
+func (l *ValidationActionDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ValidationActionDieItemsMut, *ValidationActionDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ValidationActionItemsMut) Set(items ...die.LocatedAs[ValidationAction]) {
+func (l *ValidationActionDieItemsMut) Set(items ...die.LocatedAs[ValidationAction]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *ValidationActionItemsMut) SetValue(items ...ValidationAction) {
+func (l *ValidationActionDieItemsMut) SetValue(items ...ValidationAction) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ValidationActionItemsMut) Append(items ...die.LocatedAs[ValidationAction]) {
+func (l *ValidationActionDieItemsMut) Append(items ...die.LocatedAs[ValidationAction]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *ValidationActionItemsMut) AppendValue(items ...ValidationAction) {
+func (l *ValidationActionDieItemsMut) AppendValue(items ...ValidationAction) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ValidationActionItemsMut) Replace(src die.LocatedAs[[]ValidationAction]) {
+func (l *ValidationActionDieItemsMut) Replace(src die.LocatedAs[[]ValidationAction]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ValidationItems is the handle of a list of Validation elements of an immutable die: see
+// ValidationDieItems is the handle of a list of Validation elements of an immutable die: see
 // [die.List].
-type ValidationItems diefields.ListBase
+type ValidationDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ValidationItems) DieValue(*[]Validation) {}
+func (*ValidationDieItems) DieValue(*[]Validation) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ValidationItems) Get() []Validation {
+func (l *ValidationDieItems) Get() []Validation {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]Validation)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ValidationItems) Lookup() ([]Validation, bool) { return l.Get(), l.Has() }
+func (l *ValidationDieItems) Lookup() ([]Validation, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ValidationItems) At(i int) *ValidationDie {
+func (l *ValidationDieItems) At(i int) *ValidationDie {
 	d := new(ValidationDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ValidationItems) All() iter.Seq2[int, *ValidationDie] {
+func (l *ValidationDieItems) All() iter.Seq2[int, *ValidationDie] {
 	return func(yield func(int, *ValidationDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -7649,63 +7653,63 @@ func (l *ValidationItems) All() iter.Seq2[int, *ValidationDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ValidationItems) Map[R any](fn func(i int, v *ValidationDie) R) []R {
+func (l *ValidationDieItems) Map[R any](fn func(i int, v *ValidationDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ValidationItems) Reduce[A any](initial A, fn func(acc A, i int, v *ValidationDie) A) A {
+func (l *ValidationDieItems) Reduce[A any](initial A, fn func(acc A, i int, v *ValidationDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ValidationItems) Filter[T struct{}](fn die.ItemPredicate[*ValidationDie, T]) iter.Seq2[int, *ValidationDie] {
+func (l *ValidationDieItems) Filter[T struct{}](fn die.ItemPredicate[*ValidationDie, T]) iter.Seq2[int, *ValidationDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ValidationItems) Find[T struct{}](fn die.ItemPredicate[*ValidationDie, T]) (int, *ValidationDie, bool) {
+func (l *ValidationDieItems) Find[T struct{}](fn die.ItemPredicate[*ValidationDie, T]) (int, *ValidationDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ValidationItems) Any[T struct{}](fn die.ItemPredicate[*ValidationDie, T]) bool {
+func (l *ValidationDieItems) Any[T struct{}](fn die.ItemPredicate[*ValidationDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ValidationItems) Every[T struct{}](fn die.ItemPredicate[*ValidationDie, T]) bool {
+func (l *ValidationDieItems) Every[T struct{}](fn die.ItemPredicate[*ValidationDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ValidationItemsMut is the handle of a list of Validation elements of a mutable die: see
+// ValidationDieItemsMut is the handle of a list of Validation elements of a mutable die: see
 // [die.ListMut].
-type ValidationItemsMut diefields.ListMutBase
+type ValidationDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ValidationItemsMut) DieValue(*[]Validation) {}
+func (*ValidationDieItemsMut) DieValue(*[]Validation) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ValidationItemsMut) Get() []Validation {
+func (l *ValidationDieItemsMut) Get() []Validation {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]Validation)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ValidationItemsMut) Lookup() ([]Validation, bool) { return l.Get(), l.Has() }
+func (l *ValidationDieItemsMut) Lookup() ([]Validation, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ValidationItemsMut) At(i int) *ValidationDieMut {
+func (l *ValidationDieItemsMut) At(i int) *ValidationDieMut {
 	d := new(ValidationDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ValidationItemsMut) All() iter.Seq2[int, *ValidationDieMut] {
+func (l *ValidationDieItemsMut) All() iter.Seq2[int, *ValidationDieMut] {
 	return func(yield func(int, *ValidationDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -7716,100 +7720,100 @@ func (l *ValidationItemsMut) All() iter.Seq2[int, *ValidationDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ValidationItemsMut) Map[R any](fn func(i int, v *ValidationDieMut) R) []R {
+func (l *ValidationDieItemsMut) Map[R any](fn func(i int, v *ValidationDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ValidationItemsMut) Reduce[A any](initial A, fn func(acc A, i int, v *ValidationDieMut) A) A {
+func (l *ValidationDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, v *ValidationDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ValidationItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ValidationDieMut, T]) iter.Seq2[int, *ValidationDieMut] {
+func (l *ValidationDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ValidationDieMut, T]) iter.Seq2[int, *ValidationDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ValidationItemsMut) Find[T struct{}](fn die.ItemPredicate[*ValidationDieMut, T]) (int, *ValidationDieMut, bool) {
+func (l *ValidationDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*ValidationDieMut, T]) (int, *ValidationDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ValidationItemsMut) Any[T struct{}](fn die.ItemPredicate[*ValidationDieMut, T]) bool {
+func (l *ValidationDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*ValidationDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ValidationItemsMut) Every[T struct{}](fn die.ItemPredicate[*ValidationDieMut, T]) bool {
+func (l *ValidationDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*ValidationDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *ValidationItemsMut) DieReadOnly() *ValidationItems {
-	return (*ValidationItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *ValidationDieItemsMut) DieReadOnly() *ValidationDieItems {
+	return (*ValidationDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ValidationItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ValidationItemsMut, *ValidationItems, T]) {
+func (l *ValidationDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ValidationDieItemsMut, *ValidationDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ValidationItemsMut) Set(items ...die.LocatedAs[Validation]) {
+func (l *ValidationDieItemsMut) Set(items ...die.LocatedAs[Validation]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *ValidationItemsMut) SetValue(items ...Validation) {
+func (l *ValidationDieItemsMut) SetValue(items ...Validation) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ValidationItemsMut) Append(items ...die.LocatedAs[Validation]) {
+func (l *ValidationDieItemsMut) Append(items ...die.LocatedAs[Validation]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *ValidationItemsMut) AppendValue(items ...Validation) {
+func (l *ValidationDieItemsMut) AppendValue(items ...Validation) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ValidationItemsMut) Replace(src die.LocatedAs[[]Validation]) {
+func (l *ValidationDieItemsMut) Replace(src die.LocatedAs[[]Validation]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// VariableItems is the handle of a list of Variable elements of an immutable die: see
+// VariableDieItems is the handle of a list of Variable elements of an immutable die: see
 // [die.List].
-type VariableItems diefields.ListBase
+type VariableDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*VariableItems) DieValue(*[]Variable) {}
+func (*VariableDieItems) DieValue(*[]Variable) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *VariableItems) Get() []Variable {
+func (l *VariableDieItems) Get() []Variable {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]Variable)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *VariableItems) Lookup() ([]Variable, bool) { return l.Get(), l.Has() }
+func (l *VariableDieItems) Lookup() ([]Variable, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *VariableItems) At(i int) *VariableDie {
+func (l *VariableDieItems) At(i int) *VariableDie {
 	d := new(VariableDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *VariableItems) All() iter.Seq2[int, *VariableDie] {
+func (l *VariableDieItems) All() iter.Seq2[int, *VariableDie] {
 	return func(yield func(int, *VariableDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -7820,63 +7824,63 @@ func (l *VariableItems) All() iter.Seq2[int, *VariableDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *VariableItems) Map[R any](fn func(i int, v *VariableDie) R) []R {
+func (l *VariableDieItems) Map[R any](fn func(i int, v *VariableDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *VariableItems) Reduce[A any](initial A, fn func(acc A, i int, v *VariableDie) A) A {
+func (l *VariableDieItems) Reduce[A any](initial A, fn func(acc A, i int, v *VariableDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *VariableItems) Filter[T struct{}](fn die.ItemPredicate[*VariableDie, T]) iter.Seq2[int, *VariableDie] {
+func (l *VariableDieItems) Filter[T struct{}](fn die.ItemPredicate[*VariableDie, T]) iter.Seq2[int, *VariableDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *VariableItems) Find[T struct{}](fn die.ItemPredicate[*VariableDie, T]) (int, *VariableDie, bool) {
+func (l *VariableDieItems) Find[T struct{}](fn die.ItemPredicate[*VariableDie, T]) (int, *VariableDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *VariableItems) Any[T struct{}](fn die.ItemPredicate[*VariableDie, T]) bool {
+func (l *VariableDieItems) Any[T struct{}](fn die.ItemPredicate[*VariableDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *VariableItems) Every[T struct{}](fn die.ItemPredicate[*VariableDie, T]) bool {
+func (l *VariableDieItems) Every[T struct{}](fn die.ItemPredicate[*VariableDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// VariableItemsMut is the handle of a list of Variable elements of a mutable die: see
+// VariableDieItemsMut is the handle of a list of Variable elements of a mutable die: see
 // [die.ListMut].
-type VariableItemsMut diefields.ListMutBase
+type VariableDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*VariableItemsMut) DieValue(*[]Variable) {}
+func (*VariableDieItemsMut) DieValue(*[]Variable) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *VariableItemsMut) Get() []Variable {
+func (l *VariableDieItemsMut) Get() []Variable {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]Variable)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *VariableItemsMut) Lookup() ([]Variable, bool) { return l.Get(), l.Has() }
+func (l *VariableDieItemsMut) Lookup() ([]Variable, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *VariableItemsMut) At(i int) *VariableDieMut {
+func (l *VariableDieItemsMut) At(i int) *VariableDieMut {
 	d := new(VariableDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *VariableItemsMut) All() iter.Seq2[int, *VariableDieMut] {
+func (l *VariableDieItemsMut) All() iter.Seq2[int, *VariableDieMut] {
 	return func(yield func(int, *VariableDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -7887,103 +7891,105 @@ func (l *VariableItemsMut) All() iter.Seq2[int, *VariableDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *VariableItemsMut) Map[R any](fn func(i int, v *VariableDieMut) R) []R {
+func (l *VariableDieItemsMut) Map[R any](fn func(i int, v *VariableDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *VariableItemsMut) Reduce[A any](initial A, fn func(acc A, i int, v *VariableDieMut) A) A {
+func (l *VariableDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, v *VariableDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *VariableItemsMut) Filter[T struct{}](fn die.ItemPredicate[*VariableDieMut, T]) iter.Seq2[int, *VariableDieMut] {
+func (l *VariableDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*VariableDieMut, T]) iter.Seq2[int, *VariableDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *VariableItemsMut) Find[T struct{}](fn die.ItemPredicate[*VariableDieMut, T]) (int, *VariableDieMut, bool) {
+func (l *VariableDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*VariableDieMut, T]) (int, *VariableDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *VariableItemsMut) Any[T struct{}](fn die.ItemPredicate[*VariableDieMut, T]) bool {
+func (l *VariableDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*VariableDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *VariableItemsMut) Every[T struct{}](fn die.ItemPredicate[*VariableDieMut, T]) bool {
+func (l *VariableDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*VariableDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *VariableItemsMut) DieReadOnly() *VariableItems {
-	return (*VariableItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *VariableDieItemsMut) DieReadOnly() *VariableDieItems {
+	return (*VariableDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *VariableItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*VariableItemsMut, *VariableItems, T]) {
+func (l *VariableDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*VariableDieItemsMut, *VariableDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *VariableItemsMut) Set(items ...die.LocatedAs[Variable]) {
+func (l *VariableDieItemsMut) Set(items ...die.LocatedAs[Variable]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *VariableItemsMut) SetValue(items ...Variable) {
+func (l *VariableDieItemsMut) SetValue(items ...Variable) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *VariableItemsMut) Append(items ...die.LocatedAs[Variable]) {
+func (l *VariableDieItemsMut) Append(items ...die.LocatedAs[Variable]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *VariableItemsMut) AppendValue(items ...Variable) {
+func (l *VariableDieItemsMut) AppendValue(items ...Variable) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *VariableItemsMut) Replace(src die.LocatedAs[[]Variable]) {
+func (l *VariableDieItemsMut) Replace(src die.LocatedAs[[]Variable]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// VariableListMap is the list map of an immutable die's Variable elements, keyed
+// VariableDieListMap is the list map of an immutable die's Variable elements, keyed
 // by name: see [die.ListMap].
-type VariableListMap diefields.ListMapBase
+type VariableDieListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*VariableListMap) DieValue(*[]Variable) {}
+func (*VariableDieListMap) DieValue(*[]Variable) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *VariableListMap) Get() []Variable {
+func (l *VariableDieListMap) Get() []Variable {
 	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]Variable)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *VariableListMap) At(k string) *VariableDie {
+func (l *VariableDieListMap) At(k string) *VariableDie {
 	d := new(VariableDie)
 	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *VariableListMap) Has(k string) bool { return diefields.HasKey((*diefields.ListMapBase)(l), k) }
+func (l *VariableDieListMap) Has(k string) bool {
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *VariableListMap) Lookup(k string) (*VariableDie, bool) { return l.At(k), l.Has(k) }
+func (l *VariableDieListMap) Lookup(k string) (*VariableDie, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
-func (l *VariableListMap) Keys() []string {
+func (l *VariableDieListMap) Keys() []string {
 	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]Variable)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -7993,7 +7999,7 @@ func (l *VariableListMap) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *VariableListMap) All() iter.Seq2[string, *VariableDie] {
+func (l *VariableDieListMap) All() iter.Seq2[string, *VariableDie] {
 	return func(yield func(string, *VariableDie) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
@@ -8005,77 +8011,79 @@ func (l *VariableListMap) All() iter.Seq2[string, *VariableDie] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *VariableListMap) AtEach() *VariableDie {
+func (l *VariableDieListMap) AtEach() *VariableDie {
 	d := new(VariableDie)
 	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *VariableListMap) Map[R any](fn func(v *VariableDie) R) []R {
+func (l *VariableDieListMap) Map[R any](fn func(v *VariableDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *VariableDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *VariableListMap) Reduce[A any](initial A, fn func(acc A, v *VariableDie) A) A {
+func (l *VariableDieListMap) Reduce[A any](initial A, fn func(acc A, v *VariableDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *VariableDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *VariableListMap) Filter[T struct{}](fn die.ElemPredicate[*VariableDie, T]) iter.Seq2[string, *VariableDie] {
+func (l *VariableDieListMap) Filter[T struct{}](fn die.ElemPredicate[*VariableDie, T]) iter.Seq2[string, *VariableDie] {
 	return diefields.FilterSeq(l.All(), func(_ string, e *VariableDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *VariableListMap) Find[T struct{}](fn die.ElemPredicate[*VariableDie, T]) (*VariableDie, bool) {
+func (l *VariableDieListMap) Find[T struct{}](fn die.ElemPredicate[*VariableDie, T]) (*VariableDie, bool) {
 	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *VariableDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *VariableListMap) Any[T struct{}](fn die.ElemPredicate[*VariableDie, T]) bool {
+func (l *VariableDieListMap) Any[T struct{}](fn die.ElemPredicate[*VariableDie, T]) bool {
 	return diefields.AnySeq(l.All(), func(_ string, e *VariableDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *VariableListMap) Every[T struct{}](fn die.ElemPredicate[*VariableDie, T]) bool {
+func (l *VariableDieListMap) Every[T struct{}](fn die.ElemPredicate[*VariableDie, T]) bool {
 	return diefields.EverySeq(l.All(), func(_ string, e *VariableDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// VariableListMapMut is the list map of a mutable die's Variable elements, keyed
+// VariableDieListMapMut is the list map of a mutable die's Variable elements, keyed
 // by name: see [die.ListMapMut].
-type VariableListMapMut diefields.ListMapMutBase
+type VariableDieListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*VariableListMapMut) DieValue(*[]Variable) {}
+func (*VariableDieListMapMut) DieValue(*[]Variable) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *VariableListMapMut) Get() []Variable {
+func (l *VariableDieListMapMut) Get() []Variable {
 	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]Variable)
 }
 
 // At returns the element with key k, which its die's first write creates.
-func (l *VariableListMapMut) At(k string) *VariableElemMut {
-	d := new(VariableElemMut)
-	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.variableElemDie, k)
+func (l *VariableDieListMapMut) At(k string) *VariableDieElemMut {
+	d := new(VariableDieElemMut)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.variableDieElem, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *VariableListMapMut) Has(k string) bool {
+func (l *VariableDieListMapMut) Has(k string) bool {
 	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
-func (l *VariableListMapMut) Lookup(k string) (*VariableElemMut, bool) { return l.At(k), l.Has(k) }
+func (l *VariableDieListMapMut) Lookup(k string) (*VariableDieElemMut, bool) {
+	return l.At(k), l.Has(k)
+}
 
 // Keys returns the element keys, in list order.
-func (l *VariableListMapMut) Keys() []string {
+func (l *VariableDieListMapMut) Keys() []string {
 	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]Variable)
 	keys := make([]string, len(elems))
 	for i := range elems {
@@ -8085,8 +8093,8 @@ func (l *VariableListMapMut) Keys() []string {
 }
 
 // All yields each element's key and die, in list order.
-func (l *VariableListMapMut) All() iter.Seq2[string, *VariableElemMut] {
-	return func(yield func(string, *VariableElemMut) bool) {
+func (l *VariableDieListMapMut) All() iter.Seq2[string, *VariableDieElemMut] {
+	return func(yield func(string, *VariableDieElemMut) bool) {
 		for _, k := range l.Keys() {
 			if !yield(k, l.At(k)) {
 				return
@@ -8097,59 +8105,59 @@ func (l *VariableListMapMut) All() iter.Seq2[string, *VariableElemMut] {
 
 // AtEach returns the die of every element, as a location, such as to observe:
 // see [die.ListMap].
-func (l *VariableListMapMut) AtEach() *VariableElemMut {
-	d := new(VariableElemMut)
-	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.variableElemDie)
+func (l *VariableDieListMapMut) AtEach() *VariableDieElemMut {
+	d := new(VariableDieElemMut)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), &d.variableDieElem)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *VariableListMapMut) Map[R any](fn func(v *VariableElemMut) R) []R {
-	return diefields.MapSeq(l.All(), func(_ string, e *VariableElemMut) R { return fn(e) })
+func (l *VariableDieListMapMut) Map[R any](fn func(v *VariableDieElemMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *VariableDieElemMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *VariableListMapMut) Reduce[A any](initial A, fn func(acc A, v *VariableElemMut) A) A {
-	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *VariableElemMut) A { return fn(a, e) })
+func (l *VariableDieListMapMut) Reduce[A any](initial A, fn func(acc A, v *VariableDieElemMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *VariableDieElemMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *VariableListMapMut) Filter[T struct{}](fn die.ElemPredicate[*VariableElemMut, T]) iter.Seq2[string, *VariableElemMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *VariableElemMut) bool { return fn(e) })
+func (l *VariableDieListMapMut) Filter[T struct{}](fn die.ElemPredicate[*VariableDieElemMut, T]) iter.Seq2[string, *VariableDieElemMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *VariableDieElemMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *VariableListMapMut) Find[T struct{}](fn die.ElemPredicate[*VariableElemMut, T]) (*VariableElemMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *VariableElemMut) bool { return fn(e) })
+func (l *VariableDieListMapMut) Find[T struct{}](fn die.ElemPredicate[*VariableDieElemMut, T]) (*VariableDieElemMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *VariableDieElemMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *VariableListMapMut) Any[T struct{}](fn die.ElemPredicate[*VariableElemMut, T]) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *VariableElemMut) bool { return fn(e) })
+func (l *VariableDieListMapMut) Any[T struct{}](fn die.ElemPredicate[*VariableDieElemMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *VariableDieElemMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *VariableListMapMut) Every[T struct{}](fn die.ElemPredicate[*VariableElemMut, T]) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *VariableElemMut) bool { return fn(e) })
+func (l *VariableDieListMapMut) Every[T struct{}](fn die.ElemPredicate[*VariableDieElemMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *VariableDieElemMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
-func (l *VariableListMapMut) DieReadOnly() *VariableListMap {
-	return (*VariableListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
+func (l *VariableDieListMapMut) DieReadOnly() *VariableDieListMap {
+	return (*VariableDieListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *VariableListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*VariableListMapMut, *VariableListMap, T]) {
+func (l *VariableDieListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*VariableDieListMapMut, *VariableDieListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k, and returns it, a die of its own
 // whose key can be written, or nil if there was none.
-func (l *VariableListMapMut) Remove(k string) *VariableDieMut {
+func (l *VariableDieListMapMut) Remove(k string) *VariableDieMut {
 	d := new(VariableDieMut)
 	if !diefields.TakeByKey((*diefields.ListMapMutBase)(l), d, k) {
 		return nil
@@ -8158,45 +8166,45 @@ func (l *VariableListMapMut) Remove(k string) *VariableDieMut {
 }
 
 // Set sets the element with d's key to a copy of d, of any root, as intent.
-func (l *VariableListMapMut) Set(d die.LocatedAs[Variable]) {
+func (l *VariableDieListMapMut) Set(d die.LocatedAs[Variable]) {
 	diefields.PutElem((*diefields.ListMapMutBase)(l), d)
 }
 
 // SetValue sets the element with c's key to a copy of c, as intent.
-func (l *VariableListMapMut) SetValue(c Variable) {
+func (l *VariableDieListMapMut) SetValue(c Variable) {
 	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *VariableListMapMut) Replace(src die.LocatedAs[[]Variable]) {
+func (l *VariableDieListMapMut) Replace(src die.LocatedAs[[]Variable]) {
 	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
-// variableElemDie is [VariableDieMut], embedded by an unexported name.
-type variableElemDie = VariableDieMut
+// variableDieElem is [VariableDieMut], embedded by an unexported name.
+type variableDieElem = VariableDieMut
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// VariableElemMut is the die of an element of a mutable die's list map:
+// VariableDieElemMut is the die of an element of a mutable die's list map:
 // a [VariableDieMut] whose key, name, only reads, as the element
 // is found by it. To change a key, remove the element from the list, change it,
 // and set it.
-type VariableElemMut struct{ variableElemDie }
+type VariableDieElemMut struct{ variableDieElem }
 
 // DieMut returns the element as a [VariableDieMut], such as for a
 // function that takes one. Changing its key through it panics.
-func (d *VariableElemMut) DieMut() *VariableDieMut { return &d.variableElemDie }
+func (d *VariableDieElemMut) DieMut() *VariableDieMut { return &d.variableDieElem }
 
 // Name is a key that the element is found by, so it only reads.
-func (d *VariableElemMut) Name() *die.StringValue { return d.variableElemDie.Name().DieReadOnly() }
+func (d *VariableDieElemMut) Name() *die.StringValue { return d.variableDieElem.Name().DieReadOnly() }
 
 // Equal reports whether two elements have the same value and intent.
-func (d *VariableElemMut) Equal(o *VariableElemMut) bool { return diebase.Equal(d, o) }
+func (d *VariableDieElemMut) Equal(o *VariableDieElemMut) bool { return diebase.Equal(d, o) }
 
 // DieStamp passes the element itself to fn, and returns it, as fn left it.
-func (d *VariableElemMut) DieStamp(fn func(m *VariableElemMut)) *VariableElemMut {
+func (d *VariableDieElemMut) DieStamp(fn func(m *VariableDieElemMut)) *VariableDieElemMut {
 	s := diebase.StampMut(d)
 	fn(d)
 	s.Done()
@@ -8205,35 +8213,35 @@ func (d *VariableElemMut) DieStamp(fn func(m *VariableElemMut)) *VariableElemMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the element: it returns the element as fn left it, with fn's error.
-func (d *VariableElemMut) DieStampE[T struct{}](fn die.StampFunc[*VariableElemMut, T]) (*VariableElemMut, error) {
+func (d *VariableDieElemMut) DieStampE[T struct{}](fn die.StampFunc[*VariableDieElemMut, T]) (*VariableDieElemMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *VariableElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VariableElemMut, T]) (*VariableElemMut, error) {
+func (d *VariableDieElemMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*VariableDieElemMut, T]) (*VariableDieElemMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the element: after each mutation that changes it, fn is
 // called with it and the change.
-func (d *VariableElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*VariableElemMut, *VariableDie, T]) {
+func (d *VariableDieElemMut) DieObserve[T struct{}](fn die.ObserveFunc[*VariableDieElemMut, *VariableDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// FailurePolicyTypeOptional is the handle of a pointer leaf of type FailurePolicyType of an immutable die: see
+// FailurePolicyTypeDieOptional is the handle of a pointer leaf of type FailurePolicyType of an immutable die: see
 // [die.Optional].
-type FailurePolicyTypeOptional diefields.ValueBase
+type FailurePolicyTypeDieOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*FailurePolicyTypeOptional) DieValue(**FailurePolicyType) {}
+func (*FailurePolicyTypeDieOptional) DieValue(**FailurePolicyType) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *FailurePolicyTypeOptional) Get() (x FailurePolicyType) {
+func (v *FailurePolicyTypeDieOptional) Get() (x FailurePolicyType) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -8241,25 +8249,25 @@ func (v *FailurePolicyTypeOptional) Get() (x FailurePolicyType) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *FailurePolicyTypeOptional) Ptr() *FailurePolicyType {
+func (v *FailurePolicyTypeDieOptional) Ptr() *FailurePolicyType {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(*FailurePolicyType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *FailurePolicyTypeOptional) Lookup() (FailurePolicyType, bool) { return v.Get(), v.Has() }
+func (v *FailurePolicyTypeDieOptional) Lookup() (FailurePolicyType, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// FailurePolicyTypeOptionalMut is the handle of a pointer leaf of type FailurePolicyType of a mutable die: see
+// FailurePolicyTypeDieOptionalMut is the handle of a pointer leaf of type FailurePolicyType of a mutable die: see
 // [die.OptionalMut].
-type FailurePolicyTypeOptionalMut diefields.OptionalMutBase
+type FailurePolicyTypeDieOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*FailurePolicyTypeOptionalMut) DieValue(**FailurePolicyType) {}
+func (*FailurePolicyTypeDieOptionalMut) DieValue(**FailurePolicyType) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *FailurePolicyTypeOptionalMut) Get() (x FailurePolicyType) {
+func (v *FailurePolicyTypeDieOptionalMut) Get() (x FailurePolicyType) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -8267,46 +8275,46 @@ func (v *FailurePolicyTypeOptionalMut) Get() (x FailurePolicyType) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *FailurePolicyTypeOptionalMut) Ptr() *FailurePolicyType {
+func (v *FailurePolicyTypeDieOptionalMut) Ptr() *FailurePolicyType {
 	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*FailurePolicyType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *FailurePolicyTypeOptionalMut) Lookup() (FailurePolicyType, bool) { return v.Get(), v.Has() }
+func (v *FailurePolicyTypeDieOptionalMut) Lookup() (FailurePolicyType, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *FailurePolicyTypeOptionalMut) DieReadOnly() *FailurePolicyTypeOptional {
-	return (*FailurePolicyTypeOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
+func (v *FailurePolicyTypeDieOptionalMut) DieReadOnly() *FailurePolicyTypeDieOptional {
+	return (*FailurePolicyTypeDieOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *FailurePolicyTypeOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*FailurePolicyTypeOptionalMut, *FailurePolicyTypeOptional, T]) {
+func (v *FailurePolicyTypeDieOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*FailurePolicyTypeDieOptionalMut, *FailurePolicyTypeDieOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *FailurePolicyTypeOptionalMut) Set(x FailurePolicyType) {
+func (v *FailurePolicyTypeDieOptionalMut) Set(x FailurePolicyType) {
 	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *FailurePolicyTypeOptionalMut) Replace(src die.LocatedAs[*FailurePolicyType]) {
+func (v *FailurePolicyTypeDieOptionalMut) Replace(src die.LocatedAs[*FailurePolicyType]) {
 	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// MatchPolicyTypeOptional is the handle of a pointer leaf of type MatchPolicyType of an immutable die: see
+// MatchPolicyTypeDieOptional is the handle of a pointer leaf of type MatchPolicyType of an immutable die: see
 // [die.Optional].
-type MatchPolicyTypeOptional diefields.ValueBase
+type MatchPolicyTypeDieOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*MatchPolicyTypeOptional) DieValue(**MatchPolicyType) {}
+func (*MatchPolicyTypeDieOptional) DieValue(**MatchPolicyType) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *MatchPolicyTypeOptional) Get() (x MatchPolicyType) {
+func (v *MatchPolicyTypeDieOptional) Get() (x MatchPolicyType) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -8314,25 +8322,25 @@ func (v *MatchPolicyTypeOptional) Get() (x MatchPolicyType) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *MatchPolicyTypeOptional) Ptr() *MatchPolicyType {
+func (v *MatchPolicyTypeDieOptional) Ptr() *MatchPolicyType {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(*MatchPolicyType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *MatchPolicyTypeOptional) Lookup() (MatchPolicyType, bool) { return v.Get(), v.Has() }
+func (v *MatchPolicyTypeDieOptional) Lookup() (MatchPolicyType, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// MatchPolicyTypeOptionalMut is the handle of a pointer leaf of type MatchPolicyType of a mutable die: see
+// MatchPolicyTypeDieOptionalMut is the handle of a pointer leaf of type MatchPolicyType of a mutable die: see
 // [die.OptionalMut].
-type MatchPolicyTypeOptionalMut diefields.OptionalMutBase
+type MatchPolicyTypeDieOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*MatchPolicyTypeOptionalMut) DieValue(**MatchPolicyType) {}
+func (*MatchPolicyTypeDieOptionalMut) DieValue(**MatchPolicyType) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *MatchPolicyTypeOptionalMut) Get() (x MatchPolicyType) {
+func (v *MatchPolicyTypeDieOptionalMut) Get() (x MatchPolicyType) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -8340,46 +8348,46 @@ func (v *MatchPolicyTypeOptionalMut) Get() (x MatchPolicyType) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *MatchPolicyTypeOptionalMut) Ptr() *MatchPolicyType {
+func (v *MatchPolicyTypeDieOptionalMut) Ptr() *MatchPolicyType {
 	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*MatchPolicyType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *MatchPolicyTypeOptionalMut) Lookup() (MatchPolicyType, bool) { return v.Get(), v.Has() }
+func (v *MatchPolicyTypeDieOptionalMut) Lookup() (MatchPolicyType, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *MatchPolicyTypeOptionalMut) DieReadOnly() *MatchPolicyTypeOptional {
-	return (*MatchPolicyTypeOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
+func (v *MatchPolicyTypeDieOptionalMut) DieReadOnly() *MatchPolicyTypeDieOptional {
+	return (*MatchPolicyTypeDieOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *MatchPolicyTypeOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*MatchPolicyTypeOptionalMut, *MatchPolicyTypeOptional, T]) {
+func (v *MatchPolicyTypeDieOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*MatchPolicyTypeDieOptionalMut, *MatchPolicyTypeDieOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *MatchPolicyTypeOptionalMut) Set(x MatchPolicyType) {
+func (v *MatchPolicyTypeDieOptionalMut) Set(x MatchPolicyType) {
 	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *MatchPolicyTypeOptionalMut) Replace(src die.LocatedAs[*MatchPolicyType]) {
+func (v *MatchPolicyTypeDieOptionalMut) Replace(src die.LocatedAs[*MatchPolicyType]) {
 	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ParameterNotFoundActionTypeOptional is the handle of a pointer leaf of type ParameterNotFoundActionType of an immutable die: see
+// ParameterNotFoundActionTypeDieOptional is the handle of a pointer leaf of type ParameterNotFoundActionType of an immutable die: see
 // [die.Optional].
-type ParameterNotFoundActionTypeOptional diefields.ValueBase
+type ParameterNotFoundActionTypeDieOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ParameterNotFoundActionTypeOptional) DieValue(**ParameterNotFoundActionType) {}
+func (*ParameterNotFoundActionTypeDieOptional) DieValue(**ParameterNotFoundActionType) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *ParameterNotFoundActionTypeOptional) Get() (x ParameterNotFoundActionType) {
+func (v *ParameterNotFoundActionTypeDieOptional) Get() (x ParameterNotFoundActionType) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -8387,27 +8395,27 @@ func (v *ParameterNotFoundActionTypeOptional) Get() (x ParameterNotFoundActionTy
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *ParameterNotFoundActionTypeOptional) Ptr() *ParameterNotFoundActionType {
+func (v *ParameterNotFoundActionTypeDieOptional) Ptr() *ParameterNotFoundActionType {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(*ParameterNotFoundActionType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ParameterNotFoundActionTypeOptional) Lookup() (ParameterNotFoundActionType, bool) {
+func (v *ParameterNotFoundActionTypeDieOptional) Lookup() (ParameterNotFoundActionType, bool) {
 	return v.Get(), v.Has()
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ParameterNotFoundActionTypeOptionalMut is the handle of a pointer leaf of type ParameterNotFoundActionType of a mutable die: see
+// ParameterNotFoundActionTypeDieOptionalMut is the handle of a pointer leaf of type ParameterNotFoundActionType of a mutable die: see
 // [die.OptionalMut].
-type ParameterNotFoundActionTypeOptionalMut diefields.OptionalMutBase
+type ParameterNotFoundActionTypeDieOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ParameterNotFoundActionTypeOptionalMut) DieValue(**ParameterNotFoundActionType) {}
+func (*ParameterNotFoundActionTypeDieOptionalMut) DieValue(**ParameterNotFoundActionType) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *ParameterNotFoundActionTypeOptionalMut) Get() (x ParameterNotFoundActionType) {
+func (v *ParameterNotFoundActionTypeDieOptionalMut) Get() (x ParameterNotFoundActionType) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -8415,103 +8423,103 @@ func (v *ParameterNotFoundActionTypeOptionalMut) Get() (x ParameterNotFoundActio
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *ParameterNotFoundActionTypeOptionalMut) Ptr() *ParameterNotFoundActionType {
+func (v *ParameterNotFoundActionTypeDieOptionalMut) Ptr() *ParameterNotFoundActionType {
 	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*ParameterNotFoundActionType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ParameterNotFoundActionTypeOptionalMut) Lookup() (ParameterNotFoundActionType, bool) {
+func (v *ParameterNotFoundActionTypeDieOptionalMut) Lookup() (ParameterNotFoundActionType, bool) {
 	return v.Get(), v.Has()
 }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *ParameterNotFoundActionTypeOptionalMut) DieReadOnly() *ParameterNotFoundActionTypeOptional {
-	return (*ParameterNotFoundActionTypeOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
+func (v *ParameterNotFoundActionTypeDieOptionalMut) DieReadOnly() *ParameterNotFoundActionTypeDieOptional {
+	return (*ParameterNotFoundActionTypeDieOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ParameterNotFoundActionTypeOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*ParameterNotFoundActionTypeOptionalMut, *ParameterNotFoundActionTypeOptional, T]) {
+func (v *ParameterNotFoundActionTypeDieOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*ParameterNotFoundActionTypeDieOptionalMut, *ParameterNotFoundActionTypeDieOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ParameterNotFoundActionTypeOptionalMut) Set(x ParameterNotFoundActionType) {
+func (v *ParameterNotFoundActionTypeDieOptionalMut) Set(x ParameterNotFoundActionType) {
 	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ParameterNotFoundActionTypeOptionalMut) Replace(src die.LocatedAs[*ParameterNotFoundActionType]) {
+func (v *ParameterNotFoundActionTypeDieOptionalMut) Replace(src die.LocatedAs[*ParameterNotFoundActionType]) {
 	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PatchTypeValue is the handle of a leaf of type PatchType of an immutable die: see
+// PatchTypeDieValue is the handle of a leaf of type PatchType of an immutable die: see
 // [die.Value].
-type PatchTypeValue diefields.ValueBase
+type PatchTypeDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*PatchTypeValue) DieValue(*PatchType) {}
+func (*PatchTypeDieValue) DieValue(*PatchType) {}
 
 // Get returns a copy of the current value.
-func (v *PatchTypeValue) Get() PatchType {
+func (v *PatchTypeDieValue) Get() PatchType {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(PatchType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *PatchTypeValue) Lookup() (PatchType, bool) { return v.Get(), v.Has() }
+func (v *PatchTypeDieValue) Lookup() (PatchType, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PatchTypeValueMut is the handle of a leaf of type PatchType of a mutable die: see
+// PatchTypeDieValueMut is the handle of a leaf of type PatchType of a mutable die: see
 // [die.ValueMut].
-type PatchTypeValueMut diefields.ValueMutBase
+type PatchTypeDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*PatchTypeValueMut) DieValue(*PatchType) {}
+func (*PatchTypeDieValueMut) DieValue(*PatchType) {}
 
 // Get returns a copy of the current value.
-func (v *PatchTypeValueMut) Get() PatchType {
+func (v *PatchTypeDieValueMut) Get() PatchType {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(PatchType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *PatchTypeValueMut) Lookup() (PatchType, bool) { return v.Get(), v.Has() }
+func (v *PatchTypeDieValueMut) Lookup() (PatchType, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *PatchTypeValueMut) DieReadOnly() *PatchTypeValue {
-	return (*PatchTypeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *PatchTypeDieValueMut) DieReadOnly() *PatchTypeDieValue {
+	return (*PatchTypeDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *PatchTypeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*PatchTypeValueMut, *PatchTypeValue, T]) {
+func (v *PatchTypeDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*PatchTypeDieValueMut, *PatchTypeDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *PatchTypeValueMut) Set(x PatchType) { diefields.SetValue((*diefields.ValueMutBase)(v), &x) }
+func (v *PatchTypeDieValueMut) Set(x PatchType) { diefields.SetValue((*diefields.ValueMutBase)(v), &x) }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *PatchTypeValueMut) Replace(src die.LocatedAs[PatchType]) {
+func (v *PatchTypeDieValueMut) Replace(src die.LocatedAs[PatchType]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// StatusReasonOptional is the handle of a pointer leaf of type diemetav1.StatusReason of an immutable die: see
+// StatusReasonDieOptional is the handle of a pointer leaf of type diemetav1.StatusReason of an immutable die: see
 // [die.Optional].
-type StatusReasonOptional diefields.ValueBase
+type StatusReasonDieOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*StatusReasonOptional) DieValue(**diemetav1.StatusReason) {}
+func (*StatusReasonDieOptional) DieValue(**diemetav1.StatusReason) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *StatusReasonOptional) Get() (x diemetav1.StatusReason) {
+func (v *StatusReasonDieOptional) Get() (x diemetav1.StatusReason) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -8519,25 +8527,25 @@ func (v *StatusReasonOptional) Get() (x diemetav1.StatusReason) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *StatusReasonOptional) Ptr() *diemetav1.StatusReason {
+func (v *StatusReasonDieOptional) Ptr() *diemetav1.StatusReason {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(*diemetav1.StatusReason)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *StatusReasonOptional) Lookup() (diemetav1.StatusReason, bool) { return v.Get(), v.Has() }
+func (v *StatusReasonDieOptional) Lookup() (diemetav1.StatusReason, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// StatusReasonOptionalMut is the handle of a pointer leaf of type diemetav1.StatusReason of a mutable die: see
+// StatusReasonDieOptionalMut is the handle of a pointer leaf of type diemetav1.StatusReason of a mutable die: see
 // [die.OptionalMut].
-type StatusReasonOptionalMut diefields.OptionalMutBase
+type StatusReasonDieOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*StatusReasonOptionalMut) DieValue(**diemetav1.StatusReason) {}
+func (*StatusReasonDieOptionalMut) DieValue(**diemetav1.StatusReason) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *StatusReasonOptionalMut) Get() (x diemetav1.StatusReason) {
+func (v *StatusReasonDieOptionalMut) Get() (x diemetav1.StatusReason) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -8545,92 +8553,92 @@ func (v *StatusReasonOptionalMut) Get() (x diemetav1.StatusReason) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *StatusReasonOptionalMut) Ptr() *diemetav1.StatusReason {
+func (v *StatusReasonDieOptionalMut) Ptr() *diemetav1.StatusReason {
 	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*diemetav1.StatusReason)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *StatusReasonOptionalMut) Lookup() (diemetav1.StatusReason, bool) { return v.Get(), v.Has() }
+func (v *StatusReasonDieOptionalMut) Lookup() (diemetav1.StatusReason, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *StatusReasonOptionalMut) DieReadOnly() *StatusReasonOptional {
-	return (*StatusReasonOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
+func (v *StatusReasonDieOptionalMut) DieReadOnly() *StatusReasonDieOptional {
+	return (*StatusReasonDieOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *StatusReasonOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*StatusReasonOptionalMut, *StatusReasonOptional, T]) {
+func (v *StatusReasonDieOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*StatusReasonDieOptionalMut, *StatusReasonDieOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *StatusReasonOptionalMut) Set(x diemetav1.StatusReason) {
+func (v *StatusReasonDieOptionalMut) Set(x diemetav1.StatusReason) {
 	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *StatusReasonOptionalMut) Replace(src die.LocatedAs[*diemetav1.StatusReason]) {
+func (v *StatusReasonDieOptionalMut) Replace(src die.LocatedAs[*diemetav1.StatusReason]) {
 	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ValidationActionValue is the handle of a leaf of type ValidationAction of an immutable die: see
+// ValidationActionDieValue is the handle of a leaf of type ValidationAction of an immutable die: see
 // [die.Value].
-type ValidationActionValue diefields.ValueBase
+type ValidationActionDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ValidationActionValue) DieValue(*ValidationAction) {}
+func (*ValidationActionDieValue) DieValue(*ValidationAction) {}
 
 // Get returns a copy of the current value.
-func (v *ValidationActionValue) Get() ValidationAction {
+func (v *ValidationActionDieValue) Get() ValidationAction {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(ValidationAction)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ValidationActionValue) Lookup() (ValidationAction, bool) { return v.Get(), v.Has() }
+func (v *ValidationActionDieValue) Lookup() (ValidationAction, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ValidationActionValueMut is the handle of a leaf of type ValidationAction of a mutable die: see
+// ValidationActionDieValueMut is the handle of a leaf of type ValidationAction of a mutable die: see
 // [die.ValueMut].
-type ValidationActionValueMut diefields.ValueMutBase
+type ValidationActionDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ValidationActionValueMut) DieValue(*ValidationAction) {}
+func (*ValidationActionDieValueMut) DieValue(*ValidationAction) {}
 
 // Get returns a copy of the current value.
-func (v *ValidationActionValueMut) Get() ValidationAction {
+func (v *ValidationActionDieValueMut) Get() ValidationAction {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ValidationAction)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ValidationActionValueMut) Lookup() (ValidationAction, bool) { return v.Get(), v.Has() }
+func (v *ValidationActionDieValueMut) Lookup() (ValidationAction, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *ValidationActionValueMut) DieReadOnly() *ValidationActionValue {
-	return (*ValidationActionValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *ValidationActionDieValueMut) DieReadOnly() *ValidationActionDieValue {
+	return (*ValidationActionDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ValidationActionValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ValidationActionValueMut, *ValidationActionValue, T]) {
+func (v *ValidationActionDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ValidationActionDieValueMut, *ValidationActionDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ValidationActionValueMut) Set(x ValidationAction) {
+func (v *ValidationActionDieValueMut) Set(x ValidationAction) {
 	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ValidationActionValueMut) Replace(src die.LocatedAs[ValidationAction]) {
+func (v *ValidationActionDieValueMut) Replace(src die.LocatedAs[ValidationAction]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/admissionregistration/v1alpha1",
 	},
@@ -8708,27 +8716,27 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/admissionregistration/v1alpha1",
 	},
 	Tables: func() {
-		applyConfigurationFields.Build()
-		auditAnnotationFields.Build()
-		expressionWarningFields.Build()
-		jSONPatchFields.Build()
-		matchConditionFields.Build()
-		matchResourcesFields.Build()
-		mutatingAdmissionPolicyFields.Build()
-		mutatingAdmissionPolicyBindingFields.Build()
-		mutatingAdmissionPolicyBindingSpecFields.Build()
-		mutatingAdmissionPolicySpecFields.Build()
-		mutationFields.Build()
-		namedRuleWithOperationsFields.Build()
-		paramKindFields.Build()
-		paramRefFields.Build()
-		typeCheckingFields.Build()
-		validatingAdmissionPolicyFields.Build()
-		validatingAdmissionPolicyBindingFields.Build()
-		validatingAdmissionPolicyBindingSpecFields.Build()
-		validatingAdmissionPolicySpecFields.Build()
-		validatingAdmissionPolicyStatusFields.Build()
-		validationFields.Build()
-		variableFields.Build()
+		applyConfigurationDieFields.Build()
+		auditAnnotationDieFields.Build()
+		expressionWarningDieFields.Build()
+		jSONPatchDieFields.Build()
+		matchConditionDieFields.Build()
+		matchResourcesDieFields.Build()
+		mutatingAdmissionPolicyDieFields.Build()
+		mutatingAdmissionPolicyBindingDieFields.Build()
+		mutatingAdmissionPolicyBindingSpecDieFields.Build()
+		mutatingAdmissionPolicySpecDieFields.Build()
+		mutationDieFields.Build()
+		namedRuleWithOperationsDieFields.Build()
+		paramKindDieFields.Build()
+		paramRefDieFields.Build()
+		typeCheckingDieFields.Build()
+		validatingAdmissionPolicyDieFields.Build()
+		validatingAdmissionPolicyBindingDieFields.Build()
+		validatingAdmissionPolicyBindingSpecDieFields.Build()
+		validatingAdmissionPolicySpecDieFields.Build()
+		validatingAdmissionPolicyStatusDieFields.Build()
+		validationDieFields.Build()
+		variableDieFields.Build()
 	},
 })

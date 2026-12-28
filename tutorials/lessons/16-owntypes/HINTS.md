@@ -24,7 +24,7 @@ The status subresource is kubebuilder's marker, above `Recipe`, beside its die m
 
 ## Task 4: Your blank is like any other
 
-`Pancakes` stamps `RecipeBlank`, as any blank: `RecipeBlank.DieStamp(func(m *RecipeDieMut) { … })`. Name it `pancakes`.
+`Pancakes` stamps `RecipeDieBlank`, as any blank: `RecipeDieBlank.DieStamp(func(m *RecipeDieMut) { … })`. Name it `pancakes`.
 
 ## Task 4: Servings, then ingredients
 

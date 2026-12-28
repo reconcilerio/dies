@@ -52,7 +52,7 @@ func sameJSON(t *testing.T, got []byte, want string) {
 // current is a deployment read from the API server, with labels, replicas
 // and a container.
 func current(t *testing.T) *dieappsv1.DeploymentDieMut {
-	d := dieappsv1.DeploymentBlank.DieMutable()
+	d := dieappsv1.DeploymentDieBlank.DieMutable()
 	die.Feed(d, &appsv1.Deployment{})
 	dietesting.NoError(t, json.Unmarshal([]byte(`{
 		"metadata": {"name": "web", "labels": {"app": "web", "stale": "yes"}},
@@ -65,7 +65,7 @@ func current(t *testing.T) *dieappsv1.DeploymentDieMut {
 // the patch says so.
 func TestMapReplace(t *testing.T) {
 	c := current(t)
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	desired := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Labels().Set("app", "web")
 		d.Metadata().Labels().Set("tier", "frontend")
 	})
@@ -78,7 +78,7 @@ func TestMapReplace(t *testing.T) {
 	sameJSON(t, patch, `{"metadata": {"labels": {"stale": null, "tier": "frontend"}}}`)
 
 	// from an absent map, the map is removed
-	c.Metadata().Labels().Replace(dieappsv1.DeploymentBlank.Metadata().Labels())
+	c.Metadata().Labels().Replace(dieappsv1.DeploymentDieBlank.Metadata().Labels())
 	if c.Metadata().Labels().Has("app") || die.Immutable(c).Metadata().Labels().Len() != 0 {
 		t.Errorf("labels %v, want none", c.Metadata().Labels().DieReadOnly().Keys())
 	}
@@ -91,10 +91,10 @@ func TestMapReplace(t *testing.T) {
 // aggregation rule is, or cleared when the source has none.
 func TestDieReplace(t *testing.T) {
 	selector := diemetav1.LabelSelector{MatchLabels: map[string]string{"aggregate": "true"}}
-	desired := dierbacv1.ClusterRoleBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) {
+	desired := dierbacv1.ClusterRoleDieBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) {
 		d.AggregationRule().ClusterRoleSelectors().SetValue([]diemetav1.LabelSelector{selector}...)
 	})
-	c := dierbacv1.ClusterRoleBlank.DieMutable()
+	c := dierbacv1.ClusterRoleDieBlank.DieMutable()
 	die.Replace(c.AggregationRule(), desired.AggregationRule())
 	if got := die.Release(c).AggregationRule; !reflect.DeepEqual(got, &rbacv1.AggregationRule{ClusterRoleSelectors: []diemetav1.LabelSelector{selector}}) {
 		t.Errorf("aggregation rule %v", got)
@@ -105,7 +105,7 @@ func TestDieReplace(t *testing.T) {
 		t.Error("the replaced die shares its source's value")
 	}
 
-	die.Replace(c.AggregationRule(), dierbacv1.ClusterRoleBlank.AggregationRule())
+	die.Replace(c.AggregationRule(), dierbacv1.ClusterRoleDieBlank.AggregationRule())
 	if got := die.Release(c).AggregationRule; got != nil {
 		t.Errorf("aggregation rule %v, want none", got)
 	}
@@ -115,11 +115,11 @@ func TestDieReplace(t *testing.T) {
 // mutability, and from elsewhere in the same root.
 func TestHandleReplace(t *testing.T) {
 	c := current(t)
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Spec().Replicas().Set(5)
-		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerElemMut) {
+		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieElemMut) {
 			c.Image().Set("app:2")
-			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+			c.Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 8080}).Name().Set("http")
 		})
 	})
 	desired := stamped.DieMutable()
@@ -128,7 +128,7 @@ func TestHandleReplace(t *testing.T) {
 	if got := c.Spec().Replicas().Get(); got != 5 {
 		t.Errorf("replicas %d, want 5", got)
 	}
-	c.Spec().Replicas().Replace(dieappsv1.DeploymentBlank.Spec().Replicas())
+	c.Spec().Replicas().Replace(dieappsv1.DeploymentDieBlank.Spec().Replicas())
 	if c.Spec().Replicas().Has() {
 		t.Errorf("replicas %d, want none", c.Spec().Replicas().Get())
 	}
@@ -140,7 +140,7 @@ func TestHandleReplace(t *testing.T) {
 	if got := app.Image().Get(); got != "app:2" {
 		t.Errorf("image %q, want app:2", got)
 	}
-	if got := app.Ports().DieReadOnly().Keys(); !reflect.DeepEqual(got, []diecorev1.ContainerPortKey{{ContainerPort: 8080, Protocol: diecorev1.ProtocolTCP}}) {
+	if got := app.Ports().DieReadOnly().Keys(); !reflect.DeepEqual(got, []diecorev1.ContainerPortDieKey{{ContainerPort: 8080, Protocol: diecorev1.ProtocolTCP}}) {
 		t.Errorf("ports %v, want only 8080", got)
 	}
 
@@ -156,7 +156,7 @@ func TestHandleReplace(t *testing.T) {
 // as writes of each change would record it.
 func TestRootDieReplaceRecordsTheDiff(t *testing.T) {
 	c := current(t)
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	desired := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Name().Set("web")
 		d.Metadata().Labels().Set("app", "web")
 		d.Metadata().Labels().Set("tier", "frontend")
@@ -187,13 +187,13 @@ func TestRootDieReplaceRecordsTheDiff(t *testing.T) {
 // by key, a list map by element, and nothing where they're the same.
 func TestReplaceRecordsTheDiff(t *testing.T) {
 	c := current(t)
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	desired := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Labels().Set("app", "web")
 		d.Metadata().Labels().Set("tier", "frontend")
 		d.Spec().Replicas().Set(3)
-		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerElemMut) {
+		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieElemMut) {
 			c.Image().Set("app:2")
-			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http")
+			c.Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 80}).Name().Set("http")
 		})
 	})
 	c.Metadata().Labels().Replace(desired.Metadata().Labels())
@@ -222,10 +222,10 @@ func TestReplaceRecordsTheDiff(t *testing.T) {
 // What is replaced is a copy: later writes to the source, or to the
 // destination, aren't seen by the other, however deep they are.
 func TestReplaceIsDecoupledFromItsSource(t *testing.T) {
-	src := dierbacv1.ClusterRoleBlank.DieMutable()
+	src := dierbacv1.ClusterRoleDieBlank.DieMutable()
 	src.Metadata().Labels().Set("app", "web")
 	src.AggregationRule().ClusterRoleSelectors().SetValue([]diemetav1.LabelSelector{{MatchLabels: map[string]string{"aggregate": "true"}}}...)
-	dst := dierbacv1.ClusterRoleBlank.DieMutable()
+	dst := dierbacv1.ClusterRoleDieBlank.DieMutable()
 	dst.Metadata().Labels().Replace(src.Metadata().Labels())
 	die.Replace(dst.AggregationRule(), src.AggregationRule())
 	want := die.Release(dst)
@@ -253,7 +253,7 @@ func TestReplaceIsDecoupledFromItsSource(t *testing.T) {
 
 	// an immutable source's value is no more shared than a mutable one's
 	frozen := die.Immutable(src)
-	dst2 := dierbacv1.ClusterRoleBlank.DieMutable()
+	dst2 := dierbacv1.ClusterRoleDieBlank.DieMutable()
 	die.Replace(dst2.AggregationRule(), frozen.AggregationRule())
 	die.StampValue(dst2.AggregationRule(), func(r *rbacv1.AggregationRule) {
 		r.ClusterRoleSelectors[0].MatchLabels["aggregate"] = "dst2"
@@ -273,7 +273,7 @@ func TestMapEntry(t *testing.T) {
 	if e := labels.DieReadOnly().Entry("missing"); e.Has() || e.Get() != "" {
 		t.Errorf("missing: has %v, %q", e.Has(), e.Get())
 	}
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	desired := dieappsv1.DeploymentDieBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Labels().Set("tier", "frontend")
 	})
 	labels.Entry("tier").Replace(desired.Metadata().Labels().Entry("tier"))

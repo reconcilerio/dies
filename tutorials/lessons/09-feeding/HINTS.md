@@ -4,7 +4,7 @@ Feeds are functions of the `die` package, which take a mutable die. A feed can f
 
 ## Task 1: Feed from inside the stamp
 
-`return die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error { return die.FeedYAML(m, data) })`. Import `reconciler.io/dies/v2/die`.
+`return die.StampE(dieappsv1.DeploymentDieBlank, func(m *dieappsv1.DeploymentDieMut) error { return die.FeedYAML(m, data) })`. Import `reconciler.io/dies/v2/die`.
 
 ## Task 2: Files feed copies
 
@@ -12,7 +12,7 @@ Feeds are functions of the `die` package, which take a mutable die. A feed can f
 
 ## Task 2: Immutable in, copy out
 
-`return die.FeedYAMLFile(dieappsv1.DeploymentBlank, name)`.
+`return die.FeedYAMLFile(dieappsv1.DeploymentDieBlank, name)`.
 
 ## Task 3: Out of the die is a release
 

@@ -43,7 +43,7 @@ func TestApply(t *testing.T) {
 		return client.For[*dieappsv1.DeploymentDie](fake.New(schemes.Default()))
 	}
 	// what Desired returns, for the tasks after it
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	desired := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("web")
 		m.Spec().Selector().MatchLabels().Set("app", "web")
@@ -58,7 +58,7 @@ func TestApply(t *testing.T) {
 		_, err := c.Apply(ctx, die.MustReleaseApplyConfiguration(desired), client.FieldOwner(apply.Manager))
 		dietesting.NoError(t, err)
 		if replicas {
-			two := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			two := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 				m.Metadata().Namespace().Set("default")
 				m.Metadata().Name().Set("web")
 				m.Spec().Replicas().Set(2)

@@ -34,7 +34,7 @@ import (
 )
 
 func TestNesting(t *testing.T) {
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	web := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Name().Set("web")
 	})
 
@@ -77,7 +77,7 @@ func TestNesting(t *testing.T) {
 	})
 
 	t.Run("task 5: setting one member of a union", func(t *testing.T) {
-		exec := diecorev1.ProbeBlank.DieStamp(func(m *diecorev1.ProbeDieMut) {
+		exec := diecorev1.ProbeDieBlank.DieStamp(func(m *diecorev1.ProbeDieMut) {
 			m.Exec().Command().SetValue("cat", "/tmp/ready")
 		})
 		p := check.Call(t, func() *diecorev1.ProbeDie { return nesting.HTTPProbe(exec, "/healthz") })
@@ -89,7 +89,7 @@ func TestNesting(t *testing.T) {
 	})
 
 	t.Run("task 6: securing a Deployment", func(t *testing.T) {
-		d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		d := dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 			die.Feed(m, &appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
 				Containers: []corev1.Container{{Name: "app", LivenessProbe: &corev1.Probe{ProbeHandler: corev1.ProbeHandler{
 					Exec: &corev1.ExecAction{Command: []string{"check"}},

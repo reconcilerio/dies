@@ -25,7 +25,7 @@ import (
 )
 
 // The handles of lists and list maps are types that generated dies declare,
-// such as ContainerListMap, rather than generic types of this package: Go
+// such as ContainerDieListMap, rather than generic types of this package: Go
 // compiles the methods of a generic type again in every package that can
 // reach it, which, through a die's accessors, is every package that uses the
 // die, and those of a declared type once, in its own.

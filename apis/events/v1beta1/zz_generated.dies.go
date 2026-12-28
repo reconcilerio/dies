@@ -308,9 +308,9 @@ func (d *EventDieMut) DieRelease() *Event {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EventDieMut) DieValue(*Event) {}
 
-var EventBlank = diebase.BlankOf(new(EventDie), Event{TypeMeta: metav1.TypeMeta{APIVersion: "events.k8s.io/v1beta1", Kind: "Event"}})
+var EventDieBlank = diebase.BlankOf(new(EventDie), Event{TypeMeta: metav1.TypeMeta{APIVersion: "events.k8s.io/v1beta1", Kind: "Event"}})
 
-var eventFields = diefields.Table{Of: (*Event)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var eventDieFields = diefields.Table{Of: (*Event)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -337,7 +337,7 @@ var eventFields = diefields.Table{Of: (*Event)(nil), Annotated: &annotated, Fiel
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EventDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 0)
 	return v
 }
 
@@ -347,33 +347,33 @@ func (d *EventDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EventDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *EventDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &eventFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &eventDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // eventTime is the time when this Event was first observed. It is required.
-func (d *EventDie) EventTime() *MicroTimeValue {
-	v := new(MicroTimeValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 3)
+func (d *EventDie) EventTime() *MicroTimeDieValue {
+	v := new(MicroTimeDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 3)
 	return v
 }
 
 // series is data about the Event series this event represents or nil if it's a singleton Event.
 func (d *EventDie) Series() *EventSeriesDie {
-	return diefields.Child(d, &eventFields, 4).(*EventSeriesDie)
+	return diefields.Child(d, &eventDieFields, 4).(*EventSeriesDie)
 }
 
 // reportingController is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
 // This field cannot be empty for new Events.
 func (d *EventDie) ReportingController() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 5)
 	return v
 }
 
@@ -381,7 +381,7 @@ func (d *EventDie) ReportingController() *die.StringValue {
 // This field cannot be empty for new Events and it can have at most 128 characters.
 func (d *EventDie) ReportingInstance() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 6)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 6)
 	return v
 }
 
@@ -389,7 +389,7 @@ func (d *EventDie) ReportingInstance() *die.StringValue {
 // This field can have at most 128 characters.
 func (d *EventDie) Action() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 7)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 7)
 	return v
 }
 
@@ -397,7 +397,7 @@ func (d *EventDie) Action() *die.StringValue {
 // This field can have at most 128 characters.
 func (d *EventDie) Reason() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 8)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 8)
 	return v
 }
 
@@ -405,13 +405,13 @@ func (d *EventDie) Reason() *die.StringValue {
 // implements, e.g. ReplicaSetController implements ReplicaSets and this event is emitted because
 // it acts on some changes in a ReplicaSet object.
 func (d *EventDie) Regarding() *diecorev1.ObjectReferenceDie {
-	return diefields.Child(d, &eventFields, 9).(*diecorev1.ObjectReferenceDie)
+	return diefields.Child(d, &eventDieFields, 9).(*diecorev1.ObjectReferenceDie)
 }
 
 // related is the optional secondary object for more complex actions. E.g. when regarding object triggers
 // a creation or deletion of related object.
 func (d *EventDie) Related() *diecorev1.ObjectReferenceDie {
-	return diefields.Child(d, &eventFields, 10).(*diecorev1.ObjectReferenceDie)
+	return diefields.Child(d, &eventDieFields, 10).(*diecorev1.ObjectReferenceDie)
 }
 
 // note is a human-readable description of the status of this operation.
@@ -419,7 +419,7 @@ func (d *EventDie) Related() *diecorev1.ObjectReferenceDie {
 // handle values up to 64kB.
 func (d *EventDie) Note() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 11)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 11)
 	return v
 }
 
@@ -427,33 +427,33 @@ func (d *EventDie) Note() *die.StringValue {
 // It is machine-readable.
 func (d *EventDie) Type() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 12)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 12)
 	return v
 }
 
 // deprecatedSource is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDie) DeprecatedSource() *diecorev1.EventSourceDie {
-	return diefields.Child(d, &eventFields, 13).(*diecorev1.EventSourceDie)
+	return diefields.Child(d, &eventDieFields, 13).(*diecorev1.EventSourceDie)
 }
 
 // deprecatedFirstTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDie) DeprecatedFirstTimestamp() *diemetav1.TimeValue {
-	v := new(diemetav1.TimeValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 14)
+func (d *EventDie) DeprecatedFirstTimestamp() *diemetav1.TimeDieValue {
+	v := new(diemetav1.TimeDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 14)
 	return v
 }
 
 // deprecatedLastTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDie) DeprecatedLastTimestamp() *diemetav1.TimeValue {
-	v := new(diemetav1.TimeValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 15)
+func (d *EventDie) DeprecatedLastTimestamp() *diemetav1.TimeDieValue {
+	v := new(diemetav1.TimeDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 15)
 	return v
 }
 
 // deprecatedCount is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDie) DeprecatedCount() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 16)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventDieFields, 16)
 	return v
 }
 
@@ -464,7 +464,7 @@ func (d *EventDie) DeprecatedCount() *die.Int32Value {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EventDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 0)
 	return v
 }
 
@@ -474,33 +474,33 @@ func (d *EventDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EventDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 1)
 	return v
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *EventDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &eventFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &eventDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // eventTime is the time when this Event was first observed. It is required.
-func (d *EventDieMut) EventTime() *MicroTimeValueMut {
-	v := new(MicroTimeValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 3)
+func (d *EventDieMut) EventTime() *MicroTimeDieValueMut {
+	v := new(MicroTimeDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 3)
 	return v
 }
 
 // series is data about the Event series this event represents or nil if it's a singleton Event.
 func (d *EventDieMut) Series() *EventSeriesDieMut {
-	return diefields.ChildMut(d, &eventFields, 4).(*EventSeriesDieMut)
+	return diefields.ChildMut(d, &eventDieFields, 4).(*EventSeriesDieMut)
 }
 
 // reportingController is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
 // This field cannot be empty for new Events.
 func (d *EventDieMut) ReportingController() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 5)
 	return v
 }
 
@@ -508,7 +508,7 @@ func (d *EventDieMut) ReportingController() *die.StringValueMut {
 // This field cannot be empty for new Events and it can have at most 128 characters.
 func (d *EventDieMut) ReportingInstance() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 6)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 6)
 	return v
 }
 
@@ -516,7 +516,7 @@ func (d *EventDieMut) ReportingInstance() *die.StringValueMut {
 // This field can have at most 128 characters.
 func (d *EventDieMut) Action() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 7)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 7)
 	return v
 }
 
@@ -524,7 +524,7 @@ func (d *EventDieMut) Action() *die.StringValueMut {
 // This field can have at most 128 characters.
 func (d *EventDieMut) Reason() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 8)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 8)
 	return v
 }
 
@@ -532,13 +532,13 @@ func (d *EventDieMut) Reason() *die.StringValueMut {
 // implements, e.g. ReplicaSetController implements ReplicaSets and this event is emitted because
 // it acts on some changes in a ReplicaSet object.
 func (d *EventDieMut) Regarding() *diecorev1.ObjectReferenceDieMut {
-	return diefields.ChildMut(d, &eventFields, 9).(*diecorev1.ObjectReferenceDieMut)
+	return diefields.ChildMut(d, &eventDieFields, 9).(*diecorev1.ObjectReferenceDieMut)
 }
 
 // related is the optional secondary object for more complex actions. E.g. when regarding object triggers
 // a creation or deletion of related object.
 func (d *EventDieMut) Related() *diecorev1.ObjectReferenceDieMut {
-	return diefields.ChildMut(d, &eventFields, 10).(*diecorev1.ObjectReferenceDieMut)
+	return diefields.ChildMut(d, &eventDieFields, 10).(*diecorev1.ObjectReferenceDieMut)
 }
 
 // note is a human-readable description of the status of this operation.
@@ -546,7 +546,7 @@ func (d *EventDieMut) Related() *diecorev1.ObjectReferenceDieMut {
 // handle values up to 64kB.
 func (d *EventDieMut) Note() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 11)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 11)
 	return v
 }
 
@@ -554,33 +554,33 @@ func (d *EventDieMut) Note() *die.StringValueMut {
 // It is machine-readable.
 func (d *EventDieMut) Type() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 12)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 12)
 	return v
 }
 
 // deprecatedSource is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDieMut) DeprecatedSource() *diecorev1.EventSourceDieMut {
-	return diefields.ChildMut(d, &eventFields, 13).(*diecorev1.EventSourceDieMut)
+	return diefields.ChildMut(d, &eventDieFields, 13).(*diecorev1.EventSourceDieMut)
 }
 
 // deprecatedFirstTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDieMut) DeprecatedFirstTimestamp() *diemetav1.TimeValueMut {
-	v := new(diemetav1.TimeValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 14)
+func (d *EventDieMut) DeprecatedFirstTimestamp() *diemetav1.TimeDieValueMut {
+	v := new(diemetav1.TimeDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 14)
 	return v
 }
 
 // deprecatedLastTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDieMut) DeprecatedLastTimestamp() *diemetav1.TimeValueMut {
-	v := new(diemetav1.TimeValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 15)
+func (d *EventDieMut) DeprecatedLastTimestamp() *diemetav1.TimeDieValueMut {
+	v := new(diemetav1.TimeDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 15)
 	return v
 }
 
 // deprecatedCount is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDieMut) DeprecatedCount() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 16)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventDieFields, 16)
 	return v
 }
 
@@ -589,8 +589,8 @@ func (d *EventDieMut) DeprecatedCount() *die.Int32ValueMut {
 // EventListDie is the EventList of immutable dies, EventDie.
 type EventListDie = dielists.List[*EventDie]
 
-// NewEventList returns a list with items.
-func NewEventList(items ...*EventDie) *EventListDie {
+// NewEventListDie returns a list with items.
+func NewEventListDie(items ...*EventDie) *EventListDie {
 	l := dielists.NewList("events.k8s.io/v1beta1", "EventList", items...)
 	return &l
 }
@@ -600,8 +600,8 @@ func NewEventList(items ...*EventDie) *EventListDie {
 // EventListDieMut is the EventList of mutable dies, EventDieMut.
 type EventListDieMut = dielists.List[*EventDieMut]
 
-// NewEventListMut returns a list with items.
-func NewEventListMut(items ...*EventDieMut) *EventListDieMut {
+// NewEventListDieMut returns a list with items.
+func NewEventListDieMut(items ...*EventDieMut) *EventListDieMut {
 	l := dielists.NewList("events.k8s.io/v1beta1", "EventList", items...)
 	return &l
 }
@@ -739,9 +739,9 @@ func (d *EventSeriesDieMut) UnmarshalJSON(data []byte) error { return diebase.Un
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EventSeriesDieMut) DieValue(*EventSeries) {}
 
-var EventSeriesBlank = diebase.BlankOf(new(EventSeriesDie), nil)
+var EventSeriesDieBlank = diebase.BlankOf(new(EventSeriesDie), nil)
 
-var eventSeriesFields = diefields.Table{Of: (*EventSeries)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var eventSeriesDieFields = diefields.Table{Of: (*EventSeries)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "count", Type: (*int32)(nil)},
 	{Wire: "lastObservedTime", Type: (*diemetav1.MicroTime)(nil)},
 }}
@@ -749,28 +749,28 @@ var eventSeriesFields = diefields.Table{Of: (*EventSeries)(nil), Annotated: &ann
 // count is the number of occurrences in this series up to the last heartbeat time.
 func (d *EventSeriesDie) Count() *die.Int32Value {
 	v := new(die.Int32Value)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventSeriesFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventSeriesDieFields, 0)
 	return v
 }
 
 // lastObservedTime is the time when last Event from the series was seen before last heartbeat.
-func (d *EventSeriesDie) LastObservedTime() *MicroTimeValue {
-	v := new(MicroTimeValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &eventSeriesFields, 1)
+func (d *EventSeriesDie) LastObservedTime() *MicroTimeDieValue {
+	v := new(MicroTimeDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventSeriesDieFields, 1)
 	return v
 }
 
 // count is the number of occurrences in this series up to the last heartbeat time.
 func (d *EventSeriesDieMut) Count() *die.Int32ValueMut {
 	v := new(die.Int32ValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventSeriesFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventSeriesDieFields, 0)
 	return v
 }
 
 // lastObservedTime is the time when last Event from the series was seen before last heartbeat.
-func (d *EventSeriesDieMut) LastObservedTime() *MicroTimeValueMut {
-	v := new(MicroTimeValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventSeriesFields, 1)
+func (d *EventSeriesDieMut) LastObservedTime() *MicroTimeDieValueMut {
+	v := new(MicroTimeDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventSeriesDieFields, 1)
 	return v
 }
 
@@ -820,61 +820,61 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// MicroTimeValue is the handle of a leaf of type diemetav1.MicroTime of an immutable die: see
+// MicroTimeDieValue is the handle of a leaf of type diemetav1.MicroTime of an immutable die: see
 // [die.Value].
-type MicroTimeValue diefields.ValueBase
+type MicroTimeDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*MicroTimeValue) DieValue(*diemetav1.MicroTime) {}
+func (*MicroTimeDieValue) DieValue(*diemetav1.MicroTime) {}
 
 // Get returns a copy of the current value.
-func (v *MicroTimeValue) Get() diemetav1.MicroTime {
+func (v *MicroTimeDieValue) Get() diemetav1.MicroTime {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(diemetav1.MicroTime)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *MicroTimeValue) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), v.Has() }
+func (v *MicroTimeDieValue) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// MicroTimeValueMut is the handle of a leaf of type diemetav1.MicroTime of a mutable die: see
+// MicroTimeDieValueMut is the handle of a leaf of type diemetav1.MicroTime of a mutable die: see
 // [die.ValueMut].
-type MicroTimeValueMut diefields.ValueMutBase
+type MicroTimeDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*MicroTimeValueMut) DieValue(*diemetav1.MicroTime) {}
+func (*MicroTimeDieValueMut) DieValue(*diemetav1.MicroTime) {}
 
 // Get returns a copy of the current value.
-func (v *MicroTimeValueMut) Get() diemetav1.MicroTime {
+func (v *MicroTimeDieValueMut) Get() diemetav1.MicroTime {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(diemetav1.MicroTime)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *MicroTimeValueMut) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), v.Has() }
+func (v *MicroTimeDieValueMut) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *MicroTimeValueMut) DieReadOnly() *MicroTimeValue {
-	return (*MicroTimeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *MicroTimeDieValueMut) DieReadOnly() *MicroTimeDieValue {
+	return (*MicroTimeDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *MicroTimeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*MicroTimeValueMut, *MicroTimeValue, T]) {
+func (v *MicroTimeDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*MicroTimeDieValueMut, *MicroTimeDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *MicroTimeValueMut) Set(x diemetav1.MicroTime) {
+func (v *MicroTimeDieValueMut) Set(x diemetav1.MicroTime) {
 	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *MicroTimeValueMut) Replace(src die.LocatedAs[diemetav1.MicroTime]) {
+func (v *MicroTimeDieValueMut) Replace(src die.LocatedAs[diemetav1.MicroTime]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/events/v1beta1",
 	},
@@ -894,7 +894,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/events/v1beta1",
 	},
 	Tables: func() {
-		eventFields.Build()
-		eventSeriesFields.Build()
+		eventDieFields.Build()
+		eventSeriesDieFields.Build()
 	},
 })

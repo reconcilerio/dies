@@ -166,23 +166,23 @@ func (d *OverheadDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmar
 // DieValue marks the die as a location of its value. It does nothing.
 func (*OverheadDieMut) DieValue(*Overhead) {}
 
-var OverheadBlank = diebase.BlankOf(new(OverheadDie), nil)
+var OverheadDieBlank = diebase.BlankOf(new(OverheadDie), nil)
 
-var overheadFields = diefields.Table{Of: (*Overhead)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var overheadDieFields = diefields.Table{Of: (*Overhead)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "podFixed", Kind: diefields.Entries, Type: (*map[diecorev1.ResourceName]resource.Quantity)(nil)},
 }}
 
 // podFixed represents the fixed resource overhead associated with running a pod.
-func (d *OverheadDie) PodFixed() *diecorev1.QuantityMapByResourceName {
-	m := new(diecorev1.QuantityMapByResourceName)
-	diefields.LocateMap((*diefields.MapBase)(m), d, &overheadFields, 0)
+func (d *OverheadDie) PodFixed() *diecorev1.QuantityDieMapByResourceName {
+	m := new(diecorev1.QuantityDieMapByResourceName)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &overheadDieFields, 0)
 	return m
 }
 
 // podFixed represents the fixed resource overhead associated with running a pod.
-func (d *OverheadDieMut) PodFixed() *diecorev1.QuantityMapByResourceNameMut {
-	m := new(diecorev1.QuantityMapByResourceNameMut)
-	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &overheadFields, 0)
+func (d *OverheadDieMut) PodFixed() *diecorev1.QuantityDieMapByResourceNameMut {
+	m := new(diecorev1.QuantityDieMapByResourceNameMut)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &overheadDieFields, 0)
 	return m
 }
 
@@ -477,9 +477,9 @@ func (d *RuntimeClassDieMut) DieRelease() *RuntimeClass {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*RuntimeClassDieMut) DieValue(*RuntimeClass) {}
 
-var RuntimeClassBlank = diebase.BlankOf(new(RuntimeClassDie), RuntimeClass{TypeMeta: metav1.TypeMeta{APIVersion: "node.k8s.io/v1", Kind: "RuntimeClass"}})
+var RuntimeClassDieBlank = diebase.BlankOf(new(RuntimeClassDie), RuntimeClass{TypeMeta: metav1.TypeMeta{APIVersion: "node.k8s.io/v1", Kind: "RuntimeClass"}})
 
-var runtimeClassFields = diefields.Table{Of: (*RuntimeClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var runtimeClassDieFields = diefields.Table{Of: (*RuntimeClass)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -495,7 +495,7 @@ var runtimeClassFields = diefields.Table{Of: (*RuntimeClass)(nil), Annotated: &a
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RuntimeClassDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &runtimeClassFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &runtimeClassDieFields, 0)
 	return v
 }
 
@@ -505,14 +505,14 @@ func (d *RuntimeClassDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RuntimeClassDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &runtimeClassFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &runtimeClassDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *RuntimeClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &runtimeClassFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &runtimeClassDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // handler specifies the underlying runtime and configuration that the CRI
@@ -527,7 +527,7 @@ func (d *RuntimeClassDie) Metadata() *diemetav1.ObjectMetaDie {
 // and is immutable.
 func (d *RuntimeClassDie) Handler() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &runtimeClassFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &runtimeClassDieFields, 3)
 	return v
 }
 
@@ -536,7 +536,7 @@ func (d *RuntimeClassDie) Handler() *die.StringValue {
 //
 //	https://kubernetes.io/docs/concepts/scheduling-eviction/pod-overhead/
 func (d *RuntimeClassDie) Overhead() *OverheadDie {
-	return diefields.Child(d, &runtimeClassFields, 4).(*OverheadDie)
+	return diefields.Child(d, &runtimeClassDieFields, 4).(*OverheadDie)
 }
 
 // scheduling holds the scheduling constraints to ensure that pods running
@@ -544,7 +544,7 @@ func (d *RuntimeClassDie) Overhead() *OverheadDie {
 // If scheduling is nil, this RuntimeClass is assumed to be supported by all
 // nodes.
 func (d *RuntimeClassDie) Scheduling() *SchedulingDie {
-	return diefields.Child(d, &runtimeClassFields, 5).(*SchedulingDie)
+	return diefields.Child(d, &runtimeClassDieFields, 5).(*SchedulingDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -554,7 +554,7 @@ func (d *RuntimeClassDie) Scheduling() *SchedulingDie {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RuntimeClassDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &runtimeClassFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &runtimeClassDieFields, 0)
 	return v
 }
 
@@ -564,14 +564,14 @@ func (d *RuntimeClassDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RuntimeClassDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &runtimeClassFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &runtimeClassDieFields, 1)
 	return v
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *RuntimeClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &runtimeClassFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &runtimeClassDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // handler specifies the underlying runtime and configuration that the CRI
@@ -586,7 +586,7 @@ func (d *RuntimeClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // and is immutable.
 func (d *RuntimeClassDieMut) Handler() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &runtimeClassFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &runtimeClassDieFields, 3)
 	return v
 }
 
@@ -595,7 +595,7 @@ func (d *RuntimeClassDieMut) Handler() *die.StringValueMut {
 //
 //	https://kubernetes.io/docs/concepts/scheduling-eviction/pod-overhead/
 func (d *RuntimeClassDieMut) Overhead() *OverheadDieMut {
-	return diefields.ChildMut(d, &runtimeClassFields, 4).(*OverheadDieMut)
+	return diefields.ChildMut(d, &runtimeClassDieFields, 4).(*OverheadDieMut)
 }
 
 // scheduling holds the scheduling constraints to ensure that pods running
@@ -603,7 +603,7 @@ func (d *RuntimeClassDieMut) Overhead() *OverheadDieMut {
 // If scheduling is nil, this RuntimeClass is assumed to be supported by all
 // nodes.
 func (d *RuntimeClassDieMut) Scheduling() *SchedulingDieMut {
-	return diefields.ChildMut(d, &runtimeClassFields, 5).(*SchedulingDieMut)
+	return diefields.ChildMut(d, &runtimeClassDieFields, 5).(*SchedulingDieMut)
 }
 
 // RuntimeClassList is a list of RuntimeClass objects.
@@ -611,8 +611,8 @@ func (d *RuntimeClassDieMut) Scheduling() *SchedulingDieMut {
 // RuntimeClassListDie is the RuntimeClassList of immutable dies, RuntimeClassDie.
 type RuntimeClassListDie = dielists.List[*RuntimeClassDie]
 
-// NewRuntimeClassList returns a list with items.
-func NewRuntimeClassList(items ...*RuntimeClassDie) *RuntimeClassListDie {
+// NewRuntimeClassListDie returns a list with items.
+func NewRuntimeClassListDie(items ...*RuntimeClassDie) *RuntimeClassListDie {
 	l := dielists.NewList("node.k8s.io/v1", "RuntimeClassList", items...)
 	return &l
 }
@@ -622,8 +622,8 @@ func NewRuntimeClassList(items ...*RuntimeClassDie) *RuntimeClassListDie {
 // RuntimeClassListDieMut is the RuntimeClassList of mutable dies, RuntimeClassDieMut.
 type RuntimeClassListDieMut = dielists.List[*RuntimeClassDieMut]
 
-// NewRuntimeClassListMut returns a list with items.
-func NewRuntimeClassListMut(items ...*RuntimeClassDieMut) *RuntimeClassListDieMut {
+// NewRuntimeClassListDieMut returns a list with items.
+func NewRuntimeClassListDieMut(items ...*RuntimeClassDieMut) *RuntimeClassListDieMut {
 	l := dielists.NewList("node.k8s.io/v1", "RuntimeClassList", items...)
 	return &l
 }
@@ -761,9 +761,9 @@ func (d *SchedulingDieMut) UnmarshalJSON(data []byte) error { return diebase.Unm
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SchedulingDieMut) DieValue(*Scheduling) {}
 
-var SchedulingBlank = diebase.BlankOf(new(SchedulingDie), nil)
+var SchedulingDieBlank = diebase.BlankOf(new(SchedulingDie), nil)
 
-var schedulingFields = diefields.Table{Of: (*Scheduling)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var schedulingDieFields = diefields.Table{Of: (*Scheduling)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "nodeSelector", Type: (*map[string]string)(nil)},
 	{Wire: "tolerations", Kind: diefields.Items, Type: (*diecorev1.Toleration)(nil), Die: (*diecorev1.TolerationDie)(nil), DieMut: (*diecorev1.TolerationDieMut)(nil)},
 }}
@@ -775,16 +775,16 @@ var schedulingFields = diefields.Table{Of: (*Scheduling)(nil), Annotated: &annot
 // be rejected in admission.
 func (d *SchedulingDie) NodeSelector() *die.StringMapValue {
 	v := new(die.StringMapValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &schedulingFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &schedulingDieFields, 0)
 	return v
 }
 
 // tolerations are appended (excluding duplicates) to pods running with this
 // RuntimeClass during admission, effectively unioning the set of nodes
 // tolerated by the pod and the RuntimeClass.
-func (d *SchedulingDie) Tolerations() *TolerationItems {
-	l := new(TolerationItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &schedulingFields, 1)
+func (d *SchedulingDie) Tolerations() *TolerationDieItems {
+	l := new(TolerationDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &schedulingDieFields, 1)
 	return l
 }
 
@@ -795,16 +795,16 @@ func (d *SchedulingDie) Tolerations() *TolerationItems {
 // be rejected in admission.
 func (d *SchedulingDieMut) NodeSelector() *die.StringMapValueMut {
 	v := new(die.StringMapValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &schedulingFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &schedulingDieFields, 0)
 	return v
 }
 
 // tolerations are appended (excluding duplicates) to pods running with this
 // RuntimeClass during admission, effectively unioning the set of nodes
 // tolerated by the pod and the RuntimeClass.
-func (d *SchedulingDieMut) Tolerations() *TolerationItemsMut {
-	l := new(TolerationItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &schedulingFields, 1)
+func (d *SchedulingDieMut) Tolerations() *TolerationDieItemsMut {
+	l := new(TolerationDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &schedulingDieFields, 1)
 	return l
 }
 
@@ -854,30 +854,30 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// TolerationItems is the handle of a list of diecorev1.Toleration elements of an immutable die: see
+// TolerationDieItems is the handle of a list of diecorev1.Toleration elements of an immutable die: see
 // [die.List].
-type TolerationItems diefields.ListBase
+type TolerationDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*TolerationItems) DieValue(*[]diecorev1.Toleration) {}
+func (*TolerationDieItems) DieValue(*[]diecorev1.Toleration) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *TolerationItems) Get() []diecorev1.Toleration {
+func (l *TolerationDieItems) Get() []diecorev1.Toleration {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]diecorev1.Toleration)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *TolerationItems) Lookup() ([]diecorev1.Toleration, bool) { return l.Get(), l.Has() }
+func (l *TolerationDieItems) Lookup() ([]diecorev1.Toleration, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *TolerationItems) At(i int) *diecorev1.TolerationDie {
+func (l *TolerationDieItems) At(i int) *diecorev1.TolerationDie {
 	d := new(diecorev1.TolerationDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *TolerationItems) All() iter.Seq2[int, *diecorev1.TolerationDie] {
+func (l *TolerationDieItems) All() iter.Seq2[int, *diecorev1.TolerationDie] {
 	return func(yield func(int, *diecorev1.TolerationDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -888,63 +888,63 @@ func (l *TolerationItems) All() iter.Seq2[int, *diecorev1.TolerationDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *TolerationItems) Map[R any](fn func(i int, t *diecorev1.TolerationDie) R) []R {
+func (l *TolerationDieItems) Map[R any](fn func(i int, t *diecorev1.TolerationDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *TolerationItems) Reduce[A any](initial A, fn func(acc A, i int, t *diecorev1.TolerationDie) A) A {
+func (l *TolerationDieItems) Reduce[A any](initial A, fn func(acc A, i int, t *diecorev1.TolerationDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *TolerationItems) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) iter.Seq2[int, *diecorev1.TolerationDie] {
+func (l *TolerationDieItems) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) iter.Seq2[int, *diecorev1.TolerationDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *TolerationItems) Find[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) (int, *diecorev1.TolerationDie, bool) {
+func (l *TolerationDieItems) Find[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) (int, *diecorev1.TolerationDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *TolerationItems) Any[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) bool {
+func (l *TolerationDieItems) Any[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *TolerationItems) Every[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) bool {
+func (l *TolerationDieItems) Every[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// TolerationItemsMut is the handle of a list of diecorev1.Toleration elements of a mutable die: see
+// TolerationDieItemsMut is the handle of a list of diecorev1.Toleration elements of a mutable die: see
 // [die.ListMut].
-type TolerationItemsMut diefields.ListMutBase
+type TolerationDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*TolerationItemsMut) DieValue(*[]diecorev1.Toleration) {}
+func (*TolerationDieItemsMut) DieValue(*[]diecorev1.Toleration) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *TolerationItemsMut) Get() []diecorev1.Toleration {
+func (l *TolerationDieItemsMut) Get() []diecorev1.Toleration {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]diecorev1.Toleration)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *TolerationItemsMut) Lookup() ([]diecorev1.Toleration, bool) { return l.Get(), l.Has() }
+func (l *TolerationDieItemsMut) Lookup() ([]diecorev1.Toleration, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *TolerationItemsMut) At(i int) *diecorev1.TolerationDieMut {
+func (l *TolerationDieItemsMut) At(i int) *diecorev1.TolerationDieMut {
 	d := new(diecorev1.TolerationDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *TolerationItemsMut) All() iter.Seq2[int, *diecorev1.TolerationDieMut] {
+func (l *TolerationDieItemsMut) All() iter.Seq2[int, *diecorev1.TolerationDieMut] {
 	return func(yield func(int, *diecorev1.TolerationDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -955,74 +955,74 @@ func (l *TolerationItemsMut) All() iter.Seq2[int, *diecorev1.TolerationDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *TolerationItemsMut) Map[R any](fn func(i int, t *diecorev1.TolerationDieMut) R) []R {
+func (l *TolerationDieItemsMut) Map[R any](fn func(i int, t *diecorev1.TolerationDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *TolerationItemsMut) Reduce[A any](initial A, fn func(acc A, i int, t *diecorev1.TolerationDieMut) A) A {
+func (l *TolerationDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, t *diecorev1.TolerationDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *TolerationItemsMut) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) iter.Seq2[int, *diecorev1.TolerationDieMut] {
+func (l *TolerationDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) iter.Seq2[int, *diecorev1.TolerationDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *TolerationItemsMut) Find[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) (int, *diecorev1.TolerationDieMut, bool) {
+func (l *TolerationDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) (int, *diecorev1.TolerationDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *TolerationItemsMut) Any[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) bool {
+func (l *TolerationDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *TolerationItemsMut) Every[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) bool {
+func (l *TolerationDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *TolerationItemsMut) DieReadOnly() *TolerationItems {
-	return (*TolerationItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *TolerationDieItemsMut) DieReadOnly() *TolerationDieItems {
+	return (*TolerationDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *TolerationItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*TolerationItemsMut, *TolerationItems, T]) {
+func (l *TolerationDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*TolerationDieItemsMut, *TolerationDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *TolerationItemsMut) Set(items ...die.LocatedAs[diecorev1.Toleration]) {
+func (l *TolerationDieItemsMut) Set(items ...die.LocatedAs[diecorev1.Toleration]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *TolerationItemsMut) SetValue(items ...diecorev1.Toleration) {
+func (l *TolerationDieItemsMut) SetValue(items ...diecorev1.Toleration) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *TolerationItemsMut) Append(items ...die.LocatedAs[diecorev1.Toleration]) {
+func (l *TolerationDieItemsMut) Append(items ...die.LocatedAs[diecorev1.Toleration]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *TolerationItemsMut) AppendValue(items ...diecorev1.Toleration) {
+func (l *TolerationDieItemsMut) AppendValue(items ...diecorev1.Toleration) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *TolerationItemsMut) Replace(src die.LocatedAs[[]diecorev1.Toleration]) {
+func (l *TolerationDieItemsMut) Replace(src die.LocatedAs[[]diecorev1.Toleration]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/node/v1",
 	},
@@ -1044,8 +1044,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/node/v1",
 	},
 	Tables: func() {
-		overheadFields.Build()
-		runtimeClassFields.Build()
-		schedulingFields.Build()
+		overheadDieFields.Build()
+		runtimeClassDieFields.Build()
+		schedulingDieFields.Build()
 	},
 })

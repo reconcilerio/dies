@@ -70,7 +70,7 @@ func TestManager(t *testing.T) {
 		if err := c.Get(ctx, req.NamespacedName, d); err != nil {
 			return reconcile.Result{}, crc.IgnoreNotFound(err)
 		}
-		cm := diecorev1.ConfigMapBlank.DieMutable()
+		cm := diecorev1.ConfigMapDieBlank.DieMutable()
 		cm.SetNamespace(req.Namespace)
 		cm.SetName(req.Name + "-config")
 		if _, err := controllerutil.CreateOrUpdate(ctx, c, cm, func() error {

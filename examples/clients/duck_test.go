@@ -52,7 +52,7 @@ func TestDuckClientTakesDies(t *testing.T) {
 	reader := duck.NewDuckAwareAPIReaderWrapper(c, c)
 
 	// a typed die for a type the scheme doesn't have
-	typed := dieappsv1.DeploymentBlank.DieMutable()
+	typed := dieappsv1.DeploymentDieBlank.DieMutable()
 	if !duck.IsDuck(typed, c.Scheme()) {
 		t.Fatal("expected a duck")
 	}
@@ -94,7 +94,7 @@ func TestDuckClientListsIntoListDies(t *testing.T) {
 	reader := duck.NewDuckAwareAPIReaderWrapper(c, c)
 	ctx := context.Background()
 
-	deployments := dieappsv1.NewDeploymentList()
+	deployments := dieappsv1.NewDeploymentListDie()
 	if !duck.IsDuck(deployments, c.Scheme()) {
 		t.Fatal("expected a duck")
 	}

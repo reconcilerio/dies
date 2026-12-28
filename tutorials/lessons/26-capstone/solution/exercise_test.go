@@ -51,7 +51,7 @@ var configMapKind = diecorev1.SchemeGroupVersion.WithKind("ConfigMap")
 func clock(t metav1.Time) func() metav1.Time { return func() metav1.Time { return t } }
 
 func gizmo(t *testing.T, fns ...func(m *gizmov2.GizmoDieMut)) *gizmov2.GizmoDie {
-	return gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) {
+	return gizmov2.GizmoDieBlank.DieStamp(func(m *gizmov2.GizmoDieMut) {
 		m.Metadata().Namespace().Set(key.Namespace)
 		m.Metadata().Name().Set(key.Name)
 		m.Metadata().UID().Set(types.UID("gizmo-uid"))
@@ -97,7 +97,7 @@ func TestCapstone(t *testing.T) {
 		g := gizmo(t)
 		c := fake.New(schemes.Default(), fake.WithObjects(g))
 		// another manager has the diameter already
-		other := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		other := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 			m.Metadata().Namespace().Set(key.Namespace)
 			m.Metadata().Name().Set(key.Name)
 			m.Data().Set("diameter", "1")
@@ -107,7 +107,7 @@ func TestCapstone(t *testing.T) {
 		_, err = configMaps(c).Apply(ctx, ac, client.FieldOwner("someone-else"))
 		dietesting.NoError(t, err)
 
-		desired := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		desired := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 			m.Metadata().Namespace().Set(key.Namespace)
 			m.Metadata().Name().Set(key.Name)
 			m.Data().Set("diameter", "12")
@@ -198,7 +198,7 @@ func TestCapstone(t *testing.T) {
 		check.Equal(t, "Reconcile of a paused gizmo should change nothing.", len(paused.ActionsOf(configMapKind, "patch")), 0,
 			"return before applying anything when gizmo.Spec().Paused().Get().")
 
-		taken := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		taken := diecorev1.ConfigMapDieBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 			yes := true
 			m.Metadata().Namespace().Set(key.Namespace)
 			m.Metadata().Name().Set(key.Name)

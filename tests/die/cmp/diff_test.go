@@ -36,7 +36,7 @@ import (
 type deploy = dieappsv1.DeploymentDieMut
 
 func named(t testing.TB, name string) *dieappsv1.DeploymentDie {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *deploy) { d.Metadata().Name().Set(name) })
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *deploy) { d.Metadata().Name().Set(name) })
 	return stamped
 }
 
@@ -49,7 +49,7 @@ func at(t testing.TB, sec, nsec int64) *dieappsv1.DeploymentDie {
 }
 
 func fedJSON(t testing.TB, data string) *dieappsv1.DeploymentDie {
-	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *deploy) { dietesting.NoError(t, die.FeedJSON(d, []byte(data))) })
+	stamped := dieappsv1.DeploymentDieBlank.DieStamp(func(d *deploy) { dietesting.NoError(t, die.FeedJSON(d, []byte(data))) })
 	return stamped
 }
 
@@ -63,7 +63,7 @@ func TestDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 
 	stamped := named(t, "web").DieStamp(func(d *deploy) { d.Metadata().Name().Set("web") })
 	immutable := []pair[*dieappsv1.DeploymentDie]{
-		{"blanks", dieappsv1.DeploymentBlank, dieappsv1.DeploymentBlank, true},
+		{"blanks", dieappsv1.DeploymentDieBlank, dieappsv1.DeploymentDieBlank, true},
 		{"same writes", named(t, "web"), named(t, "web"), true},
 		{"different values", named(t, "web"), named(t, "api"), false},
 		{"fed and tared", die.Tare(named(t, "web")), fedJSON(t, `{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": "web"}}`), true},
@@ -74,7 +74,7 @@ func TestDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 		{"large integers", fedJSON(t, `{"spec": {"futureField": 9007199254740993}}`), fedJSON(t, `{"spec": {"futureField": 9007199254740992}}`), false},
 		{"times within a second, as encoded", at(t, 10, 1), at(t, 10, 2), true},
 		{"times a second apart", at(t, 10, 0), at(t, 11, 0), false},
-		{"nil and a blank", nil, dieappsv1.DeploymentBlank, false},
+		{"nil and a blank", nil, dieappsv1.DeploymentDieBlank, false},
 		{"nils", nil, nil, true},
 	}
 	for _, p := range immutable {
@@ -181,7 +181,7 @@ func TestDiffWithinValues(t *testing.T) {
 		for _, n := range names {
 			items = append(items, named(t, n).DieMutable())
 		}
-		return dieappsv1.NewDeploymentListMut(items...)
+		return dieappsv1.NewDeploymentListDieMut(items...)
 	}
 	if diff := diecmp.Diff(list("web", "api"), list("web", "api")); diff != "" {
 		t.Errorf("unexpected diff:\n%s", diff)
@@ -225,7 +225,7 @@ func TestDiffOptions(t *testing.T) {
 		t.Errorf("diff %q, equal %v", diff, named(t, "web").Equal(fed))
 	}
 	// nor are nil dies a problem
-	if diff := diecmp.DiffRelease((*dieappsv1.DeploymentDie)(nil), dieappsv1.DeploymentBlank); diff == "" {
+	if diff := diecmp.DiffRelease((*dieappsv1.DeploymentDie)(nil), dieappsv1.DeploymentDieBlank); diff == "" {
 		t.Errorf("nil and a blank should differ")
 	}
 	t.Logf("release diff:\n%s", diecmp.DiffRelease(x, y))

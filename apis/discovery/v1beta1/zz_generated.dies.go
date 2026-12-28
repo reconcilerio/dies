@@ -165,9 +165,9 @@ func (d *EndpointDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmar
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EndpointDieMut) DieValue(*Endpoint) {}
 
-var EndpointBlank = diebase.BlankOf(new(EndpointDie), nil)
+var EndpointDieBlank = diebase.BlankOf(new(EndpointDie), nil)
 
-var endpointFields = diefields.Table{Of: (*Endpoint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var endpointDieFields = diefields.Table{Of: (*Endpoint)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "addresses", Kind: diefields.Items, Type: (*string)(nil)},
 	{Wire: "conditions", Kind: diefields.Struct, Die: (*EndpointConditionsDie)(nil), DieMut: (*EndpointConditionsDieMut)(nil)},
 	{Wire: "hostname", Type: (**string)(nil)},
@@ -185,13 +185,13 @@ var endpointFields = diefields.Table{Of: (*Endpoint)(nil), Annotated: &annotated
 // use the first element. Refer to: https://issue.k8s.io/106267
 func (d *EndpointDie) Addresses() *die.StringItems {
 	l := new(die.StringItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &endpointFields, 0)
+	diefields.LocateList((*diefields.ListBase)(l), d, &endpointDieFields, 0)
 	return l
 }
 
 // conditions contains information about the current status of the endpoint.
 func (d *EndpointDie) Conditions() *EndpointConditionsDie {
-	return diefields.Child(d, &endpointFields, 1).(*EndpointConditionsDie)
+	return diefields.Child(d, &endpointDieFields, 1).(*EndpointConditionsDie)
 }
 
 // hostname of this endpoint. This field may be used by consumers of
@@ -201,14 +201,14 @@ func (d *EndpointDie) Conditions() *EndpointConditionsDie {
 // Label (RFC 1123) validation.
 func (d *EndpointDie) Hostname() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointDieFields, 2)
 	return v
 }
 
 // targetRef is a reference to a Kubernetes object that represents this
 // endpoint.
 func (d *EndpointDie) TargetRef() *diecorev1.ObjectReferenceDie {
-	return diefields.Child(d, &endpointFields, 3).(*diecorev1.ObjectReferenceDie)
+	return diefields.Child(d, &endpointDieFields, 3).(*diecorev1.ObjectReferenceDie)
 }
 
 // topology contains arbitrary topology information associated with the
@@ -227,7 +227,7 @@ func (d *EndpointDie) TargetRef() *diecorev1.ObjectReferenceDie {
 // This field is deprecated and will be removed in future api versions.
 func (d *EndpointDie) Topology() *die.StringMap {
 	m := new(die.StringMap)
-	diefields.LocateMap((*diefields.MapBase)(m), d, &endpointFields, 4)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &endpointDieFields, 4)
 	return m
 }
 
@@ -235,14 +235,14 @@ func (d *EndpointDie) Topology() *die.StringMap {
 // be used to determine endpoints local to a Node.
 func (d *EndpointDie) NodeName() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointDieFields, 5)
 	return v
 }
 
 // hints contains information associated with how an endpoint should be
 // consumed.
 func (d *EndpointDie) Hints() *EndpointHintsDie {
-	return diefields.Child(d, &endpointFields, 6).(*EndpointHintsDie)
+	return diefields.Child(d, &endpointDieFields, 6).(*EndpointHintsDie)
 }
 
 // addresses of this endpoint. The contents of this field are interpreted
@@ -253,13 +253,13 @@ func (d *EndpointDie) Hints() *EndpointHintsDie {
 // use the first element. Refer to: https://issue.k8s.io/106267
 func (d *EndpointDieMut) Addresses() *die.StringItemsMut {
 	l := new(die.StringItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &endpointFields, 0)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &endpointDieFields, 0)
 	return l
 }
 
 // conditions contains information about the current status of the endpoint.
 func (d *EndpointDieMut) Conditions() *EndpointConditionsDieMut {
-	return diefields.ChildMut(d, &endpointFields, 1).(*EndpointConditionsDieMut)
+	return diefields.ChildMut(d, &endpointDieFields, 1).(*EndpointConditionsDieMut)
 }
 
 // hostname of this endpoint. This field may be used by consumers of
@@ -269,14 +269,14 @@ func (d *EndpointDieMut) Conditions() *EndpointConditionsDieMut {
 // Label (RFC 1123) validation.
 func (d *EndpointDieMut) Hostname() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointDieFields, 2)
 	return v
 }
 
 // targetRef is a reference to a Kubernetes object that represents this
 // endpoint.
 func (d *EndpointDieMut) TargetRef() *diecorev1.ObjectReferenceDieMut {
-	return diefields.ChildMut(d, &endpointFields, 3).(*diecorev1.ObjectReferenceDieMut)
+	return diefields.ChildMut(d, &endpointDieFields, 3).(*diecorev1.ObjectReferenceDieMut)
 }
 
 // topology contains arbitrary topology information associated with the
@@ -295,7 +295,7 @@ func (d *EndpointDieMut) TargetRef() *diecorev1.ObjectReferenceDieMut {
 // This field is deprecated and will be removed in future api versions.
 func (d *EndpointDieMut) Topology() *die.StringMapMut {
 	m := new(die.StringMapMut)
-	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &endpointFields, 4)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &endpointDieFields, 4)
 	return m
 }
 
@@ -303,14 +303,14 @@ func (d *EndpointDieMut) Topology() *die.StringMapMut {
 // be used to determine endpoints local to a Node.
 func (d *EndpointDieMut) NodeName() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointFields, 5)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointDieFields, 5)
 	return v
 }
 
 // hints contains information associated with how an endpoint should be
 // consumed.
 func (d *EndpointDieMut) Hints() *EndpointHintsDieMut {
-	return diefields.ChildMut(d, &endpointFields, 6).(*EndpointHintsDieMut)
+	return diefields.ChildMut(d, &endpointDieFields, 6).(*EndpointHintsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -449,9 +449,9 @@ func (d *EndpointConditionsDieMut) UnmarshalJSON(data []byte) error {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EndpointConditionsDieMut) DieValue(*EndpointConditions) {}
 
-var EndpointConditionsBlank = diebase.BlankOf(new(EndpointConditionsDie), nil)
+var EndpointConditionsDieBlank = diebase.BlankOf(new(EndpointConditionsDie), nil)
 
-var endpointConditionsFields = diefields.Table{Of: (*EndpointConditions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var endpointConditionsDieFields = diefields.Table{Of: (*EndpointConditions)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "ready", Type: (**bool)(nil)},
 	{Wire: "serving", Type: (**bool)(nil)},
 	{Wire: "terminating", Type: (**bool)(nil)},
@@ -464,7 +464,7 @@ var endpointConditionsFields = diefields.Table{Of: (*EndpointConditions)(nil), A
 // "true" for terminating endpoints.
 func (d *EndpointConditionsDie) Ready() *die.BoolOptional {
 	v := new(die.BoolOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointConditionsFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointConditionsDieFields, 0)
 	return v
 }
 
@@ -474,7 +474,7 @@ func (d *EndpointConditionsDie) Ready() *die.BoolOptional {
 // the ready condition.
 func (d *EndpointConditionsDie) Serving() *die.BoolOptional {
 	v := new(die.BoolOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointConditionsFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointConditionsDieFields, 1)
 	return v
 }
 
@@ -483,7 +483,7 @@ func (d *EndpointConditionsDie) Serving() *die.BoolOptional {
 // to mean that the endpoint is not terminating.
 func (d *EndpointConditionsDie) Terminating() *die.BoolOptional {
 	v := new(die.BoolOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointConditionsFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointConditionsDieFields, 2)
 	return v
 }
 
@@ -494,7 +494,7 @@ func (d *EndpointConditionsDie) Terminating() *die.BoolOptional {
 // "true" for terminating endpoints.
 func (d *EndpointConditionsDieMut) Ready() *die.BoolOptionalMut {
 	v := new(die.BoolOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointConditionsFields, 0)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointConditionsDieFields, 0)
 	return v
 }
 
@@ -504,7 +504,7 @@ func (d *EndpointConditionsDieMut) Ready() *die.BoolOptionalMut {
 // the ready condition.
 func (d *EndpointConditionsDieMut) Serving() *die.BoolOptionalMut {
 	v := new(die.BoolOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointConditionsFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointConditionsDieFields, 1)
 	return v
 }
 
@@ -513,7 +513,7 @@ func (d *EndpointConditionsDieMut) Serving() *die.BoolOptionalMut {
 // to mean that the endpoint is not terminating.
 func (d *EndpointConditionsDieMut) Terminating() *die.BoolOptionalMut {
 	v := new(die.BoolOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointConditionsFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointConditionsDieFields, 2)
 	return v
 }
 
@@ -649,42 +649,42 @@ func (d *EndpointHintsDieMut) UnmarshalJSON(data []byte) error { return diebase.
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EndpointHintsDieMut) DieValue(*EndpointHints) {}
 
-var EndpointHintsBlank = diebase.BlankOf(new(EndpointHintsDie), nil)
+var EndpointHintsDieBlank = diebase.BlankOf(new(EndpointHintsDie), nil)
 
-var endpointHintsFields = diefields.Table{Of: (*EndpointHints)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var endpointHintsDieFields = diefields.Table{Of: (*EndpointHints)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "forZones", Kind: diefields.Items, Type: (*ForZone)(nil), Die: (*ForZoneDie)(nil), DieMut: (*ForZoneDieMut)(nil)},
 	{Wire: "forNodes", Kind: diefields.Items, Type: (*ForNode)(nil), Die: (*ForNodeDie)(nil), DieMut: (*ForNodeDieMut)(nil)},
 }}
 
 // forZones indicates the zone(s) this endpoint should be consumed by to
 // enable topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDie) ForZones() *ForZoneItems {
-	l := new(ForZoneItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &endpointHintsFields, 0)
+func (d *EndpointHintsDie) ForZones() *ForZoneDieItems {
+	l := new(ForZoneDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &endpointHintsDieFields, 0)
 	return l
 }
 
 // forNodes indicates the node(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDie) ForNodes() *ForNodeItems {
-	l := new(ForNodeItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &endpointHintsFields, 1)
+func (d *EndpointHintsDie) ForNodes() *ForNodeDieItems {
+	l := new(ForNodeDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &endpointHintsDieFields, 1)
 	return l
 }
 
 // forZones indicates the zone(s) this endpoint should be consumed by to
 // enable topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDieMut) ForZones() *ForZoneItemsMut {
-	l := new(ForZoneItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &endpointHintsFields, 0)
+func (d *EndpointHintsDieMut) ForZones() *ForZoneDieItemsMut {
+	l := new(ForZoneDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &endpointHintsDieFields, 0)
 	return l
 }
 
 // forNodes indicates the node(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDieMut) ForNodes() *ForNodeItemsMut {
-	l := new(ForNodeItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &endpointHintsFields, 1)
+func (d *EndpointHintsDieMut) ForNodes() *ForNodeDieItemsMut {
+	l := new(ForNodeDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &endpointHintsDieFields, 1)
 	return l
 }
 
@@ -820,9 +820,9 @@ func (d *EndpointPortDieMut) UnmarshalJSON(data []byte) error { return diebase.U
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EndpointPortDieMut) DieValue(*EndpointPort) {}
 
-var EndpointPortBlank = diebase.BlankOf(new(EndpointPortDie), nil)
+var EndpointPortDieBlank = diebase.BlankOf(new(EndpointPortDie), nil)
 
-var endpointPortFields = diefields.Table{Of: (*EndpointPort)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var endpointPortDieFields = diefields.Table{Of: (*EndpointPort)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (**string)(nil)},
 	{Wire: "protocol", Type: (**diecorev1.Protocol)(nil)},
 	{Wire: "port", Type: (**int32)(nil)},
@@ -838,16 +838,16 @@ var endpointPortFields = diefields.Table{Of: (*EndpointPort)(nil), Annotated: &a
 // Default is empty string.
 func (d *EndpointPortDie) Name() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointPortFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointPortDieFields, 0)
 	return v
 }
 
 // protocol represents the IP protocol for this port.
 // Must be UDP, TCP, or SCTP.
 // Default is TCP.
-func (d *EndpointPortDie) Protocol() *ProtocolOptional {
-	v := new(ProtocolOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointPortFields, 1)
+func (d *EndpointPortDie) Protocol() *ProtocolDieOptional {
+	v := new(ProtocolDieOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointPortDieFields, 1)
 	return v
 }
 
@@ -856,7 +856,7 @@ func (d *EndpointPortDie) Protocol() *ProtocolOptional {
 // interpreted in the context of the specific consumer.
 func (d *EndpointPortDie) Port() *die.Int32Optional {
 	v := new(die.Int32Optional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointPortFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointPortDieFields, 2)
 	return v
 }
 
@@ -868,7 +868,7 @@ func (d *EndpointPortDie) Port() *die.Int32Optional {
 // mycompany.com/my-custom-protocol.
 func (d *EndpointPortDie) AppProtocol() *die.StringOptional {
 	v := new(die.StringOptional)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointPortFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointPortDieFields, 3)
 	return v
 }
 
@@ -881,16 +881,16 @@ func (d *EndpointPortDie) AppProtocol() *die.StringOptional {
 // Default is empty string.
 func (d *EndpointPortDieMut) Name() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointPortFields, 0)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointPortDieFields, 0)
 	return v
 }
 
 // protocol represents the IP protocol for this port.
 // Must be UDP, TCP, or SCTP.
 // Default is TCP.
-func (d *EndpointPortDieMut) Protocol() *ProtocolOptionalMut {
-	v := new(ProtocolOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointPortFields, 1)
+func (d *EndpointPortDieMut) Protocol() *ProtocolDieOptionalMut {
+	v := new(ProtocolDieOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointPortDieFields, 1)
 	return v
 }
 
@@ -899,7 +899,7 @@ func (d *EndpointPortDieMut) Protocol() *ProtocolOptionalMut {
 // interpreted in the context of the specific consumer.
 func (d *EndpointPortDieMut) Port() *die.Int32OptionalMut {
 	v := new(die.Int32OptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointPortFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointPortDieFields, 2)
 	return v
 }
 
@@ -911,7 +911,7 @@ func (d *EndpointPortDieMut) Port() *die.Int32OptionalMut {
 // mycompany.com/my-custom-protocol.
 func (d *EndpointPortDieMut) AppProtocol() *die.StringOptionalMut {
 	v := new(die.StringOptionalMut)
-	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointPortFields, 3)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &endpointPortDieFields, 3)
 	return v
 }
 
@@ -1204,9 +1204,9 @@ func (d *EndpointSliceDieMut) DieRelease() *EndpointSlice {
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EndpointSliceDieMut) DieValue(*EndpointSlice) {}
 
-var EndpointSliceBlank = diebase.BlankOf(new(EndpointSliceDie), EndpointSlice{TypeMeta: metav1.TypeMeta{APIVersion: "discovery.k8s.io/v1beta1", Kind: "EndpointSlice"}})
+var EndpointSliceDieBlank = diebase.BlankOf(new(EndpointSliceDie), EndpointSlice{TypeMeta: metav1.TypeMeta{APIVersion: "discovery.k8s.io/v1beta1", Kind: "EndpointSlice"}})
 
-var endpointSliceFields = diefields.Table{Of: (*EndpointSlice)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var endpointSliceDieFields = diefields.Table{Of: (*EndpointSlice)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
@@ -1222,7 +1222,7 @@ var endpointSliceFields = diefields.Table{Of: (*EndpointSlice)(nil), Annotated: 
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EndpointSliceDie) Kind() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointSliceFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointSliceDieFields, 0)
 	return v
 }
 
@@ -1232,13 +1232,13 @@ func (d *EndpointSliceDie) Kind() *die.StringValue {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EndpointSliceDie) APIVersion() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointSliceFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointSliceDieFields, 1)
 	return v
 }
 
 // Standard object's metadata.
 func (d *EndpointSliceDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, &endpointSliceFields, 2).(*diemetav1.ObjectMetaDie)
+	return diefields.Child(d, &endpointSliceDieFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // addressType specifies the type of address carried by this EndpointSlice.
@@ -1248,17 +1248,17 @@ func (d *EndpointSliceDie) Metadata() *diemetav1.ObjectMetaDie {
 // * IPv4: Represents an IPv4 Address.
 // * IPv6: Represents an IPv6 Address.
 // * FQDN: Represents a Fully Qualified Domain Name.
-func (d *EndpointSliceDie) AddressType() *AddressTypeValue {
-	v := new(AddressTypeValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointSliceFields, 3)
+func (d *EndpointSliceDie) AddressType() *AddressTypeDieValue {
+	v := new(AddressTypeDieValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &endpointSliceDieFields, 3)
 	return v
 }
 
 // endpoints is a list of unique endpoints in this slice. Each slice may
 // include a maximum of 1000 endpoints.
-func (d *EndpointSliceDie) Endpoints() *EndpointItems {
-	l := new(EndpointItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &endpointSliceFields, 4)
+func (d *EndpointSliceDie) Endpoints() *EndpointDieItems {
+	l := new(EndpointDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &endpointSliceDieFields, 4)
 	return l
 }
 
@@ -1267,9 +1267,9 @@ func (d *EndpointSliceDie) Endpoints() *EndpointItems {
 // indicates that there are no defined ports. When a port is defined with a
 // nil port value, it indicates "all ports". Each slice may include a
 // maximum of 100 ports.
-func (d *EndpointSliceDie) Ports() *EndpointPortItems {
-	l := new(EndpointPortItems)
-	diefields.LocateList((*diefields.ListBase)(l), d, &endpointSliceFields, 5)
+func (d *EndpointSliceDie) Ports() *EndpointPortDieItems {
+	l := new(EndpointPortDieItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &endpointSliceDieFields, 5)
 	return l
 }
 
@@ -1280,7 +1280,7 @@ func (d *EndpointSliceDie) Ports() *EndpointPortItems {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EndpointSliceDieMut) Kind() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &endpointSliceFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &endpointSliceDieFields, 0)
 	return v
 }
 
@@ -1290,13 +1290,13 @@ func (d *EndpointSliceDieMut) Kind() *die.StringValueMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EndpointSliceDieMut) APIVersion() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &endpointSliceFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &endpointSliceDieFields, 1)
 	return v
 }
 
 // Standard object's metadata.
 func (d *EndpointSliceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, &endpointSliceFields, 2).(*diemetav1.ObjectMetaDieMut)
+	return diefields.ChildMut(d, &endpointSliceDieFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // addressType specifies the type of address carried by this EndpointSlice.
@@ -1306,17 +1306,17 @@ func (d *EndpointSliceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // * IPv4: Represents an IPv4 Address.
 // * IPv6: Represents an IPv6 Address.
 // * FQDN: Represents a Fully Qualified Domain Name.
-func (d *EndpointSliceDieMut) AddressType() *AddressTypeValueMut {
-	v := new(AddressTypeValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &endpointSliceFields, 3)
+func (d *EndpointSliceDieMut) AddressType() *AddressTypeDieValueMut {
+	v := new(AddressTypeDieValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &endpointSliceDieFields, 3)
 	return v
 }
 
 // endpoints is a list of unique endpoints in this slice. Each slice may
 // include a maximum of 1000 endpoints.
-func (d *EndpointSliceDieMut) Endpoints() *EndpointItemsMut {
-	l := new(EndpointItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &endpointSliceFields, 4)
+func (d *EndpointSliceDieMut) Endpoints() *EndpointDieItemsMut {
+	l := new(EndpointDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &endpointSliceDieFields, 4)
 	return l
 }
 
@@ -1325,9 +1325,9 @@ func (d *EndpointSliceDieMut) Endpoints() *EndpointItemsMut {
 // indicates that there are no defined ports. When a port is defined with a
 // nil port value, it indicates "all ports". Each slice may include a
 // maximum of 100 ports.
-func (d *EndpointSliceDieMut) Ports() *EndpointPortItemsMut {
-	l := new(EndpointPortItemsMut)
-	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &endpointSliceFields, 5)
+func (d *EndpointSliceDieMut) Ports() *EndpointPortDieItemsMut {
+	l := new(EndpointPortDieItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &endpointSliceDieFields, 5)
 	return l
 }
 
@@ -1336,8 +1336,8 @@ func (d *EndpointSliceDieMut) Ports() *EndpointPortItemsMut {
 // EndpointSliceListDie is the EndpointSliceList of immutable dies, EndpointSliceDie.
 type EndpointSliceListDie = dielists.List[*EndpointSliceDie]
 
-// NewEndpointSliceList returns a list with items.
-func NewEndpointSliceList(items ...*EndpointSliceDie) *EndpointSliceListDie {
+// NewEndpointSliceListDie returns a list with items.
+func NewEndpointSliceListDie(items ...*EndpointSliceDie) *EndpointSliceListDie {
 	l := dielists.NewList("discovery.k8s.io/v1beta1", "EndpointSliceList", items...)
 	return &l
 }
@@ -1347,8 +1347,8 @@ func NewEndpointSliceList(items ...*EndpointSliceDie) *EndpointSliceListDie {
 // EndpointSliceListDieMut is the EndpointSliceList of mutable dies, EndpointSliceDieMut.
 type EndpointSliceListDieMut = dielists.List[*EndpointSliceDieMut]
 
-// NewEndpointSliceListMut returns a list with items.
-func NewEndpointSliceListMut(items ...*EndpointSliceDieMut) *EndpointSliceListDieMut {
+// NewEndpointSliceListDieMut returns a list with items.
+func NewEndpointSliceListDieMut(items ...*EndpointSliceDieMut) *EndpointSliceListDieMut {
 	l := dielists.NewList("discovery.k8s.io/v1beta1", "EndpointSliceList", items...)
 	return &l
 }
@@ -1481,23 +1481,23 @@ func (d *ForNodeDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmars
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ForNodeDieMut) DieValue(*ForNode) {}
 
-var ForNodeBlank = diebase.BlankOf(new(ForNodeDie), nil)
+var ForNodeDieBlank = diebase.BlankOf(new(ForNodeDie), nil)
 
-var forNodeFields = diefields.Table{Of: (*ForNode)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var forNodeDieFields = diefields.Table{Of: (*ForNode)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name represents the name of the node.
 func (d *ForNodeDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &forNodeFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &forNodeDieFields, 0)
 	return v
 }
 
 // name represents the name of the node.
 func (d *ForNodeDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &forNodeFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &forNodeDieFields, 0)
 	return v
 }
 
@@ -1629,23 +1629,23 @@ func (d *ForZoneDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmars
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ForZoneDieMut) DieValue(*ForZone) {}
 
-var ForZoneBlank = diebase.BlankOf(new(ForZoneDie), nil)
+var ForZoneDieBlank = diebase.BlankOf(new(ForZoneDie), nil)
 
-var forZoneFields = diefields.Table{Of: (*ForZone)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+var forZoneDieFields = diefields.Table{Of: (*ForZone)(nil), Annotated: &dieAnnotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name represents the name of the zone.
 func (d *ForZoneDie) Name() *die.StringValue {
 	v := new(die.StringValue)
-	diefields.LocateField((*diefields.ValueBase)(v), d, &forZoneFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &forZoneDieFields, 0)
 	return v
 }
 
 // name represents the name of the zone.
 func (d *ForZoneDieMut) Name() *die.StringValueMut {
 	v := new(die.StringValueMut)
-	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &forZoneFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &forZoneDieFields, 0)
 	return v
 }
 
@@ -1695,30 +1695,30 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// EndpointItems is the handle of a list of Endpoint elements of an immutable die: see
+// EndpointDieItems is the handle of a list of Endpoint elements of an immutable die: see
 // [die.List].
-type EndpointItems diefields.ListBase
+type EndpointDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*EndpointItems) DieValue(*[]Endpoint) {}
+func (*EndpointDieItems) DieValue(*[]Endpoint) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *EndpointItems) Get() []Endpoint {
+func (l *EndpointDieItems) Get() []Endpoint {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]Endpoint)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *EndpointItems) Lookup() ([]Endpoint, bool) { return l.Get(), l.Has() }
+func (l *EndpointDieItems) Lookup() ([]Endpoint, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *EndpointItems) At(i int) *EndpointDie {
+func (l *EndpointDieItems) At(i int) *EndpointDie {
 	d := new(EndpointDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *EndpointItems) All() iter.Seq2[int, *EndpointDie] {
+func (l *EndpointDieItems) All() iter.Seq2[int, *EndpointDie] {
 	return func(yield func(int, *EndpointDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1729,63 +1729,63 @@ func (l *EndpointItems) All() iter.Seq2[int, *EndpointDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *EndpointItems) Map[R any](fn func(i int, e *EndpointDie) R) []R {
+func (l *EndpointDieItems) Map[R any](fn func(i int, e *EndpointDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *EndpointItems) Reduce[A any](initial A, fn func(acc A, i int, e *EndpointDie) A) A {
+func (l *EndpointDieItems) Reduce[A any](initial A, fn func(acc A, i int, e *EndpointDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *EndpointItems) Filter[T struct{}](fn die.ItemPredicate[*EndpointDie, T]) iter.Seq2[int, *EndpointDie] {
+func (l *EndpointDieItems) Filter[T struct{}](fn die.ItemPredicate[*EndpointDie, T]) iter.Seq2[int, *EndpointDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *EndpointItems) Find[T struct{}](fn die.ItemPredicate[*EndpointDie, T]) (int, *EndpointDie, bool) {
+func (l *EndpointDieItems) Find[T struct{}](fn die.ItemPredicate[*EndpointDie, T]) (int, *EndpointDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *EndpointItems) Any[T struct{}](fn die.ItemPredicate[*EndpointDie, T]) bool {
+func (l *EndpointDieItems) Any[T struct{}](fn die.ItemPredicate[*EndpointDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *EndpointItems) Every[T struct{}](fn die.ItemPredicate[*EndpointDie, T]) bool {
+func (l *EndpointDieItems) Every[T struct{}](fn die.ItemPredicate[*EndpointDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// EndpointItemsMut is the handle of a list of Endpoint elements of a mutable die: see
+// EndpointDieItemsMut is the handle of a list of Endpoint elements of a mutable die: see
 // [die.ListMut].
-type EndpointItemsMut diefields.ListMutBase
+type EndpointDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*EndpointItemsMut) DieValue(*[]Endpoint) {}
+func (*EndpointDieItemsMut) DieValue(*[]Endpoint) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *EndpointItemsMut) Get() []Endpoint {
+func (l *EndpointDieItemsMut) Get() []Endpoint {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]Endpoint)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *EndpointItemsMut) Lookup() ([]Endpoint, bool) { return l.Get(), l.Has() }
+func (l *EndpointDieItemsMut) Lookup() ([]Endpoint, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *EndpointItemsMut) At(i int) *EndpointDieMut {
+func (l *EndpointDieItemsMut) At(i int) *EndpointDieMut {
 	d := new(EndpointDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *EndpointItemsMut) All() iter.Seq2[int, *EndpointDieMut] {
+func (l *EndpointDieItemsMut) All() iter.Seq2[int, *EndpointDieMut] {
 	return func(yield func(int, *EndpointDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1796,100 +1796,100 @@ func (l *EndpointItemsMut) All() iter.Seq2[int, *EndpointDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *EndpointItemsMut) Map[R any](fn func(i int, e *EndpointDieMut) R) []R {
+func (l *EndpointDieItemsMut) Map[R any](fn func(i int, e *EndpointDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *EndpointItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *EndpointDieMut) A) A {
+func (l *EndpointDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *EndpointDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *EndpointItemsMut) Filter[T struct{}](fn die.ItemPredicate[*EndpointDieMut, T]) iter.Seq2[int, *EndpointDieMut] {
+func (l *EndpointDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*EndpointDieMut, T]) iter.Seq2[int, *EndpointDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *EndpointItemsMut) Find[T struct{}](fn die.ItemPredicate[*EndpointDieMut, T]) (int, *EndpointDieMut, bool) {
+func (l *EndpointDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*EndpointDieMut, T]) (int, *EndpointDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *EndpointItemsMut) Any[T struct{}](fn die.ItemPredicate[*EndpointDieMut, T]) bool {
+func (l *EndpointDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*EndpointDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *EndpointItemsMut) Every[T struct{}](fn die.ItemPredicate[*EndpointDieMut, T]) bool {
+func (l *EndpointDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*EndpointDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *EndpointItemsMut) DieReadOnly() *EndpointItems {
-	return (*EndpointItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *EndpointDieItemsMut) DieReadOnly() *EndpointDieItems {
+	return (*EndpointDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *EndpointItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*EndpointItemsMut, *EndpointItems, T]) {
+func (l *EndpointDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*EndpointDieItemsMut, *EndpointDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *EndpointItemsMut) Set(items ...die.LocatedAs[Endpoint]) {
+func (l *EndpointDieItemsMut) Set(items ...die.LocatedAs[Endpoint]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *EndpointItemsMut) SetValue(items ...Endpoint) {
+func (l *EndpointDieItemsMut) SetValue(items ...Endpoint) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *EndpointItemsMut) Append(items ...die.LocatedAs[Endpoint]) {
+func (l *EndpointDieItemsMut) Append(items ...die.LocatedAs[Endpoint]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *EndpointItemsMut) AppendValue(items ...Endpoint) {
+func (l *EndpointDieItemsMut) AppendValue(items ...Endpoint) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *EndpointItemsMut) Replace(src die.LocatedAs[[]Endpoint]) {
+func (l *EndpointDieItemsMut) Replace(src die.LocatedAs[[]Endpoint]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// EndpointPortItems is the handle of a list of EndpointPort elements of an immutable die: see
+// EndpointPortDieItems is the handle of a list of EndpointPort elements of an immutable die: see
 // [die.List].
-type EndpointPortItems diefields.ListBase
+type EndpointPortDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*EndpointPortItems) DieValue(*[]EndpointPort) {}
+func (*EndpointPortDieItems) DieValue(*[]EndpointPort) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *EndpointPortItems) Get() []EndpointPort {
+func (l *EndpointPortDieItems) Get() []EndpointPort {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]EndpointPort)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *EndpointPortItems) Lookup() ([]EndpointPort, bool) { return l.Get(), l.Has() }
+func (l *EndpointPortDieItems) Lookup() ([]EndpointPort, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *EndpointPortItems) At(i int) *EndpointPortDie {
+func (l *EndpointPortDieItems) At(i int) *EndpointPortDie {
 	d := new(EndpointPortDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *EndpointPortItems) All() iter.Seq2[int, *EndpointPortDie] {
+func (l *EndpointPortDieItems) All() iter.Seq2[int, *EndpointPortDie] {
 	return func(yield func(int, *EndpointPortDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1900,63 +1900,63 @@ func (l *EndpointPortItems) All() iter.Seq2[int, *EndpointPortDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *EndpointPortItems) Map[R any](fn func(i int, e *EndpointPortDie) R) []R {
+func (l *EndpointPortDieItems) Map[R any](fn func(i int, e *EndpointPortDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *EndpointPortItems) Reduce[A any](initial A, fn func(acc A, i int, e *EndpointPortDie) A) A {
+func (l *EndpointPortDieItems) Reduce[A any](initial A, fn func(acc A, i int, e *EndpointPortDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *EndpointPortItems) Filter[T struct{}](fn die.ItemPredicate[*EndpointPortDie, T]) iter.Seq2[int, *EndpointPortDie] {
+func (l *EndpointPortDieItems) Filter[T struct{}](fn die.ItemPredicate[*EndpointPortDie, T]) iter.Seq2[int, *EndpointPortDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *EndpointPortItems) Find[T struct{}](fn die.ItemPredicate[*EndpointPortDie, T]) (int, *EndpointPortDie, bool) {
+func (l *EndpointPortDieItems) Find[T struct{}](fn die.ItemPredicate[*EndpointPortDie, T]) (int, *EndpointPortDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *EndpointPortItems) Any[T struct{}](fn die.ItemPredicate[*EndpointPortDie, T]) bool {
+func (l *EndpointPortDieItems) Any[T struct{}](fn die.ItemPredicate[*EndpointPortDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *EndpointPortItems) Every[T struct{}](fn die.ItemPredicate[*EndpointPortDie, T]) bool {
+func (l *EndpointPortDieItems) Every[T struct{}](fn die.ItemPredicate[*EndpointPortDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// EndpointPortItemsMut is the handle of a list of EndpointPort elements of a mutable die: see
+// EndpointPortDieItemsMut is the handle of a list of EndpointPort elements of a mutable die: see
 // [die.ListMut].
-type EndpointPortItemsMut diefields.ListMutBase
+type EndpointPortDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*EndpointPortItemsMut) DieValue(*[]EndpointPort) {}
+func (*EndpointPortDieItemsMut) DieValue(*[]EndpointPort) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *EndpointPortItemsMut) Get() []EndpointPort {
+func (l *EndpointPortDieItemsMut) Get() []EndpointPort {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]EndpointPort)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *EndpointPortItemsMut) Lookup() ([]EndpointPort, bool) { return l.Get(), l.Has() }
+func (l *EndpointPortDieItemsMut) Lookup() ([]EndpointPort, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *EndpointPortItemsMut) At(i int) *EndpointPortDieMut {
+func (l *EndpointPortDieItemsMut) At(i int) *EndpointPortDieMut {
 	d := new(EndpointPortDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *EndpointPortItemsMut) All() iter.Seq2[int, *EndpointPortDieMut] {
+func (l *EndpointPortDieItemsMut) All() iter.Seq2[int, *EndpointPortDieMut] {
 	return func(yield func(int, *EndpointPortDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -1967,100 +1967,100 @@ func (l *EndpointPortItemsMut) All() iter.Seq2[int, *EndpointPortDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *EndpointPortItemsMut) Map[R any](fn func(i int, e *EndpointPortDieMut) R) []R {
+func (l *EndpointPortDieItemsMut) Map[R any](fn func(i int, e *EndpointPortDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *EndpointPortItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *EndpointPortDieMut) A) A {
+func (l *EndpointPortDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *EndpointPortDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *EndpointPortItemsMut) Filter[T struct{}](fn die.ItemPredicate[*EndpointPortDieMut, T]) iter.Seq2[int, *EndpointPortDieMut] {
+func (l *EndpointPortDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*EndpointPortDieMut, T]) iter.Seq2[int, *EndpointPortDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *EndpointPortItemsMut) Find[T struct{}](fn die.ItemPredicate[*EndpointPortDieMut, T]) (int, *EndpointPortDieMut, bool) {
+func (l *EndpointPortDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*EndpointPortDieMut, T]) (int, *EndpointPortDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *EndpointPortItemsMut) Any[T struct{}](fn die.ItemPredicate[*EndpointPortDieMut, T]) bool {
+func (l *EndpointPortDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*EndpointPortDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *EndpointPortItemsMut) Every[T struct{}](fn die.ItemPredicate[*EndpointPortDieMut, T]) bool {
+func (l *EndpointPortDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*EndpointPortDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *EndpointPortItemsMut) DieReadOnly() *EndpointPortItems {
-	return (*EndpointPortItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *EndpointPortDieItemsMut) DieReadOnly() *EndpointPortDieItems {
+	return (*EndpointPortDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *EndpointPortItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*EndpointPortItemsMut, *EndpointPortItems, T]) {
+func (l *EndpointPortDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*EndpointPortDieItemsMut, *EndpointPortDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *EndpointPortItemsMut) Set(items ...die.LocatedAs[EndpointPort]) {
+func (l *EndpointPortDieItemsMut) Set(items ...die.LocatedAs[EndpointPort]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *EndpointPortItemsMut) SetValue(items ...EndpointPort) {
+func (l *EndpointPortDieItemsMut) SetValue(items ...EndpointPort) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *EndpointPortItemsMut) Append(items ...die.LocatedAs[EndpointPort]) {
+func (l *EndpointPortDieItemsMut) Append(items ...die.LocatedAs[EndpointPort]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *EndpointPortItemsMut) AppendValue(items ...EndpointPort) {
+func (l *EndpointPortDieItemsMut) AppendValue(items ...EndpointPort) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *EndpointPortItemsMut) Replace(src die.LocatedAs[[]EndpointPort]) {
+func (l *EndpointPortDieItemsMut) Replace(src die.LocatedAs[[]EndpointPort]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ForNodeItems is the handle of a list of ForNode elements of an immutable die: see
+// ForNodeDieItems is the handle of a list of ForNode elements of an immutable die: see
 // [die.List].
-type ForNodeItems diefields.ListBase
+type ForNodeDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ForNodeItems) DieValue(*[]ForNode) {}
+func (*ForNodeDieItems) DieValue(*[]ForNode) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ForNodeItems) Get() []ForNode {
+func (l *ForNodeDieItems) Get() []ForNode {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]ForNode)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ForNodeItems) Lookup() ([]ForNode, bool) { return l.Get(), l.Has() }
+func (l *ForNodeDieItems) Lookup() ([]ForNode, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ForNodeItems) At(i int) *ForNodeDie {
+func (l *ForNodeDieItems) At(i int) *ForNodeDie {
 	d := new(ForNodeDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ForNodeItems) All() iter.Seq2[int, *ForNodeDie] {
+func (l *ForNodeDieItems) All() iter.Seq2[int, *ForNodeDie] {
 	return func(yield func(int, *ForNodeDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -2071,63 +2071,63 @@ func (l *ForNodeItems) All() iter.Seq2[int, *ForNodeDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ForNodeItems) Map[R any](fn func(i int, f *ForNodeDie) R) []R {
+func (l *ForNodeDieItems) Map[R any](fn func(i int, f *ForNodeDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ForNodeItems) Reduce[A any](initial A, fn func(acc A, i int, f *ForNodeDie) A) A {
+func (l *ForNodeDieItems) Reduce[A any](initial A, fn func(acc A, i int, f *ForNodeDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ForNodeItems) Filter[T struct{}](fn die.ItemPredicate[*ForNodeDie, T]) iter.Seq2[int, *ForNodeDie] {
+func (l *ForNodeDieItems) Filter[T struct{}](fn die.ItemPredicate[*ForNodeDie, T]) iter.Seq2[int, *ForNodeDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ForNodeItems) Find[T struct{}](fn die.ItemPredicate[*ForNodeDie, T]) (int, *ForNodeDie, bool) {
+func (l *ForNodeDieItems) Find[T struct{}](fn die.ItemPredicate[*ForNodeDie, T]) (int, *ForNodeDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ForNodeItems) Any[T struct{}](fn die.ItemPredicate[*ForNodeDie, T]) bool {
+func (l *ForNodeDieItems) Any[T struct{}](fn die.ItemPredicate[*ForNodeDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ForNodeItems) Every[T struct{}](fn die.ItemPredicate[*ForNodeDie, T]) bool {
+func (l *ForNodeDieItems) Every[T struct{}](fn die.ItemPredicate[*ForNodeDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ForNodeItemsMut is the handle of a list of ForNode elements of a mutable die: see
+// ForNodeDieItemsMut is the handle of a list of ForNode elements of a mutable die: see
 // [die.ListMut].
-type ForNodeItemsMut diefields.ListMutBase
+type ForNodeDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ForNodeItemsMut) DieValue(*[]ForNode) {}
+func (*ForNodeDieItemsMut) DieValue(*[]ForNode) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ForNodeItemsMut) Get() []ForNode {
+func (l *ForNodeDieItemsMut) Get() []ForNode {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]ForNode)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ForNodeItemsMut) Lookup() ([]ForNode, bool) { return l.Get(), l.Has() }
+func (l *ForNodeDieItemsMut) Lookup() ([]ForNode, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ForNodeItemsMut) At(i int) *ForNodeDieMut {
+func (l *ForNodeDieItemsMut) At(i int) *ForNodeDieMut {
 	d := new(ForNodeDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ForNodeItemsMut) All() iter.Seq2[int, *ForNodeDieMut] {
+func (l *ForNodeDieItemsMut) All() iter.Seq2[int, *ForNodeDieMut] {
 	return func(yield func(int, *ForNodeDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -2138,100 +2138,100 @@ func (l *ForNodeItemsMut) All() iter.Seq2[int, *ForNodeDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ForNodeItemsMut) Map[R any](fn func(i int, f *ForNodeDieMut) R) []R {
+func (l *ForNodeDieItemsMut) Map[R any](fn func(i int, f *ForNodeDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ForNodeItemsMut) Reduce[A any](initial A, fn func(acc A, i int, f *ForNodeDieMut) A) A {
+func (l *ForNodeDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, f *ForNodeDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ForNodeItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ForNodeDieMut, T]) iter.Seq2[int, *ForNodeDieMut] {
+func (l *ForNodeDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ForNodeDieMut, T]) iter.Seq2[int, *ForNodeDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ForNodeItemsMut) Find[T struct{}](fn die.ItemPredicate[*ForNodeDieMut, T]) (int, *ForNodeDieMut, bool) {
+func (l *ForNodeDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*ForNodeDieMut, T]) (int, *ForNodeDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ForNodeItemsMut) Any[T struct{}](fn die.ItemPredicate[*ForNodeDieMut, T]) bool {
+func (l *ForNodeDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*ForNodeDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ForNodeItemsMut) Every[T struct{}](fn die.ItemPredicate[*ForNodeDieMut, T]) bool {
+func (l *ForNodeDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*ForNodeDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *ForNodeItemsMut) DieReadOnly() *ForNodeItems {
-	return (*ForNodeItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *ForNodeDieItemsMut) DieReadOnly() *ForNodeDieItems {
+	return (*ForNodeDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ForNodeItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ForNodeItemsMut, *ForNodeItems, T]) {
+func (l *ForNodeDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ForNodeDieItemsMut, *ForNodeDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ForNodeItemsMut) Set(items ...die.LocatedAs[ForNode]) {
+func (l *ForNodeDieItemsMut) Set(items ...die.LocatedAs[ForNode]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *ForNodeItemsMut) SetValue(items ...ForNode) {
+func (l *ForNodeDieItemsMut) SetValue(items ...ForNode) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ForNodeItemsMut) Append(items ...die.LocatedAs[ForNode]) {
+func (l *ForNodeDieItemsMut) Append(items ...die.LocatedAs[ForNode]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *ForNodeItemsMut) AppendValue(items ...ForNode) {
+func (l *ForNodeDieItemsMut) AppendValue(items ...ForNode) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ForNodeItemsMut) Replace(src die.LocatedAs[[]ForNode]) {
+func (l *ForNodeDieItemsMut) Replace(src die.LocatedAs[[]ForNode]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ForZoneItems is the handle of a list of ForZone elements of an immutable die: see
+// ForZoneDieItems is the handle of a list of ForZone elements of an immutable die: see
 // [die.List].
-type ForZoneItems diefields.ListBase
+type ForZoneDieItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ForZoneItems) DieValue(*[]ForZone) {}
+func (*ForZoneDieItems) DieValue(*[]ForZone) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ForZoneItems) Get() []ForZone {
+func (l *ForZoneDieItems) Get() []ForZone {
 	return diefields.ListValue((*diefields.ListBase)(l)).([]ForZone)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ForZoneItems) Lookup() ([]ForZone, bool) { return l.Get(), l.Has() }
+func (l *ForZoneDieItems) Lookup() ([]ForZone, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ForZoneItems) At(i int) *ForZoneDie {
+func (l *ForZoneDieItems) At(i int) *ForZoneDie {
 	d := new(ForZoneDie)
 	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ForZoneItems) All() iter.Seq2[int, *ForZoneDie] {
+func (l *ForZoneDieItems) All() iter.Seq2[int, *ForZoneDie] {
 	return func(yield func(int, *ForZoneDie) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -2242,63 +2242,63 @@ func (l *ForZoneItems) All() iter.Seq2[int, *ForZoneDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ForZoneItems) Map[R any](fn func(i int, f *ForZoneDie) R) []R {
+func (l *ForZoneDieItems) Map[R any](fn func(i int, f *ForZoneDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ForZoneItems) Reduce[A any](initial A, fn func(acc A, i int, f *ForZoneDie) A) A {
+func (l *ForZoneDieItems) Reduce[A any](initial A, fn func(acc A, i int, f *ForZoneDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ForZoneItems) Filter[T struct{}](fn die.ItemPredicate[*ForZoneDie, T]) iter.Seq2[int, *ForZoneDie] {
+func (l *ForZoneDieItems) Filter[T struct{}](fn die.ItemPredicate[*ForZoneDie, T]) iter.Seq2[int, *ForZoneDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ForZoneItems) Find[T struct{}](fn die.ItemPredicate[*ForZoneDie, T]) (int, *ForZoneDie, bool) {
+func (l *ForZoneDieItems) Find[T struct{}](fn die.ItemPredicate[*ForZoneDie, T]) (int, *ForZoneDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ForZoneItems) Any[T struct{}](fn die.ItemPredicate[*ForZoneDie, T]) bool {
+func (l *ForZoneDieItems) Any[T struct{}](fn die.ItemPredicate[*ForZoneDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ForZoneItems) Every[T struct{}](fn die.ItemPredicate[*ForZoneDie, T]) bool {
+func (l *ForZoneDieItems) Every[T struct{}](fn die.ItemPredicate[*ForZoneDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ForZoneItemsMut is the handle of a list of ForZone elements of a mutable die: see
+// ForZoneDieItemsMut is the handle of a list of ForZone elements of a mutable die: see
 // [die.ListMut].
-type ForZoneItemsMut diefields.ListMutBase
+type ForZoneDieItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
-func (*ForZoneItemsMut) DieValue(*[]ForZone) {}
+func (*ForZoneDieItemsMut) DieValue(*[]ForZone) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *ForZoneItemsMut) Get() []ForZone {
+func (l *ForZoneDieItemsMut) Get() []ForZone {
 	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]ForZone)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
-func (l *ForZoneItemsMut) Lookup() ([]ForZone, bool) { return l.Get(), l.Has() }
+func (l *ForZoneDieItemsMut) Lookup() ([]ForZone, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *ForZoneItemsMut) At(i int) *ForZoneDieMut {
+func (l *ForZoneDieItemsMut) At(i int) *ForZoneDieMut {
 	d := new(ForZoneDieMut)
 	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
 // All returns the index and handle of each element, in order.
-func (l *ForZoneItemsMut) All() iter.Seq2[int, *ForZoneDieMut] {
+func (l *ForZoneDieItemsMut) All() iter.Seq2[int, *ForZoneDieMut] {
 	return func(yield func(int, *ForZoneDieMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
@@ -2309,142 +2309,142 @@ func (l *ForZoneItemsMut) All() iter.Seq2[int, *ForZoneDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ForZoneItemsMut) Map[R any](fn func(i int, f *ForZoneDieMut) R) []R {
+func (l *ForZoneDieItemsMut) Map[R any](fn func(i int, f *ForZoneDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ForZoneItemsMut) Reduce[A any](initial A, fn func(acc A, i int, f *ForZoneDieMut) A) A {
+func (l *ForZoneDieItemsMut) Reduce[A any](initial A, fn func(acc A, i int, f *ForZoneDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ForZoneItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ForZoneDieMut, T]) iter.Seq2[int, *ForZoneDieMut] {
+func (l *ForZoneDieItemsMut) Filter[T struct{}](fn die.ItemPredicate[*ForZoneDieMut, T]) iter.Seq2[int, *ForZoneDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ForZoneItemsMut) Find[T struct{}](fn die.ItemPredicate[*ForZoneDieMut, T]) (int, *ForZoneDieMut, bool) {
+func (l *ForZoneDieItemsMut) Find[T struct{}](fn die.ItemPredicate[*ForZoneDieMut, T]) (int, *ForZoneDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ForZoneItemsMut) Any[T struct{}](fn die.ItemPredicate[*ForZoneDieMut, T]) bool {
+func (l *ForZoneDieItemsMut) Any[T struct{}](fn die.ItemPredicate[*ForZoneDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ForZoneItemsMut) Every[T struct{}](fn die.ItemPredicate[*ForZoneDieMut, T]) bool {
+func (l *ForZoneDieItemsMut) Every[T struct{}](fn die.ItemPredicate[*ForZoneDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *ForZoneItemsMut) DieReadOnly() *ForZoneItems {
-	return (*ForZoneItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+func (l *ForZoneDieItemsMut) DieReadOnly() *ForZoneDieItems {
+	return (*ForZoneDieItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ForZoneItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ForZoneItemsMut, *ForZoneItems, T]) {
+func (l *ForZoneDieItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ForZoneDieItemsMut, *ForZoneDieItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ForZoneItemsMut) Set(items ...die.LocatedAs[ForZone]) {
+func (l *ForZoneDieItemsMut) Set(items ...die.LocatedAs[ForZone]) {
 	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *ForZoneItemsMut) SetValue(items ...ForZone) {
+func (l *ForZoneDieItemsMut) SetValue(items ...ForZone) {
 	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ForZoneItemsMut) Append(items ...die.LocatedAs[ForZone]) {
+func (l *ForZoneDieItemsMut) Append(items ...die.LocatedAs[ForZone]) {
 	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
-func (l *ForZoneItemsMut) AppendValue(items ...ForZone) {
+func (l *ForZoneDieItemsMut) AppendValue(items ...ForZone) {
 	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ForZoneItemsMut) Replace(src die.LocatedAs[[]ForZone]) {
+func (l *ForZoneDieItemsMut) Replace(src die.LocatedAs[[]ForZone]) {
 	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// AddressTypeValue is the handle of a leaf of type AddressType of an immutable die: see
+// AddressTypeDieValue is the handle of a leaf of type AddressType of an immutable die: see
 // [die.Value].
-type AddressTypeValue diefields.ValueBase
+type AddressTypeDieValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*AddressTypeValue) DieValue(*AddressType) {}
+func (*AddressTypeDieValue) DieValue(*AddressType) {}
 
 // Get returns a copy of the current value.
-func (v *AddressTypeValue) Get() AddressType {
+func (v *AddressTypeDieValue) Get() AddressType {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(AddressType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *AddressTypeValue) Lookup() (AddressType, bool) { return v.Get(), v.Has() }
+func (v *AddressTypeDieValue) Lookup() (AddressType, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// AddressTypeValueMut is the handle of a leaf of type AddressType of a mutable die: see
+// AddressTypeDieValueMut is the handle of a leaf of type AddressType of a mutable die: see
 // [die.ValueMut].
-type AddressTypeValueMut diefields.ValueMutBase
+type AddressTypeDieValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*AddressTypeValueMut) DieValue(*AddressType) {}
+func (*AddressTypeDieValueMut) DieValue(*AddressType) {}
 
 // Get returns a copy of the current value.
-func (v *AddressTypeValueMut) Get() AddressType {
+func (v *AddressTypeDieValueMut) Get() AddressType {
 	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(AddressType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *AddressTypeValueMut) Lookup() (AddressType, bool) { return v.Get(), v.Has() }
+func (v *AddressTypeDieValueMut) Lookup() (AddressType, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *AddressTypeValueMut) DieReadOnly() *AddressTypeValue {
-	return (*AddressTypeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
+func (v *AddressTypeDieValueMut) DieReadOnly() *AddressTypeDieValue {
+	return (*AddressTypeDieValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *AddressTypeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*AddressTypeValueMut, *AddressTypeValue, T]) {
+func (v *AddressTypeDieValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*AddressTypeDieValueMut, *AddressTypeDieValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *AddressTypeValueMut) Set(x AddressType) {
+func (v *AddressTypeDieValueMut) Set(x AddressType) {
 	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *AddressTypeValueMut) Replace(src die.LocatedAs[AddressType]) {
+func (v *AddressTypeDieValueMut) Replace(src die.LocatedAs[AddressType]) {
 	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ProtocolOptional is the handle of a pointer leaf of type diecorev1.Protocol of an immutable die: see
+// ProtocolDieOptional is the handle of a pointer leaf of type diecorev1.Protocol of an immutable die: see
 // [die.Optional].
-type ProtocolOptional diefields.ValueBase
+type ProtocolDieOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ProtocolOptional) DieValue(**diecorev1.Protocol) {}
+func (*ProtocolDieOptional) DieValue(**diecorev1.Protocol) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *ProtocolOptional) Get() (x diecorev1.Protocol) {
+func (v *ProtocolDieOptional) Get() (x diecorev1.Protocol) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -2452,25 +2452,25 @@ func (v *ProtocolOptional) Get() (x diecorev1.Protocol) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *ProtocolOptional) Ptr() *diecorev1.Protocol {
+func (v *ProtocolDieOptional) Ptr() *diecorev1.Protocol {
 	return diefields.ReadValue((*diefields.ValueBase)(v)).(*diecorev1.Protocol)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ProtocolOptional) Lookup() (diecorev1.Protocol, bool) { return v.Get(), v.Has() }
+func (v *ProtocolDieOptional) Lookup() (diecorev1.Protocol, bool) { return v.Get(), v.Has() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// ProtocolOptionalMut is the handle of a pointer leaf of type diecorev1.Protocol of a mutable die: see
+// ProtocolDieOptionalMut is the handle of a pointer leaf of type diecorev1.Protocol of a mutable die: see
 // [die.OptionalMut].
-type ProtocolOptionalMut diefields.OptionalMutBase
+type ProtocolDieOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
-func (*ProtocolOptionalMut) DieValue(**diecorev1.Protocol) {}
+func (*ProtocolDieOptionalMut) DieValue(**diecorev1.Protocol) {}
 
 // Get returns the current value, or the zero value when absent.
-func (v *ProtocolOptionalMut) Get() (x diecorev1.Protocol) {
+func (v *ProtocolDieOptionalMut) Get() (x diecorev1.Protocol) {
 	if p := v.Ptr(); p != nil {
 		x = *p
 	}
@@ -2478,35 +2478,35 @@ func (v *ProtocolOptionalMut) Get() (x diecorev1.Protocol) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *ProtocolOptionalMut) Ptr() *diecorev1.Protocol {
+func (v *ProtocolDieOptionalMut) Ptr() *diecorev1.Protocol {
 	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*diecorev1.Protocol)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
-func (v *ProtocolOptionalMut) Lookup() (diecorev1.Protocol, bool) { return v.Get(), v.Has() }
+func (v *ProtocolDieOptionalMut) Lookup() (diecorev1.Protocol, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
-func (v *ProtocolOptionalMut) DieReadOnly() *ProtocolOptional {
-	return (*ProtocolOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
+func (v *ProtocolDieOptionalMut) DieReadOnly() *ProtocolDieOptional {
+	return (*ProtocolDieOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ProtocolOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*ProtocolOptionalMut, *ProtocolOptional, T]) {
+func (v *ProtocolDieOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*ProtocolDieOptionalMut, *ProtocolDieOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ProtocolOptionalMut) Set(x diecorev1.Protocol) {
+func (v *ProtocolDieOptionalMut) Set(x diecorev1.Protocol) {
 	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ProtocolOptionalMut) Replace(src die.LocatedAs[*diecorev1.Protocol]) {
+func (v *ProtocolDieOptionalMut) Replace(src die.LocatedAs[*diecorev1.Protocol]) {
 	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
-var annotated = diecodegen.Register(diecodegen.Package{
+var dieAnnotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/discovery/v1beta1",
 	},
@@ -2543,12 +2543,12 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/discovery/v1beta1",
 	},
 	Tables: func() {
-		endpointFields.Build()
-		endpointConditionsFields.Build()
-		endpointHintsFields.Build()
-		endpointPortFields.Build()
-		endpointSliceFields.Build()
-		forNodeFields.Build()
-		forZoneFields.Build()
+		endpointDieFields.Build()
+		endpointConditionsDieFields.Build()
+		endpointHintsDieFields.Build()
+		endpointPortDieFields.Build()
+		endpointSliceDieFields.Build()
+		forNodeDieFields.Build()
+		forZoneDieFields.Build()
 	},
 })

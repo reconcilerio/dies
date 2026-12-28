@@ -34,7 +34,7 @@ func TestFeedEmptyObjectThroughAJig(t *testing.T) {
 		`{"securityContext":{}}`:              `{"securityContext":{}}`,
 		`{"securityContext":{"runAsUser":1}}`: `{"securityContext":{"runAsUser":1}}`,
 	} {
-		d := dieappsv1.DeploymentBlank.DieMutable()
+		d := dieappsv1.DeploymentDieBlank.DieMutable()
 		dietesting.NoError(t, die.FeedJSON(d, []byte(`{"spec":{"template":{"spec":`+source+`}}}`)))
 		p, _, err := jigsv1.PodSpecableJig.HoldMut(d)
 		dietesting.NoError(t, err, die.FeedApplyConfiguration(p.Template().Spec(), json.RawMessage(`{"securityContext":{}}`)))

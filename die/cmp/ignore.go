@@ -31,14 +31,14 @@ import (
 // as a jig binds them, by navigating from a blank:
 //
 //	dietest.Diff(x, y, dietest.IgnoreFields(
-//		dieappsv1.DeploymentBlank.Metadata().ResourceVersion(),
-//		dieappsv1.DeploymentBlank.Status(),
+//		dieappsv1.DeploymentDieBlank.Metadata().ResourceVersion(),
+//		dieappsv1.DeploymentDieBlank.Status(),
 //	))
 //
 // It works with both [Transform] and [TransformRelease], so the same
 // locations serve [Diff] and [DiffRelease]. A location within a blank
 // applies to dies of the blank's type, wherever they are within the values
-// compared: a location within a DeploymentBlank to Deployment dies, not to
+// compared: a location within a DeploymentDieBlank to Deployment dies, not to
 // dies of a Deployment's parts or of other types. A [base.Path] applies to
 // dies of every type.
 //

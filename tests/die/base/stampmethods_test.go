@@ -33,7 +33,7 @@ func scale(d *dieappsv1.DeploymentDieMut) error { d.Spec().Replicas().Set(3); re
 
 // A die's DieStampE returns the die as fn left it, with fn's error.
 func TestDieStampE(t *testing.T) {
-	d := dieappsv1.DeploymentBlank
+	d := dieappsv1.DeploymentDieBlank
 	for _, fn := range []func(*dieappsv1.DeploymentDieMut) error{scale, func(d *dieappsv1.DeploymentDieMut) error { _ = scale(d); return errStamp }} {
 		got, err := d.DieStampE(fn)
 		want, wantErr := die.StampE(d, fn)
@@ -55,7 +55,7 @@ func TestDieStampE(t *testing.T) {
 // A die's DieStampAtomic is one change for each fn, or none if one fails.
 func TestDieStampAtomic(t *testing.T) {
 	changes := 0
-	d := die.Observe(dieappsv1.DeploymentBlank, func(*dieappsv1.DeploymentDieMut, die.Change[*dieappsv1.DeploymentDie]) { changes++ })
+	d := die.Observe(dieappsv1.DeploymentDieBlank, func(*dieappsv1.DeploymentDieMut, die.Change[*dieappsv1.DeploymentDie]) { changes++ })
 	pause := func(d *dieappsv1.DeploymentDieMut) error {
 		d.Spec().Paused().Set(true)
 		d.Spec().RevisionHistoryLimit().Set(1)

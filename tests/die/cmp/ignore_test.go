@@ -58,7 +58,7 @@ func assertDiffs(t *testing.T, what string, x, y any, contains string, opts ...c
 }
 
 func TestIgnoreFields(t *testing.T) {
-	blank := dieappsv1.DeploymentBlank
+	blank := dieappsv1.DeploymentDieBlank
 	with := func(fn func(d *deploy)) *dieappsv1.DeploymentDie {
 		d := named(t, "web").DieStamp(fn)
 		return d
@@ -131,7 +131,7 @@ func TestIgnoreFields(t *testing.T) {
 // A location within a blank applies to dies of the blank's type only.
 func TestIgnoreFieldsByType(t *testing.T) {
 	cron := func(name string) *diebatchv1.CronJobDie {
-		stamped := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) { d.Metadata().Name().Set(name) })
+		stamped := diebatchv1.CronJobDieBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) { d.Metadata().Name().Set(name) })
 		return stamped
 	}
 	type pair struct {
@@ -139,7 +139,7 @@ func TestIgnoreFieldsByType(t *testing.T) {
 		CronJob    *diebatchv1.CronJobDie
 	}
 	x, y := pair{named(t, "web"), cron("web")}, pair{named(t, "api"), cron("api")}
-	ignore := diecmp.IgnoreFields(dieappsv1.DeploymentBlank.Metadata().Name())
+	ignore := diecmp.IgnoreFields(dieappsv1.DeploymentDieBlank.Metadata().Name())
 	assertNoDiffs(t, "deployments", x.Deployment, y.Deployment, ignore)
 	assertDiffs(t, "cron jobs", x.CronJob, y.CronJob, `"api"`, ignore)
 	assertDiffs(t, "pairs", x, y, `"api"`, ignore)
@@ -150,9 +150,9 @@ func TestIgnoreFieldsByType(t *testing.T) {
 			stamped2 := named(t, "web").DieStamp(func(d *deploy) { d.Metadata().ResourceVersion().Set(n) })
 			items = append(items, stamped2.DieMutable())
 		}
-		return dieappsv1.NewDeploymentListMut(items...)
+		return dieappsv1.NewDeploymentListDieMut(items...)
 	}
-	assertNoDiffs(t, "list items", list("1", "2"), list("3", "4"), diecmp.IgnoreFields(dieappsv1.DeploymentBlank.Metadata().ResourceVersion()))
+	assertNoDiffs(t, "list items", list("1", "2"), list("3", "4"), diecmp.IgnoreFields(dieappsv1.DeploymentDieBlank.Metadata().ResourceVersion()))
 }
 
 // Unstructured dies are ignored by the locations of unstructured blanks.
@@ -171,7 +171,7 @@ func TestIgnoreFieldsOfUnstructured(t *testing.T) {
 
 // A location of every element ignores it in each, and nothing else.
 func TestIgnoreFieldsOfEveryElement(t *testing.T) {
-	blank := dieappsv1.DeploymentBlank
+	blank := dieappsv1.DeploymentDieBlank
 	each := blank.Spec().Template().Spec().Containers().AtEach()
 	of := func(images map[string]string, fns ...func(d *deploy)) *dieappsv1.DeploymentDie {
 		return named(t, "web").DieStamp(func(d *deploy) {
@@ -197,7 +197,7 @@ func TestIgnoreFieldsOfEveryElement(t *testing.T) {
 
 	// nested, on one side
 	port := func(d *deploy) {
-		d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80, Protocol: "TCP"}).Name().Set("http")
+		d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortDieKey{ContainerPort: 80, Protocol: "TCP"}).Name().Set("http")
 	}
 	p := of(map[string]string{"app": "app:1", "a]b[*]": "b:1"}, port)
 	assertDiffs(t, "ports", x, p, "http")
@@ -216,7 +216,7 @@ func TestIgnoreFieldsOfEveryElement(t *testing.T) {
 // When each condition last changed is ignored, however conditions are written,
 // but for the intent of one set whole.
 func TestIgnoreFieldsOfEveryCondition(t *testing.T) {
-	ignore := diecmp.IgnoreFields(dieappsv1.DeploymentBlank.Status().Conditions().AtEach().LastTransitionTime())
+	ignore := diecmp.IgnoreFields(dieappsv1.DeploymentDieBlank.Status().Conditions().AtEach().LastTransitionTime())
 	at := func(s int64, whole bool) *dieappsv1.DeploymentDie {
 		return named(t, "web").DieStamp(func(d *deploy) {
 			for _, ct := range []appsv1.DeploymentConditionType{"Available", "Progressing"} {

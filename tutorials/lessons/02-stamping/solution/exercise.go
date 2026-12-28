@@ -26,7 +26,7 @@ func Named(name string) *dieappsv1.DeploymentDie {
 	// TODO(1): stamp the Deployment blank, setting the name.
 	return nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	return dieappsv1.DeploymentDieBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Name().Set(name)
 	})
 	/*mentor:end*/
